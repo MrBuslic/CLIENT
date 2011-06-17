@@ -1,0 +1,131 @@
+#pragma once
+#include <QtGui>
+#include <QDialog>
+/**
+ *	\brief Реализация интерфейса пользователя главного окна
+ *
+ *	Все операции затрагивающие внешний вид окна определены в классе confdlg_ui:
+ *	- Создание графического интерфейса главного окна
+ *	- Добавление страницы в список страниц - управление выбором режимов
+ *	- Добавление/удаление панелей в/из правой части главного окна (области кправляющих панелей)
+ */
+class confdlg_ui
+{
+public:
+	confdlg_ui(QWidget* host);
+	~confdlg_ui();
+
+	/**
+	 *	\brief Настройка графического интерфейса
+	 *
+	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 */
+	void setUpDialog();
+
+
+	/**
+	 *	\brief Установка текущей страницей страницы
+	 *	
+	 *	В списке страниц #pagesWidget выставляется текущая страница соответствующая текущей странице списка #contentsWidget
+	 *	\param current - Указатель на выбранную страницу в списке режимов #contentsWidget
+	 */
+	void SetPage(QListWidgetItem *current);/*
+	{
+		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
+		bp->RemoveWidgetsFromPanel();
+
+		pagesWidget->setCurrentIndex(contentsWidget->row(current));	
+	}*/
+
+	/**
+	 *	\brief Вставка панели в управляющую панель главного окна
+	 *
+	 *	Добавляется панель по указанному индексу в список панелей управляющей панели главного окна (отображается справа при любом текущем режиме работы СПО).
+	 *	\param widget - Панель, добавляемая на управляющую панель
+	 *	\param index - Позиция панели в списке панелей (нумерация панелей начинается с 0)
+	 */
+	void InsertPanelWidget(QWidget* widget, int index)
+	{
+		widget->show();
+		verticalLayout->insertWidget( index, widget);
+	}
+	/**
+	 *	\brief Удаление панели с указанным индексом из списка панелей управляющей панели главного окна
+	 *
+	 *	При удалении из списка панелей память занимаемая панелью не освобождается
+	 *	\param index - индекс панели в списке панелей, которую необходимо убрать с главного окна
+	 */
+	void RemovePanelWidget(int index)
+	{
+		QLayoutItem* item =  verticalLayout->takeAt(index);
+		if(item)
+			item->widget()->hide();
+		//verticalLayout->removeItem(ttt);
+	}
+
+	/**
+	 *	\brief Добавление панели в управляющую панель главного окна
+	 *
+	 *	Добавляется панель в конец списка панелей управляющей панели главного окна (отображается справа при любом текущем режиме работы СПО).
+	 *	\param widget - Панель, добавляемая на управляющую панель
+	 */
+	void AddPanelWidget(QWidget* widget)
+	{
+		verticalLayout->addWidget(widget);
+	}
+
+	/**
+	 *	\brief Получение указателя на панель с указанным идентификатором
+	 *
+	 *	Каждая панель имеет внутренний строчный идентификатор. 
+	 *	Функция ищет в #verticalLayout элемент с идентичным идентификатором и возвращает на него укзатель.
+	 *	\param widget - Идентификатор панели
+	 *	\return Укзатель на найденный элемент #verticalLayout. Если элемент с подобным идентификатором не найден, или не существует #verticalLayout, то возвращается NULL
+	 */
+	QWidget* GetControlPanelWidget(const QString& widget) const
+	{
+		if(!verticalLayout)
+			return NULL;
+
+		QWidget* wd = NULL;
+		for(int i = 0; i < verticalLayout->count(); i++)
+		{
+			wd = verticalLayout->itemAt(i)->widget();
+			if(wd->objectName() == widget)
+				break;
+		}
+		return wd;
+	}
+private:
+	/**
+	 *	\brief Добавление страницы в список режимов СПО
+	 * 
+	 *	Добавляются страницы режимов:
+	 *	- Автомат
+	 *	- Диалог
+	 *	- Редактор ИО
+	 *	- Редактор настроек
+	 *	\param name - название режима
+	 *	\param icon - строчный идентификатор ресурса (qrc) содержащего соответствующую пиктограмму
+	 */
+	template <class T>
+	void AddPage(const QString& name, const QString& icon)
+	{
+		T* page = new T(host_widget);
+
+		pagesWidget->addWidget(page);
+
+		QListWidgetItem *configButton = new QListWidgetItem(contentsWidget);
+		configButton->setIcon(QIcon(icon));
+		configButton->setText(name);
+		configButton->setTextAlignment(Qt::AlignHCenter);
+		configButton->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+
+	}
+private:
+	///Указатель на главное окно приложения
+	QWidget* host_widget;
+	QListWidget *contentsWidget;
+    QStackedWidget *pagesWidget;
+	QVBoxLayout* verticalLayout;
+};

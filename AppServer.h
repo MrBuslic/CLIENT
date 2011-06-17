@@ -1,0 +1,26 @@
+#pragma once
+
+#include "comapp.h"
+
+#include <loki/Singleton.h>
+#include <boost/noncopyable.hpp>
+
+class AppServer;
+
+///Опредение глобального объекта связи с сервером
+typedef Loki::SingletonHolder<AppServer, Loki::CreateUsingNew, Loki::NoDestroy> TheServer;
+
+/**
+ * \brief Класс доступа к функциям сервера
+ *
+ *	Интерфейс взаимодействия с сервером. Существует в системе в единственном числе.
+ *	Исползуется для:
+ *  - вызова операторов и директив сервера
+ *  - получения сообщений об обменах по МКО
+ */
+class AppServer : public comappLib::MApplication, public boost::noncopyable
+{
+	friend struct Loki::CreateUsingNew<AppServer>;
+	AppServer(){};
+	~AppServer(){};
+};
