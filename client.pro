@@ -7,8 +7,6 @@ QT += scripttools
 
 CONFIG += qaxcontainer
 
-!system("cd Server&&make_tlb.bat debug"): error("Не удалось получить файл TLB")
-
 TYPELIBS = Server/Debug/comapp.tlb
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
