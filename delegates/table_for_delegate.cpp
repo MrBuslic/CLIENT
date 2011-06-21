@@ -33,16 +33,17 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 	table_model = new QStandardItemModel;
 	table_model->setColumnCount(tv_columns);
 	table_model->setRowCount(1);
-	
+
 	tv = new QTableView(this);
-	tv->setFixedSize(tv_columns*50+2,50);
-	tv->setMaximumWidth(300);
+	tv->setFixedHeight(50);
 	tv->verticalHeader()->hide();
 	tv->setModel(table_model);
 	for(int i =0; i<tv_columns;i++)
 		tv->setColumnWidth(i,50);
-	
-	center_v_layout->addWidget(new QLabel("¬ведите значение"));
+	tv->setMinimumWidth(52);
+	tv->setFixedWidth(tv_columns*50+2);
+	label = new QLabel("¬ведите значение");
+	center_v_layout->addWidget(label);
 	center_v_layout->addWidget(key,0,Qt::AlignCenter);
 	center_v_layout->addWidget(addButton,0,Qt::AlignCenter);
 	center_v_layout->addWidget(acceptButton,0,Qt::AlignCenter);
@@ -56,8 +57,10 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 	h_layout->addLayout(v_layout);
 
 	this->setLayout(h_layout);
-	this->setFixedSize(list->width()+addButton->width()+tv->width()+30,150);
-
+	if(tv_columns>1)
+		this->setFixedSize(list->width()+addButton->width()+tv->width()+30,150);
+	else
+		this->setFixedSize(list->width()+addButton->width()+tv->width()+80,150);
 	connect(addButton,SIGNAL(clicked()),this,SLOT(addButton_clicked()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 
@@ -66,16 +69,35 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 
 void TableForDelegate::addButton_clicked()
 {
-	ret_str ="[";
-	ret_str+=key_model->data(key_model->index(0,0),Qt::EditRole).toString();
-	ret_str+=",[";	
-	for(int j=0;j<table_model->columnCount();j++)
+	if(!key->isHidden())
 	{
-		ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString();
-		if(j+1!=table_model->columnCount())
-			ret_str+=",";
+		ret_str ="[";
+		ret_str+=key_model->data(key_model->index(0,0),Qt::EditRole).toString();
+		ret_str+=",[";	
+		for(int j=0;j<table_model->columnCount();j++)
+		{
+			ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString();
+			if(j+1!=table_model->columnCount())
+				ret_str+=",";
+		}
+		ret_str+="]]";
 	}
-	ret_str+="]]";
+	else
+	{
+		if(table_model->columnCount()==1)
+			ret_str+=table_model->data(table_model->index(0,0),Qt::EditRole).toString();
+		else
+		{
+			ret_str ="[";
+			for(int j=0;j<table_model->columnCount();j++)
+			{
+				ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString();
+				if(j+1!=table_model->columnCount())
+					ret_str+=",";
+			}
+			ret_str+="]";
+		}	
+	}
 	QStandardItem *tmpItem = new QStandardItem(ret_str);	
 	list_model->invisibleRootItem()->appendRow(tmpItem);
 	ret_str.clear();
@@ -83,7 +105,7 @@ void TableForDelegate::addButton_clicked()
 void TableForDelegate::setReturnData()
 {	
 	int count = list_model->invisibleRootItem()->rowCount()-1;
-	if(count>1)
+	if(count>0)
 	{
 		ret_str = "[";
 		for(int i =0;i<=count;i++)
@@ -95,7 +117,8 @@ void TableForDelegate::setReturnData()
 		ret_str+="]";
 	}
 	else
-		ret_str = list_model->data(list_model->index(0,0),Qt::EditRole).toString();
+		if(count==0)
+			ret_str = list_model->data(list_model->index(0,0),Qt::EditRole).toString();
 	close();
 }
 void TableForDelegate::setData(com_param* param)
@@ -106,9 +129,17 @@ void TableForDelegate::setData(com_param* param)
 		mdelegate->setParam(param->matrix_params[i]);
 		tv->setItemDelegateForColumn(i,mdelegate);
 	}
-	MultiDelegate* key_mdelegate = new MultiDelegate();
-	key_mdelegate->setParam(param->key);
-	key->setItemDelegateForColumn(0,key_mdelegate);
+	if(param->key!=NULL)
+	{
+		MultiDelegate* key_mdelegate = new MultiDelegate();
+		key_mdelegate->setParam(param->key);
+		key->setItemDelegateForColumn(0,key_mdelegate);
+	}
+	else
+	{	
+		key->hide();
+		label->hide();
+	}
 }
 
 QString TableForDelegate::returnData()

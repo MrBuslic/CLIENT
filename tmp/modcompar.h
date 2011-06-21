@@ -18,6 +18,11 @@ class com_param
 public:
 	com_param(){
 		key = NULL;
+		rightlimit = "";
+		leftlimit = "";
+		step = "";
+		description = "";
+		default_value = "";
 	}
 	~com_param()
 	{
@@ -31,7 +36,9 @@ public:
 	///Тип параметра
 	QString param_type;
 	///Значение параметра
-	QStringList value;
+	QString value;
+	///Допустимые значения(для выпадающего списка)
+	QStringList fix_values;
 	///Описание параметра
 	QString description;
 	///Нижний предел значения параметра
@@ -60,8 +67,12 @@ public:
 	}
 	///Имя директивы
 	QString name;
+	///Заголовок директивы
+	QString header;
 	///Список параметров
 	QVector<com_param*> params;
+	///Время задержки
+	int time_delay;
 };
 
 /**

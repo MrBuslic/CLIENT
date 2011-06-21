@@ -91,6 +91,7 @@ void MyXMLReader::readModule(Module* module)
 void MyXMLReader::readCommand(Command* command)
 {
     command->name = xml.attributes().value("name").toString();
+	command->header = xml.attributes().value("header").toString();
     while(!(xml.name()=="command" && xml.isEndElement()))
     {
             xml.readNext();
@@ -110,7 +111,7 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
     {
         xml.readNext();
         if(xml.name() == "value" && xml.isStartElement())
-            param->value.push_back(xml.readElementText());
+            param->fix_values.push_back(xml.readElementText());
 		if(xml.name() == "default" && xml.isStartElement())
             param->default_value=xml.readElementText();
 		if(xml.name() == "limit" && xml.isStartElement())
@@ -144,6 +145,8 @@ void MyXMLReader::readParam(com_param* param)
 void MyXMLReader::readMatrixParam(com_param* param)
 {
     param->param_type = xml.attributes().value("type").toString();
+	if(xml.attributes().hasAttribute("description"))
+		param->description = xml.attributes().value("description").toString();
     readParamData(param,"matrix_param");
 }
 void MyXMLReader::readKey(com_param* param)

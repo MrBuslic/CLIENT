@@ -69,15 +69,12 @@ void DialogPage_ui::setUpDialog()
 	
 	//Таблица параметров (2-ая строка страницы)
 	horizontalLayout_2 = new QHBoxLayout();
-
-	multiDelegate = new MultiDelegate();	//Редактор данных таблицы
 	
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
     param_table->setModel(param_model);
     param_table->setMinimumSize(QSize(500, 180));
     param_table->setMaximumSize(QSize(16777215, 180));
-	param_table->setItemDelegateForColumn(2, multiDelegate);
 	param_table->setFont(font);
 
 	set_param_header();
@@ -100,9 +97,9 @@ void DialogPage_ui::setUpDialog()
 	//Лист логов (4-ая строка страницы) Еще не подрубил
 	horizontalLayout_4 = new QHBoxLayout();
 
-	dock = new QDockWidget("Customers");
+	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-	dock->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
+	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	log_view = new QListView;
 	log_view->setModel(&LOGSMODEL::Instance());
 	log_view->setFlow(QListView::TopToBottom);
@@ -115,7 +112,7 @@ void DialogPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_2);
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
-
+	current_command = NULL;
 	load_logs_dialog();
 	
 }
@@ -150,7 +147,7 @@ void DialogPage_ui::set_chosen_header()
 void DialogPage_ui::load_logs_dialog()
 {
    /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QDir::currentPath(),tr("XML Files (*.xml)"));*/
-	QString fileName ="E:/testQTXMLReader.xml";
+	QString fileName ="directive.xml";
 	MyXMLReader reader;
 	if(QString("SUCCESS!")!=reader.openFile(fileName))
 		QMessageBox::critical(0,"Ошибка загрузки списка диалогового режима!",reader.openFile(fileName),QMessageBox::Ok);
@@ -179,6 +176,7 @@ void DialogPage_ui::renew_list(Module* module)
 	modules_list_model->clear();
 	//name_lab->setText("");
 	param_model->clear();
+	current_command = NULL;
 	set_param_header();
 	path_lab->setText(module->path);
 	//цикл по вложенным модулям иконка папки в окне
@@ -206,11 +204,10 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 	{
 		if (current_command != current_list_module->commands[tmp_ind])
 		{
-			current_command_ind = tmp_ind;
-			current_command = current_list_module->commands[current_command_ind];
+			MultiDelegate* multiDelegate = new MultiDelegate(host_widget);
+			current_command = current_list_module->commands[tmp_ind];
 			param_model->clear();
 			set_param_header();
-			multiDelegate->clearParams();
 			//name_lab->setText(current_command->name);// не могу вспомнить где это О_о
 			for (int i = 0;i<current_command->params.count();i++)
 			{
@@ -228,13 +225,14 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 				param_model->setItem(i,2,tmpParamValue);
 				param_model->setItem(i,3,tmpDescrValue);
 			}
+			param_table->setItemDelegateForColumn(2,multiDelegate);
 		}
-	}else
+	}
+	else
 	{
 		param_model->clear();
 		set_param_header();
 		current_command = NULL;
-		current_command_ind = -1;
 		//name_lab->setText("");// не могу вспомнить где это О_о
 	}
 }
@@ -276,4 +274,62 @@ QWidget* DialogPage_ui::getListPointer()
 QWidget* DialogPage_ui::getTreePointer()
 {
 	return static_cast<QWidget*>(modules_tree);
+}
+Command* DialogPage_ui::getCommandWithParamsValues()
+{
+	if(current_command==NULL)
+		return NULL;
+	for(int i=0;i<param_model->rowCount();i++)
+		current_command->params[i]->value = param_model->data(param_model->index(i,2),Qt::DisplayRole).toString();
+	return current_command;
+}
+void DialogPage_ui::addCommandToQueue()
+{
+		set_chosen_header();
+		QList<QStandardItem*> chosen_list;
+		chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
+		QStandardItem *tmpStatus = new QStandardItem("В очереди");
+		tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		chosen_list.push_back(tmpStatus);
+		QStandardItem *tmpCommand = new QStandardItem(current_command->name);
+		tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		chosen_list.push_back(tmpCommand);
+		chosen_model->invisibleRootItem()->appendRow(chosen_list);
+}
+void DialogPage_ui::deleteCommandFromChosenModel(int n)
+{
+	chosen_model->removeRow(n);
+}
+void DialogPage_ui::clearChosenModel()
+{
+	chosen_model->clear();
+	set_chosen_header();
+}
+int DialogPage_ui::getIndexFocusCommandFromChosenModel()
+{
+	return chosen_table->currentIndex().row();
+}
+QTime DialogPage_ui::getTimeDelay(int i)
+{
+	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
+}
+void DialogPage_ui::changeCommandstatus()
+{
+	chosen_model->setData(chosen_model->index(0,1),"Выполняется");
+	chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
+}
+void DialogPage_ui::updateTime()
+{
+	for(int i=0;i<chosen_model->rowCount();i++)
+	{
+		if(chosen_model->data(chosen_model->index(i,1),Qt::DisplayRole).toString()== "В очереди")
+		{
+			
+			QTime time = chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
+			if(QTime(0,0,0,0).secsTo(time)>0)
+				time = time.addSecs(-1);
+			chosen_model->setData(chosen_model->index(0,0),time.toString("hh:mm:ss:zzz"));
+			break;
+		}
+	}
 }

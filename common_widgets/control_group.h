@@ -24,4 +24,23 @@ private:
     QPushButton *del_btn;
     QPushButton *load_btn;
     QLabel *name_lab;
+public:
+	QPushButton* get_exe_btn() const
+	{
+		return exec_btn;
+	}
+	QPushButton* get_add_btn() const
+	{
+		return add_btn;
+	}
+	QPushButton* get_clear_btn() const
+	{
+		return clear_btn;
+	}
+	QPushButton* get_del_btn() const
+	{
+		return del_btn;
+	}
+public slots:
+	void changeButtonsStatus();
 };

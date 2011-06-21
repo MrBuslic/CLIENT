@@ -30,6 +30,38 @@ public:
 	 *	\brief Функция выдачи указателя на дерево модулей графического интерфейса
 	 */
 	QWidget* getTreePointer();
+	 /**
+	 *	\brief Функция выдачи директивы с введенными знаечниями параметров
+	 */
+	Command* getCommandWithParamsValues();
+	 /**
+	 *	\brief Функция добавления директивы в таблицу очереди
+	 */
+	void addCommandToQueue();
+	 /**
+	 *	\brief Функция удаления команды из таблицы очереди
+	 */
+	void deleteCommandFromChosenModel(int n);
+	 /**
+	 *	\brief Функция очистки таблицы очереди
+	 */
+	void clearChosenModel();
+	 /**
+	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
+	 */
+	int getIndexFocusCommandFromChosenModel();
+	 /**
+	 *	\brief Функция возвращает время задержки директивы
+	 */
+	QTime getTimeDelay(int i);
+	 /**
+	 *	\brief Функция изменения статуса директивы
+	 */
+	void changeCommandstatus();
+	 /**
+	 *	\brief Функция обновления времени задержки
+	 */
+	void updateTime();
 private:
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
@@ -53,8 +85,6 @@ private:
     QLabel *path_lab;
 	///Указатель на текущую команда
 	Command* current_command;
-	///Индекс текущей команды
-	int current_command_ind;
 	///Вектор указателей на модули
 	QVector<Module*> modules;
 	///Указатель на текущий выбранный модуль в списке модулей
@@ -70,8 +100,6 @@ private:
 	QDockWidget *dock;
 	///Список сообщений
 	QListView *log_view;
-	///Мульти редактор
-    MultiDelegate* multiDelegate;
 	///Главное окно
 	QWidget* host_widget;
 private:

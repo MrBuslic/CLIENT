@@ -7,10 +7,10 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	int n = params[index.row()]->matrix_params.count();
 	if(n>0)
 	{
-		TableForDelegate *editor = new TableForDelegate(parent, n);
+ 		TableForDelegate *editor = new TableForDelegate(parent, n);
 		return editor;
 	}
-	if(params[index.row()]->value.count()!=0)
+	if(params[index.row()]->fix_values.count()!=0)
 	{
 		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
@@ -19,27 +19,41 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	if(params[index.row()]->param_type == "целое")
 	{
 		QSpinBox *editor = new QSpinBox(parent);
-		editor->setMinimum(params[index.row()]->leftlimit.toInt());
-		editor->setMaximum(params[index.row()]->rightlimit.toInt());
-		editor->setSingleStep(params[index.row()]->step.toInt());
-		editor->setToolTip("Введите значение в пределах от "
-						   +params[index.row()]->leftlimit+" до "
-						   +params[index.row()]->rightlimit+" с точностью до "
-						   +params[index.row()]->step);
-		editor->setValue(params[index.row()]->default_value.toInt());
+		if(params[index.row()]->leftlimit!="")
+			editor->setMinimum(params[index.row()]->leftlimit.toInt());
+		if(params[index.row()]->rightlimit!="")
+			editor->setMaximum(params[index.row()]->rightlimit.toInt());
+		if(params[index.row()]->step!="")
+			editor->setSingleStep(params[index.row()]->step.toInt());
+		if(params[index.row()]->description == "")
+			editor->setToolTip("Введите значение в пределах от "
+							   +params[index.row()]->leftlimit+" до "
+							   +params[index.row()]->rightlimit+" с точностью до "
+							   +params[index.row()]->step);
+		if(params[index.row()]->default_value != "")
+			editor->setValue(params[index.row()]->default_value.toInt());
 		return editor;
 	}
-	if(params[index.row()]->param_type == "дробное")
+	if(params[index.row()]->param_type == "вещественное")
 	{
 		QDoubleSpinBox *editor = new QDoubleSpinBox(parent);
-		editor->setMinimum(params[index.row()]->leftlimit.toDouble());
-		editor->setMaximum(params[index.row()]->rightlimit.toDouble());
-		editor->setSingleStep(params[index.row()]->step.toDouble());
-		editor->setToolTip("Введите значение в пределах от "
+		if(params[index.row()]->leftlimit!="")
+			editor->setMinimum(params[index.row()]->leftlimit.toDouble());
+		if(params[index.row()]->rightlimit!="")
+			editor->setMaximum(params[index.row()]->rightlimit.toDouble());
+		if(params[index.row()]->step!="")
+			editor->setSingleStep(params[index.row()]->step.toDouble());
+		else
+			editor->setSingleStep(0.01);
+		if(params[index.row()]->description == "")
+			editor->setToolTip("Введите значение в пределах от "
 						   +params[index.row()]->leftlimit+" до "
 						   +params[index.row()]->rightlimit+" с точностью до "
 						   +params[index.row()]->step);
-		editor->setValue(params[index.row()]->default_value.toDouble());
+		else
+			editor->setToolTip(params[index.row()]->description);
+		if(params[index.row()]->default_value != "")
+			editor->setValue(params[index.row()]->default_value.toDouble());
 		return editor;
 	}
 
@@ -50,18 +64,40 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
-	if(params[index.row()]->matrix_params.count()>0 && params[index.row()]->key)
+	if(params[index.row()]->matrix_params.count()>0)
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
 		tableFD->setData(params[index.row()]);
 	}
 	else
-		if(params[index.row()]->value.count()!=0)
+	{
+		if(params[index.row()]->fix_values.count()!=0)
 		{
 			QComboBox *comboBox = static_cast<QComboBox*>(editor);
-			comboBox->insertItems(0,params[index.row()]->value);
-			comboBox->setCurrentIndex(params[index.row()]->default_value.toInt());
+			comboBox->insertItems(0,params[index.row()]->fix_values);
 		}
+		else
+		{
+			if(params[index.row()]->param_type == "целое")
+			{
+				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
+				spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toInt());
+			}
+			else
+			{
+				if(params[index.row()]->param_type == "вещественное")
+				{
+					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
+					spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toDouble());
+				}
+				else
+				{
+					QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
+					lineedit->setText(index.model()->data(index,Qt::DisplayRole).toString());
+				}
+			}
+		}
+	}
 }
 
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
@@ -75,7 +111,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	else
 	{
-		if(params[index.row()]->value.count()!=0)
+		if(params[index.row()]->fix_values.count()!=0)
 		{
 			QComboBox *comboBox = static_cast<QComboBox*>(editor);
 			model->setData(index, comboBox->currentText(), Qt::EditRole);
@@ -89,7 +125,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 			}
 			else
 			{
-				if(params[index.row()]->param_type == "дробное")
+				if(params[index.row()]->param_type == "вещественное")
 				{
 					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
 					model->setData(index,spinbox->value(), Qt::EditRole);
@@ -113,9 +149,4 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
 void MultiDelegate::setParam(com_param *param)
 {
 	params.push_back(param);
-}
-
-void MultiDelegate::clearParams()
-{
-	params.clear();
 }

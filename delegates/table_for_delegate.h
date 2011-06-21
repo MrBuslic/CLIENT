@@ -20,6 +20,8 @@ public:
 	*/
 	void setData(com_param* param);
 private:
+	//Скрываемая при отсутствии ключа надпись
+	QLabel* label;
 	///Таблица ввода данных матрицы
 	QTableView* tv;
 	///Список введенных данных
@@ -39,7 +41,7 @@ private:
 	///Возвращаемая строка с введенными данными
 	QString ret_str;
 
-	MultiDelegate* multidelegate;
+	QVector<MultiDelegate*> multidelegates;
 public slots:
 	/**
 	*	\brief Функция обработки нажатия кнопки добавить

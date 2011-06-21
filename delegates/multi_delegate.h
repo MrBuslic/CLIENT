@@ -34,11 +34,6 @@ public:
 	void setParam(com_param* param);
 
 	/**
-	*	\brief Очистка списка параметров
-	*
-	*/
-	void clearParams();
-	/**
 	*	\brief Функция создания редактора
 	*	\param parent - указатель на родителя компонента
 	*	\param option - стилевые опции отображения

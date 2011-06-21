@@ -13,9 +13,39 @@ class DialogPage : public base_page
 public:
     DialogPage(QWidget *parent = 0);
 private:
+	///Очередь директив на исполнение
+	QVector<Command*> commandQueue;
 	///Настройка графического интерфейса страницы
 	DialogPage_ui ui;
+	///Таймер запуска исполнения директив
+	QTimer* exe_timer;
+	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
+	QTimer* update_timer;
 public slots:
+	/**
+	*	\brief Функция обновления времени задержки директивы 
+	*/
+	void updateCommandDelayTime();
+	/**
+	*	\brief Функция исполнения директивы
+	*/
+	void executionCommand();
+	/**
+	*	\brief Функция обработки нажатия кнопки "Выполнить"
+	*/
+	void exec_btn_clicked();
+	/**
+	*	\brief Функция постановки директивы в очередь
+	*/
+	void add_btn_clicked();
+	/**
+	*	\brief Функция очистки очереди
+	*/
+	void clear_btn_clicked();
+	/**
+	*	\brief Функция удаления директивы из очереди
+	*/
+	void del_btn_clicked();
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
 	*	\param index - ссылка на индекс в модели средства отображения
