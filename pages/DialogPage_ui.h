@@ -52,6 +52,7 @@ public:
 	int getIndexFocusCommandFromChosenModel();
 	 /**
 	 *	\brief Функция возвращает время задержки директивы
+	 *	Также делает запрет на изменение времени задержки во время выполнения команд
 	 */
 	QTime getTimeDelay(int i);
 	 /**
@@ -62,6 +63,10 @@ public:
 	 *	\brief Функция обновления времени задержки
 	 */
 	void updateTime();
+	 /**
+	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
+	 */
+	void disableCommandTimeDelay();
 private:
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;

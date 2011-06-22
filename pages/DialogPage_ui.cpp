@@ -275,6 +275,7 @@ QWidget* DialogPage_ui::getTreePointer()
 {
 	return static_cast<QWidget*>(modules_tree);
 }
+
 Command* DialogPage_ui::getCommandWithParamsValues()
 {
 	if(current_command==NULL)
@@ -283,6 +284,7 @@ Command* DialogPage_ui::getCommandWithParamsValues()
 		current_command->params[i]->value = param_model->data(param_model->index(i,2),Qt::DisplayRole).toString();
 	return current_command;
 }
+
 void DialogPage_ui::addCommandToQueue()
 {
 		set_chosen_header();
@@ -296,35 +298,40 @@ void DialogPage_ui::addCommandToQueue()
 		chosen_list.push_back(tmpCommand);
 		chosen_model->invisibleRootItem()->appendRow(chosen_list);
 }
+
 void DialogPage_ui::deleteCommandFromChosenModel(int n)
 {
 	chosen_model->removeRow(n);
 }
+
 void DialogPage_ui::clearChosenModel()
 {
 	chosen_model->clear();
 	set_chosen_header();
 }
+
 int DialogPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	return chosen_table->currentIndex().row();
 }
+
 QTime DialogPage_ui::getTimeDelay(int i)
 {
 	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
 }
+
 void DialogPage_ui::changeCommandstatus()
 {
 	chosen_model->setData(chosen_model->index(0,1),"Выполняется");
 	chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
 }
+
 void DialogPage_ui::updateTime()
 {
 	for(int i=0;i<chosen_model->rowCount();i++)
 	{
 		if(chosen_model->data(chosen_model->index(i,1),Qt::DisplayRole).toString()== "В очереди")
 		{
-			
 			QTime time = chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
 			if(QTime(0,0,0,0).secsTo(time)>0)
 				time = time.addSecs(-1);
@@ -332,4 +339,9 @@ void DialogPage_ui::updateTime()
 			break;
 		}
 	}
+}
+
+void DialogPage_ui::disableCommandTimeDelay()
+{
+	chosen_model->item(0,0)->setEditable(false);
 }

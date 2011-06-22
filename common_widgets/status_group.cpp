@@ -6,14 +6,15 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	this->setObjectName(QString::fromUtf8("this"));
 	this->setTitle(tr("Статус"));
 
-    QSizePolicy sizePolicy1(QSizePolicy::Fixed, QSizePolicy::Fixed);
+   /* QSizePolicy sizePolicy1(QSizePolicy::Fixed, QSizePolicy::Fixed);
     sizePolicy1.setHorizontalStretch(0);
     sizePolicy1.setVerticalStretch(0);
     sizePolicy1.setHeightForWidth(this->sizePolicy().hasHeightForWidth());
     
 	this->setSizePolicy(sizePolicy1);
-    this->setMinimumSize(QSize(270, 250));
-    this->setMaximumSize(QSize(270, 250));
+    this->setMinimumSize(QSize(280, 250));
+    this->setMaximumSize(QSize(280, 250));*/
+	setFixedSize(280,250);
 
 	states_tbl = new QTableView(this);
 	states_tbl->setModel(&MKPASTATE::Instance());

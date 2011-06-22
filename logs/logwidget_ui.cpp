@@ -3,8 +3,9 @@
 
 Log_Widget::Log_Widget(QWidget *parent): QWidget(parent), logging(true), filtering(false)
 {
-	setMinimumSize(QSize(270, 400));
-    setMaximumSize(QSize(270, 400));
+	setFixedSize(280,400);
+	/*setMinimumSize(QSize(280, 400));
+    setMaximumSize(QSize(280, 400));*/
     QFont font;
     font.setPointSize(11);
     font.setBold(true);
@@ -12,19 +13,20 @@ Log_Widget::Log_Widget(QWidget *parent): QWidget(parent), logging(true), filteri
     verticalLayout_2 = new QVBoxLayout(this);
     verticalLayout_2->setSpacing(6);
     verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
-    QSizePolicy sizePolicy2(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    /*QSizePolicy sizePolicy2(QSizePolicy::Fixed, QSizePolicy::Expanding);
     sizePolicy2.setHorizontalStretch(0);
-    sizePolicy2.setVerticalStretch(0);
+    sizePolicy2.setVerticalStretch(0);*/
 
 	//Дерево фильтров
 	filter_tree = new QTreeWidget(this);
 	makeFilterTree();
-	filter_tree->setSizePolicy(sizePolicy2);
+	filter_tree->setFixedSize(270, 150);
+	/*filter_tree->setSizePolicy(sizePolicy2);
     filter_tree->setMinimumSize(QSize(270, 150));
-    filter_tree->setMaximumSize(QSize(270, 300));
+    filter_tree->setMaximumSize(QSize(270, 300));*/
     filter_tree->setFont(font);
     filter_tree->setHeaderHidden(true);
-    sizePolicy2.setHeightForWidth(filter_tree->sizePolicy().hasHeightForWidth());
+    //sizePolicy2.setHeightForWidth(filter_tree->sizePolicy().hasHeightForWidth());
     
     verticalLayout_2->addWidget(filter_tree);
 

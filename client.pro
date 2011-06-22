@@ -48,6 +48,7 @@ SOURCES  = 	main.cpp \
 			logs/logs_model.cpp \
 			logs/logwidget_ui.cpp
 
+
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4
 INCLUDEPATH += e:/boost_1_44_0

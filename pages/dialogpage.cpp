@@ -16,7 +16,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_clear_btn(), SIGNAL(clicked()),this,SLOT(clear_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
-	
+	connect(this,SIGNAL(changeButtonsStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus()));
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
 	Loki::Field<1>(w_list.back()) = 2;
@@ -59,22 +59,22 @@ void DialogPage::executionCommand()
 		QTime tmp_time;
 		tmp_time.start();
 		ui.changeCommandstatus();
-		QMessageBox::critical(0,exec_com->header,exec_com->name,QMessageBox::Ok);
+		//QMessageBox::critical(0,exec_com->header,exec_com->name,QMessageBox::Ok);
 		//dynamicCall(executive_com->header,values);
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);
 		if(commandQueue.count()>0)
 		{
+			ui.disableCommandTimeDelay();
 			int exe_time = tmp_time.elapsed(); 
 			int wait_time;
 			if(exe_time>commandQueue.first()->time_delay)
-				wait_time = 1;
+				wait_time = 0;
 			else
 				wait_time = commandQueue.first()->time_delay - exe_time;
 			exe_timer->start(wait_time);
 		}
 	}
-	
 }
 void DialogPage::exec_btn_clicked()
 {
@@ -91,6 +91,8 @@ void DialogPage::exec_btn_clicked()
 	}
 	else
 	{
+		emit changeButtonsStatus();
+		ui.disableCommandTimeDelay();
 		for(int i=0;i<commandQueue.count();i++)
 			commandQueue.at(i)->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(i)); 
 		update_timer->start(1000);
@@ -130,5 +132,8 @@ void DialogPage::updateCommandDelayTime()
 	if(commandQueue.count()>0)
 		ui.updateTime();
 	else
+	{
 		update_timer->stop();
+		emit changeButtonsStatus();
+	}
 }

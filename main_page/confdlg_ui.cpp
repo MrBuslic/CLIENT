@@ -32,7 +32,6 @@ void confdlg_ui::setUpDialog()
 
     pagesWidget = new QStackedWidget(host_widget);
 	pagesWidget->setMinimumWidth(300);
-
 	if(verticalLayout)
 		delete verticalLayout;
 

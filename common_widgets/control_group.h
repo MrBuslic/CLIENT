@@ -10,8 +10,9 @@
  */
 class control_group : public QGroupBox
 {
+	Q_OBJECT
 public:
-	control_group(QWidget *_parent);
+	control_group(QWidget *parent);
 	~control_group();
 
 private:

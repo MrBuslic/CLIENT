@@ -1,16 +1,16 @@
 #include "control_group.h"
 
-control_group::control_group(QWidget *_parent) : QGroupBox(_parent)
+control_group::control_group(QWidget *parent): QGroupBox(parent)
 {
     QVBoxLayout *tmp_vertical_layout = new QVBoxLayout;
 
 	setObjectName(QString::fromUtf8("control_group"));
-    setMinimumSize(QSize(270, 180));
-    setMaximumSize(QSize(270, 180));
+	setFixedSize(280,180);
+    /*setMinimumSize(QSize(280, 180));
+    setMaximumSize(QSize(280, 180));*/
     
 	exec_btn = new QPushButton(this);
     exec_btn->setObjectName(QString::fromUtf8("exec_btn"));
-    
 	return_btn = new QPushButton(this);
     return_btn->setObjectName(QString::fromUtf8("return_btn"));
     
@@ -56,7 +56,6 @@ control_group::control_group(QWidget *_parent) : QGroupBox(_parent)
     tmp_vertical_layout->addLayout(tmp_grid_layout);
     tmp_vertical_layout->addWidget(return_btn);
 
-
     setLayout(tmp_vertical_layout);
 }
 
@@ -66,16 +65,9 @@ control_group::~control_group()
 
 void control_group::changeButtonsStatus()
 {
-	if(exec_btn->isEnabled())
-	{
-		exec_btn->setEnabled(false);
-		save_btn->setEnabled(false);
-		load_btn->setEnabled(false);	
-	}
-	else
-	{
-		exec_btn->setEnabled(true);
-		save_btn->setEnabled(true);
-		load_btn->setEnabled(true);
-	}
+	bool status = !exec_btn->isEnabled();
+	exec_btn->setEnabled(status);
+	save_btn->setEnabled(status);
+	load_btn->setEnabled(status);	
+
 }

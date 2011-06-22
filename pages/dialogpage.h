@@ -21,6 +21,8 @@ private:
 	QTimer* exe_timer;
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
+signals:
+	void changeButtonsStatus();
 public slots:
 	/**
 	*	\brief Функция обновления времени задержки директивы 
