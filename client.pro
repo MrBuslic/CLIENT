@@ -7,7 +7,7 @@ QT += scripttools
 
 CONFIG += qaxcontainer
 
-TYPELIBS = Server/Debug/comapp.tlb
+TYPELIBS = Server/Release/comapp.tlb
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
 			main_page/confdlg_ui.h \
@@ -51,6 +51,6 @@ SOURCES  = 	main.cpp \
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4
-INCLUDEPATH += e:/boost_1_44_0
-INCLUDEPATH += e:/loki/include
+INCLUDEPATH += $$(BOOST_HOME)
+INCLUDEPATH += $$(LOKI_HOME)/include
 LIBS += -lqscintilla2
