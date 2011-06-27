@@ -44,7 +44,7 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 	if(role != Qt::DisplayRole)
 		return QVariant();
 
-	static const char* header[] = {"Модуль", " Устройство", "Сосотояние"};
+	static const char* header[] = {"Модуль", " Устройство", "Состояние"};
 
 	return header[section];
 }

@@ -2,6 +2,8 @@
 #define CONFIGDIALOG_H
 
 #include "confdlg_ui.h"
+#include "../logs/logs_model.h"
+#include "../monitor/mko_monitor.h"
 
 /**
  *	\brief Главное окно приложения
@@ -14,8 +16,10 @@ class ConfigDialog : public QWidget
 
 public:
     ConfigDialog(QWidget* parent = 0);
+	~ConfigDialog();
 public:
 	confdlg_ui ui;
+	Mko_Monitor* mko_monitor;
 public slots:
 	/**
 	 *	\brief Обработка переключения режима
@@ -25,8 +29,19 @@ public slots:
 	 *	\param previous - предыдущая страница режима
 	 */
 	void changePage(QListWidgetItem *current, QListWidgetItem *previous);
+	/**
+	*	\brief Р¤РѕСЂРјРёСЂРѕРІР°РЅРёРµ Р¶СѓСЂРЅР°Р»Р°
+	*	
+	*	\param str - СЃС‚СЂРѕРєР° СЃ РёРЅС„РѕСЂРјР°С†РёРµР№
+	*/
+	void mko_log(const QString& str);
+	/**
+	 *	\brief РћР±СЂР°Р±РѕС‚РєР° РѕС€РёР±РѕРє РјРѕРЅРёС‚РѕСЂР°
+	 *	
+	 *	\param error - СЃС‚СЂРѕРєР°, СЃРѕРґРµСЂР¶Р°С‰Р°СЏ РёРЅС„РѕСЂРјР°С†РёСЋ РѕР± РѕС€РёР±РєРµ
+	 */
+	void mkoMonitorError(const QString& error);
 };
-
 
 
 

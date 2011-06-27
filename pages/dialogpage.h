@@ -14,7 +14,7 @@ public:
     DialogPage(QWidget *parent = 0);
 private:
 	///Очередь директив на исполнение
-	QVector<Command*> commandQueue;
+	QList<Command*> commandQueue;
 	///Настройка графического интерфейса страницы
 	DialogPage_ui ui;
 	///Таймер запуска исполнения директив
@@ -52,6 +52,8 @@ public slots:
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
+	//TEST
+	void save_btn_clicked();
 	void modules_list_item_doubleclicked(const QModelIndex &index);
 	/**
 	*	\brief Функция обработки одинарного нажатия на элемент списка модулей

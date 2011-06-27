@@ -85,13 +85,10 @@ private:
 
 	QHBoxLayout *commands_layout;
 	QVBoxLayout *pageLayout;
-    QVBoxLayout *verticalLayout;
-	QHBoxLayout *horizontalLayout;
-    QHBoxLayout *horizontalLayout_2;
-    QHBoxLayout *horizontalLayout_3;
-	QHBoxLayout *horizontalLayout_4;
 	///Путь к модулю
     QLabel *path_lab;
+	///Имя текущей команды
+	QLabel *name_lab;
 	///Указатель на текущую команда
 	Command* current_command;
 	///Вектор указателей на модули

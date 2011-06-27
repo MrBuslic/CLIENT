@@ -27,10 +27,10 @@ void DialogPage_ui::setUpDialog()
     
 	//Главная "схема страницы"
 	pageLayout = new QVBoxLayout(host_widget);
-	
+
 	//Дерево модулей (формирование первой строки "схемы страницы")
-	horizontalLayout = new QHBoxLayout();
-    
+	QHBoxLayout* horizontalLayout = new QHBoxLayout();
+
 	modules_tree_model = new QStandardItemModel;
 	modules_tree_selection_model = new QItemSelectionModel(modules_tree_model);
 	modules_tree = new QTreeView(host_widget);
@@ -38,37 +38,40 @@ void DialogPage_ui::setUpDialog()
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
 	modules_tree->setFont(font);
-    modules_tree->setMinimumSize(QSize(250, 250));
-	modules_tree->setMaximumWidth(300);
-
+	
 	//Путь + лист модулей
-	verticalLayout = new QVBoxLayout();
 	
-	path_lab = new QLabel(host_widget);
+	path_lab = new QLabel;
     path_lab->setFont(font2);
-	
+	path_lab->setAlignment(Qt::AlignHCenter);
 
 	modules_list_model = new QStandardItemModel;
-	modules_list = new QListView(host_widget);
+	modules_list = new QListView();
 	modules_list->setModel(modules_list_model);
 	modules_list->setViewMode(QListView::IconMode);
 	modules_list->setIconSize(QSize(40, 40));
 	modules_list->setMovement(QListView::Static);
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
-    modules_list->setMinimumSize(QSize(0, 218));
-    modules_list->setMaximumSize(QSize(16777215, 218));
+    modules_list->setMinimumSize(180,200);
     modules_list->setFont(font);
-
-	verticalLayout->addWidget(path_lab);
-	verticalLayout->addWidget(modules_list);
 	
-	horizontalLayout->addWidget(modules_tree);
-	horizontalLayout->addLayout(verticalLayout);
+	QMainWindow* main = new QMainWindow;
+	main->setCentralWidget(modules_list);
+	main->setFixedHeight(230);
 
-	
+	QDockWidget* module_dock = new QDockWidget(main);
+	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
+	module_dock->setFeatures(QDockWidget::DockWidgetMovable);
+	module_dock->setWidget(modules_tree);
+	module_dock->setTitleBarWidget(path_lab);
+	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
+	module_dock->setMinimumWidth(800);
+	horizontalLayout->addWidget(main);
+
+
 	//Таблица параметров (2-ая строка страницы)
-	horizontalLayout_2 = new QHBoxLayout();
+	QHBoxLayout* horizontalLayout_2 = new QHBoxLayout();
 	
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
@@ -81,7 +84,7 @@ void DialogPage_ui::setUpDialog()
 	horizontalLayout_2->addWidget(param_table);
 	
 	//Таблица очереди команд (3-ая строка страницы)
-	horizontalLayout_3 = new QHBoxLayout();
+	QHBoxLayout* horizontalLayout_3 = new QHBoxLayout();
 
 	chosen_model = new QStandardItemModel;
     chosen_table = new QTableView(host_widget);
@@ -95,7 +98,7 @@ void DialogPage_ui::setUpDialog()
 	horizontalLayout_3->addWidget(chosen_table);
 
 	//Лист логов (4-ая строка страницы) Еще не подрубил
-	horizontalLayout_4 = new QHBoxLayout();
+	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
@@ -124,7 +127,11 @@ void DialogPage_ui::setUpDialog()
 	horizontalLayout_4->addWidget(dock);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
+	//Имя текщей команды
+	name_lab = new QLabel("Текущая команда: ");
+	name_lab->setFixedHeight(30);
 	pageLayout->addLayout(horizontalLayout);
+	pageLayout->addWidget(name_lab);
 	pageLayout->addLayout(horizontalLayout_2);
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
@@ -188,11 +195,14 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 //обновление списка
 void DialogPage_ui::renew_list(Module* module)
 {
+
+
 	current_list_module = module;
 	modules_list_model->clear();
 	//name_lab->setText("");
 	param_model->clear();
 	current_command = NULL;
+	name_lab->setText("Текущая команда: ");
 	set_param_header();
 	path_lab->setText(module->path);
 	//цикл по вложенным модулям иконка папки в окне
@@ -224,7 +234,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 			current_command = current_list_module->commands[tmp_ind];
 			param_model->clear();
 			set_param_header();
-			//name_lab->setText(current_command->name);// не могу вспомнить где это О_о
+			name_lab->setText("Текущая команда: " + current_command->name);
 			for (int i = 0;i<current_command->params.count();i++)
 			{
 				multiDelegate->setParam(current_command->params[i]);
@@ -249,7 +259,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		param_model->clear();
 		set_param_header();
 		current_command = NULL;
-		//name_lab->setText("");// не могу вспомнить где это О_о
+		name_lab->setText("Текущая команда: ");
 	}
 }
 
@@ -323,6 +333,10 @@ void DialogPage_ui::deleteCommandFromChosenModel(int n)
 void DialogPage_ui::clearChosenModel()
 {
 	chosen_model->clear();
+	if(current_command!=NULL)
+		name_lab->setText("Текущая команда: " + current_command->name);
+	else
+		name_lab->setText("Текущая команда: ");
 	set_chosen_header();
 }
 
@@ -338,6 +352,7 @@ QTime DialogPage_ui::getTimeDelay(int i)
 
 void DialogPage_ui::changeCommandstatus()
 {
+	name_lab->setText("Текущая команда: " + chosen_model->data(chosen_model->index(0,2),Qt::DisplayRole).toString());
 	chosen_model->setData(chosen_model->index(0,1),"Выполняется");
 	chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
 }

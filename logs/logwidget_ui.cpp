@@ -1,83 +1,58 @@
 #include "logwidget_ui.h"
 #include <QTextStream>
 
-Log_Widget::Log_Widget(QWidget *parent): QWidget(parent), logging(true), filtering(false)
+Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
-	setFixedSize(280,400);
-	/*setMinimumSize(QSize(280, 400));
-    setMaximumSize(QSize(280, 400));*/
+	setFixedSize(327,400);
+	setTitle("Управление фильтрами");
+
     QFont font;
     font.setPointSize(11);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
-    verticalLayout_2 = new QVBoxLayout(this);
-    verticalLayout_2->setSpacing(6);
-    verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
-    /*QSizePolicy sizePolicy2(QSizePolicy::Fixed, QSizePolicy::Expanding);
-    sizePolicy2.setHorizontalStretch(0);
-    sizePolicy2.setVerticalStretch(0);*/
 
-	//Дерево фильтров
+	//v_layout->addWidget(new QLabel("Дерево фильтров"));
+
 	filter_tree = new QTreeWidget(this);
+	filter_tree->setGeometry(15,20,300,180);
 	makeFilterTree();
-	filter_tree->setFixedSize(270, 150);
-	/*filter_tree->setSizePolicy(sizePolicy2);
-    filter_tree->setMinimumSize(QSize(270, 150));
-    filter_tree->setMaximumSize(QSize(270, 300));*/
     filter_tree->setFont(font);
     filter_tree->setHeaderHidden(true);
-    //sizePolicy2.setHeightForWidth(filter_tree->sizePolicy().hasHeightForWidth());
-    
-    verticalLayout_2->addWidget(filter_tree);
 
     filter_group = new QGroupBox(this);
-    filter_group->setObjectName(QString::fromUtf8("filter_group"));
-    filter_group->setMinimumSize(QSize(270, 180));
-    filter_group->setMaximumSize(QSize(270, 180));
-    prot_radio = new QRadioButton(filter_group);
-    prot_radio->setObjectName(QString::fromUtf8("prot_radio"));
-    prot_radio->setGeometry(QRect(5, 20, 90, 17));
-    log_radio = new QRadioButton(filter_group);
-    log_radio->setObjectName(QString::fromUtf8("log_radio"));
-    log_radio->setGeometry(QRect(5, 40, 82, 17));
-    filter_edit = new QLineEdit(filter_group);
-    filter_edit->setObjectName(QString::fromUtf8("filter_edit"));
-    filter_edit->setGeometry(QRect(100, 110, 163, 20));
-    contain_box = new QCheckBox(filter_group);
-    contain_box->setObjectName(QString::fromUtf8("contain_box"));
-    contain_box->setGeometry(QRect(5, 110, 100, 16));
-    filter_lab = new QLabel(filter_group);
-    filter_lab->setObjectName(QString::fromUtf8("filter_lab"));
-    filter_lab->setGeometry(QRect(15, 110, 100, 16));
-    filterlog_btn = new QPushButton(filter_group);
-    filterlog_btn->setObjectName(QString::fromUtf8("filterlog_btn"));
-    filterlog_btn->setGeometry(QRect(32, 140, 92, 23));
-    cancelfilter_btn = new QPushButton(filter_group);
-    cancelfilter_btn->setObjectName(QString::fromUtf8("cancelfilter_btn"));
-    cancelfilter_btn->setGeometry(QRect(142, 140, 92, 23));
-    savelog_btn = new QPushButton(filter_group);
-    savelog_btn->setObjectName(QString::fromUtf8("savelog_btn"));
-    savelog_btn->setGeometry(QRect(100, 50, 163, 23));
-    clearlog_btn = new QPushButton(filter_group);
-    clearlog_btn->setObjectName(QString::fromUtf8("clearlog_btn"));
-    clearlog_btn->setGeometry(QRect(100, 80, 163, 23));
-    run_stop_logging_btn = new QPushButton(filter_group);
-    run_stop_logging_btn->setObjectName(QString::fromUtf8("run_stop_logging_btn"));
-    run_stop_logging_btn->setGeometry(QRect(100, 20, 163, 23));
-	run_stop_logging_btn->setText(tr("Приостановить"));
-	//******************************************************************
-	filter_group->setTitle(tr("Управление протоколом"));
-    prot_radio->setText(tr("протокол"));
-    log_radio->setText(tr("журнал"));
-    //contain_box->setText(tr("содержит"));
-    filter_lab->setText(tr("Содержит"));
-    contain_box->hide();
-    filterlog_btn->setText(tr("Применить"));
-	cancelfilter_btn->setText(tr("Отмена"));
-    savelog_btn->setText(tr("Сохранить протокол"));
-    clearlog_btn->setText(tr("Очистить"));
+    filter_group->setFixedSize(300, 180);
+	filter_group->setTitle("Управление протоколом");
+    filter_group->setGeometry(15,210,300,180);
 
-    verticalLayout_2->addWidget(filter_group);
+	prot_radio = new QRadioButton("Протокол",filter_group);
+    prot_radio->setGeometry(QRect(15, 20, 90, 17));
+
+    log_radio = new QRadioButton("Журнал",filter_group);
+    log_radio->setGeometry(QRect(15, 40, 82, 17));
+   
+	filter_edit = new QLineEdit(filter_group);
+	filter_edit->setGeometry(QRect(120, 110, 163, 20));
+
+    contain_box = new QCheckBox(filter_group);
+    contain_box->setGeometry(QRect(15, 110, 100, 16));
+	contain_box->hide();
+    filter_lab = new QLabel("Содержит",filter_group);
+    filter_lab->setGeometry(QRect(25, 110, 100, 16));
+
+    filterlog_btn = new QPushButton("Применить",filter_group);
+    filterlog_btn->setGeometry(QRect(42, 140, 92, 23));
+
+    cancelfilter_btn = new QPushButton("Отмена",filter_group);
+    cancelfilter_btn->setGeometry(QRect(162, 140, 92, 23));
+
+    savelog_btn = new QPushButton("Сохранить протокол",filter_group);
+    savelog_btn->setGeometry(QRect(120, 50, 163, 23));
+
+    clearlog_btn = new QPushButton("Очистить",filter_group);
+	clearlog_btn->setGeometry(QRect(120, 80, 163, 23));
+
+    run_stop_logging_btn = new QPushButton("Приостановить",filter_group);
+    run_stop_logging_btn->setGeometry(QRect(120, 20, 163, 23));
 
     prot_radio->setChecked(true);
 

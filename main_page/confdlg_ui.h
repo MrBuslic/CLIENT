@@ -47,7 +47,7 @@ public:
 	void InsertPanelWidget(QWidget* widget, int index)
 	{
 		widget->show();
-		verticalLayout->insertWidget( index, widget);
+		verticalLayout->insertWidget( index, widget,0,Qt::AlignCenter);
 	}
 	/**
 	 *	\brief Удаление панели с указанным индексом из списка панелей управляющей панели главного окна

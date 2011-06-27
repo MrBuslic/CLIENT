@@ -5,7 +5,6 @@
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
-	
 	connect(ui.getTreePointer(), SIGNAL(clicked(QModelIndex)),this,SLOT(tree_item_clicked(QModelIndex)));
 	connect(ui.getListPointer(), SIGNAL(clicked(QModelIndex)),this,SLOT(modules_list_item_clicked(QModelIndex)));
     connect(ui.getListPointer(), SIGNAL(doubleClicked(QModelIndex)),this,SLOT(modules_list_item_doubleclicked(QModelIndex)));
@@ -18,7 +17,9 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_clear_btn(), SIGNAL(clicked()),this,SLOT(clear_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
+	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
 	connect(this,SIGNAL(changeButtonsStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus()));
+	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
 	Loki::Field<1>(w_list.back()) = 2;
@@ -119,7 +120,7 @@ void DialogPage::clear_btn_clicked()
 void DialogPage::del_btn_clicked()
 {
 	int n = ui.getIndexFocusCommandFromChosenModel();
-	commandQueue.remove(n);
+	commandQueue.removeAt(n);
 	ui.deleteCommandFromChosenModel(n);
 	if(n==0)
 	{
@@ -138,4 +139,8 @@ void DialogPage::updateCommandDelayTime()
 		update_timer->stop();
 		emit changeButtonsStatus();
 	}
+}
+void DialogPage::save_btn_clicked()
+{
+
 }

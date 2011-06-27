@@ -10,6 +10,7 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 
 	connect(&srv, SIGNAL(SelfTestPassed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
 	connect(&srv, SIGNAL(SelfTestFailed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
+	connect(this,SIGNAL(test(QVariantList)),this,SLOT(ttt(QVariantList)));
 }
 
 void init_dialog::paintEvent(QPaintEvent *)
@@ -33,10 +34,8 @@ void init_dialog::test_mkpa()
 	N = 0;
 	int count = 0;
 	QVariantList modules_list = testDialog.GetModulesForTest(count);
-
 	ui.TestStarted(count);
 	srv.TestModules(modules_list);
-
 	accept();
 }
 //Функция запуска без тестирования МКПА
@@ -49,5 +48,5 @@ void init_dialog::no_test_mkpa()
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
 	d_info.SetModuleState(module, device, Msg);
-	ui.NthTestFinished(++N);
+	ui.NthTestFinished(++N,Msg);
 }

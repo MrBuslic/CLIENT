@@ -28,8 +28,9 @@ HEADERS  = 	AppServer.h \
 			delegates/table_for_delegate.h \
 			logs/logs_model.h \
 			logs/logwidget_ui.h \
-			logs/proxy.h
-
+			logs/proxy.h \
+			omnibus_libary/omnibus.h \
+			monitor/mko_monitor.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			main_page/confdlg_ui.cpp \
@@ -48,11 +49,16 @@ SOURCES  = 	main.cpp \
 			delegates/table_for_delegate.cpp \
 			logs/logs_model.cpp \
 			logs/logwidget_ui.cpp \
-			logs/proxy.cpp
-
+			logs/proxy.cpp \
+			omnibus_libary/omnibus.cpp \
+			monitor/mko_monitor.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
+
+INCLUDEPATH += $$(OMNIBUS_HOME)/INCLUDE
 LIBS += -lqscintilla2
+LIBS += -l$$(OMNIBUS_HOME)/LIB/BTI1553
+LIBS += -l$$(OMNIBUS_HOME)/LIB/BTICARD

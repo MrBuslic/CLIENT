@@ -50,7 +50,7 @@ public:
 	///Значение по умолачанию
 	QString default_value;
 	///Список элементов матрицы(параметров)
-	QVector<com_param*> matrix_params;
+	QList<com_param*> matrix_params;
 };
 
 /**
@@ -70,7 +70,7 @@ public:
 	///Заголовок директивы
 	QString header;
 	///Список параметров
-	QVector<com_param*> params;
+	QList<com_param*> params;
 	///Время задержки
 	int time_delay;
 };
@@ -91,9 +91,9 @@ public:
 
 	}
 	///Список внутренних модулей
-	QVector<Module*> children;
+	QList<Module*> children;
 	///Список директив
-	QVector<Command*> commands;
+	QList<Command*> commands;
 	///Указатель на вышестоящий модуль
 	Module* parent;
 	///Состояние модуля

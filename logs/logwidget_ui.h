@@ -10,7 +10,7 @@
  *	
  *	
  */
-class Log_Widget : public QWidget
+class Log_Widget : public QGroupBox
 {
 	Q_OBJECT
 public:
@@ -40,8 +40,6 @@ public:
 	QPushButton *run_stop_logging_btn;
 	///Кнопка сравнения
 	QPushButton *compare_btn;
-
-    QVBoxLayout *verticalLayout_2;
 
     QGroupBox *filter_group;
 

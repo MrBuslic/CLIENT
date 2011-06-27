@@ -3,30 +3,30 @@
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
-	this->setObjectName(QString::fromUtf8("this"));
 	this->setTitle(tr("Ñòàòóñ"));
+	QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
 
-   /* QSizePolicy sizePolicy1(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    sizePolicy1.setHorizontalStretch(0);
-    sizePolicy1.setVerticalStretch(0);
-    sizePolicy1.setHeightForWidth(this->sizePolicy().hasHeightForWidth());
-    
-	this->setSizePolicy(sizePolicy1);
-    this->setMinimumSize(QSize(280, 250));
-    this->setMaximumSize(QSize(280, 250));*/
-	setFixedSize(280,250);
+	setFixedSize(327,205);
 
 	states_tbl = new QTableView(this);
+	states_tbl->verticalHeader()->hide();
+	states_tbl->setWordWrap(false);
 	states_tbl->setModel(&MKPASTATE::Instance());
+	states_tbl->setFont(font);
+	states_tbl->setColumnWidth(0,100);
+	states_tbl->setColumnWidth(1,100);
+	states_tbl->setColumnWidth(2,100);
+
 
 	verticalLayout_4 = new QVBoxLayout(this);
     verticalLayout_4->setSpacing(6);
     verticalLayout_4->setContentsMargins(11, 11, 11, 11);
-    verticalLayout_4->setObjectName(QString::fromUtf8("verticalLayout_4"));
     
 	verticalLayout_5 = new QVBoxLayout();
     verticalLayout_5->setSpacing(6);
-    verticalLayout_5->setObjectName(QString::fromUtf8("verticalLayout_5"));
 	verticalLayout_5->addWidget(states_tbl);
 
     verticalLayout_4->addLayout(verticalLayout_5);
@@ -35,9 +35,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 
     verticalLayout_4->addItem(verticalSpacer);
 
-    test_btn = new QPushButton(this);
-    test_btn->setObjectName(QString::fromUtf8("test_btn"));
-    test_btn->setText(tr("Ïðîòåñòèðîâàòü ÌÊÏÀ"));
+    test_btn = new QPushButton("Ïðîòåñòèðîâàòü ÌÊÏÀ",this);
     verticalLayout_4->addWidget(test_btn);
 	
     //*********red***************
@@ -78,9 +76,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     font3.setBold(true);
     font3.setWeight(75);
 
-    emergency_btn = new QPushButton(this);
-    emergency_btn->setObjectName(QString::fromUtf8("emergency_btn"));
-	emergency_btn->setText(tr("ÀÂÀÐÈÉÍÛÉ ÎÑÒÀÍÎÂ"));
+    emergency_btn = new QPushButton("ÀÂÀÐÈÉÍÛÉ ÎÑÒÀÍÎÂ",this);
 	emergency_btn->setFont(font3);
 
     verticalLayout_4->addWidget(emergency_btn);

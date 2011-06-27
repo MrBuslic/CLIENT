@@ -25,9 +25,9 @@ testOptionsDialog::testOptionsDialog(QWidget *parent) : QDialog(parent), ui(this
 }
 void testOptionsDialog::buildTree()
 {
-	AppServer& srv = TheServer::Instance();
+	//AppServer& srv = TheServer::Instance();
 
-	ui.makeTree(srv.Modules());
+	ui.makeTree(TheServer::Instance().Modules());
 }
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )

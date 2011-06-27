@@ -35,7 +35,7 @@ public:
 	 *	Элементы управления формы, отвечающие за отображение процесса тестирования уведомляются, что Nое устройство протестировано
 	 *	\param N - индекс протестированного устройства
 	 */
-	void NthTestFinished(int N);
+	void NthTestFinished(int N,QString msg);
 private:
 	QPushButton* test_button;
 	QPushButton* test_options_button;
@@ -44,5 +44,6 @@ private:
 	QProgressBar *progressBar;
 private:
 	QDialog* host_widget;
+
 };
 #endif

@@ -21,6 +21,7 @@ void init_dlg_ui::setUpDialog()
 	test_button->setGeometry(QRect(50, 510, 181, 23));
 	QObject::connect(test_button, SIGNAL(clicked()), host_widget, SLOT(test_mkpa()));
 
+
 	init_button = new QPushButton(host_widget);
 	init_button->setText(QObject::tr("Вход без тестирования"));
 	init_button->setGeometry(QRect(450, 510, 181, 23));
@@ -44,16 +45,27 @@ void init_dlg_ui::setUpDialog()
 
 void init_dlg_ui::TestStarted(int num_modules)
 {
-	progressBar->setHidden(false);
 	progressBar->setMaximum(num_modules);
+	
+	progressBar->show();
+	test_button->hide();
+	init_button->hide();
+	test_options_button->hide();
+	status_lab->setText("Тестирование МКПА ...");
+	status_lab->show();
+	QApplication::processEvents();
 }
 
-void init_dlg_ui::NthTestFinished(int N)
+void init_dlg_ui::NthTestFinished(int N,QString msg)
 {
 	if(N < progressBar->maximum())
+	{
+		status_lab->setText(msg);
 		progressBar->setValue(N);
+	}
 	else
 	{
+		status_lab->hide();
 		progressBar->setHidden(true);
 		//progressBar->setValue(0);
 	}

@@ -4,17 +4,24 @@
 
 TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 {
+	QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+	setFont(font);
+
 	addButton = new QPushButton(tr("Добавить"));
-	addButton->setFixedWidth(100);
+	addButton->setFixedWidth(120);
 
 	acceptButton = new QPushButton(tr("Подтвердить"));
-	acceptButton->setFixedWidth(100);
+	acceptButton->setFixedWidth(120);
 
 	list_model = new QStandardItemModel;
 
 	list = new QListView;
-	list->setFixedWidth(150);
+	list->setFixedWidth(120);
 	list->setModel(list_model);
+	list->setFont(font);
 
 	key_model = new QStandardItemModel;	
 	key_model->setColumnCount(1);
@@ -25,7 +32,7 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 	key->setModel(key_model);
 	key->verticalHeader()->hide();
 	key->horizontalHeader()->hide();
-
+	key->setFont(font);
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	QVBoxLayout* v_layout = new QVBoxLayout;
 	QVBoxLayout* center_v_layout = new QVBoxLayout;
@@ -35,22 +42,30 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 	table_model->setRowCount(1);
 
 	tv = new QTableView(this);
-	tv->setFixedHeight(50);
+	tv->setFixedHeight(59);
 	tv->verticalHeader()->hide();
 	tv->setModel(table_model);
 	for(int i =0; i<tv_columns;i++)
 		tv->setColumnWidth(i,50);
 	tv->setMinimumWidth(52);
 	tv->setFixedWidth(tv_columns*50+2);
+	tv->setFont(font);
+
 	label = new QLabel("Введите значение");
+	label->setFixedWidth(135);
+	center_v_layout->addItem(new QSpacerItem(5,10,QSizePolicy::Minimum, QSizePolicy::Expanding));
 	center_v_layout->addWidget(label);
 	center_v_layout->addWidget(key,0,Qt::AlignCenter);
 	center_v_layout->addWidget(addButton,0,Qt::AlignCenter);
 	center_v_layout->addWidget(acceptButton,0,Qt::AlignCenter);
 
-	v_layout->addWidget(new QLabel("Заполните матрицу"));
-	v_layout->addWidget(tv,0,Qt::AlignTop);
-	v_layout->addItem(new QSpacerItem(20,40,QSizePolicy::Minimum, QSizePolicy::Expanding));
+	QLabel* matrix_label = new QLabel("Заполните \n матрицу");
+	matrix_label->setAlignment(Qt::AlignCenter);
+
+	v_layout->addItem(new QSpacerItem(5,10,QSizePolicy::Minimum, QSizePolicy::Expanding));
+	v_layout->addWidget(matrix_label);
+	v_layout->addWidget(tv,0,Qt::AlignCenter);
+	v_layout->addItem(new QSpacerItem(13,26,QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 	h_layout->addWidget(list);
 	h_layout->addLayout(center_v_layout);
@@ -58,9 +73,9 @@ TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
 
 	this->setLayout(h_layout);
 	if(tv_columns>1)
-		this->setFixedSize(list->width()+addButton->width()+tv->width()+30,150);
+		this->setFixedSize(list->width()+addButton->width()+tv->width()+50,145);
 	else
-		this->setFixedSize(list->width()+addButton->width()+tv->width()+80,150);
+		this->setFixedSize(list->width()+addButton->width()+tv->width()+80,125);
 	connect(addButton,SIGNAL(clicked()),this,SLOT(addButton_clicked()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 

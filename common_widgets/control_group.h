@@ -42,6 +42,10 @@ public:
 	{
 		return del_btn;
 	}
+	QPushButton* get_save_btn() const
+	{
+		return save_btn;
+	}
 public slots:
 	void changeButtonsStatus();
 };
