@@ -203,12 +203,12 @@ void Log_Widget::run_stop_logging()
 	if (logging)
 	{
 		run_stop_logging_btn->setText(tr("Приостановить"));
-		LOGSMODEL::Instance().disable_filters();
+		LOGSMODEL::Instance().enable_filters(true);
 	}
 	else
 	{
 		run_stop_logging_btn->setText(tr("Возобновить"));
-		LOGSMODEL::Instance().backup_filters();
+		LOGSMODEL::Instance().enable_filters(false);
 	}
 }
 
@@ -223,7 +223,7 @@ void Log_Widget::filterlog_btn_clicked()
 	else
 	{*/
 		filtering = true;
-		LOGSMODEL::Instance().backup_filters();
+		LOGSMODEL::Instance().enable_filters(true);
 		radio_clicked();
 	//}
 }
@@ -232,7 +232,7 @@ void Log_Widget::filterlog_btn_clicked()
 void Log_Widget::cancelfilter_btn_clicked()
 {
 	filtering = false;
-	LOGSMODEL::Instance().disable_filters();
+	LOGSMODEL::Instance().enable_filters(false);
 }
 //Функция добавления фильтра
 void Log_Widget::addUserFilter(QString text)
@@ -256,7 +256,7 @@ void Log_Widget::savelog_btn_clicked()
 	LOGSMODEL::Instance().addData("Журнал тест 2");
 	LOGSMODEL::Instance().addData("Протокол тест 1");
 	LOGSMODEL::Instance().addData("Протокол тест 2");
-	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
-		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
+/*	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
+		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;*/
 	_file.close();
 }

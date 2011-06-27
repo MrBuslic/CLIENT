@@ -100,9 +100,25 @@ void DialogPage_ui::setUpDialog()
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
+	
 	log_view = new QListView;
-	log_view->setModel(&LOGSMODEL::Instance());
+
+	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
+	mmm->setDynamicSortFilter(true);
+	mmm->setFilterRegExp(".*");
+	mmm->setSourceModel(&LOGSMODEL::Instance());
+	log_view->setModel(mmm);
+
+	proxyModel = new MSortFilterProxyModel(host_widget);
+	proxyModel->setDynamicSortFilter(true);
+	proxyModel->setFilterKeyColumn(0);
+
+	LOGSMODEL::Instance().setFilterProxy(proxyModel);
+	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+	log_view->setModel(proxyModel);
+
 	log_view->setFlow(QListView::TopToBottom);
+	
 	dock->setWidget(log_view);
 
 	horizontalLayout_4->addWidget(dock);

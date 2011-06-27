@@ -1,3 +1,5 @@
+#include "../AppServer.h"
+
 #include "dialogpage.h"
 #include "../logs/logwidget_ui.h"
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
@@ -48,19 +50,19 @@ void DialogPage::executionCommand()
 	if(commandQueue.count()>0)
 	{
 		Command* exec_com = commandQueue.first();
-		QString values;
+		QVariantList values;
 		int n=exec_com->params.count();
 		for(int i=0;i<n;i++)
-		{
-			values+=exec_com->params[i]->value;
-			if(i!= n-1)
-				values+=",";
-		}
+			values.push_back(exec_com->params[i]->value == "" ? "null" : exec_com->params[i]->value);
+
 		QTime tmp_time;
 		tmp_time.start();
 		ui.changeCommandstatus();
-		//QMessageBox::critical(0,exec_com->header,exec_com->name,QMessageBox::Ok);
-		//dynamicCall(executive_com->header,values);
+
+		QVariant res = TheServer::Instance().dynamicCall(exec_com->header.toAscii(), values);
+		QString msg("%1 вернул %2");
+		LOGSMODEL::Instance().addData(msg.arg(exec_com->header).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);
 		if(commandQueue.count()>0)

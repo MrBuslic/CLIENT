@@ -27,7 +27,8 @@ HEADERS  = 	AppServer.h \
 			delegates/multi_delegate.h \
 			delegates/table_for_delegate.h \
 			logs/logs_model.h \
-			logs/logwidget_ui.h
+			logs/logwidget_ui.h \
+			logs/proxy.h
 
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
@@ -46,7 +47,8 @@ SOURCES  = 	main.cpp \
 			delegates/multi_delegate.cpp \
 			delegates/table_for_delegate.cpp \
 			logs/logs_model.cpp \
-			logs/logwidget_ui.cpp
+			logs/logwidget_ui.cpp \
+			logs/proxy.cpp
 
 
 RESOURCES   += configdialog.qrc

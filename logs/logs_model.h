@@ -9,6 +9,8 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
+#include "proxy.h"
+
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
@@ -16,11 +18,12 @@ typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
 /**
  *	\brief Описание модели данных сообщений
  */
-class Logs_Model : public QAbstractListModel, boost::noncopyable
+class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
 {
 	Q_OBJECT
 
-private:
+/*private:*/
+public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 
 	Logs_Model(QObject* parent = NULL) : QAbstractListModel(parent)
@@ -41,7 +44,7 @@ private:
 	~Logs_Model(){};
 
 public:
-	
+	void setFilterProxy(MSortFilterProxyModel* proxyModel);
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели
@@ -83,13 +86,9 @@ public:
 	*/
 	void remove_filter(QString text);
 	/**
-	*	\brief Функция отключения режима фильтрации
+	*	\brief Функция включения режима фильтрации
 	*/
-	void disable_filters();
-	/**
-	*	\brief Функция возврата к предыдущему списку фильтров
-	*/
-	void backup_filters();
+	void enable_filters(bool enable);
 	/**
 	*	\brief Функция возвращает текущие настройки нтерфейса фильтров
 	*/
@@ -107,12 +106,10 @@ private:
 	QStringList logs;
 	///Список всех поступивших сообщений
 	QStringList full_logs;
-	//Список фильтров
-	QStringList filters;
-	///Временный список фильтров
-	QStringList tmp_filters;
 	///Натсройки нтерфейса фильтров
 	QSettings* filters_settings;
+
+	MSortFilterProxyModel* proxy; 
 };
 
 

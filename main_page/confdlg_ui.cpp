@@ -45,7 +45,7 @@ void confdlg_ui::setUpDialog()
 
 //	AddPage<DialogPage>("Автомат",   ":/images/auto.PNG"   );
 	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
-	AddPage<DialogPage>("Диалог",    ":/images/archive.PNG");
+//	AddPage<DialogPage>("Диалог",    ":/images/archive.PNG");
 //	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
 //	AddPage<DialogPage>("Редактор",  ":/images/editor.PNG" );
 //	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");

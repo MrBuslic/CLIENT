@@ -4,6 +4,7 @@
 #include <QtGui>
 #include "../tmp/modcompar.h"
 #include "../delegates/multi_delegate.h"
+#include "../logs/logs_model.h"
 
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -68,6 +69,7 @@ public:
 	 */
 	void disableCommandTimeDelay();
 private:
+	Logs_Model* tttt;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей
@@ -79,6 +81,8 @@ private:
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
     
+	MSortFilterProxyModel* proxyModel;
+
 	QHBoxLayout *commands_layout;
 	QVBoxLayout *pageLayout;
     QVBoxLayout *verticalLayout;
