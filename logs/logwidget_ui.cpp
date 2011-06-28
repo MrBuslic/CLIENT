@@ -3,7 +3,7 @@
 
 Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
-	setFixedSize(327,400);
+	setFixedSize(450,400);
 	setTitle("Управление фильтрами");
 
     QFont font;
@@ -11,50 +11,65 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 
-	//v_layout->addWidget(new QLabel("Дерево фильтров"));
-
+	QVBoxLayout* v_layout = new QVBoxLayout(this);
+	
 	filter_tree = new QTreeWidget(this);
-	filter_tree->setGeometry(15,20,300,180);
 	makeFilterTree();
     filter_tree->setFont(font);
     filter_tree->setHeaderHidden(true);
-
+	
     filter_group = new QGroupBox(this);
-    filter_group->setFixedSize(300, 180);
+    filter_group->setFixedSize(423, 180);
 	filter_group->setTitle("Управление протоколом");
-    filter_group->setGeometry(15,210,300,180);
+	
+	QVBoxLayout* v_layout2 = new QVBoxLayout(filter_group);
+	
+	QVBoxLayout* v_layout3 = new QVBoxLayout;
 
-	prot_radio = new QRadioButton("Протокол",filter_group);
-    prot_radio->setGeometry(QRect(15, 20, 90, 17));
+	prot_radio = new QRadioButton("Протокол");
+    log_radio = new QRadioButton("Журнал");
+	filter_lab = new QLabel("Содержит");
 
-    log_radio = new QRadioButton("Журнал",filter_group);
-    log_radio->setGeometry(QRect(15, 40, 82, 17));
-   
+	v_layout3->addWidget(prot_radio);
+	v_layout3->addWidget(log_radio);
+	v_layout3->addSpacerItem(new QSpacerItem(13,26,QSizePolicy::Minimum, QSizePolicy::Expanding));
+	v_layout3->addWidget(filter_lab);
+	
+	QVBoxLayout* v_layout4 = new QVBoxLayout;
+
 	filter_edit = new QLineEdit(filter_group);
-	filter_edit->setGeometry(QRect(120, 110, 163, 20));
-
-    contain_box = new QCheckBox(filter_group);
-    contain_box->setGeometry(QRect(15, 110, 100, 16));
-	contain_box->hide();
-    filter_lab = new QLabel("Содержит",filter_group);
-    filter_lab->setGeometry(QRect(25, 110, 100, 16));
-
-    filterlog_btn = new QPushButton("Применить",filter_group);
-    filterlog_btn->setGeometry(QRect(42, 140, 92, 23));
-
-    cancelfilter_btn = new QPushButton("Отмена",filter_group);
-    cancelfilter_btn->setGeometry(QRect(162, 140, 92, 23));
-
+	run_stop_logging_btn = new QPushButton("Приостановить",filter_group);
     savelog_btn = new QPushButton("Сохранить протокол",filter_group);
-    savelog_btn->setGeometry(QRect(120, 50, 163, 23));
-
     clearlog_btn = new QPushButton("Очистить",filter_group);
-	clearlog_btn->setGeometry(QRect(120, 80, 163, 23));
 
-    run_stop_logging_btn = new QPushButton("Приостановить",filter_group);
-    run_stop_logging_btn->setGeometry(QRect(120, 20, 163, 23));
+	v_layout4->addWidget(run_stop_logging_btn);
+	v_layout4->addWidget(savelog_btn);
+	v_layout4->addWidget(clearlog_btn);
+	v_layout4->addWidget(filter_edit);
 
-    prot_radio->setChecked(true);
+   /* contain_box = new QCheckBox(filter_group);
+    contain_box->setGeometry(QRect(15, 110, 100, 16));
+	contain_box->hide();*/
+
+	QHBoxLayout* h_layout = new QHBoxLayout;
+	h_layout->addLayout(v_layout3);
+	h_layout->addLayout(v_layout4);
+
+	QHBoxLayout* h_layout2 = new QHBoxLayout;
+	
+    filterlog_btn = new QPushButton("Применить",filter_group);
+    cancelfilter_btn = new QPushButton("Отмена",filter_group);
+
+	h_layout2->addWidget(filterlog_btn);
+	h_layout2->addWidget(cancelfilter_btn);
+	
+	v_layout2->addLayout(h_layout);
+	v_layout2->addLayout(h_layout2);
+
+	prot_radio->setChecked(true);
+
+	v_layout->addWidget(filter_tree);
+	v_layout->addWidget(filter_group);
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
     connect(prot_radio, SIGNAL(clicked()), this, SLOT(radio_clicked()));
@@ -140,14 +155,6 @@ void Log_Widget::makeFilterTree()
 	}
 }
 
-//Функция вывода строки на экран
-void Log_Widget::show_line(QString str)
-{
-	if(!filtering)
-		return;
-	LOGSMODEL::Instance().addData(str);
-}
-
 //Функция очистки окна вывода сообщений
 void Log_Widget::clearlog_btn_clicked()
 {
@@ -157,18 +164,7 @@ void Log_Widget::clearlog_btn_clicked()
 //Функция обработки смены типа выводимых сообщений: журнал,протокол
 void Log_Widget::radio_clicked()
 {	
-	if(!filtering)
-		return;
-	if(log_radio->isChecked())
-	{
-		LOGSMODEL::Instance().remove_filter("Протокол");
-		LOGSMODEL::Instance().add_filter("Журнал");
-	}
-	else
-	{
-		LOGSMODEL::Instance().remove_filter("Журнал");
-		LOGSMODEL::Instance().add_filter("Протокол");
-	}
+	LOGSMODEL::Instance().changeType();
 }
 
 //Функция отключения журнала и протокола
@@ -199,7 +195,6 @@ void Log_Widget::filterlog_btn_clicked()
 	{*/
 		filtering = true;
 		LOGSMODEL::Instance().enable_filters(true);
-		radio_clicked();
 	//}
 }
 
@@ -215,8 +210,11 @@ void Log_Widget::addUserFilter(QString text)
 	if(filtering)
 	{	
 		LOGSMODEL::Instance().remove_filter(previousText);
-		LOGSMODEL::Instance().add_filter(text);
-		editPreviousText = text;
+		if(text!="")
+		{
+			LOGSMODEL::Instance().add_filter(text);
+			previousText = text;
+		}
 	}
 }
 
@@ -227,11 +225,13 @@ void Log_Widget::savelog_btn_clicked()
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
 	in.setCodec("utf-8");
-	LOGSMODEL::Instance().addData("Журнал тест 1");
-	LOGSMODEL::Instance().addData("Журнал тест 2");
-	LOGSMODEL::Instance().addData("Протокол тест 1");
-	LOGSMODEL::Instance().addData("Протокол тест 2");
-/*	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
-		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;*/
+	if(!prot_radio->isChecked())
+		LOGSMODEL::Instance().changeType();
+	/*LOGSMODEL::Instance().addLog("Журнал тест 1");
+	LOGSMODEL::Instance().addLog("Журнал тест 2");
+	LOGSMODEL::Instance().addLog("Протокол тест 1");
+	LOGSMODEL::Instance().addLog("Протокол тест 2");*/
+	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
+		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
 	_file.close();
 }

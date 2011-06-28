@@ -12,14 +12,10 @@ public:
 	QString err_msg;
 	void run()
 	{	
-		CoInitialize(NULL);
-		{
-			
-		}
-		//CoUninitialize();
+		
 	}
-	
 };
+
 
 int main(int argc, char *argv[])
 {
@@ -29,9 +25,10 @@ int main(int argc, char *argv[])
     QTextCodec::setCodecForTr(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
 
-	QDialog* startDialog = new QDialog;
-	startDialog->setFixedSize(350,150);
-	
+	QDialog* startDialog = new QDialog(0,Qt::SplashScreen);
+	QTimer* update_timer = new QTimer;
+	startDialog->setFixedSize(220,250);
+			
 	QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
 	
 	QFont font;
@@ -41,8 +38,7 @@ int main(int argc, char *argv[])
 
 	QLabel* lab = new QLabel(" Поиск сервера...");
 	lab->setFont(font);
-	lab->setWordWrap(true);
-	lab->setFixedWidth(150);
+	lab->setFixedWidth(220);
 
 	QLabel* label = new QLabel;
 
@@ -52,24 +48,21 @@ int main(int argc, char *argv[])
 
 	v_layout->addWidget(lab);
 	v_layout->addWidget(label);
-
-	startDialog->setWindowOpacity(0.5);
 	
+	startDialog->setWindowOpacity(0.5);
 	//MyThread* th = new MyThread(&app);
 
 	//QObject::connect(th,SIGNAL(finished()),startDialog,SLOT(accept()));
 	//th->start();
-
 	startDialog->show();
-
-	/*if(th->err_msg!="")
-		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП",th->err_msg, QMessageBox::Ok);*/
 	QApplication::processEvents();
+
 	AppServer& srv = TheServer::Instance();
+	QApplication::processEvents();
 	if(srv.isNull())
 	{
 		//if(argc > 1)
-		srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
+		bool ssd = srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
 			//srv.setControl(argv[1]);
 		if(srv.isNull())
 			QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП", QMessageBox::Ok);
@@ -80,8 +73,6 @@ int main(int argc, char *argv[])
 	init_dialog().exec();
 	ConfigDialog dialog;
 	dialog.showMaximized();
-
-	CoUninitialize();
 
 	return app.exec();
 }

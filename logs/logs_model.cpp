@@ -7,7 +7,10 @@ void Logs_Model::setFilterProxy(MSortFilterProxyModel* proxyModel)
 
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
-	return logs.count();
+	if(protocolType)
+		return protocols.count()- start_protocol_index;
+	else
+		return logs.count()- start_log_index;
 }
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
@@ -15,16 +18,25 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 	if(role != Qt::DisplayRole)
 		return QVariant();
 	else
-		return logs.at(index.row());
+	{
+		if(protocolType)
+			return protocols.at(start_protocol_index+index.row());
+		else
+			return logs.at(start_log_index+index.row());
+	}
 }
 
 
-void Logs_Model::addData(const QVariant &value)
+void Logs_Model::addLog(const QVariant &value)
 {
 	logs.append(value.toString());
 	this->reset();
 }
-
+void Logs_Model::addProtocol(const QVariant& value)
+{
+	protocols.append(value.toString());
+	this->reset();
+}
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 {
@@ -68,6 +80,15 @@ const QSettings* Logs_Model::getSettings() const
 //Функция очистки сообщений
 void Logs_Model::clearLogs()
 {
-	proxy->Permit(true);
+	if(protocolType)
+		start_protocol_index = protocols.count();
+	else
+		start_log_index = logs.count();
+	reset();
+}
+
+void Logs_Model::changeType()
+{
+	protocolType = !protocolType;
 	reset();
 }

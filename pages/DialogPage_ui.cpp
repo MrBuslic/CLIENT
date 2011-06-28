@@ -66,7 +66,7 @@ void DialogPage_ui::setUpDialog()
 	module_dock->setWidget(modules_tree);
 	module_dock->setTitleBarWidget(path_lab);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(800);
+	module_dock->setMinimumWidth(600);
 	horizontalLayout->addWidget(main);
 
 
@@ -353,8 +353,11 @@ QTime DialogPage_ui::getTimeDelay(int i)
 void DialogPage_ui::changeCommandstatus()
 {
 	name_lab->setText("Текущая команда: " + chosen_model->data(chosen_model->index(0,2),Qt::DisplayRole).toString());
-	chosen_model->setData(chosen_model->index(0,1),"Выполняется");
-	chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
+	if(chosen_model->rowCount()>0)
+	{
+		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
+		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
+	}
 }
 
 void DialogPage_ui::updateTime()

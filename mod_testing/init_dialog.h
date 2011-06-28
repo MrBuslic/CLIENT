@@ -7,6 +7,7 @@
 #include "../AppServer.h"
 #include "../MKPA_state.h"
 
+
 /**
  *	\brief Диалог инициализации устройств МКПА
  *

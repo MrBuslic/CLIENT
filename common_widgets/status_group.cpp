@@ -9,17 +9,16 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 
-	setFixedSize(327,205);
+	setFixedSize(450,205);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
-	states_tbl->setWordWrap(false);
+	states_tbl->setWordWrap(true);
 	states_tbl->setModel(&MKPASTATE::Instance());
 	states_tbl->setFont(font);
 	states_tbl->setColumnWidth(0,100);
 	states_tbl->setColumnWidth(1,100);
-	states_tbl->setColumnWidth(2,100);
-
+	states_tbl->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
 
 	verticalLayout_4 = new QVBoxLayout(this);
     verticalLayout_4->setSpacing(6);

@@ -2,17 +2,12 @@
 
 bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
-	if(block)
-		return false;
-
-	if(!filtrate)
+	if(!filtrate||filters.count()==0)
 		return true;
-
 	foreach(QString filter, filters)
-		if((sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString().contains(filter)))
-			return false;
-	
-	return true;
+		if(sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString().contains(filter))
+			return true;
+	return false;
 }
 
 void MSortFilterProxyModel::AddFilter(const QString& fl)
@@ -28,8 +23,4 @@ void MSortFilterProxyModel::RemoveFilter(const QString& fl)
 void MSortFilterProxyModel::EnableFilter(bool enable)
 {
 	filtrate = enable;
-}
-void MSortFilterProxyModel::Permit(bool permit)
-{
-	block = permit;
 }

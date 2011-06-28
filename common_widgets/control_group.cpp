@@ -5,7 +5,7 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
     QVBoxLayout *vertical_layout = new QVBoxLayout(this);
 
 	setObjectName(QString::fromUtf8("control_group"));
-	setFixedSize(327,170);
+	setFixedSize(450,170);
 	exec_btn = new QPushButton("ВЫПОЛНИТЬ");
 	return_btn = new QPushButton("Вернуться к процессу");
 	add_btn = new QPushButton("Добавить");

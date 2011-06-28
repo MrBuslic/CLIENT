@@ -23,7 +23,7 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 
 void ConfigDialog::mko_log(const QString &str)
 {
-	LOGSMODEL::Instance().addData(str);
+	LOGSMODEL::Instance().addLog(str);
 }
 
 void ConfigDialog::mkoMonitorError(const QString& error)

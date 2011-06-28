@@ -86,15 +86,10 @@ void TableForDelegate::addButton_clicked()
 {
 	if(!key->isHidden())
 	{
-		ret_str ="[";
-		ret_str+=key_model->data(key_model->index(0,0),Qt::EditRole).toString();
-		ret_str+=",[";	
+		ret_str+="["+key_model->data(key_model->index(0,0),Qt::EditRole).toString()+",[";
 		for(int j=0;j<table_model->columnCount();j++)
-		{
-			ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString();
-			if(j+1!=table_model->columnCount())
-				ret_str+=",";
-		}
+			ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString()+",";
+		ret_str.chop(1);
 		ret_str+="]]";
 	}
 	else
@@ -105,11 +100,8 @@ void TableForDelegate::addButton_clicked()
 		{
 			ret_str ="[";
 			for(int j=0;j<table_model->columnCount();j++)
-			{
-				ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString();
-				if(j+1!=table_model->columnCount())
-					ret_str+=",";
-			}
+				ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString()+",";
+			ret_str.chop(1);
 			ret_str+="]";
 		}	
 	}
@@ -124,11 +116,8 @@ void TableForDelegate::setReturnData()
 	{
 		ret_str = "[";
 		for(int i =0;i<=count;i++)
-		{
-			ret_str+=list_model->data(list_model->index(i,0),Qt::EditRole).toString();
-			if(i!=count)
-				ret_str+=",";
-		}
+			ret_str+=list_model->data(list_model->index(i,0),Qt::EditRole).toString()+",";
+		ret_str.chop(1);
 		ret_str+="]";
 	}
 	else

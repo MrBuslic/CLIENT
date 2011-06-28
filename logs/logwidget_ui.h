@@ -43,19 +43,12 @@ public:
 
     QGroupBox *filter_group;
 
-	QString editPreviousText;
 	///Признак работы сообщений
 	bool logging;
 	///Признак работы фильтров
 	bool filtering;
 	///Предыдущее значение окна ввода фильтра
 	QString previousText;
-
-	/**
-	*	\brief Функция вывода строки на экран
-	*	\param str - строка
-	*/
-	void show_line(QString str);
 	/**
 	*	\brief Функция обновления списка сообщений
 	*/

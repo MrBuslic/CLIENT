@@ -59,10 +59,15 @@ void DialogPage::executionCommand()
 		QTime tmp_time;
 		tmp_time.start();
 		ui.changeCommandstatus();
-
+		QString log_str = "Выполняется директива: "+exec_com->name+"(";
+		for(int i=0;i<values.count();i++)
+			log_str+=values.at(i).toString()+",";
+		log_str.chop(1);
+		log_str+=")";
+		LOGSMODEL::Instance().addProtocol(log_str);
 		QVariant res = TheServer::Instance().dynamicCall(exec_com->header.toAscii(), values);
 		QString msg("%1 вернул %2");
-		LOGSMODEL::Instance().addData(msg.arg(exec_com->header).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+		LOGSMODEL::Instance().addLog(msg.arg(exec_com->header).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);

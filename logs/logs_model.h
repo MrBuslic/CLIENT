@@ -29,6 +29,9 @@ public:
 	Logs_Model(QObject* parent = NULL) : QAbstractListModel(parent)
 	{
 		QString fileName = "../filter_settings.ini";
+		protocolType = true;
+		start_protocol_index = 0;
+		start_log_index = 0;
 		if(!QFile::exists(fileName))
 		{
 			filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
@@ -60,10 +63,15 @@ public:
 	 */
 	QVariant data(const QModelIndex& index, int role) const;
 	 /**
-	 *	\brief Функция добавления данных(сообщений)в модель
+	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные
 	 */
-	void addData(const QVariant& value);
+	void addLog(const QVariant& value);
+		/**
+	 *	\brief Функция добавления данных(сообщений)в модель в протокол
+	 *	\param value - ссылка на данные
+	 */
+	void addProtocol(const QVariant& value);
 	 /**
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
 	 *	\param settings - указатель на настройки
@@ -97,18 +105,25 @@ public:
 	*	\brief Функция очищает список выводимых сообщений
 	*/
 	void clearLogs();
+	/**
+	*	\brief Функция смены типа выводимых сообщений
+	*/
+	void changeType();
 private:
 	/**
 	*	\brief Функция формирования списка, выводимого на экран
 	*/
 	void makeLogsForView();
-	///Список выводимых сообщений
+	///Список выводимых сообщений (Журнал)
 	QStringList logs;
-	///Список всех поступивших сообщений
-	QStringList full_logs;
+	///Список выводимых сообщений (Протокол)
+	QStringList protocols;
 	///Натсройки нтерфейса фильтров
 	QSettings* filters_settings;
-
+	///Тип выводимых сообщений (true - Протокол, false - Журнал)
+	bool protocolType;
+	int start_protocol_index;
+	int start_log_index;
 	MSortFilterProxyModel* proxy; 
 };
 
