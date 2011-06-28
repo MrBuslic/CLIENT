@@ -12,7 +12,7 @@ base_page::~base_page()
 
 void base_page::AddWidgetsToPanel()
 {
-	ConfigDialog* main_page = dynamic_cast<ConfigDialog*>(parentWidget()->parent());
+	ConfigDialog* main_page = dynamic_cast<ConfigDialog*>(parentWidget()->parent()->parent());
 	if(main_page)
 	{
 		for(int i = 0; i<w_list.count(); i++)
@@ -21,7 +21,7 @@ void base_page::AddWidgetsToPanel()
 }
 void base_page::RemoveWidgetsFromPanel()
 {
-	ConfigDialog* main_page = dynamic_cast<ConfigDialog*>(parentWidget()->parent());
+	ConfigDialog* main_page = dynamic_cast<ConfigDialog*>(parentWidget()->parent()->parent());
 	if(main_page)
 		for(int i = w_list.count()-1; i>=0; i--)
 			main_page->ui.RemovePanelWidget(Loki::Field<1>(w_list[i]));

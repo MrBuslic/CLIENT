@@ -3,7 +3,7 @@
 
 Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
-	setFixedSize(450,400);
+	setFixedHeight(400);
 	setTitle("”правление фильтрами");
 
     QFont font;
@@ -12,14 +12,14 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
     font.setFamily(QString::fromUtf8("Arial"));
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
-	
+
 	filter_tree = new QTreeWidget(this);
 	makeFilterTree();
     filter_tree->setFont(font);
     filter_tree->setHeaderHidden(true);
 	
     filter_group = new QGroupBox(this);
-    filter_group->setFixedSize(423, 180);
+    filter_group->setFixedHeight(180);
 	filter_group->setTitle("”правление протоколом");
 	
 	QVBoxLayout* v_layout2 = new QVBoxLayout(filter_group);

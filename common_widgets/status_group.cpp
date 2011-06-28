@@ -9,7 +9,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 
-	setFixedSize(450,205);
+	setFixedHeight(205);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
@@ -20,22 +20,17 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	states_tbl->setColumnWidth(1,100);
 	states_tbl->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
 
-	verticalLayout_4 = new QVBoxLayout(this);
-    verticalLayout_4->setSpacing(6);
-    verticalLayout_4->setContentsMargins(11, 11, 11, 11);
-    
-	verticalLayout_5 = new QVBoxLayout();
-    verticalLayout_5->setSpacing(6);
-	verticalLayout_5->addWidget(states_tbl);
+	verticalLayout = new QVBoxLayout(this);
+    verticalLayout->setContentsMargins(11, 11, 11, 11);
 
-    verticalLayout_4->addLayout(verticalLayout_5);
+    verticalLayout->addWidget(states_tbl);
 
     verticalSpacer = new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding);
 
-    verticalLayout_4->addItem(verticalSpacer);
+    verticalLayout->addItem(verticalSpacer);
 
     test_btn = new QPushButton("Ïðîòåñòèðîâàòü ÌÊÏÀ",this);
-    verticalLayout_4->addWidget(test_btn);
+    verticalLayout->addWidget(test_btn);
 	
     //*********red***************
     QBrush brush(QColor(255, 0, 0, 255));
@@ -78,5 +73,5 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     emergency_btn = new QPushButton("ÀÂÀÐÈÉÍÛÉ ÎÑÒÀÍÎÂ",this);
 	emergency_btn->setFont(font3);
 
-    verticalLayout_4->addWidget(emergency_btn);
+    verticalLayout->addWidget(emergency_btn);
 }

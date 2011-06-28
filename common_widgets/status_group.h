@@ -25,8 +25,7 @@ public:
 		test_btn->setEnabled(enable);
 	}
 private:
-    QVBoxLayout *verticalLayout_4;
-    QVBoxLayout *verticalLayout_5;
+    QVBoxLayout *verticalLayout;
     
 	QSpacerItem *verticalSpacer;
     

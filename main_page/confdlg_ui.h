@@ -14,7 +14,7 @@ class confdlg_ui
 public:
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
-
+	QGroupBox* rightPanel;
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -47,7 +47,7 @@ public:
 	void InsertPanelWidget(QWidget* widget, int index)
 	{
 		widget->show();
-		verticalLayout->insertWidget( index, widget,0,Qt::AlignCenter);
+		verticalLayout->insertWidget(index, widget);
 	}
 	/**
 	 *	\brief Удаление панели с указанным индексом из списка панелей управляющей панели главного окна

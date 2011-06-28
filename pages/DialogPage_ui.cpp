@@ -59,10 +59,10 @@ void DialogPage_ui::setUpDialog()
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(modules_list);
 	main->setFixedHeight(230);
-
+	main->setMinimumWidth(700);
 	QDockWidget* module_dock = new QDockWidget(main);
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
-	module_dock->setFeatures(QDockWidget::DockWidgetMovable);
+	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_tree);
 	module_dock->setTitleBarWidget(path_lab);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);

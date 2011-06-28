@@ -32,10 +32,13 @@ void confdlg_ui::setUpDialog()
 
     pagesWidget = new QStackedWidget(host_widget);
 	pagesWidget->setMinimumWidth(300);
+	
 	if(verticalLayout)
 		delete verticalLayout;
+	
+	rightPanel = new QGroupBox;
 
-	verticalLayout = new QVBoxLayout;
+	verticalLayout = new QVBoxLayout(rightPanel);
 	Status_Group* s_gr = new Status_Group(host_widget);
 	s_gr->setObjectName("StatusGrid");
 	verticalLayout->addWidget(s_gr);
@@ -45,16 +48,26 @@ void confdlg_ui::setUpDialog()
 
 //	AddPage<DialogPage>("Автомат",   ":/images/auto.PNG"   );
 	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
-//	AddPage<DialogPage>("Диалог",    ":/images/archive.PNG");
 //	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
 //	AddPage<DialogPage>("Редактор",  ":/images/editor.PNG" );
 //	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
 
+	QMainWindow* main = new QMainWindow;
+	main->setCentralWidget(pagesWidget);
+
+	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
+	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
+	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+	pages_dock->setTitleBarWidget(new QLabel());
+	pages_dock->titleBarWidget()->close();
+	pages_dock->setWidget(rightPanel);
+	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
+	pages_dock->setMinimumWidth(250);
 
     QHBoxLayout *horizontalLayout = new QHBoxLayout;
     horizontalLayout->addWidget(contentsWidget);
-	horizontalLayout->addWidget(pagesWidget);
-	horizontalLayout->addLayout(verticalLayout);
+	horizontalLayout->addWidget(main);
+	//horizontalLayout->addLayout(verticalLayout);
 
     host_widget->setLayout(horizontalLayout);
 
