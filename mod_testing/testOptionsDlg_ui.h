@@ -21,13 +21,24 @@ public:
 		
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(1);
+		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0,480);
 		tests_tree->setWindowTitle(QObject::tr("Модули доступные для тестирования"));
 		tests_tree->setFixedSize(500,370);
+		
+		acceptButton = new QPushButton("Подтвердить",host_widget);
+		checkButton = new QPushButton("Выбрать все",host_widget);
+		uncheckButton = new QPushButton("Отменить все",host_widget);
 
-		acceptButton = new QPushButton(host_widget);
-		acceptButton->setText(QObject::tr("Подтвердить"));
-		acceptButton->setGeometry(QRect(160,400,180,23));
+		h_layout = new QHBoxLayout;
+		h_layout->addWidget(acceptButton);
+		h_layout->addWidget(checkButton);
+		h_layout->addWidget(uncheckButton);
+
+		v_layout = new QVBoxLayout(host_widget);
+		v_layout->addWidget(tests_tree);
+		v_layout->addLayout(h_layout);
+		
 		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(accept()));
 
 		QObject::connect(tests_tree, SIGNAL(itemChanged( QTreeWidgetItem*, int)), host_widget, SLOT(checkItem( QTreeWidgetItem*, int)));
@@ -80,7 +91,11 @@ public:
 	}
 public:
 	QTreeWidget* tests_tree;
+	QVBoxLayout* v_layout;
+	QHBoxLayout* h_layout;
 	QPushButton* acceptButton;
+	QPushButton* uncheckButton;
+	QPushButton* checkButton;
 	QList<QTreeWidgetItem *> items;
 
 private:

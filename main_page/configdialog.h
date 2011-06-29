@@ -21,6 +21,37 @@ public:
 	confdlg_ui ui;
 	Mko_Monitor* mko_monitor;
 public slots:
+	 /**
+	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
+	 *
+	 *	\param Msg - сообщение с запросом на подтверждение
+	 *	\param flag - указатель на результат подтверждения
+	 */
+	void userAccept(QString Msg, bool& flag);
+	 /**
+	 *	\brief Обработка сообщений от сервера о состоянии устройств
+	 *
+	 *	Производится обработка сообщения от сервера и запись текщуего состояния устройств в соответствующую модель #MKPA_state
+	 *	\param device - идентификатор тестируемого устройства
+	 *	\param Msg - сообщение с результатом тестирования устройства
+	 */
+	void changeDeviceStatus(QString device, QString Msg);
+	/**
+	*	\brief Функция добавления сообщения в Протокол
+	*	\param str - сообщение
+	*/
+	void toProtocols(QString str)
+	{
+		LOGSMODEL::Instance().addProtocol(str);
+	}
+	/**
+	*	\brief Функция добавления сообщения в Журнал
+	*	\param str - сообщение
+	*/
+	void toLogs(QString str)
+	{
+		LOGSMODEL::Instance().addLog(str);
+	}
 	/**
 	 *	\brief Обработка переключения режима
 	 *	

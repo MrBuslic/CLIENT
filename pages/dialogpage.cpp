@@ -1,7 +1,8 @@
-#include "../AppServer.h"
-
 #include "dialogpage.h"
+#include "../AppServer.h"
 #include "../logs/logwidget_ui.h"
+#include "../MKPA_state.h"
+
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
@@ -59,15 +60,15 @@ void DialogPage::executionCommand()
 		QTime tmp_time;
 		tmp_time.start();
 		ui.changeCommandstatus();
-		QString log_str = "Выполняется директива: "+exec_com->name+"(";
+		QString log_str = exec_com->name+"(";
 		for(int i=0;i<values.count();i++)
 			log_str+=values.at(i).toString()+",";
 		log_str.chop(1);
 		log_str+=")";
 		LOGSMODEL::Instance().addProtocol(log_str);
 		QVariant res = TheServer::Instance().dynamicCall(exec_com->header.toAscii(), values);
-		QString msg("%1 вернул %2");
-		LOGSMODEL::Instance().addLog(msg.arg(exec_com->header).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+		QString msg("%1 %2");
+		LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);
@@ -85,10 +86,12 @@ void DialogPage::executionCommand()
 	}
 }
 void DialogPage::exec_btn_clicked()
-{
+{	
+	if(!ui.messageBox(MKPASTATE::Instance().tested))
+		return;
 	if(commandQueue.count()==0)
 	{
-		Command*  tmp_com = ui.getCommandWithParamsValues();
+		Command* tmp_com = ui.getCommandWithParamsValues();
 		if(tmp_com==NULL)
 		{
 			QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);

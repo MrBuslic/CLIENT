@@ -1,11 +1,11 @@
 #include "testOptionsDialog.h"
 #include "../AppServer.h"
 
-int QMapToQVariantList(const QMap<QString, QStringList>& m_map, QVariantList& v_list)
+int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& v_list)
 {
 	int count = 0;
 	v_list.clear();
-	for(QMap<QString, QStringList>::iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+	for(QHash<QString, QStringList>::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
 	{
 		QVariantList m_list;
 		m_list.append(itr.key());
@@ -22,6 +22,8 @@ testOptionsDialog::testOptionsDialog(QWidget *parent) : QDialog(parent), ui(this
 {
 	ui.setUpDialog();
 	buildTree();
+	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
+	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
 }
 void testOptionsDialog::buildTree()
 {
@@ -65,7 +67,33 @@ void testOptionsDialog::setTreeStates()
 					item->child(j)->setCheckState(0, Qt::Unchecked);
 			}
 		}
-		else
+		else 
 			item->setCheckState(0, Qt::Unchecked);
+	}
+}
+
+void testOptionsDialog::uncheckStates()
+{
+	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+
+	for(int i = 0; i < root->childCount(); i++)
+	{
+		QTreeWidgetItem* item = root->child(i);
+		cur_modules.remove(item->text(0));
+		item->setCheckState(0,Qt::Unchecked);
+	}
+}
+void testOptionsDialog::checkStates()
+{
+	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+
+	for(int i = 0; i < root->childCount(); i++)
+	{
+		QTreeWidgetItem* item = root->child(i);
+		QStringList tmp_list;
+		for(int j = 0; j < item->childCount(); j++)
+			tmp_list.append(item->child(j)->text(0));
+		cur_modules.insert(item->text(0),tmp_list);
+		item->setCheckState(0,Qt::Checked);
 	}
 }

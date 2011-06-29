@@ -16,7 +16,11 @@ class DialogPage_ui
 public:
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
-
+	 /**
+	 *	\brief Вывод окна с сообщением о подтверждении выполнения директивы
+	 *
+	 */
+	bool messageBox(bool tested);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -69,7 +73,6 @@ public:
 	 */
 	void disableCommandTimeDelay();
 private:
-	Logs_Model* tttt;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей

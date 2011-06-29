@@ -1,16 +1,16 @@
 #include "init_dialog.h"
+#include "../logs/logs_model.h"
 
 //*******************************************************************
 //*************************init_dialog*******************************
 //*******************************************************************
 init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOptionsDialog(this)), pixmap(":/images/splash.png"), 
-											ui(this), srv(TheServer::Instance()), d_info(MKPASTATE::Instance()), N(0)
+											ui(this), srv(TheServer::Instance()), N(0)
 {
 	ui.setUpDialog();
 
 	connect(&srv, SIGNAL(SelfTestPassed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
 	connect(&srv, SIGNAL(SelfTestFailed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
-	connect(this,SIGNAL(test(QVariantList)),this,SLOT(ttt(QVariantList)));
 }
 
 void init_dialog::paintEvent(QPaintEvent *)
@@ -47,6 +47,7 @@ void init_dialog::no_test_mkpa()
 
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
-	d_info.SetModuleState(module, device, Msg);
+	MKPASTATE::Instance().tested = true;
 	ui.NthTestFinished(++N,Msg);
+	LOGSMODEL::Instance().addLog(Msg);
 }

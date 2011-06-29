@@ -5,7 +5,7 @@
 
 
 ////Функция преобразования из QMap в QVariantList
-int QMapToQVariantList(const QMap<QString, QStringList>& m_map, QVariantList& v_list);
+int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& v_list);
 
 /**
  *	\brief Диалог настройки списка тестируемых устройств
@@ -19,7 +19,7 @@ private:
 	friend testOptionsDlg_ui<testOptionsDialog>;
 public:
 	///Тип хранилища данных модулях и устройствах внутри модулей
-	typedef QMap<QString, QStringList> MODULES_LIST;
+	typedef QHash<QString, QStringList> MODULES_LIST;
 
 	testOptionsDialog(QWidget* parent = 0);
 	
@@ -55,7 +55,7 @@ public:
 	QVariantList GetModulesForTest(int& count)
 	{
 		QVariantList res;
-		count = QMapToQVariantList(cur_modules, res);
+		count = QHashToQVariantList(cur_modules, res);
 
 		return res;
 	}
@@ -78,6 +78,18 @@ public slots:
 	 *	\column - номер столбца дерева, в котором произошло изменение
 	 */
 	void checkItem( QTreeWidgetItem * item, int column );
+	/**
+	 *	\brief Обработчик события нажатия кнопки "Отменить все"
+	 *
+	 *	Очищает список состояний модулей и устройств. Также отменят все выбранные элементы дерева
+	 */
+	void uncheckStates();
+	 /**
+	 *	\brief Обработчик события нажатия кнопки "Выбрать все"
+	 *
+	 *	Добавляет все модули в список состояний модулей и устройств. Также выбирает все выбранные элементы дерева
+	 */
+	void checkStates();
 private:
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_modules;

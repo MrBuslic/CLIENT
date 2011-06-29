@@ -12,9 +12,6 @@
 
 class MKPA_state;
 
-///Структура неименованных значений типа "запись". Используется для хранения идентификаторов модуля, устройства и результата тестирования
-typedef Loki::Tuple<Loki::TL::MakeTypelist<QString, QString, QString>::Result> DEVICE_INFO;
-
 ///Опредение глобального объекта содержащего текущее состояние модулей МКПА
 typedef Loki::SingletonHolder<MKPA_state> MKPASTATE;
 
@@ -27,12 +24,21 @@ class MKPA_state : public QAbstractTableModel, public boost::noncopyable
 private:
 	friend struct Loki::CreateUsingNew<MKPA_state>;
 
-	MKPA_state(QObject* parent = NULL) : QAbstractTableModel(parent){};
+	typedef QHash<QString,QString> DEV_MAP;
+
+	MKPA_state(QObject* parent = NULL) : QAbstractTableModel(parent)
+	{
+		tested = false;
+	};
 	~MKPA_state(){};
 public:
-	///Тип хранилища результатов тестирования модулей и входящих в них устройств
-	typedef QVector<DEVICE_INFO> DEV_MAP;
-
+	//Флаг факта выполнения тестирования
+	bool tested;
+	 /**
+	 *	\brief Задание начального состояния устройств
+	 *
+	 */
+	void defaultData();
 	/**
 	 *	\brief Запись данных о результатах тестирования модуля
 	 *
@@ -41,12 +47,10 @@ public:
 	 *	\param device - идентификатор устройства
 	 *	\param state - текстовое сообщение о результате тестирования
 	 */
-	void SetModuleState(const QString& module, const QString& device, const QString& state)
+	void SetModuleState(const QString& device, const QString& state)
 	{
-		modules.push_back(DEVICE_INFO());
-		Loki::Field<0>(modules.back()) = module;
-		Loki::Field<1>(modules.back()) = device;
-		Loki::Field<2>(modules.back()) = state;
+		modules.insert(device,state);
+		reset();
 	}
 
 	/**

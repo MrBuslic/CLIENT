@@ -151,6 +151,7 @@ void DialogPage_ui::set_param_header()
 	param_table->setColumnWidth(0, 100);
 	param_table->setColumnWidth(1, 100);
 	param_table->setColumnWidth(2, 100);
+	param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
 
 }
 
@@ -378,4 +379,30 @@ void DialogPage_ui::updateTime()
 void DialogPage_ui::disableCommandTimeDelay()
 {
 	chosen_model->item(0,0)->setEditable(false);
+}
+bool DialogPage_ui::messageBox(bool tested)
+{
+	QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+
+	QMessageBox msgBox;
+	if(tested)
+	{
+		msgBox.addButton("Да",QMessageBox::AcceptRole);
+		msgBox.addButton("Нет",QMessageBox::RejectRole);
+		msgBox.setText("Вы уверены, что хотите выполнить команду?");
+	}
+	else
+	{
+		msgBox.setText("МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
+		msgBox.addButton("Да",QMessageBox::RejectRole);
+		msgBox.setIcon(QMessageBox::Critical);
+	}
+	msgBox.setFont(font);
+	if(msgBox.exec() != QDialog::Accepted)
+		return true;
+	else
+		return false;
 }

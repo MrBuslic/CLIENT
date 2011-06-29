@@ -7,7 +7,15 @@ int MKPA_state::rowCount(const QModelIndex& parent) const
 
 int MKPA_state::columnCount(const QModelIndex& parent) const
 {
-	return 3;
+	return 2;
+}
+void MKPA_state::defaultData()
+{
+	modules.insert("БКУПИ","НЕ ОПРЕДЕЛЕНО");
+	modules.insert("МКО-0","НЕ ОПРЕДЕЛЕНО");
+	modules.insert("МКО-1","НЕ ОПРЕДЕЛЕНО");
+	modules.insert("АСН-Е","НЕ ОПРЕДЕЛЕНО");
+	reset();
 }
 
 QVariant MKPA_state::data(const QModelIndex& index, int role) const
@@ -19,17 +27,14 @@ QVariant MKPA_state::data(const QModelIndex& index, int role) const
 	{
 		case Qt::DisplayRole :
 		{
-			DEV_MAP::const_iterator itr = modules.begin();
-			itr += index.row();
+			DEV_MAP::const_iterator itr = modules.begin() + index.row();
 
 			switch(index.column())
 			{
 				case 0:
-					return Loki::Field<0>(*itr);
+					return itr.key();
 				case 1:
-					return Loki::Field<1>(*itr);
-				case 2:
-					return Loki::Field<2>(*itr);
+					return itr.value();
 				default:
 					throw std::exception("Обращение к неизвестному полю");
 			}
@@ -44,7 +49,7 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 	if(role != Qt::DisplayRole)
 		return QVariant();
 
-	static const char* header[] = {"Модуль", " Устройство", "Состояние"};
+	static const char* header[] = {" Устройство", "Состояние"};
 
 	return header[section];
 }

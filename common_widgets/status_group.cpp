@@ -17,8 +17,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	states_tbl->setModel(&MKPASTATE::Instance());
 	states_tbl->setFont(font);
 	states_tbl->setColumnWidth(0,100);
-	states_tbl->setColumnWidth(1,100);
-	states_tbl->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
+	states_tbl->horizontalHeader()->setStretchLastSection(true);
 
 	verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);

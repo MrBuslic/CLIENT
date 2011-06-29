@@ -26,7 +26,6 @@ int main(int argc, char *argv[])
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
 
 	QDialog* startDialog = new QDialog(0,Qt::SplashScreen);
-	QTimer* update_timer = new QTimer;
 	startDialog->setFixedSize(220,250);
 			
 	QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
@@ -62,7 +61,7 @@ int main(int argc, char *argv[])
 	if(srv.isNull())
 	{
 		//if(argc > 1)
-		bool ssd = srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
+		srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
 			//srv.setControl(argv[1]);
 		if(srv.isNull())
 			QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП", QMessageBox::Ok);

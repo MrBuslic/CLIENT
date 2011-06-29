@@ -114,7 +114,6 @@ private:
 		T* page = new T(host_widget);
 
 		pagesWidget->addWidget(page);
-
 		QListWidgetItem *configButton = new QListWidgetItem(contentsWidget);
 		configButton->setIcon(QIcon(icon));
 		configButton->setText(name);
