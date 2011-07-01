@@ -53,20 +53,16 @@ private:
     void readCommand(Command* parent);
 	/**
 	*	\brief Функция чтения параметра команды
-	*	\param parent - указатель на текущий параметр команды
+	*	\param parent - указатель на текущий параметр
+	*	\param typeName - тип параметра (параметр команды или элемент матрицы параметра)
 	*/
-    void readParam(com_param* parent);
+    void readParam(com_param* parent,QString typeName);
 	/**
 	*	\brief Функция чтения данных
 	*	\param parent - указатель на текущий параметр команды
 	*	\param name - имя текщего элемента
 	*/
 	void readParamData(com_param* param, QString _name);
-	/**
-	*	\brief Функция чтения данных элемента матрицы
-	*	\param param - указатель на текущий элемент матрицы
-	*/
-	void readMatrixParam(com_param* param);
 	/**
 	*	\brief Функция чтения данных ключа
 	*	\param param - указатель на текущий параметр команды

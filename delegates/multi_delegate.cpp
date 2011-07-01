@@ -1,6 +1,6 @@
 #include "multi_delegate.h"
 #include "table_for_delegate.h"
-
+#include "MultiComboBox.h"
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {
@@ -12,7 +12,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params[index.row()]->fix_values.count()!=0)
 	{
-		QComboBox *editor = new QComboBox(parent);
+		MultiComboBox *editor = new MultiComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
 		return editor;
 	}
@@ -73,7 +73,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	{
 		if(params[index.row()]->fix_values.count()!=0)
 		{
-			QComboBox *comboBox = static_cast<QComboBox*>(editor);
+			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
 			comboBox->insertItems(0,params[index.row()]->fix_values);
 		}
 		else
@@ -113,7 +113,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	{
 		if(params[index.row()]->fix_values.count()!=0)
 		{
-			QComboBox *comboBox = static_cast<QComboBox*>(editor);
+			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
 			model->setData(index, comboBox->currentText(), Qt::EditRole);
 		}
 		else

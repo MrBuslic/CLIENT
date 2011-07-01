@@ -46,6 +46,11 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	ui.modules_list_item_doubleclicked(index);
 }
+volatile bool foo()
+{
+	return true;
+}
+
 void DialogPage::executionCommand()
 {
 	exe_timer->stop();
@@ -63,10 +68,19 @@ void DialogPage::executionCommand()
 		QString log_str = exec_com->name+"(";
 		for(int i=0;i<values.count();i++)
 			log_str+=values.at(i).toString()+",";
-		log_str.chop(1);
+		if(values.count()>0)
+			log_str.chop(1);
 		log_str+=")";
 		LOGSMODEL::Instance().addProtocol(log_str);
-		QVariant res = TheServer::Instance().dynamicCall(exec_com->header.toAscii(), values);
+		
+		//START_TIME(1)
+			QVariant res = TheServer::Instance().dynamicCall(exec_com->header.toAscii(), values);
+		/*END_TIME(1)
+			QMessageBox::critical(0,"ddd",QString("%1").arg(t_d1),QMessageBox::Ok);
+		START_TIME(2)
+			bool f =foo();
+		END_TIME(2)
+			QMessageBox::critical(0,"ddd",QString("%1").arg(t_d2),QMessageBox::Ok);*/
 		QString msg("%1 %2");
 		LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 
@@ -150,5 +164,4 @@ void DialogPage::updateCommandDelayTime()
 }
 void DialogPage::save_btn_clicked()
 {
-
 }

@@ -11,10 +11,10 @@ int MKPA_state::columnCount(const QModelIndex& parent) const
 }
 void MKPA_state::defaultData()
 {
-	modules.insert("айсох","ме нопедекемн");
-	modules.insert("лйн-0","ме нопедекемн");
-	modules.insert("лйн-1","ме нопедекемн");
-	modules.insert("юям-е","ме нопедекемн");
+	modules["айсох"]="ме нопедекемн";
+	modules["лйн-0"]="лнм";
+	modules["лйн-1"]="лнм";
+	modules["юям-е"]="янед. пюгнпбюмн";
 	reset();
 }
 

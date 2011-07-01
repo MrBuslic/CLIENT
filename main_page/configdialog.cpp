@@ -5,15 +5,18 @@
 ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 {
 	ui.setUpDialog();
+
+	MKPASTATE::Instance().defaultData();
+
 	mko_monitor = new Mko_Monitor;
 	connect(mko_monitor, SIGNAL(mko_log(const QString&)), this, SLOT(mko_log(const QString&)));
 	mko_monitor->start();
+	
 	connect(mko_monitor,SIGNAL(omniBusError(const QString&)),this,SLOT(mkoMonitorError(const QString&)));
 	connect(&TheServer::Instance(),SIGNAL(toProtocols(QString)),this,SLOT(toProtocols(QString)));
 	connect(&TheServer::Instance(),SIGNAL(toLogs(QString)),this,SLOT(toLogs(QString)));
 	connect(&TheServer::Instance(),SIGNAL(changeStatus(QString,QString)),this,SLOT(changeDeviceStatus(QString,QString)));
 	connect(&TheServer::Instance(),SIGNAL(QueryOption(QString, bool&)),this,SLOT(userAccept(QString, bool&)));
-	MKPASTATE::Instance().defaultData();
 }
 ConfigDialog::~ConfigDialog()
 {

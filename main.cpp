@@ -60,9 +60,9 @@ int main(int argc, char *argv[])
 	QApplication::processEvents();
 	if(srv.isNull())
 	{
-		//if(argc > 1)
-		srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
-			//srv.setControl(argv[1]);
+				//srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
+		if(argc > 1)
+			srv.setControl(argv[1]);
 		if(srv.isNull())
 			QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП", QMessageBox::Ok);
 	}

@@ -23,12 +23,14 @@ public:
 		step = "";
 		description = "";
 		default_value = "";
+		matrix_params = QList<com_param*>();
 	}
-	~com_param()
+	/*~com_param()
 	{
-		for (int i=0; i<matrix_params.count(); i++)
-			delete matrix_params[i];
-	}
+		if(matrix_params!= QList<com_param*>())
+			for (int i=0; i<matrix_params.count(); i++)
+				delete matrix_params[i];
+	}*/
 	///Ключ для матрицы
 	com_param* key;
 	///Имя параметра
@@ -62,8 +64,9 @@ public:
 	Command(){}
 	~Command()
 	{
-		for (int i=0; i<params.count(); i++)
-			delete params[i];
+		if(params != QList<com_param*>())
+			for (int i=0; i<params.count(); i++)
+				delete params[i];
 	}
 	///Имя директивы
 	QString name;
@@ -84,10 +87,12 @@ public:
 	Module(){}
 	~Module()
 	{
-		for (int i=0; i<children.count(); i++)
-			delete children[i];
-		for (int i=0; i<commands.count(); i++)
-			delete commands[i];
+		if(children != QList<Module*>())
+			for (int i=0; i<children.count(); i++)
+				delete children[i];
+		if(commands != QList<Command*>())
+			for (int i=0; i<commands.count(); i++)
+				delete commands[i];
 
 	}
 	///Список внутренних модулей

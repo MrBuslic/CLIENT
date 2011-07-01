@@ -17,7 +17,8 @@ void DialogPage_ui::setUpDialog()
     font.setPointSize(11);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
-    
+
+
 	QFont font2;
     font2.setPointSize(12);
     font2.setBold(true);
@@ -105,7 +106,7 @@ void DialogPage_ui::setUpDialog()
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
 	log_view = new QListView;
-
+	log_view->setFont(font);
 	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
 	mmm->setDynamicSortFilter(true);
 	mmm->setFilterRegExp(".*");
@@ -171,7 +172,7 @@ void DialogPage_ui::set_chosen_header()
 void DialogPage_ui::load_logs_dialog()
 {
    /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QDir::currentPath(),tr("XML Files (*.xml)"));*/
-	QString fileName ="directive.xml";
+	QString fileName ="Directives/directive.xml";
 	MyXMLReader reader;
 	if(QString("SUCCESS!")!=reader.openFile(fileName))
 		QMessageBox::critical(0,"Ошибка загрузки списка диалогового режима!",reader.openFile(fileName),QMessageBox::Ok);

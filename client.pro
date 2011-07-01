@@ -26,6 +26,7 @@ HEADERS  = 	AppServer.h \
 			delegates/time_edit_delegate.h \
 			delegates/multi_delegate.h \
 			delegates/table_for_delegate.h \
+			delegates/MultiComboBox.h \
 			logs/logs_model.h \
 			logs/logwidget_ui.h \
 			logs/proxy.h \
@@ -51,7 +52,8 @@ SOURCES  = 	main.cpp \
 			logs/logwidget_ui.cpp \
 			logs/proxy.cpp \
 			omnibus_libary/omnibus.cpp \
-			monitor/mko_monitor.cpp
+			monitor/mko_monitor.cpp \
+			delegates/MultiComboBox.cpp 
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

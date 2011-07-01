@@ -1,5 +1,17 @@
 #ifndef DIALOGPAGE_H
 #define DIALOGPAGE_H
+#ifdef _WIN32
+/**********/
+#include <windows.h>
+#define START_TIME(x) LARGE_INTEGER t_A##x,t_B##x,t_C##x; double t_d##x;QueryPerformanceFrequency(&t_C##x); QueryPerformanceCounter(&t_A##x);
+#define END_TIME(x) QueryPerformanceCounter(&t_B##x);t_d##x = (double)(t_B##x.QuadPart - t_A##x.QuadPart);t_d##x /= t_C##x.QuadPart;
+/**********/
+#else
+#include <time.h>
+#define START_TIME(x) timeval st_##x,en_##x;gettimeofday(&st_##x,NULL);
+#define END_TIME(x) double t_d##x;gettimeofday(&en_##x,NULL);t_d##x = (en_##x.tv_sec - st_##x.tv_sec) + (en_##x.tv_usec - st_##x.tv_usec)/1000000.0;
+#endif
+
 
 #include "base_page.h"
 #include "DialogPage_ui.h"

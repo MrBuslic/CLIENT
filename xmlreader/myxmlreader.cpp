@@ -98,7 +98,7 @@ void MyXMLReader::readCommand(Command* command)
             if(xml.name() == "param" && xml.isStartElement())
             {
                 com_param* param = new com_param;
-                readParam(param);
+                readParam(param,"param");
                 command->params.push_back(param);
             }
     }
@@ -123,7 +123,7 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 		if(xml.name() == "matrix_param" && xml.isStartElement())
 		{
 			com_param* matrix_param = new com_param;
-			readMatrixParam(matrix_param);
+			readParam(matrix_param,"matrix_param");
 			param->matrix_params.push_back(matrix_param);
 		}
 		if(xml.name() == "key" && xml.isStartElement())
@@ -134,21 +134,14 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 		}
     }
 }
-void MyXMLReader::readParam(com_param* param)
+void MyXMLReader::readParam(com_param* param,QString typeName)
 {
     param->name = xml.attributes().value("name").toString();
     param->param_type = xml.attributes().value("type").toString();
 	param->description = xml.attributes().value("description").toString();
-    readParamData(param,"param");
+    readParamData(param,typeName);
 }
 
-void MyXMLReader::readMatrixParam(com_param* param)
-{
-    param->param_type = xml.attributes().value("type").toString();
-	if(xml.attributes().hasAttribute("description"))
-		param->description = xml.attributes().value("description").toString();
-    readParamData(param,"matrix_param");
-}
 void MyXMLReader::readKey(com_param* param)
 {
     param->param_type = xml.attributes().value("type").toString();

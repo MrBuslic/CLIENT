@@ -127,11 +127,13 @@ void TableForDelegate::setReturnData()
 }
 void TableForDelegate::setData(com_param* param)
 {
+	QStringList header;
 	for(int i=0;i<param->matrix_params.count();i++)
 	{
 		MultiDelegate* mdelegate = new MultiDelegate();
 		mdelegate->setParam(param->matrix_params[i]);
 		tv->setItemDelegateForColumn(i,mdelegate);
+		header.push_back(param->matrix_params[i]->name);
 	}
 	if(param->key!=NULL)
 	{
@@ -144,6 +146,7 @@ void TableForDelegate::setData(com_param* param)
 		key->hide();
 		label->hide();
 	}
+	table_model->setHorizontalHeaderLabels(header);
 }
 
 QString TableForDelegate::returnData()
