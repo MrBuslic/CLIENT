@@ -1,9 +1,7 @@
 #include "configdialog.h"
-
+#include "../pages/autopage.h"
 #include "../pages/dialogpage.h"
 #include "../pages/base_page.h"
-
-#include "../common_widgets/status_group.h"
 
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
@@ -39,14 +37,14 @@ void confdlg_ui::setUpDialog()
 	rightPanel = new QGroupBox;
 
 	verticalLayout = new QVBoxLayout(rightPanel);
-	Status_Group* s_gr = new Status_Group(host_widget);
+	s_gr = new Status_Group(host_widget);
 	s_gr->setObjectName("StatusGrid");
 	verticalLayout->addWidget(s_gr);
 	//verticalLayout->addStretch();
 	//verticalLayout->it;
 
 
-//	AddPage<DialogPage>("Автомат",   ":/images/auto.PNG"   );
+	AddPage<AutoPage>("Автомат",   ":/images/auto.PNG"   );
 	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
 //	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
 //	AddPage<DialogPage>("Редактор",  ":/images/editor.PNG" );
@@ -88,4 +86,8 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 	pagesWidget->setCurrentIndex(contentsWidget->row(current));	
 	bp = static_cast<base_page*>(pagesWidget->currentWidget());
 	bp->AddWidgetsToPanel();
+}
+Status_Group* confdlg_ui::getStatusGroup()
+{
+	return s_gr;
 }

@@ -17,11 +17,17 @@ class MultiDelegate : public QItemDelegate
     Q_OBJECT
  
 public:
-	MultiDelegate(QObject *parent=0):QItemDelegate(parent){}
+	MultiDelegate(QObject *parent=0):QItemDelegate(parent)
+	{
+		paramSingleMode = false;
+		paramIndex = 0;
+		data = new QVariantList();
+	}
 	~MultiDelegate()
 	{
-		for (int i=0; i<params.count(); i++)
-			delete params[i];
+		/*for (int i=0; i<params.count(); i++)
+			delete params[i];*/
+		delete data;
 
 	}
 	/**
@@ -31,8 +37,7 @@ public:
 	 *	Данные текущего выбранного параметра подгружаются в редактор.
 	 *	
 	 */
-	void setParam(com_param* param);
-
+	void setParam(QList<com_param*>* _param);
 	/**
 	*	\brief Функция создания редактора
 	*	\param parent - указатель на родителя компонента
@@ -64,9 +69,22 @@ public:
 	*/
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const;
+
+	void setParamSingleMode(bool singleMode,int _paramIndex=0)
+	{
+		paramSingleMode = singleMode;
+		paramIndex = _paramIndex;
+	}
+	QVariantList returnData() const;
+	void setDefaultData(const QVariantList& values) const;
 private:
+	QVariantList* data;
+	int paramIndex;
+	bool paramSingleMode;
 	///Вектор указателей параметров
-	QVector<com_param*> params;
+	QList<com_param*>* params;
+signals:
+	void changeData() const;
 };
 
 #endif

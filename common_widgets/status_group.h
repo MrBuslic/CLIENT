@@ -24,6 +24,11 @@ public:
 	{
 		test_btn->setEnabled(enable);
 	}
+
+	QPushButton* getTestButton()
+	{
+		return test_btn;
+	}
 private:
     QVBoxLayout *verticalLayout;
     

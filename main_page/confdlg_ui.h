@@ -1,6 +1,7 @@
 #pragma once
 #include <QtGui>
 #include <QDialog>
+#include "../common_widgets/status_group.h"
 /**
  *	\brief Реализация интерфейса пользователя главного окна
  *
@@ -96,7 +97,15 @@ public:
 		}
 		return wd;
 	}
+
+	/**
+	 *	\brief Функция выдачи указателя на окно состояний устройств
+	 *
+	 */
+	Status_Group* getStatusGroup();
 private:
+	///Окно состояний устройств
+	Status_Group* s_gr;
 	/**
 	 *	\brief Добавление страницы в список режимов СПО
 	 * 

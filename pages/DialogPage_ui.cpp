@@ -12,6 +12,7 @@ DialogPage_ui::~DialogPage_ui(void)
 }
 void DialogPage_ui::setUpDialog()
 {
+	noNotification = false;
 	//Настройка шрифтов
     QFont font;
     font.setPointSize(11);
@@ -137,8 +138,10 @@ void DialogPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
 	current_command = NULL;
+
+	multidelegate = new MultiDelegate(host_widget);
+
 	load_logs_dialog();
-	
 }
 void DialogPage_ui::set_param_header()
 {
@@ -197,8 +200,6 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 //обновление списка
 void DialogPage_ui::renew_list(Module* module)
 {
-
-
 	current_list_module = module;
 	modules_list_model->clear();
 	//name_lab->setText("");
@@ -232,14 +233,13 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 	{
 		if (current_command != current_list_module->commands[tmp_ind])
 		{
-			MultiDelegate* multiDelegate = new MultiDelegate(host_widget);
 			current_command = current_list_module->commands[tmp_ind];
 			param_model->clear();
 			set_param_header();
 			name_lab->setText("Текущая команда: " + current_command->name);
+			multidelegate->setParam(&current_command->params);
 			for (int i = 0;i<current_command->params.count();i++)
 			{
-				multiDelegate->setParam(current_command->params[i]);
 				QStandardItem *tmpParamType = new QStandardItem;
 				tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
@@ -253,7 +253,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 				param_model->setItem(i,2,tmpParamValue);
 				param_model->setItem(i,3,tmpDescrValue);
 			}
-			param_table->setItemDelegateForColumn(2,multiDelegate);
+			param_table->setItemDelegateForColumn(2,multidelegate);
 		}
 	}
 	else
@@ -294,23 +294,20 @@ Module* DialogPage_ui::find_module(const QModelIndex &index)
 		return find_module(index.parent())->children[index.row()];
 }
 
-QWidget* DialogPage_ui::getListPointer()
-{
-	return static_cast<QWidget*>(modules_list);
-}
 
-QWidget* DialogPage_ui::getTreePointer()
-{
-	return static_cast<QWidget*>(modules_tree);
-}
-
-Command* DialogPage_ui::getCommandWithParamsValues()
+Command* DialogPage_ui::getCommand()
 {
 	if(current_command==NULL)
 		return NULL;
-	for(int i=0;i<param_model->rowCount();i++)
-		current_command->params[i]->value = param_model->data(param_model->index(i,2),Qt::DisplayRole).toString();
-	return current_command;
+	else
+		return current_command;
+}
+QVariantList DialogPage_ui::getCommandValues()
+{
+	if(current_command==NULL)
+		return QVariantList();
+	else
+		return multidelegate->returnData();
 }
 
 void DialogPage_ui::addCommandToQueue()
@@ -383,27 +380,67 @@ void DialogPage_ui::disableCommandTimeDelay()
 }
 bool DialogPage_ui::messageBox(bool tested)
 {
+	if(noNotification)
+		return true;
 	QFont font;
     font.setPointSize(11);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
+	QCheckBox* check = new QCheckBox("Отключить это уведомление");
+	QPushButton* acceptButton = new QPushButton("Да");
+	QPushButton* rejectButton = new QPushButton("Нет");
+	QDialog* msgBox = new QDialog;
+	QHBoxLayout* h_layout = new QHBoxLayout;
+	h_layout->addWidget(acceptButton);
+	h_layout->addWidget(rejectButton);
+	QVBoxLayout* v_layout = new QVBoxLayout(msgBox);
+	QLabel* text = new QLabel("Вы уверены что хотите выполнить директиву?");
+	text->setAlignment(Qt::AlignHCenter);
+	v_layout->addWidget(text);
+	v_layout->addLayout(h_layout);
+	v_layout->addWidget(check);
+	QObject::connect(acceptButton,SIGNAL(clicked()),msgBox,SLOT(accept()));
+	QObject::connect(rejectButton,SIGNAL(clicked()),msgBox,SLOT(reject()));
+	if(!tested)
+	{
+		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
+		return false;
+	}
 
-	QMessageBox msgBox;
-	if(tested)
-	{
-		msgBox.addButton("Да",QMessageBox::AcceptRole);
-		msgBox.addButton("Нет",QMessageBox::RejectRole);
-		msgBox.setText("Вы уверены, что хотите выполнить команду?");
-	}
-	else
-	{
-		msgBox.setText("МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
-		msgBox.addButton("Да",QMessageBox::RejectRole);
-		msgBox.setIcon(QMessageBox::Critical);
-	}
-	msgBox.setFont(font);
-	if(msgBox.exec() != QDialog::Accepted)
+	msgBox->setFont(font);
+	int dialog_state = msgBox->exec();
+	if(check->checkState() == Qt::Checked)
+		noNotification = true;
+	if(dialog_state==QDialog::Accepted)
 		return true;
 	else
 		return false;
+}
+void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
+{
+	param_model->clear();
+	set_param_header();
+	name_lab->setText("Текущая команда: " + pc->com->name);
+	multidelegate->setParam(&pc->com->params);
+	multidelegate->setDefaultData(pc->values);
+	for (int i = 0;i<pc->com->params.count();i++)
+	{
+		QStandardItem *tmpParamType = new QStandardItem;
+		tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		QStandardItem *tmpParamName = new QStandardItem(pc->com->params[i]->name);
+		tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		tmpParamType->setText(pc->com->params[i]->param_type);
+		QStandardItem *tmpParamValue;
+		if(pc->com->params[i]->matrix_params.count()>0)
+			tmpParamValue= new QStandardItem(instruments::variantListToString(pc->values[i].toList()));
+		else
+			tmpParamValue = new QStandardItem(pc->values[i].toString());
+		QStandardItem *tmpDescrValue = new QStandardItem(pc->com->params[i]->description);
+		tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		param_model->setItem(i,0,tmpParamName);
+		param_model->setItem(i,1,tmpParamType);
+		param_model->setItem(i,2,tmpParamValue);
+		param_model->setItem(i,3,tmpDescrValue);
+	}
+	param_table->setItemDelegateForColumn(2,multidelegate);
 }

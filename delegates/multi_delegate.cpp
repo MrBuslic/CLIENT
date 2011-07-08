@@ -3,89 +3,110 @@
 #include "MultiComboBox.h"
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
-{
-	int n = params[index.row()]->matrix_params.count();
+{	
+	for(int i=0; i<params->count();i++)
+	{
+		if(data->at(i) == QVariant())
+			data->replace(i,index.model()->data(index.model()->index(i,index.column())));
+	}
+	int i;
+	if(paramSingleMode)
+		i = paramIndex;
+	else
+		i= index.row();
+	int n = params->at(i)->matrix_params.count();
 	if(n>0)
 	{
- 		TableForDelegate *editor = new TableForDelegate(parent, n);
+ 		TableForDelegate *editor = new TableForDelegate(parent);
 		return editor;
 	}
-	if(params[index.row()]->fix_values.count()!=0)
+	if(params->at(i)->fix_values.count()!=0)
 	{
 		MultiComboBox *editor = new MultiComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
 		return editor;
 	}
-	if(params[index.row()]->param_type == "целое")
+	if(params->at(i)->param_type == "целое")
 	{
 		QSpinBox *editor = new QSpinBox(parent);
-		if(params[index.row()]->leftlimit!="")
-			editor->setMinimum(params[index.row()]->leftlimit.toInt());
-		if(params[index.row()]->rightlimit!="")
-			editor->setMaximum(params[index.row()]->rightlimit.toInt());
-		if(params[index.row()]->step!="")
-			editor->setSingleStep(params[index.row()]->step.toInt());
-		if(params[index.row()]->description == "")
+		if(params->at(i)->leftlimit!="")
+			editor->setMinimum(params->at(i)->leftlimit.toInt());
+		if(params->at(i)->rightlimit!="")
+			editor->setMaximum(params->at(i)->rightlimit.toInt());
+		if(params->at(i)->step!="")
+			editor->setSingleStep(params->at(i)->step.toInt());
+		if(params->at(i)->description == "")
 			editor->setToolTip("Введите значение в пределах от "
-							   +params[index.row()]->leftlimit+" до "
-							   +params[index.row()]->rightlimit+" с точностью до "
-							   +params[index.row()]->step);
-		if(params[index.row()]->default_value != "")
-			editor->setValue(params[index.row()]->default_value.toInt());
+							   +params->at(i)->leftlimit+" до "
+							   +params->at(i)->rightlimit+" с точностью до "
+							   +params->at(i)->step);
+		if(data->at(i) != "")
+			editor->setValue(data->at(i).toInt());
+		else
+			if(params->at(i)->default_value != "")
+				editor->setValue(params->at(i)->default_value.toInt());
 		return editor;
 	}
-	if(params[index.row()]->param_type == "вещественное")
+	if(params->at(i)->param_type == "вещественное")
 	{
 		QDoubleSpinBox *editor = new QDoubleSpinBox(parent);
-		if(params[index.row()]->leftlimit!="")
-			editor->setMinimum(params[index.row()]->leftlimit.toDouble());
-		if(params[index.row()]->rightlimit!="")
-			editor->setMaximum(params[index.row()]->rightlimit.toDouble());
-		if(params[index.row()]->step!="")
-			editor->setSingleStep(params[index.row()]->step.toDouble());
+		if(params->at(i)->leftlimit!="")
+			editor->setMinimum(params->at(i)->leftlimit.toDouble());
+		if(params->at(i)->rightlimit!="")
+			editor->setMaximum(params->at(i)->rightlimit.toDouble());
+		if(params->at(i)->step!="")
+			editor->setSingleStep(params->at(i)->step.toDouble());
 		else
 			editor->setSingleStep(0.01);
-		if(params[index.row()]->description == "")
+		if(params->at(i)->description == "")
 			editor->setToolTip("Введите значение в пределах от "
-						   +params[index.row()]->leftlimit+" до "
-						   +params[index.row()]->rightlimit+" с точностью до "
-						   +params[index.row()]->step);
+						   +params->at(i)->leftlimit+" до "
+						   +params->at(i)->rightlimit+" с точностью до "
+						   +params->at(i)->step);
 		else
-			editor->setToolTip(params[index.row()]->description);
-		if(params[index.row()]->default_value != "")
-			editor->setValue(params[index.row()]->default_value.toDouble());
+			editor->setToolTip(params->at(i)->description);
+		if(data->at(i) != "")
+			editor->setValue(data->at(i).toInt());
+		else
+			if(params->at(i)->default_value != "")
+				editor->setValue(params->at(i)->default_value.toDouble());
 		return editor;
 	}
 
 	QLineEdit* editor = new QLineEdit(parent);
-	editor->setText(params[index.row()]->default_value);
+	editor->setText(params->at(i)->default_value);
 	return editor;
 }
 
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
-	if(params[index.row()]->matrix_params.count()>0)
+	int i;
+	if(paramSingleMode)
+		i = paramIndex;
+	else
+		i= index.row();
+	if(params->at(i)->matrix_params.count()>0)
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
-		tableFD->setData(params[index.row()]);
+		tableFD->setData(params->at(i),data->at(i));
 	}
 	else
 	{
-		if(params[index.row()]->fix_values.count()!=0)
+		if(params->at(i)->fix_values.count()!=0)
 		{
 			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
-			comboBox->insertItems(0,params[index.row()]->fix_values);
+			comboBox->insertItems(0,params->at(i)->fix_values);
 		}
 		else
 		{
-			if(params[index.row()]->param_type == "целое")
+			if(params->at(i)->param_type == "целое")
 			{
 				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
 				spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toInt());
 			}
 			else
 			{
-				if(params[index.row()]->param_type == "вещественное")
+				if(params->at(i)->param_type == "вещественное")
 				{
 					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
 					spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toDouble());
@@ -103,41 +124,59 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
                   const QModelIndex &index) const
 {
-	if(params[index.row()]->matrix_params.count()>0)
+	int i;
+	if(paramSingleMode)
+		i = paramIndex;
+	else
+		i= index.row();
+	if(params->at(i)->matrix_params.count()>0)
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
 		tableFD->show();
-		model->setData(index,tableFD->returnData(),Qt::EditRole);
+		QVariant tmp = tableFD->returnData();
+		data->replace(i,tmp);
+		model->setData(index,instruments::variantListToString(data->at(i).toList()),Qt::EditRole);
 	}
 	else
 	{
-		if(params[index.row()]->fix_values.count()!=0)
+		if(params->at(i)->fix_values.count()!=0)
 		{
 			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
-			model->setData(index, comboBox->currentText(), Qt::EditRole);
+			QString tmp_str = comboBox->currentText();
+			QStringList tmp_list = tmp_str.split(comboBox->getSplitter());
+			if(tmp_list.count()==1)
+				data->replace(i,tmp_list.at(0));
+			else
+				data->replace(i,tmp_list);
+			model->setData(index, tmp_str, Qt::EditRole);
 		}
 		else
 		{
-			if(params[index.row()]->param_type == "целое")
+			if(params->at(i)->param_type == "целое")
 			{
 				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-				model->setData(index,spinbox->value(), Qt::EditRole);
+				data->replace(i,spinbox->value());
+				model->setData(index,data->at(i), Qt::EditRole);
+	
 			}
 			else
 			{
-				if(params[index.row()]->param_type == "вещественное")
+				if(params->at(i)->param_type == "вещественное")
 				{
 					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-					model->setData(index,spinbox->value(), Qt::EditRole);
+					data->replace(i,spinbox->value());
+					model->setData(index,data->at(i), Qt::EditRole);
 				}
 				else
 				{
 					QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-					model->setData(index,lineedit->text(), Qt::EditRole);
+					data->replace(i,lineedit->text());
+					model->setData(index,data->at(i), Qt::EditRole);
 				}
 			}
 		}
 	}
+	emit changeData();
 }
 
 void MultiDelegate::updateEditorGeometry(QWidget *editor,
@@ -146,7 +185,21 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
 	 editor->setGeometry(option.rect);
 }
 
-void MultiDelegate::setParam(com_param *param)
+void MultiDelegate::setParam(QList<com_param*>* _params)
 {
-	params.push_back(param);
+	params = _params;
+	data->clear();
+	for(int i=0;i<params->count();i++)
+		data->push_back(QVariant());
+}
+void MultiDelegate::setDefaultData(const QVariantList& values) const
+{
+	for(int i=0;i<data->count();i++)
+		data->replace(i,values);
+}
+
+
+QVariantList MultiDelegate::returnData() const
+{
+	return *data;
 }

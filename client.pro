@@ -31,7 +31,9 @@ HEADERS  = 	AppServer.h \
 			logs/logwidget_ui.h \
 			logs/proxy.h \
 			omnibus_libary/omnibus.h \
-			monitor/mko_monitor.h
+			monitor/mko_monitor.h \
+			pages/autopage.h \
+			pages/AutoPage_ui.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			main_page/confdlg_ui.cpp \
@@ -45,6 +47,7 @@ SOURCES  = 	main.cpp \
 			pages/DialogPage_ui.cpp \
 			pages/base_page.cpp \
 			xmlreader/myxmlreader.cpp \
+			tmp/modcompar.cpp \
 			delegates/time_edit_delegate.cpp \
 			delegates/multi_delegate.cpp \
 			delegates/table_for_delegate.cpp \
@@ -53,7 +56,9 @@ SOURCES  = 	main.cpp \
 			logs/proxy.cpp \
 			omnibus_libary/omnibus.cpp \
 			monitor/mko_monitor.cpp \
-			delegates/MultiComboBox.cpp 
+			delegates/MultiComboBox.cpp \
+			pages/autopage.cpp \
+			pages/AutoPage_ui.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

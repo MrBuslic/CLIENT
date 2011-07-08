@@ -30,15 +30,33 @@ public:
 	 /**
 	 *	\brief Функция выдачи указателя на список модулей графического интерфейса
 	 */
-	QWidget* getListPointer();
+	QWidget* getListPointer()
+	{
+		return static_cast<QWidget*>(modules_list);
+	}
+	 /**
+	 *	\brief Функция выдачи указателя на таблицу очереди директив
+	 */
+	QWidget* getTablePointer()
+	{
+		return static_cast<QWidget*>(chosen_table);
+	}
 	 /**
 	 *	\brief Функция выдачи указателя на дерево модулей графического интерфейса
 	 */
-	QWidget* getTreePointer();
+	QWidget* getTreePointer()
+	{
+		return static_cast<QWidget*>(modules_tree);
+	}
 	 /**
 	 *	\brief Функция выдачи директивы с введенными знаечниями параметров
 	 */
-	Command* getCommandWithParamsValues();
+	MultiDelegate* getMultiDelegatePointer()
+	{
+		return multidelegate;
+	}
+	Command* getCommand();
+	QVariantList getCommandValues();
 	 /**
 	 *	\brief Функция добавления директивы в таблицу очереди
 	 */
@@ -73,6 +91,9 @@ public:
 	 */
 	void disableCommandTimeDelay();
 private:
+	bool editQueueCommand;
+	///Подтверждение выполнения команды
+	bool noNotification;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей
@@ -100,7 +121,7 @@ private:
 	Module* current_list_module;
 	///Индекс текущего модуля в дереве модулей
 	QModelIndex current_tree_index;
-	
+	MultiDelegate* multidelegate;
 	///Таблица отображения параметров директивы
     QTableView *param_table;
 	///Таблица отображения выбранных директив
@@ -145,7 +166,12 @@ private:
 	QListView* modules_list;
 	///Дерево модулей
     QTreeView* modules_tree;
-public slots:
+public:
+	/**
+	*	\brief Функция отключения подтверждения выполнения команд
+	*	\param state - флаг состояния подтверждений
+	*/
+	void setNotification(int state);
 	/**
 	*	\brief Функция обработки одинарного нажатия на элемент дерева модулей
 	*	Обновляет список модулей
@@ -167,4 +193,19 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void modules_list_item_doubleclicked(const QModelIndex &index);
+	/**
+	*	\brief Функция обработки одинарного нажатия на элемент списка очереди
+	*	Выдает данные о параметрах директивы
+	*	\param command - указатель на директиву
+	*/
+	void chosen_table_item_doubleclicked(CProcess* pc);
+	int getChosenModelCount()
+	{
+		return chosen_model->rowCount();
+	}
+	int getParamModelCount()
+	{
+		return param_model->rowCount();
+	}
+
 };	

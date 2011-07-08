@@ -126,12 +126,6 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 			readParam(matrix_param,"matrix_param");
 			param->matrix_params.push_back(matrix_param);
 		}
-		if(xml.name() == "key" && xml.isStartElement())
-		{
-			com_param* key = new com_param;
-			readKey(key);
-			param->key = key;
-		}
     }
 }
 void MyXMLReader::readParam(com_param* param,QString typeName)
@@ -139,11 +133,7 @@ void MyXMLReader::readParam(com_param* param,QString typeName)
     param->name = xml.attributes().value("name").toString();
     param->param_type = xml.attributes().value("type").toString();
 	param->description = xml.attributes().value("description").toString();
+	if(typeName == "matrix_param")
+		param->key = xml.attributes().hasAttribute("key");
     readParamData(param,typeName);
-}
-
-void MyXMLReader::readKey(com_param* param)
-{
-    param->param_type = xml.attributes().value("type").toString();
-    readParamData(param,"key");
 }

@@ -1,8 +1,8 @@
 #include <QApplication>
 #include <windows.h>
-
-#include "mod_testing/init_dialog.h"
 #include "main_page/configdialog.h"
+#include "mod_testing/init_dialog.h"
+
 
 class MyThread: public QThread
 {
@@ -15,7 +15,6 @@ public:
 		
 	}
 };
-
 
 int main(int argc, char *argv[])
 {
@@ -68,7 +67,6 @@ int main(int argc, char *argv[])
 	}
 	startDialog->close();
 	Q_INIT_RESOURCE(configdialog);
-
 	init_dialog().exec();
 	ConfigDialog dialog;
 	dialog.showMaximized();

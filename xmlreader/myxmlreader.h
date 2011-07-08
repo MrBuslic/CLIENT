@@ -63,11 +63,6 @@ private:
 	*	\param name - имя текщего элемента
 	*/
 	void readParamData(com_param* param, QString _name);
-	/**
-	*	\brief Функция чтения данных ключа
-	*	\param param - указатель на текущий параметр команды
-	*/
-	void readKey(com_param* param);
 
 	///Синтаксический анализатор
     QXmlStreamReader xml;

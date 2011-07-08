@@ -25,14 +25,18 @@ class DialogPage : public base_page
 public:
     DialogPage(QWidget *parent = 0);
 private:
+	int currentEditCommandFromQueue;
+	//CProcess* singleCommand;
+	bool editQueueCommand;
 	///Очередь директив на исполнение
-	QList<Command*> commandQueue;
+	QList<CProcess*> commandQueue;
 	///Настройка графического интерфейса страницы
 	DialogPage_ui ui;
 	///Таймер запуска исполнения директив
 	QTimer* exe_timer;
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
+	void makeEmptyCommand();
 signals:
 	void changeButtonsStatus();
 public slots:
@@ -40,10 +44,6 @@ public slots:
 	*	\brief Функция обновления времени задержки директивы 
 	*/
 	void updateCommandDelayTime();
-	/**
-	*	\brief Функция исполнения директивы
-	*/
-	void executionCommand();
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
 	*/
@@ -77,6 +77,12 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_clicked(const QModelIndex &index);
+	void table_item_doubleclicked(const QModelIndex& index);
+	void commandDataChange();
+	/**
+	*	\brief Функция исполнения директивы
+	*/
+	void executionCommand();
 };
 
 #endif

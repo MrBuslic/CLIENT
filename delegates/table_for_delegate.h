@@ -10,49 +10,50 @@ class TableForDelegate: public QWidget
 {
 	Q_OBJECT
 public:
-	TableForDelegate(QWidget *parent=0, int tv_columns = 0);
+	TableForDelegate(QWidget *parent=0);
 	/**
 	*	\brief Функция возвращения даты
 	*/
-	QString returnData();
+	QVariantList returnData();
 	/**
 	*	\brief Функция установки данных для окна
 	*/
-	void setData(com_param* param);
+	void setData(com_param* param, const QVariant& value);
 private:
 	//Скрываемая при отсутствии ключа надпись
 	QLabel* label;
 	///Таблица ввода данных матрицы
 	QTableView* tv;
-	///Список введенных данных
-	QListView* list;
 	///Поле ввода ключа для матрицы
-	QTableView* key;
-    ///Модель элементов списка введенных данных
-	QStandardItemModel* list_model;
+	bool key;
     ///Модель элементов таблицы ввода данных матрицы
-	QStandardItemModel* table_model;
-	///Модель элемента поля ввода ключа
-	QStandardItemModel* key_model;
-	///Кнопка добавления данных в список
+	QStandardItemModel* tv_model;
+	///Кнопка добавления пустой строки в список
 	QPushButton* addButton;
+	///Кнопка удаления строки из списка
+	QPushButton* removeButton;
 	///кнопка подтверждения окончания ввода данных
 	QPushButton* acceptButton;
 	///Возвращаемая строка с введенными данными
-	QString ret_str;
-
-	QVector<MultiDelegate*> multidelegates;
+	QVariantList ret_values;
+	/**
+	*	\brief Добавление строки с данными
+	*	Используется при редактировании директив
+	*/
+	void addRowWithData(const QVariant& defaultData);
 public slots:
 	/**
-	*	\brief Функция обработки нажатия кнопки добавить
+	*	\brief Функция обработки нажатия кнопки добавить строку
 	*/
-	void addButton_clicked();
+	void addRow();
 	/**
-	*	\brief Функция формирования возвращаемой строки
+	*	\brief Функция формирования выходных данных для редактируемого параметра
 	*/
 	void setReturnData();
-signals:
-	void clicked();
+	/**
+	*	\brief Функция обработки нажатия кнопки удалить строку
+	*/
+	void removeRow();
 };
 
 

@@ -10,6 +10,14 @@
 
 #include <QtCore>
 #include <QtGui>
+
+/**
+*	\brief Функция перевода массива в строку
+*	\param list - массив данных
+*/
+namespace instruments{
+	QString variantListToString(const QVariantList& list);
+}
 /**
 *	\brief параметр директивы
 */
@@ -17,7 +25,7 @@ class com_param
 {
 public:
 	com_param(){
-		key = NULL;
+		key = false;
 		rightlimit = "";
 		leftlimit = "";
 		step = "";
@@ -31,14 +39,12 @@ public:
 			for (int i=0; i<matrix_params.count(); i++)
 				delete matrix_params[i];
 	}*/
-	///Ключ для матрицы
-	com_param* key;
+	///Индентификатор ключа
+	bool key;
 	///Имя параметра
 	QString name;
 	///Тип параметра
 	QString param_type;
-	///Значение параметра
-	QString value;
 	///Допустимые значения(для выпадающего списка)
 	QStringList fix_values;
 	///Описание параметра
@@ -73,9 +79,7 @@ public:
 	///Заголовок директивы
 	QString header;
 	///Список параметров
-	QList<com_param*> params;
-	///Время задержки
-	int time_delay;
+	QList<com_param*> params;;
 };
 
 /**
@@ -109,6 +113,26 @@ public:
 	QString path;
 	///Тип модуля
 	QString type;
+};
+class Process
+{
+public:
+	Process(){}
+	~Process(){}
+	QString name;
+	QString path;
+	QString description;
+	QString type;
+};
+
+class CProcess
+{
+public:
+	CProcess(){};
+	Command* com;
+	QVariantList values;
+	///Время задержки
+	int time_delay;
 };
 
 #endif /* MODCOMPAR_H_ */

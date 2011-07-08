@@ -2,154 +2,174 @@
 #include "../tmp/modcompar.h"
 
 
-TableForDelegate::TableForDelegate(QWidget *parent, int tv_columns)
+TableForDelegate::TableForDelegate(QWidget *parent)
 {
+	key = false;
+
 	QFont font;
     font.setPointSize(11);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 	setFont(font);
 
-	addButton = new QPushButton(tr("Добавить"));
-	addButton->setFixedWidth(120);
+	addButton = new QPushButton(tr("Добавить строку"));
+	addButton->setFixedWidth(130);
+	
+	connect(addButton,SIGNAL(clicked()),this,SLOT(addRow()));
 
 	acceptButton = new QPushButton(tr("Подтвердить"));
-	acceptButton->setFixedWidth(120);
+	acceptButton->setFixedWidth(130);
 
-	list_model = new QStandardItemModel;
+	removeButton = new QPushButton("Удалить строку");
+	removeButton->setFixedWidth(130);
+	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 
-	list = new QListView;
-	list->setFixedWidth(120);
-	list->setModel(list_model);
-	list->setFont(font);
+	QLabel* label = new QLabel("Введенная матрица");
 
-	key_model = new QStandardItemModel;	
-	key_model->setColumnCount(1);
-	key_model->setRowCount(1);
-
-	key = new QTableView;
-	key->setFixedSize(100,32);
-	key->setModel(key_model);
-	key->verticalHeader()->hide();
-	key->horizontalHeader()->hide();
-	key->setFont(font);
 	QHBoxLayout* h_layout = new QHBoxLayout;
-	QVBoxLayout* v_layout = new QVBoxLayout;
-	QVBoxLayout* center_v_layout = new QVBoxLayout;
+	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	
-	table_model = new QStandardItemModel;
-	table_model->setColumnCount(tv_columns);
-	table_model->setRowCount(1);
+	tv_model = new QStandardItemModel;
 
 	tv = new QTableView(this);
-	tv->setFixedHeight(59);
-	tv->verticalHeader()->hide();
-	tv->setModel(table_model);
-	for(int i =0; i<tv_columns;i++)
-		tv->setColumnWidth(i,50);
-	tv->setMinimumWidth(52);
-	tv->setFixedWidth(tv_columns*50+2);
+	tv->setModel(tv_model);
 	tv->setFont(font);
-
-	label = new QLabel("Введите значение");
-	label->setFixedWidth(135);
-	center_v_layout->addItem(new QSpacerItem(5,10,QSizePolicy::Minimum, QSizePolicy::Expanding));
-	center_v_layout->addWidget(label);
-	center_v_layout->addWidget(key,0,Qt::AlignCenter);
-	center_v_layout->addWidget(addButton,0,Qt::AlignCenter);
-	center_v_layout->addWidget(acceptButton,0,Qt::AlignCenter);
-
-	QLabel* matrix_label = new QLabel("Заполните \n матрицу");
-	matrix_label->setAlignment(Qt::AlignCenter);
-
-	v_layout->addItem(new QSpacerItem(5,10,QSizePolicy::Minimum, QSizePolicy::Expanding));
-	v_layout->addWidget(matrix_label);
-	v_layout->addWidget(tv,0,Qt::AlignCenter);
-	v_layout->addItem(new QSpacerItem(13,26,QSizePolicy::Minimum, QSizePolicy::Expanding));
-
-	h_layout->addWidget(list);
-	h_layout->addLayout(center_v_layout);
-	h_layout->addLayout(v_layout);
-
-	this->setLayout(h_layout);
-	if(tv_columns>1)
-		this->setFixedSize(list->width()+addButton->width()+tv->width()+50,145);
-	else
-		this->setFixedSize(list->width()+addButton->width()+tv->width()+80,125);
-	connect(addButton,SIGNAL(clicked()),this,SLOT(addButton_clicked()));
+	tv->verticalHeader()->hide();
+	tv->setMinimumHeight(250);
+	
+	h_layout->addWidget(addButton);
+	h_layout->addWidget(removeButton);
+	v_layout->addWidget(label);
+	v_layout->addWidget(tv);
+	v_layout->addLayout(h_layout);
+	v_layout->addWidget(acceptButton,0,Qt::AlignHCenter);
+	
+	setMinimumSize(300,400);
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 
-	this->show();
+	show();
 }
 
-void TableForDelegate::addButton_clicked()
-{
-	if(!key->isHidden())
-	{
-		ret_str+="["+key_model->data(key_model->index(0,0),Qt::EditRole).toString()+",[";
-		for(int j=0;j<table_model->columnCount();j++)
-			ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString()+",";
-		ret_str.chop(1);
-		ret_str+="]]";
-	}
-	else
-	{
-		if(table_model->columnCount()==1)
-			ret_str+=table_model->data(table_model->index(0,0),Qt::EditRole).toString();
-		else
-		{
-			ret_str ="[";
-			for(int j=0;j<table_model->columnCount();j++)
-				ret_str+=table_model->data(table_model->index(0,j),Qt::EditRole).toString()+",";
-			ret_str.chop(1);
-			ret_str+="]";
-		}	
-	}
-	QStandardItem *tmpItem = new QStandardItem(ret_str);	
-	list_model->invisibleRootItem()->appendRow(tmpItem);
-	ret_str.clear();
-}
 void TableForDelegate::setReturnData()
 {	
-	int count = list_model->invisibleRootItem()->rowCount()-1;
-	if(count>0)
-	{
-		ret_str = "[";
-		for(int i =0;i<=count;i++)
-			ret_str+=list_model->data(list_model->index(i,0),Qt::EditRole).toString()+",";
-		ret_str.chop(1);
-		ret_str+="]";
-	}
+	int rowCount = tv_model->invisibleRootItem()->rowCount();
+	int columnCount = tv_model->columnCount();
+	if(columnCount==1)
+		for(int i=0;i<rowCount;i++)
+			ret_values.push_back(tv_model->data(tv_model->index(i,0)));
 	else
-		if(count==0)
-			ret_str = list_model->data(list_model->index(0,0),Qt::EditRole).toString();
+	{
+		if(key)
+		{
+			QVariantMap values_with_key;
+			if(columnCount==2)
+				for(int i=0;i<rowCount;i++)
+				{
+					QVariantMap tmp_map;
+					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),tv_model->data(tv_model->index(i,1)));
+					ret_values.push_back(tmp_map);
+				}
+			
+			else
+			{
+				for(int i=0;i<rowCount;i++)
+				{	
+					QVariantList row_values;
+					for(int j=1;j<columnCount;j++)
+						row_values.append(tv_model->data(tv_model->index(i,j)));
+					QVariantMap tmp_map;
+					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),row_values);
+					ret_values.push_back(tmp_map);
+				}
+			}
+		}
+		else
+		{
+			for(int i=0;i<rowCount;i++)
+			{	
+				QVariantList row_values;
+				for(int j=0;j<columnCount;j++)
+					row_values.append(tv_model->data(tv_model->index(i,j)));
+				ret_values.push_back(row_values);
+			}
+		}
+	}
 	close();
 }
-void TableForDelegate::setData(com_param* param)
+void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
 	QStringList header;
-	for(int i=0;i<param->matrix_params.count();i++)
+
+	int n = param->matrix_params.count();
+	tv_model->setColumnCount(param->matrix_params.count());
+	key = param->matrix_params.at(0)->key;
+	for(int i =0; i<n;i++)
 	{
-		MultiDelegate* mdelegate = new MultiDelegate();
-		mdelegate->setParam(param->matrix_params[i]);
-		tv->setItemDelegateForColumn(i,mdelegate);
-		header.push_back(param->matrix_params[i]->name);
+		tv->setColumnWidth(i,100);
+		header.push_back(param->matrix_params.at(i)->name);
+		MultiDelegate* multidelegate = new MultiDelegate();
+		multidelegate->setParam(&param->matrix_params);
+		if(value.toList().count()>0)
+			multidelegate->setDefaultData(value.toList());
+		multidelegate->setParamSingleMode(true,i);
+		tv->setItemDelegateForColumn(i,multidelegate);
 	}
-	if(param->key!=NULL)
-	{
-		MultiDelegate* key_mdelegate = new MultiDelegate();
-		key_mdelegate->setParam(param->key);
-		key->setItemDelegateForColumn(0,key_mdelegate);
-	}
+
+	tv_model->setHorizontalHeaderLabels(header);
+	tv->setMinimumWidth(n*100+2);
+	tv->horizontalHeader()->setStretchLastSection(true);
+	if(value==QVariant()||value.toList().count()==0)
+		addRow();
 	else
-	{	
-		key->hide();
-		label->hide();
-	}
-	table_model->setHorizontalHeaderLabels(header);
+		addRowWithData(value);
 }
 
-QString TableForDelegate::returnData()
+void TableForDelegate::addRow()
 {
-	return ret_str;
+    QList<QStandardItem*> stditem_list;
+    for(int i=0;i<tv_model->columnCount();i++)
+        stditem_list.append(new QStandardItem(""));
+	tv_model->appendRow(stditem_list);
 }
+void TableForDelegate::addRowWithData(const QVariant& defaultData)
+{
+	foreach(QVariant var, defaultData.toList())
+	{	
+		QList<QStandardItem*> stditem_list;
+		if(var.canConvert<QVariantList>())
+		{
+			QVariantList var_list = var.toList();
+			foreach(QVariant var_list_val, var_list)
+				stditem_list.append(new QStandardItem(var_list_val.toString()));
+		}
+		else
+		{
+			if(var.canConvert<QVariantMap>())
+			{
+				QVariantMap var_map = var.toMap();
+				stditem_list.append(new QStandardItem(var_map.keys().at(0)));
+				if(var_map.values().at(0).canConvert<QVariantList>())
+				{
+					QVariantList var_list = var_map.values().at(0).toList();
+					foreach(QVariant var_list_val, var_list)
+						stditem_list.append(new QStandardItem(var_list_val.toString()));
+				}
+				else
+					stditem_list.append(new QStandardItem(var_map.values().at(0).toString()));
+			}
+			else
+				stditem_list.append(new QStandardItem(var.toString()));
+		}
+		tv_model->appendRow(stditem_list);
+	}
+
+}
+QVariantList TableForDelegate::returnData()
+{
+	return ret_values;
+}
+void TableForDelegate::removeRow()
+{
+	int n = tv->currentIndex().row();
+	tv_model->removeRow(n);
+}	

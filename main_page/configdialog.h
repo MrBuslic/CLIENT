@@ -5,6 +5,7 @@
 #include "../logs/logs_model.h"
 #include "../monitor/mko_monitor.h"
 
+
 /**
  *	\brief Главное окно приложения
  *
@@ -21,6 +22,11 @@ public:
 	confdlg_ui ui;
 	Mko_Monitor* mko_monitor;
 public slots:
+	 /**
+	 *	\brief Тестирование МКПА после запуска
+	 *
+	 */
+	void initTest();
 	 /**
 	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
 	 *

@@ -1,11 +1,11 @@
 #include "configdialog.h"
 #include "../AppServer.h"
 #include "../MKPA_state.h"
-
+#include "../mod_testing/init_dialog.h"
 ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 {
 	ui.setUpDialog();
-
+	
 	MKPASTATE::Instance().defaultData();
 
 	mko_monitor = new Mko_Monitor;
@@ -17,6 +17,7 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	connect(&TheServer::Instance(),SIGNAL(toLogs(QString)),this,SLOT(toLogs(QString)));
 	connect(&TheServer::Instance(),SIGNAL(changeStatus(QString,QString)),this,SLOT(changeDeviceStatus(QString,QString)));
 	connect(&TheServer::Instance(),SIGNAL(QueryOption(QString, bool&)),this,SLOT(userAccept(QString, bool&)));
+	connect(ui.getStatusGroup()->getTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 }
 ConfigDialog::~ConfigDialog()
 {
@@ -60,4 +61,8 @@ void ConfigDialog::userAccept(QString Msg, bool& flag)
 		flag = true;
 	else
 		flag = false;
+}
+void ConfigDialog::initTest()
+{
+	init_dialog().exec();
 }
