@@ -6,7 +6,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 {	
 	for(int i=0; i<params->count();i++)
 	{
-		if(data->at(i) == QVariant())
+		if(data->at(i) == QVariant()||data->at(i) == "")
 			data->replace(i,index.model()->data(index.model()->index(i,index.column())));
 	}
 	int i;
@@ -194,8 +194,8 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 }
 void MultiDelegate::setDefaultData(const QVariantList& values) const
 {
-	for(int i=0;i<data->count();i++)
-		data->replace(i,values);
+	for(int i=0;i<values.count();i++)
+		data->replace(i,values.at(i));
 }
 
 

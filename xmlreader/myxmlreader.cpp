@@ -34,7 +34,7 @@ bool MyXMLReader::read(QIODevice *device)
     return !xml.error();
 }
 
-QVector<Module*> MyXMLReader::getModules()
+QList<Module*> MyXMLReader::getModules()
 {
     return modules;
 }

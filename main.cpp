@@ -2,19 +2,18 @@
 #include <windows.h>
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
+#include "startimage.h"
 
-
-class MyThread: public QThread
+/*class MyThread: public QThread
 {
 public:
 	MyThread(QObject* parent = 0):QThread(parent){};
 	~MyThread(){};
-	QString err_msg;
 	void run()
 	{	
 		
 	}
-};
+};*/
 
 int main(int argc, char *argv[])
 {
@@ -23,51 +22,28 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-
-	QDialog* startDialog = new QDialog(0,Qt::SplashScreen);
-	startDialog->setFixedSize(220,250);
-			
-	QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
 	
-	QFont font;
-	font.setPointSize(15);
-	font.setBold(true);
-	font.setFamily(QString::fromUtf8("Arial"));
-
-	QLabel* lab = new QLabel(" Поиск сервера...");
-	lab->setFont(font);
-	lab->setFixedWidth(220);
-
-	QLabel* label = new QLabel;
-
-	QMovie *movie = new QMovie("images/loading.gif");
-	label->setMovie(movie);
-	movie->start();
-
-	v_layout->addWidget(lab);
-	v_layout->addWidget(label);
-	
-	startDialog->setWindowOpacity(0.5);
-	//MyThread* th = new MyThread(&app);
-
-	//QObject::connect(th,SIGNAL(finished()),startDialog,SLOT(accept()));
-	//th->start();
-	startDialog->show();
-	QApplication::processEvents();
+	MyLoadImage img;
+	img.getDialog()->show();
 
 	AppServer& srv = TheServer::Instance();
 	QApplication::processEvents();
+
 	if(srv.isNull())
 	{
-				//srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
+		//srv.setControl("sham:sham@172.16.0.209/{B50A71DB-C4A7-4551-8D14-49983566AFEE}");
 		if(argc > 1)
 			srv.setControl(argv[1]);
 		if(srv.isNull())
 			QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП", QMessageBox::Ok);
 	}
-	startDialog->close();
+
+	img.getDialog()->close();
+
 	Q_INIT_RESOURCE(configdialog);
+
 	init_dialog().exec();
+
 	ConfigDialog dialog;
 	dialog.showMaximized();
 

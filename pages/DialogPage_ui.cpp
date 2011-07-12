@@ -174,7 +174,6 @@ void DialogPage_ui::set_chosen_header()
 //Составление дерева команд из XML файла
 void DialogPage_ui::load_logs_dialog()
 {
-   /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QDir::currentPath(),tr("XML Files (*.xml)"));*/
 	QString fileName ="Directives/directive.xml";
 	MyXMLReader reader;
 	if(QString("SUCCESS!")!=reader.openFile(fileName))
@@ -310,17 +309,21 @@ QVariantList DialogPage_ui::getCommandValues()
 		return multidelegate->returnData();
 }
 
-void DialogPage_ui::addCommandToQueue()
+void DialogPage_ui::addCommandToQueue(QString name)
 {
 		set_chosen_header();
+
 		QList<QStandardItem*> chosen_list;
 		chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
+
 		QStandardItem *tmpStatus = new QStandardItem("В очереди");
 		tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		chosen_list.push_back(tmpStatus);
-		QStandardItem *tmpCommand = new QStandardItem(current_command->name);
+
+		QStandardItem *tmpCommand = new QStandardItem(name);
 		tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		chosen_list.push_back(tmpCommand);
+
 		chosen_model->invisibleRootItem()->appendRow(chosen_list);
 }
 
@@ -443,4 +446,17 @@ void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
 		param_model->setItem(i,3,tmpDescrValue);
 	}
 	param_table->setItemDelegateForColumn(2,multidelegate);
+}
+Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
+{
+	for(int i=0; i<modules.count();i++)
+	{
+		for(int j=0;j<modules.at(i)->commands.count();j++)
+			if(modules.at(i)->commands.at(j)->name == command_name)
+				return modules.at(i)->commands.at(j);
+		Command* tmp_com = find_command(command_name,modules.at(i)->children);
+		if(tmp_com!=NULL)
+			return tmp_com;
+	}
+	return NULL;
 }

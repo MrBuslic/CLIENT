@@ -25,10 +25,7 @@ public:
 	}
 	~MultiDelegate()
 	{
-		/*for (int i=0; i<params.count(); i++)
-			delete params[i];*/
 		delete data;
-
 	}
 	/**
 	 *	\brief ƒобавление параметра команды в список редактора
@@ -69,17 +66,33 @@ public:
 	*/
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const;
-
+	/**
+	*	\brief ”становка режима редактировани€ одиночного типа данных
+	*	¬се значени€ колонки таблицы собираютс€ в одно
+	*	\param singleMode - флаг установки режима
+	*	\param _paramIndex - индекс параметра команды, подлежищего редактированию в одиночном режиме
+	*/
 	void setParamSingleMode(bool singleMode,int _paramIndex=0)
 	{
 		paramSingleMode = singleMode;
 		paramIndex = _paramIndex;
 	}
+	/**
+	*	\brief ¬озвращает массив значений, заданных с помощью редактора
+	*	\return массив значений
+	*/
 	QVariantList returnData() const;
+	/**
+	*	\brief ‘ункци€ задани€ значений по умолчанию
+	*	\param values - массив значений
+	*/
 	void setDefaultData(const QVariantList& values) const;
 private:
+	///ћассив редактируемых данных
 	QVariantList* data;
+	///индекс параметра команды
 	int paramIndex;
+	///‘лаг одиночного режима редактировани€
 	bool paramSingleMode;
 	///¬ектор указателей параметров
 	QList<com_param*>* params;

@@ -46,7 +46,6 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 	settings->setValue("Ñ×ÁÈ/êîíòðîëü_Ñ×ÁÈ/êîíòðîëü ØÀ", "êîíòðîëü ØÀ");
 	settings->setValue("Ñ×ÁÊ/÷òåíèå_Ñ×ÁÊ", "÷òåíèå Ñ×ÁÊ");
 	settings->setValue("Ñ×ÁÊ/êîíòðîëü_Ñ×ÁÊ", "êîíòðîëü Ñ×ÁÊ");
-
 	settings->sync();
 }
 

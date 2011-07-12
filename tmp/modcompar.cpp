@@ -26,3 +26,19 @@ QString instruments::variantListToString(const QVariantList& list)
 	ret_str+="]";
 	return ret_str;
 };
+
+QVariantList instruments::MapToList(const QVariantMap& m_map)
+{
+	QVariantList v_list;
+	v_list.clear();
+	for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+	{
+		QVariantList m_list;
+		m_list.append(itr.key());
+
+		m_list.append(itr.value());
+
+		v_list.push_back(m_list);
+	}
+	return v_list;
+};

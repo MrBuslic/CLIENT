@@ -10,6 +10,7 @@ CONFIG += qaxcontainer
 TYPELIBS = Server/Release/comapp.tlb
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
+			startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
 			mod_testing/init_dialog.h \

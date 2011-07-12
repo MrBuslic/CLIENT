@@ -3,7 +3,7 @@
 
 Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
-	setFixedHeight(400);
+	//setFixedHeight(400);
 	setTitle("”правление фильтрами");
 
     QFont font;

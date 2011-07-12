@@ -48,19 +48,25 @@ public:
 	{
 		return static_cast<QWidget*>(modules_tree);
 	}
-	 /**
-	 *	\brief Функция выдачи директивы с введенными знаечниями параметров
+	/**
+	 *	\brief Функция выдачи указателя на редактор таблицы параметров
 	 */
 	MultiDelegate* getMultiDelegatePointer()
 	{
 		return multidelegate;
 	}
+	 /**
+	 *	\brief Функция выдачи текущей директивы 
+	 */
 	Command* getCommand();
+	/**
+	 *	\brief Функция выдачи отредактированных значений текущей директивы 
+	 */
 	QVariantList getCommandValues();
 	 /**
 	 *	\brief Функция добавления директивы в таблицу очереди
 	 */
-	void addCommandToQueue();
+	void addCommandToQueue(QString name);
 	 /**
 	 *	\brief Функция удаления команды из таблицы очереди
 	 */
@@ -104,11 +110,8 @@ private:
     QStandardItemModel *chosen_model;
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
-    
+	///Модель дерева фильтров
 	MSortFilterProxyModel* proxyModel;
-
-	QHBoxLayout *commands_layout;
-	QVBoxLayout *pageLayout;
 	///Путь к модулю
     QLabel *path_lab;
 	///Имя текущей команды
@@ -116,7 +119,7 @@ private:
 	///Указатель на текущую команда
 	Command* current_command;
 	///Вектор указателей на модули
-	QVector<Module*> modules;
+	QList<Module*> modules;
 	///Указатель на текущий выбранный модуль в списке модулей
 	Module* current_list_module;
 	///Индекс текущего модуля в дереве модулей
@@ -132,6 +135,9 @@ private:
 	QListView *log_view;
 	///Главное окно
 	QWidget* host_widget;
+
+	QHBoxLayout *commands_layout;
+	QVBoxLayout *pageLayout;
 private:
 	/**
 	*	\brief Функция загрузки модулей из XML файла
@@ -154,7 +160,7 @@ private:
 	/**
 	*	\brief Функция поиска модуля
 	*	\param index - на индекс в модели средства отображения 
-	*	\return Указатель на требуемый модуль
+	*	\return Указатель на запрашиваемый модуль
 	*/
 	Module* find_module(const QModelIndex &index);
 	/**
@@ -199,13 +205,43 @@ public:
 	*	\param command - указатель на директиву
 	*/
 	void chosen_table_item_doubleclicked(CProcess* pc);
+	/**
+	*	\brief Возвращает количество строк таблицы очереди директив
+	*	return Количество строк таблицы
+	*/
 	int getChosenModelCount()
 	{
 		return chosen_model->rowCount();
 	}
+	/**
+	*	\brief Возвращает количество строк таблицы редактирования параметров
+	*	return Количество строк таблицы
+	*/
 	int getParamModelCount()
 	{
 		return param_model->rowCount();
 	}
-
+	/**
+	*	\brief Функция поиска директивы
+	*	\param command_name - имя команды
+	*	\param modules - список модулей
+	*	\return Указатель на запрашиваемую команду
+	*/
+	Command* find_command(QString command_name, const QList<Module*>& modules);
+	/**
+	*	\brief Функция возвращает список модулей
+	*	\return Список модулей
+	*/
+	const QList<Module*> getModules()
+	{
+		return modules;
+	}
+	/**
+	*	\brief Функция возвращает указатель на текущую директиву
+	*	\return Текущую директиву
+	*/
+	Command* getCurrentCommand()
+	{
+		return current_command;
+	}
 };	

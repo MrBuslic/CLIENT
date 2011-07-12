@@ -17,6 +17,7 @@
 */
 namespace instruments{
 	QString variantListToString(const QVariantList& list);
+	QVariantList MapToList(const QVariantMap& m_map);
 }
 /**
 *	\brief параметр директивы
@@ -114,22 +115,35 @@ public:
 	///Тип модуля
 	QString type;
 };
+/**
+*	\brief Набор директив
+*   Используется в автоматическом режиме
+*/
 class Process
 {
 public:
 	Process(){}
 	~Process(){}
+	///Имя набора
 	QString name;
+	///Путь к файлу с набором директив
 	QString path;
+	///Описание набора директив
 	QString description;
+	///Тип набора
 	QString type;
 };
-
+/**
+*	\brief Исполнительная директива со значениями параметров и временем задержки
+*   Используется в диалоговом режиме
+*/
 class CProcess
 {
 public:
 	CProcess(){};
+	///Указатель на директиву
 	Command* com;
+	///Список значений параметров
 	QVariantList values;
 	///Время задержки
 	int time_delay;

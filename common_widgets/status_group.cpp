@@ -9,7 +9,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 
-	setFixedHeight(205);
+	setFixedHeight(255);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();

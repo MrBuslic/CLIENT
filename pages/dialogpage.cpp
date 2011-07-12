@@ -22,6 +22,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_clear_btn(), SIGNAL(clicked()),this,SLOT(clear_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
+	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
 	connect(this,SIGNAL(changeButtonsStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus()));
 	
 	w_list.push_back(WIDGETS_POS());
@@ -40,6 +41,8 @@ void DialogPage::tree_item_clicked(const QModelIndex &index)
 }
 void DialogPage::makeEmptyCommand()
 {
+	currentEditCommandFromQueue = -1;
+	
 	CProcess* prc = new CProcess;
 	prc->com = ui.getCommand();
 	if(prc->com!=NULL && ui.getChosenModelCount()==0)
@@ -52,7 +55,6 @@ void DialogPage::makeEmptyCommand()
 void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
 	ui.modules_list_item_clicked(index);
-	makeEmptyCommand();
 	currentEditCommandFromQueue = -1;
 }
 
@@ -77,22 +79,15 @@ void DialogPage::executionCommand()
 			if(prc->values.at(i).canConvert<QVariantList>())
 				log_str+=instruments::variantListToString(prc->values.at(i).toList());
 			else
-			{
 				log_str+=prc->values.at(i).toString()+",";
-				if(prc->values.count()>0)
-					log_str.chop(1);
-			}
 		}
+		if(log_str.right(1) == ",")
+			log_str.chop(1);
 		log_str+=")";
 		LOGSMODEL::Instance().addProtocol(log_str);
-		//START_TIME(1)
-			QVariant res = TheServer::Instance().dynamicCall(prc->com->header.toAscii(), prc->values);
-		/*END_TIME(1)
-			QMessageBox::critical(0,"ddd",QString("%1").arg(t_d1),QMessageBox::Ok);
-		START_TIME(2)
-			bool f =foo();
-		END_TIME(2)
-			QMessageBox::critical(0,"ddd",QString("%1").arg(t_d2),QMessageBox::Ok);*/
+
+		QVariant res = TheServer::Instance().dynamicCall(prc->com->header.toAscii(), prc->values);
+
 		QString msg("%1 %2");
 		LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 
@@ -110,9 +105,6 @@ void DialogPage::executionCommand()
 			exe_timer->start(wait_time);
 		}
 	}
-	else
-		if(ui.getParamModelCount()>0)
-			makeEmptyCommand();
 }
 void DialogPage::exec_btn_clicked()
 {	
@@ -133,25 +125,31 @@ void DialogPage::exec_btn_clicked()
 		exe_timer->start(commandQueue.at(0)->time_delay);
 	}
 	else
-		QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+	{
+		if(ui.getParamModelCount()>0)
+		{
+			makeEmptyCommand();
+			commandQueue.at(0)->values = ui.getCommandValues();
+			commandQueue.at(0)->time_delay = 0;
+			exe_timer->start(commandQueue.at(0)->time_delay);
+		}
+		else
+			QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+	}
 }
 void DialogPage::add_btn_clicked()
 {
-	if(ui.getChosenModelCount()==0)
-		ui.addCommandToQueue();
-	else
+
+	CProcess* prc = new CProcess;
+	prc->com = ui.getCommand();
+	prc->values = ui.getCommandValues();
+	if(prc->com!=NULL)
 	{
-		CProcess* prc = new CProcess;
-		prc->com = ui.getCommand();
-		prc->values = ui.getCommandValues();
-		if(prc->com!=NULL)
-		{
-			ui.addCommandToQueue();
-			commandQueue.push_back(prc);
-		}
-		else
-			delete prc;
+		ui.addCommandToQueue(ui.getCurrentCommand()->name);
+		commandQueue.push_back(prc);
 	}
+	else
+		delete prc;
 }
 void DialogPage::clear_btn_clicked()
 {
@@ -170,7 +168,6 @@ void DialogPage::del_btn_clicked()
 		if(commandQueue.count()>0)
 			exe_timer->start(commandQueue.at(0)->time_delay);
 	}
-
 }
 void DialogPage::updateCommandDelayTime()
 {
@@ -184,7 +181,61 @@ void DialogPage::updateCommandDelayTime()
 }
 void DialogPage::save_btn_clicked()
 {
+	if(commandQueue.count()==0)
+		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
+	else
+	{
+		QString fileName = QFileDialog::getSaveFileName(this, tr("Сохранение командного файла"),QDir::currentPath(),tr("Ini файлы (*.ini);;JavaScript файлы (*.js)"));
+		if(fileName.right(2)=="js")
+		{
+			QFile file(fileName);
+			file.open(QIODevice::WriteOnly);
+			QTextStream out(&file);
+			QString str;
+			for(int i=0; i<commandQueue.count();i++)
+			{
+				str += commandQueue.at(i)->com->name+"(";
+				foreach(QVariant val, commandQueue.at(i)->values)
+				{
+					if(val.canConvert<QVariantList>())
+						str+=instruments::variantListToString(val.toList());
+					else
+						str+=val.toString();
+					str+=",";
+				}
+				str.chop(1);
+				str.push_back(");\n");
+			}
+			out<<str;
+			file.close();
+		}
+		else
+		{
+			QSettings* saves = new QSettings(fileName,QSettings::IniFormat,this);
+		
+			for(int i=0; i<commandQueue.count();i++)
+			{
+				QVariant val = commandQueue.at(i)->values;
+				saves->setValue(commandQueue.at(i)->com->name, val);
+			}
 
+			saves->sync();
+		}
+	}
+}
+void DialogPage::load_btn_clicked()
+{
+	commandQueue.clear();
+	ui.clearChosenModel();			
+	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, tr("Выберите командный файл"),QDir::currentPath(),tr("Ini файлы (*.ini)")),QSettings::IniFormat,this);
+	foreach(QString key,loads->allKeys())
+	{
+		CProcess* prc = new CProcess;
+		prc->com = 	ui.find_command(key,ui.getModules());
+		prc->values = loads->value(key).toList();
+		ui.addCommandToQueue(key);
+		commandQueue.push_back(prc);
+	}
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {

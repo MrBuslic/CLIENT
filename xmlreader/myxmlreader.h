@@ -28,9 +28,9 @@ public:
 	*	\brief Функция возврата модулей
 	*	\return Вектор модулей
 	*/
-    QVector<Module*> getModules();
+    QList<Module*> getModules();
 private:
-	QVector<Module*> modules;
+	QList<Module*> modules;
 	/**
 	*	\brief Функция чтения документа
 	*	\param device - указатель на устройство ввода-вывода(файл)

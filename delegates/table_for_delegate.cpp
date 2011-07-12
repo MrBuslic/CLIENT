@@ -2,6 +2,8 @@
 #include "../tmp/modcompar.h"
 
 
+
+
 TableForDelegate::TableForDelegate(QWidget *parent)
 {
 	key = false;
@@ -63,24 +65,23 @@ void TableForDelegate::setReturnData()
 		{
 			QVariantMap values_with_key;
 			if(columnCount==2)
+			{
+				QVariantMap tmp_map;
 				for(int i=0;i<rowCount;i++)
-				{
-					QVariantMap tmp_map;
 					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),tv_model->data(tv_model->index(i,1)));
-					ret_values.push_back(tmp_map);
-				}
-			
+				ret_values = instruments::MapToList(tmp_map);
+			}
 			else
 			{
+				QVariantMap tmp_map;
 				for(int i=0;i<rowCount;i++)
 				{	
 					QVariantList row_values;
 					for(int j=1;j<columnCount;j++)
 						row_values.append(tv_model->data(tv_model->index(i,j)));
-					QVariantMap tmp_map;
 					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),row_values);
-					ret_values.push_back(tmp_map);
 				}
+				ret_values = instruments::MapToList(tmp_map);
 			}
 		}
 		else
@@ -94,6 +95,7 @@ void TableForDelegate::setReturnData()
 			}
 		}
 	}
+	tv_model->clear();
 	close();
 }
 void TableForDelegate::setData(com_param* param,const QVariant& value)
@@ -109,8 +111,6 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		header.push_back(param->matrix_params.at(i)->name);
 		MultiDelegate* multidelegate = new MultiDelegate();
 		multidelegate->setParam(&param->matrix_params);
-		if(value.toList().count()>0)
-			multidelegate->setDefaultData(value.toList());
 		multidelegate->setParamSingleMode(true,i);
 		tv->setItemDelegateForColumn(i,multidelegate);
 	}
@@ -121,7 +121,7 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 	if(value==QVariant()||value.toList().count()==0)
 		addRow();
 	else
-		addRowWithData(value);
+		addRowWithData(value.toList());
 }
 
 void TableForDelegate::addRow()
@@ -138,28 +138,24 @@ void TableForDelegate::addRowWithData(const QVariant& defaultData)
 		QList<QStandardItem*> stditem_list;
 		if(var.canConvert<QVariantList>())
 		{
-			QVariantList var_list = var.toList();
-			foreach(QVariant var_list_val, var_list)
-				stditem_list.append(new QStandardItem(var_list_val.toString()));
-		}
-		else
-		{
-			if(var.canConvert<QVariantMap>())
+			if(key)
 			{
-				QVariantMap var_map = var.toMap();
-				stditem_list.append(new QStandardItem(var_map.keys().at(0)));
-				if(var_map.values().at(0).canConvert<QVariantList>())
-				{
-					QVariantList var_list = var_map.values().at(0).toList();
-					foreach(QVariant var_list_val, var_list)
+				stditem_list.append(new QStandardItem(var.toList().at(0).toString()));
+
+				if(var.toList().at(1).canConvert<QVariantList>())
+					foreach(QVariant var_list_val, var.toList().at(1).toList())
 						stditem_list.append(new QStandardItem(var_list_val.toString()));
-				}
 				else
-					stditem_list.append(new QStandardItem(var_map.values().at(0).toString()));
+					stditem_list.append(new QStandardItem(var.toList().at(1).toString()));
 			}
 			else
-				stditem_list.append(new QStandardItem(var.toString()));
+			{
+				foreach(QVariant var_list_val, var.toList())
+					stditem_list.append(new QStandardItem(var_list_val.toString()));
+			}
 		}
+		else
+			stditem_list.append(new QStandardItem(var.toString()));
 		tv_model->appendRow(stditem_list);
 	}
 

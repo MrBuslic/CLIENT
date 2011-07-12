@@ -46,6 +46,10 @@ public:
 	{
 		return save_btn;
 	}
+	QPushButton* get_load_btn() const
+	{
+		return load_btn;
+	}
 public slots:
 	void changeButtonsStatus();
 };
