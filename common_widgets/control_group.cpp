@@ -23,11 +23,6 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
     tmp_grid_layout->addWidget(clear_btn, 2, 1);
     tmp_grid_layout->addWidget(load_btn, 1, 1);
 
-    ///////////////////////////////////Имя добавленной команды на панели управления////////////////////////////////
-    /*name_lab = new QLabel(this);
-    name_lab->setObjectName(QString::fromUtf8("name_lab"));
-    tmp_vertical_layout->addWidget(name_lab);*/
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     setTitle("Управление");
     vertical_layout->addLayout(tmp_grid_layout);
     vertical_layout->addWidget(return_btn);
@@ -45,4 +40,33 @@ void control_group::changeButtonsStatus()
 	save_btn->setEnabled(status);
 	load_btn->setEnabled(status);	
 
+}
+
+control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
+{
+	setObjectName(QString::fromUtf8("control_group"));
+	setFixedHeight(100);
+	exec_btn = new QPushButton("ПУСК");
+	add_btn = new QPushButton("Добавить");
+	debug_btn = new QPushButton("Отладить");
+    clear_btn = new QPushButton("Очистить");
+
+    QGridLayout *tmp_grid_layout = new QGridLayout(this);
+    
+	tmp_grid_layout->addWidget(exec_btn, 0, 0);
+    tmp_grid_layout->addWidget(add_btn, 1, 0);
+    tmp_grid_layout->addWidget(debug_btn, 0, 1);
+    tmp_grid_layout->addWidget(clear_btn, 1, 1);
+
+    setTitle("Управление");
+}
+
+control_group_auto::~control_group_auto()
+{
+}
+
+void control_group_auto::changeButtonsStatus()
+{
+	bool status = !exec_btn->isEnabled();
+	exec_btn->setEnabled(status);
 }

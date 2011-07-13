@@ -2,6 +2,7 @@
 #include "../pages/autopage.h"
 #include "../pages/dialogpage.h"
 #include "../pages/base_page.h"
+#include "../pages/editorpage.h"
 
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
@@ -39,7 +40,7 @@ void confdlg_ui::setUpDialog()
 	verticalLayout = new QVBoxLayout(rightPanel);
 	s_gr = new Status_Group(host_widget);
 	s_gr->setObjectName("StatusGrid");
-	verticalLayout->addWidget(s_gr);
+	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	//verticalLayout->addStretch();
 	//verticalLayout->it;
 
@@ -47,7 +48,7 @@ void confdlg_ui::setUpDialog()
 	AddPage<AutoPage>("Автомат",   ":/images/auto.PNG"   );
 	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
 //	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
-//	AddPage<DialogPage>("Редактор",  ":/images/editor.PNG" );
+	AddPage<EditorPage>("Редактор",  ":/images/editor.PNG" );
 //	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
 
 	QMainWindow* main = new QMainWindow;
@@ -71,7 +72,7 @@ void confdlg_ui::setUpDialog()
 
     contentsWidget->setCurrentRow(0);
 
-    host_widget->setWindowTitle(QObject::tr("Выбор режима"));
+    host_widget->setWindowTitle("Выбор режима");
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 

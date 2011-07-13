@@ -146,10 +146,10 @@ void DialogPage_ui::setUpDialog()
 void DialogPage_ui::set_param_header()
 {
 	QStringList headers;
-	headers.push_back(QObject::tr("Параметр"));
-	headers.push_back(QObject::tr("Тип"));
-	headers.push_back(QObject::tr("Значение"));
-	headers.push_back(QObject::tr("Описание"));
+	headers.push_back("Параметр");
+	headers.push_back("Тип");
+	headers.push_back("Значение");
+	headers.push_back("Описание");
 	param_model->setHorizontalHeaderLabels(headers);
     param_table->horizontalHeader()->setStretchLastSection(true);
 	param_table->setColumnWidth(0, 100);
@@ -162,9 +162,9 @@ void DialogPage_ui::set_param_header()
 void DialogPage_ui::set_chosen_header()
 {
 	QStringList headers;
-	headers.push_back(QObject::tr("Задержка"));
-	headers.push_back(QObject::tr("Статус"));
-	headers.push_back(QObject::tr("Оператор"));
+	headers.push_back("Задержка");
+	headers.push_back("Статус");
+	headers.push_back("Оператор");
 	chosen_model->setHorizontalHeaderLabels(headers);
     chosen_table->horizontalHeader()->setStretchLastSection(true);
 	chosen_table->setColumnWidth(0, 120);
@@ -378,8 +378,9 @@ void DialogPage_ui::updateTime()
 }
 
 void DialogPage_ui::disableCommandTimeDelay()
-{
-	chosen_model->item(0,0)->setEditable(false);
+{	
+	for(int i=0;i<chosen_model->columnCount();i++)
+		chosen_model->item(0,i)->setEnabled(false);
 }
 bool DialogPage_ui::messageBox(bool tested)
 {

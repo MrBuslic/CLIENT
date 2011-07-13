@@ -21,14 +21,14 @@ public:
 		font.setBold(true);
 		font.setFamily(QString::fromUtf8("Arial"));
 		
-		host_widget->setWindowTitle(QObject::tr("Список тестов МКПА"));
+		host_widget->setWindowTitle("Список тестов МКПА");
 		host_widget->setFixedSize(500,435);
 		host_widget->setFont(font);
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(1);
 		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0,480);
-		tests_tree->setWindowTitle(QObject::tr("Модули доступные для тестирования"));
+		tests_tree->setWindowTitle("Модули доступные для тестирования");
 		tests_tree->setFixedSize(500,370);
 		tests_tree->setFont(font);
 

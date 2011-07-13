@@ -34,7 +34,9 @@ HEADERS  = 	AppServer.h \
 			omnibus_libary/omnibus.h \
 			monitor/mko_monitor.h \
 			pages/autopage.h \
-			pages/AutoPage_ui.h
+			pages/AutoPage_ui.h \
+			pages/editorpage.h \
+			pages/EditorPage_ui.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			main_page/confdlg_ui.cpp \
@@ -59,7 +61,9 @@ SOURCES  = 	main.cpp \
 			monitor/mko_monitor.cpp \
 			delegates/MultiComboBox.cpp \
 			pages/autopage.cpp \
-			pages/AutoPage_ui.cpp
+			pages/AutoPage_ui.cpp \
+			pages/editorpage.cpp \
+			pages/EditorPage_ui.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

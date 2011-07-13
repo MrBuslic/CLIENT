@@ -53,3 +53,38 @@ public:
 public slots:
 	void changeButtonsStatus();
 };
+
+class control_group_auto : public QGroupBox
+{
+	Q_OBJECT
+public:
+	control_group_auto(QWidget *parent);
+	~control_group_auto();
+
+private:
+    QPushButton *exec_btn;
+    QPushButton *add_btn;
+	QPushButton *debug_btn;
+    QPushButton *clear_btn;
+    QLabel *name_lab;
+public:
+	QPushButton* get_exe_btn() const
+	{
+		return exec_btn;
+	}
+	QPushButton* get_add_btn() const
+	{
+		return add_btn;
+	}
+	QPushButton* get_debug_btn() const
+	{
+		return debug_btn;
+	}
+	QPushButton* get_clear_btn() const
+	{
+		return clear_btn;
+	}
+public slots:
+	void changeButtonsStatus();
+};
+

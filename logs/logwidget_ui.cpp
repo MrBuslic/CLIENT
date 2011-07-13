@@ -173,12 +173,12 @@ void Log_Widget::run_stop_logging()
 	logging = !logging;
 	if (logging)
 	{
-		run_stop_logging_btn->setText(tr("Приостановить"));
+		run_stop_logging_btn->setText("Приостановить");
 		LOGSMODEL::Instance().enable_filters(true);
 	}
 	else
 	{
-		run_stop_logging_btn->setText(tr("Возобновить"));
+		run_stop_logging_btn->setText("Возобновить");
 		LOGSMODEL::Instance().enable_filters(false);
 	}
 }
@@ -221,10 +221,10 @@ void Log_Widget::addUserFilter(QString text)
 //функция сохранения протокола
 void Log_Widget::savelog_btn_clicked()
 {
-	QFile _file(QFileDialog::getSaveFileName(0, tr("Сохранение протокола")));
+	QFile _file(QFileDialog::getSaveFileName(0, "Сохранение протокола"));
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
-	in.setCodec("utf-8");
+	in.setCodec("cp1251");
 	if(!prot_radio->isChecked())
 		LOGSMODEL::Instance().changeType();
 	/*LOGSMODEL::Instance().addLog("Журнал тест 1");

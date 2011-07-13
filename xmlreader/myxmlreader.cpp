@@ -30,7 +30,7 @@ bool MyXMLReader::read(QIODevice *device)
     if (xml.readNextStartElement())
         readXML();
     else
-        xml.raiseError(QObject::tr("Ошибка при чтении элемента!"));
+        xml.raiseError("Ошибка при чтении элемента!");
     return !xml.error();
 }
 
@@ -41,7 +41,7 @@ QList<Module*> MyXMLReader::getModules()
 
 QString MyXMLReader::errorString() const
 {
-    return QObject::tr("%1\nLine %2, column %3")
+    return QString("%1\nLine %2, column %3")
             .arg(xml.errorString())
             .arg(xml.lineNumber())
             .arg(xml.columnNumber());
