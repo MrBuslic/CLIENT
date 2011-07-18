@@ -16,6 +16,7 @@ void MKPA_state::defaultData()
 	modules["лйн-1"]="ме нопедекемн";
 	modules["юям-е"]="янед. пюгнпбюмн";
 	reset();
+	dataChanged(QModelIndex(),QModelIndex());
 }
 
 QVariant MKPA_state::data(const QModelIndex& index, int role) const

@@ -3,6 +3,7 @@
 #include "../pages/dialogpage.h"
 #include "../pages/base_page.h"
 #include "../pages/editorpage.h"
+#include "../MKPA_state.h"
 
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
@@ -39,6 +40,7 @@ void confdlg_ui::setUpDialog()
 
 	verticalLayout = new QVBoxLayout(rightPanel);
 	s_gr = new Status_Group(host_widget);
+	s_gr->setDefaultModel(&MKPASTATE::Instance());
 	s_gr->setObjectName("StatusGrid");
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	//verticalLayout->addStretch();

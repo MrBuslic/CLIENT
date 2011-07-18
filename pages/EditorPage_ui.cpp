@@ -1,0 +1,377 @@
+#include "EditorPage_ui.h"
+
+
+
+
+EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
+{
+}
+void EditorPage_ui::setUpDialog()
+{
+	QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+    host_widget->setFont(font);
+	
+	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
+
+    centralWidget = new QWidget;
+    QGridLayout *gridLayout = new QGridLayout(centralWidget);
+
+    tab_widget = new QTabWidget;
+    tab_widget->setTabsClosable(true);
+    gridLayout->addWidget(tab_widget, 0, 0, 2, 1);
+
+    gridLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding), 1, 1, 1, 1);
+	
+	main = new QMainWindow;
+    main->setCentralWidget(centralWidget);
+	v_layout->addWidget(main);
+
+	lexer_cpp = new QsciLexerCPP;
+    lexer_cpp->setFoldComments(true);
+    lexer_javascript = new QsciLexerJavaScript;
+    lexer_javascript->setFoldComments(true);
+    api_cpp = new QsciAPIs(lexer_cpp);
+    api_javascript = new QsciAPIs(lexer_javascript);
+    load_java_api();
+    lexer_javascript->setAPIs(api_javascript);
+    lexer_cpp->setAPIs(api_cpp);
+	
+	createActions();
+    createMenus();
+    createToolBars();
+    createStatusBar();
+}
+
+void EditorPage_ui::onTabClose(int index)
+{
+	int tmp_old_tab = cur_editor;
+	if (index == cur_editor)
+		closeTab();
+	else
+	{
+		cur_editor = index;
+		if (closeTab()&&(tmp_old_tab>index))
+			tmp_old_tab--;
+		//cur_editor = tmp_old_tab;
+		//tab_widget->setCurrentIndex(cur_editor);
+	}
+}
+void EditorPage_ui::documentWasModified()
+{
+    //setWindowModified(textEditors[cur_editor]->isModified());
+    tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+}
+
+void EditorPage_ui::createActions()
+{
+    newAct = new QAction(QIcon(":/images/new.png"), "Новый", main);
+    newAct->setShortcut(QString("Ctrl+N"));
+    newAct->setStatusTip("Создать новый файл");
+
+    openAct = new QAction(QIcon(":/images/open.png"), "Открыть...", main);
+    openAct->setShortcut(QString("Ctrl+O"));
+    openAct->setStatusTip("Oткрыть существующий файл");
+
+    closeAct = new QAction("Закрыть", main);
+    closeAct->setShortcut(QString("Ctrl+W"));
+    closeAct->setStatusTip("Закрыть текущий файл");
+
+    saveAct = new QAction(QIcon(":/images/save.png"), "Сохранить", main);
+    saveAct->setShortcut(QString("Ctrl+S"));
+    saveAct->setStatusTip("Сохранить файл на диске");
+
+    saveAsAct = new QAction("Сохранить как...", main);
+    saveAsAct->setStatusTip("Сохранить файл под другим именем");
+
+    exitAct = new QAction("Выход", main);
+    exitAct->setShortcut(QString("Ctrl+Q"));
+    exitAct->setStatusTip("Выход из приложения");
+
+    cutAct = new QAction(QIcon(":/images/cut.png"), "Вырезать", main);
+    cutAct->setShortcut(QString("Ctrl+X"));
+    cutAct->setStatusTip("Вырезать содержимое  текущего выделения в буфер обмена");
+
+    copyAct = new QAction(QIcon(":/images/copy.png"), "Копировать", main);
+    copyAct->setShortcut(QString("Ctrl+C"));
+    copyAct->setStatusTip("Скопировать содержимое  текущего выделения в буфер обмена");
+
+    pasteAct = new QAction(QIcon(":/images/paste.png"), "Вставить", main);
+    pasteAct->setShortcut(QString("Ctrl+V"));
+    pasteAct->setStatusTip("Вставить содержимое буфера обмена в текущее выделение");
+	disableActs();
+}
+void EditorPage_ui::disableActs()
+{
+	cutAct->setEnabled(false);
+    copyAct->setEnabled(false);
+    closeAct->setEnabled(false);
+	saveAct->setEnabled(false);
+	saveAsAct->setEnabled(false);
+	pasteAct->setEnabled(false);
+}
+
+void EditorPage_ui::createMenus()
+{
+    QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+    fileMenu = main->menuBar()->addMenu("Файл");
+    fileMenu->addAction(newAct);
+    fileMenu->addAction(openAct);
+    fileMenu->addAction(saveAct);
+    fileMenu->addAction(saveAsAct);
+    fileMenu->addAction(closeAct);
+    fileMenu->addSeparator();
+    fileMenu->addAction(exitAct);
+    fileMenu->setFont(font);
+    main->menuBar()->setFont(font);
+    editMenu = main->menuBar()->addMenu("Правка");
+    editMenu->addAction(cutAct);
+    editMenu->addAction(copyAct);
+    editMenu->addAction(pasteAct);
+    editMenu->setFont(font);
+}
+
+void EditorPage_ui::createToolBars()
+{
+    QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+    fileToolBar = main->addToolBar("Файл");
+    fileToolBar->addAction(newAct);
+    fileToolBar->addAction(openAct);
+    fileToolBar->addAction(saveAct);
+    fileToolBar->setFont(font);
+
+    editToolBar = main->addToolBar("Правка");
+    editToolBar->addAction(cutAct);
+    editToolBar->addAction(copyAct);
+    editToolBar->addAction(pasteAct);
+}
+
+void EditorPage_ui::createStatusBar()
+{
+    main->statusBar()->showMessage("Готово");
+}
+
+bool EditorPage_ui::maybeSave()
+{
+    if (textEditors[cur_editor]->isModified()) 
+	{
+		QMessageBox msg(QMessageBox::Question,"Редактор",
+                     "Документ был модифицирован.\n Хотите сохранит изменения?");
+		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
+		QPushButton* noButton = msg.addButton("Нет",QMessageBox::NoRole);
+		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
+        msg.exec();
+		if (msg.clickedButton() == acceptButton)
+            return save();
+        else if (msg.clickedButton() == cancelButton)
+            return false;
+    }
+    return true;
+}
+
+void EditorPage_ui::loadFile(QFile* file)
+{
+    create_editor();
+    QFileInfo f_info(*file);
+    if ((f_info.suffix() == QString("cpp"))||(f_info.suffix() == QString("c"))||(f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
+    	textEditors[cur_editor]->setLexer(lexer_cpp);
+    if (f_info.suffix() == QString("js"))
+    	textEditors[cur_editor]->setLexer(lexer_javascript);
+    QTextStream in(file);
+    in.setCodec("utf-8");
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    textEditors[cur_editor]->setText(in.readAll());
+    QApplication::restoreOverrideCursor();
+    textEditors[cur_editor]->setModified(false);
+    //setWindowModified(false);
+    tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
+    tab_widget->setCurrentIndex(cur_editor);
+    setCurrentFile(file->fileName());
+
+    main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
+    //api_javascript->savePrepared("prerpared.api");
+}
+
+bool EditorPage_ui::saveFile(const QString &fileName)
+{
+    QFile file(fileName);
+	bool res = file.open(QFile::WriteOnly);
+    if (!res) 
+        QMessageBox::warning(host_widget, "Редактор",QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+	else
+	{
+		QTextStream out(&file);
+		out.setCodec("utf-8");
+		QApplication::setOverrideCursor(Qt::WaitCursor);
+		out << textEditors[cur_editor]->text();
+		QApplication::restoreOverrideCursor();
+
+		setCurrentFile(fileName);
+
+		textEditors[cur_editor]->setModified(false);
+		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+		main->statusBar()->showMessage("Файл сохранен", 2000);
+	}
+    return res;
+}
+
+void EditorPage_ui::setCurrentFile(const QString &fileName)
+{
+    filenames[cur_editor] = fileName;
+    if (filenames[cur_editor].isEmpty())
+        show_filenames[cur_editor] = "untitled.js";
+    else
+        show_filenames[cur_editor] = strippedName(filenames[cur_editor]);
+    tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+}
+
+QString EditorPage_ui::strippedName(const QString &fullFileName)
+{
+    return QFileInfo(fullFileName).fileName();
+}
+
+void EditorPage_ui::load_java_api()
+{
+	QFileInfo tmp_file_info("prepared.api");
+	if (tmp_file_info.exists())
+		api_javascript->loadPrepared("prepared.api");
+	else
+	{
+		QDir _dir("E:/Proj/operators");
+		QStringList _files = _dir.entryList(QStringList("*.js"), QDir::NoDotAndDotDot|QDir::Files);
+		QString tmp_str2 = "function ";
+		for (int i = 0; i< _files.size(); i++)
+		{
+			QFile file(_dir.filePath(_files[i]));
+			file.open(QIODevice::ReadOnly);
+			QTextStream in(&file);
+			in.setCodec("utf-8");
+			while(!in.atEnd())
+			{
+				QString tmp_str = in.readLine();
+				if (tmp_str.contains(tmp_str2))
+					api_javascript->add(tmp_str.remove(0, tmp_str.indexOf("f")+tmp_str2.size()));
+			}
+		}
+	    api_javascript->prepare();
+	}
+}
+
+void EditorPage_ui::callTipShowed(QString _line)
+{
+	main->activateWindow();
+	int line;
+	int index;
+	textEditors[cur_editor]->getCursorPosition(&line, &index);
+}
+
+void EditorPage_ui::create_editor()
+{
+    QsciScintilla *tmp_editor = new QsciScintilla;
+    tmp_editor->setUtf8(true);
+    tmp_editor->setFolding(QsciScintilla::BoxedTreeFoldStyle);
+    tmp_editor->setBackspaceUnindents(true);
+    tmp_editor->setTabIndents(true);
+    tmp_editor->setAutoIndent(true);
+    tmp_editor->setIndentationGuides(true);
+    tmp_editor->setIndentationsUseTabs(true);
+    tmp_editor->setBraceMatching(QsciScintilla::SloppyBraceMatch);
+    tmp_editor->setAutoCompletionShowSingle(true);
+    tmp_editor->setBackspaceUnindents(true);
+    tmp_editor->setAutoCompletionFillupsEnabled(true);
+    //tmp_editor->setAutoCompletionFillups(">");
+    tmp_editor->setAutoCompletionShowSingle(true);
+    //tmp_editor->setAutoCompletionThreshold(1);
+    tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
+	tmp_editor->setMarginWidth(1, "000000");
+    tmp_editor->setMarginType(2, QsciScintilla::SymbolMargin);
+    tmp_editor->setWrapMode(QsciScintilla::WrapWord);
+    tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
+    tmp_editor->setCaretLineVisible(true);
+    QFont font;
+    font.setFamily(QString::fromUtf8("Courier New"));
+    font.setPointSize(12);
+
+    textEditors.push_back(tmp_editor);
+    filenames.push_back(QString());
+    show_filenames.push_back(QString());
+    cur_editor = textEditors.size()-1;
+	
+	saveAsAct->setEnabled(true);
+	saveAct->setEnabled(true);
+	pasteAct->setEnabled(true);
+	closeAct->setEnabled(true);
+}
+
+QString EditorPage_ui::formDisplayFile(const QString &fileName)
+{
+    if(textEditors[cur_editor]->isModified())
+    	return "*"+fileName;
+	else
+    	return fileName;
+}
+void EditorPage_ui::newFile()
+{
+	create_editor();
+    setCurrentFile("");
+    textEditors[cur_editor]->setLexer(lexer_javascript);
+    textEditors[cur_editor]->setModified(false);
+    filenames.push_back(filenames[cur_editor]);
+    show_filenames.push_back(show_filenames[cur_editor]);
+    tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
+    tab_widget->setCurrentIndex(cur_editor);
+}
+
+bool EditorPage_ui::closeTab()
+{	
+	bool res = maybeSave();
+	if (res)
+	{
+		textEditors.erase(textEditors.begin()+cur_editor);
+		filenames.erase(filenames.begin()+cur_editor);
+		show_filenames.erase(show_filenames.begin()+cur_editor);
+		tab_widget->removeTab(cur_editor);
+	}
+	if (textEditors.count()==0)
+		disableActs();
+	return res;
+}
+bool EditorPage_ui::save()
+{
+    if (filenames[cur_editor].isEmpty())
+        return saveAs();
+	else 
+        return saveFile(filenames[cur_editor]);
+}
+
+bool EditorPage_ui::saveAs()
+{
+    QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", ".", "Файлы ИОК(*.js);;Все файлы(*.*)");
+    if (fileName.isEmpty())
+        return false;
+    filenames[cur_editor] = strippedName(fileName);
+    show_filenames[cur_editor] = strippedName(fileName);
+    return saveFile(fileName);
+}
+
+void EditorPage_ui::tabChanged(int index)
+{
+	cur_editor = index;
+}
+QsciScintilla* EditorPage_ui::getCurrentTextEditor()
+{
+	if(cur_editor < 0)
+		return NULL;
+	else
+		return textEditors[cur_editor];
+
+
+}

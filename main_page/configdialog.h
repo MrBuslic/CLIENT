@@ -18,7 +18,6 @@ class ConfigDialog : public QWidget
 public:
     ConfigDialog(QWidget* parent = 0);
 	~ConfigDialog();
-public:
 	confdlg_ui ui;
 	Mko_Monitor* mko_monitor;
 public slots:
@@ -41,7 +40,7 @@ public slots:
 	 *	\param device - идентификатор тестируемого устройства
 	 *	\param Msg - сообщение с результатом тестирования устройства
 	 */
-	void changeDeviceStatus(QString device, QString Msg);
+	void changeDeviceStatus(QString device, QString Msg,QString time);
 	/**
 	*	\brief Функция добавления сообщения в Протокол
 	*	\param str - сообщение
@@ -78,6 +77,13 @@ public slots:
 	 *	\param error - СЃС‚СЂРѕРєР°, СЃРѕРґРµСЂР¶Р°С‰Р°СЏ РёРЅС„РѕСЂРјР°С†РёСЋ РѕР± РѕС€РёР±РєРµ
 	 */
 	void mkoMonitorError(const QString& error);
+private:
+	QFile* statusLogFile;
+	 /**
+	 *	\brief Запись изменения состояния устройств в файл
+	 *	
+	 */
+	void statusChangeToFile(const QString& time);
 };
 
 

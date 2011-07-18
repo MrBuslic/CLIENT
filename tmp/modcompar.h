@@ -115,6 +115,19 @@ public:
 	///Тип модуля
 	QString type;
 };
+
+/**
+*	\brief Протокол
+*/
+class Protocol
+{
+public:
+	Protocol(){}
+	///Отображаемое имя протокола
+	QString name;
+	///Путь к файлу с протоколом
+	QString path;
+};
 /**
 *	\brief Набор директив
 *   Используется в автоматическом режиме
@@ -123,7 +136,6 @@ class Process
 {
 public:
 	Process(){}
-	~Process(){}
 	///Имя набора
 	QString name;
 	///Путь к файлу с набором директив
@@ -132,7 +144,9 @@ public:
 	QString description;
 	///Тип набора
 	QString type;
+	QVector<Protocol*> protocols;
 };
+
 /**
 *	\brief Исполнительная директива со значениями параметров и временем задержки
 *   Используется в диалоговом режиме
@@ -147,6 +161,7 @@ public:
 	QVariantList values;
 	///Время задержки
 	int time_delay;
+	QList<Protocol*> protocols;
 };
 
 #endif /* MODCOMPAR_H_ */

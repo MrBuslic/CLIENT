@@ -14,7 +14,6 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
 	states_tbl->setWordWrap(true);
-	states_tbl->setModel(&MKPASTATE::Instance());
 	states_tbl->setFont(font);
 	states_tbl->setColumnWidth(0,100);
 	states_tbl->horizontalHeader()->setStretchLastSection(true);

@@ -29,6 +29,14 @@ public:
 	{
 		return test_btn;
 	}
+	QPushButton* getEmergencyButton()
+	{
+		return emergency_btn;
+	}
+	void setDefaultModel(QAbstractItemModel* model)
+	{
+		states_tbl->setModel(model);
+	}
 private:
     QVBoxLayout *verticalLayout;
     

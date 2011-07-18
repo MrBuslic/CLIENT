@@ -4,7 +4,7 @@
 
 
 
-TableForDelegate::TableForDelegate(QWidget *parent)
+TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 {
 	key = false;
 
