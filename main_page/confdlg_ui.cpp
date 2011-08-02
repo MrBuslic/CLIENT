@@ -32,7 +32,6 @@ void confdlg_ui::setUpDialog()
 
     pagesWidget = new QStackedWidget(host_widget);
 	pagesWidget->setMinimumWidth(300);
-	
 	if(verticalLayout)
 		delete verticalLayout;
 	
@@ -45,7 +44,6 @@ void confdlg_ui::setUpDialog()
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	//verticalLayout->addStretch();
 	//verticalLayout->it;
-
 
 	AddPage<AutoPage>("Автомат",   ":/images/auto.PNG"   );
 	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
@@ -79,6 +77,8 @@ void confdlg_ui::setUpDialog()
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
+	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QStringList)),host_widget,SLOT(toEditorPage()));
+	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QStringList)),pagesWidget->widget(findPageIndex("Редактор")),SLOT(checkFiles(QStringList)));
 }
 
 void confdlg_ui::SetPage(QListWidgetItem *current)
@@ -93,4 +93,15 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 Status_Group* confdlg_ui::getStatusGroup()
 {
 	return s_gr;
+}
+int confdlg_ui::findPageIndex(const QString& text)
+{
+	for(int i=0;i<contentsWidget->count();i++)
+		if(contentsWidget->item(i)->text() == text)
+			return i;
+	return 0;
+}
+void confdlg_ui::goToPage(QString name)
+{	
+	contentsWidget->setCurrentRow(findPageIndex(name));
 }

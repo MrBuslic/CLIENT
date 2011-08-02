@@ -66,6 +66,10 @@ public slots:
 	*/
 	void load_btn_clicked();
 	/**
+	*	\brief Функция поиска директивы
+	*/
+	void search_btn_clicked();
+	/**
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
@@ -84,12 +88,12 @@ public slots:
 	*	\brief Функция обработки двойного нажатия на элемент дерева модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void table_item_doubleclicked(const QModelIndex& index);
+	void table_item_doubleclicked(const QModelIndex &index);
 	/*
 	*	\brief Функция обработки изменений таблицы редактирования параметров
 	*/
 	void commandDataChange();
-
+	void search_list_item_clicked(const QModelIndex &index);
 };
 
 #endif

@@ -28,34 +28,6 @@ public:
 	 */
 	void setUpDialog();
 	 /**
-	 *	\brief Функция выдачи указателя на список модулей графического интерфейса
-	 */
-	QWidget* getListPointer()
-	{
-		return static_cast<QWidget*>(modules_list);
-	}
-	 /**
-	 *	\brief Функция выдачи указателя на таблицу очереди директив
-	 */
-	QWidget* getTablePointer()
-	{
-		return static_cast<QWidget*>(chosen_table);
-	}
-	 /**
-	 *	\brief Функция выдачи указателя на дерево модулей графического интерфейса
-	 */
-	QWidget* getTreePointer()
-	{
-		return static_cast<QWidget*>(modules_tree);
-	}
-	/**
-	 *	\brief Функция выдачи указателя на редактор таблицы параметров
-	 */
-	MultiDelegate* getMultiDelegatePointer()
-	{
-		return multidelegate;
-	}
-	 /**
 	 *	\brief Функция выдачи текущей директивы 
 	 */
 	Command* getCommand();
@@ -97,6 +69,7 @@ public:
 	 */
 	void disableCommandTimeDelay();
 private:
+	QStringList commandsList;
 	bool editQueueCommand;
 	///Подтверждение выполнения команды
 	bool noNotification;
@@ -135,7 +108,7 @@ private:
 	QListView *log_view;
 	///Главное окно
 	QWidget* host_widget;
-
+	QPushButton* search_btn;
 	QHBoxLayout *commands_layout;
 	QVBoxLayout *pageLayout;
 private:
@@ -173,6 +146,7 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
+	void makeSearchWindow();
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
 	*	\param state - флаг состояния подтверждений
@@ -244,4 +218,6 @@ public:
 	{
 		return current_command;
 	}
+	void searchListItemClicked(const QString &com_name);
+	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
 };	

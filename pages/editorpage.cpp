@@ -1,19 +1,9 @@
 #include "editorpage.h"
-
+#include <QScriptSyntaxCheckResult>
+#include <QScriptEngineDebugger>
 EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
-	connect(ui.newAct, SIGNAL(triggered()), this, SLOT(newFile()));
-	connect(ui.openAct, SIGNAL(triggered()), this, SLOT(open()));
-	connect(ui.closeAct, SIGNAL(triggered()), this, SLOT(closeTab()));
-	connect(ui.saveAct, SIGNAL(triggered()), this, SLOT(save()));
-	connect(ui.saveAsAct, SIGNAL(triggered()), this, SLOT(saveAs()));
-	connect(ui.exitAct, SIGNAL(triggered()), this, SLOT(close()));
-	connect(ui.pasteAct, SIGNAL(triggered()), this, SLOT(paste()));
-    connect(ui.copyAct, SIGNAL(triggered()), this, SLOT(copy()));
-    connect(ui.cutAct, SIGNAL(triggered()), this, SLOT(cut()));
-	connect(ui.tab_widget, SIGNAL(currentChanged(int)), this, SLOT(tabChanged(int)));
-    connect(ui.tab_widget, SIGNAL(tabCloseRequested(int)), this, SLOT(onTabClose(int)));
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
@@ -22,7 +12,7 @@ EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 void EditorPage::newFile()
 {
 	ui.newFile();
-	setConnectsToEditor(ui.getCurrentTextEditor());
+	ui.setConnectsToEditor();
 }
 
 void EditorPage::open()
@@ -35,8 +25,9 @@ void EditorPage::open()
 			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
 		else
 		{
+			ui.removeFileErrors(fileName);
 			ui.loadFile(&file);
-			setConnectsToEditor(ui.getCurrentTextEditor());
+			ui.setConnectsToEditor();
 		}
 	}
 }
@@ -44,11 +35,60 @@ void EditorPage::callTipShowed(QString _line)
 {
 	ui.callTipShowed(_line);
 }
-void EditorPage::setConnectsToEditor(QsciScintilla * editor)
+void EditorPage::check()
 {
-	connect(editor, SIGNAL(textChanged()),this, SLOT(documentWasModified()));
-	connect(editor, SIGNAL(callTipShowed(QString)), ui.getMWstatusBar(), SLOT(showMessage(QString)));
-	connect(editor, SIGNAL(callTipClosed()), ui.getMWstatusBar(), SLOT(clearMessage()));
-	connect(editor, SIGNAL(copyAvailable(bool)),ui.cutAct, SLOT(setEnabled(bool)));
-	connect(editor, SIGNAL(copyAvailable(bool)),ui.copyAct, SLOT(setEnabled(bool)));
+	QStringList errors;
+	ui.maybeSave();
+	if(!checkFile(ui.getCurrentFileName(),errors))
+		return;
+	ui.setFileErrors(ui.getCurrentFileName(),errors);
+	ui.makeErrorList();
+
 }
+QScriptValue EditorPage::evaluateFile(QScriptEngine* engine,const QString& fileName)
+{
+	    QFile file(fileName);
+        file.open(QIODevice::ReadOnly);
+        QTextStream in(&file);
+        in.setCodec("utf-8");
+        return engine->evaluate(in.readAll(), fileName);
+}
+bool EditorPage::checkFile(const QString& fileName,QStringList& errors)
+{
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly))
+		return false;
+	QTextStream in(&file);
+	in.setCodec("utf-8");
+	QScriptEngine engine;
+	evaluateFile(&engine,"../JSLint/jslint.js");
+	QString option = "{plusplus: true,eqeq:true,white:true,undef:true}";//,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
+	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
+	QScriptValue val = engine.evaluate(program).toString();
+	errors = val.toString().split("Problem at line ");
+	errors.removeFirst();
+	file.close();
+
+	return true;
+}
+
+void EditorPage::checkFiles(const QStringList& filesList)
+{
+	foreach(QString fileName,filesList)
+	{
+		QStringList errors;
+		if(!checkFile(fileName,errors))
+			continue;
+		ui.setFileErrors(fileName,errors);
+		QFile file(fileName);
+		file.open(QIODevice::ReadOnly);
+		ui.loadFile(&file);
+		ui.setConnectsToEditor();
+	}
+}
+void EditorPage::setCursorErrorPosition(const QModelIndex &index)
+{
+	QString str = index.data().toString().split(":").at(0);
+	ui.setCursorErrorLine(str.split(" ").at(0).toInt(),str.split(" ").at(2).toInt());
+}
+

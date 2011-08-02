@@ -15,6 +15,12 @@ void EditorPage_ui::setUpDialog()
     host_widget->setFont(font);
 	
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
+	
+	errorList = new QListView();
+	errorList->setFixedHeight(100);
+	error_model = new QStandardItemModel();
+	errorList->setModel(error_model);
+
 
     centralWidget = new QWidget;
     QGridLayout *gridLayout = new QGridLayout(centralWidget);
@@ -24,7 +30,7 @@ void EditorPage_ui::setUpDialog()
     gridLayout->addWidget(tab_widget, 0, 0, 2, 1);
 
     gridLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding), 1, 1, 1, 1);
-	
+	gridLayout->addWidget(errorList);
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
 	v_layout->addWidget(main);
@@ -38,11 +44,24 @@ void EditorPage_ui::setUpDialog()
     load_java_api();
     lexer_javascript->setAPIs(api_javascript);
     lexer_cpp->setAPIs(api_cpp);
-	
+
 	createActions();
     createMenus();
     createToolBars();
     createStatusBar();
+	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(setCursorErrorPosition(QModelIndex)));
+	QObject::connect(newAct, SIGNAL(triggered()), host_widget, SLOT(newFile()));
+	QObject::connect(openAct, SIGNAL(triggered()), host_widget, SLOT(open()));
+	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(closeTab()));
+	QObject::connect(saveAct, SIGNAL(triggered()), host_widget, SLOT(save()));
+	QObject::connect(saveAsAct, SIGNAL(triggered()), host_widget, SLOT(saveAs()));
+	QObject::connect(exitAct, SIGNAL(triggered()), host_widget, SLOT(close()));
+	QObject::connect(tab_widget, SIGNAL(currentChanged(int)), host_widget, SLOT(tabChanged(int)));
+    QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(onTabClose(int)));
+	QObject::connect(pasteAct, SIGNAL(triggered()), host_widget, SLOT(paste()));
+    QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
+    QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
+	QObject::connect(checkAct, SIGNAL(triggered()), host_widget, SLOT(check()));
 }
 
 void EditorPage_ui::onTabClose(int index)
@@ -92,15 +111,19 @@ void EditorPage_ui::createActions()
 
     cutAct = new QAction(QIcon(":/images/cut.png"), "Вырезать", main);
     cutAct->setShortcut(QString("Ctrl+X"));
-    cutAct->setStatusTip("Вырезать содержимое  текущего выделения в буфер обмена");
+    cutAct->setStatusTip("Вырезать содержимое текущего выделения в буфер обмена");
 
     copyAct = new QAction(QIcon(":/images/copy.png"), "Копировать", main);
     copyAct->setShortcut(QString("Ctrl+C"));
-    copyAct->setStatusTip("Скопировать содержимое  текущего выделения в буфер обмена");
+    copyAct->setStatusTip("Скопировать содержимое текущего выделения в буфер обмена");
 
     pasteAct = new QAction(QIcon(":/images/paste.png"), "Вставить", main);
     pasteAct->setShortcut(QString("Ctrl+V"));
     pasteAct->setStatusTip("Вставить содержимое буфера обмена в текущее выделение");
+	
+	checkAct = new QAction(QIcon(":/images/check.png"),"Проверка",main);
+	checkAct->setShortcut(QString("Ctrl+H"));
+	checkAct->setStatusTip("Проверить содержимое текущего файла на ошибки");
 	disableActs();
 }
 void EditorPage_ui::disableActs()
@@ -111,6 +134,7 @@ void EditorPage_ui::disableActs()
 	saveAct->setEnabled(false);
 	saveAsAct->setEnabled(false);
 	pasteAct->setEnabled(false);
+	checkAct->setEnabled(false);
 }
 
 void EditorPage_ui::createMenus()
@@ -133,6 +157,7 @@ void EditorPage_ui::createMenus()
     editMenu->addAction(cutAct);
     editMenu->addAction(copyAct);
     editMenu->addAction(pasteAct);
+	editMenu->addAction(checkAct);
     editMenu->setFont(font);
 }
 
@@ -152,6 +177,7 @@ void EditorPage_ui::createToolBars()
     editToolBar->addAction(cutAct);
     editToolBar->addAction(copyAct);
     editToolBar->addAction(pasteAct);
+	editToolBar->addAction(checkAct);
 }
 
 void EditorPage_ui::createStatusBar()
@@ -179,7 +205,16 @@ bool EditorPage_ui::maybeSave()
 
 void EditorPage_ui::loadFile(QFile* file)
 {
-    create_editor();
+	if(filenames.contains(file->fileName()))
+	{
+		cur_editor = filenames.indexOf(file->fileName());
+		textEditors.erase(textEditors.begin()+cur_editor);
+		filenames.erase(filenames.begin()+cur_editor);
+		show_filenames.erase(show_filenames.begin()+cur_editor);
+		tab_widget->removeTab(cur_editor);
+	}
+	create_editor();
+
     QFileInfo f_info(*file);
     if ((f_info.suffix() == QString("cpp"))||(f_info.suffix() == QString("c"))||(f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
     	textEditors[cur_editor]->setLexer(lexer_cpp);
@@ -188,15 +223,17 @@ void EditorPage_ui::loadFile(QFile* file)
     QTextStream in(file);
     in.setCodec("utf-8");
     QApplication::setOverrideCursor(Qt::WaitCursor);
+	setCurrentFile(file->fileName());
     textEditors[cur_editor]->setText(in.readAll());
     QApplication::restoreOverrideCursor();
     textEditors[cur_editor]->setModified(false);
     //setWindowModified(false);
     tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
     tab_widget->setCurrentIndex(cur_editor);
-    setCurrentFile(file->fileName());
+
 
     main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
+	
     //api_javascript->savePrepared("prerpared.api");
 }
 
@@ -309,8 +346,8 @@ void EditorPage_ui::create_editor()
 	saveAct->setEnabled(true);
 	pasteAct->setEnabled(true);
 	closeAct->setEnabled(true);
+	checkAct->setEnabled(true);
 }
-
 QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {
     if(textEditors[cur_editor]->isModified())
@@ -361,17 +398,50 @@ bool EditorPage_ui::saveAs()
     show_filenames[cur_editor] = strippedName(fileName);
     return saveFile(fileName);
 }
+void EditorPage_ui::makeErrorList()
+{
+	error_model->clear();
+	if(cur_editor <0 || strMap.count() == 0)
+	{
+		strMap.clear();
+		return;
+	}
 
+	if(!strMap.contains(filenames[cur_editor]))
+		return;
+	foreach(QString error,strMap.value(filenames[cur_editor]))
+	{
+		QStandardItem* stdItem = new QStandardItem(error);
+		stdItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		error_model->appendRow(stdItem);
+	}
+}
 void EditorPage_ui::tabChanged(int index)
 {
 	cur_editor = index;
+	makeErrorList();
+	
+}
+void EditorPage_ui::setCursorErrorLine(int line, int column)
+{
+	getCurrentTextEditor()->setFocus(Qt::MouseFocusReason);
+	getCurrentTextEditor()->setCursorPosition(line-1,column);
+}
+void EditorPage_ui::setConnectsToEditor()
+{
+	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),host_widget, SLOT(documentWasModified()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipShowed(QString)), main->statusBar(), SLOT(showMessage(QString)));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()), main->statusBar(), SLOT(clearMessage()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),cutAct, SLOT(setEnabled(bool)));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),copyAct, SLOT(setEnabled(bool)));
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
 	if(cur_editor < 0)
 		return NULL;
-	else
-		return textEditors[cur_editor];
-
-
+	return textEditors[cur_editor];
+}
+QString EditorPage_ui::getCurrentFileName()
+{
+	return filenames[cur_editor];
 }

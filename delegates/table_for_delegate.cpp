@@ -14,12 +14,12 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
     font.setFamily(QString::fromUtf8("Arial"));
 	setFont(font);
 
-	addButton = new QPushButton(tr("Добавить строку"));
+	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
 	
 	connect(addButton,SIGNAL(clicked()),this,SLOT(addRow()));
 
-	acceptButton = new QPushButton(tr("Подтвердить"));
+	acceptButton = new QPushButton("Подтвердить");
 	acceptButton->setFixedWidth(130);
 
 	removeButton = new QPushButton("Удалить строку");
@@ -35,7 +35,7 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 
 	tv = new QTableView(this);
 	tv->setModel(tv_model);
-	tv->setFont(font);
+	//tv->setFont(font);
 	tv->verticalHeader()->hide();
 	tv->setMinimumHeight(250);
 	

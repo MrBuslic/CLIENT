@@ -4,12 +4,15 @@
 #include "AutoPage_ui.h"
 #include "base_page.h"
 #include <QScriptEngine>
+#include <QScriptEngineDebugger>
+
 class AutoPage: public base_page
 {
 	Q_OBJECT
 public:
 	AutoPage(QWidget* parent=0);
 private:
+	QScriptEngineDebugger* debugger;
 	QScriptEngine* engine;
 	///Очередь процессов на исполнение
 	QList<Process*> processQueue;
@@ -17,13 +20,15 @@ private:
 	AutoPage_ui ui;
 	///Таймер запуска исполнения процессов
 	QTimer* exe_timer;
-signals:
-	void changeButtonsStatus();
-public slots:
 	/**
 	*	\brief Функция исполнения директивы
 	*/
-	void executionProcess();
+	void executionFile(int i);
+signals:
+	void goToEditorPage(const QStringList& filesList);
+	void changeButtonsStatus();
+public slots:
+	void goToEditor();
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
 	*/
@@ -36,6 +41,11 @@ public slots:
 	*	\brief Функция очистки очереди
 	*/
 	void clear_btn_clicked();
+	/**
+	*	\brief Функция проверки скриптов
+	*	Передает список файлов редатору и переходит на страницу с ним
+	*/
+	void check_btn_clicked();
 	/**
 	*	\brief Функция удаления директивы из очереди
 	*/

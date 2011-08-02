@@ -12,7 +12,6 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	mko_monitor = new Mko_Monitor;
 	connect(mko_monitor, SIGNAL(mko_log(const QString&)), this, SLOT(mko_log(const QString&)));
 	mko_monitor->start();
-	
 	connect(mko_monitor,SIGNAL(omniBusError(const QString&)),this,SLOT(mkoMonitorError(const QString&)));
 	connect(&TheServer::Instance(),SIGNAL(toProtocols(QString)),this,SLOT(toProtocols(QString)));
 	connect(&TheServer::Instance(),SIGNAL(toLogs(QString)),this,SLOT(toLogs(QString)));
@@ -33,6 +32,10 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
         current = previous;
 
 	ui.SetPage(current);
+}
+void ConfigDialog::toEditorPage()
+{
+	ui.goToPage("Редактор");
 }
 
 void ConfigDialog::mko_log(const QString &str)
@@ -78,5 +81,5 @@ void ConfigDialog::statusChangeToFile(const QString& time)
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str+=MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"="+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"|";
 	str.chop(1);
-	out<<"\n";
+	out<<str+"\n";
 }

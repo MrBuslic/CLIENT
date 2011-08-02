@@ -66,6 +66,7 @@ private:
     QPushButton *add_btn;
 	QPushButton *debug_btn;
     QPushButton *clear_btn;
+	QPushButton *check_btn;
     QLabel *name_lab;
 public:
 	QPushButton* get_exe_btn() const
@@ -83,6 +84,10 @@ public:
 	QPushButton* get_clear_btn() const
 	{
 		return clear_btn;
+	}
+	QPushButton* get_check_btn() const
+	{
+		return check_btn;
 	}
 public slots:
 	void changeButtonsStatus();

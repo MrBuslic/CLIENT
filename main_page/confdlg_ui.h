@@ -16,14 +16,18 @@ public:
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
 	QGroupBox* rightPanel;
+	void goToPage(QString name);
+	/**
+	 *	\brief Поиск индекса страницы по её названию
+	 *	
+	 */
+	int findPageIndex(const QString& text);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
 	void setUpDialog();
-
-
 	/**
 	 *	\brief Установка страницы текущей страницей 
 	 *	

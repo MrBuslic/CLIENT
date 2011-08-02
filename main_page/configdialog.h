@@ -21,6 +21,7 @@ public:
 	confdlg_ui ui;
 	Mko_Monitor* mko_monitor;
 public slots:
+	void toEditorPage();
 	 /**
 	 *	\brief Тестирование МКПА после запуска
 	 *

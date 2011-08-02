@@ -7,11 +7,6 @@
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
-	connect(ui.getTreePointer(), SIGNAL(clicked(QModelIndex)),this,SLOT(tree_item_clicked(QModelIndex)));
-	connect(ui.getListPointer(), SIGNAL(clicked(QModelIndex)),this,SLOT(modules_list_item_clicked(QModelIndex)));
-    connect(ui.getListPointer(), SIGNAL(doubleClicked(QModelIndex)),this,SLOT(modules_list_item_doubleclicked(QModelIndex)));
-	connect(ui.getTablePointer(), SIGNAL(doubleClicked(QModelIndex)),this,SLOT(table_item_doubleclicked(QModelIndex)));
-	connect(ui.getMultiDelegatePointer(),SIGNAL(changeData()),this,SLOT(commandDataChange()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group(this);
@@ -238,6 +233,12 @@ void DialogPage::load_btn_clicked()
 		commandQueue.push_back(prc);
 	}
 }
+
+void DialogPage::search_btn_clicked()
+{
+	ui.makeSearchWindow();	
+}
+
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
 	currentEditCommandFromQueue = index.row();
@@ -253,4 +254,9 @@ void DialogPage::commandDataChange()
 			if(currentEditCommandFromQueue>=0)
 				commandQueue.at(currentEditCommandFromQueue)->values = ui.getCommandValues();
 	}
+}
+
+void DialogPage::search_list_item_clicked(const QModelIndex& index)
+{
+	ui.searchListItemClicked(index.data().toString());
 }

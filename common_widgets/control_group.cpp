@@ -45,18 +45,19 @@ void control_group::changeButtonsStatus()
 control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
 {
 	setObjectName(QString::fromUtf8("control_group"));
-	setFixedHeight(100);
+	setFixedHeight(120);
 	exec_btn = new QPushButton("ÏÓÑÊ");
 	add_btn = new QPushButton("Äîáàâèòü");
 	debug_btn = new QPushButton("Îòëàäèòü");
     clear_btn = new QPushButton("Î÷èñòèòü");
-
+	check_btn = new QPushButton("Ïğîâåğêà");
     QGridLayout *tmp_grid_layout = new QGridLayout(this);
     
 	tmp_grid_layout->addWidget(exec_btn, 0, 0);
     tmp_grid_layout->addWidget(add_btn, 1, 0);
     tmp_grid_layout->addWidget(debug_btn, 0, 1);
     tmp_grid_layout->addWidget(clear_btn, 1, 1);
+	tmp_grid_layout->addWidget(check_btn,2,0,1,2);
 
     setTitle("Óïğàâëåíèå");
 }
@@ -69,4 +70,6 @@ void control_group_auto::changeButtonsStatus()
 {
 	bool status = !exec_btn->isEnabled();
 	exec_btn->setEnabled(status);
+	debug_btn->setEnabled(status);
+	check_btn->setEnabled(status);
 }

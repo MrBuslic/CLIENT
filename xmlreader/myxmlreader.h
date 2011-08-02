@@ -29,7 +29,9 @@ public:
 	*	\return Вектор модулей
 	*/
     QList<Module*> getModules();
+	QStringList getCommands();
 private:
+	QStringList commandsList;
 	QList<Module*> modules;
 	/**
 	*	\brief Функция чтения документа

@@ -117,7 +117,9 @@ void AutoPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_4);
 	current_process = NULL;
 	load_logs_auto();
-	
+	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(modules_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
+	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 }
 
 void AutoPage_ui::set_chosen_header()
@@ -266,16 +268,6 @@ Module* AutoPage_ui::find_module(const QModelIndex &index)
 		return modules[index.row()];
 	else
 		return find_module(index.parent())->children[index.row()];
-}
-
-QWidget* AutoPage_ui::getListPointer()
-{
-	return static_cast<QWidget*>(modules_list);
-}
-
-QWidget* AutoPage_ui::getTreePointer()
-{
-	return static_cast<QWidget*>(modules_tree);
 }
 
 QList<Process*> AutoPage_ui::addProcessToQueue()

@@ -92,6 +92,7 @@ void MyXMLReader::readCommand(Command* command)
 {
     command->name = xml.attributes().value("name").toString();
 	command->header = xml.attributes().value("header").toString();
+	commandsList.append(command->name);
     while(!(xml.name()=="command" && xml.isEndElement()))
     {
             xml.readNext();
@@ -136,4 +137,9 @@ void MyXMLReader::readParam(com_param* param,QString typeName)
 	if(typeName == "matrix_param")
 		param->key = xml.attributes().hasAttribute("key");
     readParamData(param,typeName);
+}
+
+QStringList MyXMLReader::getCommands()
+{
+	return commandsList;
 }

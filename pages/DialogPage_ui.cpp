@@ -2,6 +2,7 @@
 #include "DialogPage_ui.h"
 #include "../xmlreader/myxmlreader.h"
 #include "../logs/logs_model.h"
+#include "../searchwindow/searchwindow.h"
 
 DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
 {
@@ -108,11 +109,11 @@ void DialogPage_ui::setUpDialog()
 	
 	log_view = new QListView;
 	log_view->setFont(font);
-	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
+/*	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
 	mmm->setDynamicSortFilter(true);
 	mmm->setFilterRegExp(".*");
 	mmm->setSourceModel(&LOGSMODEL::Instance());
-	log_view->setModel(mmm);
+	log_view->setModel(mmm);*/
 
 	proxyModel = new MSortFilterProxyModel(host_widget);
 	proxyModel->setDynamicSortFilter(true);
@@ -132,8 +133,14 @@ void DialogPage_ui::setUpDialog()
 	//Имя текщей команды
 	name_lab = new QLabel("Текущая команда: ");
 	name_lab->setFixedHeight(30);
+	search_btn = new QPushButton("Поиск");
+
+	QHBoxLayout* h_layout = new QHBoxLayout;
+	h_layout->addWidget(name_lab);
+	h_layout->addWidget(search_btn,0,Qt::AlignRight);
+
 	pageLayout->addLayout(horizontalLayout);
-	pageLayout->addWidget(name_lab);
+	pageLayout->addLayout(h_layout);
 	pageLayout->addLayout(horizontalLayout_2);
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
@@ -142,6 +149,12 @@ void DialogPage_ui::setUpDialog()
 	multidelegate = new MultiDelegate(host_widget);
 
 	load_logs_dialog();
+	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
+	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
+	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
+	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
+	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
 }
 void DialogPage_ui::set_param_header()
 {
@@ -179,6 +192,7 @@ void DialogPage_ui::load_logs_dialog()
 	if(QString("SUCCESS!")!=reader.openFile(fileName))
 		QMessageBox::critical(0,"Ошибка загрузки списка диалогового режима!",reader.openFile(fileName),QMessageBox::Ok);
 	modules = reader.getModules();
+	commandsList.append(reader.getCommands());
     for (int i=0;i<modules.count();i++)
     	build_tree(modules[i], modules_tree_model->invisibleRootItem());
 }
@@ -271,7 +285,6 @@ void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 		renew_list(current_list_module->children[index.row()]);
 		modules_tree->setExpanded(current_tree_index, true);
 		modules_tree->setCurrentIndex(current_tree_index.child(index.row(),0));
-		modules_tree_selection_model->select(current_tree_index.child(index.row(),0), QItemSelectionModel::Select);
 	}
 }
 
@@ -460,4 +473,40 @@ Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>&
 			return tmp_com;
 	}
 	return NULL;
+}
+
+void DialogPage_ui::makeSearchWindow()
+{
+	SearchWindow* searchWindow = new SearchWindow(static_cast<QDialog*>(host_widget));
+	searchWindow->setListData(commandsList);
+	searchWindow->exec();
+
+}
+
+void DialogPage_ui::searchListItemClicked(const QString &com_name)
+{
+	QString module_name = findModuleByCommandName(com_name,modules);
+	current_tree_index = modules_tree_model->findItems(module_name).at(0)->index();
+	modules_tree->setExpanded(current_tree_index.parent(), true);
+	modules_tree->setCurrentIndex(current_tree_index);
+	tree_item_clicked(current_tree_index);
+	
+	QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
+	modules_list_item_clicked(listIndex);
+	modules_list->setCurrentIndex(listIndex);
+
+}
+
+QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QList<Module*>& modules)
+{
+	for(int i=0; i<modules.count();i++)
+	{
+		for(int j=0;j<modules.at(i)->commands.count();j++)
+			if(modules.at(i)->commands.at(j)->name == com_name)
+				return modules.at(i)->name;
+		QString tmp_module_name = findModuleByCommandName(com_name,modules.at(i)->children);
+		if(tmp_module_name!="")
+			return tmp_module_name;
+	}
+	return "";
 }

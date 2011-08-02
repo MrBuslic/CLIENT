@@ -22,14 +22,6 @@ public:
 	 */
 	void setUpDialog();
 	 /**
-	 *	\brief Функция выдачи указателя на список модулей графического интерфейса
-	 */
-	QWidget* getListPointer();
-	 /**
-	 *	\brief Функция выдачи указателя на дерево модулей графического интерфейса
-	 */
-	QWidget* getTreePointer();
-	 /**
 	 *	\brief Функция добавления директивы в очередь
 	 */
 	QList<Process*> addProcessToQueue();

@@ -17,7 +17,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	int n = params->at(i)->matrix_params.count();
 	if(n>0)
 	{
- 		TableForDelegate *editor = new TableForDelegate(parent);
+ 		TableForDelegate *editor = new TableForDelegate;//(parent);
 		return editor;
 	}
 	if(params->at(i)->fix_values.count()!=0)
@@ -102,19 +102,19 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 			if(params->at(i)->param_type == "целое")
 			{
 				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-				spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toInt());
+				spinbox->setValue(index.data().toInt());
 			}
 			else
 			{
 				if(params->at(i)->param_type == "вещественное")
 				{
 					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-					spinbox->setValue(index.model()->data(index,Qt::DisplayRole).toDouble());
+					spinbox->setValue(index.data().toDouble());
 				}
 				else
 				{
 					QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-					lineedit->setText(index.model()->data(index,Qt::DisplayRole).toString());
+					lineedit->setText(index.data().toString());
 				}
 			}
 		}
