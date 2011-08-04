@@ -16,6 +16,7 @@ class Log_Widget : public QGroupBox
 	Q_OBJECT
 public:
 	Log_Widget(QWidget *parent);
+private:
 	///Модель элементов списка модулей
 	QItemSelectionModel* filter_tree_selection_model;
 	///Дерево фильтров
@@ -24,12 +25,17 @@ public:
 	QRadioButton *prot_radio;
 	///Переключатель сообщений в режим журнал
 	QRadioButton *log_radio;
+	//Добавление фильтра в дерево фильтров
+	QLineEdit *add_filter_edit;
 	///Окно ручного ввода фильтра
 	QLineEdit *filter_edit;
 	QCheckBox *contain_box;
 
 	QLabel *filter_lab;
 
+	QPushButton *savefilters_btn;
+	QPushButton *addfilter_btn;
+	QPushButton *removefilter_btn;
 	QPushButton *filterlog_btn;//применить
 	///Кнопка отключения фильтров
 	QPushButton *cancelfilter_btn;
@@ -41,7 +47,7 @@ public:
 	QPushButton *run_stop_logging_btn;
 	///Кнопка сравнения
 	QPushButton *compare_btn;
-
+	
     QGroupBox *filter_group;
 
 	///Признак работы сообщений
@@ -76,6 +82,7 @@ public:
 	*	\param str - имя искомого элемента
 	*/
 	QTreeWidgetItem* findItem(QTreeWidgetItem* item, QString text);
+	void makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath);
 	/*QCheckBox *from_box;
 	QCheckBox *until_box;
 	QDateTimeEdit *from_edit;
@@ -117,6 +124,9 @@ public slots:
 	*	\brief функция сохранения протокола
 	*/
     void savelog_btn_clicked();
+	void addfilter_btn_clicked();
+	void removefilter_btn_clicked();
+	void savefilters_btn_clicked();
 };
 
 #endif

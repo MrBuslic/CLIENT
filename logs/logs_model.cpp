@@ -71,9 +71,17 @@ void Logs_Model::enable_filters(bool enable)
 }
 
 //Функция возвращает настройки
-const QSettings* Logs_Model::getSettings() const
+const QSettings* Logs_Model::getFilterSettings() const
 {
 	return filters_settings;
+}
+//Функция возвращает настройки
+void Logs_Model::setFilterSettings(const QStringList& _filters)
+{
+	filters_settings->clear();
+	for(int i=0;i<_filters.count();i++)
+		filters_settings->setValue(_filters.at(i),_filters.at(i).split("/").last());
+	filters_settings->sync();
 }
 
 //Функция очистки сообщений

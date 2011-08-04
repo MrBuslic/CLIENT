@@ -26,6 +26,14 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		editor->setToolTip("Выберите значение из списка");
 		return editor;
 	}
+	if(params->at(i)->param_type == "булево")
+	{
+		QComboBox *editor = new QComboBox(parent);
+		editor->setToolTip("Выберите значение из списка");
+		editor->insertItem(0,"Ложь");
+		editor->insertItem(1,"Истина");
+		return editor;
+	}
 	if(params->at(i)->param_type == "целое")
 	{
 		QSpinBox *editor = new QSpinBox(parent);
@@ -89,36 +97,35 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
 		tableFD->setData(params->at(i),data->at(i));
+		return;
 	}
-	else
+	if(params->at(i)->fix_values.count()!=0)
 	{
-		if(params->at(i)->fix_values.count()!=0)
-		{
-			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
-			comboBox->insertItems(0,params->at(i)->fix_values);
-		}
-		else
-		{
-			if(params->at(i)->param_type == "целое")
-			{
-				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-				spinbox->setValue(index.data().toInt());
-			}
-			else
-			{
-				if(params->at(i)->param_type == "вещественное")
-				{
-					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-					spinbox->setValue(index.data().toDouble());
-				}
-				else
-				{
-					QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-					lineedit->setText(index.data().toString());
-				}
-			}
-		}
+		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
+		comboBox->insertItems(0,params->at(i)->fix_values);
+		return;
 	}
+	if(params->at(i)->param_type == "булево")
+	{
+		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		combobox->setCurrentIndex(combobox->findText(index.data().toString()));
+		return;
+	}
+	if(params->at(i)->param_type == "целое")
+	{
+		QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
+		spinbox->setValue(index.data().toInt());
+		return;
+	}
+	if(params->at(i)->param_type == "вещественное")
+	{
+		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
+		spinbox->setValue(index.data().toDouble());
+		return;
+	}
+	QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
+	lineedit->setText(index.data().toString());
+
 }
 
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
@@ -136,46 +143,44 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		QVariant tmp = tableFD->returnData();
 		data->replace(i,tmp);
 		model->setData(index,instruments::variantListToString(data->at(i).toList()),Qt::EditRole);
+		return emit changeData();
 	}
-	else
+	if(params->at(i)->fix_values.count()!=0)
 	{
-		if(params->at(i)->fix_values.count()!=0)
-		{
-			MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
-			QString tmp_str = comboBox->currentText();
-			QStringList tmp_list = tmp_str.split(comboBox->getSplitter());
-			if(tmp_list.count()==1)
-				data->replace(i,tmp_list.at(0));
-			else
-				data->replace(i,tmp_list);
-			model->setData(index, tmp_str, Qt::EditRole);
-		}
+		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
+		QString tmp_str = comboBox->currentText();
+		QStringList tmp_list = tmp_str.split(comboBox->getSplitter());
+		if(tmp_list.count()==1)
+			data->replace(i,tmp_list.at(0));
 		else
-		{
-			if(params->at(i)->param_type == "целое")
-			{
-				QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-				data->replace(i,spinbox->value());
-				model->setData(index,data->at(i), Qt::EditRole);
-	
-			}
-			else
-			{
-				if(params->at(i)->param_type == "вещественное")
-				{
-					QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-					data->replace(i,spinbox->value());
-					model->setData(index,data->at(i), Qt::EditRole);
-				}
-				else
-				{
-					QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-					data->replace(i,lineedit->text());
-					model->setData(index,data->at(i), Qt::EditRole);
-				}
-			}
-		}
+			data->replace(i,tmp_list);
+		model->setData(index, tmp_str, Qt::EditRole);
+		return emit changeData();
 	}
+	if(params->at(i)->param_type == "булево")
+	{
+		QComboBox* combobox = static_cast<QComboBox*>(editor);
+		data->replace(i,combobox->currentIndex()==1);
+		model->setData(index,combobox->currentText(),Qt::EditRole);
+		return emit changeData();
+	}
+	if(params->at(i)->param_type == "целое")
+	{
+		QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
+		data->replace(i,spinbox->value());
+		model->setData(index,data->at(i), Qt::EditRole);
+		return emit changeData();
+	}
+	if(params->at(i)->param_type == "вещественное")
+	{
+		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
+		data->replace(i,spinbox->value());
+		model->setData(index,data->at(i), Qt::EditRole);
+		return emit changeData();
+	}
+	QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
+	data->replace(i,lineedit->text());
+	model->setData(index,data->at(i), Qt::EditRole);
 	emit changeData();
 }
 

@@ -180,7 +180,7 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла",QDir::currentPath(),"Командные файлы (*.ini);;Файлы ИОК(*.js)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла",QDir::currentPath(),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
 		if(fileName.right(2)=="js")
 		{
 			QFile file(fileName);
@@ -223,7 +223,7 @@ void DialogPage::load_btn_clicked()
 {
 	commandQueue.clear();
 	ui.clearChosenModel();			
-	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QDir::currentPath(),"Ini файлы (*.ini)"),QSettings::IniFormat,this);
+	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QDir::currentPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
 		CProcess* prc = new CProcess;

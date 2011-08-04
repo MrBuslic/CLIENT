@@ -32,14 +32,12 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
 control_group::~control_group()
 {
 }
-
 void control_group::changeButtonsStatus()
 {
 	bool status = !exec_btn->isEnabled();
 	exec_btn->setEnabled(status);
 	save_btn->setEnabled(status);
-	load_btn->setEnabled(status);	
-
+	load_btn->setEnabled(status);
 }
 
 control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
@@ -58,6 +56,7 @@ control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
     tmp_grid_layout->addWidget(debug_btn, 0, 1);
     tmp_grid_layout->addWidget(clear_btn, 1, 1);
 	tmp_grid_layout->addWidget(check_btn,2,0,1,2);
+	debug_btn->setEnabled(false);
 
     setTitle("”правление");
 }
@@ -66,10 +65,8 @@ control_group_auto::~control_group_auto()
 {
 }
 
-void control_group_auto::changeButtonsStatus()
+void control_group_auto::setButtonsStatus(bool status)
 {
-	bool status = !exec_btn->isEnabled();
 	exec_btn->setEnabled(status);
-	debug_btn->setEnabled(status);
 	check_btn->setEnabled(status);
 }

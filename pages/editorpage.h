@@ -10,8 +10,6 @@ public:
 	EditorPage(QWidget *parent = 0);
 private:
 	EditorPage_ui ui;
-	bool checkFile(const QString& fileName,QStringList& errors);
-	QScriptValue evaluateFile(QScriptEngine* engine,const QString& fileName);
 public slots:
 	void setCursorErrorPosition(const QModelIndex& index);
 	void checkFiles(const QStringList& filesList);

@@ -32,13 +32,19 @@ HEADERS  = 	AppServer.h \
 			logs/logwidget_ui.h \
 			logs/proxy.h \
 			omnibus_libary/omnibus.h \
+			omnibus_libary/defines.h \
+			omnibus_libary/OMNI_monitor.h \
+			omnibus_libary/OMNI_controller.h \
+			omnibus_libary/OMNI_abonent.h \
+			omnibus_libary/BTICARD.h \
+			omnibus_libary/BTI1553.h \
 			monitor/mko_monitor.h \
 			pages/autopage.h \
 			pages/AutoPage_ui.h \
 			pages/editorpage.h \
 			pages/EditorPage_ui.h \
 			logs/ProtocolDialog.h \
-			searchwindow/searchwindow.h
+			searchwindow/searchwindow.h 
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			main_page/confdlg_ui.cpp \
@@ -59,6 +65,9 @@ SOURCES  = 	main.cpp \
 			logs/logs_model.cpp \
 			logs/logwidget_ui.cpp \
 			logs/proxy.cpp \
+			omnibus_libary/OMNI_monitor.cpp \
+			omnibus_libary/OMNI_controller.cpp \
+			omnibus_libary/OMNI_abonent.cpp \
 			omnibus_libary/omnibus.cpp \
 			monitor/mko_monitor.cpp \
 			delegates/MultiComboBox.cpp \

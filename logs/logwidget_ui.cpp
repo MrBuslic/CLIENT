@@ -68,7 +68,23 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
 
 	prot_radio->setChecked(true);
 
+	QGridLayout* g_layout = new QGridLayout;
+	
+	add_filter_edit = new QLineEdit();
+	savefilters_btn = new QPushButton("Сохранить");
+
+	addfilter_btn = new QPushButton("Добавить");
+	removefilter_btn = new QPushButton("Удалить");
+
+	g_layout->addWidget(add_filter_edit,0,0);
+	g_layout->addWidget(savefilters_btn,0,1);
+	g_layout->addWidget(addfilter_btn,1,0);
+	g_layout->addWidget(removefilter_btn,1,1);
+	g_layout->setColumnStretch(1,1000);
+	g_layout->setColumnStretch(0,1000);
+
 	v_layout->addWidget(filter_tree);
+	v_layout->addLayout(g_layout);
 	v_layout->addWidget(filter_group);
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
@@ -80,6 +96,9 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
     connect(cancelfilter_btn, SIGNAL(clicked()), this, SLOT(cancelfilter_btn_clicked()));
     connect(savelog_btn, SIGNAL(clicked()), this, SLOT(savelog_btn_clicked()));
 	connect(filter_edit, SIGNAL(textChanged(QString)),this,SLOT(addUserFilter(QString)));
+	connect(addfilter_btn,SIGNAL(clicked()),this,SLOT(addfilter_btn_clicked()));
+	connect(removefilter_btn,SIGNAL(clicked()),this,SLOT(removefilter_btn_clicked()));
+	connect(savefilters_btn,SIGNAL(clicked()),this,SLOT(savefilters_btn_clicked()));
 }
 
 
@@ -147,7 +166,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 //Функция создания дерева фильтров
 void Log_Widget::makeFilterTree()
 {
-	QStringList str_list = LOGSMODEL::Instance().getSettings()->allKeys();
+	QStringList str_list = LOGSMODEL::Instance().getFilterSettings()->allKeys();
 	for(int i=0;i<str_list.count();i++)
 	{
 		QStringList internal_keys = str_list.at(i).split("/");
@@ -227,11 +246,58 @@ void Log_Widget::savelog_btn_clicked()
 	in.setCodec("cp1251");
 	if(!prot_radio->isChecked())
 		LOGSMODEL::Instance().changeType();
-	/*LOGSMODEL::Instance().addLog("Журнал тест 1");
-	LOGSMODEL::Instance().addLog("Журнал тест 2");
-	LOGSMODEL::Instance().addLog("Протокол тест 1");
-	LOGSMODEL::Instance().addLog("Протокол тест 2");*/
 	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
 		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
 	_file.close();
+}
+
+void Log_Widget::addfilter_btn_clicked()
+{
+	QString text = add_filter_edit->text();
+	if(text=="")
+		return;
+	if(text.contains("/"))
+	{
+		if(text.at(0)=='/')
+			text.remove(0,1);
+		QStringList internal_keys =text.split("/");
+		makelistbranch(filter_tree->invisibleRootItem(),internal_keys);
+	}
+	else
+	{
+		if(filter_tree->currentIndex() == QModelIndex())
+			makeFilterTreeBranch(filter_tree->invisibleRootItem(),text);
+		else
+			makeFilterTreeBranch(filter_tree->currentItem(),text);
+	}
+}
+
+void Log_Widget::removefilter_btn_clicked()
+{
+	QModelIndex cur_index = filter_tree->currentIndex();
+	if(cur_index != QModelIndex())
+		filter_tree->model()->removeRow(cur_index.row(),cur_index.parent());
+}
+void Log_Widget::savefilters_btn_clicked()
+{
+	QTreeWidgetItem* root_item = filter_tree->invisibleRootItem();
+	if(root_item->childCount()==0)
+		return;
+	QStringList filtersPath;
+	makeFilterPath(root_item,"",filtersPath);
+	LOGSMODEL::Instance().setFilterSettings(filtersPath);
+}
+
+void Log_Widget::makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath)
+{
+
+	if(item->childCount()==0)
+		filtersPath.append(path);
+	else
+	{
+		if(path!="")
+			path+="/";
+		for(int i=0;i<item->childCount();i++)
+			makeFilterPath(item->child(i),path+item->child(i)->text(0),filtersPath);		
+	}
 }

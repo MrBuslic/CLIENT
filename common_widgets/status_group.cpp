@@ -3,7 +3,7 @@
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
-	this->setTitle(tr("Статус"));
+	this->setTitle("Статус");
 	QFont font;
     font.setPointSize(11);
     font.setBold(true);

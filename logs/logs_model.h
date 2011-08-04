@@ -28,21 +28,14 @@ public:
 
 	Logs_Model(QObject* parent = NULL) : QAbstractListModel(parent)
 	{
-		QString fileName = "../filter_settings.ini";
+		QString fileName = "filter_settings.ini";
 		protocolType = true;
 		start_protocol_index = 0;
 		start_log_index = 0;
+		filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
+		filters_settings->setIniCodec("cp1251");
 		if(!QFile::exists(fileName))
-		{
-			filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
-			filters_settings->setIniCodec("cp1251");
 			makeDefaultFilterSettings(filters_settings);
-		}
-		else
-		{
-			filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
-			filters_settings->setIniCodec("cp1251");
-		}
 	};
 	~Logs_Model(){};
 
@@ -98,9 +91,10 @@ public:
 	*/
 	void enable_filters(bool enable);
 	/**
-	*	\brief Функция возвращает текущие настройки нтерфейса фильтров
+	*	\brief Функция возвращает текущие настройки интерфейса фильтров
 	*/
-	const QSettings* getSettings() const;
+	const QSettings* getFilterSettings() const;
+	void setFilterSettings(const QStringList& _filters);
 	/**
 	*	\brief Функция очищает список выводимых сообщений
 	*/

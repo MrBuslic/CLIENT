@@ -10,7 +10,7 @@
 
 #include <QtCore>
 #include <QtGui>
-
+#include <QScriptEngine>
 /**
 *	\brief Функция перевода массива в строку
 *	\param list - массив данных
@@ -18,6 +18,7 @@
 namespace instruments{
 	QString variantListToString(const QVariantList& list);
 	QVariantList MapToList(const QVariantMap& m_map);
+	bool checkFile(const QString& fileName,QStringList& errors);
 }
 /**
 *	\brief параметр директивы

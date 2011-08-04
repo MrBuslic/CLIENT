@@ -111,6 +111,14 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
+	QAbstractItemModel* getChosenTableModel()
+	{
+		return chosen_model;
+	}
+	QItemSelectionModel* getChosenSelectionModel()
+	{
+		return chosen_table->selectionModel();
+	}
 	void tree_item_clicked(const QModelIndex &index);
 	/**
 	*	\brief Функция обработки одинарного нажатия на элемент дерева модулей

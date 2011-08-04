@@ -5,26 +5,38 @@ void Mko_Monitor::run()
 {
 	try
 	{
-	OMNIBUS_INTERFACE omnibus;
 	int corenum = 1;
-	if(omnibus.init_device(1,&corenum)!=0)
-		throw "Проверьте подключение OmniBusBox";
-	if(!omnibus.config_mon())
-		throw "Ошибка при формировании монитора";
-	omnibus.start_cores();
+	OMNIBUS_INTERFACE omnibus(CARD_1, static_cast<CORE_NUM>(corenum));
+
+	omnibus.addMonitor(CHANNEL_1);
+	omnibus.addMonitor(CHANNEL_2);
+	
+	OMNI_Monitor* tmp_mon;
+	typedef std::list<std::string> string_list;
+	string_list tmp_list;
+
 	while(!ended)
 	{
-		QStringList tmp_list = omnibus.read_monitor();
-		for (int i=0; i<tmp_list.size(); i++)
+		tmp_list.clear();
+		tmp_mon = omnibus.getMonitor(CHANNEL_1);
+		tmp_mon->read_monitor(tmp_list);
+		for (string_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); i++)
 		{
-			emit mko_log(tmp_list[i]);
+			emit mko_log(QString(i->c_str()));
+		}
+
+		tmp_list.clear();
+		tmp_mon = omnibus.getMonitor(CHANNEL_2);
+		tmp_mon->read_monitor(tmp_list);
+		for (string_list::iterator i=tmp_list.begin(); i!=tmp_list.end(); i++)
+		{
+			emit mko_log(QString(i->c_str()));
 		}
 	}
-	omnibus.card_close();
 	}
-	catch(char* str)
+	catch(std::exception& err)
 	{
-		emit omniBusError(QString(str));
+		emit omniBusError(QString(err.what()));
 	}
 }
 

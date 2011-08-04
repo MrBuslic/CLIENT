@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
-    QTextCodec::setCodecForTr(QTextCodec::codecForName("CP1251"));
+    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
 	MyLoadImage img;
 	img.getDialog()->show();

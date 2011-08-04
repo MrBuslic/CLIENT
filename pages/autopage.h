@@ -24,11 +24,14 @@ private:
 	*	\brief Функция исполнения директивы
 	*/
 	void executionFile(int i);
+	void createDebugger();
 signals:
 	void goToEditorPage(const QStringList& filesList);
-	void changeButtonsStatus();
+	void setButtonsStatus(bool status);
+	void debugStatusChanged(bool status);
 public slots:
-	void goToEditor();
+	void setDebugStatus();
+	void debuggerFile(const QString& fileName);
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
 	*/
