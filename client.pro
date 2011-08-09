@@ -44,7 +44,9 @@ HEADERS  = 	AppServer.h \
 			pages/editorpage.h \
 			pages/EditorPage_ui.h \
 			logs/ProtocolDialog.h \
-			searchwindow/searchwindow.h 
+			searchwindow/searchwindow.h \
+			js_description/js_io.h \
+			js_description/js_desc_widget.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			main_page/confdlg_ui.cpp \
@@ -76,7 +78,8 @@ SOURCES  = 	main.cpp \
 			pages/editorpage.cpp \
 			pages/EditorPage_ui.cpp \
 			logs/ProtocolDialog.cpp \
-			searchwindow/searchwindow.cpp
+			searchwindow/searchwindow.cpp \
+			js_description/js_io.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

@@ -6,6 +6,7 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
+
 class AutoPage: public base_page
 {
 	Q_OBJECT

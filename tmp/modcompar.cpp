@@ -1,4 +1,5 @@
 #include "modcompar.h"
+#include "../js_description/js_io.h"
 
 QString instruments::variantListToString(const QVariantList& list)
 {
@@ -70,4 +71,54 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	v_file.close();
 	file.close();
 	return true;
+}
+void instruments::evaluateFile(QScriptEngine* _engine,const QString& fileName)
+{	
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly))
+		return;
+	QTextStream in(&file);
+	in.setCodec("UTF-8");
+	QString program = in.readAll();
+	_engine->evaluate(program,fileName);
+	file.close();
+}
+void instruments::make_JSDescription()
+{
+	QApplication::processEvents();
+
+	QScriptEngine* engine= new QScriptEngine();
+	QDir tmp_dir(QDir::currentPath());
+	tmp_dir.cd("../");
+	QString path = tmp_dir.path()+"/jsdoc/";
+	QScriptValue arr = engine->newArray(5);
+	arr.setProperty(0,"-a");
+	arr.setProperty(1,"-t="+path+"templates/jsdoc");
+	arr.setProperty(2,"-d="+path+"out");
+	arr.setProperty(3,QDir::currentPath()+"/processes/Основные");
+
+	QObject* io = new IO();
+	QScriptValue objectValue = engine->newQObject(io);
+	objectValue.setProperty("encoding","UTF-8");
+
+	engine->globalObject().setProperty("arguments", arr);
+	engine->globalObject().setProperty("IO",objectValue);
+	
+	QDir frameDir(path+"app/frame");
+	foreach(QString frameFile,frameDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,frameDir.path()+"/"+frameFile);
+	instruments::evaluateFile(engine,path+"app/frame.js");
+
+	instruments::evaluateFile(engine,path+"app/lib/JSDOC.js");
+	QDir jsdocDir(path+"app/lib/JSDOC");
+	foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,jsdocDir.path()+"/"+jsdocFile);
+	
+	QDir pluginsDir(path+"app/plugins");
+	foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,pluginsDir.path()+"/"+pluginsFile);
+	instruments::evaluateFile(engine,path+"/templates/jsdoc/publish.js");
+
+	instruments::evaluateFile(engine,path+"app/main.js");
+	instruments::evaluateFile(engine,path+"app/run.js");
 }

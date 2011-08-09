@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <windows.h>
+#include "tmp/modcompar.h"
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
 #include "startimage.h"
@@ -45,6 +46,8 @@ int main(int argc, char *argv[])
 
 	ConfigDialog dialog;
 	dialog.showMaximized();
+
+	instruments::make_JSDescription();
 
 	return app.exec();
 }

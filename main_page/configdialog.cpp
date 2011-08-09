@@ -2,6 +2,8 @@
 #include "../AppServer.h"
 #include "../MKPA_state.h"
 #include "../mod_testing/init_dialog.h"
+#include <QScriptEngine>
+
 ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 {
 	statusLogFile = new QFile(QDir::currentPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");

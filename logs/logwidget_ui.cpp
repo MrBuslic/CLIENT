@@ -17,7 +17,7 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
 	makeFilterTree();
     filter_tree->setFont(font);
     filter_tree->setHeaderHidden(true);
-	
+
     filter_group = new QGroupBox(this);
     filter_group->setFixedHeight(180);
 	filter_group->setTitle("Управление протоколом");

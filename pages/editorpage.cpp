@@ -2,10 +2,19 @@
 #include <QScriptSyntaxCheckResult>
 #include <QScriptEngineDebugger>
 #include "../tmp/modcompar.h"
+#include "../js_description/js_desc_widget.h"
 
 EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
+
+	w_list.push_back(WIDGETS_POS());
+	Loki::Field<0>(w_list.back()) = new JSDescW(this);
+	Loki::Field<1>(w_list.back()) = 1;
+
+	QObject::connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(clear()));
+	QObject::connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(insertHtml(QString)));
+
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
@@ -68,3 +77,39 @@ void EditorPage::setCursorErrorPosition(const QModelIndex &index)
 	ui.setCursorErrorLine(str.split(" ").at(0).toInt(),str.split(" ").at(2).toInt());
 }
 
+void EditorPage::test()
+{
+	QString func_name = ui.getCurrentTextEditor()->selectedText();
+	QString desc_str;
+	
+	QDir tmp_dir(QDir::currentPath());
+	tmp_dir.cd("../");
+	QString path = tmp_dir.path()+"/jsdoc/";
+	
+	QFile descFile(path+"out/symbols/_global_.html");
+	if(descFile.open(QIODevice::ReadOnly))
+	{
+		QTextStream in(&descFile);
+		in.setCodec("UTF-8");
+		while(!in.atEnd())
+		{
+			QString line = in.readLine();
+			if(line.contains("<a name=\""+func_name+"\">"))
+			{
+				desc_str+=line;
+				QString tmp_line;
+				while(!tmp_line.contains("<hr />"))
+				{
+					tmp_line = in.readLine();
+					desc_str+=tmp_line;
+				}
+				break;
+			}
+		}
+		if(desc_str == "")
+			desc_str = "<h5>Невозможно загрузить информацию</h5>";
+	}
+	else
+		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
+	emit changeFuncDesc(desc_str);
+}

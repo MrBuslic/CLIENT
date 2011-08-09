@@ -2,11 +2,11 @@
 #include "../AppServer.h"
 #include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
+#include "../tmp/modcompar.h"
 
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
-
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group_auto(this); 
 	Loki::Field<1>(w_list.back()) = 1;
@@ -43,26 +43,19 @@ void AutoPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	ui.modules_list_item_doubleclicked(index);
 }
-
 void AutoPage::executionFile(int i)
 {
 	if(i<0)
 		return;
-	QFile file(processQueue.at(i)->path);
-	if (!file.open(QIODevice::ReadOnly))
-		return;
-	QTextStream in(&file);
-	in.setCodec("UTF-8");
-	QString program = in.readAll();
+	QString fileName = processQueue.at(i)->path;
 	QStringList errors;
-	instruments::checkFile(file.fileName(),errors);
+	instruments::checkFile(fileName,errors);
 	if(errors.count()!=0)
+		for(int j=0; j<errors.count();j++)
+			LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
+	else
+		instruments::evaluateFile(engine,fileName);
 
-	for(int j=0; j<errors.count();j++)
-		LOGSMODEL::Instance().addProtocol(file.fileName()+" "+errors.at(j));
-	engine->evaluate(program,processQueue.at(i)->path);
-
-	file.close();
 }
 void AutoPage::exec_btn_clicked()
 {	

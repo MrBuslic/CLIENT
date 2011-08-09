@@ -231,7 +231,6 @@ void EditorPage_ui::loadFile(QFile* file)
     tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
     tab_widget->setCurrentIndex(cur_editor);
 
-
     main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
 	
     //api_javascript->savePrepared("prerpared.api");
@@ -434,6 +433,7 @@ void EditorPage_ui::setConnectsToEditor()
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()), main->statusBar(), SLOT(clearMessage()));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),cutAct, SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),copyAct, SLOT(setEnabled(bool)));
+	QObject::connect(getCurrentTextEditor(),SIGNAL(SCNMOUSE__DOUBLE_CLICKED()),host_widget,SLOT(test()));
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {

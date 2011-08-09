@@ -19,6 +19,8 @@ namespace instruments{
 	QString variantListToString(const QVariantList& list);
 	QVariantList MapToList(const QVariantMap& m_map);
 	bool checkFile(const QString& fileName,QStringList& errors);
+	void evaluateFile(QScriptEngine* _engine,const QString& fileName);
+	void make_JSDescription();
 }
 /**
 *	\brief параметр директивы
