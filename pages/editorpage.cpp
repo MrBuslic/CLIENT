@@ -82,11 +82,7 @@ void EditorPage::test()
 	QString func_name = ui.getCurrentTextEditor()->selectedText();
 	QString desc_str;
 	
-	QDir tmp_dir(QDir::currentPath());
-	tmp_dir.cd("../");
-	QString path = tmp_dir.path()+"/jsdoc/";
-	
-	QFile descFile(path+"out/symbols/_global_.html");
+	QFile descFile(QDir::currentPath()+"doc/out/symbols/_global_.html");
 	if(descFile.open(QIODevice::ReadOnly))
 	{
 		QTextStream in(&descFile);

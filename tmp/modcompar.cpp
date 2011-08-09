@@ -94,8 +94,8 @@ void instruments::make_JSDescription()
 	QScriptValue arr = engine->newArray(5);
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
-	arr.setProperty(2,"-d="+path+"out");
-	arr.setProperty(3,QDir::currentPath()+"/processes/Основные");
+	arr.setProperty(2,"-d="+QDir::currentPath()+"doc/out");
+	arr.setProperty(3,QDir::currentPath()+"/doc/Операторы");
 
 	QObject* io = new IO();
 	QScriptValue objectValue = engine->newQObject(io);
