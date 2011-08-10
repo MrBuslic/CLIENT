@@ -5,6 +5,7 @@
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"
+
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
  *	
@@ -54,9 +55,10 @@ public:
 	 */
 	int getIndexFocusCommandFromChosenModel();
 private:
+	QStringList rli_list;
 	ProtocolDialog* process_dialog;
     ///Модель элементов списка модулей
-	QStandardItemModel* modules_list_model;
+	QStandardItemModel* recent_list_model;
 	///Модель элементов дерева модулей
     QStandardItemModel* modules_tree_model;
 	///Модель элементов таблицы очереди директив
@@ -91,23 +93,13 @@ private:
 	*	\brief Функция загрузки модулей из XML файла
 	*/
 	void load_logs_auto();
+	void load_recent_list();
 	/**
 	*	\brief Функция создания заголовка таблицы отображения выбранных директив
 	*/
     void set_chosen_header();
-	/**
-	*	\brief Функция поиска модуля
-	*	\param index - на индекс в модели средства отображения 
-	*	\return Указатель на требуемый модуль
-	*/
-	Module* find_module(const QModelIndex &index);
-	/**
-	*	\brief Функция обновления списка модулей
-	*	\param module - указатель на модуль 
-	*/
-	void renew_list(Module* module);
 	///Список модулей
-	QListView* modules_list;
+	QListView* recent_list;
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
@@ -127,9 +119,10 @@ public:
 	*/
 	void tree_item_doubleclicked(const QModelIndex &index);
 	/**
-	*	\brief Функция обработки двойного нажатия на элемент списка модулей
+	*	\brief Функция обработки двойного нажатия на элемент списка недавних ..
 	*	Обновляет дерево и список модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void modules_list_item_doubleclicked(const QModelIndex &index);
+	void recent_list_item_doubleclicked(const QModelIndex &index);
+	//void recent_list_item_clicked(const QModelIndex &index);
 };	

@@ -58,7 +58,7 @@ public slots:
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void modules_list_item_doubleclicked(const QModelIndex &index);
+	void recent_list_item_doubleclicked(const QModelIndex &index);
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент дерева модулей
 	*	\param index - ссылка на индекс в модели средства отображения

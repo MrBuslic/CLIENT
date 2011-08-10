@@ -38,19 +38,19 @@ void AutoPage_ui::setUpDialog()
 	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	
 
-	modules_list_model = new QStandardItemModel;
-	modules_list = new QListView();
-	modules_list->setModel(modules_list_model);
-	modules_list->setViewMode(QListView::IconMode);
-	modules_list->setIconSize(QSize(40, 40));
-	modules_list->setMovement(QListView::Static);
-	modules_list->setGridSize(QSize(120, 120));
-	modules_list->setWordWrap(true);
-    modules_list->setMinimumSize(180,200);
-    modules_list->setFont(instruments::firstFont());
+	recent_list_model = new QStandardItemModel;
+	recent_list = new QListView();
+	recent_list->setModel(recent_list_model);
+	recent_list->setViewMode(QListView::IconMode);
+	recent_list->setIconSize(QSize(40, 40));
+	recent_list->setMovement(QListView::Static);
+	recent_list->setGridSize(QSize(120, 120));
+	recent_list->setWordWrap(true);
+    recent_list->setMinimumSize(180,200);
+    recent_list->setFont(instruments::firstFont());
 	
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(modules_list);
+	main->setCentralWidget(recent_list);
 	main->setFixedHeight(230);
 	main->setMinimumWidth(700);
 	QDockWidget* module_dock = new QDockWidget(main);
@@ -114,7 +114,7 @@ void AutoPage_ui::setUpDialog()
 	load_logs_auto();
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(modules_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
-	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
 }
 
 void AutoPage_ui::set_chosen_header()
@@ -170,9 +170,9 @@ void AutoPage_ui::load_logs_auto()
 							Protocol* protocol = new Protocol;
 							protocol->path = logsDir.path()+"/"+logfileName;
 							logfileName.chop(4);
-							QString tmp_str = logfileName.mid(logfileName.indexOf('_')+1);
-							protocol->name = tmp_str;
-							QStandardItem* tmp_include_item = new QStandardItem(logfileName);
+							protocol->name = logfileName.mid(logfileName.indexOf('_')+1);
+							rli_list.append(protocol->name);
+							QStandardItem* tmp_include_item = new QStandardItem(protocol->name);
 							tmp_include_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 							tmp_item->appendRow(tmp_include_item);
 							process->protocols.append(protocol);
@@ -183,38 +183,11 @@ void AutoPage_ui::load_logs_auto()
 		}
 		modules_tree_model->invisibleRootItem()->appendRow(dir_item);
 	}
+	rli_list.sort();
+
 }
 
-
-
-//обновление списка
-void AutoPage_ui::renew_list(Module* module)
-{
-
-
-	/*current_list_module = module;
-	modules_list_model->clear();
-	//name_lab->setText("");
-	current_command = NULL;
-	//цикл по вложенным модулям иконка папки в окне
-	for (int i=0; i<module->children.count(); i++)
-	{
-		QStandardItem* tmp_item = new QStandardItem(module->children[i]->name);
-		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		modules_list_model->appendRow(tmp_item);
-		tmp_item->setIcon(QIcon(":/images/archive.PNG"));
-	}
-	//цикл по командам (включить и т.д. иконка файлика в окне
-	for (int i=0; i<module->commands.count(); i++)
-	{
-		QStandardItem* tmp_item = new QStandardItem(module->commands[i]->name);
-		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		modules_list_model->appendRow(tmp_item);
-		tmp_item->setIcon(QIcon(":/images/file.PNG"));
-	}*/
-}
-
-void AutoPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
+void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
 	/*if (current_list_module->children.size()&&(index.row()<=(current_list_module->children.size()-1)))
 	{
@@ -249,20 +222,9 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 	if(parentIndex==rootIndex||parentIndex.parent()==rootIndex)
 		return;
 	QString tmp_str = current_process->protocols.at(index.row())->name;
-	QString date = tmp_str.left(tmp_str.indexOf('_'));
-	process_dialog->setDate(date);
+	process_dialog->setDate(tmp_str.left(tmp_str.indexOf('_')));
 	process_dialog->loadData(current_process->protocols.at(index.row())->path);
 	process_dialog->exec();
-}
-
-//рекурсивный поиск пути из корня и выдача указателя найденного модуля
-Module* AutoPage_ui::find_module(const QModelIndex &index)
-{
-	QModelIndex tmp_index;
-	if (index.parent()==tmp_index)
-		return modules[index.row()];
-	else
-		return find_module(index.parent())->children[index.row()];
 }
 
 QList<Process*> AutoPage_ui::addProcessToQueue()

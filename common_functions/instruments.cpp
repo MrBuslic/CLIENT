@@ -1,0 +1,134 @@
+#include "instruments.h"
+#include <QtCore>
+#include <QtGui>
+#include "../js_description/js_io.h"
+
+QString instruments::variantListToString(const QVariantList& list)
+{
+	QString ret_str;
+	ret_str="[";
+	for(int i=0;i<list.count();i++)
+	{
+		if(list.at(i).toList().count()>0)
+			ret_str+=variantListToString(list.at(i).toList());
+		else
+			if(list.at(i).toMap().count()>0)
+			{
+				ret_str+="["+list.at(i).toMap().keys().at(0)+",";
+				if(list.at(i).toList().count()>0)
+					ret_str+=variantListToString(list.at(i).toList());
+				else
+					ret_str+=list.at(i).toMap().values().at(0).toString();
+			}
+			else
+				ret_str+=list.at(i).toString();
+		ret_str+=",";
+	}
+	if(list.count()>0)
+		ret_str.chop(1);
+	ret_str+="]";
+	return ret_str;
+};
+
+QVariantList instruments::MapToList(const QVariantMap& m_map)
+{
+	QVariantList v_list;
+	v_list.clear();
+	for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+	{
+		QVariantList m_list;
+		m_list.append(itr.key());
+
+		m_list.append(itr.value());
+
+		v_list.push_back(m_list);
+	}
+	return v_list;
+};
+
+bool instruments::checkFile(const QString& fileName,QStringList& errors)
+{
+	QScriptEngine engine;
+
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly))
+		return false;
+	QTextStream in(&file);
+	in.setCodec("utf-8");
+
+	QFile v_file("../JSLint/jslint.js");
+    if(!v_file.open(QIODevice::ReadOnly))
+	{
+		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
+		return false;
+	}
+    QTextStream v_in(&v_file);
+    v_in.setCodec("utf-8");
+	engine.evaluate(v_in.readAll(), v_file.fileName());
+	QString option = "{plusplus: true,eqeq:true,white:true,undef:true}";//,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
+	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
+	QScriptValue val = engine.evaluate(program).toString();
+	errors = val.toString().split("Problem at line ");
+	errors.removeFirst();
+	v_file.close();
+	file.close();
+	return true;
+}
+void instruments::evaluateFile(QScriptEngine* _engine,const QString& fileName)
+{	
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly))
+		return;
+	QTextStream in(&file);
+	in.setCodec("UTF-8");
+	QString program = in.readAll();
+	_engine->evaluate(program,fileName);
+	file.close();
+}
+void instruments::make_JSDescription()
+{
+	QApplication::processEvents();
+
+	QScriptEngine* engine= new QScriptEngine();
+	QDir tmp_dir(QDir::currentPath());
+	tmp_dir.cd("../");
+	QString path = tmp_dir.path()+"/jsdoc/";
+	QScriptValue arr = engine->newArray(5);
+	arr.setProperty(0,"-a");
+	arr.setProperty(1,"-t="+path+"templates/jsdoc");
+	arr.setProperty(2,"-d="+QDir::currentPath()+"/doc/out");
+	arr.setProperty(3,QDir::currentPath()+"/doc/Операторы");
+
+	QObject* io = new IO();
+	QScriptValue objectValue = engine->newQObject(io);
+	objectValue.setProperty("encoding","UTF-8");
+
+	engine->globalObject().setProperty("arguments", arr);
+	engine->globalObject().setProperty("IO",objectValue);
+	
+	QDir frameDir(path+"app/frame");
+	foreach(QString frameFile,frameDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,frameDir.path()+"/"+frameFile);
+	instruments::evaluateFile(engine,path+"app/frame.js");
+
+	instruments::evaluateFile(engine,path+"app/lib/JSDOC.js");
+	QDir jsdocDir(path+"app/lib/JSDOC");
+	foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,jsdocDir.path()+"/"+jsdocFile);
+	
+	QDir pluginsDir(path+"app/plugins");
+	foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
+		instruments::evaluateFile(engine,pluginsDir.path()+"/"+pluginsFile);
+	instruments::evaluateFile(engine,path+"/templates/jsdoc/publish.js");
+
+	instruments::evaluateFile(engine,path+"app/main.js");
+	instruments::evaluateFile(engine,path+"app/run.js");
+}
+QFont instruments::firstFont()
+{
+	QFont font;
+    font.setPointSize(11);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+	return font;
+}

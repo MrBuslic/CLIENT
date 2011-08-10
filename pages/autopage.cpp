@@ -40,9 +40,9 @@ void AutoPage::tree_item_clicked(const QModelIndex &index)
 	ui.tree_item_clicked(index);
 }
 
-void AutoPage::modules_list_item_doubleclicked(const QModelIndex &index)
+void AutoPage::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	ui.modules_list_item_doubleclicked(index);
+	ui.recent_list_item_doubleclicked(index);
 }
 void AutoPage::executionFile(int i)
 {
