@@ -1,4 +1,5 @@
 #include "init_dlg_ui.h"
+#include "../common_functions/instruments.h"
 
 init_dlg_ui::init_dlg_ui(QDialog* host) : host_widget(host)
 {
@@ -10,11 +11,7 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(font);
+    host_widget->setFont(instruments::firstFont());
 
 	test_button = new QPushButton(host_widget);
 	test_button->setText("Протестировать МКПА");

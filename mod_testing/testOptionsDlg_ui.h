@@ -2,6 +2,7 @@
 
 #include <QtGui>
 #include <QDialog>
+#include "../common_functions/instruments.h"
 
 template <class T>
 class testOptionsDlg_ui
@@ -16,21 +17,17 @@ public:
 	 */
 	void setUpDialog()
 	{
-		QFont font;
-		font.setPointSize(11);
-		font.setBold(true);
-		font.setFamily(QString::fromUtf8("Arial"));
 		
 		host_widget->setWindowTitle("Список тестов МКПА");
 		host_widget->setFixedSize(500,435);
-		host_widget->setFont(font);
+		host_widget->setFont(instruments::firstFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(1);
 		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0,480);
 		tests_tree->setWindowTitle("Модули доступные для тестирования");
 		tests_tree->setFixedSize(500,370);
-		tests_tree->setFont(font);
+		tests_tree->setFont(instruments::firstFont());
 
 		acceptButton = new QPushButton("Подтвердить",host_widget);
 		checkButton = new QPushButton("Выбрать все",host_widget);

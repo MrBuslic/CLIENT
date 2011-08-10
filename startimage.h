@@ -2,6 +2,7 @@
 #define STARTIMAGE_H
 #include <QtGui>
 #include <QtCore>
+#include "../common_functions/instruments.h"
 
 class MyLoadImage
 {
@@ -18,14 +19,9 @@ public:
 		startDialog->setFixedSize(220,250);
 			
 		QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
-		
-		QFont font;
-		font.setPointSize(15);
-		font.setBold(true);
-		font.setFamily(QString::fromUtf8("Arial"));
 
 		QLabel* lab = new QLabel(" Поиск сервера...");
-		lab->setFont(font);
+		lab->setFont(instruments::firstFont());
 		lab->setFixedWidth(220);
 
 

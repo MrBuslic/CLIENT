@@ -13,17 +13,12 @@ AutoPage_ui::~AutoPage_ui(void)
 void AutoPage_ui::setUpDialog()
 {
 	//Настройка шрифтов
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-
 
 	QFont font2;
     font2.setPointSize(12);
     font2.setBold(true);
     font2.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(font);
+    host_widget->setFont(instruments::firstFont());
 	/////////////////////////////
     
 	process_dialog = new ProtocolDialog;
@@ -39,7 +34,7 @@ void AutoPage_ui::setUpDialog()
 	modules_tree->setModel(modules_tree_model);
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
-	modules_tree->setFont(font);
+	modules_tree->setFont(instruments::firstFont());
 	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	
 
@@ -52,7 +47,7 @@ void AutoPage_ui::setUpDialog()
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
     modules_list->setMinimumSize(180,200);
-    modules_list->setFont(font);
+    modules_list->setFont(instruments::firstFont());
 	
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(modules_list);
@@ -76,7 +71,7 @@ void AutoPage_ui::setUpDialog()
     chosen_table->setModel(chosen_model);
     chosen_table->setMinimumSize(QSize(300, 180));
     chosen_table->setMaximumSize(QSize(16777215, 180));
-    chosen_table->setFont(font);
+    chosen_table->setFont(instruments::firstFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	set_chosen_header();
 
@@ -90,7 +85,7 @@ void AutoPage_ui::setUpDialog()
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
 	log_view = new QListView;
-	log_view->setFont(font);
+	log_view->setFont(instruments::firstFont());
 	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
 	mmm->setDynamicSortFilter(true);
 	mmm->setFilterRegExp(".*");

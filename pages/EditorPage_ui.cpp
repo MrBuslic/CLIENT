@@ -8,11 +8,7 @@ EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 }
 void EditorPage_ui::setUpDialog()
 {
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(font);
+    host_widget->setFont(instruments::firstFont());
 	
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 	
@@ -139,10 +135,6 @@ void EditorPage_ui::disableActs()
 
 void EditorPage_ui::createMenus()
 {
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
     fileMenu = main->menuBar()->addMenu("Файл");
     fileMenu->addAction(newAct);
     fileMenu->addAction(openAct);
@@ -151,27 +143,23 @@ void EditorPage_ui::createMenus()
     fileMenu->addAction(closeAct);
     fileMenu->addSeparator();
     fileMenu->addAction(exitAct);
-    fileMenu->setFont(font);
-    main->menuBar()->setFont(font);
+    fileMenu->setFont(instruments::firstFont());
+    main->menuBar()->setFont(instruments::firstFont());
     editMenu = main->menuBar()->addMenu("Правка");
     editMenu->addAction(cutAct);
     editMenu->addAction(copyAct);
     editMenu->addAction(pasteAct);
 	editMenu->addAction(checkAct);
-    editMenu->setFont(font);
+    editMenu->setFont(instruments::firstFont());
 }
 
 void EditorPage_ui::createToolBars()
 {
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
     fileToolBar = main->addToolBar("Файл");
     fileToolBar->addAction(newAct);
     fileToolBar->addAction(openAct);
     fileToolBar->addAction(saveAct);
-    fileToolBar->setFont(font);
+    fileToolBar->setFont(instruments::firstFont());
 
     editToolBar = main->addToolBar("Правка");
     editToolBar->addAction(cutAct);
@@ -332,9 +320,6 @@ void EditorPage_ui::create_editor()
     tmp_editor->setWrapMode(QsciScintilla::WrapWord);
     tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
     tmp_editor->setCaretLineVisible(true);
-    QFont font;
-    font.setFamily(QString::fromUtf8("Courier New"));
-    font.setPointSize(12);
 
     textEditors.push_back(tmp_editor);
     filenames.push_back(QString());
@@ -433,7 +418,7 @@ void EditorPage_ui::setConnectsToEditor()
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()), main->statusBar(), SLOT(clearMessage()));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),cutAct, SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),copyAct, SLOT(setEnabled(bool)));
-	QObject::connect(getCurrentTextEditor(),SIGNAL(SCNMOUSE__DOUBLE_CLICKED()),host_widget,SLOT(test()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()),host_widget,SLOT(make_function_desc()));
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {

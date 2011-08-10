@@ -56,16 +56,11 @@ void ConfigDialog::changeDeviceStatus(QString device, QString Msg,QString time)
 }
 void ConfigDialog::userAccept(QString Msg, bool& flag)
 {
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-
 	QMessageBox msgBox;
 	msgBox.addButton("Да",QMessageBox::AcceptRole);
 	msgBox.addButton("Нет",QMessageBox::RejectRole);
 	msgBox.setText(Msg);
-	msgBox.setFont(font);
+	msgBox.setFont(instruments::firstFont());
 	if(msgBox.exec() != QDialog::Accepted)
 		flag = true;
 	else

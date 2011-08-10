@@ -1,20 +1,16 @@
 #include "Status_Group.h"
 #include "../MKPA_state.h"
+#include "../common_functions/instruments.h"
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
-	this->setTitle("Статус");
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-
+	setTitle("Статус");
 	setFixedHeight(255);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
 	states_tbl->setWordWrap(true);
-	states_tbl->setFont(font);
+	states_tbl->setFont(instruments::firstFont());
 	states_tbl->setColumnWidth(0,100);
 	states_tbl->horizontalHeader()->setStretchLastSection(true);
 	

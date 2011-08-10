@@ -4,6 +4,7 @@
 #include <Qsci/qscilexercpp.h>
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
+#include "../common_functions/instruments.h"
 
 class EditorPage_ui
 {

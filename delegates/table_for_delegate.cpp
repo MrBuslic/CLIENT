@@ -1,6 +1,6 @@
 #include "table_for_delegate.h"
 #include "../tmp/modcompar.h"
-
+#include "../common_functions/instruments.h"
 
 
 
@@ -8,11 +8,7 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 {
 	key = false;
 
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-	setFont(font);
+	setFont(instruments::firstFont());
 
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
@@ -35,7 +31,6 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 
 	tv = new QTableView(this);
 	tv->setModel(tv_model);
-	//tv->setFont(font);
 	tv->verticalHeader()->hide();
 	tv->setMinimumHeight(250);
 	

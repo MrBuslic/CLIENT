@@ -4,6 +4,7 @@
 #include "base_page.h"
 #include "DialogPage_ui.h"
 
+
 /**
  *	\brief Страница диалогового режима работы СПО МКПА
  */

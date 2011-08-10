@@ -3,6 +3,7 @@
 #include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
 #include "../tmp/modcompar.h"
+#include "../common_functions/instruments.h"
 
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 {
@@ -82,7 +83,11 @@ void AutoPage::debug_btn_clicked()
 {
 	emit setButtonsStatus(false);
 	createDebugger();
-	executionFile(ui.getIndexFocusCommandFromChosenModel());
+	int i = ui.getIndexFocusCommandFromChosenModel();
+	if(i<0)
+		return;
+	QString fileName = processQueue.at(i)->path;
+	instruments::evaluateFile(engine,fileName);
 	emit setButtonsStatus(true);
 }
 void AutoPage::createDebugger()
@@ -114,6 +119,8 @@ void AutoPage::debuggerFile(const QString& fileName)
 	QStringList filesList;
 	filesList.append(fileName);
 	debugger->standardWindow()->close();
+	debugger->detach();
+
 	emit goToEditorPage(filesList);
 }
 

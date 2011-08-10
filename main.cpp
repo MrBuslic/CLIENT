@@ -1,6 +1,5 @@
 #include <QApplication>
 #include <windows.h>
-#include "tmp/modcompar.h"
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
 #include "startimage.h"

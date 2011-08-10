@@ -15,17 +15,11 @@ void DialogPage_ui::setUpDialog()
 {
 	noNotification = false;
 	//Настройка шрифтов
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-
-
 	QFont font2;
     font2.setPointSize(12);
     font2.setBold(true);
     font2.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(font);
+    host_widget->setFont(instruments::firstFont());
 	/////////////////////////////
     
 	//Главная "схема страницы"
@@ -40,7 +34,7 @@ void DialogPage_ui::setUpDialog()
 	modules_tree->setModel(modules_tree_model);
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
-	modules_tree->setFont(font);
+	modules_tree->setFont(instruments::firstFont());
 	
 	//Путь + лист модулей
 	
@@ -57,7 +51,7 @@ void DialogPage_ui::setUpDialog()
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
     modules_list->setMinimumSize(180,200);
-    modules_list->setFont(font);
+    modules_list->setFont(instruments::firstFont());
 	
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(modules_list);
@@ -81,7 +75,7 @@ void DialogPage_ui::setUpDialog()
     param_table->setModel(param_model);
     param_table->setMinimumSize(QSize(500, 180));
     param_table->setMaximumSize(QSize(16777215, 180));
-	param_table->setFont(font);
+	param_table->setFont(instruments::firstFont());
 
 	set_param_header();
 	horizontalLayout_2->addWidget(param_table);
@@ -95,7 +89,7 @@ void DialogPage_ui::setUpDialog()
     chosen_table->setModel(chosen_model);
     chosen_table->setMinimumSize(QSize(300, 180));
     chosen_table->setMaximumSize(QSize(16777215, 180));
-    chosen_table->setFont(font);
+    chosen_table->setFont(instruments::firstFont());
 	set_chosen_header();
 
 	horizontalLayout_3->addWidget(chosen_table);
@@ -108,12 +102,7 @@ void DialogPage_ui::setUpDialog()
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
 	log_view = new QListView;
-	log_view->setFont(font);
-/*	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
-	mmm->setDynamicSortFilter(true);
-	mmm->setFilterRegExp(".*");
-	mmm->setSourceModel(&LOGSMODEL::Instance());
-	log_view->setModel(mmm);*/
+	log_view->setFont(instruments::firstFont());
 
 	proxyModel = new MSortFilterProxyModel(host_widget);
 	proxyModel->setDynamicSortFilter(true);
@@ -399,10 +388,6 @@ bool DialogPage_ui::messageBox(bool tested)
 {
 	if(noNotification)
 		return true;
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
 	QCheckBox* check = new QCheckBox("Отключить это уведомление");
 	QPushButton* acceptButton = new QPushButton("Да");
 	QPushButton* rejectButton = new QPushButton("Нет");
@@ -424,7 +409,7 @@ bool DialogPage_ui::messageBox(bool tested)
 		return false;
 	}
 
-	msgBox->setFont(font);
+	msgBox->setFont(instruments::firstFont());
 	int dialog_state = msgBox->exec();
 	if(check->checkState() == Qt::Checked)
 		noNotification = true;

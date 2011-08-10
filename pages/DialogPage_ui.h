@@ -5,6 +5,7 @@
 #include "../tmp/modcompar.h"
 #include "../delegates/multi_delegate.h"
 #include "../logs/logs_model.h"
+#include "../common_functions/instruments.h"
 
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима

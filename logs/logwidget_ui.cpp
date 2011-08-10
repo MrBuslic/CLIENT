@@ -1,21 +1,17 @@
 #include "logwidget_ui.h"
 #include <QTextStream>
+#include "../common_functions/instruments.h"
 
 Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
 	//setFixedHeight(400);
 	setTitle("”правление фильтрами");
 
-    QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 	filter_tree = new QTreeWidget(this);
 	makeFilterTree();
-    filter_tree->setFont(font);
+    filter_tree->setFont(instruments::firstFont());
     filter_tree->setHeaderHidden(true);
 
     filter_group = new QGroupBox(this);

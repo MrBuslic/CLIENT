@@ -77,12 +77,12 @@ void EditorPage::setCursorErrorPosition(const QModelIndex &index)
 	ui.setCursorErrorLine(str.split(" ").at(0).toInt(),str.split(" ").at(2).toInt());
 }
 
-void EditorPage::test()
+void EditorPage::make_function_desc()
 {
 	QString func_name = ui.getCurrentTextEditor()->selectedText();
 	QString desc_str;
 	
-	QFile descFile(QDir::currentPath()+"doc/out/symbols/_global_.html");
+	QFile descFile(QDir::currentPath()+"/doc/out/symbols/_global_.html");
 	if(descFile.open(QIODevice::ReadOnly))
 	{
 		QTextStream in(&descFile);

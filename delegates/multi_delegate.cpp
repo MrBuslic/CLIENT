@@ -1,6 +1,8 @@
 #include "multi_delegate.h"
 #include "table_for_delegate.h"
 #include "MultiComboBox.h"
+#include "../common_functions/instruments.h"
+
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	

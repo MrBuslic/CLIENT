@@ -24,6 +24,7 @@ HEADERS  = 	AppServer.h \
 			pages/base_page.h \
 			xmlreader/myxmlreader.h \
 			tmp/modcompar.h \
+			common_functions/instruments.h \
 			delegates/time_edit_delegate.h \
 			delegates/multi_delegate.h \
 			delegates/table_for_delegate.h \
@@ -60,7 +61,7 @@ SOURCES  = 	main.cpp \
 			pages/DialogPage_ui.cpp \
 			pages/base_page.cpp \
 			xmlreader/myxmlreader.cpp \
-			tmp/modcompar.cpp \
+			common_functions/instruments.cpp \
 			delegates/time_edit_delegate.cpp \
 			delegates/multi_delegate.cpp \
 			delegates/table_for_delegate.cpp \

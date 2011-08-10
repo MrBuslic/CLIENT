@@ -1,12 +1,9 @@
 #include "ProtocolDialog.h"
+#include "../common_functions/instruments.h"
 
 ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 {
-	QFont font;
-    font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-	setFont(font);
+	setFont(instruments::firstFont());
 	status = new Status_Group(this);
 	status->getTestButton()->hide();
 	status->getEmergencyButton()->hide();

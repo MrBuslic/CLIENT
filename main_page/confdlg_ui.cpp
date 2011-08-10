@@ -5,6 +5,7 @@
 #include "../pages/editorpage.h"
 #include "../MKPA_state.h"
 
+
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
 }
@@ -14,12 +15,8 @@ confdlg_ui::~confdlg_ui()
 }
 void confdlg_ui::setUpDialog()
 {
-    QFont font;
 
-	font.setPointSize(11);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(font);
+    host_widget->setFont(instruments::firstFont());
 
 	contentsWidget = new QListWidget(host_widget);
 
@@ -28,7 +25,7 @@ void confdlg_ui::setUpDialog()
     contentsWidget->setMovement(QListView::Static);
     contentsWidget->setFixedWidth(128);
     contentsWidget->setSpacing(12);
-    contentsWidget->setFont(font);
+    contentsWidget->setFont(instruments::firstFont());
 
     pagesWidget = new QStackedWidget(host_widget);
 	pagesWidget->setMinimumWidth(300);

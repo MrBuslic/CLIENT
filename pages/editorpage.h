@@ -13,7 +13,7 @@ private:
 signals:
 	void changeFuncDesc(const QString&);
 public slots:
-	void test();
+	void make_function_desc();
 	void setCursorErrorPosition(const QModelIndex& index);
 	void checkFiles(const QStringList& filesList);
     void newFile();
