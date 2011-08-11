@@ -125,4 +125,5 @@ public:
 	*/
 	void recent_list_item_doubleclicked(const QModelIndex &index);
 	//void recent_list_item_clicked(const QModelIndex &index);
+	void findModuleIndex(const QModelIndex &index,const QString& processName);
 };	

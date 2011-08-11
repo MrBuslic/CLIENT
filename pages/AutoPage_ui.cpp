@@ -41,12 +41,6 @@ void AutoPage_ui::setUpDialog()
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
-	recent_list->setViewMode(QListView::IconMode);
-	recent_list->setIconSize(QSize(40, 40));
-	recent_list->setMovement(QListView::Static);
-	recent_list->setGridSize(QSize(120, 120));
-	recent_list->setWordWrap(true);
-    recent_list->setMinimumSize(180,200);
     recent_list->setFont(instruments::firstFont());
 	
 	QMainWindow* main = new QMainWindow;
@@ -112,6 +106,7 @@ void AutoPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_4);
 	current_process = NULL;
 	load_logs_auto();
+	load_recent_list();
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(modules_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
@@ -171,7 +166,7 @@ void AutoPage_ui::load_logs_auto()
 							protocol->path = logsDir.path()+"/"+logfileName;
 							logfileName.chop(4);
 							protocol->name = logfileName.mid(logfileName.indexOf('_')+1);
-							rli_list.append(protocol->name);
+							rli_list.append(protocol->name+"/"+process->name);
 							QStandardItem* tmp_include_item = new QStandardItem(protocol->name);
 							tmp_include_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 							tmp_item->appendRow(tmp_include_item);
@@ -184,18 +179,40 @@ void AutoPage_ui::load_logs_auto()
 		modules_tree_model->invisibleRootItem()->appendRow(dir_item);
 	}
 	rli_list.sort();
-
+	int n = rli_list.count();
+	if(n>10)
+		for(int i=0;i<n-10;i++)
+			rli_list.pop_front();
+}
+void AutoPage_ui::load_recent_list()
+{
+	for(int i=0;i<rli_list.count();i++)
+	{
+		QStandardItem* tmp_item = new QStandardItem(rli_list.at(i));
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		recent_list_model->appendRow(tmp_item);
+	}
 }
 
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	/*if (current_list_module->children.size()&&(index.row()<=(current_list_module->children.size()-1)))
+	QString tmp_str = index.data().toString();
+	QString dataTime = tmp_str.split("/").at(0);
+	QString processName = tmp_str.split("/").at(1);
+	QList<QStandardItem*> tmp_item_list = modules_tree_model->findItems("Основные").at(0)->model()->findItems("mainprog");
+	QStandardItem* tmp_item = tmp_item_list.at(0);
+	/*QModelIndex ind;
+	for(int i=0; tmp_item->rowCount();i++)
 	{
-		renew_list(current_list_module->children[index.row()]);
-		modules_tree->setExpanded(current_tree_index, true);
-		modules_tree->setCurrentIndex(current_tree_index.child(index.row(),0));
-		modules_tree_selection_model->select(current_tree_index.child(index.row(),0), QItemSelectionModel::Select);
-	}*/
+		QStandardItem* child_item = tmp_item->child(i,0);
+		if(child_item->text().contains(dataTime))
+		{
+			ind = child_item->index();
+			break;
+		}
+	}
+	tree_item_clicked(ind);
+	tree_item_doubleclicked(ind);*/
 }
 Process* AutoPage_ui::findProcess(const QModelIndex &index)
 {
@@ -309,4 +326,8 @@ void AutoPage_ui::disableProcessTimeDelay()
 int AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	return chosen_table->currentIndex().row();
+}
+void AutoPage_ui::findModuleIndex(const QModelIndex &index,const QString& processName)
+{
+ 
 }
