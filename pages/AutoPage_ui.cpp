@@ -199,20 +199,10 @@ void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 	QString tmp_str = index.data().toString();
 	QString dataTime = tmp_str.split("/").at(0);
 	QString processName = tmp_str.split("/").at(1);
-	QList<QStandardItem*> tmp_item_list = modules_tree_model->findItems("Основные").at(0)->model()->findItems("mainprog");
-	QStandardItem* tmp_item = tmp_item_list.at(0);
-	/*QModelIndex ind;
-	for(int i=0; tmp_item->rowCount();i++)
-	{
-		QStandardItem* child_item = tmp_item->child(i,0);
-		if(child_item->text().contains(dataTime))
-		{
-			ind = child_item->index();
-			break;
-		}
-	}
+	QString ss = modules_tree_model->invisibleRootItem()->index().child(1,0).data().toString();
+	QModelIndex ind = findModuleIndex(modules_tree->rootIndex(),processName);
 	tree_item_clicked(ind);
-	tree_item_doubleclicked(ind);*/
+	tree_item_doubleclicked(ind);
 }
 Process* AutoPage_ui::findProcess(const QModelIndex &index)
 {
@@ -327,7 +317,19 @@ int AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	return chosen_table->currentIndex().row();
 }
-void AutoPage_ui::findModuleIndex(const QModelIndex &index,const QString& processName)
+const QModelIndex& AutoPage_ui::findModuleIndex(const QModelIndex &index,const QString& processName)
 {
- 
+	if(index.data().toString()==processName)
+			return index;
+	QModelIndex ind = index.child(0,0);
+	int i=0;
+	while(ind != QModelIndex())
+	{
+		QModelIndex ret_index = findModuleIndex(ind,processName);
+		if(ret_index!= QModelIndex())
+			return ret_index;
+		i++;	
+		ind = index.child(i,0);
+	}
+	return QModelIndex();
 }

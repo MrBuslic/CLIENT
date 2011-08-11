@@ -56,7 +56,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	QTextStream in(&file);
 	in.setCodec("utf-8");
 
-	QFile v_file("../JSLint/jslint.js");
+	QFile v_file("JSLint/jslint.js");
     if(!v_file.open(QIODevice::ReadOnly))
 	{
 		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
@@ -90,12 +90,12 @@ void instruments::make_JSDescription()
 	QApplication::processEvents();
 
 	QScriptEngine* engine= new QScriptEngine();
-	QString path = QDir::currentPath();
+	QString path = QDir::currentPath()+"/jsdoc/";
 	QScriptValue arr = engine->newArray(5);
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
-	arr.setProperty(2,"-d="+path+"/doc/out");
-	arr.setProperty(3,path+"/doc/Операторы");
+	arr.setProperty(2,"-d="+QDir::currentPath()+"/doc/out");
+	arr.setProperty(3,QDir::currentPath()+"/doc/Операторы");
 
 	QObject* io = new IO();
 	QScriptValue objectValue = engine->newQObject(io);
