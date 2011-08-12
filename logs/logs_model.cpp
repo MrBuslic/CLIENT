@@ -1,10 +1,5 @@
 #include "logs_model.h"
 
-void Logs_Model::setFilterProxy(MSortFilterProxyModel* proxyModel)
-{
-	proxy = proxyModel;
-}
-
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
 	if(protocolType)
@@ -49,32 +44,13 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 	settings->sync();
 }
 
-//Функция добавления фильтра
-void Logs_Model::add_filter(QString text)
-{	
-	proxy->AddFilter(text);
-	reset();
-}
-
-//Функция удаления фильтра
-void Logs_Model::remove_filter(QString text)
-{	
-	proxy->RemoveFilter(text);
-	reset();
-}
-
-//Функция очистки списка фильтров
-void Logs_Model::enable_filters(bool enable)
-{
-	proxy->EnableFilter(enable);
-	reset();
-}
 
 //Функция возвращает настройки
 const QSettings* Logs_Model::getFilterSettings() const
 {
 	return filters_settings;
 }
+
 //Функция возвращает настройки
 void Logs_Model::setFilterSettings(const QStringList& _filters)
 {
@@ -94,8 +70,8 @@ void Logs_Model::clearLogs()
 	reset();
 }
 
-void Logs_Model::changeType()
+void Logs_Model::setProtocolType(bool enable)
 {
-	protocolType = !protocolType;
+	protocolType = enable;
 	reset();
 }

@@ -13,6 +13,8 @@ class AutoPage: public base_page
 public:
 	AutoPage(QWidget* parent=0);
 private:
+	bool isNormal;
+	QStringList dataListForProtocol;
 	QScriptEngineDebugger* debugger;
 	QScriptEngine* engine;
 	///Очередь процессов на исполнение
@@ -26,11 +28,14 @@ private:
 	*/
 	void executionFile(int i);
 	void createDebugger();
+	void makeAutoProtocolFile(const QString& processName);
 signals:
 	void goToEditorPage(const QStringList& filesList);
 	void setButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
+	void updateRadioState();
 public slots:
+	void updateLogsMode(QString text);
 	void setDebugStatus();
 	void debuggerFile(const QString& fileName);
 	/**
@@ -59,12 +64,14 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void recent_list_item_doubleclicked(const QModelIndex &index);
+	void recent_list_item_clicked(const QModelIndex &index);
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент дерева модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_doubleclicked(const QModelIndex &index);
 	void tree_item_clicked(const QModelIndex &index);
+	void test();
 };
 
 

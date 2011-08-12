@@ -9,7 +9,7 @@ class MSortFilterProxyModel : public QSortFilterProxyModel
 
 public:
 	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent), block(false), filtrate(false){}
-
+public slots:
 	void AddFilter(const QString& fl);
 	void RemoveFilter(const QString& fl);
 	void EnableFilter(bool enable);

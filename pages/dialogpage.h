@@ -33,7 +33,9 @@ private:
 	void makeEmptyCommand();
 signals:
 	void changeButtonsStatus();
+	void updateRadioState();
 public slots:
+	void updateLogsMode(QString text);
 	/**
 	*	\brief Функция обновления времени задержки директивы 
 	*/

@@ -87,7 +87,11 @@ private:
 	QCheckBox *until_box;
 	QDateTimeEdit *from_edit;
 	QDateTimeEdit *until_edit;*/
-
+signals:
+	void updateRadioState();
+	void addFilter(QString new_filter);
+	void removeFilter(QString del_filter);
+	void changeFilterStatus(bool status);
 public slots:
 	/**
 	*	\brief Функция добавления фильтра

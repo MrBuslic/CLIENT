@@ -32,8 +32,10 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 {
     if (!current)
         current = previous;
-
+	
 	ui.SetPage(current);
+	//сделан для обновления состояния radiobuttons при смене страницы, что приводит к переключения режима LOGSMODEL индивидуально для страниц
+	emit pageChanged(current->text());
 }
 void ConfigDialog::toEditorPage()
 {

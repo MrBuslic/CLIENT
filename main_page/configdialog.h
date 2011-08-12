@@ -20,6 +20,8 @@ public:
 	~ConfigDialog();
 	confdlg_ui ui;
 	Mko_Monitor* mko_monitor;
+signals:
+	void pageChanged(QString);
 public slots:
 	void toEditorPage();
 	 /**

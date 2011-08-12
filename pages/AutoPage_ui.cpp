@@ -80,18 +80,12 @@ void AutoPage_ui::setUpDialog()
 	
 	log_view = new QListView;
 	log_view->setFont(instruments::firstFont());
-	MSortFilterProxyModel *mmm = new MSortFilterProxyModel();
-	mmm->setDynamicSortFilter(true);
-	mmm->setFilterRegExp(".*");
-	mmm->setSourceModel(&LOGSMODEL::Instance());
-	log_view->setModel(mmm);
 
 	proxyModel = new MSortFilterProxyModel(host_widget);
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
-
-	LOGSMODEL::Instance().setFilterProxy(proxyModel);
 	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+
 	log_view->setModel(proxyModel);
 
 	log_view->setFlow(QListView::TopToBottom);
@@ -110,6 +104,7 @@ void AutoPage_ui::setUpDialog()
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(modules_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(recent_list_item_clicked(QModelIndex)));
 }
 
 void AutoPage_ui::set_chosen_header()
@@ -132,6 +127,18 @@ int AutoPage_ui::findProcessIndex(QString type,QString name)
 			return i;
 	}
 	return -1;
+}
+void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName)
+{
+	Protocol* protocol = new Protocol;
+	protocol->path = protocolPath+"/"+protocolName;
+	protocolName.chop(4);
+	protocol->name = protocolName.mid(protocolName.indexOf('_')+1);
+	rli_list.append(protocol->name+"/"+process->name);
+	QStandardItem* tmp_item = new QStandardItem(protocol->name);
+	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	parentItem->appendRow(tmp_item);
+	process->protocols.append(protocol);
 }
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
@@ -160,29 +167,19 @@ void AutoPage_ui::load_logs_auto()
 				{
 					QStringList logsfileslist = logsDir.entryList(QDir::NoDotAndDotDot|QDir::Files);
 					foreach(QString logfileName,logsfileslist)
-						if(logfileName.contains(fileName)&&logfileName.right(3)=="log")
-						{
-							Protocol* protocol = new Protocol;
-							protocol->path = logsDir.path()+"/"+logfileName;
-							logfileName.chop(4);
-							protocol->name = logfileName.mid(logfileName.indexOf('_')+1);
-							rli_list.append(protocol->name+"/"+process->name);
-							QStandardItem* tmp_include_item = new QStandardItem(protocol->name);
-							tmp_include_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-							tmp_item->appendRow(tmp_include_item);
-							process->protocols.append(protocol);
-						}
+						if(logfileName.startsWith(fileName+"_")&&logfileName.right(3)=="log")
+							makeProtocol(tmp_item,logsDir.path(),process,logfileName);
 				}
 				processes.push_back(process);
 			}
 		}
 		modules_tree_model->invisibleRootItem()->appendRow(dir_item);
 	}
-	rli_list.sort();
 	int n = rli_list.count();
+	qStableSort(rli_list.begin(),rli_list.end(),qGreater<QString>());
 	if(n>10)
 		for(int i=0;i<n-10;i++)
-			rli_list.pop_front();
+			rli_list.pop_back();
 }
 void AutoPage_ui::load_recent_list()
 {
@@ -193,16 +190,18 @@ void AutoPage_ui::load_recent_list()
 		recent_list_model->appendRow(tmp_item);
 	}
 }
-
+void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
+{
+	QString processName = index.data().toString().split("/").at(1);
+	QModelIndex ind = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),processName)->index();
+	modules_tree->setCurrentIndex(ind);
+	tree_item_clicked(ind);
+	
+}
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	QString tmp_str = index.data().toString();
-	QString dataTime = tmp_str.split("/").at(0);
-	QString processName = tmp_str.split("/").at(1);
-	QString ss = modules_tree_model->invisibleRootItem()->index().child(1,0).data().toString();
-	QModelIndex ind = findModuleIndex(modules_tree->rootIndex(),processName);
-	tree_item_clicked(ind);
-	tree_item_doubleclicked(ind);
+	QString dataTime = index.data().toString().split("/").at(0);
+	tree_item_doubleclicked(instruments::findTreeItem(modules_tree_model->itemFromIndex(modules_tree->currentIndex()),dataTime)->index());
 }
 Process* AutoPage_ui::findProcess(const QModelIndex &index)
 {
@@ -317,19 +316,8 @@ int AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	return chosen_table->currentIndex().row();
 }
-const QModelIndex& AutoPage_ui::findModuleIndex(const QModelIndex &index,const QString& processName)
+void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& protocolName)
 {
-	if(index.data().toString()==processName)
-			return index;
-	QModelIndex ind = index.child(0,0);
-	int i=0;
-	while(ind != QModelIndex())
-	{
-		QModelIndex ret_index = findModuleIndex(ind,processName);
-		if(ret_index!= QModelIndex())
-			return ret_index;
-		i++;	
-		ind = index.child(i,0);
-	}
-	return QModelIndex();
+	QStandardItem* item = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),processName);
+	makeProtocol(item,QDir::currentPath()+"/Протоколы",findProcess(item->index()),processName+"_"+protocolName);
 }

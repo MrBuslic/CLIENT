@@ -107,9 +107,8 @@ void DialogPage_ui::setUpDialog()
 	proxyModel = new MSortFilterProxyModel(host_widget);
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
-
-	LOGSMODEL::Instance().setFilterProxy(proxyModel);
 	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+
 	log_view->setModel(proxyModel);
 
 	log_view->setFlow(QListView::TopToBottom);
@@ -471,7 +470,7 @@ void DialogPage_ui::makeSearchWindow()
 void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {
 	QString module_name = findModuleByCommandName(com_name,modules);
-	current_tree_index = modules_tree_model->findItems(module_name).at(0)->index();
+	current_tree_index = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),module_name)->index();
 	modules_tree->setExpanded(current_tree_index.parent(), true);
 	modules_tree->setCurrentIndex(current_tree_index);
 	tree_item_clicked(current_tree_index);

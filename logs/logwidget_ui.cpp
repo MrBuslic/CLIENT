@@ -84,8 +84,8 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filte
 	v_layout->addWidget(filter_group);
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
-    connect(prot_radio, SIGNAL(clicked()), this, SLOT(radio_clicked()));
-    connect(log_radio, SIGNAL(clicked()), this, SLOT(radio_clicked()));
+    connect(prot_radio, SIGNAL(toggled(bool)), this, SLOT(radio_clicked()));
+	connect(this,SIGNAL(updateRadioState()),this,SLOT(radio_clicked()));
     connect(clearlog_btn, SIGNAL(clicked()), this, SLOT(clearlog_btn_clicked()));
     connect(run_stop_logging_btn, SIGNAL(clicked()), this, SLOT(run_stop_logging()));
     connect(filterlog_btn, SIGNAL(clicked()), this, SLOT(filterlog_btn_clicked()));
@@ -104,11 +104,11 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
 	QString tmp_str = item->data(0,2).toString();
 	if(item->checkState(column) != 2)
-		LOGSMODEL::Instance().remove_filter(tmp_str);
+		emit removeFilter(tmp_str);
 	else
 	{
 		if(item->childCount()==0)
-			LOGSMODEL::Instance().add_filter(tmp_str);
+			emit addFilter(tmp_str);
 	}
 } 
 
@@ -179,7 +179,7 @@ void Log_Widget::clearlog_btn_clicked()
 //Функция обработки смены типа выводимых сообщений: журнал,протокол
 void Log_Widget::radio_clicked()
 {	
-	LOGSMODEL::Instance().changeType();
+	LOGSMODEL::Instance().setProtocolType(prot_radio->isChecked());
 }
 
 //Функция отключения журнала и протокола
@@ -189,12 +189,12 @@ void Log_Widget::run_stop_logging()
 	if (logging)
 	{
 		run_stop_logging_btn->setText("Приостановить");
-		LOGSMODEL::Instance().enable_filters(true);
+		emit changeFilterStatus(true);
 	}
 	else
 	{
 		run_stop_logging_btn->setText("Возобновить");
-		LOGSMODEL::Instance().enable_filters(false);
+		emit changeFilterStatus(false);
 	}
 }
 
@@ -209,7 +209,7 @@ void Log_Widget::filterlog_btn_clicked()
 	else
 	{*/
 		filtering = true;
-		LOGSMODEL::Instance().enable_filters(true);
+		emit changeFilterStatus(true);
 	//}
 }
 
@@ -217,17 +217,17 @@ void Log_Widget::filterlog_btn_clicked()
 void Log_Widget::cancelfilter_btn_clicked()
 {
 	filtering = false;
-	LOGSMODEL::Instance().enable_filters(false);
+	emit changeFilterStatus(false);
 }
 //Функция добавления фильтра
 void Log_Widget::addUserFilter(QString text)
 {		
 	if(filtering)
 	{	
-		LOGSMODEL::Instance().remove_filter(previousText);
+		emit removeFilter(previousText);
 		if(text!="")
 		{
-			LOGSMODEL::Instance().add_filter(text);
+			emit addFilter(text);
 			previousText = text;
 		}
 	}
@@ -239,9 +239,8 @@ void Log_Widget::savelog_btn_clicked()
 	QFile _file(QFileDialog::getSaveFileName(0, "Сохранение протокола"));
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
-	in.setCodec("cp1251");
-	if(!prot_radio->isChecked())
-		LOGSMODEL::Instance().changeType();
+	in.setCodec("UTF-8");
+	LOGSMODEL::Instance().setProtocolType(true);
 	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
 		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
 	_file.close();

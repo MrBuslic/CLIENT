@@ -40,7 +40,6 @@ public:
 	~Logs_Model(){};
 
 public:
-	void setFilterProxy(MSortFilterProxyModel* proxyModel);
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели
@@ -70,22 +69,6 @@ public:
 	 *	\param settings - указатель на настройки
 	 */
 	void makeDefaultFilterSettings(QSettings* settings);
-	 /**
-	 *	\brief Функция фильтрации данных(строк) возвращаемых моделью
-	 *	\param str - строка
-	 *	\return Результат успешности прохождения фильтрации(если "false" строка не выводится)
-	 */
-	bool filter(QString str) const;
-	 /**
-	 *	\brief Функция добавления фильтра
-	 *	\param text - строковый фильтр
-	 */
-	void add_filter(QString text);
-	/**
-	*	\brief Функция удаления фильтра
-	*	\param text - строковый фильтр
-	*/
-	void remove_filter(QString text);
 	/**
 	*	\brief Функция включения режима фильтрации
 	*/
@@ -102,7 +85,7 @@ public:
 	/**
 	*	\brief Функция смены типа выводимых сообщений
 	*/
-	void changeType();
+	void setProtocolType(bool);
 private:
 	/**
 	*	\brief Функция формирования списка, выводимого на экран
@@ -118,7 +101,6 @@ private:
 	bool protocolType;
 	int start_protocol_index;
 	int start_log_index;
-	MSortFilterProxyModel* proxy; 
 };
 
 

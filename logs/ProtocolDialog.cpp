@@ -35,7 +35,9 @@ void ProtocolDialog::loadData(const QString& fileName)
 	QTextStream in(&file);
 	while(!in.atEnd())
 	{
-		list_model->appendRow(new QStandardItem(in.readLine()));
+		QStandardItem* item = new QStandardItem(in.readLine());
+		item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		list_model->appendRow(item);
 	}
 	file.close();
 }

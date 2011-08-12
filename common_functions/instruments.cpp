@@ -130,3 +130,15 @@ QFont instruments::firstFont()
     font.setFamily(QString::fromUtf8("Arial"));
 	return font;
 }
+QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& processName)
+{
+	if(item->text()==processName)
+		return item;
+	for(int i=0;i<item->rowCount();i++)
+	{
+		QStandardItem* tmp_item = findTreeItem(item->child(i,0),processName);
+		if(tmp_item!=NULL)
+			return tmp_item;
+	}
+	return NULL;
+}

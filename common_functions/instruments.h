@@ -2,7 +2,7 @@
 #define INSTRUMENTS_H
 
 #include <QScriptEngine>
-
+#include <QStandardItem>
 namespace instruments{
 	/**
 	*	\brief Функция перевода массива в строку
@@ -14,6 +14,7 @@ namespace instruments{
 	void evaluateFile(QScriptEngine* _engine,const QString& fileName);
 	void make_JSDescription();
 	QFont firstFont();
+	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
 }
 
 

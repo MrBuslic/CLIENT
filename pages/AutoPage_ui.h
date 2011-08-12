@@ -87,6 +87,7 @@ private:
 	///Главное окно
 	QWidget* host_widget;
 private:
+	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);
 	Process* findProcess(const QModelIndex &index);
 	int findProcessIndex(QString type,QString name);
 	/**
@@ -103,6 +104,7 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
+	void addProtocolToTree(const QString& processName, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()
 	{
 		return chosen_model;
@@ -124,6 +126,6 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void recent_list_item_doubleclicked(const QModelIndex &index);
-	//void recent_list_item_clicked(const QModelIndex &index);
-	const QModelIndex& findModuleIndex(const QModelIndex &index,const QString& processName);
+	void recent_list_item_clicked(const QModelIndex &index);
+	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
 };	

@@ -221,4 +221,5 @@ public:
 	}
 	void searchListItemClicked(const QString &com_name);
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
+	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
 };	

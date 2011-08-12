@@ -8,6 +8,8 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
 
+	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
+
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group(this);
 	Loki::Field<1>(w_list.back()) = 1;
@@ -23,6 +25,11 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
 	Loki::Field<1>(w_list.back()) = 2;
+	
+	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(addFilter(QString)),ui.getLogsListModel(),SLOT(AddFilter(QString)));
+	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(removeFilter(QString)),ui.getLogsListModel(),SLOT(RemoveFilter(QString)));
+	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeFilterStatus(bool)),ui.getLogsListModel(),SLOT(EnableFilter(bool)));
+	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 	
 	exe_timer = new QTimer(this);
 	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionCommand()));
@@ -259,4 +266,9 @@ void DialogPage::commandDataChange()
 void DialogPage::search_list_item_clicked(const QModelIndex& index)
 {
 	ui.searchListItemClicked(index.data().toString());
+}
+void DialogPage::updateLogsMode(QString text)
+{
+	if(text=="Диалог")
+		emit updateRadioState();
 }
