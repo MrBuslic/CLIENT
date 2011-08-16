@@ -1,11 +1,11 @@
 #include "dialogpage.h"
-#include "../AppServer.h"
 #include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
 
-
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
+
+
 	ui.setUpDialog();
 
 	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
@@ -36,6 +36,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
+	connect(&MyStructure::Instance(),SIGNAL(execFinishh(QVariant)),this,SLOT(finishComExec(QVariant)));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -68,14 +69,15 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 
 void DialogPage::executionCommand()
 {
+	extern HANDLE hEvent;
+
 	exe_timer->stop();
 	if(commandQueue.count()>0)
 	{
 		CProcess* prc = commandQueue.first();
-		QTime tmp_time;
 		tmp_time.start();
 		ui.changeCommandstatus();
-		QString log_str = prc->com->name+"(";
+		log_str = prc->com->name+"(";
 		for(int i=0;i<prc->values.count();i++)
 		{
 			if(prc->values.at(i).canConvert<QVariantList>())
@@ -86,13 +88,18 @@ void DialogPage::executionCommand()
 		if(log_str.right(1) == ",")
 			log_str.chop(1);
 		log_str+=")";
+		MyStructure::Instance().writeStructure(prc->com->header,prc->values);
 		LOGSMODEL::Instance().addProtocol(log_str);
+		bool kicked = SetEvent(hEvent);
+	}
+}
 
-		QVariant res = TheServer::Instance().dynamicCall(prc->com->header.toAscii(), prc->values);
-
+void DialogPage::finishComExec(QVariant res)
+{
 		QString msg("%1 %2");
 		LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Íåò äîñòóïà ê ñåðâåðó" : (res.toBool()==true ? "ÍÎÐÌÀ" : "ÍÅ ÍÎÐÌÀ"))));
-
+		
+		log_str.clear();
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);
 		if(commandQueue.count()>0)
@@ -106,8 +113,8 @@ void DialogPage::executionCommand()
 				wait_time = commandQueue.first()->time_delay - exe_time;
 			exe_timer->start(wait_time);
 		}
-	}
 }
+
 void DialogPage::exec_btn_clicked()
 {	
 	if(!ui.messageBox(MKPASTATE::Instance().tested))

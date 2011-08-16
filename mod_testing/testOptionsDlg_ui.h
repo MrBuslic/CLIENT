@@ -91,6 +91,11 @@ public:
 			items.append(tree_item);
 		}
 		tests_tree->insertTopLevelItems(0,items);
+		if(items.count()==0)
+		{
+			QTreeWidgetItem* tmp_item = new QTreeWidgetItem(tests_tree->invisibleRootItem());
+			tmp_item->setText(0,"Нет доступного обрудования!");
+		}
 	}
 public:
 	QTreeWidget* tests_tree;

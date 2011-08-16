@@ -13,5 +13,6 @@
         <file>images/editor.PNG</file>
         <file>images/splash.png</file>
 	  <file>images/check.png</file>	
+	  <file>images/find.png</file>	
     </qresource>
 </RCC>

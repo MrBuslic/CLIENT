@@ -10,6 +10,7 @@ CONFIG += qaxcontainer
 TYPELIBS = Server/Release/comapp.tlb
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
+			additional_thread/execThread.h \
 			startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
@@ -50,6 +51,7 @@ HEADERS  = 	AppServer.h \
 			js_description/js_desc_widget.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
+			additional_thread/execThread.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \

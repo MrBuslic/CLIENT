@@ -12,15 +12,12 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
-	
-	connect(addButton,SIGNAL(clicked()),this,SLOT(addRow()));
 
 	acceptButton = new QPushButton("Подтвердить");
 	acceptButton->setFixedWidth(130);
 
 	removeButton = new QPushButton("Удалить строку");
 	removeButton->setFixedWidth(130);
-	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 
 	QLabel* label = new QLabel("Введенная матрица");
 
@@ -42,8 +39,13 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 	v_layout->addWidget(acceptButton,0,Qt::AlignHCenter);
 	
 	setMinimumSize(300,400);
+
+	connect(addButton,SIGNAL(clicked()),this,SLOT(addRow()));
+	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 
+	new QShortcut(QKeySequence("Ctrl+N"),addButton,SIGNAL(clicked()));
+	new QShortcut(QKeySequence("Ctrl+D"),removeButton,SIGNAL(clicked()));
 	show();
 }
 

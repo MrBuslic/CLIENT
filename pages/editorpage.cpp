@@ -18,6 +18,7 @@ EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
+	new QShortcut(QKeySequence("F3"), this, SLOT(findNext()));
 }
 
 void EditorPage::newFile()
@@ -108,4 +109,16 @@ void EditorPage::make_function_desc()
 	else
 		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
 	emit changeFuncDesc(desc_str);
+}
+
+void EditorPage::findNext()
+{
+	ui.getCurrentTextEditor()->findNext();
+}
+
+void EditorPage::findText()
+{
+	QString text = ui.getFindFieldText();
+	if(ui.getCurrentTextEditor()!=NULL && text!= "")
+		ui.getCurrentTextEditor()->findFirst(text,true,false,true,true);
 }

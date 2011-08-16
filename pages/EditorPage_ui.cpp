@@ -13,7 +13,7 @@ void EditorPage_ui::setUpDialog()
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 	
 	errorList = new QListView();
-	errorList->setFixedHeight(100);
+	errorList->setMinimumHeight(100);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
 
@@ -26,9 +26,18 @@ void EditorPage_ui::setUpDialog()
     gridLayout->addWidget(tab_widget, 0, 0, 2, 1);
 
     gridLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding), 1, 1, 1, 1);
-	gridLayout->addWidget(errorList);
+
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
+
+	QDockWidget* error_dock = new QDockWidget(main);
+	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
+	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+	error_dock->setWidget(errorList);
+	error_dock->setWindowTitle("Список ошибок");
+	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
+
+
 	v_layout->addWidget(main);
 
 	lexer_cpp = new QsciLexerCPP;
@@ -45,6 +54,7 @@ void EditorPage_ui::setUpDialog()
     createMenus();
     createToolBars();
     createStatusBar();
+
 	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(setCursorErrorPosition(QModelIndex)));
 	QObject::connect(newAct, SIGNAL(triggered()), host_widget, SLOT(newFile()));
 	QObject::connect(openAct, SIGNAL(triggered()), host_widget, SLOT(open()));
@@ -58,6 +68,7 @@ void EditorPage_ui::setUpDialog()
     QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
     QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
 	QObject::connect(checkAct, SIGNAL(triggered()), host_widget, SLOT(check()));
+	QObject::connect(findAct, SIGNAL(triggered()), host_widget, SLOT(findText()));
 }
 
 void EditorPage_ui::onTabClose(int index)
@@ -82,6 +93,7 @@ void EditorPage_ui::documentWasModified()
 
 void EditorPage_ui::createActions()
 {
+
     newAct = new QAction(QIcon(":/images/new.png"), "Новый", main);
     newAct->setShortcut(QString("Ctrl+N"));
     newAct->setStatusTip("Создать новый файл");
@@ -120,6 +132,11 @@ void EditorPage_ui::createActions()
 	checkAct = new QAction(QIcon(":/images/check.png"),"Проверка",main);
 	checkAct->setShortcut(QString("Ctrl+H"));
 	checkAct->setStatusTip("Проверить содержимое текущего файла на ошибки");
+
+    findAct = new QAction(QIcon(":/images/find.png"), "Поиск", main);
+    findAct->setShortcut(QString("Ctrl+F"));
+    findAct->setStatusTip("Поиск в файле");
+
 	disableActs();
 }
 void EditorPage_ui::disableActs()
@@ -131,6 +148,7 @@ void EditorPage_ui::disableActs()
 	saveAsAct->setEnabled(false);
 	pasteAct->setEnabled(false);
 	checkAct->setEnabled(false);
+	findAct->setEnabled(false);
 }
 
 void EditorPage_ui::createMenus()
@@ -150,6 +168,7 @@ void EditorPage_ui::createMenus()
     editMenu->addAction(copyAct);
     editMenu->addAction(pasteAct);
 	editMenu->addAction(checkAct);
+	editMenu->addAction(findAct);
     editMenu->setFont(instruments::firstFont());
 }
 
@@ -160,12 +179,17 @@ void EditorPage_ui::createToolBars()
     fileToolBar->addAction(openAct);
     fileToolBar->addAction(saveAct);
     fileToolBar->setFont(instruments::firstFont());
-
+	
+	findField = new QLineEdit();
+	findField->setFixedWidth(100);
     editToolBar = main->addToolBar("Правка");
     editToolBar->addAction(cutAct);
     editToolBar->addAction(copyAct);
     editToolBar->addAction(pasteAct);
 	editToolBar->addAction(checkAct);
+	editToolBar->addAction(findAct);
+	editToolBar->addWidget(findField);
+
 }
 
 void EditorPage_ui::createStatusBar()
@@ -220,7 +244,6 @@ void EditorPage_ui::loadFile(QFile* file)
     tab_widget->setCurrentIndex(cur_editor);
 
     main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
-	
     //api_javascript->savePrepared("prerpared.api");
 }
 
@@ -331,6 +354,7 @@ void EditorPage_ui::create_editor()
 	pasteAct->setEnabled(true);
 	closeAct->setEnabled(true);
 	checkAct->setEnabled(true);
+	findAct->setEnabled(true);
 }
 QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {

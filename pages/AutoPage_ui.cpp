@@ -134,7 +134,8 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 	protocol->path = protocolPath+"/"+protocolName;
 	protocolName.chop(4);
 	protocol->name = protocolName.mid(protocolName.indexOf('_')+1);
-	rli_list.append(protocol->name+"/"+process->name);
+	QString ss = protocol->name.left(protocol->name.lastIndexOf("_"));
+	rli_list.insert(QDateTime::fromString(ss,"dd.MM.yyyy_HH.mm.ss").toTime_t(),protocol->name+"/"+process->name);
 	QStandardItem* tmp_item = new QStandardItem(protocol->name);
 	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 	parentItem->appendRow(tmp_item);
@@ -175,17 +176,12 @@ void AutoPage_ui::load_logs_auto()
 		}
 		modules_tree_model->invisibleRootItem()->appendRow(dir_item);
 	}
-	int n = rli_list.count();
-	qStableSort(rli_list.begin(),rli_list.end(),qGreater<QString>());
-	if(n>10)
-		for(int i=0;i<n-10;i++)
-			rli_list.pop_back();
 }
 void AutoPage_ui::load_recent_list()
 {
-	for(int i=0;i<rli_list.count();i++)
+	for(int_map::iterator i=rli_list.begin();i!=rli_list.end();i++)
 	{
-		QStandardItem* tmp_item = new QStandardItem(rli_list.at(i));
+		QStandardItem* tmp_item = new QStandardItem(i.value());
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		recent_list_model->appendRow(tmp_item);
 	}

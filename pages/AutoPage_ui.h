@@ -11,6 +11,8 @@
  *	
  *	
  */
+typedef QMultiMap<int,QString> int_map;
+
 class AutoPage_ui
 {
 public:
@@ -55,7 +57,7 @@ public:
 	 */
 	int getIndexFocusCommandFromChosenModel();
 private:
-	QStringList rli_list;
+	int_map rli_list;
 	ProtocolDialog* process_dialog;
     ///Модель элементов списка модулей
 	QStandardItemModel* recent_list_model;

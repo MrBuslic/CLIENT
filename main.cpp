@@ -3,20 +3,17 @@
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
 #include "startimage.h"
+#include "tmp/modcompar.h"
+#include "additional_thread/execThread.h"
 
-/*class MyThread: public QThread
-{
-public:
-	MyThread(QObject* parent = 0):QThread(parent){};
-	~MyThread(){};
-	void run()
-	{	
-		
-	}
-};*/
+HANDLE hEvent = CreateEventA(0,true,false,"kickServer");
+
+
+
 
 int main(int argc, char *argv[])
 {
+
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
@@ -24,8 +21,10 @@ int main(int argc, char *argv[])
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
 	MyLoadImage img;
 	img.getDialog()->show();
-
 	AppServer& srv = TheServer::Instance();
+	
+	
+
 	QApplication::processEvents();
 
 	if(srv.isNull())
@@ -36,17 +35,24 @@ int main(int argc, char *argv[])
 		if(srv.isNull())
 			QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП", QMessageBox::Ok);
 	}
-
+	
 	img.getDialog()->close();
+		
+	MyThread th; 
+	th.start();
 
 	Q_INIT_RESOURCE(configdialog);
 
-	init_dialog().exec();
+	if(init_dialog().exec() == QDialog::Rejected)
+		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+	
 
 	ConfigDialog dialog;
 	dialog.showMaximized();
 
 	instruments::make_JSDescription();
+
+
 
 	return app.exec();
 }

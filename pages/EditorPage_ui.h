@@ -13,6 +13,7 @@ public:
 	QWidget* host_widget;
 	void setUpDialog();
 private:
+	QLineEdit* findField;
 	QMap<QString,QStringList> strMap;
 	QListView* errorList;
 	QStandardItemModel* error_model;
@@ -33,6 +34,7 @@ private:
     QStringList filenames;
     QStringList show_filenames;
 	QMainWindow* main;
+	QAction *findAct;
 	QAction *newAct;
     QAction *openAct;
     QAction *closeAct;
@@ -68,6 +70,10 @@ public:
 	void EditorPage_ui::removeFileErrors(const QString& fileName)
 	{
 		strMap.remove(fileName);
+	}
+	QString getFindFieldText()
+	{
+		return findField->text();
 	}
 	QString getCurrentFileName();
 	void newFile();

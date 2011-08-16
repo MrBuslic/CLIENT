@@ -11,9 +11,11 @@
 #include <QtCore>
 #include <QtGui>
 
+
 /**
 *	\brief параметр директивы
 */
+
 class com_param
 {
 public:

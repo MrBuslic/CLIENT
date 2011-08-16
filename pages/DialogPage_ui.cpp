@@ -63,7 +63,7 @@ void DialogPage_ui::setUpDialog()
 	module_dock->setWidget(modules_tree);
 	module_dock->setTitleBarWidget(path_lab);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(600);
+	module_dock->setMinimumWidth(400);
 	horizontalLayout->addWidget(main);
 
 
