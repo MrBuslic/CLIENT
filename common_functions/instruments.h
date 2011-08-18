@@ -15,6 +15,7 @@ namespace instruments{
 	void make_JSDescription();
 	QFont firstFont();
 	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
+	void makeProtocolMessage(QString name, QVariantList values, QVariant res);
 }
 
 

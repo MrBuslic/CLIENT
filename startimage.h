@@ -27,7 +27,7 @@ public:
 
 		QLabel* label = new QLabel;
 
-		QMovie *movie = new QMovie("images/loading.gif");
+		QMovie *movie = new QMovie(":images/loading.gif");
 		label->setMovie(movie);
 		movie->start();
 

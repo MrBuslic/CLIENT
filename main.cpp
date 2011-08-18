@@ -5,11 +5,13 @@
 #include "startimage.h"
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
+#include "../xmlreader/myxmlreader.h"
 
-HANDLE hEvent = CreateEventA(0,true,false,"kickServer");
+HANDLE dialogModeEvent = CreateEventA(0,true,false,"DialogModeExecThread");
+HANDLE autoModeEvent = CreateEventA(0,true,false,"AutoModeExecThread");
 
-
-
+DialogModeExecThread d_th; 
+AutoModeExecThread a_th;
 
 int main(int argc, char *argv[])
 {
@@ -37,9 +39,17 @@ int main(int argc, char *argv[])
 	}
 	
 	img.getDialog()->close();
-		
-	MyThread th; 
-	th.start();
+	
+	QString fileName ="Directives/directive.xml";
+	QString error_str = XMLReader::Instance().openFile(fileName);
+	if(QString("SUCCESS!")!= error_str)
+		QMessageBox::critical(0,"Ошибка загрузки списка директив!",error_str,QMessageBox::Ok);
+
+
+	
+	a_th.start();
+	d_th.start();
+	
 
 	Q_INIT_RESOURCE(configdialog);
 
@@ -51,8 +61,10 @@ int main(int argc, char *argv[])
 	dialog.showMaximized();
 
 	instruments::make_JSDescription();
+	
 
-
-
-	return app.exec();
+	int out = app.exec();
+	d_th.stopThread();
+	a_th.stopThread();
+	return 	out;
 }

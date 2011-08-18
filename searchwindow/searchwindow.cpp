@@ -36,9 +36,9 @@ void SearchWindow::renewSearchList(QString str)
 void SearchWindow::setListData(const QStringList& processes)
 {
 	search_model->clear();
-	foreach(QString command_name,processes)
+	foreach(QString com_name,processes)
 	{
-		QStandardItem* std_item = new QStandardItem(command_name);
+		QStandardItem* std_item = new QStandardItem(com_name);
 		std_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		search_model->appendRow(std_item);
 	}

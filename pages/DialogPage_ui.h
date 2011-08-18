@@ -70,7 +70,6 @@ public:
 	 */
 	void disableCommandTimeDelay();
 private:
-	QStringList commandsList;
 	bool editQueueCommand;
 	///Подтверждение выполнения команды
 	bool noNotification;

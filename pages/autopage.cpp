@@ -4,9 +4,12 @@
 #include "../MKPA_state.h"
 #include "../tmp/modcompar.h"
 #include "../common_functions/instruments.h"
+#include "../additional_thread/execThread.h"
 
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 {
+	extern AutoModeExecThread a_th;
+
 	ui.setUpDialog();
 	
 	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
@@ -38,6 +41,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
+	connect(&a_th,SIGNAL(execFinish()),this,SLOT(executionFile()));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -56,46 +60,47 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	ui.recent_list_item_clicked(index);
 }
-void AutoPage::executionFile(int i)
+void AutoPage::executionFile()
 {
-	if(i<0)
-		return;
-	QString fileName = processQueue.at(i)->path;
-	QStringList errors;
-	instruments::checkFile(fileName,errors);
-	if(errors.count()!=0)
+	extern HANDLE autoModeEvent;
+	QString exec_fileName = MyStructure::Instance().getFileName();
+	if(exec_fileName!="")
+		makeAutoProtocolFile(exec_fileName);
+	if(processQueue.count()>0)
 	{
-		isNormal =false;
-		for(int j=0; j<errors.count();j++)
-			LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
+		connect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
+
+		isNormal =true;
+		Process* proc = processQueue.takeFirst();
+		QString filePath = proc->path;
+		QString fileName = proc->name;
+		MyStructure::Instance().setFilePath(filePath);
+		MyStructure::Instance().setFileName(fileName);
+		QStringList errors;
+		instruments::checkFile(fileName,errors);
+		if(errors.count()!=0)
+		{
+			isNormal =false;
+			for(int j=0; j<errors.count();j++)
+				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
+		}
+		SetEvent(autoModeEvent);
 	}
-	else
-		instruments::evaluateFile(engine,fileName);
 }
 void AutoPage::exec_btn_clicked()
 {	
 	emit setButtonsStatus(false);
-	//connect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(test()));
-	if(processQueue.count()>0)
-	{
-		createDebugger();
-		for(int i=0;i<processQueue.count();i++)
-		{
-			isNormal =true;
-			executionFile(i);
-	//		makeAutoProtocolFile(processQueue.at(i)->name);
-		}
-	}
-	//disconnect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(test()));
+	MyStructure::Instance().setFileName("");
+	executionFile();
 	emit setButtonsStatus(true);
 }
+
 void AutoPage::add_btn_clicked()
 {
 	processQueue.append(ui.addProcessToQueue());
 }
 void AutoPage::clear_btn_clicked()
 {
-	LOGSMODEL::Instance().addLog("fff");
 	//exe_timer->stop();
 	processQueue.clear();
 	ui.clearChosenModel();
@@ -149,7 +154,7 @@ void AutoPage::setDebugStatus()
 {
 	emit debugStatusChanged(ui.getChosenTableModel()->rowCount()!=0);
 }
-void AutoPage::test()
+void AutoPage::addLineToProtocolList()
 {
 	QString line = LOGSMODEL::Instance().index(LOGSMODEL::Instance().rowCount(QModelIndex())-1,0).data().toString();
 	if(!line.contains("НЕ НОРМА"))
@@ -158,6 +163,9 @@ void AutoPage::test()
 }
 void AutoPage::makeAutoProtocolFile(const QString& processName)
 {
+	disconnect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
+	ui.deleteProcessFromChosenModel(0);
+
 	QString status_str = isNormal ? "Успешно": "Ошибка";
 	QString tmp_str = QDateTime::currentDateTime().toString("dd.MM.yyyy_HH.mm.ss_")+status_str+".log";
 	QString fileName = QDir::currentPath()+"/Протоколы/"+processName+"_"+tmp_str;

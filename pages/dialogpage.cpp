@@ -1,11 +1,12 @@
 #include "dialogpage.h"
 #include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
+#include "../additional_thread/execThread.h"
 
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
-
-
+	extern DialogModeExecThread d_th; 
+	
 	ui.setUpDialog();
 
 	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
@@ -36,7 +37,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
-	connect(&MyStructure::Instance(),SIGNAL(execFinishh(QVariant)),this,SLOT(finishComExec(QVariant)));
+	connect(&d_th,SIGNAL(execFinish()),this,SLOT(finishComExec()));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -69,50 +70,35 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 
 void DialogPage::executionCommand()
 {
-	extern HANDLE hEvent;
+	extern HANDLE dialogModeEvent;
 
 	exe_timer->stop();
 	if(commandQueue.count()>0)
 	{
+
 		CProcess* prc = commandQueue.first();
 		tmp_time.start();
 		ui.changeCommandstatus();
-		log_str = prc->com->name+"(";
-		for(int i=0;i<prc->values.count();i++)
-		{
-			if(prc->values.at(i).canConvert<QVariantList>())
-				log_str+=instruments::variantListToString(prc->values.at(i).toList());
-			else
-				log_str+=prc->values.at(i).toString()+",";
-		}
-		if(log_str.right(1) == ",")
-			log_str.chop(1);
-		log_str+=")";
-		MyStructure::Instance().writeStructure(prc->com->header,prc->values);
-		LOGSMODEL::Instance().addProtocol(log_str);
-		bool kicked = SetEvent(hEvent);
+		MyStructure::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
+		SetEvent(dialogModeEvent);
+		commandQueue.pop_front();
+		ui.deleteCommandFromChosenModel(0);
 	}
 }
 
-void DialogPage::finishComExec(QVariant res)
+void DialogPage::finishComExec()
 {
-		QString msg("%1 %2");
-		LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Íåò äîñòóïà ê ñåðâåðó" : (res.toBool()==true ? "ÍÎÐÌÀ" : "ÍÅ ÍÎÐÌÀ"))));
-		
-		log_str.clear();
-		commandQueue.pop_front();
-		ui.deleteCommandFromChosenModel(0);
-		if(commandQueue.count()>0)
-		{
-			ui.disableCommandTimeDelay();
-			int exe_time = tmp_time.elapsed(); 
-			int wait_time;
-			if(exe_time>commandQueue.first()->time_delay)
-				wait_time = 0;
-			else
-				wait_time = commandQueue.first()->time_delay - exe_time;
-			exe_timer->start(wait_time);
-		}
+	if(commandQueue.count()>0)
+	{
+		ui.disableCommandTimeDelay();
+		int exe_time = tmp_time.elapsed(); 
+		int wait_time;
+		if(exe_time>commandQueue.first()->time_delay)
+			wait_time = 0;
+		else
+			wait_time = commandQueue.first()->time_delay - exe_time;
+		exe_timer->start(wait_time);
+	}		
 }
 
 void DialogPage::exec_btn_clicked()

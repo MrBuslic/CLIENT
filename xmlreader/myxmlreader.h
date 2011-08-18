@@ -3,14 +3,22 @@
 #include <QXmlStreamReader>
 #include <QTreeWidget>
 #include "../tmp/modcompar.h"
+#include <loki/Singleton.h>
+#include <boost/noncopyable.hpp>
+
 /**
  *	\brief Синтаксический анализатор
  *
  *	Считывается XML документ со списком директив и их параметров
  */
-class MyXMLReader
+class MyXMLReader;
+
+typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew, Loki::NoDestroy> XMLReader;
+
+class MyXMLReader:public boost::noncopyable
 {
 public:
+	friend struct Loki::CreateUsingNew<MyXMLReader>;
     MyXMLReader();
 	~MyXMLReader(){};
 	/**
@@ -29,9 +37,9 @@ public:
 	*	\return Вектор модулей
 	*/
     QList<Module*> getModules();
-	QStringList getCommands();
+	QMap<QString,QString> getCommands();
 private:
-	QStringList commandsList;
+	QMap<QString,QString> com_map;
 	QList<Module*> modules;
 	/**
 	*	\brief Функция чтения документа

@@ -37,7 +37,6 @@ void AutoPage_ui::setUpDialog()
 	modules_tree->setFont(instruments::firstFont());
 	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	
-
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
@@ -184,6 +183,7 @@ void AutoPage_ui::load_recent_list()
 		QStandardItem* tmp_item = new QStandardItem(i.value());
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		recent_list_model->appendRow(tmp_item);
+		recent_list_model->sort(0,Qt::DescendingOrder);
 	}
 }
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
@@ -255,17 +255,10 @@ QList<Process*> AutoPage_ui::addProcessToQueue()
 	return processList;
 }
 
-QVector<int> AutoPage_ui::deleteProcessFromChosenModel()
+
+void AutoPage_ui::deleteProcessFromChosenModel(int i)
 {
-	QVector<int> ret_indexex;
-	QModelIndexList list = chosen_table->selectionModel()->selectedIndexes();
-	qStableSort(list.begin(),list.end(),qGreater<QModelIndex>());
-	foreach(QModelIndex index,list)
-	{
-		ret_indexex.push_back(index.row());
-		chosen_model->removeRow(index.row());
-	}
-	return ret_indexex;
+	chosen_model->removeRow(i);
 }
 
 void AutoPage_ui::clearChosenModel()

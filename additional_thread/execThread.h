@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
-
+#include <QScriptEngine>
 
 class DataStructure;
 
@@ -18,24 +18,63 @@ public:
 	friend struct Loki::CreateUsingNew<DataStructure>;
 	DataStructure(QObject* parent=0);
 
-	void writeStructure(QString _head, QVariantList _values);
+	void writeStructure(QString _name, QString _head, QVariantList _values);
 	void readStructure(QString& _head, QVariantList& _values);
-	void setResult(QVariant _res);
+	void setFilePath(QString _filePath)
+	{
+		filePath = _filePath;
+	};
+	QString getFilePath()
+	{
+		return filePath;
+	};
+	void setFileName(QString _fileName)
+	{
+		fileName = _fileName;
+	};
+	QString getFileName()
+	{
+		return fileName;
+	};
 private:
-	QVariant res;
+	QString fileName;
+	QString filePath;
 	QMutex mutex;
 	QString head;
-	QVariantList values;
-signals:
-	void execFinishh(QVariant);
+	QString name;
+	QVariantList values;;
 };
 
-class MyThread: public QThread
+class DialogModeExecThread: public QThread
 {
+	Q_OBJECT
+
 public:
 	void run();
-
+	void stopThread();
+private:
+	bool flag;
+signals:
+	void execFinish();
 
 };
+
+class AutoModeExecThread: public QThread
+{
+	Q_OBJECT
+public:
+	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
+	void run();
+	void setEngine(QScriptEngine* engine);
+	void stopThread();
+private:
+	QString fileName;
+	bool flag;
+	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
+	QScriptEngine* engine;
+signals:
+	void execFinish();
+};
+
 
 #endif

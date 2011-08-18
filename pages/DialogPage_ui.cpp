@@ -3,6 +3,7 @@
 #include "../xmlreader/myxmlreader.h"
 #include "../logs/logs_model.h"
 #include "../searchwindow/searchwindow.h"
+#include "../additional_thread/execThread.h"
 
 DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
 {
@@ -175,12 +176,8 @@ void DialogPage_ui::set_chosen_header()
 //Составление дерева команд из XML файла
 void DialogPage_ui::load_logs_dialog()
 {
-	QString fileName ="Directives/directive.xml";
-	MyXMLReader reader;
-	if(QString("SUCCESS!")!=reader.openFile(fileName))
-		QMessageBox::critical(0,"Ошибка загрузки списка диалогового режима!",reader.openFile(fileName),QMessageBox::Ok);
-	modules = reader.getModules();
-	commandsList.append(reader.getCommands());
+	modules = XMLReader::Instance().getModules();
+
     for (int i=0;i<modules.count();i++)
     	build_tree(modules[i], modules_tree_model->invisibleRootItem());
 }
@@ -462,7 +459,7 @@ Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>&
 void DialogPage_ui::makeSearchWindow()
 {
 	SearchWindow* searchWindow = new SearchWindow(static_cast<QDialog*>(host_widget));
-	searchWindow->setListData(commandsList);
+	searchWindow->setListData(XMLReader::Instance().getCommands().keys());
 	searchWindow->exec();
 
 }

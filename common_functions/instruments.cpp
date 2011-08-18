@@ -2,6 +2,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "../js_description/js_io.h"
+#include "../logs/logs_model.h"
 
 QString instruments::variantListToString(const QVariantList& list)
 {
@@ -141,4 +142,22 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 			return tmp_item;
 	}
 	return NULL;
+}
+void instruments::makeProtocolMessage(QString name, QVariantList values,QVariant res)
+{
+	QString log_str;
+	log_str = name+"(";
+	for(int i=0;i<values.count();i++)
+	{
+		if(values.at(i).canConvert<QVariantList>())
+			log_str+=variantListToString(values.at(i).toList());
+		else
+			log_str+=values.at(i).toString()+",";
+	}
+	if(log_str.right(1) == ",")
+		log_str.chop(1);
+	log_str+=")";
+
+	QString msg("%1 %2");
+	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 }

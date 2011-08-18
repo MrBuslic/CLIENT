@@ -92,7 +92,7 @@ void MyXMLReader::readCommand(Command* command)
 {
     command->name = xml.attributes().value("name").toString();
 	command->header = xml.attributes().value("header").toString();
-	commandsList.append(command->name);
+	com_map.insert(command->name,command->header);
     while(!(xml.name()=="command" && xml.isEndElement()))
     {
             xml.readNext();
@@ -139,7 +139,7 @@ void MyXMLReader::readParam(com_param* param,QString typeName)
     readParamData(param,typeName);
 }
 
-QStringList MyXMLReader::getCommands()
+QMap<QString,QString> MyXMLReader::getCommands()
 {
-	return commandsList;
+	return com_map;
 }

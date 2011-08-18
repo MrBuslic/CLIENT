@@ -23,10 +23,6 @@ private:
 	AutoPage_ui ui;
 	///Таймер запуска исполнения процессов
 	QTimer* exe_timer;
-	/**
-	*	\brief Функция исполнения директивы
-	*/
-	void executionFile(int i);
 	void createDebugger();
 	void makeAutoProtocolFile(const QString& processName);
 signals:
@@ -35,6 +31,10 @@ signals:
 	void debugStatusChanged(bool status);
 	void updateRadioState();
 public slots:
+	/**
+	*	\brief Функция исполнения директивы
+	*/
+	void executionFile();
 	void updateLogsMode(QString text);
 	void setDebugStatus();
 	void debuggerFile(const QString& fileName);
@@ -71,7 +71,7 @@ public slots:
 	*/
 	void tree_item_doubleclicked(const QModelIndex &index);
 	void tree_item_clicked(const QModelIndex &index);
-	void test();
+	void addLineToProtocolList();
 };
 
 

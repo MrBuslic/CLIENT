@@ -31,7 +31,7 @@ public:
 	 /**
 	 *	\brief Функция удаления команды из таблицы очереди
 	 */
-	QVector<int> deleteProcessFromChosenModel();
+	void deleteProcessFromChosenModel(int i);
 	 /**
 	 *	\brief Функция очистки таблицы очереди
 	 */
@@ -106,6 +106,7 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
+	void renew_list();
 	void addProtocolToTree(const QString& processName, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()
 	{

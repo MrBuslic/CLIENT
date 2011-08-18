@@ -3,7 +3,7 @@
 
 #include "base_page.h"
 #include "DialogPage_ui.h"
-#include "../additional_thread/execThread.h"
+
 
 
 /**
@@ -15,7 +15,6 @@ class DialogPage : public base_page
 public:
     DialogPage(QWidget *parent = 0);
 private:
-	QString log_str;
 	QTime tmp_time;
 	int currentEditCommandFromQueue;
 	//CProcess* singleCommand;
@@ -38,7 +37,7 @@ signals:
 	void changeButtonsStatus();
 	void updateRadioState();
 public slots:
-	void finishComExec(QVariant res);
+	void finishComExec();
 	void updateLogsMode(QString text);
 	/**
 	*	\brief Функция обновления времени задержки директивы 
