@@ -21,6 +21,8 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
+	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(), SIGNAL(clicked()),this,SLOT(return_btn_clicked()));
+
 	connect(this,SIGNAL(changeButtonsStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus()));
 	
 	w_list.push_back(WIDGETS_POS());
@@ -186,6 +188,7 @@ void DialogPage::save_btn_clicked()
 			QFile file(fileName);
 			file.open(QIODevice::WriteOnly);
 			QTextStream out(&file);
+			out.setCodec("cp1251");
 			QString str;
 			for(int i=0; i<commandQueue.count();i++)
 			{
@@ -208,11 +211,11 @@ void DialogPage::save_btn_clicked()
 		else
 		{
 			QSettings* saves = new QSettings(fileName,QSettings::IniFormat,this);
-		
+			saves->clear();
 			for(int i=0; i<commandQueue.count();i++)
 			{
 				QVariant val = commandQueue.at(i)->values;
-				saves->setValue(commandQueue.at(i)->com->name, val);
+				saves->setValue(QString::number(i)+commandQueue.at(i)->com->name, val);
 			}
 
 			saves->sync();
@@ -226,6 +229,7 @@ void DialogPage::load_btn_clicked()
 	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QDir::currentPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
+		key = key.remove(0,1);
 		CProcess* prc = new CProcess;
 		prc->com = 	ui.find_command(key,ui.getModules());
 		prc->values = loads->value(key).toList();
@@ -238,7 +242,12 @@ void DialogPage::search_btn_clicked()
 {
 	ui.makeSearchWindow();	
 }
+void DialogPage::return_btn_clicked()
+{
+	extern HANDLE backToAutoModeEvent;
 
+	SetEvent(backToAutoModeEvent);
+}
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
 	currentEditCommandFromQueue = index.row();

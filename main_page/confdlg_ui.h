@@ -18,6 +18,7 @@ public:
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
 	QGroupBox* rightPanel;
+	void setAutoPageEnable(bool enabled);
 	void goToPage(QString name);
 	/**
 	 *	\brief Поиск индекса страницы по её названию

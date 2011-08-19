@@ -6,6 +6,7 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <QScriptEngine>
+#include "../main_page/configdialog.h"
 
 class DataStructure;
 
@@ -19,7 +20,7 @@ public:
 	DataStructure(QObject* parent=0);
 
 	void writeStructure(QString _name, QString _head, QVariantList _values);
-	void readStructure(QString& _head, QVariantList& _values);
+	void readStructure(QString& _name,QString& _head, QVariantList& _values);
 	void setFilePath(QString _filePath)
 	{
 		filePath = _filePath;
@@ -36,13 +37,14 @@ public:
 	{
 		return fileName;
 	};
+	static QScriptValue changeMode(QScriptContext* ctx, QScriptEngine*eng);
 private:
 	QString fileName;
 	QString filePath;
 	QMutex mutex;
 	QString head;
 	QString name;
-	QVariantList values;;
+	QVariantList values;
 };
 
 class DialogModeExecThread: public QThread
@@ -67,13 +69,19 @@ public:
 	void run();
 	void setEngine(QScriptEngine* engine);
 	void stopThread();
+	void emitSignalChangeMode(QString modeName)
+	{
+		emit changeMode(modeName);
+	}
+signals:
+	void execFinish();
+	void changeMode(QString modeName);
 private:
 	QString fileName;
 	bool flag;
 	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
 	QScriptEngine* engine;
-signals:
-	void execFinish();
+
 };
 
 

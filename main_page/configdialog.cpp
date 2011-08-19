@@ -20,7 +20,9 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	connect(&TheServer::Instance(),SIGNAL(changeStatus(QString,QString,QString)),this,SLOT(changeDeviceStatus(QString,QString,QString)));
 	connect(&TheServer::Instance(),SIGNAL(QueryOption(QString, bool&)),this,SLOT(userAccept(QString, bool&)));
 	connect(ui.getStatusGroup()->getTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
+
 	TheServer::Instance().getStatus();
+
 }
 ConfigDialog::~ConfigDialog()
 {
@@ -37,9 +39,13 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	//сделан для обновления состояния radiobuttons при смене страницы, что приводит к переключения режима LOGSMODEL индивидуально для страниц
 	emit pageChanged(current->text());
 }
-void ConfigDialog::toEditorPage()
+void ConfigDialog::toPage(QString pageName)
 {
-	ui.goToPage("Редактор");
+	if(pageName == "Диалог")
+		ui.setAutoPageEnable(false);
+	else
+		ui.setAutoPageEnable(true);
+	ui.goToPage(pageName);
 }
 
 void ConfigDialog::mko_log(const QString &str)

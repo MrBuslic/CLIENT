@@ -4,6 +4,7 @@
 #include "../common_functions/instruments.h"
 #include <windows.h>
 #include "../xmlreader/myxmlreader.h"
+
 extern HANDLE dialogModeEvent;
 extern HANDLE autoModeEvent;
 
@@ -21,14 +22,29 @@ void DataStructure::writeStructure(QString _name, QString _head, QVariantList _v
 
 	mutex.unlock();
 }
-void DataStructure::readStructure(QString& _head, QVariantList& _values)
+void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values)
 {
 	mutex.lock();
 	
+	_name = name;
 	_head = head;
 	_values = values;
 
 	mutex.unlock();
+}
+
+QScriptValue DataStructure::changeMode(QScriptContext* ctx, QScriptEngine*eng)
+{
+	extern HANDLE backToAutoModeEvent;
+	extern AutoModeExecThread a_th;
+	
+	a_th.emitSignalChangeMode("Диалог");
+	LOGSMODEL::Instance().addProtocol("Переход в диалоговый режим");
+	WaitForSingleObject(backToAutoModeEvent,INFINITE);
+	LOGSMODEL::Instance().addProtocol("Переход в автоматический режим");
+	a_th.emitSignalChangeMode("Автомат");
+	ResetEvent(backToAutoModeEvent);
+	return eng->undefinedValue();
 }
 
 void DialogModeExecThread::run()
@@ -42,11 +58,12 @@ void DialogModeExecThread::run()
 		{
 			WaitForSingleObject(dialogModeEvent,INFINITE);
 			if(!flag) break;
+			QString name;
 			QString head;
 			QVariantList values;
-			MyStructure::Instance().readStructure(head,values);
+			MyStructure::Instance().readStructure(name,head,values);
 			ResetEvent(dialogModeEvent);
-			instruments::makeProtocolMessage(head,values,srv.dynamicCall(head.toAscii(),values));
+			instruments::makeProtocolMessage(name,values,srv.dynamicCall(head.toAscii(),values));
 			emit execFinish();
 		}
 		::CoUninitialize();
@@ -70,7 +87,12 @@ void AutoModeExecThread::run()
 	QScriptEngine eng;
 	str_map com_map = XMLReader::Instance().getCommands();
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
-		connectDirectivesToEngine(&eng,i.key(),i.value());
+	{
+		if(i.key()=="ДИАЛОГ")
+			eng.globalObject().setProperty(i.key(),eng.newFunction(MyStructure::Instance().changeMode),QScriptValue::ReadOnly);
+		else
+			connectDirectivesToEngine(&eng,i.key(),i.value());
+	}
 	
 	while(flag)
 	{
@@ -106,7 +128,6 @@ void AutoModeExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString na
 	paramProto.setProperty("head",header);
 	eng->globalObject().setProperty(name,eng->newFunction(AutoModeExecThread::execFunction,paramProto),QScriptValue::ReadOnly);
 }
-
 void AutoModeExecThread::stopThread()
 {
 	flag = false;

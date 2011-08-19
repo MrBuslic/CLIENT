@@ -44,7 +44,7 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 
-	new QShortcut(QKeySequence("Ctrl+N"),addButton,SIGNAL(clicked()));
+	new QShortcut(QKeySequence("Ctrl+A"),addButton,SIGNAL(clicked()));
 	new QShortcut(QKeySequence("Ctrl+D"),removeButton,SIGNAL(clicked()));
 	show();
 }

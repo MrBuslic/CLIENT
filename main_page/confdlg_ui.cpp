@@ -74,9 +74,10 @@ void confdlg_ui::setUpDialog()
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
-	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QStringList)),host_widget,SLOT(toEditorPage()));
-	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QStringList)),pagesWidget->widget(findPageIndex("Редактор")),SLOT(checkFiles(QStringList)));
+	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QString,QStringList)),pagesWidget->widget(findPageIndex("Редактор")),SLOT(checkFiles(QString,QStringList)));
+	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QString,QStringList)),host_widget,SLOT(toPage(QString)));
 }
+
 
 void confdlg_ui::SetPage(QListWidgetItem *current)
 {
@@ -101,4 +102,11 @@ int confdlg_ui::findPageIndex(const QString& text)
 void confdlg_ui::goToPage(QString name)
 {	
 	contentsWidget->setCurrentRow(findPageIndex(name));
+}
+void confdlg_ui::setAutoPageEnable(bool enabled)
+{
+	if(enabled)
+		contentsWidget->item(findPageIndex("Автомат"))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+	else
+		contentsWidget->item(findPageIndex("Автомат"))->setFlags(Qt::NoItemFlags);
 }

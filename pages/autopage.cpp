@@ -38,7 +38,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 
 	exe_timer = new QTimer(this);
-	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
+	//connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
 	connect(&a_th,SIGNAL(execFinish()),this,SLOT(executionFile()));
@@ -137,7 +137,7 @@ void AutoPage::check_btn_clicked()
 		return;
 	for(int i=0;i<processQueue.count();i++)
 		filesList.append(processQueue.at(i)->path);
-	emit goToEditorPage(filesList);
+	emit goToEditorPage("Редактор",filesList);
 
 }
 void AutoPage::debuggerFile(const QString& fileName)
@@ -147,7 +147,7 @@ void AutoPage::debuggerFile(const QString& fileName)
 	debugger->standardWindow()->close();
 	debugger->detach();
 
-	emit goToEditorPage(filesList);
+	emit goToEditorPage("Редактор",filesList);
 }
 
 void AutoPage::setDebugStatus()

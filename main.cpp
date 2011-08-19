@@ -9,9 +9,11 @@
 
 HANDLE dialogModeEvent = CreateEventA(0,true,false,"DialogModeExecThread");
 HANDLE autoModeEvent = CreateEventA(0,true,false,"AutoModeExecThread");
+HANDLE backToAutoModeEvent = CreateEventA(0,true,false,"stopAutoModeEvent");
 
 DialogModeExecThread d_th; 
 AutoModeExecThread a_th;
+
 
 int main(int argc, char *argv[])
 {
@@ -56,9 +58,9 @@ int main(int argc, char *argv[])
 	if(init_dialog().exec() == QDialog::Rejected)
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	
-
 	ConfigDialog dialog;
 	dialog.showMaximized();
+	QObject::connect(&a_th,SIGNAL(changeMode(QString)),&dialog,SLOT(toPage(QString)));
 
 	instruments::make_JSDescription();
 	

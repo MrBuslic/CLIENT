@@ -23,7 +23,7 @@ public:
 signals:
 	void pageChanged(QString);
 public slots:
-	void toEditorPage();
+	void toPage(QString pageName);
 	 /**
 	 *	\brief Тестирование МКПА после запуска
 	 *

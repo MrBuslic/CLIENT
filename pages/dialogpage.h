@@ -75,6 +75,7 @@ public slots:
 	*	\brief Функция поиска директивы
 	*/
 	void search_btn_clicked();
+	void return_btn_clicked();
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
 	*	\param index - ссылка на индекс в модели средства отображения

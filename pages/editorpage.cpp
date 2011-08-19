@@ -58,7 +58,7 @@ void EditorPage::check()
 
 }
 
-void EditorPage::checkFiles(const QStringList& filesList)
+void EditorPage::checkFiles(const QString& pageName, const QStringList& filesList)
 {
 	foreach(QString fileName,filesList)
 	{

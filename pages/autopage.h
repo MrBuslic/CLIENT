@@ -26,7 +26,7 @@ private:
 	void createDebugger();
 	void makeAutoProtocolFile(const QString& processName);
 signals:
-	void goToEditorPage(const QStringList& filesList);
+	void goToEditorPage(QString pageName,const QStringList& filesList);
 	void setButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
 	void updateRadioState();
