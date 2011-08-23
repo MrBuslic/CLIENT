@@ -143,7 +143,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 	}
 	return NULL;
 }
-void instruments::makeProtocolMessage(QString name, QVariantList values,QVariant res)
+QString instruments::makeProtocolMessage(QString name, QVariantList values,QVariant res)
 {
 	QString log_str;
 	log_str = name+"(";
@@ -160,6 +160,7 @@ void instruments::makeProtocolMessage(QString name, QVariantList values,QVariant
 
 	QString msg("%1 %2");
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+	return log_str;
 }
 QString instruments::autoPN()
 {
@@ -179,7 +180,6 @@ void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
-	QObject::connect(signal_obj,SIGNAL(serverError(QString)),slot_obj,SIGNAL(serverError(QString)));
 }
 
 void instruments::changeModeMsg(const QString& text)

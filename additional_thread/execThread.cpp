@@ -14,7 +14,6 @@ void DialogModeExecThread::run()
 		comappLib::MApplication srv;
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
-
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().getDialogModeEvent(),INFINITE);
@@ -84,6 +83,7 @@ void AutoModeExecThread::run()
 				if(stopped)
 				{
 					eng.clearExceptions();
+					eng.abortEvaluation();
 					break;
 				}
 
@@ -100,11 +100,6 @@ void AutoModeExecThread::run()
 
 QScriptValue AutoModeExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {
-	::CoInitialize(0);
-
-	comappLib::MApplication srv;
-	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
-
 	QScriptValue params = ctx->callee().property("prototype");
 
 	QString name = params.property("name").toString();
@@ -112,12 +107,28 @@ QScriptValue AutoModeExecThread::execFunction(QScriptContext* ctx, QScriptEngine
 	QVariantList values;
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
+	
+	ITCObject::Instance().setLAutoModeLC(name,head,values);
 
-	instruments::makeProtocolMessage(name,values,srv.dynamicCall(head.toAscii(),values));
-
-	::CoUninitialize();
+	exCom(name,head,values);
 	return eng->undefinedValue();
 }
+void AutoModeExecThread::exCom(const QString& name,const QString& head,const QVariantList& params)
+{
+	::CoInitialize(0);
+
+	comappLib::MApplication srv;
+
+	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
+	QVariant res = srv.dynamicCall(head.toAscii(),params);
+	
+	QString log_str = instruments::makeProtocolMessage(name,params,res);
+	if(res.isNull()||!res.toBool())
+		ITCObject::Instance().pauseWithError(log_str);
+
+	::CoUninitialize();
+}
+
 void AutoModeExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
 {
 	QScriptValue paramProto = eng->newObject();
@@ -153,6 +164,10 @@ QScriptValue AutoModeExecThread::changeMode(QScriptContext* ctx, QScriptEngine*e
 void AutoModeExecThread::toDM()
 {
 	changeMode(0,0);
+}
+void AutoModeExecThread::restartLC()
+{
+	exCom(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("params").toList());
 }
 
 DataStructure::DataStructure(QObject*parent):QObject(parent),dialogModeEvent(CreateEventA(0,true,false,"DialogModeExecThread")),autoModeEvent(CreateEventA(0,true,false,"AutoModeExecThread")),pauseAutoModeEvent(CreateEventA(0,true,false,"pauseAutoModeEvent"))

@@ -313,9 +313,6 @@ void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& p
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 {
-	
-	ITCObject::Instance().getAutoModeThread()->pauseEvaluate(false);
-
 	QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
 	QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
 	QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
@@ -335,8 +332,8 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	v_layout->addWidget(text_edit);
 
 	QHBoxLayout* h_layout = new QHBoxLayout;
-	//не реализовано поэтому закрыл от греха подальше
-	repeat_but->setEnabled(false);
+
+	//>_______< рука не поднимается включить кнопку с меткой 
 	lab_but->setEnabled(false);
 	
 	h_layout->addWidget(to_dm_but);
@@ -346,15 +343,16 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	v_layout->addLayout(h_layout);
 	v_layout->addWidget(lab_but);
 
+	QObject::connect(resume_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	QObject::connect(abort_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	QObject::connect(repeat_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 
 	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(resumeEvaluate()));
-	QObject::connect(resume_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
-	
 	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(stopEvaluate()));
-	QObject::connect(abort_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
-
 	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(toDM()));
-	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(restartLC()));
+
 
 	controlDialog->exec();
 

@@ -9,7 +9,6 @@
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 
-
 class DataStructure;
 
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
@@ -33,30 +32,42 @@ class AutoModeExecThread: public QThread
 {
 	Q_OBJECT
 public:
+	void setBackToAM(bool _backToAM)
+	{
+		backToAM = _backToAM;
+	}
 	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
 	void run();
 	void setEngine(QScriptEngine* engine);
 	void stopThread();
 	static QScriptValue changeMode(QScriptContext* ctx, QScriptEngine*eng);
-	void pauseEvaluate(bool _backToAM)
+	void setLAutoModeLC(QString name,QString head,QVariantList params)
 	{
-		backToAM = _backToAM;
-		paused = true;
+		last_com.insert("name",name);
+		last_com.insert("head",head);
+		last_com.insert("params",params);
 	}
 public slots:
+	void pauseEvaluate()
+	{
+		paused = true;
+	}
 	void toDM();
 	void stopEvaluate();
 	void resumeEvaluate();
+	void restartLC();
 signals:
 	void execFinish(bool stopped);
 private:
+	QVariantMap last_com;
 	bool backToAM;
 	bool paused;
 	bool stopped;
 	QString fileName;
 	bool flag;
-	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
 	QScriptEngine* engine;
+	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
+	static void exCom(const QString& name,const QString& head,const QVariantList& params);
 
 };
 
@@ -64,7 +75,15 @@ class DataStructure: public QObject,public boost::noncopyable
 {
 	Q_OBJECT
 public:
-
+	void pauseWithError(const QString& log_str)
+	{
+		a_th.pauseEvaluate();
+		emit serverError("Ошибка оператора: "+log_str);
+	}
+	void setLAutoModeLC(QString name,QString head,QVariantList params)
+	{
+		a_th.setLAutoModeLC(name,head,params);
+	}
 	HANDLE getAutoModeEvent()
 	{	
 		return autoModeEvent;
@@ -79,7 +98,8 @@ public:
 	}
 	void pausedAutoThread()
 	{
-		a_th.pauseEvaluate(true);
+		a_th.pauseEvaluate();
+		a_th.setBackToAM(true);
 	}
 	AutoModeExecThread* getAutoModeThread(){return &a_th;};
 	DialogModeExecThread* getDialogModeThread(){return &d_th;};
