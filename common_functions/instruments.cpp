@@ -161,3 +161,22 @@ void instruments::makeProtocolMessage(QString name, QVariantList values,QVariant
 	QString msg("%1 %2");
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
 }
+QString instruments::autoPN()
+{
+	return "Автомат";
+}
+QString instruments::dialPN()
+{
+	return "Диалог";
+}
+QString instruments::editPN()
+{
+	return "Редактор";
+}
+void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
+{
+	QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
+	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
+	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
+	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
+}

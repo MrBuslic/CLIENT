@@ -2,14 +2,10 @@
 #include "../AppServer.h"
 #include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
-#include "../tmp/modcompar.h"
 #include "../common_functions/instruments.h"
-#include "../additional_thread/execThread.h"
 
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 {
-	extern AutoModeExecThread a_th;
-
 	ui.setUpDialog();
 	
 	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
@@ -41,7 +37,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	//connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
-	connect(&a_th,SIGNAL(execFinish()),this,SLOT(executionFile()));
+	connect(ITCObject::Instance().getAutoModeThread(),SIGNAL(execFinish(bool)),this,SLOT(executionFile(bool)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -60,13 +56,13 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	ui.recent_list_item_clicked(index);
 }
-void AutoPage::executionFile()
+void AutoPage::executionFile(bool stopped)
 {
-	extern HANDLE autoModeEvent;
-	QString exec_fileName = MyStructure::Instance().getFileName();
+
+	QString exec_fileName = ITCObject::Instance().getFileName();
 	if(exec_fileName!="")
 		makeAutoProtocolFile(exec_fileName);
-	if(processQueue.count()>0)
+	if(processQueue.count()>0&&!stopped)
 	{
 		connect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
 
@@ -74,8 +70,8 @@ void AutoPage::executionFile()
 		Process* proc = processQueue.takeFirst();
 		QString filePath = proc->path;
 		QString fileName = proc->name;
-		MyStructure::Instance().setFilePath(filePath);
-		MyStructure::Instance().setFileName(fileName);
+		ITCObject::Instance().setFilePath(filePath);
+		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
 		instruments::checkFile(fileName,errors);
 		if(errors.count()!=0)
@@ -84,14 +80,16 @@ void AutoPage::executionFile()
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
 		}
-		SetEvent(autoModeEvent);
+		SetEvent(ITCObject::Instance().getAutoModeEvent());
 	}
 }
 void AutoPage::exec_btn_clicked()
 {	
 	emit setButtonsStatus(false);
-	MyStructure::Instance().setFileName("");
-	executionFile();
+	debugStatusChanged(false);
+	ITCObject::Instance().setFileName("");
+	executionFile(false);
+	debugStatusChanged(true);
 	emit setButtonsStatus(true);
 }
 
@@ -137,7 +135,7 @@ void AutoPage::check_btn_clicked()
 		return;
 	for(int i=0;i<processQueue.count();i++)
 		filesList.append(processQueue.at(i)->path);
-	emit goToEditorPage("Редактор",filesList);
+	emit goToEditorPage(instruments::editPN(),filesList);
 
 }
 void AutoPage::debuggerFile(const QString& fileName)
@@ -147,7 +145,7 @@ void AutoPage::debuggerFile(const QString& fileName)
 	debugger->standardWindow()->close();
 	debugger->detach();
 
-	emit goToEditorPage("Редактор",filesList);
+	emit goToEditorPage(instruments::editPN(),filesList);
 }
 
 void AutoPage::setDebugStatus()
@@ -180,6 +178,10 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 
 void AutoPage::updateLogsMode(QString text)
 {
-	if(text=="Автомат")
+	if(text==instruments::autoPN())
 		emit updateRadioState();
+}
+void AutoPage::serverError(QString error)
+{
+	ui.serverErrorDialogInAutoMode(error);
 }

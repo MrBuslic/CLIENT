@@ -16,7 +16,10 @@ namespace instruments{
 	QFont firstFont();
 	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
 	void makeProtocolMessage(QString name, QVariantList values, QVariant res);
+	QString autoPN();
+	QString dialPN();
+	QString editPN();
+	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
 }
-
 
 #endif

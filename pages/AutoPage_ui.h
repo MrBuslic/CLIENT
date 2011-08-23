@@ -5,6 +5,7 @@
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"
+#include "../additional_thread/execThread.h"
 
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -106,6 +107,7 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 public:
+	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processName, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()

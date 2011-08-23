@@ -6,7 +6,6 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
-
 class AutoPage: public base_page
 {
 	Q_OBJECT
@@ -31,10 +30,11 @@ signals:
 	void debugStatusChanged(bool status);
 	void updateRadioState();
 public slots:
+	void serverError(QString error);
 	/**
 	*	\brief Функция исполнения директивы
 	*/
-	void executionFile();
+	void executionFile(bool stopped);
 	void updateLogsMode(QString text);
 	void setDebugStatus();
 	void debuggerFile(const QString& fileName);

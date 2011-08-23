@@ -310,3 +310,52 @@ void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& p
 	QStandardItem* item = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),processName);
 	makeProtocol(item,QDir::currentPath()+"/Протоколы",findProcess(item->index()),processName+"_"+protocolName);
 }
+
+void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
+{
+	
+	ITCObject::Instance().getAutoModeThread()->pauseEvaluate(false);
+
+	QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
+	QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
+	QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
+	QPushButton* abort_but = new QPushButton("Прекратить контроль");
+	QPushButton* lab_but = new QPushButton("Перейти на метку");
+
+	QDialog* controlDialog = new QDialog;
+	controlDialog->setFont(instruments::firstFont());
+	controlDialog->setWindowFlags(Qt::SubWindow);
+	controlDialog->setWindowTitle("Ошибка на сервере. Выберите действие");
+	controlDialog->setMinimumSize(300,250);
+	QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
+	QTextEdit* text_edit = new QTextEdit;
+	text_edit->setFont(instruments::firstFont());
+	text_edit->setFixedHeight(100);
+	text_edit->setText(error);
+	v_layout->addWidget(text_edit);
+
+	QHBoxLayout* h_layout = new QHBoxLayout;
+	//не реализовано поэтому закрыл от греха подальше
+	repeat_but->setEnabled(false);
+	lab_but->setEnabled(false);
+	
+	h_layout->addWidget(to_dm_but);
+	h_layout->addWidget(abort_but);
+	v_layout->addWidget(repeat_but);
+	v_layout->addWidget(resume_but);
+	v_layout->addLayout(h_layout);
+	v_layout->addWidget(lab_but);
+
+
+	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(resumeEvaluate()));
+	QObject::connect(resume_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	
+	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(stopEvaluate()));
+	QObject::connect(abort_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+
+	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(toDM()));
+	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+
+	controlDialog->exec();
+
+}

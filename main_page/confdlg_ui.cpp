@@ -4,7 +4,7 @@
 #include "../pages/base_page.h"
 #include "../pages/editorpage.h"
 #include "../MKPA_state.h"
-
+#include "../additional_thread/execThread.h"
 
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
@@ -15,7 +15,8 @@ confdlg_ui::~confdlg_ui()
 }
 void confdlg_ui::setUpDialog()
 {
-
+	
+	
     host_widget->setFont(instruments::firstFont());
 
 	contentsWidget = new QListWidget(host_widget);
@@ -42,10 +43,10 @@ void confdlg_ui::setUpDialog()
 	//verticalLayout->addStretch();
 	//verticalLayout->it;
 
-	AddPage<AutoPage>("Автомат",   ":/images/auto.PNG"   );
-	AddPage<DialogPage>("Диалог",    ":/images/dialog.PNG" );
+	AddPage<AutoPage>(instruments::autoPN(),   ":/images/auto.PNG"   );
+	AddPage<DialogPage>(instruments::dialPN(),    ":/images/dialog.PNG" );
 //	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
-	AddPage<EditorPage>("Редактор",  ":/images/editor.PNG" );
+	AddPage<EditorPage>(instruments::editPN(),  ":/images/editor.PNG" );
 //	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
 
 	QMainWindow* main = new QMainWindow;
@@ -72,10 +73,10 @@ void confdlg_ui::setUpDialog()
     host_widget->setWindowTitle("Выбор режима");
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
-
+	
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
-	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QString,QStringList)),pagesWidget->widget(findPageIndex("Редактор")),SLOT(checkFiles(QString,QStringList)));
-	QObject::connect(pagesWidget->widget(findPageIndex("Автомат")),SIGNAL(goToEditorPage(QString,QStringList)),host_widget,SLOT(toPage(QString)));
+	QObject::connect(pagesWidget->widget(findPageIndex(instruments::autoPN())),SIGNAL(goToEditorPage(QString,QStringList)),pagesWidget->widget(findPageIndex(instruments::editPN())),SLOT(checkFiles(QString,QStringList)));
+	QObject::connect(pagesWidget->widget(findPageIndex(instruments::autoPN())),SIGNAL(goToEditorPage(QString,QStringList)),host_widget,SLOT(toPage(QString)));
 }
 
 
@@ -106,7 +107,7 @@ void confdlg_ui::goToPage(QString name)
 void confdlg_ui::setAutoPageEnable(bool enabled)
 {
 	if(enabled)
-		contentsWidget->item(findPageIndex("Автомат"))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 	else
-		contentsWidget->item(findPageIndex("Автомат"))->setFlags(Qt::NoItemFlags);
+		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::NoItemFlags);
 }

@@ -5,8 +5,6 @@
 
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
-	extern DialogModeExecThread d_th; 
-	
 	ui.setUpDialog();
 
 	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
@@ -39,7 +37,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
-	connect(&d_th,SIGNAL(execFinish()),this,SLOT(finishComExec()));
+	connect(ITCObject::Instance().getDialogModeThread(),SIGNAL(execFinish()),this,SLOT(finishComExec()));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -72,8 +70,6 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 
 void DialogPage::executionCommand()
 {
-	extern HANDLE dialogModeEvent;
-
 	exe_timer->stop();
 	if(commandQueue.count()>0)
 	{
@@ -81,8 +77,8 @@ void DialogPage::executionCommand()
 		CProcess* prc = commandQueue.first();
 		tmp_time.start();
 		ui.changeCommandstatus();
-		MyStructure::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-		SetEvent(dialogModeEvent);
+		ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
+		SetEvent(ITCObject::Instance().getDialogModeEvent());
 		commandQueue.pop_front();
 		ui.deleteCommandFromChosenModel(0);
 	}
@@ -229,10 +225,10 @@ void DialogPage::load_btn_clicked()
 	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QDir::currentPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
-		key = key.remove(0,1);
 		CProcess* prc = new CProcess;
-		prc->com = 	ui.find_command(key,ui.getModules());
 		prc->values = loads->value(key).toList();
+		key = key.remove(0,1);
+		prc->com = 	ui.find_command(key,ui.getModules());
 		ui.addCommandToQueue(key);
 		commandQueue.push_back(prc);
 	}
@@ -244,9 +240,7 @@ void DialogPage::search_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	extern HANDLE backToAutoModeEvent;
-
-	SetEvent(backToAutoModeEvent);
+	SetEvent(ITCObject::Instance().getAutoModePauseEvent());
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
@@ -271,6 +265,6 @@ void DialogPage::search_list_item_clicked(const QModelIndex& index)
 }
 void DialogPage::updateLogsMode(QString text)
 {
-	if(text=="Диалог")
+	if(text==instruments::dialPN())
 		emit updateRadioState();
 }

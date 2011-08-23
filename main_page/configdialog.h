@@ -29,37 +29,6 @@ public slots:
 	 *
 	 */
 	void initTest();
-	 /**
-	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
-	 *
-	 *	\param Msg - сообщение с запросом на подтверждение
-	 *	\param flag - указатель на результат подтверждения
-	 */
-	void userAccept(QString Msg, bool& flag);
-	 /**
-	 *	\brief Обработка сообщений от сервера о состоянии устройств
-	 *
-	 *	Производится обработка сообщения от сервера и запись текщуего состояния устройств в соответствующую модель #MKPA_state
-	 *	\param device - идентификатор тестируемого устройства
-	 *	\param Msg - сообщение с результатом тестирования устройства
-	 */
-	void changeDeviceStatus(QString device, QString Msg,QString time);
-	/**
-	*	\brief Функция добавления сообщения в Протокол
-	*	\param str - сообщение
-	*/
-	void toProtocols(QString str)
-	{
-		LOGSMODEL::Instance().addProtocol(str);
-	}
-	/**
-	*	\brief Функция добавления сообщения в Журнал
-	*	\param str - сообщение
-	*/
-	void toLogs(QString str)
-	{
-		LOGSMODEL::Instance().addLog(str);
-	}
 	/**
 	 *	\brief Обработка переключения режима
 	 *	
@@ -80,13 +49,6 @@ public slots:
 	 *	\param error - СЃС‚СЂРѕРєР°, СЃРѕРґРµСЂР¶Р°С‰Р°СЏ РёРЅС„РѕСЂРјР°С†РёСЋ РѕР± РѕС€РёР±РєРµ
 	 */
 	void mkoMonitorError(const QString& error);
-private:
-	QFile* statusLogFile;
-	 /**
-	 *	\brief Запись изменения состояния устройств в файл
-	 *	
-	 */
-	void statusChangeToFile(const QString& time);
 };
 
 

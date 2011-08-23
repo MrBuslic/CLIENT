@@ -7,17 +7,8 @@
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
 
-HANDLE dialogModeEvent = CreateEventA(0,true,false,"DialogModeExecThread");
-HANDLE autoModeEvent = CreateEventA(0,true,false,"AutoModeExecThread");
-HANDLE backToAutoModeEvent = CreateEventA(0,true,false,"stopAutoModeEvent");
-
-DialogModeExecThread d_th; 
-AutoModeExecThread a_th;
-
-
 int main(int argc, char *argv[])
 {
-
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
@@ -26,8 +17,6 @@ int main(int argc, char *argv[])
 	MyLoadImage img;
 	img.getDialog()->show();
 	AppServer& srv = TheServer::Instance();
-	
-	
 
 	QApplication::processEvents();
 
@@ -46,11 +35,6 @@ int main(int argc, char *argv[])
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)
 		QMessageBox::critical(0,"Ошибка загрузки списка директив!",error_str,QMessageBox::Ok);
-
-
-	
-	a_th.start();
-	d_th.start();
 	
 
 	Q_INIT_RESOURCE(configdialog);
@@ -60,13 +44,8 @@ int main(int argc, char *argv[])
 	
 	ConfigDialog dialog;
 	dialog.showMaximized();
-	QObject::connect(&a_th,SIGNAL(changeMode(QString)),&dialog,SLOT(toPage(QString)));
 
 	instruments::make_JSDescription();
-	
 
-	int out = app.exec();
-	d_th.stopThread();
-	a_th.stopThread();
-	return 	out;
+	return 	app.exec();
 }

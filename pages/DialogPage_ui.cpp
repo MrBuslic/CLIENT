@@ -409,10 +409,8 @@ bool DialogPage_ui::messageBox(bool tested)
 	int dialog_state = msgBox->exec();
 	if(check->checkState() == Qt::Checked)
 		noNotification = true;
-	if(dialog_state==QDialog::Accepted)
-		return true;
-	else
-		return false;
+	return dialog_state==QDialog::Accepted;
+
 }
 void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
 {
