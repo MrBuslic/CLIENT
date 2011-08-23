@@ -101,6 +101,8 @@ private:
 	bool protocolType;
 	int start_protocol_index;
 	int start_log_index;
+signals:
+	void lineAdded(QString line);
 };
 
 

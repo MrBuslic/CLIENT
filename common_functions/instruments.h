@@ -20,6 +20,7 @@ namespace instruments{
 	QString dialPN();
 	QString editPN();
 	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
+	void changeModeMsg(const QString& text);
 }
 
 #endif

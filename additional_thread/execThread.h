@@ -64,6 +64,7 @@ class DataStructure: public QObject,public boost::noncopyable
 {
 	Q_OBJECT
 public:
+
 	HANDLE getAutoModeEvent()
 	{	
 		return autoModeEvent;
@@ -160,6 +161,7 @@ public slots:
 	}
 signals:
 	void changeMode(QString modeName);
+	void serverError(const QString& error);
 };
 
 

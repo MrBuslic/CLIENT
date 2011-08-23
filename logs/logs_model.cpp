@@ -26,11 +26,13 @@ void Logs_Model::addLog(const QVariant &value)
 {
 	logs.append(value.toString());
 	this->reset();
+	emit lineAdded(value.toString());
 }
 void Logs_Model::addProtocol(const QVariant& value)
 {
 	protocols.append(value.toString());
 	this->reset();
+	emit lineAdded(value.toString());
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)

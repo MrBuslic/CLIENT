@@ -30,7 +30,7 @@ signals:
 	void debugStatusChanged(bool status);
 	void updateRadioState();
 public slots:
-	void serverError(QString error);
+	void serverError(const QString& error);
 	/**
 	*	\brief Функция исполнения директивы
 	*/
@@ -71,7 +71,7 @@ public slots:
 	*/
 	void tree_item_doubleclicked(const QModelIndex &index);
 	void tree_item_clicked(const QModelIndex &index);
-	void addLineToProtocolList();
+	void addLineToProtocolList(QString line);
 };
 
 

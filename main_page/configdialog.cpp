@@ -37,11 +37,14 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 }
 void ConfigDialog::toPage(QString pageName)
 {
-
+	QString text;
+	bool enabled = true;
 	if(pageName == instruments::dialPN())
-		ui.setAutoPageEnable(false);
-	else
-		ui.setAutoPageEnable(true);
+	{
+		enabled = false;
+		instruments::changeModeMsg("Переход в автоматический режим");
+	}
+	ui.setAutoPageEnable(enabled);
 	ui.goToPage(pageName);
 }
 

@@ -38,6 +38,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	engine = new QScriptEngine;
 	debugger = NULL;
 	connect(ITCObject::Instance().getAutoModeThread(),SIGNAL(execFinish(bool)),this,SLOT(executionFile(bool)));
+	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -64,7 +65,7 @@ void AutoPage::executionFile(bool stopped)
 		makeAutoProtocolFile(exec_fileName);
 	if(processQueue.count()>0&&!stopped)
 	{
-		connect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
+		connect(&LOGSMODEL::Instance(),SIGNAL(lineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
 		Process* proc = processQueue.takeFirst();
@@ -152,9 +153,8 @@ void AutoPage::setDebugStatus()
 {
 	emit debugStatusChanged(ui.getChosenTableModel()->rowCount()!=0);
 }
-void AutoPage::addLineToProtocolList()
+void AutoPage::addLineToProtocolList(QString line)
 {
-	QString line = LOGSMODEL::Instance().index(LOGSMODEL::Instance().rowCount(QModelIndex())-1,0).data().toString();
 	if(!line.contains("ме мнплю"))
 		isNormal = false;
 	dataListForProtocol.append(line);
@@ -181,7 +181,7 @@ void AutoPage::updateLogsMode(QString text)
 	if(text==instruments::autoPN())
 		emit updateRadioState();
 }
-void AutoPage::serverError(QString error)
+void AutoPage::serverError(const QString& error)
 {
 	ui.serverErrorDialogInAutoMode(error);
 }

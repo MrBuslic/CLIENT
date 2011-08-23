@@ -179,4 +179,15 @@ void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
+	QObject::connect(signal_obj,SIGNAL(serverError(QString)),slot_obj,SIGNAL(serverError(QString)));
+}
+
+void instruments::changeModeMsg(const QString& text)
+{
+	QMessageBox msg(QMessageBox::Information,"—мена режима работы",text+"\n будет выполнен через 3 секунды");
+	msg.setWindowFlags(Qt::SubWindow);
+	msg.setFont(instruments::firstFont());
+	QTimer::singleShot(3000,&msg,SLOT(accept()));
+	msg.exec();
+
 }

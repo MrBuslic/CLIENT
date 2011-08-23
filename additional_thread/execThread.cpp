@@ -42,11 +42,6 @@ void AutoModeExecThread::run()
 	typedef QMap<QString,QString> str_map;
 	flag =true;
 
-	::CoInitialize(0);
-	comappLib::MApplication srv;
-	
-	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
-
 	QScriptEngine eng;
 	str_map com_map = XMLReader::Instance().getCommands();
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
@@ -99,13 +94,16 @@ void AutoModeExecThread::run()
 		ResetEvent(ITCObject::Instance().getAutoModeEvent());
 		emit execFinish(stopped);
 	}
-	::CoUninitialize();
+
 	this->finished();
 }
 
 QScriptValue AutoModeExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {
+	::CoInitialize(0);
+
 	comappLib::MApplication srv;
+	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 
 	QScriptValue params = ctx->callee().property("prototype");
 
@@ -114,8 +112,10 @@ QScriptValue AutoModeExecThread::execFunction(QScriptContext* ctx, QScriptEngine
 	QVariantList values;
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
+
 	instruments::makeProtocolMessage(name,values,srv.dynamicCall(head.toAscii(),values));
-	
+
+	::CoUninitialize();
 	return eng->undefinedValue();
 }
 void AutoModeExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
@@ -128,7 +128,6 @@ void AutoModeExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString na
 
 void AutoModeExecThread::stopEvaluate()
 {
-
 	stopped = true;
 	SetEvent(ITCObject::Instance().getAutoModePauseEvent());
 }
@@ -148,7 +147,7 @@ QScriptValue AutoModeExecThread::changeMode(QScriptContext* ctx, QScriptEngine*e
 	ITCObject::Instance().emitSignalChangeMode(instruments::dialPN());
 	LOGSMODEL::Instance().addProtocol("Переход в диалоговый режим");
 	ITCObject::Instance().pausedAutoThread();
-	
+
 	return QScriptValue();
 }
 void AutoModeExecThread::toDM()
