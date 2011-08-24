@@ -143,7 +143,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 	}
 	return NULL;
 }
-QString instruments::makeProtocolMessage(QString name, QVariantList values,QVariant res)
+QString instruments::commandToStr(QString name, QVariantList values)
 {
 	QString log_str;
 	log_str = name+"(";
@@ -158,9 +158,13 @@ QString instruments::makeProtocolMessage(QString name, QVariantList values,QVari
 		log_str.chop(1);
 	log_str+=")";
 
+	return log_str;
+}
+void instruments::makeProtocolMessage(QString log_str,QVariant res)
+{
 	QString msg("%1 %2");
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
-	return log_str;
+	
 }
 QString instruments::autoPN()
 {

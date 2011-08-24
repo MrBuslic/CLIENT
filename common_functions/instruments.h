@@ -15,10 +15,11 @@ namespace instruments{
 	void make_JSDescription();
 	QFont firstFont();
 	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
-	QString makeProtocolMessage(QString name, QVariantList values, QVariant res);
+	void makeProtocolMessage(QString log_str, QVariant res);
 	QString autoPN();
 	QString dialPN();
 	QString editPN();
+	QString commandToStr(QString name, QVariantList values);
 	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
 	void changeModeMsg(const QString& text);
 }

@@ -168,10 +168,14 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 {
 	disconnect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
 	ui.deleteProcessFromChosenModel(0);
-
+	QString protDN = "Протоколы";
 	QString status_str = isNormal ? "Успешно": "Ошибка";
 	QString tmp_str = QDateTime::currentDateTime().toString("dd.MM.yyyy_HH.mm.ss_")+status_str+".log";
-	QString fileName = QDir::currentPath()+"/Протоколы/"+processName+"_"+tmp_str;
+	QString fileName = QDir::currentPath()+"/"+protDN+"/"+processName+"_"+tmp_str;
+	
+	if(!QDir::current().exists(protDN))
+		QDir::current().mkdir(protDN);
+
 	QFile file(fileName);
 	file.open(QIODevice::WriteOnly);
 	QTextStream out(&file);
@@ -188,5 +192,6 @@ void AutoPage::updateLogsMode(QString text)
 }
 void AutoPage::serverError(const QString& error)
 {
+	emit setButtonsStatus(false);
 	ui.serverErrorDialogInAutoMode(error);
 }

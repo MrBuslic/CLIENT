@@ -15,6 +15,10 @@ private:
 	QSortFilterProxyModel* sfp_model;
 public slots:
 	void renewSearchList(QString str);
+protected:
+    bool eventFilter(QObject *object, QEvent *event);
+signals:
+	void enterPress(const QModelIndex& index);
 };
 
 #endif

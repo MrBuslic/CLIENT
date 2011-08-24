@@ -23,7 +23,9 @@ void DialogModeExecThread::run()
 			QVariantList values;
 			ITCObject::Instance().readStructure(name,head,values);
 			ResetEvent(ITCObject::Instance().getDialogModeEvent());
-			instruments::makeProtocolMessage(name,values,srv.dynamicCall(head.toAscii(),values));
+			QString log_str = instruments::commandToStr(name,values);
+			LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
+			instruments::makeProtocolMessage(log_str,srv.dynamicCall(head.toAscii(),values));
 			emit execFinish();
 		}
 		::CoUninitialize();
@@ -117,11 +119,14 @@ void AutoModeExecThread::exCom(const QString& name,const QString& head,const QVa
 	::CoInitialize(0);
 
 	comappLib::MApplication srv;
-
 	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
+
+	QString log_str = instruments::commandToStr(name,params);
+	LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
+
 	QVariant res = srv.dynamicCall(head.toAscii(),params);
-	
-	QString log_str = instruments::makeProtocolMessage(name,params,res);
+	instruments::makeProtocolMessage(log_str,res);
+
 	if(res.isNull()||!res.toBool())
 		ITCObject::Instance().pauseWithError(log_str);
 
