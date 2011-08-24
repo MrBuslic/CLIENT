@@ -72,6 +72,12 @@ void AutoModeExecThread::run()
 			if(paused)
 			{
 				WaitForSingleObject(ITCObject::Instance().getAutoModePauseEvent(),INFINITE);
+				if(stopped)
+				{
+					eng.clearExceptions();
+					eng.abortEvaluation();
+					break;
+				}
 				if(backToAM)
 				{
 					LOGSMODEL::Instance().addProtocol("Переход в автоматический режим");
@@ -80,13 +86,6 @@ void AutoModeExecThread::run()
 				paused=false;
 				backToAM=false;
 				ResetEvent(ITCObject::Instance().getAutoModePauseEvent());
-				if(stopped)
-				{
-					eng.clearExceptions();
-					eng.abortEvaluation();
-					break;
-				}
-
 			}	
 			eng.evaluate(program.takeFirst(),fileName);
 		}

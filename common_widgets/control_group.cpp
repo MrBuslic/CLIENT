@@ -32,9 +32,8 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
 control_group::~control_group()
 {
 }
-void control_group::changeButtonsStatus()
+void control_group::changeButtonsStatus(bool status)
 {
-	bool status = !exec_btn->isEnabled();
 	exec_btn->setEnabled(status);
 	save_btn->setEnabled(status);
 	load_btn->setEnabled(status);

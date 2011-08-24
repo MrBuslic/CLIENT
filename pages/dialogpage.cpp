@@ -21,7 +21,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(), SIGNAL(clicked()),this,SLOT(return_btn_clicked()));
 
-	connect(this,SIGNAL(changeButtonsStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus()));
+	connect(this,SIGNAL(changeButtonsStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus(bool)));
 	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
@@ -73,16 +73,14 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 void DialogPage::executionCommand()
 {
 	exe_timer->stop();
-	if(commandQueue.count()>0)
-	{
-		CProcess* prc = commandQueue.first();
-		tmp_time.start();
-		ui.changeCommandstatus();
-		ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-		SetEvent(ITCObject::Instance().getDialogModeEvent());
-		commandQueue.pop_front();
-		ui.deleteCommandFromChosenModel(0);
-	}
+
+	CProcess* prc = commandQueue.first();
+	tmp_time.start();
+	ui.changeCommandstatus();
+	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
+	SetEvent(ITCObject::Instance().getDialogModeEvent());
+	commandQueue.pop_front();
+	ui.deleteCommandFromChosenModel(0);
 }
 
 void DialogPage::finishComExec()
@@ -99,7 +97,7 @@ void DialogPage::finishComExec()
 		exe_timer->start(wait_time);
 	}		
 	else
-		emit changeButtonsStatus();
+		emit changeButtonsStatus(true);
 }
 
 void DialogPage::exec_btn_clicked()
@@ -108,7 +106,7 @@ void DialogPage::exec_btn_clicked()
 		return;
 	if(commandQueue.count()>0)
 	{
-		emit changeButtonsStatus();
+		emit changeButtonsStatus(false);
 		if(ui.getChosenModelCount()==0)
 			commandQueue.at(0)->time_delay = 0;
 		else
@@ -124,7 +122,7 @@ void DialogPage::exec_btn_clicked()
 	{
 		if(makeEmptyCommand())
 		{
-			emit changeButtonsStatus();
+			emit changeButtonsStatus(false);
 			commandQueue.at(0)->values = ui.getCommandValues();
 			commandQueue.at(0)->time_delay = 0;
 			exe_timer->start(commandQueue.at(0)->time_delay);
@@ -169,10 +167,7 @@ void DialogPage::updateCommandDelayTime()
 	if(commandQueue.count()>0)
 		ui.updateTime();
 	else
-	{
 		update_timer->stop();
-		emit changeButtonsStatus();
-	}
 }
 void DialogPage::save_btn_clicked()
 {

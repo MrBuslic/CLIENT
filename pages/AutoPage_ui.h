@@ -57,6 +57,32 @@ public:
 	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
 	 */
 	int getIndexFocusCommandFromChosenModel();
+	void serverErrorDialogInAutoMode(QString error);
+	void renew_list();
+	void addProtocolToTree(const QString& processName, const QString& protocolName);
+	QAbstractItemModel* getChosenTableModel()
+	{
+		return chosen_model;
+	}
+	QItemSelectionModel* getChosenSelectionModel()
+	{
+		return chosen_table->selectionModel();
+	}
+	void tree_item_clicked(const QModelIndex &index);
+	/**
+	*	\brief Функция обработки одинарного нажатия на элемент дерева модулей
+	*	Обновляет список модулей
+	*	\param index - ссылка на индекс в модели средства отображения
+	*/
+	void tree_item_doubleclicked(const QModelIndex &index);
+	/**
+	*	\brief Функция обработки двойного нажатия на элемент списка недавних ..
+	*	Обновляет дерево и список модулей
+	*	\param index - ссылка на индекс в модели средства отображения
+	*/
+	void recent_list_item_doubleclicked(const QModelIndex &index);
+	void recent_list_item_clicked(const QModelIndex &index);
+	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;
@@ -106,31 +132,4 @@ private:
 	QListView* recent_list;
 	///Дерево модулей
     QTreeView* modules_tree;
-public:
-	void serverErrorDialogInAutoMode(QString error);
-	void renew_list();
-	void addProtocolToTree(const QString& processName, const QString& protocolName);
-	QAbstractItemModel* getChosenTableModel()
-	{
-		return chosen_model;
-	}
-	QItemSelectionModel* getChosenSelectionModel()
-	{
-		return chosen_table->selectionModel();
-	}
-	void tree_item_clicked(const QModelIndex &index);
-	/**
-	*	\brief Функция обработки одинарного нажатия на элемент дерева модулей
-	*	Обновляет список модулей
-	*	\param index - ссылка на индекс в модели средства отображения
-	*/
-	void tree_item_doubleclicked(const QModelIndex &index);
-	/**
-	*	\brief Функция обработки двойного нажатия на элемент списка недавних ..
-	*	Обновляет дерево и список модулей
-	*	\param index - ссылка на индекс в модели средства отображения
-	*/
-	void recent_list_item_doubleclicked(const QModelIndex &index);
-	void recent_list_item_clicked(const QModelIndex &index);
-	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
 };	

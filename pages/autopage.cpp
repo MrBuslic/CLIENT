@@ -59,7 +59,6 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 }
 void AutoPage::executionFile(bool stopped)
 {
-
 	QString exec_fileName = ITCObject::Instance().getFileName();
 	if(exec_fileName!="")
 		makeAutoProtocolFile(exec_fileName);
@@ -83,15 +82,21 @@ void AutoPage::executionFile(bool stopped)
 		}
 		SetEvent(ITCObject::Instance().getAutoModeEvent());
 	}
+	else
+		emit setButtonsStatus(true);
 }
 void AutoPage::exec_btn_clicked()
 {	
-	emit setButtonsStatus(false);
-	debugStatusChanged(false);
-	ITCObject::Instance().setFileName("");
-	executionFile(false);
-	debugStatusChanged(true);
-	emit setButtonsStatus(true);
+	if(ui.getChosenTableModel()->rowCount()>0)
+	{
+		emit setButtonsStatus(false);
+		debugStatusChanged(false);
+		ITCObject::Instance().setFileName("");
+		executionFile(false);
+		debugStatusChanged(true);
+	}
+	else
+		QMessageBox::critical(0,"Ошибка исполнения!","Очередь не задана!");
 }
 
 void AutoPage::add_btn_clicked()

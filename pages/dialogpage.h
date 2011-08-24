@@ -34,7 +34,7 @@ private:
 	*/
 	bool makeEmptyCommand();
 signals:
-	void changeButtonsStatus();
+	void changeButtonsStatus(bool status);
 	void updateRadioState();
 public slots:
 	void finishComExec();

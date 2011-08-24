@@ -55,7 +55,7 @@ public:
 		return return_btn;
 	}
 public slots:
-	void changeButtonsStatus();
+	void changeButtonsStatus(bool status);
 };
 
 class control_group_auto : public QGroupBox
