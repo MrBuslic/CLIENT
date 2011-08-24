@@ -232,26 +232,10 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		if (current_command != current_list_module->commands[tmp_ind])
 		{
 			current_command = current_list_module->commands[tmp_ind];
-			param_model->clear();
-			set_param_header();
-			name_lab->setText("Текущая команда: " + current_command->name);
-			multidelegate->setParam(&current_command->params);
-			for (int i = 0;i<current_command->params.count();i++)
-			{
-				QStandardItem *tmpParamType = new QStandardItem;
-				tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
-				tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				tmpParamType->setText(current_command->params[i]->param_type);
-				QStandardItem *tmpParamValue = new QStandardItem("");
-				QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
-				tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				param_model->setItem(i,0,tmpParamName);
-				param_model->setItem(i,1,tmpParamType);
-				param_model->setItem(i,2,tmpParamValue);
-				param_model->setItem(i,3,tmpDescrValue);
-			}
-			param_table->setItemDelegateForColumn(2,multidelegate);
+			QVariantList values;
+			for(int i=0;i<current_command->params.count();i++)
+				values.append("");
+			fillParamTable(values);
 		}
 	}
 	else
@@ -262,7 +246,33 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		name_lab->setText("Текущая команда: ");
 	}
 }
-
+void DialogPage_ui::fillParamTable(const QVariantList& values)
+{
+	param_model->clear();
+	set_param_header();
+	name_lab->setText("Текущая команда: " + current_command->name);
+	multidelegate->setParam(&current_command->params);
+	for (int i = 0;i<current_command->params.count();i++)
+	{
+		QStandardItem *tmpParamType = new QStandardItem;
+		tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
+		tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		tmpParamType->setText(current_command->params[i]->param_type);
+		QStandardItem *tmpParamValue;
+		if(values.at(i).canConvert<QVariantList>())
+			tmpParamValue= new QStandardItem(instruments::variantListToString(values[i].toList()));
+		else
+			tmpParamValue = new QStandardItem(values[i].toString());
+		QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
+		tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		param_model->setItem(i,0,tmpParamName);
+		param_model->setItem(i,1,tmpParamType);
+		param_model->setItem(i,2,tmpParamValue);
+		param_model->setItem(i,3,tmpDescrValue);
+	}
+	param_table->setItemDelegateForColumn(2,multidelegate);
+}
 void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	if (current_list_module->children.size()&&(index.row()<=(current_list_module->children.size()-1)))
@@ -270,6 +280,11 @@ void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 		renew_list(current_list_module->children[index.row()]);
 		modules_tree->setExpanded(current_tree_index, true);
 		modules_tree->setCurrentIndex(current_tree_index.child(index.row(),0));
+	}
+	else
+	{
+		current_command = NULL;
+		modules_list_item_clicked(index);
 	}
 }
 
@@ -414,31 +429,9 @@ bool DialogPage_ui::messageBox(bool tested)
 }
 void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
 {
-	param_model->clear();
-	set_param_header();
-	name_lab->setText("Текущая команда: " + pc->com->name);
-	multidelegate->setParam(&pc->com->params);
-	multidelegate->setDefaultData(pc->values);
-	for (int i = 0;i<pc->com->params.count();i++)
-	{
-		QStandardItem *tmpParamType = new QStandardItem;
-		tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		QStandardItem *tmpParamName = new QStandardItem(pc->com->params[i]->name);
-		tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		tmpParamType->setText(pc->com->params[i]->param_type);
-		QStandardItem *tmpParamValue;
-		if(pc->com->params[i]->matrix_params.count()>0)
-			tmpParamValue= new QStandardItem(instruments::variantListToString(pc->values[i].toList()));
-		else
-			tmpParamValue = new QStandardItem(pc->values[i].toString());
-		QStandardItem *tmpDescrValue = new QStandardItem(pc->com->params[i]->description);
-		tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		param_model->setItem(i,0,tmpParamName);
-		param_model->setItem(i,1,tmpParamType);
-		param_model->setItem(i,2,tmpParamValue);
-		param_model->setItem(i,3,tmpDescrValue);
-	}
-	param_table->setItemDelegateForColumn(2,multidelegate);
+	current_command = pc->com;
+	fillParamTable(pc->values);
+	current_command = NULL;
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {

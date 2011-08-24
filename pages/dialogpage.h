@@ -32,7 +32,7 @@ private:
 	*	Параметры команды доступны для редактирования в таблице.
 	*	Если очередь пуста команда, добавляется в очередь
 	*/
-	void makeEmptyCommand();
+	bool makeEmptyCommand();
 signals:
 	void changeButtonsStatus();
 	void updateRadioState();

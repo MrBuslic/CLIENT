@@ -17,6 +17,7 @@ class DialogPage_ui
 public:
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
+	void fillParamTable(const QVariantList& values);
 	 /**
 	 *	\brief Вывод окна с сообщением о подтверждении выполнения директивы
 	 *
@@ -69,83 +70,6 @@ public:
 	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
 	 */
 	void disableCommandTimeDelay();
-private:
-	bool editQueueCommand;
-	///Подтверждение выполнения команды
-	bool noNotification;
-    ///Модель элементов списка модулей
-	QStandardItemModel* modules_list_model;
-	///Модель элементов дерева модулей
-    QStandardItemModel* modules_tree_model;
-	///Модель элементов таблицы параметров
-	QStandardItemModel *param_model;
-	///Модель элементов таблицы очереди директив
-    QStandardItemModel *chosen_model;
-	///Модель выделения элементов дерева модулей
-	QItemSelectionModel* modules_tree_selection_model;
-	///Модель дерева фильтров
-	MSortFilterProxyModel* proxyModel;
-	///Путь к модулю
-    QLabel *path_lab;
-	///Имя текущей команды
-	QLabel *name_lab;
-	///Указатель на текущую команда
-	Command* current_command;
-	///Вектор указателей на модули
-	QList<Module*> modules;
-	///Указатель на текущий выбранный модуль в списке модулей
-	Module* current_list_module;
-	///Индекс текущего модуля в дереве модулей
-	QModelIndex current_tree_index;
-	MultiDelegate* multidelegate;
-	///Таблица отображения параметров директивы
-    QTableView *param_table;
-	///Таблица отображения выбранных директив
-    QTableView *chosen_table;
-	///Перемещаемое окно для списка сообщений
-	QDockWidget *dock;
-	///Список сообщений
-	QListView *log_view;
-	///Главное окно
-	QWidget* host_widget;
-	QPushButton* search_btn;
-	QHBoxLayout *commands_layout;
-	QVBoxLayout *pageLayout;
-private:
-	/**
-	*	\brief Функция загрузки модулей из XML файла
-	*/
-	void load_logs_dialog();
-	/**
-	*	\brief Функция создания заголовка таблицы отображения параметров команды
-	*/
-    void set_param_header();
-	/**
-	*	\brief Функция создания заголовка таблицы отображения выбранных директив
-	*/
-    void set_chosen_header();
-	/**
-	*	\brief Функция построения дерева модулей
-	*	\param module - указатель на модуль 
-	*	\param _parent - указатель на текущий элемент дерева модулей
-	*/
-	void build_tree(Module* module, QStandardItem* _parent);
-	/**
-	*	\brief Функция поиска модуля
-	*	\param index - на индекс в модели средства отображения 
-	*	\return Указатель на запрашиваемый модуль
-	*/
-	Module* find_module(const QModelIndex &index);
-	/**
-	*	\brief Функция обновления списка модулей
-	*	\param module - указатель на модуль 
-	*/
-	void renew_list(Module* module);
-	///Список модулей
-	QListView* modules_list;
-	///Дерево модулей
-    QTreeView* modules_tree;
-public:
 	void makeSearchWindow();
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
@@ -210,15 +134,82 @@ public:
 	{
 		return modules;
 	}
-	/**
-	*	\brief Функция возвращает указатель на текущую директиву
-	*	\return Текущую директиву
-	*/
-	Command* getCurrentCommand()
-	{
-		return current_command;
-	}
 	void searchListItemClicked(const QString &com_name);
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
 	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
+private:
+	bool editQueueCommand;
+	///Подтверждение выполнения команды
+	bool noNotification;
+    ///Модель элементов списка модулей
+	QStandardItemModel* modules_list_model;
+	///Модель элементов дерева модулей
+    QStandardItemModel* modules_tree_model;
+	///Модель элементов таблицы параметров
+	QStandardItemModel *param_model;
+	///Модель элементов таблицы очереди директив
+    QStandardItemModel *chosen_model;
+	///Модель выделения элементов дерева модулей
+	QItemSelectionModel* modules_tree_selection_model;
+	///Модель дерева фильтров
+	MSortFilterProxyModel* proxyModel;
+	///Путь к модулю
+    QLabel *path_lab;
+	///Имя текущей команды
+	QLabel *name_lab;
+	///Указатель на текущую команда
+	Command* current_command;
+	///Вектор указателей на модули
+	QList<Module*> modules;
+	///Указатель на текущий выбранный модуль в списке модулей
+	Module* current_list_module;
+	///Индекс текущего модуля в дереве модулей
+	QModelIndex current_tree_index;
+	MultiDelegate* multidelegate;
+	///Таблица отображения параметров директивы
+    QTableView *param_table;
+	///Таблица отображения выбранных директив
+    QTableView *chosen_table;
+	///Перемещаемое окно для списка сообщений
+	QDockWidget *dock;
+	///Список сообщений
+	QListView *log_view;
+	///Главное окно
+	QWidget* host_widget;
+	QPushButton* search_btn;
+	QHBoxLayout *commands_layout;
+	QVBoxLayout *pageLayout;
+	/**
+	*	\brief Функция загрузки модулей из XML файла
+	*/
+	void load_logs_dialog();
+	/**
+	*	\brief Функция создания заголовка таблицы отображения параметров команды
+	*/
+    void set_param_header();
+	/**
+	*	\brief Функция создания заголовка таблицы отображения выбранных директив
+	*/
+    void set_chosen_header();
+	/**
+	*	\brief Функция построения дерева модулей
+	*	\param module - указатель на модуль 
+	*	\param _parent - указатель на текущий элемент дерева модулей
+	*/
+	void build_tree(Module* module, QStandardItem* _parent);
+	/**
+	*	\brief Функция поиска модуля
+	*	\param index - на индекс в модели средства отображения 
+	*	\return Указатель на запрашиваемый модуль
+	*/
+	Module* find_module(const QModelIndex &index);
+	/**
+	*	\brief Функция обновления списка модулей
+	*	\param module - указатель на модуль 
+	*/
+	void renew_list(Module* module);
+	///Список модулей
+	QListView* modules_list;
+	///Дерево модулей
+    QTreeView* modules_tree;
 };	

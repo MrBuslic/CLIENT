@@ -43,7 +43,7 @@ void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
 	ui.tree_item_clicked(index);
 }
-void DialogPage::makeEmptyCommand()
+bool DialogPage::makeEmptyCommand()
 {
 	currentEditCommandFromQueue = -1;
 	
@@ -53,8 +53,10 @@ void DialogPage::makeEmptyCommand()
 	{
 		commandQueue.clear();
 		commandQueue.push_back(prc);
+		return true;
 	}
-	else delete prc;
+	delete prc;
+	return false;
 }
 void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
@@ -73,7 +75,6 @@ void DialogPage::executionCommand()
 	exe_timer->stop();
 	if(commandQueue.count()>0)
 	{
-
 		CProcess* prc = commandQueue.first();
 		tmp_time.start();
 		ui.changeCommandstatus();
@@ -97,6 +98,8 @@ void DialogPage::finishComExec()
 			wait_time = commandQueue.first()->time_delay - exe_time;
 		exe_timer->start(wait_time);
 	}		
+	else
+		emit changeButtonsStatus();
 }
 
 void DialogPage::exec_btn_clicked()
@@ -105,11 +108,11 @@ void DialogPage::exec_btn_clicked()
 		return;
 	if(commandQueue.count()>0)
 	{
+		emit changeButtonsStatus();
 		if(ui.getChosenModelCount()==0)
 			commandQueue.at(0)->time_delay = 0;
 		else
 		{
-			emit changeButtonsStatus();
 			ui.disableCommandTimeDelay();
 			for(int i=0;i<commandQueue.count();i++)
 				commandQueue.at(i)->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(i)); 
@@ -119,9 +122,9 @@ void DialogPage::exec_btn_clicked()
 	}
 	else
 	{
-		if(ui.getParamModelCount()>0)
+		if(makeEmptyCommand())
 		{
-			makeEmptyCommand();
+			emit changeButtonsStatus();
 			commandQueue.at(0)->values = ui.getCommandValues();
 			commandQueue.at(0)->time_delay = 0;
 			exe_timer->start(commandQueue.at(0)->time_delay);
@@ -132,13 +135,12 @@ void DialogPage::exec_btn_clicked()
 }
 void DialogPage::add_btn_clicked()
 {
-
 	CProcess* prc = new CProcess;
 	prc->com = ui.getCommand();
 	prc->values = ui.getCommandValues();
 	if(prc->com!=NULL)
 	{
-		ui.addCommandToQueue(ui.getCurrentCommand()->name);
+		ui.addCommandToQueue(ui.getCommand()->name);
 		commandQueue.push_back(prc);
 	}
 	else
