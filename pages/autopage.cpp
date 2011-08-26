@@ -80,7 +80,7 @@ void AutoPage::executionFile(bool stopped)
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
 		}
-		SetEvent(ITCObject::Instance().getAutoModeEvent());
+		SetEvent(ITCObject::Instance().autoModeEvent);
 	}
 	else
 		emit setButtonsStatus(true);
@@ -117,7 +117,7 @@ void AutoPage::debug_btn_clicked()
 	if(i<0)
 		return;
 	QString fileName = processQueue.at(i)->path;
-	instruments::evaluateFile(engine,fileName);
+	engine->evaluate(instruments::readFile(fileName),fileName);
 	emit setButtonsStatus(true);
 }
 void AutoPage::createDebugger()
@@ -172,7 +172,6 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 	QString status_str = isNormal ? "Успешно": "Ошибка";
 	QString tmp_str = QDateTime::currentDateTime().toString("dd.MM.yyyy_HH.mm.ss_")+status_str+".log";
 	QString fileName = QDir::currentPath()+"/"+protDN+"/"+processName+"_"+tmp_str;
-	
 	if(!QDir::current().exists(protDN))
 		QDir::current().mkdir(protDN);
 

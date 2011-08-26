@@ -178,13 +178,14 @@ void AutoPage_ui::load_logs_auto()
 }
 void AutoPage_ui::load_recent_list()
 {
+	recent_list_model->clear();
 	for(int_map::iterator i=rli_list.begin();i!=rli_list.end();i++)
 	{
 		QStandardItem* tmp_item = new QStandardItem(i.value());
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		recent_list_model->appendRow(tmp_item);
-		recent_list_model->sort(0,Qt::DescendingOrder);
 	}
+	recent_list_model->sort(0,Qt::DescendingOrder);
 }
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
@@ -309,6 +310,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& p
 {
 	QStandardItem* item = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),processName);
 	makeProtocol(item,QDir::currentPath()+"/Протоколы",findProcess(item->index()),processName+"_"+protocolName);
+	load_recent_list();
 }
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
@@ -317,7 +319,6 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
 	QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
 	QPushButton* abort_but = new QPushButton("Прекратить контроль");
-	QPushButton* lab_but = new QPushButton("Перейти на метку");
 
 	QDialog* controlDialog = new QDialog;
 	controlDialog->setFont(instruments::firstFont());
@@ -332,16 +333,12 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	v_layout->addWidget(text_edit);
 
 	QHBoxLayout* h_layout = new QHBoxLayout;
-
-	//>_______< рука не поднимается включить кнопку с меткой 
-	lab_but->setEnabled(false);
 	
 	h_layout->addWidget(to_dm_but);
 	h_layout->addWidget(abort_but);
 	v_layout->addWidget(repeat_but);
 	v_layout->addWidget(resume_but);
 	v_layout->addLayout(h_layout);
-	v_layout->addWidget(lab_but);
 
 	QObject::connect(resume_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 	QObject::connect(abort_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
@@ -356,4 +353,5 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 
 	controlDialog->exec();
 
+	SetEvent(ITCObject::Instance().serverErrorAMEvent);
 }

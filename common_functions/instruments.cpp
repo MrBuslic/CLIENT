@@ -75,17 +75,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	file.close();
 	return true;
 }
-void instruments::evaluateFile(QScriptEngine* _engine,const QString& fileName)
-{	
-	QFile file(fileName);
-	if (!file.open(QIODevice::ReadOnly))
-		return;
-	QTextStream in(&file);
-	in.setCodec("UTF-8");
-	QString program = in.readAll();
-	_engine->evaluate(program,fileName);
-	file.close();
-}
+
 void instruments::make_JSDescription()
 {
 	QApplication::processEvents();
@@ -107,21 +97,20 @@ void instruments::make_JSDescription()
 	
 	QDir frameDir(path+"app/frame");
 	foreach(QString frameFile,frameDir.entryList(QDir::Files))
-		instruments::evaluateFile(engine,frameDir.path()+"/"+frameFile);
-	instruments::evaluateFile(engine,path+"app/frame.js");
+		engine->evaluate(instruments::readFile(frameDir.path()+"/"+frameFile));
 
-	instruments::evaluateFile(engine,path+"app/lib/JSDOC.js");
+	engine->evaluate(instruments::readFile(path+"app/lib/JSDOC.js"));
 	QDir jsdocDir(path+"app/lib/JSDOC");
 	foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
-		instruments::evaluateFile(engine,jsdocDir.path()+"/"+jsdocFile);
+		engine->evaluate(instruments::readFile(jsdocDir.path()+"/"+jsdocFile));
 	
 	QDir pluginsDir(path+"app/plugins");
 	foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
-		instruments::evaluateFile(engine,pluginsDir.path()+"/"+pluginsFile);
-	instruments::evaluateFile(engine,path+"/templates/jsdoc/publish.js");
+		engine->evaluate(instruments::readFile(pluginsDir.path()+"/"+pluginsFile));
+	engine->evaluate(instruments::readFile(path+"/templates/jsdoc/publish.js"));
 
-	instruments::evaluateFile(engine,path+"app/main.js");
-	instruments::evaluateFile(engine,path+"app/run.js");
+	engine->evaluate(instruments::readFile(path+"app/main.js"));
+	engine->evaluate(instruments::readFile(path+"app/run.js"));
 }
 QFont instruments::firstFont()
 {
@@ -194,4 +183,21 @@ void instruments::changeModeMsg(const QString& text)
 	QTimer::singleShot(3000,&msg,SLOT(accept()));
 	msg.exec();
 
+}
+QString instruments::readFile(const QString& fileName)
+{
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly))
+		return false;
+	QTextStream in(&file);
+	in.setCodec("UTF-8");
+	QString fileText = in.readAll();
+	file.close();
+	return fileText;
+}
+QStringList instruments::splitFile(const QString& fileName)
+{
+	QStringList tmp_list = readFile(fileName).replace(';',";\n").split("\n",QString::SkipEmptyParts);
+	tmp_list.removeAll("\n");
+	return tmp_list;
 }

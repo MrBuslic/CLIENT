@@ -11,7 +11,6 @@ namespace instruments{
 	QString variantListToString(const QVariantList& list);
 	QVariantList MapToList(const QVariantMap& m_map);
 	bool checkFile(const QString& fileName,QStringList& errors);
-	void evaluateFile(QScriptEngine* _engine,const QString& fileName);
 	void make_JSDescription();
 	QFont firstFont();
 	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
@@ -22,6 +21,8 @@ namespace instruments{
 	QString commandToStr(QString name, QVariantList values);
 	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
 	void changeModeMsg(const QString& text);
+	QString readFile(const QString& fileName);
+	QStringList splitFile(const QString& fileName);
 }
 
 #endif

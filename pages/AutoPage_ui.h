@@ -57,7 +57,7 @@ public:
 	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
 	 */
 	int getIndexFocusCommandFromChosenModel();
-	void serverErrorDialogInAutoMode(QString error);
+	static void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processName, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()
@@ -115,7 +115,6 @@ private:
 	QListView *log_view;
 	///Главное окно
 	QWidget* host_widget;
-private:
 	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);
 	Process* findProcess(const QModelIndex &index);
 	int findProcessIndex(QString type,QString name);

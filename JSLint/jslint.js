@@ -32,7 +32,7 @@
 // The first parameter is either a string or an array of strings. If it is a
 // string, it will be split on '\n' or '\r'. If it is an array of strings, it
 // is assumed that each string represents one line. The source can be a
-// JavaScript text, or HTML text, or a JSON text, or a CSS text.
+// JavaScript text, or HTML text, or a JSON text, or a CSS text
 
 // The second parameter is an optional object of options that control the
 // operation of JSLINT. Most of the options are booleans: They are all

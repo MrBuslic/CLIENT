@@ -78,7 +78,7 @@ void DialogPage::executionCommand()
 	tmp_time.start();
 	ui.changeCommandstatus();
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-	SetEvent(ITCObject::Instance().getDialogModeEvent());
+	SetEvent(ITCObject::Instance().dialogModeEvent);
 	commandQueue.pop_front();
 	ui.deleteCommandFromChosenModel(0);
 }
@@ -237,7 +237,8 @@ void DialogPage::search_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	SetEvent(ITCObject::Instance().getAutoModePauseEvent());
+	if(ITCObject::Instance().getAutoModeThread()->isPaused())
+		SetEvent(ITCObject::Instance().pauseAutoModeEvent);
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
