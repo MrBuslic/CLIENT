@@ -9,33 +9,36 @@
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
+
+enum th_mode {AM,DM};
+
 class DataStructure;
 
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
 
 
-class DialogModeExecThread: public QThread
+class mainExecThread: public QThread
 {
 	Q_OBJECT
 
 public:
+	static void exe();
 	void run();
 	void stopThread();
 private:
 	bool flag;
-signals:
-	void execFinish();
 
 };
 
-class AutoModeExecThread: public QThread
+class UserExecThread: public QThread
 {
 	Q_OBJECT
 public:
-	comappLib::MApplication* getSrv()
+	int getMode()
 	{
-		return &srv;
+		return mode;
 	}
+	void setMode(th_mode md);
 	void setLastRes(QVariant _lastRes)
 	{
 		lastRes = _lastRes;
@@ -71,47 +74,37 @@ public:
 		currentProgram = _currentProgram;
 		curFileName = _curFileName;
 	}
-	bool isPaused()
-	{
-		return paused;
-	}
-	void setBackToAM(bool _backToAM)
-	{
-		backToAM = _backToAM;
-	}
 	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
-	static QScriptValue changeMode(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue toDialog(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue exit(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue stop(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue execScript(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
-
+	
 	void run();
 	void setEngine(QScriptEngine* engine);
 	void stopThread();
-	void setLAutoModeLC(QString name,QString head,QVariantList params)
+	void setLAutoModeLC(QString name,QString head,QVariantList values)
 	{
 		last_com.insert("name",name);
 		last_com.insert("head",head);
-		last_com.insert("params",params);
+		last_com.insert("values",values);
 	}
+
 public slots:
-	void realExe(QString name,QString head,QVariantList values);
-	void pauseEvaluate()
-	{
-		paused = true;
-	}
+	void resume();
 	void toDM()
 	{
-		changeMode(0,0);
+		toDialog(0,0);
+		resume();
 	}
 	void stopEvaluate();
-	void resumeEvaluate();
 	void restartLC();
 signals:
+	void execFinishDM();
 	void execFinish(bool stopped);
 private:
-	comappLib::MApplication srv;
+	th_mode mode;
 	QVariant lastRes;
 	QString curFileName;
 	QString curPath;
@@ -120,8 +113,6 @@ private:
 	QStringList fileNameLIFO;
 	QMap<QString, QScriptEngine::FunctionSignature> fs_map;
 	QVariantMap last_com;
-	bool backToAM;
-	bool paused;
 	bool stopped;
 	bool flag;
 	QScriptEngine* engine;
@@ -132,39 +123,28 @@ class DataStructure: public QObject,public boost::noncopyable
 {
 	Q_OBJECT
 public:
-	void exeCommand(QString name,QString head,QVariantList values)
+	HANDLE finishUserThreadExec;
+	HANDLE serverErrorEvent;
+	HANDLE mainThreadStartExe;
+	HANDLE mainThreadStopExe;
+	HANDLE userThreadExec;
+	void controlPanel(const QString& log_str)
 	{
-		//подаем сигнал чтоб вызвать функцию потока исполнения автоматических команд(поток где сервер подключен) и остнановка выполнения текущего потока пока функция не завершится
-
-		emit startExeAMCommand(name,head,values);		
-		WaitForSingleObject(autoModeFinishExecEvent,INFINITE);
-		ResetEvent(autoModeFinishExecEvent);
-	}
-	HANDLE autoModeFinishExecEvent;
-	HANDLE serverErrorAMEvent;
-	HANDLE dialogModeEvent;
-	HANDLE autoModeEvent;
-	HANDLE pauseAutoModeEvent;
-	void pauseWithError(const QString& log_str)
-	{
-		a_th.pauseEvaluate();
 		emit serverError("Ошибка оператора: "+log_str);
 	}
-	AutoModeExecThread* getAutoModeThread(){return &a_th;};
-	DialogModeExecThread* getDialogModeThread(){return &d_th;};
+	UserExecThread* getUserExecThread(){return &u_th;};
 	friend struct Loki::CreateUsingNew<DataStructure>;
 	DataStructure(QObject* parent=0);
 	~DataStructure()
 	{
 		statusLogFile->close();
-		a_th.stopThread();
-		d_th.stopThread();
+		u_th.stopThread();
 	}
 	void writeStructure(QString _name, QString _head, QVariantList _values);
 	void readStructure(QString& _name,QString& _head, QVariantList& _values);
 	void setFilePath(QString _filePath)
 	{
-		a_th.setCurPath(_filePath.left(_filePath.lastIndexOf('/')));
+		u_th.setCurPath(_filePath.left(_filePath.lastIndexOf('/')));
 	};
 	void setFileName(QString _fileName)
 	{
@@ -178,9 +158,25 @@ public:
 	{
 		emit changeMode(modeName);
 	}
+	void writeRes(QVariant _serverResult, QString _log_str)
+	{
+		mutex.lock();
+		serverResult = _serverResult;
+		logStr = _log_str;
+		mutex.unlock();
+	}
+	void readRes(QVariant& _serverResult, QString& _log_str)
+	{
+		mutex.lock();
+		_serverResult = serverResult;
+		_log_str = logStr;
+		mutex.unlock();
+	}
 private:
-	DialogModeExecThread d_th; 
-	AutoModeExecThread a_th;
+	QString logStr;
+	QVariant serverResult;
+	mainExecThread main_th;
+	UserExecThread u_th;
 	QFile* statusLogFile;
 	QString fileName;
 	QMutex mutex;
@@ -223,7 +219,6 @@ public slots:
 signals:
 	void changeMode(QString modeName);
 	void serverError(const QString& error);
-	void startExeAMCommand(QString name,QString head,QVariantList values);
 };
 
 

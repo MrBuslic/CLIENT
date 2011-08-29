@@ -37,7 +37,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	//connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
-	connect(ITCObject::Instance().getAutoModeThread(),SIGNAL(execFinish(bool)),this,SLOT(executionFile(bool)));
+	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinish(bool)),this,SLOT(executionFile(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -80,7 +80,9 @@ void AutoPage::executionFile(bool stopped)
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
 		}
-		SetEvent(ITCObject::Instance().autoModeEvent);
+		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
+			ITCObject::Instance().getUserExecThread()->setMode(th_mode::AM);
+		SetEvent(ITCObject::Instance().userThreadExec);
 	}
 	else
 		emit setButtonsStatus(true);

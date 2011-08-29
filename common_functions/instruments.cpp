@@ -3,6 +3,7 @@
 #include <QtGui>
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
+#include "../additional_thread/execThread.h"
 
 QString instruments::variantListToString(const QVariantList& list)
 {
@@ -200,4 +201,16 @@ QStringList instruments::splitFile(const QString& fileName)
 	QStringList tmp_list = readFile(fileName).replace(';',";\n").split("\n",QString::SkipEmptyParts);
 	tmp_list.removeAll("\n");
 	return tmp_list;
+}
+QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str) 
+{	
+	QVariant res;
+
+	ITCObject::Instance().writeStructure(name,head,values);
+
+	mainExecThread::exe();
+
+	ITCObject::Instance().readRes(res,log_str);
+
+	return res;
 }

@@ -7,7 +7,7 @@
 #include "../MKPA_state.h"
 
 
-void DialogModeExecThread::run()
+void mainExecThread::run()
 {
 		flag =true;
 		
@@ -17,240 +17,247 @@ void DialogModeExecThread::run()
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		while(flag)
 		{
-			WaitForSingleObject(ITCObject::Instance().dialogModeEvent,INFINITE);
+			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
+			
+			ResetEvent(ITCObject::Instance().mainThreadStartExe);
+			
 			if(!flag) break;
+
 			QString name;
 			QString head;
 			QVariantList values;
 			ITCObject::Instance().readStructure(name,head,values);
-			ResetEvent(ITCObject::Instance().dialogModeEvent);
+
 			QString log_str = instruments::commandToStr(name,values);
 			LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
-			instruments::makeProtocolMessage(log_str,srv.dynamicCall(head.toAscii(),values));
-			emit execFinish();
+
+			QVariant res = srv.dynamicCall(head.toAscii(),values);
+			instruments::makeProtocolMessage(log_str,res);
+			ITCObject::Instance().writeRes(res,log_str);
+
+			SetEvent(ITCObject::Instance().mainThreadStopExe);
 		}
 		::CoUninitialize();
 		this->finished();
 };
-void DialogModeExecThread::stopThread()
+
+void mainExecThread::stopThread()
 {
 	flag = false;
-	SetEvent(ITCObject::Instance().dialogModeEvent);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
-
-void AutoModeExecThread::run()
+void mainExecThread::exe()
 {
-	connect(&ITCObject::Instance(),SIGNAL(startExeAMCommand(QString,QString,QVariantList)),this,SLOT(realExe(QString,QString,QVariantList)));
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	ResetEvent(ITCObject::Instance().mainThreadStopExe);
+}
+
+void UserExecThread::run()
+{
+	// При переходе из авт. режима в  диалоговый режим невыполненные команды добавляются в стек, а текущая очередь выполнения очищается
+
+	comappLib::MApplication srv;
+		
 	::CoInitialize(0);
 
 	instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 
 	typedef QMap<QString,QString> str_map;
 	flag =true;
-	fs_map.insert("ДИАЛОГ",AutoModeExecThread::changeMode);
-	fs_map.insert("ВЫХОД",AutoModeExecThread::exit);
-	fs_map.insert("СТОП",AutoModeExecThread::stop);
-	fs_map.insert("ВЫПОЛНИТЬ",AutoModeExecThread::execScript);
-	fs_map.insert("ВВЕСТИ",AutoModeExecThread::inInform);
-
+	fs_map.insert("ДИАЛОГ",UserExecThread::toDialog);
+	fs_map.insert("ВЫХОД",UserExecThread::exit);
+	fs_map.insert("СТОП",UserExecThread::stop);
+	fs_map.insert("ВЫПОЛНИТЬ",UserExecThread::execScript);
+	fs_map.insert("ВВЕСТИ",UserExecThread::inInform);
 
 	QScriptEngine eng;
 	str_map com_map = XMLReader::Instance().getCommands();
+
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
 	{
 		if(fs_map.contains(i.key()))
-		{
-			QString ss = i.key();
 			eng.globalObject().setProperty(i.key(),eng.newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
-		}
 		else
 			connectDirectivesToEngine(&eng,i.key(),i.value());
 	}
 	
 	while(flag)
 	{
-		WaitForSingleObject(ITCObject::Instance().autoModeEvent,INFINITE);
-
-		stopped = false;
-		paused = false;
-		backToAM = false;
+		WaitForSingleObject(ITCObject::Instance().userThreadExec,INFINITE);
 
 		if(!flag) break;
-		curFileName = curPath+"/"+ITCObject::Instance().getFileName()+".js";
-		addProgramToStack(instruments::splitFile(curFileName),curFileName);
-		LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+curFileName);
-		while(commandLIFO.count()>0)
+
+		if(mode==th_mode::DM)//Исполнение в диалоговом режиме
 		{
-			currentProgram = commandLIFO.takeFirst().toStringList();
-			while(currentProgram.count()>0)
-			{
-				if(stopped)
-				{
-					commandLIFO.clear();
-					eng.clearExceptions();
-					eng.abortEvaluation();
-					break;
-				}
-				if(paused)
-				{
-					WaitForSingleObject(ITCObject::Instance().pauseAutoModeEvent,INFINITE);
-					paused=false;
-					ResetEvent(ITCObject::Instance().pauseAutoModeEvent);
-					if(stopped)
-						continue;
-					if(backToAM)
-					{
-						LOGSMODEL::Instance().addProtocol("Переход в автоматический режим");
-						ITCObject::Instance().emitSignalChangeMode(instruments::autoPN());
-						backToAM=false;
-					}
-				}
-				eng.evaluate(currentProgram.takeFirst());
-				ResetEvent(ITCObject::Instance().serverErrorAMEvent);
-			}
-			LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+curFileName);
-			curFileName = fileNameLIFO.takeFirst();
-			curPath = curFileName.left(curFileName.lastIndexOf('/'));
+			mainExecThread::exe();
+			emit execFinishDM();
 		}
-		ResetEvent(ITCObject::Instance().autoModeEvent);
-		emit execFinish(stopped);
+		else if(mode==th_mode::AM)//Исполнение в автоматическом режиме
+		{
+			stopped = false;
+			if(commandLIFO.count()==0)
+			{
+				curFileName = curPath+"/"+ITCObject::Instance().getFileName()+".js";
+				addProgramToStack(instruments::splitFile(curFileName),curFileName);
+			}
+			LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+curFileName);
+			while(commandLIFO.count()>0)
+			{
+				currentProgram = commandLIFO.takeFirst().toStringList();
+				while(currentProgram.count()>0)
+				{
+					if(stopped)
+					{
+						commandLIFO.clear();
+						eng.clearExceptions();
+						eng.abortEvaluation();
+						break;
+					}
+					eng.evaluate(currentProgram.takeFirst());
+					ResetEvent(ITCObject::Instance().serverErrorEvent);
+				}
+				if(mode==th_mode::DM)//для выхода из автоматического режима при переходе в диалоговый
+					break;
+				LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+curFileName);
+				curFileName = fileNameLIFO.takeFirst();
+				curPath = curFileName.left(curFileName.lastIndexOf('/'));
+			}
+			if(mode==th_mode::AM) //при переходе в диалоговый режим из автоматического не посылать сигнал о завершении выполнения файла
+				emit execFinish(stopped);
+		}
+		ResetEvent(ITCObject::Instance().userThreadExec);
 	}
 	::CoUninitialize();
 	this->finished();
 }
-QScriptValue AutoModeExecThread::changeMode(QScriptContext* ctx, QScriptEngine*eng)
+void UserExecThread::setMode(th_mode md)
 {
-	ResetEvent(ITCObject::Instance().pauseAutoModeEvent);
-	ITCObject::Instance().getAutoModeThread()->pauseEvaluate();
-	ITCObject::Instance().getAutoModeThread()->setBackToAM(true);
-	ITCObject::Instance().emitSignalChangeMode(instruments::dialPN());
-	LOGSMODEL::Instance().addProtocol("Переход в диалоговый режим");
+	mode = md;
+	if(md==th_mode::AM)
+	{
+		LOGSMODEL::Instance().addProtocol("Выполнение в автоматический режим");
+		emit ITCObject::Instance().emitSignalChangeMode(instruments::autoPN());
+	}
+	else
+	{
+		LOGSMODEL::Instance().addProtocol("Выполнение в диалоговом режим");
+		emit ITCObject::Instance().emitSignalChangeMode(instruments::dialPN());
+	}
+}
 
+QScriptValue UserExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
+{
+	ITCObject::Instance().getUserExecThread()->delayCurrentCommand();
+	ITCObject::Instance().getUserExecThread()->passCurProgram();
+	ITCObject::Instance().getUserExecThread()->setMode(th_mode::DM);
 	return true;
 }
-QScriptValue AutoModeExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue UserExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getAutoModeThread()->passCurProgram();
+	ITCObject::Instance().getUserExecThread()->passCurProgram();
 	return true;
 }
-QScriptValue AutoModeExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue UserExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getAutoModeThread()->stopEvaluate();
+	ITCObject::Instance().getUserExecThread()->stopEvaluate();
 	return true;
 }
-QScriptValue AutoModeExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue UserExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ResetEvent(ITCObject::Instance().pauseAutoModeEvent);
 	QVariantList values;
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
-	QString fileName = ITCObject::Instance().getAutoModeThread()->getCurPath()+"/"+values.at(0).toString();
-	ITCObject::Instance().getAutoModeThread()->setCurPath(fileName.left(fileName.lastIndexOf('/')));
-	ITCObject::Instance().getAutoModeThread()->delayCurrentCommand();
-	ITCObject::Instance().getAutoModeThread()->setCurrentProgram(instruments::splitFile(fileName),fileName);
+	QString fileName = ITCObject::Instance().getUserExecThread()->getCurPath()+"/"+values.at(0).toString();
+	ITCObject::Instance().getUserExecThread()->setCurPath(fileName.left(fileName.lastIndexOf('/')));
+	ITCObject::Instance().getUserExecThread()->delayCurrentCommand();
+	ITCObject::Instance().getUserExecThread()->setCurrentProgram(instruments::splitFile(fileName),fileName);
 	LOGSMODEL::Instance().addProtocol("Выполняется файл "+fileName);
 	return true;
 }
-QScriptValue AutoModeExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue UserExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
 	return true;
 }
-QScriptValue AutoModeExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue UserExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {
 	QScriptValue params = ctx->callee().property("prototype");
-
 	QString name = params.property("name").toString();
 	QString head = params.property("head").toString();
 	QVariantList values;
+	QString log_str;
+
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
-	
-	ITCObject::Instance().exeCommand(name,head,values);
 
-	return 	ITCObject::Instance().getAutoModeThread()->getLastRes().toBool();
+	ITCObject::Instance().getUserExecThread()->setLAutoModeLC(name,head,values);
+
+	QVariant res = instruments::exe_com(name,head,values,log_str);
+
+	if(res.isNull()||!res.toBool())
+	{
+		ITCObject::Instance().controlPanel(log_str);
+		WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
+	}
+
+	if(ITCObject::Instance().getUserExecThread()->getLastRes().isNull())
+		ITCObject::Instance().getUserExecThread()->setLastRes(res);
+	ResetEvent(ITCObject::Instance().serverErrorEvent);
+	SetEvent(ITCObject::Instance().finishUserThreadExec);
+
+	return ITCObject::Instance().getUserExecThread()->getLastRes().toBool();
 }
 
-void AutoModeExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
+void UserExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
 {
 	QScriptValue paramProto = eng->newObject();
 	paramProto.setProperty("name",name);
 	paramProto.setProperty("head",header);
-	eng->globalObject().setProperty(name,eng->newFunction(AutoModeExecThread::execFunction,paramProto),QScriptValue::ReadOnly);
+	eng->globalObject().setProperty(name,eng->newFunction(UserExecThread::execFunction,paramProto),QScriptValue::ReadOnly);
 }
 
-void AutoModeExecThread::stopEvaluate()
+void UserExecThread::stopEvaluate()
 {
 	stopped = true;
 	LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
-	SetEvent(ITCObject::Instance().pauseAutoModeEvent);
+	resume();
 }
-void AutoModeExecThread::resumeEvaluate()
+void UserExecThread::resume()
 {
-	paused = false;
-	SetEvent(ITCObject::Instance().pauseAutoModeEvent);
+	SetEvent(ITCObject::Instance().serverErrorEvent);
 }
+void UserExecThread::restartLC()
+{
 
-void AutoModeExecThread::restartLC()
-{
-	QString name =last_com.value("name").toString();
+	QString name = last_com.value("name").toString();
 	QString head = last_com.value("head").toString();
-	QVariantList params = last_com.value("params").toList();
-	ITCObject::Instance().getAutoModeThread()->setLastRes(QVariant());
-	QString log_str = instruments::commandToStr(name,params);
-	LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
+	QVariantList values = last_com.value("values").toList();
+	QString log_str;
 
-	QVariant res = srv.dynamicCall(head.toAscii(),params);
-	
-	instruments::makeProtocolMessage(log_str,res);
+	lastRes = instruments::exe_com(name,head,values,log_str);
 
-	if(res.isNull()||!res.toBool())
-	{
-		ITCObject::Instance().pauseWithError(log_str);
-		WaitForSingleObject(ITCObject::Instance().serverErrorAMEvent,INFINITE);
-	}
-
-	lastRes = res;
+	if(lastRes.isNull()||!lastRes.toBool())
+		ITCObject::Instance().controlPanel(log_str);
+	else 
+		SetEvent(ITCObject::Instance().serverErrorEvent);
 }
 
-void AutoModeExecThread::realExe(QString name,QString head,QVariantList values)
-{
-	lastRes = QVariant();
-
-	setLAutoModeLC(name,head,values);
-
-	QString log_str = instruments::commandToStr(name,values);
-	LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
-
-	QVariant res = srv.dynamicCall(head.toAscii(),values);
-	instruments::makeProtocolMessage(log_str,res);
-
-	if(res.isNull()||!res.toBool())
-	{
-		ITCObject::Instance().pauseWithError(log_str);
-		WaitForSingleObject(ITCObject::Instance().serverErrorAMEvent,INFINITE);
-	}
-	if(lastRes.isNull())
-		lastRes = res;
-	paused = backToAM;
-	SetEvent(ITCObject::Instance().autoModeFinishExecEvent);
-}
-
-void AutoModeExecThread::stopThread()
+void UserExecThread::stopThread()
 {
 	flag = false;
-	SetEvent(ITCObject::Instance().autoModeEvent);
+	SetEvent(ITCObject::Instance().userThreadExec);
 }
 
 
 
-DataStructure::DataStructure(QObject*parent):QObject(parent),dialogModeEvent(CreateEventA(0,true,false,"DialogModeExecThread")),autoModeEvent(CreateEventA(0,true,false,"AutoModeExecThread")),pauseAutoModeEvent(CreateEventA(0,true,false,"pauseAutoModeEvent")),serverErrorAMEvent(CreateEventA(0,false,false,"serverErrorAMEvent")),autoModeFinishExecEvent(CreateEventA(0,true,false,"autoModeFinishExecEvent"))
+DataStructure::DataStructure(QObject*parent):QObject(parent),mainThreadStopExe(CreateEventA(0,true,false,"mainThreadStopExe")),mainThreadStartExe(CreateEventA(0,true,false,"mainThreadStartExe")),userThreadExec(CreateEventA(0,true,false,"UserExecThread")),serverErrorEvent(CreateEventA(0,false,false,"serverErrorEvent")),finishUserThreadExec(CreateEventA(0,true,false,"finishUserThreadExec"))
 {
 	statusLogFile = new QFile(QDir::currentPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
 
-	a_th.start();
-	d_th.start();
+	u_th.start();
+	main_th.start();
 }
 void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values)
 {

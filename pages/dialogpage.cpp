@@ -37,7 +37,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
-	connect(ITCObject::Instance().getDialogModeThread(),SIGNAL(execFinish()),this,SLOT(finishComExec()));
+	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -78,7 +78,9 @@ void DialogPage::executionCommand()
 	tmp_time.start();
 	ui.changeCommandstatus();
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-	SetEvent(ITCObject::Instance().dialogModeEvent);
+	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
+		ITCObject::Instance().getUserExecThread()->setMode(th_mode::DM);
+	SetEvent(ITCObject::Instance().userThreadExec);
 	commandQueue.pop_front();
 	ui.deleteCommandFromChosenModel(0);
 }
@@ -237,8 +239,8 @@ void DialogPage::search_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	if(ITCObject::Instance().getAutoModeThread()->isPaused())
-		SetEvent(ITCObject::Instance().pauseAutoModeEvent);
+	ITCObject::Instance().getUserExecThread()->setMode(th_mode::AM);
+	SetEvent(ITCObject::Instance().userThreadExec);
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {

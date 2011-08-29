@@ -345,13 +345,11 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 	QObject::connect(repeat_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 
-	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(resumeEvaluate()));
-	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(stopEvaluate()));
-	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(toDM()));
-	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getAutoModeThread(),SLOT(restartLC()));
+	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(resume()));
+	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(stopEvaluate()));
+	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(toDM()));
+	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(restartLC()));
 
 
 	controlDialog->exec();
-
-	SetEvent(ITCObject::Instance().serverErrorAMEvent);
 }
