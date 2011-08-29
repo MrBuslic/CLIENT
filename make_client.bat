@@ -4,3 +4,6 @@ devenv /build release /project Client Client.vcproj
 
 mkdir Directives
 copy /Y Server\TZ\WordParser\directives\directive.xml Directives\directive.xml
+
+mkdir doc\Операторы
+xcopy /Y /I Server\TZ\WordParser\Операторы doc\Операторы
