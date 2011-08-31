@@ -6,6 +6,15 @@
 #include <QtGui>
 #include "logs_model.h"
 
+class LogView: public QListView
+{
+public:
+	LogView(QWidget *parent=0);
+	MSortFilterProxyModel* getProxyModel();
+private:
+	MSortFilterProxyModel* proxyModel;
+};
+
 /**
  *	\brief Реализация интерфейса фильтров
  *	

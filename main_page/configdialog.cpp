@@ -15,12 +15,10 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	mko_monitor->start();
 	connect(mko_monitor,SIGNAL(omniBusError(const QString&)),this,SLOT(mkoMonitorError(const QString&)));
 	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
-	instruments::makeConnectsToServer(&TheServer::Instance(),&ITCObject::Instance());
 
 	connect(ui.getStatusGroup()->getTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
-	
-	TheServer::Instance().getStatus();
 
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 ConfigDialog::~ConfigDialog()
 {
@@ -43,7 +41,7 @@ void ConfigDialog::toPage(QString pageName)
 	if(pageName == instruments::dialPN())
 	{
 		enabled = false;
-		instruments::changeModeMsg("Переход в автоматический режим");
+		emit retBtnStatus(true);
 	}
 	ui.setAutoPageEnable(enabled);
 	ui.goToPage(pageName);

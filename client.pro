@@ -7,7 +7,7 @@ QT += scripttools
 
 CONFIG += qaxcontainer
 
-TYPELIBS = Server/Release/comapp.tlb
+TYPELIBS = Server/Debug/comapp.tlb
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
 			additional_thread/execThread.h \

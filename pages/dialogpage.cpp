@@ -1,5 +1,4 @@
 #include "dialogpage.h"
-#include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
@@ -22,7 +21,8 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(), SIGNAL(clicked()),this,SLOT(return_btn_clicked()));
 
 	connect(this,SIGNAL(changeButtonsStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus(bool)));
-	
+	connect(this, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
+	connect(parent, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
 	Loki::Field<1>(w_list.back()) = 2;
@@ -78,17 +78,16 @@ void DialogPage::executionCommand()
 	tmp_time.start();
 	ui.changeCommandstatus();
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
-		ITCObject::Instance().getUserExecThread()->setMode(th_mode::DM);
 	SetEvent(ITCObject::Instance().userThreadExec);
-	commandQueue.pop_front();
 	ui.deleteCommandFromChosenModel(0);
+	commandQueue.pop_front();
 }
 
 void DialogPage::finishComExec()
 {
 	if(commandQueue.count()>0)
-	{
+	{	
+
 		ui.disableCommandTimeDelay();
 		int exe_time = tmp_time.elapsed(); 
 		int wait_time;
@@ -106,6 +105,10 @@ void DialogPage::exec_btn_clicked()
 {	
 	if(!ui.messageBox(MKPASTATE::Instance().tested))
 		return;
+	
+	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
+			ITCObject::Instance().setUserThreadMode(th_mode::DM);
+
 	if(commandQueue.count()>0)
 	{
 		emit changeButtonsStatus(false);
@@ -177,7 +180,7 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла",QDir::currentPath(),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла",QCoreApplication::applicationDirPath(),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
 		if(fileName.right(2)=="js")
 		{
 			QFile file(fileName);
@@ -221,7 +224,7 @@ void DialogPage::load_btn_clicked()
 {
 	commandQueue.clear();
 	ui.clearChosenModel();			
-	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QDir::currentPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
+	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QCoreApplication::applicationDirPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
 		CProcess* prc = new CProcess;
@@ -239,7 +242,9 @@ void DialogPage::search_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	ITCObject::Instance().getUserExecThread()->setMode(th_mode::AM);
+	ITCObject::Instance().setUserThreadMode(th_mode::AM);
+	ITCObject::Instance().changeExeMode(instruments::autoPN());
+	emit retBtnStatus(false);
 	SetEvent(ITCObject::Instance().userThreadExec);
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)

@@ -77,18 +77,8 @@ void AutoPage_ui::setUpDialog()
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
-	log_view = new QListView;
-	log_view->setFont(instruments::firstFont());
+	log_view = new LogView();
 
-	proxyModel = new MSortFilterProxyModel(host_widget);
-	proxyModel->setDynamicSortFilter(true);
-	proxyModel->setFilterKeyColumn(0);
-	proxyModel->setSourceModel(&LOGSMODEL::Instance());
-
-	log_view->setModel(proxyModel);
-
-	log_view->setFlow(QListView::TopToBottom);
-	
 	dock->setWidget(log_view);
 
 	horizontalLayout_4->addWidget(dock);
@@ -136,27 +126,27 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 	QString ss = protocol->name.left(protocol->name.lastIndexOf("_"));
 	rli_list.insert(QDateTime::fromString(ss,"dd.MM.yyyy_HH.mm.ss").toTime_t(),protocol->name+"/"+process->name);
 	QStandardItem* tmp_item = new QStandardItem(protocol->name);
-	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	tmp_item->setFlags(Qt::ItemIsEnabled);
 	parentItem->appendRow(tmp_item);
 	process->protocols.append(protocol);
 }
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
 {
-   /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QDir::currentPath(),tr("XML Files (*.xml)"));*/
-	QStringList dirslist = QDir(QDir::currentPath()+"/processes").entryList(QDir::NoDotAndDotDot|QDir::Dirs);
+   /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QCoreApplication::applicationDirPath(),tr("XML Files (*.xml)"));*/
+	QStringList dirslist = QDir(QCoreApplication::applicationDirPath()+"/processes").entryList(QDir::NoDotAndDotDot|QDir::Dirs);
 	foreach(QString dirName,dirslist)
 	{	
 		QStandardItem* dir_item = new QStandardItem(dirName);
 		dir_item->setFlags(Qt::ItemIsEnabled);
-		QDir logsDir = QDir(QDir::currentPath()+"/Протоколы");
-		QStringList fileslist = QDir(QDir::currentPath()+"/processes"+"/"+dirName).entryList(QDir::NoDotAndDotDot|QDir::Files);
+		QDir logsDir = QDir(QCoreApplication::applicationDirPath()+"/Протоколы");
+		QStringList fileslist = QDir(QCoreApplication::applicationDirPath()+"/processes"+"/"+dirName).entryList(QDir::NoDotAndDotDot|QDir::Files);
 		foreach(QString fileName,fileslist)
 		{
 			if(fileName.right(2)=="js")
 			{
 				Process* process = new Process;
-				process->path = QDir::currentPath()+"/processes"+"/"+dirName+"/"+fileName;
+				process->path = QCoreApplication::applicationDirPath()+"/processes"+"/"+dirName+"/"+fileName;
 				fileName.chop(3);
 				process->name = fileName;
 				process->type = dirName;
@@ -309,7 +299,7 @@ int AutoPage_ui::getIndexFocusCommandFromChosenModel()
 void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& protocolName)
 {
 	QStandardItem* item = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),processName);
-	makeProtocol(item,QDir::currentPath()+"/Протоколы",findProcess(item->index()),processName+"_"+protocolName);
+	makeProtocol(item,QCoreApplication::applicationDirPath()+"/Протоколы",findProcess(item->index()),processName+"_"+protocolName);
 	load_recent_list();
 }
 

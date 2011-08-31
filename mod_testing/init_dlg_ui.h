@@ -3,7 +3,7 @@
 
 #include <QtGui>
 #include <QDialog>
-
+#include "../additional_thread/execThread.h"
 /**
  *	\brief Реализация интерфейса пользователя диалога инициализации устройств МКПА 
  *	

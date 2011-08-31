@@ -2,6 +2,27 @@
 #include <QTextStream>
 #include "../common_functions/instruments.h"
 
+LogView::LogView(QWidget *parent):QListView(parent)
+{
+	setFont(instruments::firstFont());
+
+	proxyModel = new MSortFilterProxyModel();
+	proxyModel->setDynamicSortFilter(true);
+	proxyModel->setFilterKeyColumn(0);
+	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+
+	setModel(proxyModel);
+
+	setFlow(QListView::TopToBottom);
+	connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(scrollToBottom()));
+	connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),this,SLOT(scrollToBottom()));
+
+}
+MSortFilterProxyModel* LogView::getProxyModel()
+{
+	return proxyModel;
+}
+
 Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true), filtering(false)
 {
 	//setFixedHeight(400);
@@ -138,7 +159,8 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str)
 	if(item->text(0)!="")
 	{
 		str.removeAt(0);
-		makelistbranch(item,str);
+		if(str.count()!=0)
+			makelistbranch(item,str);
 	}
 	else
 	{
@@ -152,11 +174,16 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str)
 //Функция создания "листа" на "ветке" дерева фильтров
 QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text)
 {
-	QTreeWidgetItem* tmp_item = new QTreeWidgetItem(parent);
-	tmp_item->setFlags(tmp_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-	tmp_item->setCheckState(0,Qt::Unchecked);
-	tmp_item->setText(0, text);
-	return tmp_item;
+	QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),text);
+	if(item->text(0)=="")
+	{
+		QTreeWidgetItem* tmp_item = new QTreeWidgetItem(parent);
+		tmp_item->setFlags(tmp_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+		tmp_item->setCheckState(0,Qt::Unchecked);
+		tmp_item->setText(0, text);
+		return tmp_item;
+	}
+	return item;
 }
 
 //Функция создания дерева фильтров
@@ -260,10 +287,12 @@ void Log_Widget::addfilter_btn_clicked()
 	}
 	else
 	{
+		QStringList internal_keys;
+		internal_keys.append(text);
 		if(filter_tree->currentIndex() == QModelIndex())
-			makeFilterTreeBranch(filter_tree->invisibleRootItem(),text);
+			makelistbranch(filter_tree->invisibleRootItem(),internal_keys);
 		else
-			makeFilterTreeBranch(filter_tree->currentItem(),text);
+			makelistbranch(filter_tree->currentItem(),internal_keys);
 	}
 }
 

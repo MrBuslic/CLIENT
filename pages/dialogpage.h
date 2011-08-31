@@ -36,6 +36,7 @@ private:
 signals:
 	void changeButtonsStatus(bool status);
 	void updateRadioState();
+	void retBtnStatus(bool status);
 public slots:
 	void finishComExec();
 	void updateLogsMode(QString text);

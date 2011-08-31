@@ -1,6 +1,6 @@
 #include "testOptionsDialog.h"
 #include "../AppServer.h"
-
+#include "../additional_thread/execThread.h"
 int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& v_list)
 {
 	int count = 0;
@@ -29,7 +29,7 @@ void testOptionsDialog::buildTree()
 {
 	//AppServer& srv = TheServer::Instance();
 
-	ui.makeTree(TheServer::Instance().Modules());
+	ui.makeTree(ITCObject::Instance().getModules());
 }
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )

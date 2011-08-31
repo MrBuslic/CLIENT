@@ -102,17 +102,7 @@ void DialogPage_ui::setUpDialog()
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
-	log_view = new QListView;
-	log_view->setFont(instruments::firstFont());
-
-	proxyModel = new MSortFilterProxyModel(host_widget);
-	proxyModel->setDynamicSortFilter(true);
-	proxyModel->setFilterKeyColumn(0);
-	proxyModel->setSourceModel(&LOGSMODEL::Instance());
-
-	log_view->setModel(proxyModel);
-
-	log_view->setFlow(QListView::TopToBottom);
+	log_view = new LogView();
 	
 	dock->setWidget(log_view);
 
@@ -144,6 +134,8 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
 	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
+	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),log_view,SLOT(scrollToBottom()));
+	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),log_view,SLOT(scrollToBottom()));
 }
 void DialogPage_ui::set_param_header()
 {
@@ -272,6 +264,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		param_model->setItem(i,3,tmpDescrValue);
 	}
 	param_table->setItemDelegateForColumn(2,multidelegate);
+	multidelegate->setDefaultData(values);
 }
 void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
@@ -316,6 +309,7 @@ Command* DialogPage_ui::getCommand()
 }
 QVariantList DialogPage_ui::getCommandValues()
 {
+	param_table->update();
 	if(current_command==NULL)
 		return QVariantList();
 	else
@@ -431,7 +425,6 @@ void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
 {
 	current_command = pc->com;
 	fillParamTable(pc->values);
-	current_command = NULL;
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {

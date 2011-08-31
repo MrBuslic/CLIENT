@@ -22,6 +22,7 @@ public:
 	Mko_Monitor* mko_monitor;
 signals:
 	void pageChanged(QString);
+	void retBtnStatus(bool status);
 public slots:
 	void toPage(QString pageName);
 	 /**

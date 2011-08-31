@@ -6,6 +6,7 @@
 #include "../delegates/multi_delegate.h"
 #include "../logs/logs_model.h"
 #include "../common_functions/instruments.h"
+#include "../logs/logwidget_ui.h"
 
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -136,7 +137,7 @@ public:
 	}
 	void searchListItemClicked(const QString &com_name);
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
-	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
+	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();};
 private:
 	bool editQueueCommand;
 	///Подтверждение выполнения команды
@@ -151,8 +152,6 @@ private:
     QStandardItemModel *chosen_model;
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
-	///Модель дерева фильтров
-	MSortFilterProxyModel* proxyModel;
 	///Путь к модулю
     QLabel *path_lab;
 	///Имя текущей команды
@@ -173,7 +172,7 @@ private:
 	///Перемещаемое окно для списка сообщений
 	QDockWidget *dock;
 	///Список сообщений
-	QListView *log_view;
+	LogView *log_view;
 	///Главное окно
 	QWidget* host_widget;
 	QPushButton* search_btn;

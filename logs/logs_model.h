@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QStringList>
 #include <QFile>
+#include <QCoreApplication>
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
@@ -28,7 +29,7 @@ public:
 
 	Logs_Model(QObject* parent = NULL) : QAbstractListModel(parent)
 	{
-		QString fileName = "filter_settings.ini";
+		QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
 		protocolType = true;
 		start_protocol_index = 0;
 		start_log_index = 0;
@@ -102,7 +103,8 @@ private:
 	int start_protocol_index;
 	int start_log_index;
 signals:
-	void lineAdded(QString line);
+	void logsLineAdded(QString line);
+	void protocolsLineAdded(QString line);
 };
 
 

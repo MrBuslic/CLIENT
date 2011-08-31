@@ -58,7 +58,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	QTextStream in(&file);
 	in.setCodec("utf-8");
 
-	QFile v_file("JSLint/jslint.js");
+	QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
     if(!v_file.open(QIODevice::ReadOnly))
 	{
 		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
@@ -82,12 +82,12 @@ void instruments::make_JSDescription()
 	QApplication::processEvents();
 
 	QScriptEngine* engine= new QScriptEngine();
-	QString path = QDir::currentPath()+"/jsdoc/";
-	QScriptValue arr = engine->newArray(5);
+	QString path = QCoreApplication::applicationDirPath()+"/jsdoc/";
+	QScriptValue arr = engine->newArray(4);
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
-	arr.setProperty(2,"-d="+QDir::currentPath()+"/doc/out");
-	arr.setProperty(3,QDir::currentPath()+"/doc/Операторы");
+	arr.setProperty(2,"-d="+QCoreApplication::applicationDirPath()+"/doc/out");
+	arr.setProperty(3,QCoreApplication::applicationDirPath()+"/doc/Операторы");
 
 	QObject* io = new IO();
 	QScriptValue objectValue = engine->newQObject(io);
@@ -99,6 +99,7 @@ void instruments::make_JSDescription()
 	QDir frameDir(path+"app/frame");
 	foreach(QString frameFile,frameDir.entryList(QDir::Files))
 		engine->evaluate(instruments::readFile(frameDir.path()+"/"+frameFile));
+	engine->evaluate(instruments::readFile(path+"app/frame.js"));
 
 	engine->evaluate(instruments::readFile(path+"app/lib/JSDOC.js"));
 	QDir jsdocDir(path+"app/lib/JSDOC");
@@ -174,6 +175,8 @@ void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
+	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
+	QObject::connect(signal_obj, SIGNAL(SelfTestFailed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
 }
 
 void instruments::changeModeMsg(const QString& text)

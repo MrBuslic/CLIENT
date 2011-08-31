@@ -1,6 +1,5 @@
 #include "autopage.h"
 #include "../AppServer.h"
-#include "../logs/logwidget_ui.h"
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
@@ -37,7 +36,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	//connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
-	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinish(bool)),this,SLOT(executionFile(bool)));
+	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(executionFile(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -64,7 +63,7 @@ void AutoPage::executionFile(bool stopped)
 		makeAutoProtocolFile(exec_fileName);
 	if(processQueue.count()>0&&!stopped)
 	{
-		connect(&LOGSMODEL::Instance(),SIGNAL(lineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
+		connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
 		Process* proc = processQueue.takeFirst();
@@ -80,8 +79,6 @@ void AutoPage::executionFile(bool stopped)
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
 		}
-		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
-			ITCObject::Instance().getUserExecThread()->setMode(th_mode::AM);
 		SetEvent(ITCObject::Instance().userThreadExec);
 	}
 	else
@@ -91,6 +88,8 @@ void AutoPage::exec_btn_clicked()
 {	
 	if(ui.getChosenTableModel()->rowCount()>0)
 	{
+		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
+			ITCObject::Instance().setUserThreadMode(th_mode::AM);
 		emit setButtonsStatus(false);
 		debugStatusChanged(false);
 		ITCObject::Instance().setFileName("");
@@ -168,14 +167,16 @@ void AutoPage::addLineToProtocolList(QString line)
 }
 void AutoPage::makeAutoProtocolFile(const QString& processName)
 {
-	disconnect(&LOGSMODEL::Instance(),SIGNAL(modelReset()),this,SLOT(addLineToProtocolList()));
+	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
+	QDir appDir(QCoreApplication::applicationDirPath());
 	ui.deleteProcessFromChosenModel(0);
 	QString protDN = "Протоколы";
 	QString status_str = isNormal ? "Успешно": "Ошибка";
 	QString tmp_str = QDateTime::currentDateTime().toString("dd.MM.yyyy_HH.mm.ss_")+status_str+".log";
-	QString fileName = QDir::currentPath()+"/"+protDN+"/"+processName+"_"+tmp_str;
-	if(!QDir::current().exists(protDN))
-		QDir::current().mkdir(protDN);
+	QString fileName = appDir.path()+"/"+protDN+"/"+processName+"_"+tmp_str;
+	
+	if(!appDir.exists(protDN))
+		appDir.mkdir(protDN);
 
 	QFile file(fileName);
 	file.open(QIODevice::WriteOnly);

@@ -6,7 +6,7 @@
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"
 #include "../additional_thread/execThread.h"
-
+#include "../logs/logwidget_ui.h"
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
  *	
@@ -82,7 +82,7 @@ public:
 	*/
 	void recent_list_item_doubleclicked(const QModelIndex &index);
 	void recent_list_item_clicked(const QModelIndex &index);
-	MSortFilterProxyModel* getLogsListModel(){return proxyModel;};
+	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();};
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;
@@ -94,9 +94,6 @@ private:
     QStandardItemModel *chosen_model;
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
-    
-	MSortFilterProxyModel* proxyModel;
-
 	QHBoxLayout *commands_layout;
 	QVBoxLayout *pageLayout;
 	Process* current_process;
@@ -112,7 +109,7 @@ private:
 	///Перемещаемое окно для списка сообщений
 	QDockWidget *dock;
 	///Список сообщений
-	QListView *log_view;
+	LogView *log_view;
 	///Главное окно
 	QWidget* host_widget;
 	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);

@@ -287,12 +287,12 @@ QString EditorPage_ui::strippedName(const QString &fullFileName)
 
 void EditorPage_ui::load_java_api()
 {
-	QFileInfo tmp_file_info("prepared.api");
+	QFileInfo tmp_file_info(QCoreApplication::applicationDirPath()+"/prepared.api");
 	if (tmp_file_info.exists())
 		api_javascript->loadPrepared("prepared.api");
 	else
 	{
-		QDir _dir("E:/Proj/operators");
+		QDir _dir(QCoreApplication::applicationDirPath()+"/operators");
 		QStringList _files = _dir.entryList(QStringList("*.js"), QDir::NoDotAndDotDot|QDir::Files);
 		QString tmp_str2 = "function ";
 		for (int i = 0; i< _files.size(); i++)

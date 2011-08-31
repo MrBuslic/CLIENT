@@ -1,16 +1,14 @@
 #include "init_dialog.h"
 #include "../logs/logs_model.h"
-
 //*******************************************************************
 //*************************init_dialog*******************************
 //*******************************************************************
 init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOptionsDialog(this)), pixmap(":/images/splash.png"), 
-											ui(this), srv(TheServer::Instance()), N(0)
+											ui(this), N(0)
 {
 	ui.setUpDialog();
-
-	connect(&srv, SIGNAL(SelfTestPassed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
-	connect(&srv, SIGNAL(SelfTestFailed(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
+	connect(&ITCObject::Instance(), SIGNAL(testRes(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
+	connect(&ITCObject::Instance(), SIGNAL(closeInit()), this, SLOT(accept()));
 }
 
 void init_dialog::paintEvent(QPaintEvent *)
@@ -23,7 +21,6 @@ void init_dialog::paintEvent(QPaintEvent *)
 
 void init_dialog::test_options_mkpa()
 {
-//	testDialog.buildTree();//Если много раз вызывать, то грохнется
 	testDialog.SaveModules();
 	if(testDialog.exec() != Accepted)
 		testDialog.RestoreModules();
@@ -33,10 +30,10 @@ void init_dialog::test_mkpa()
 {
 	N = 0;
 	int count = 0;
-	QVariantList modules_list = testDialog.GetModulesForTest(count);
+	testDialog.GetModulesForTest(count);
+
 	ui.TestStarted(count);
-	srv.TestModules(modules_list);
-	accept();
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 //Функция запуска без тестирования МКПА
 void init_dialog::no_test_mkpa()

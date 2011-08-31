@@ -11,7 +11,6 @@
 #include <QtCore>
 #include <QtGui>
 
-
 /**
 *	\brief параметр директивы
 */

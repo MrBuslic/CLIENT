@@ -83,7 +83,7 @@ void EditorPage::make_function_desc()
 	QString func_name = ui.getCurrentTextEditor()->selectedText();
 	QString desc_str;
 	
-	QFile descFile(QDir::currentPath()+"/doc/out/symbols/_global_.html");
+	QFile descFile(QCoreApplication::applicationDirPath()+"/doc/out/symbols/_global_.html");
 	if(descFile.open(QIODevice::ReadOnly))
 	{
 		QTextStream in(&descFile);

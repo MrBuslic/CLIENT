@@ -8,6 +8,7 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
 	setFixedHeight(170);
 	exec_btn = new QPushButton("ВЫПОЛНИТЬ");
 	return_btn = new QPushButton("Вернуться к процессу");
+	return_btn->setEnabled(false);
 	add_btn = new QPushButton("Добавить");
     clear_btn = new QPushButton("Очистить");
 	save_btn = new QPushButton("Сохранить");
