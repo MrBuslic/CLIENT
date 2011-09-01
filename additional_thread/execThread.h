@@ -12,6 +12,7 @@
 
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE};
 
 class DataStructure;
 
@@ -28,6 +29,16 @@ class mainExecThread: public QThread
 	
 public:
 	/**
+	 *	\brief Установка режима работы потока
+	 *	\param md - режим работы
+	 */
+	void setMode(mth_exe_mode md);
+	/**
+	 *	\brief Выдача режима работы потока
+	 *	\return Возвращает режим работы
+	 */
+	int getMode(){return mode;}
+	/**
 	 *	\brief Запустить поток
 	 *
 	 */
@@ -43,6 +54,8 @@ public:
 	 */
 	void stopThread();
 private:
+	QMutex mutex;
+	mth_exe_mode mode;
 	/**
 	 *	\brief Флаг выполнения потока
 	 *
@@ -180,7 +193,6 @@ public:
 	*	\return Возвращает результат выполнения в ИП
 	*/
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
-	
 public slots:
 	///Обработка кнопок меню с ошибкой исполнения команд на сервере в автоматическом режиме
 	/**
@@ -248,7 +260,9 @@ public:
 	{
 		statusLogFile->close();
 		u_th.stopThread();
+		main_th.stopThread();
 	}
+	HANDLE devicesStatus;
 	///Событие "размораживания" потока исполнения директив в заданном режиме
 	HANDLE userThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
@@ -326,7 +340,9 @@ public:
 	{
 		emit changeMode(modeName);
 	}
-
+	void updateModuleList();
+	void testModules();
+	void getModulesStatus();
 private:
 	bool scResult;
 	QVariantList test_modules;

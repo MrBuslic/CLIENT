@@ -289,7 +289,7 @@ void EditorPage_ui::load_java_api()
 {
 	QFileInfo tmp_file_info(QCoreApplication::applicationDirPath()+"/prepared.api");
 	if (tmp_file_info.exists())
-		api_javascript->loadPrepared("prepared.api");
+		api_javascript->loadPrepared(QCoreApplication::applicationDirPath()+"/prepared.api");
 	else
 	{
 		QDir _dir(QCoreApplication::applicationDirPath()+"/operators");

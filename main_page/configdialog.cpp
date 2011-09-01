@@ -18,7 +18,7 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 
 	connect(ui.getStatusGroup()->getTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	ITCObject::Instance().getModulesStatus();
 }
 ConfigDialog::~ConfigDialog()
 {
@@ -58,5 +58,9 @@ void ConfigDialog::mkoMonitorError(const QString& error)
 }
 void ConfigDialog::initTest()
 {
+	ITCObject::Instance().updateModuleList();
+	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	ResetEvent(ITCObject::Instance().mainThreadStopExe);
 	init_dialog().exec();
+	ITCObject::Instance().getModulesStatus();
 }

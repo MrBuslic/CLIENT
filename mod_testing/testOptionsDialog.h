@@ -22,14 +22,6 @@ public:
 	typedef QHash<QString, QStringList> MODULES_LIST;
 
 	testOptionsDialog(QWidget* parent = 0);
-	
-	/**
-	 *	\brief Создание дерева модулей
-	 *
-	 *	Дерево модулей заполняется данными из #AppServer::Modules()
-	 */
-	void buildTree();
-
 	/**
 	 *	\brief Сохранение текущего выбора тестируемых модулей
 	 *

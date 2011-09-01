@@ -30,20 +30,20 @@ void init_dialog::test_mkpa()
 {
 	N = 0;
 	int count = 0;
-	testDialog.GetModulesForTest(count);
-
+	ITCObject::Instance().setModules(testDialog.GetModulesForTest(count));
 	ui.TestStarted(count);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	ITCObject::Instance().testModules();
 }
 //Функция запуска без тестирования МКПА
 void init_dialog::no_test_mkpa()
 {
-	reject();
+	accept();
 }
 
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
-	MKPASTATE::Instance().tested = true;
+	if(ITCObject::Instance().getModules().count()>0)
+		MKPASTATE::Instance().tested = true;
 	ui.NthTestFinished(++N,Msg);
 	LOGSMODEL::Instance().addLog(Msg);
 }

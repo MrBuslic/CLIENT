@@ -35,8 +35,9 @@ int main(int argc, char *argv[])
 
 	img.getDialog()->close();
 	if(init_dialog().exec() == QDialog::Rejected)
+		return 0;
+	if(!MKPASTATE::Instance().tested)
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
-	
 	
 	ConfigDialog dialog;
 	dialog.showMaximized();

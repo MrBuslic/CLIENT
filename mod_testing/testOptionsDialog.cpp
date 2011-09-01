@@ -21,15 +21,9 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 testOptionsDialog::testOptionsDialog(QWidget *parent) : QDialog(parent), ui(this)
 {
 	ui.setUpDialog();
-	buildTree();
+	ui.makeTree(ITCObject::Instance().getModules());
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
 	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
-}
-void testOptionsDialog::buildTree()
-{
-	//AppServer& srv = TheServer::Instance();
-
-	ui.makeTree(ITCObject::Instance().getModules());
 }
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )

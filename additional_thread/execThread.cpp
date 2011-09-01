@@ -10,7 +10,8 @@
 void mainExecThread::run()
 {
 		flag =true;
-		HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
+		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
+		::CoInitialize(0);
 		comappLib::MApplication srv;
 		QString connectParam = ITCObject::Instance().readServerConnectParam();
 		if(connectParam!="")
@@ -27,36 +28,48 @@ void mainExecThread::run()
 		ITCObject::Instance().setModules(srv.Modules());
 		SetEvent(ITCObject::Instance().connectToServer);
 
-		WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
-		ResetEvent(ITCObject::Instance().mainThreadStartExe);
-		srv.TestModules(ITCObject::Instance().getModules());
-
-		WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
-		ResetEvent(ITCObject::Instance().mainThreadStartExe);
-	
-		srv.getStatus();
-
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
-			
+			mutex.lock();
 			ResetEvent(ITCObject::Instance().mainThreadStartExe);
 			
-			if(!flag) break;
+			switch (mode)
+			{
+				case mth_exe_mode::TERMINATE:
+					flag = false;
+				break;
+				case mth_exe_mode::TEST_MODULES:
+					srv.TestModules(ITCObject::Instance().getModules());
+				break;
+				case mth_exe_mode::QUERY_MODULES_STATUS:
+					srv.getStatus();
+				break;
+				case mth_exe_mode::UPDATE_MODULES_LIST:
+				{
+					ITCObject::Instance().setModules(srv.Modules());
+					SetEvent(ITCObject::Instance().mainThreadStopExe);	
+				}
+				break;
+				default:
+				{
+					QString name;
+					QString head;
+					QVariantList values;
+					ITCObject::Instance().readStructure(name,head,values);
 
-			QString name;
-			QString head;
-			QVariantList values;
-			ITCObject::Instance().readStructure(name,head,values);
+					QString log_str = instruments::commandToStr(name,values);
+					LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
 
-			QString log_str = instruments::commandToStr(name,values);
-			LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
+					QVariant res = srv.dynamicCall(head.toAscii(),values);
+					instruments::makeProtocolMessage(log_str,res);
+					ITCObject::Instance().writeRes(res,log_str);
 
-			QVariant res = srv.dynamicCall(head.toAscii(),values);
-			instruments::makeProtocolMessage(log_str,res);
-			ITCObject::Instance().writeRes(res,log_str);
-
-			SetEvent(ITCObject::Instance().mainThreadStopExe);
+					SetEvent(ITCObject::Instance().mainThreadStopExe);
+				}
+			}	
+			mode = mth_exe_mode::NORMAL;
+			mutex.unlock();
 		}
 		::CoUninitialize();
 		this->finished();
@@ -64,7 +77,7 @@ void mainExecThread::run()
 
 void mainExecThread::stopThread()
 {
-	flag = false;
+	mode = mth_exe_mode::TERMINATE;
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
@@ -74,7 +87,14 @@ void mainExecThread::exe()
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	ResetEvent(ITCObject::Instance().mainThreadStopExe);
 }
+void mainExecThread::setMode(mth_exe_mode md)
+{
+	mutex.lock();
 
+	mode = md;
+
+	mutex.unlock();
+}
 void UserExecThread::run()
 {
 	typedef QMap<QString,QString> str_map;
@@ -274,8 +294,15 @@ void UserExecThread::stopThread()
 	SetEvent(ITCObject::Instance().userThreadExec);
 }
 
-DataStructure::DataStructure(QObject*parent):QObject(parent),mainThreadStopExe(CreateEventA(0,true,false,"mainThreadStopExe")),mainThreadStartExe(CreateEventA(0,true,false,"mainThreadStartExe")),userThreadExec(CreateEventA(0,true,false,"UserExecThread")),serverErrorEvent(CreateEventA(0,false,false,"serverErrorEvent")),connectToServer(CreateEventA(0,true,false,"connectToServer")),scResult(false)
-{
+DataStructure::DataStructure(QObject*parent):QObject(parent),
+											mainThreadStopExe(CreateEventA(0,true,false,"MThreadStopExe")),
+											mainThreadStartExe(CreateEventA(0,true,false,"MThreadStartExe")),
+											userThreadExec(CreateEventA(0,true,false,"UserExecThread")),
+											serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
+											connectToServer(CreateEventA(0,true,false,"ToServer")),
+											devicesStatus(CreateEventA(0,true,false,"Status")),
+											scResult(false)
+{	
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
 
@@ -333,7 +360,8 @@ void DataStructure::statusChangeToFile(const QString& time)
 	out<<"Дата: "+QDate::currentDate().toString("dd.MM.yyyy")+";Время: "+time+"\n";
 	QString str;
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
-		str+=MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"="+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"|";
+		str+=MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()
+			+"="+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"|";
 	str.chop(1);
 	out<<str+"\n";
 }
@@ -355,4 +383,19 @@ void DataStructure::readRes(QVariant& _serverResult, QString& _log_str)
 	_log_str = logStr;
 
 	mutex.unlock();
+}
+void DataStructure::updateModuleList()
+{
+	main_th.setMode(mth_exe_mode::UPDATE_MODULES_LIST);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
+void DataStructure::testModules()
+{
+	main_th.setMode(mth_exe_mode::TEST_MODULES);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
+void DataStructure::getModulesStatus()
+{
+	main_th.setMode(mth_exe_mode::QUERY_MODULES_STATUS);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
