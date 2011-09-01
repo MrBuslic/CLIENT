@@ -9,6 +9,7 @@
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
+#include "../common.h"
 
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};

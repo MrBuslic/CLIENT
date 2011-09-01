@@ -13,6 +13,15 @@ int main(int argc, char *argv[])
 
 	QApplication app(argc, argv);
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
+
+	commonLib::MonAppl monitorchik;
+	if(monitorchik.isNull())
+	{
+		int tmp =6;
+	}
+	//monitorchik.setControl();
+	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
