@@ -12,21 +12,28 @@ int main(int argc, char *argv[])
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
 	QApplication app(argc, argv);
-	ITCObject::Instance().writeServerConnectParam(argv[1]);
-
-	commonLib::MonAppl monitorchik;
-	if(argc == 3)
-		monitorchik.setControl(argv[2]);
-	if(monitorchik.isNull())
-	{
-		int tmp =6;
-	}
-	//monitorchik.setControl();
-	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
+
+	ITCObject::Instance().writeServerConnectParam(argv[1]);
+
+	commonLib::MonAppl monitorchik;
+	if(argc == 3)
+	{
+		QString con_str = QString(argv[2]) + QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
+		monitorchik.setControl(con_str);
+	}
+
+	if(monitorchik.isNull())
+	{
+		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
+	}
+	//monitorchik.setControl();
+	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+
+
 	MyLoadImage img;
 	img.getDialog()->show();
 	
