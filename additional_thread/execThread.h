@@ -333,7 +333,7 @@ public:
 	void readRes(QVariant& _serverResult, QString& _log_str);
 	void setModules(QVariantList _modules){test_modules = _modules;}
 	QVariantList getModules(){return test_modules;}
-	void writeServerConnectParam(QString param){serverConnectParam=param;}
+	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
 	QString readServerConnectParam(){return serverConnectParam;}
 	void setServerConnectResult(bool _scResult){scResult = _scResult;}
 	bool getServerConnectResult(){return scResult;}

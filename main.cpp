@@ -15,6 +15,8 @@ int main(int argc, char *argv[])
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 
 	commonLib::MonAppl monitorchik;
+	if(argc == 3)
+		monitorchik.setControl(argv[2]);
 	if(monitorchik.isNull())
 	{
 		int tmp =6;
