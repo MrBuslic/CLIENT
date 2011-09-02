@@ -3,8 +3,6 @@
 
 #include "confdlg_ui.h"
 #include "../logs/logs_model.h"
-#include "../monitor/mko_monitor.h"
-
 
 /**
  *	\brief ������� ���� ����������
@@ -19,7 +17,6 @@ public:
     ConfigDialog(QWidget* parent = 0);
 	~ConfigDialog();
 	confdlg_ui ui;
-	Mko_Monitor* mko_monitor;
 signals:
 	void pageChanged(QString);
 	void retBtnStatus(bool status);
@@ -38,18 +35,6 @@ public slots:
 	 *	\param previous - ���������� �������� ������
 	 */
 	void changePage(QListWidgetItem *current, QListWidgetItem *previous);
-	/**
-	*	\brief Формирование журнала
-	*	
-	*	\param str - строка с информацией
-	*/
-	void mko_log(const QString& str);
-	/**
-	 *	\brief Обработка ошибок монитора
-	 *	
-	 *	\param error - строка, содержащая информацию об ошибке
-	 */
-	void mkoMonitorError(const QString& error);
 };
 
 

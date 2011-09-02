@@ -47,7 +47,6 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 void testOptionsDialog::setTreeStates()
 {
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-
 	for(int i = 0; i < root->childCount(); i++)
 	{
 		QTreeWidgetItem* item = root->child(i);
@@ -69,7 +68,8 @@ void testOptionsDialog::setTreeStates()
 void testOptionsDialog::uncheckStates()
 {
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-
+	if(cur_modules.count()==0)
+		return;
 	for(int i = 0; i < root->childCount(); i++)
 	{
 		QTreeWidgetItem* item = root->child(i);
@@ -80,7 +80,8 @@ void testOptionsDialog::uncheckStates()
 void testOptionsDialog::checkStates()
 {
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-
+	if(cur_modules.count()==0)
+		return;
 	for(int i = 0; i < root->childCount(); i++)
 	{
 		QTreeWidgetItem* item = root->child(i);

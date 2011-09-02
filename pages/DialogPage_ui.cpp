@@ -51,20 +51,20 @@ void DialogPage_ui::setUpDialog()
 	modules_list->setMovement(QListView::Static);
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
-    modules_list->setMinimumSize(180,200);
+    modules_list->setMinimumSize(QApplication::desktop()->width()/5,200);
     modules_list->setFont(instruments::firstFont());
 	
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(modules_list);
 	main->setFixedHeight(230);
-	main->setMinimumWidth(700);
+	main->setMinimumWidth(QApplication::desktop()->width()/3);
 	QDockWidget* module_dock = new QDockWidget(main);
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_tree);
 	module_dock->setTitleBarWidget(path_lab);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(400);
+	module_dock->setMinimumWidth(QApplication::desktop()->width()/4);
 	horizontalLayout->addWidget(main);
 
 
@@ -74,8 +74,7 @@ void DialogPage_ui::setUpDialog()
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
     param_table->setModel(param_model);
-    param_table->setMinimumSize(QSize(500, 180));
-    param_table->setMaximumSize(QSize(16777215, 180));
+    param_table->setMinimumSize(QSize(QApplication::desktop()->width()/4+modules_list->width(), 180));
 	param_table->setFont(instruments::firstFont());
 
 	set_param_header();
@@ -88,8 +87,7 @@ void DialogPage_ui::setUpDialog()
     chosen_table = new QTableView(host_widget);
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
-    chosen_table->setMinimumSize(QSize(300, 180));
-    chosen_table->setMaximumSize(QSize(16777215, 180));
+    chosen_table->setMinimumSize(QSize(QApplication::desktop()->width()/4+modules_list->width(), 180));
     chosen_table->setFont(instruments::firstFont());
 	set_chosen_header();
 

@@ -11,15 +11,10 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		if(data->at(i) == QVariant()||data->at(i) == "")
 			data->replace(i,index.model()->data(index.model()->index(i,index.column())));
 	}
-	int i;
-	if(paramSingleMode)
-		i = paramIndex;
-	else
-		i= index.row();
-	int n = params->at(i)->matrix_params.count();
-	if(n>0)
+	int i = paramSingleMode ? paramIndex : index.row();
+	if(params->at(i)->matrix_params.count()>0)
 	{
- 		TableForDelegate *editor = new TableForDelegate;//(parent);
+		TableForDelegate *editor = new TableForDelegate;
 		return editor;
 	}
 	if(params->at(i)->fix_values.count()!=0)
@@ -90,11 +85,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
-	int i;
-	if(paramSingleMode)
-		i = paramIndex;
-	else
-		i= index.row();
+	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
@@ -133,11 +124,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
                   const QModelIndex &index) const
 {
-	int i;
-	if(paramSingleMode)
-		i = paramIndex;
-	else
-		i= index.row();
+	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
 		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
@@ -187,9 +174,21 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 }
 
 void MultiDelegate::updateEditorGeometry(QWidget *editor,
-    const QStyleOptionViewItem &option, const QModelIndex &/*index*/) const
+    const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-	 editor->setGeometry(option.rect);
+	int i = paramSingleMode ? paramIndex : index.row();
+	///Определяем место появления окна с таблицей через размер окна приложения и половину размера окна с таблицей
+	if(params->at(i)->matrix_params.count()>0)
+	{
+		int x = QApplication::desktop()->width()/2-editor->width()/2;
+		int y = QApplication::desktop()->height()/2-editor->height()/2;
+
+		QRect rect(x,y,editor->width(),editor->height());
+
+		editor->setGeometry(rect);
+	}
+	else
+		editor->setGeometry(option.rect);
 }
 
 void MultiDelegate::setParam(QList<com_param*>* _params)

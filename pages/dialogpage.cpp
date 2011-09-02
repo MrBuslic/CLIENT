@@ -29,7 +29,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	
 	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(addFilter(QString)),ui.getLogsListModel(),SLOT(AddFilter(QString)));
 	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(removeFilter(QString)),ui.getLogsListModel(),SLOT(RemoveFilter(QString)));
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeFilterStatus(bool)),ui.getLogsListModel(),SLOT(EnableFilter(bool)));
+	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeFilterStatus(bool)),ui.getLogsListModel(),SLOT(blockAll(bool)));
 	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 	
 	exe_timer = new QTimer(this);

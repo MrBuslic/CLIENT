@@ -34,14 +34,6 @@ HEADERS  = 	AppServer.h \
 			logs/logs_model.h \
 			logs/logwidget_ui.h \
 			logs/proxy.h \
-			omnibus_libary/omnibus.h \
-			omnibus_libary/defines.h \
-			omnibus_libary/OMNI_monitor.h \
-			omnibus_libary/OMNI_controller.h \
-			omnibus_libary/OMNI_abonent.h \
-			omnibus_libary/BTICARD.h \
-			omnibus_libary/BTI1553.h \
-			monitor/mko_monitor.h \
 			pages/autopage.h \
 			pages/AutoPage_ui.h \
 			pages/editorpage.h \
@@ -71,11 +63,6 @@ SOURCES  = 	main.cpp \
 			logs/logs_model.cpp \
 			logs/logwidget_ui.cpp \
 			logs/proxy.cpp \
-			omnibus_libary/OMNI_monitor.cpp \
-			omnibus_libary/OMNI_controller.cpp \
-			omnibus_libary/OMNI_abonent.cpp \
-			omnibus_libary/omnibus.cpp \
-			monitor/mko_monitor.cpp \
 			delegates/MultiComboBox.cpp \
 			pages/autopage.cpp \
 			pages/AutoPage_ui.cpp \

@@ -31,7 +31,7 @@ void init_dlg_ui::setUpDialog()
 
     host_widget->resize(700, 550);
     status_lab = new QLabel(host_widget);
-    status_lab->setGeometry(10, 530, 371, 16);
+    status_lab->setGeometry(10, 530, 550, 16);
     status_lab->setText("Тестирование МКПА...");
     status_lab->setHidden(true);
 

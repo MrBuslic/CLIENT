@@ -31,8 +31,13 @@ void init_dialog::test_mkpa()
 	N = 0;
 	int count = 0;
 	ITCObject::Instance().setModules(testDialog.GetModulesForTest(count));
-	ui.TestStarted(count);
-	ITCObject::Instance().testModules();
+	if(count>0)
+	{
+		ui.TestStarted(count);
+		ITCObject::Instance().testModules();
+	}
+	else
+		accept();
 }
 //Функция запуска без тестирования МКПА
 void init_dialog::no_test_mkpa()

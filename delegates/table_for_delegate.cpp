@@ -7,9 +7,8 @@
 TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 {
 	key = false;
-
+	installEventFilter(this);
 	setFont(instruments::firstFont());
-
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
 
@@ -166,3 +165,17 @@ void TableForDelegate::removeRow()
 	int n = tv->currentIndex().row();
 	tv_model->removeRow(n);
 }	
+bool TableForDelegate::eventFilter(QObject *object, QEvent *event)
+{
+	QMouseEvent* m = static_cast<QMouseEvent*>(event);
+	QRegion vrect = visibleRegion();
+
+	if((event->type() == QEvent::Hide)||(event->type() == QEvent::MouseMove)||(event->type() == QEvent::MouseButtonPress)||(event->type() == QEvent::MouseButtonRelease)||(event->type() == QEvent::MouseTrackingChange)||(event->type() == QEvent::MouseButtonDblClick))
+	{
+		if(!vrect.contains(m->pos()))
+			return false;
+	}
+	if(event->type() == QEvent::Close)
+		setReturnData();
+	return QWidget::eventFilter(object, event);
+}

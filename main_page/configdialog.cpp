@@ -10,19 +10,12 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	ui.setUpDialog();
 	
 	MKPASTATE::Instance().defaultData();
-	mko_monitor = new Mko_Monitor;
-	connect(mko_monitor, SIGNAL(mko_log(const QString&)), this, SLOT(mko_log(const QString&)));
-	//mko_monitor->start();
-	connect(mko_monitor,SIGNAL(omniBusError(const QString&)),this,SLOT(mkoMonitorError(const QString&)));
-	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
-
 	connect(ui.getStatusGroup()->getTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 
 	ITCObject::Instance().getModulesStatus();
 }
 ConfigDialog::~ConfigDialog()
 {
-	mko_monitor->end_thread();
 }
 
 void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previous)
@@ -47,15 +40,6 @@ void ConfigDialog::toPage(QString pageName)
 	ui.goToPage(pageName);
 }
 
-void ConfigDialog::mko_log(const QString &str)
-{
-	LOGSMODEL::Instance().addLog(str);
-}
-
-void ConfigDialog::mkoMonitorError(const QString& error)
-{
-	QMessageBox::critical(0,"Ошибка", error,QMessageBox::Ok);
-}
 void ConfigDialog::initTest()
 {
 	ITCObject::Instance().updateModuleList();

@@ -50,6 +50,9 @@ void AutoPage_ui::setUpDialog()
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_tree);
+	QLabel *hideTitle = new QLabel("Список ИОК");
+	hideTitle->setAlignment(Qt::AlignHCenter);
+	module_dock->setTitleBarWidget(hideTitle);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
 	module_dock->setMinimumWidth(600);
 	horizontalLayout->addWidget(main);
@@ -133,6 +136,7 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
 {
+	modules_tree_model->clear();
    /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QCoreApplication::applicationDirPath(),tr("XML Files (*.xml)"));*/
 	QStringList dirslist = QDir(QCoreApplication::applicationDirPath()+"/processes").entryList(QDir::NoDotAndDotDot|QDir::Dirs);
 	foreach(QString dirName,dirslist)

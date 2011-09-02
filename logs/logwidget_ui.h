@@ -30,24 +30,20 @@ private:
 	QItemSelectionModel* filter_tree_selection_model;
 	///Дерево фильтров
 	QTreeWidget *filter_tree;
+	QTreeWidgetItem* rootItem;
 	///Переключатель сообщений в режим протокол
 	QRadioButton *prot_radio;
 	///Переключатель сообщений в режим журнал
 	QRadioButton *log_radio;
-	//Добавление фильтра в дерево фильтров
-	QLineEdit *add_filter_edit;
 	///Окно ручного ввода фильтра
 	QLineEdit *filter_edit;
 	QCheckBox *contain_box;
 
 	QLabel *filter_lab;
 
-	QPushButton *savefilters_btn;
+
 	QPushButton *addfilter_btn;
 	QPushButton *removefilter_btn;
-	QPushButton *filterlog_btn;//применить
-	///Кнопка отключения фильтров
-	QPushButton *cancelfilter_btn;
 	///Кнопка сохранения сообщений
 	QPushButton *savelog_btn;
 	///Кнопка отчистки окна сообщений
@@ -61,8 +57,6 @@ private:
 
 	///Признак работы сообщений
 	bool logging;
-	///Признак работы фильтров
-	bool filtering;
 	///Предыдущее значение окна ввода фильтра
 	QString previousText;
 	/**
@@ -92,6 +86,8 @@ private:
 	*/
 	QTreeWidgetItem* findItem(QTreeWidgetItem* item, QString text);
 	void makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath);
+	void expandeFilterTree(QTreeWidgetItem* item);
+	void saveFilters();
 	/*QCheckBox *from_box;
 	QCheckBox *until_box;
 	QDateTimeEdit *from_edit;
@@ -108,7 +104,7 @@ public slots:
 	*/
 	void addUserFilter(QString text);
 	/**
-	*	\brief Функция обработки изменения состояния элемента в дереве фильтров
+	*	\brief Изменение списка по нажатию чекбокса 
 	*	\param item - указатель на раздела поиска
 	*	\param column - номер раздела дерева фильтров
 	*/
@@ -126,20 +122,11 @@ public slots:
 	*/
     void run_stop_logging();
 	/**
-	*	\brief Функция включения фильтров
-	*/
-    void filterlog_btn_clicked();
-	/**
-	*	\brief Функция отключения фильтров
-	*/
-    void cancelfilter_btn_clicked();
-	/**
 	*	\brief функция сохранения протокола
 	*/
     void savelog_btn_clicked();
 	void addfilter_btn_clicked();
 	void removefilter_btn_clicked();
-	void savefilters_btn_clicked();
 };
 
 #endif

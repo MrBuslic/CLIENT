@@ -41,6 +41,8 @@ private:
 	*	Используется при редактировании директив
 	*/
 	void addRowWithData(const QVariant& defaultData);
+protected:
+	bool eventFilter(QObject*object, QEvent *event);
 public slots:
 	/**
 	*	\brief Функция обработки нажатия кнопки добавить строку

@@ -83,6 +83,10 @@ public:
 	void recent_list_item_doubleclicked(const QModelIndex &index);
 	void recent_list_item_clicked(const QModelIndex &index);
 	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();};
+	/**
+	*	\brief Функция загрузки ИОК
+	*/
+	void load_logs_auto();
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;
@@ -115,10 +119,6 @@ private:
 	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);
 	Process* findProcess(const QModelIndex &index);
 	int findProcessIndex(QString type,QString name);
-	/**
-	*	\brief Функция загрузки модулей из XML файла
-	*/
-	void load_logs_auto();
 	void load_recent_list();
 	/**
 	*	\brief Функция создания заголовка таблицы отображения выбранных директив
