@@ -87,6 +87,7 @@ public:
 	*	\brief Функция загрузки ИОК
 	*/
 	void load_logs_auto();
+	QWidget* getLogsList(){return static_cast<QWidget*>(log_view);}
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;

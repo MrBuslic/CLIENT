@@ -8,11 +8,19 @@
 
 class LogView: public QListView
 {
+	Q_OBJECT
 public:
 	LogView(QWidget *parent=0);
 	MSortFilterProxyModel* getProxyModel();
 private:
+	bool scrolling;
 	MSortFilterProxyModel* proxyModel;
+public slots:
+	void scrollListToBot();
+	void setScroll(bool _scroll)
+	{
+		scrolling = _scroll;
+	}
 };
 
 /**
@@ -56,7 +64,7 @@ private:
     QGroupBox *filter_group;
 
 	///Признак работы сообщений
-	bool logging;
+	bool scrolling;
 	///Предыдущее значение окна ввода фильтра
 	QString previousText;
 	/**
@@ -72,13 +80,13 @@ private:
 	*	\param parent - указатель на раздел дерева фильтров
 	*	\param text - имя будущего элемента
 	*/
-	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent, QString text);
+	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent, QString text,Qt::CheckState checkstate);
 	/**
 	*	\brief Функция создания нового раздела дерева фильтров
 	*	\param parent - указатель на корневой раздел дерева фильтров
 	*	\param str - строка с именем будущего раздела и именами его эелментов (разделитель "/") из файла настроек
 	*/
-	void makelistbranch(QTreeWidgetItem* parent,QStringList str);
+	void makelistbranch(QTreeWidgetItem* parent,QStringList str,Qt::CheckState checkstate);
 	/**
 	*	\brief Функция поиска элемента в дереве фильтров
 	*	\param item - указатель на раздела поиска
@@ -96,7 +104,7 @@ signals:
 	void updateRadioState();
 	void addFilter(QString new_filter);
 	void removeFilter(QString del_filter);
-	void changeFilterStatus(bool status);
+	void changeScroll(bool scroll);
 public slots:
 	/**
 	*	\brief Функция добавления фильтра

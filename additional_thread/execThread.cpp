@@ -306,6 +306,10 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											devicesStatus(CreateEventA(0,true,false,"Status")),
 											scResult(false)
 {	
+
+	QDir appDir(QCoreApplication::applicationDirPath());
+	if(!appDir.exists("StatusLogs"))
+		appDir.mkdir("StatusLogs");
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
 

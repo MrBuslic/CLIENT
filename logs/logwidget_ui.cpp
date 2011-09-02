@@ -2,7 +2,7 @@
 #include <QTextStream>
 #include "../common_functions/instruments.h"
 
-LogView::LogView(QWidget *parent):QListView(parent)
+LogView::LogView(QWidget *parent):QListView(parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
 
@@ -14,16 +14,22 @@ LogView::LogView(QWidget *parent):QListView(parent)
 	setModel(proxyModel);
 
 	setFlow(QListView::TopToBottom);
-	connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(scrollToBottom()));
+	connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(scrollListToBot()));
 	connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),this,SLOT(scrollToBottom()));
 
 }
+void LogView::scrollListToBot()
+{
+	if(scrolling)
+		scrollToBottom();
+}
+
 MSortFilterProxyModel* LogView::getProxyModel()
 {
 	return proxyModel;
 }
 
-Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), logging(true)
+Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), scrolling(true)
 {
 	//setFixedHeight(400);
 	setTitle("Фильтрация сообщений");
@@ -137,27 +143,28 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 
 
 //Рекурсивная функция создания "ветки" дерева фильтров, по строке из настроек
-void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str)
+void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str,Qt::CheckState checkstate)
 {
 	QTreeWidgetItem* tmp_item = findItem(parent,str.at(0));
 	if(tmp_item->text(0)=="")
-		tmp_item = makeFilterTreeBranch(parent,str.at(0));
+		tmp_item = makeFilterTreeBranch(parent,str.at(0),checkstate);
 	str.removeAt(0);
 	if(str.count()!=0)
-		makelistbranch(tmp_item,str);
+		makelistbranch(tmp_item,str,checkstate);
 }
 
 //Функция создания "листа" на "ветке" дерева фильтров
-QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text)
+QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,Qt::CheckState checkstate)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
+	QString ss = parent->text(0);
 	if(item->text(0)=="")
 	{
-		QTreeWidgetItem* tmp_item = new QTreeWidgetItem(parent);
-		tmp_item->setFlags(tmp_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-		tmp_item->setCheckState(0,Qt::Unchecked);
-		tmp_item->setText(0, text);
-		return tmp_item;
+		item = new QTreeWidgetItem;(parent);
+		item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+		item->setCheckState(0,checkstate);
+		item->setText(0, text);
+		parent->addChild(item);
 	}
 	return item;
 }
@@ -173,7 +180,7 @@ void Log_Widget::makeFilterTree()
 	for(int i=0;i<str_list.count();i++)
 	{
 		QStringList internal_keys = str_list.at(i).split("/");
-		makelistbranch(rootItem,internal_keys);
+		makelistbranch(rootItem,internal_keys,Qt::Unchecked);
 	}
 }
 
@@ -192,9 +199,9 @@ void Log_Widget::radio_clicked()
 //Функция отключения журнала и протокола
 void Log_Widget::run_stop_logging()
 {
-	logging = !logging;
-	logging ? run_stop_logging_btn->setText("Приостановить") : run_stop_logging_btn->setText("Возобновить");
-	emit changeFilterStatus(logging);
+	scrolling = !scrolling;
+	emit changeScroll(scrolling);
+	scrolling ? run_stop_logging_btn->setText("Приостановить") : run_stop_logging_btn->setText("Возобновить");
 }
 
 //Функция добавления фильтра
@@ -239,9 +246,7 @@ void Log_Widget::addfilter_btn_clicked()
 		if(filter_tree->currentIndex() != QModelIndex())
 			item = filter_tree->currentItem();	
 	}
-	makelistbranch(item,internal_keys);
-	item->setCheckState(0,Qt::Checked);
-	previousText ="";
+	makelistbranch(item,internal_keys,Qt::Checked);
 	expandeFilterTree(item);
 	
 	saveFilters();

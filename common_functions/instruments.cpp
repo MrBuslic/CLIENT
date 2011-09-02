@@ -217,3 +217,8 @@ QVariant instruments::exe_com(const QString& name, const QString& head, const QV
 
 	return res;
 }
+void instruments::connectPageToLogWidget(QObject* signal_obj,QObject* slot_obj)
+{
+	QObject::connect(signal_obj,SIGNAL(addFilter(QString)),slot_obj,SLOT(AddFilter(QString)));
+	QObject::connect(signal_obj,SIGNAL(removeFilter(QString)),slot_obj,SLOT(RemoveFilter(QString)));
+}

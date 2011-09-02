@@ -27,9 +27,8 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
 	Loki::Field<1>(w_list.back()) = 2;
 	
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(addFilter(QString)),ui.getLogsListModel(),SLOT(AddFilter(QString)));
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(removeFilter(QString)),ui.getLogsListModel(),SLOT(RemoveFilter(QString)));
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeFilterStatus(bool)),ui.getLogsListModel(),SLOT(blockAll(bool)));
+	instruments::connectPageToLogWidget(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),ui.getLogsListModel());
+	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeScroll(bool)),ui.getLogsList(),SLOT(setScroll(bool)));
 	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 
 	exe_timer = new QTimer(this);

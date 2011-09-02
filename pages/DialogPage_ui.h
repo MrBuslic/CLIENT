@@ -137,7 +137,8 @@ public:
 	}
 	void searchListItemClicked(const QString &com_name);
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
-	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();};
+	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();}
+	QWidget* getLogsList(){return static_cast<QWidget*>(log_view);}
 private:
 	bool editQueueCommand;
 	///Подтверждение выполнения команды
