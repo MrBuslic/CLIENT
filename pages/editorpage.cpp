@@ -30,7 +30,7 @@ void EditorPage::newFile()
 void EditorPage::open()
 {
 	///	ИОК - программа "Информационное обеспечение контроля (испытаний) БКУПИ"
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", ".", "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", QCoreApplication::applicationDirPath()+"/processes", "Файлы ИОК(*.js);;Все файлы(*.*)");
 	if (!fileName.isEmpty())
 	{
 		QFile file(fileName);

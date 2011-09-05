@@ -36,11 +36,14 @@ int main(int argc, char *argv[])
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)
 		QMessageBox::critical(0,"Ошибка загрузки списка директив!",error_str,QMessageBox::Ok);
-
+	//Поток исполнения ждет пока не будет прочтен ХМЛ файл
 	SetEvent(ITCObject::Instance().userThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);
-	while(!ITCObject::Instance().allTryToConnectFinished()){QApplication::processEvents();}
+	while(!ITCObject::Instance().allTryToConnectFinished())
+	{
+		QApplication::processEvents();
+	}
 
 	if(!ITCObject::Instance().getServerConnectResult())
 		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);

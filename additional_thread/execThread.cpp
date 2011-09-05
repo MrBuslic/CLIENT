@@ -26,8 +26,9 @@ void mainExecThread::run()
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
-			mutex.lock();
 			ResetEvent(ITCObject::Instance().mainThreadStartExe);
+			
+			mutex.lock();
 			
 			switch (mode)
 			{
@@ -46,7 +47,7 @@ void mainExecThread::run()
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
 				}
 				break;
-				default:
+				case mth_exe_mode::NORMAL:
 				{
 					QString name;
 					QString head;
@@ -54,7 +55,6 @@ void mainExecThread::run()
 					ITCObject::Instance().readStructure(name,head,values);
 
 					QString log_str = instruments::commandToStr(name,values);
-
 					if(head=="")
 						break;
 					LOGSMODEL::Instance().addProtocol("Âûïîëíÿåòñÿ äèðåêòèâà "+log_str);
@@ -65,6 +65,8 @@ void mainExecThread::run()
 
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
+				break;
+				default:{}
 			}	
 			mode = mth_exe_mode::NORMAL;
 			mutex.unlock();
@@ -102,21 +104,20 @@ void UserExecThread::run()
 	fs_map.insert("ÑÒÎÏ",UserExecThread::stop);
 	fs_map.insert("ÂÛÏÎËÍÈÒÜ",UserExecThread::execScript);
 	fs_map.insert("ÂÂÅÑÒÈ",UserExecThread::inInform);
+	fs_map.insert("ALT",UserExecThread::alternative);
 
 	WaitForSingleObject(ITCObject::Instance().userThreadExec,INFINITE);
 	ResetEvent(ITCObject::Instance().userThreadExec);
 	
 	QScriptEngine eng;
 	str_map com_map = XMLReader::Instance().getCommands();
-
+	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
+		eng.globalObject().setProperty(i.key(),eng.newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
 	{
-		if(fs_map.contains(i.key()))
-			eng.globalObject().setProperty(i.key(),eng.newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
-		else
+		if(!fs_map.contains(i.key()))
 			connectDirectivesToEngine(&eng,i.key(),i.value());
 	}
-	
 	while(flag)
 	{
 		WaitForSingleObject(ITCObject::Instance().userThreadExec,INFINITE);
@@ -185,12 +186,13 @@ QScriptValue UserExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 	ITCObject::Instance().getUserExecThread()->stopEvaluate();
 	return true;
 }
+
 QScriptValue UserExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
 	QVariantList values;
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
-	QString fileName = ITCObject::Instance().getUserExecThread()->getCurPath()+"/"+values.at(0).toString();
+	QString fileName = ITCObject::Instance().getUserExecThread()->getCurPath()+"/"+values.at(0).toString()+".js";
 	ITCObject::Instance().getUserExecThread()->setCurPath(fileName.left(fileName.lastIndexOf('/')));
 	ITCObject::Instance().getUserExecThread()->delayCurrentCommand();
 	ITCObject::Instance().getUserExecThread()->setCurrentProgram(instruments::splitFile(fileName),fileName);
@@ -201,6 +203,18 @@ QScriptValue UserExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
 	return true;
 }
+QScriptValue UserExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
+{
+	QVariant res;
+	QString log_str;
+	ITCObject::Instance().readRes(res,log_str);
+	ITCObject::Instance().controlPanel(log_str);
+	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
+	ResetEvent(ITCObject::Instance().serverErrorEvent);
+	ITCObject::Instance().readRes(res,log_str);
+	return res.toBool();
+}
+
 QScriptValue UserExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {
 	QScriptValue params = ctx->callee().property("prototype");
@@ -216,17 +230,7 @@ QScriptValue UserExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 
 	QVariant res = instruments::exe_com(name,head,values,log_str);
 
-	if(res.isNull()||!res.toBool())
-	{
-		ITCObject::Instance().controlPanel(log_str);
-		WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
-		ResetEvent(ITCObject::Instance().serverErrorEvent);
-	}
-
-	if(ITCObject::Instance().getUserExecThread()->getLastRes().isNull())
-		ITCObject::Instance().getUserExecThread()->setLastRes(res);
-
-	return ITCObject::Instance().getUserExecThread()->getLastRes().toBool();
+	return res.toBool();
 }
 
 void UserExecThread::setCurrentProgram(QStringList program,QString fileName)
@@ -278,12 +282,9 @@ void UserExecThread::restartLC()
 {
 	QString log_str;
 
-	lastRes = instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),log_str);
+	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),log_str);
 
-	if(lastRes.isNull()||!lastRes.toBool())
-		ITCObject::Instance().controlPanel(log_str);
-	else 
-		SetEvent(ITCObject::Instance().serverErrorEvent);
+	SetEvent(ITCObject::Instance().serverErrorEvent);
 }
 
 void UserExecThread::stopThread()

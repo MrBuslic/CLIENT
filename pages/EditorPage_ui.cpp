@@ -399,7 +399,7 @@ bool EditorPage_ui::save()
 
 bool EditorPage_ui::saveAs()
 {
-    QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", ".", "Файлы ИОК(*.js);;Все файлы(*.*)");
+    QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", QCoreApplication::applicationDirPath()+"/processes", "Файлы ИОК(*.js);;Все файлы(*.*)");
     if (fileName.isEmpty())
         return false;
     filenames[cur_editor] = strippedName(fileName);

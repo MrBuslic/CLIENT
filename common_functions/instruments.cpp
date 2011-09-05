@@ -201,8 +201,8 @@ QString instruments::readFile(const QString& fileName)
 }
 QStringList instruments::splitFile(const QString& fileName)
 {
-	QStringList tmp_list = readFile(fileName).replace(';',";\n").split("\n",QString::SkipEmptyParts);
-	tmp_list.removeAll("\n");
+	QStringList tmp_list = readFile(fileName)/*.replace(';',";\n")*/.split("\n",QString::SkipEmptyParts);
+	//tmp_list.removeAll("\n");
 	return tmp_list;
 }
 QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str) 

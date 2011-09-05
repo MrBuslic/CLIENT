@@ -11,6 +11,7 @@
 #include "../AppServer.h"
 #include "../common.h"
 
+typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE};
@@ -99,17 +100,6 @@ public:
 	 */
 	int getMode(){return mode;}
 	/**
-	 *	\brief Задание конечного результата выполнения директивы.
-	 *	Используется при повторных попытках исполнения директивы (при предыдущих ошибках исполнения).
-	 *	\param _lastRes - конечный результат исполнения директивы
-	 */
-	void setLastRes(QVariant _lastRes){lastRes = _lastRes;}
-	/**
-	 *	\brief Получение конечного результата выполнения директивы.
-	 *	\return Возвращает конечный результат выполнения директивы
-	 */
-	QVariant getLastRes(){return lastRes;}
-	/**
 	 *	\brief Очистка очереди исполнения текущего командного файла
 	 */
 	void clearCurProgram(){currentProgram.clear();}
@@ -194,6 +184,7 @@ public:
 	*	\return Возвращает результат выполнения в ИП
 	*/
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
 public slots:
 	///Обработка кнопок меню с ошибкой исполнения команд на сервере в автоматическом режиме
 	/**
@@ -232,8 +223,6 @@ private:
 	QStringList currentProgram;
 	///Последняя исполненная директива
 	QVariantMap last_com;
-	///Конечный результат выполнения директивы
-	QVariant lastRes;
 	///Стек команд
 	QVariantList commandLIFO;
 	///Стек имен ИКМ
@@ -241,7 +230,7 @@ private:
 	//МИИП
 	QScriptEngine* engine;
 	///Список привязки имен функции перехвата команд из ИП с их реализацией
-	QMap<QString, QScriptEngine::FunctionSignature> fs_map;
+	str_fs_map fs_map;
 	///Подключение функции перехвата команд из ИП к МИИП
 	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
 };
