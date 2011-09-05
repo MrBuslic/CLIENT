@@ -6,25 +6,15 @@
 #include "../xmlreader/myxmlreader.h"
 #include "../MKPA_state.h"
 
-
 void mainExecThread::run()
 {
 		flag =true;
 		::CoInitialize(0);
 		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
-		commonLib::MonAppl monitorchik;
-
-		QString con_str = ITCObject::Instance().readMonitorConnectParam() + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
-		monitorchik.setControl(con_str);
-
-		ITCObject::Instance().setMonitorConnectResult(!monitorchik.isNull());
-
-		QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
-
 		comappLib::MApplication srv;
 
-		con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
+		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 		srv.setControl(con_str);
 
 		ITCObject::Instance().setServerConnectResult(!srv.isNull());
@@ -64,6 +54,9 @@ void mainExecThread::run()
 					ITCObject::Instance().readStructure(name,head,values);
 
 					QString log_str = instruments::commandToStr(name,values);
+
+					if(head=="")
+						break;
 					LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
 
 					QVariant res = srv.dynamicCall(head.toAscii(),values);
@@ -112,7 +105,7 @@ void UserExecThread::run()
 
 	WaitForSingleObject(ITCObject::Instance().userThreadExec,INFINITE);
 	ResetEvent(ITCObject::Instance().userThreadExec);
-
+	
 	QScriptEngine eng;
 	str_map com_map = XMLReader::Instance().getCommands();
 
@@ -313,7 +306,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 		appDir.mkdir("StatusLogs");
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
-
+	
 	u_th.start();
 	main_th.start();
 }

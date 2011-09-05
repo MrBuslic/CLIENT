@@ -335,12 +335,8 @@ public:
 	QVariantList getModules(){return test_modules;}
 	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
 	QString readServerConnectParam(){return serverConnectParam;}
-	void writeMonitorConnectParam(QString monitorParam){monitorConnectParam=monitorParam;}
-	QString readMonitorConnectParam(){return monitorConnectParam;}
 	void setServerConnectResult(bool _scResult){scResult = _scResult;}
 	bool getServerConnectResult(){return scResult;}
-	void setMonitorConnectResult(bool _mcResult){mcResult = _mcResult;}
-	bool getMonitorConnectResult(){return mcResult;}
 	void emitSignalChangeMode(QString modeName){emit changeMode(modeName);}
 	void updateModuleList();
 	void testModules();
@@ -348,11 +344,9 @@ public:
 private:
 	/// Флаг завершения всех попыток подключений
 	bool allConnections;
-	bool mcResult;
 	bool scResult;
 	QVariantList test_modules;
 	QString serverConnectParam;
-	QString monitorConnectParam;
 	QString logStr;
 	QVariant serverResult;
 	mainExecThread main_th;

@@ -36,6 +36,8 @@ public:
 	 */
 	void RestoreModules()
 	{
+		if(tmp_modules.count()==0)
+			return;
 		cur_modules = tmp_modules;
 		setTreeStates();
 	}

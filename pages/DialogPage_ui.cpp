@@ -93,13 +93,13 @@ void DialogPage_ui::setUpDialog()
 
 	horizontalLayout_3->addWidget(chosen_table);
 
-	//Лист логов (4-ая строка страницы) Еще не подрубил
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-	
+
 	log_view = new LogView();
 	
 	dock->setWidget(log_view);

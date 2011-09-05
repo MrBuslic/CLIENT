@@ -15,7 +15,7 @@ LogView::LogView(QWidget *parent):QListView(parent),scrolling(true)
 
 	setFlow(QListView::TopToBottom);
 	connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(scrollListToBot()));
-	connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),this,SLOT(scrollToBottom()));
+	connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),this,SLOT(scrollListToBot()));
 
 }
 void LogView::scrollListToBot()

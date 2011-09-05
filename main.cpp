@@ -9,21 +9,29 @@
 
 int main(int argc, char *argv[])
 {
-	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
+	HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-	
-	if(argc==3)
-		ITCObject::Instance().writeMonitorConnectParam(argv[2]);
+
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 
 	MyLoadImage img;
 	img.getDialog()->show();
 	
+	commonLib::MonAppl monitorchik;
+	if(argc==3)
+	{	
+		QString con_str = QString(argv[2]) + QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
+		monitorchik.setControl(con_str);
+	}
+	if(monitorchik.isNull())
+		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
+	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)
@@ -32,11 +40,8 @@ int main(int argc, char *argv[])
 	SetEvent(ITCObject::Instance().userThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);
-
 	while(!ITCObject::Instance().allTryToConnectFinished()){QApplication::processEvents();}
 
-	if(!ITCObject::Instance().getMonitorConnectResult())
-		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
 	if(!ITCObject::Instance().getServerConnectResult())
 		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
 
@@ -51,5 +56,7 @@ int main(int argc, char *argv[])
 
 	instruments::make_JSDescription();
 
-	return 	app.exec();
+	int ret_exe = app.exec();
+	::CoUninitialize();
+	return ret_exe;
 }
