@@ -10,26 +10,28 @@
 void mainExecThread::run()
 {
 		flag =true;
-		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 		::CoInitialize(0);
+		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
+
+		commonLib::MonAppl monitorchik;
+
+		QString con_str = ITCObject::Instance().readMonitorConnectParam() + "{e05be27a-d9b9-4898-9589-5008b0cbed55}";
+		monitorchik.setControl(con_str);
+
+		ITCObject::Instance().setMonitorConnectResult(!monitorchik.isNull());
+
+		QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+
 		comappLib::MApplication srv;
-		QString connectParam = ITCObject::Instance().readServerConnectParam();
-		if(connectParam!="")
-		{
-			QString con_str = connectParam + QString("{b50a71db-c4a7-4551-8d14-49983566afee}");
-			srv.setControl(con_str);
-		}
-		if(srv.isNull())
-		{
-			SetEvent(ITCObject::Instance().connectToServer);
-			return;
-		}
-		else
-			ITCObject::Instance().setServerConnectResult(true);
+
+		con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
+		srv.setControl(con_str);
+
+		ITCObject::Instance().setServerConnectResult(!srv.isNull());
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		ITCObject::Instance().setModules(srv.Modules());
-		SetEvent(ITCObject::Instance().connectToServer);
+		ITCObject::Instance().acceptConnection();
 
 		while(flag)
 		{
@@ -302,9 +304,8 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStartExe(CreateEventA(0,true,false,"MThreadStartExe")),
 											userThreadExec(CreateEventA(0,true,false,"UserExecThread")),
 											serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
-											connectToServer(CreateEventA(0,true,false,"ToServer")),
 											devicesStatus(CreateEventA(0,true,false,"Status")),
-											scResult(false)
+											allConnections(false)
 {	
 
 	QDir appDir(QCoreApplication::applicationDirPath());

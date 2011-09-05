@@ -16,19 +16,18 @@ public:
 	MyLoadImage()
 	{
 		startDialog = new QDialog(0,Qt::SplashScreen);
-		startDialog->setFixedSize(220,250);
 			
 		QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
 
 		QLabel* lab = new QLabel(" Поиск сервера...");
 		lab->setFont(instruments::firstFont());
-		lab->setFixedWidth(220);
-
+		lab->setAlignment(Qt::AlignHCenter);
 
 		QLabel* label = new QLabel;
 
 		QMovie *movie = new QMovie(":images/loading.gif");
 		label->setMovie(movie);
+		label->setAlignment(Qt::AlignHCenter);
 		movie->start();
 
 		v_layout->addWidget(lab);

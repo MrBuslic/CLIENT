@@ -16,23 +16,10 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-
+	
+	if(argc==3)
+		ITCObject::Instance().writeMonitorConnectParam(argv[2]);
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
-
-	commonLib::MonAppl monitorchik;
-	if(argc == 3)
-	{
-		QString con_str = QString(argv[2]) + QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-		monitorchik.setControl(con_str);
-	}
-
-	if(monitorchik.isNull())
-	{
-		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
-	}
-	//monitorchik.setControl();
-	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
-
 
 	MyLoadImage img;
 	img.getDialog()->show();
@@ -45,9 +32,11 @@ int main(int argc, char *argv[])
 	SetEvent(ITCObject::Instance().userThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);
-	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
-	ResetEvent(ITCObject::Instance().connectToServer);
 
+	while(!ITCObject::Instance().allTryToConnectFinished()){QApplication::processEvents();}
+
+	if(!ITCObject::Instance().getMonitorConnectResult())
+		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
 	if(!ITCObject::Instance().getServerConnectResult())
 		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
 

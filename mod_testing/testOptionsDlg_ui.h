@@ -19,7 +19,7 @@ public:
 	{
 		
 		host_widget->setWindowTitle("Список тестов МКПА");
-		host_widget->setFixedSize(500,435);
+		host_widget->setFixedSize(522,435);
 		host_widget->setFont(instruments::firstFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(1);

@@ -272,8 +272,8 @@ public:
 	HANDLE mainThreadStartExe;
 	///Событие завершения исполнения директивы главным потоком
 	HANDLE mainThreadStopExe;
-	///Событие завершения подключения сервера
-	HANDLE connectToServer;
+	bool allTryToConnectFinished(){return allConnections;}
+	void acceptConnection(){allConnections = true;}
 	/**
 	 *	\brief подача сигнала на выдачу интерфейса с альтернативами. 
 	 *	Выводится при появлении события ошибки на сервере.
@@ -335,19 +335,24 @@ public:
 	QVariantList getModules(){return test_modules;}
 	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
 	QString readServerConnectParam(){return serverConnectParam;}
+	void writeMonitorConnectParam(QString monitorParam){monitorConnectParam=monitorParam;}
+	QString readMonitorConnectParam(){return monitorConnectParam;}
 	void setServerConnectResult(bool _scResult){scResult = _scResult;}
 	bool getServerConnectResult(){return scResult;}
-	void emitSignalChangeMode(QString modeName)
-	{
-		emit changeMode(modeName);
-	}
+	void setMonitorConnectResult(bool _mcResult){mcResult = _mcResult;}
+	bool getMonitorConnectResult(){return mcResult;}
+	void emitSignalChangeMode(QString modeName){emit changeMode(modeName);}
 	void updateModuleList();
 	void testModules();
 	void getModulesStatus();
 private:
+	/// Флаг завершения всех попыток подключений
+	bool allConnections;
+	bool mcResult;
 	bool scResult;
 	QVariantList test_modules;
 	QString serverConnectParam;
+	QString monitorConnectParam;
 	QString logStr;
 	QVariant serverResult;
 	mainExecThread main_th;
