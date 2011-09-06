@@ -123,7 +123,7 @@ void DialogPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_4);
 	current_command = NULL;
 
-	multidelegate = new MultiDelegate(host_widget);
+	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 
 	load_logs_dialog();
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -131,6 +131,7 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
+	QObject::connect(multidelegate,SIGNAL(blocked(bool)),host_widget,SLOT(setDisabled(bool)));
 	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
 	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),log_view,SLOT(scrollToBottom()));
 	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),log_view,SLOT(scrollToBottom()));

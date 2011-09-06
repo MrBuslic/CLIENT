@@ -14,6 +14,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
+		emit blocked(true);
 		TableForDelegate *editor = new TableForDelegate;
 		return editor;
 	}
@@ -38,6 +39,8 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 			editor->setMinimum(params->at(i)->leftlimit.toInt());
 		if(params->at(i)->rightlimit!="")
 			editor->setMaximum(params->at(i)->rightlimit.toInt());
+		else
+			editor->setMaximum(10000);
 		if(params->at(i)->step!="")
 			editor->setSingleStep(params->at(i)->step.toInt());
 		if(params->at(i)->description == "")
@@ -132,6 +135,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		QVariant tmp = tableFD->returnData();
 		data->replace(i,tmp);
 		model->setData(index,instruments::variantListToString(data->at(i).toList()),Qt::EditRole);
+		emit blocked(false);
 		return emit changeData();
 	}
 	if(params->at(i)->fix_values.count()!=0)

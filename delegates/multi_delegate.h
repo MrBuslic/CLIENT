@@ -102,6 +102,7 @@ private:
 	QList<com_param*>* params;
 signals:
 	void changeData() const;
+	void blocked(bool block) const;
 };
 
 #endif
