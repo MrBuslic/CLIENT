@@ -160,7 +160,7 @@ void AutoPage::setDebugStatus()
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(!line.contains("НЕ НОРМА"))
+	if(line.contains("НЕ НОРМА"))
 		isNormal = false;
 	dataListForProtocol.append(line);
 }
@@ -171,7 +171,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 	ui.deleteProcessFromChosenModel(0);
 	QString protDN = "Протоколы";
 	QString status_str = isNormal ? "Успешно": "Ошибка";
-	QString tmp_str = QDateTime::currentDateTime().toString("dd.MM.yyyy_HH.mm.ss_")+status_str+".log";
+	QString tmp_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_")+status_str+".log";
 	QString fileName = appDir.path()+"/"+protDN+"/"+processName+"_"+tmp_str;
 	
 	if(!appDir.exists(protDN))

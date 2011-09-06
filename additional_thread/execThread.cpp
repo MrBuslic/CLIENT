@@ -26,9 +26,8 @@ void mainExecThread::run()
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
-			ResetEvent(ITCObject::Instance().mainThreadStartExe);
-			
 			mutex.lock();
+			ResetEvent(ITCObject::Instance().mainThreadStartExe);
 			
 			switch (mode)
 			{
@@ -47,26 +46,25 @@ void mainExecThread::run()
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
 				}
 				break;
-				case mth_exe_mode::NORMAL:
+				default:
 				{
 					QString name;
 					QString head;
 					QVariantList values;
 					ITCObject::Instance().readStructure(name,head,values);
+					if(head!="")
+					{
+						QString log_str = instruments::commandToStr(name,values);
+						
+						LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
 
-					QString log_str = instruments::commandToStr(name,values);
-					if(head=="")
-						break;
-					LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
-
-					QVariant res = srv.dynamicCall(head.toAscii(),values);
-					instruments::makeProtocolMessage(log_str,res);
-					ITCObject::Instance().writeRes(res,log_str);
-
+						QVariant res = srv.dynamicCall(head.toAscii(),values);
+						instruments::makeProtocolMessage(log_str,res);
+						ITCObject::Instance().writeRes(res,log_str);
+					}
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
+			
 				}
-				break;
-				default:{}
 			}	
 			mode = mth_exe_mode::NORMAL;
 			mutex.unlock();

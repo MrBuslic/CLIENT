@@ -25,6 +25,8 @@ namespace instruments{
 	QStringList splitFile(const QString& fileName);
 	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str);
 	void connectPageToLogWidget(QObject* signal_obj, QObject* slot_obj);
+	bool checkCommandParams(const QVariantList& params);
+	bool makeParamInputCriticalMsg(const QVariantList& params);
 }
 
 #endif

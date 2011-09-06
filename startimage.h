@@ -8,6 +8,7 @@ class MyLoadImage
 {
 private:
 	QDialog*  startDialog;
+	QLabel* lab;
 public:
 	QWidget* getDialog()
 	{
@@ -19,7 +20,7 @@ public:
 			
 		QVBoxLayout * v_layout = new QVBoxLayout(startDialog);
 
-		QLabel* lab = new QLabel(" Поиск сервера...");
+		lab = new QLabel("Подключение к монитору МКО");
 		lab->setFont(instruments::firstFont());
 		lab->setAlignment(Qt::AlignHCenter);
 
@@ -34,6 +35,7 @@ public:
 		v_layout->addWidget(label);
 		startDialog->setWindowOpacity(0.5);
 		startDialog->setStyleSheet("background: white");
-	}	
+	}
+	void setLabelText(QString newText){lab->setText(newText);}
 };
 #endif

@@ -41,7 +41,8 @@ void AutoPage_ui::setUpDialog()
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
     recent_list->setFont(instruments::firstFont());
-	
+	recent_list->setToolTip("Ãîä.Ìåñÿö.Äåíü_Ðåçóëüòàò/ÈÎÊ");
+
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(recent_list);
 	main->setFixedHeight(230);

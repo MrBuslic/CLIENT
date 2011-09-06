@@ -1,5 +1,6 @@
 #ifndef MULTI_DELEGATE_H
 #define	MULTI_DELEGATE_H
+
 #include <QtCore>
 #include <QtGui>
 #include "../tmp/modcompar.h"
@@ -12,6 +13,8 @@
 	 *	- Окошко счетчика для целых чисел
 	 *	- Окошко счетчика для цдествительных чисел
 	 */
+
+
 class MultiDelegate : public QItemDelegate
 {
     Q_OBJECT

@@ -222,3 +222,29 @@ void instruments::connectPageToLogWidget(QObject* signal_obj,QObject* slot_obj)
 	QObject::connect(signal_obj,SIGNAL(addFilter(QString)),slot_obj,SLOT(AddFilter(QString)));
 	QObject::connect(signal_obj,SIGNAL(removeFilter(QString)),slot_obj,SLOT(RemoveFilter(QString)));
 }
+
+bool instruments::checkCommandParams(const QVariantList& params)
+{
+	bool checkResult = true;
+
+	foreach(QVariant val,params)
+	{
+		if(!checkResult)
+			break;
+		if(val.canConvert<QVariantList>())
+			checkResult = checkCommandParams(val.toList());
+		else
+			checkResult = (val.toString()!="");
+	}		
+	return checkResult;
+}
+bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
+{
+	if(checkCommandParams(params))
+		return true;
+	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
+	msg.setFont(instruments::firstFont());
+	msg.addButton(new QPushButton("Разрешить"),QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Запретить"),QMessageBox::RejectRole);
+	return !(msg.exec());
+}

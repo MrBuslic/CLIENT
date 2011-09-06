@@ -11,7 +11,7 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 	setFont(instruments::firstFont());
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
-
+	
 	acceptButton = new QPushButton("Подтвердить");
 	acceptButton->setFixedWidth(130);
 
@@ -52,6 +52,7 @@ void TableForDelegate::setReturnData()
 {	
 	int rowCount = tv_model->invisibleRootItem()->rowCount();
 	int columnCount = tv_model->columnCount();
+	ret_values.clear();
 	if(columnCount==1)
 		for(int i=0;i<rowCount;i++)
 			ret_values.push_back(tv_model->data(tv_model->index(i,0)));
@@ -91,8 +92,13 @@ void TableForDelegate::setReturnData()
 			}
 		}
 	}
-	tv_model->clear();
-	close();
+	setEnabled(false);
+	if(instruments::makeParamInputCriticalMsg(ret_values))
+	{
+		tv_model->clear();
+		close();
+	}
+	setEnabled(true);
 }
 void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
@@ -163,19 +169,15 @@ QVariantList TableForDelegate::returnData()
 void TableForDelegate::removeRow()
 {
 	int n = tv->currentIndex().row();
-	tv_model->removeRow(n);
+	if(n>0)
+		tv_model->removeRow(n);
 }	
 bool TableForDelegate::eventFilter(QObject *object, QEvent *event)
 {
-	QMouseEvent* m = static_cast<QMouseEvent*>(event);
-	QRegion vrect = visibleRegion();
-
-	if((event->type() == QEvent::Hide)||(event->type() == QEvent::MouseMove)||(event->type() == QEvent::MouseButtonPress)||(event->type() == QEvent::MouseButtonRelease)||(event->type() == QEvent::MouseTrackingChange)||(event->type() == QEvent::MouseButtonDblClick))
+	if(((event->type() == QEvent::Hide)||(event->type() == QEvent::HideToParent)||(event->type() == QEvent::Close)) && (ret_values.count()==0))
 	{
-		if(!vrect.contains(m->pos()))
-			return false;
-	}
-	if(event->type() == QEvent::Close)
 		setReturnData();
+		return false;
+	}
 	return QWidget::eventFilter(object, event);
 }

@@ -28,9 +28,13 @@ int main(int argc, char *argv[])
 		QString con_str = QString(argv[2]) + QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
 		monitorchik.setControl(con_str);
 	}
+	img.setLabelText(" Поиск сервера...");
 	if(monitorchik.isNull())
 		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
+
 	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+
+	
 
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);

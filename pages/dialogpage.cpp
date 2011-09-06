@@ -124,11 +124,15 @@ void DialogPage::exec_btn_clicked()
 	}
 	else
 	{
+		QVariantList tmp_list = ui.getCommandValues();
+		if(!instruments::makeParamInputCriticalMsg(tmp_list)&&ui.getParamModelCount()>0)
+			return;
 		if(makeEmptyCommand())
 		{
 			emit changeButtonsStatus(false);
-			commandQueue.at(0)->values = ui.getCommandValues();
+			commandQueue.at(0)->values = tmp_list;
 			commandQueue.at(0)->time_delay = 0;
+
 			exe_timer->start(commandQueue.at(0)->time_delay);
 		}
 		else
@@ -139,14 +143,18 @@ void DialogPage::add_btn_clicked()
 {
 	CProcess* prc = new CProcess;
 	prc->com = ui.getCommand();
-	prc->values = ui.getCommandValues();
 	if(prc->com!=NULL)
 	{
-		ui.addCommandToQueue(ui.getCommand()->name);
-		commandQueue.push_back(prc);
+		QVariantList tmp_list = ui.getCommandValues();
+		if(instruments::makeParamInputCriticalMsg(tmp_list)||ui.getParamModelCount()==0)
+		{
+			prc->values = tmp_list;
+			ui.addCommandToQueue(ui.getCommand()->name);
+			commandQueue.push_back(prc);
+			return;
+		}
 	}
-	else
-		delete prc;
+	delete prc;
 }
 void DialogPage::clear_btn_clicked()
 {
