@@ -14,6 +14,36 @@
 	 *	- Окошко счетчика для цдествительных чисел
 	 */
 
+class HexLineEdit : public QLineEdit
+{
+	Q_OBJECT;
+public: 
+	HexLineEdit(QWidget *parent=0):QLineEdit(parent)
+	{
+		QRegExp rx("[A-Fa-f0-9]");
+		QRegExpValidator v(rx, 0);
+		setValidator(&v);
+		connect(this,SIGNAL(textChanged(QString)),this,SLOT(checkMinMax(QString)));
+	}
+	void setMaxValue(int val){maxVal = val;}
+	void setMinValue(int val){minVal = val;}
+private:
+	int maxVal;
+	int minVal;
+public slots:
+	void checkMinMax(const QString& text)
+	{
+		int value = text.toInt(0,16);
+		QString str = "0x";
+		if(value<minVal)
+			value = minVal;
+		if(value>maxVal)
+			value = maxVal;
+		if(value<16)
+			str+="0";
+		setText(str+QString::number(value,16).toUpper());
+	}
+};
 
 class MultiDelegate : public QItemDelegate
 {

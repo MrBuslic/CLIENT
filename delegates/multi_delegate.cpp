@@ -34,25 +34,21 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		QSpinBox *editor = new QSpinBox(parent);
+
+		HexLineEdit* editor = new HexLineEdit(parent);
 		if(params->at(i)->leftlimit!="")
-			editor->setMinimum(params->at(i)->leftlimit.toInt());
-		if(params->at(i)->rightlimit!="")
-			editor->setMaximum(params->at(i)->rightlimit.toInt());
+			editor->setMinValue(params->at(i)->leftlimit.toInt(0,16));
 		else
-			editor->setMaximum(10000);
-		if(params->at(i)->step!="")
-			editor->setSingleStep(params->at(i)->step.toInt());
-		if(params->at(i)->description == "")
-			editor->setToolTip("Введите значение в пределах от "
-							   +params->at(i)->leftlimit+" до "
-							   +params->at(i)->rightlimit+" с точностью до "
-							   +params->at(i)->step);
+			editor->setMinValue(0);
+		if(params->at(i)->rightlimit!="")
+			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,16));
+		else
+			editor->setMaxValue(255);
 		if(data->at(i) != "")
-			editor->setValue(data->at(i).toInt());
+			editor->setText(QString::number(index.data(i).toInt(), 16).toUpper());
 		else
 			if(params->at(i)->default_value != "")
-				editor->setValue(params->at(i)->default_value.toInt());
+				editor->setText(QString::number(params->at(i)->default_value.toInt(), 16).toUpper());
 		return editor;
 	}
 	if(params->at(i)->param_type == "вещественное")
@@ -109,8 +105,8 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-		spinbox->setValue(index.data().toInt());
+		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
+		lineedit->setText(QString::number(index.data(i).toInt(), 16).toUpper());
 		return;
 	}
 	if(params->at(i)->param_type == "вещественное")
@@ -159,9 +155,9 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		QSpinBox *spinbox = static_cast<QSpinBox*>(editor);
-		data->replace(i,spinbox->value());
-		model->setData(index,data->at(i), Qt::EditRole);
+		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
+		data->replace(i,lineedit->text().toInt(0,16));
+		model->setData(index,lineedit->text(), Qt::EditRole);
 		return emit changeData();
 	}
 	if(params->at(i)->param_type == "вещественное")

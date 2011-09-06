@@ -133,8 +133,6 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
 	QObject::connect(multidelegate,SIGNAL(blocked(bool)),host_widget,SLOT(setDisabled(bool)));
 	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
-	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),log_view,SLOT(scrollToBottom()));
-	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),log_view,SLOT(scrollToBottom()));
 }
 void DialogPage_ui::set_param_header()
 {

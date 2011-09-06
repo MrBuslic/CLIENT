@@ -33,7 +33,6 @@ public:
 
 		v_layout->addWidget(lab);
 		v_layout->addWidget(label);
-		startDialog->setWindowOpacity(0.5);
 		startDialog->setStyleSheet("background: white");
 	}
 	void setLabelText(QString newText){lab->setText(newText);}
