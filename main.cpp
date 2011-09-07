@@ -34,8 +34,6 @@ int main(int argc, char *argv[])
 
 	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
 
-	
-
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)

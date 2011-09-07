@@ -87,6 +87,7 @@ public:
 	*	\brief Функция смены типа выводимых сообщений
 	*/
 	void setProtocolType(bool);
+	bool getProtocolType();
 private:
 	/**
 	*	\brief Функция формирования списка, выводимого на экран

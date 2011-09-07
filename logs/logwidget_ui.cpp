@@ -2,7 +2,7 @@
 #include <QTextStream>
 #include "../common_functions/instruments.h"
 
-LogView::LogView(QWidget *parent):QListView(parent),scrolling(true)
+LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
 
@@ -24,14 +24,15 @@ void LogView::scrollListToBot()
 		scrollToBottom();
 }
 
-MSortFilterProxyModel* LogView::getProxyModel()
+Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent), scrolling(true)
 {
-	return proxyModel;
-}
+	logsList = static_cast<LogView*>(_logsList);
 
-Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), scrolling(true)
-{
-	//setFixedHeight(400);
+	connect(this,SIGNAL(changeScroll(bool)),logsList,SLOT(setScroll(bool)));
+	connect(this,SIGNAL(addFilter(QString)),logsList->model(),SLOT(AddFilter(QString)));
+	connect(this,SIGNAL(removeFilter(QString)),logsList->model(),SLOT(RemoveFilter(QString)));
+	connect(_parent, SIGNAL(updateRadioState()),this,SLOT(updateFilters()));
+
 	setTitle("Фильтрация сообщений");
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
@@ -99,7 +100,6 @@ Log_Widget::Log_Widget(QWidget *parent): QGroupBox(parent), scrolling(true)
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
     connect(prot_radio, SIGNAL(toggled(bool)), this, SLOT(radio_clicked()));
-	connect(this,SIGNAL(updateRadioState()),this,SLOT(radio_clicked()));
     connect(clearlog_btn, SIGNAL(clicked()), this, SLOT(clearlog_btn_clicked()));
     connect(run_stop_logging_btn, SIGNAL(clicked()), this, SLOT(run_stop_logging()));
     connect(savelog_btn, SIGNAL(clicked()), this, SLOT(savelog_btn_clicked()));
@@ -143,21 +143,23 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 
 
 //Рекурсивная функция создания "ветки" дерева фильтров, по строке из настроек
-void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str,Qt::CheckState checkstate)
+void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,Qt::CheckState checkstate)
 {
-	QTreeWidgetItem* tmp_item = findItem(parent,str.at(0));
+	QString tmp_str = str_list.at(0);
+	if(chosenFiltersList.contains(tmp_str))
+		checkstate = Qt::Checked;
+	QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
 	if(tmp_item->text(0)=="")
-		tmp_item = makeFilterTreeBranch(parent,str.at(0),checkstate);
-	str.removeAt(0);
-	if(str.count()!=0)
-		makelistbranch(tmp_item,str,checkstate);
+		tmp_item = makeFilterTreeBranch(parent,tmp_str,checkstate);
+	str_list.removeAt(0);
+	if(str_list.count()!=0)
+		makelistbranch(tmp_item,str_list,checkstate);
 }
 
 //Функция создания "листа" на "ветке" дерева фильтров
 QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,Qt::CheckState checkstate)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
-	QString ss = parent->text(0);
 	if(item->text(0)=="")
 	{
 		item = new QTreeWidgetItem;(parent);
@@ -165,6 +167,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 		item->setCheckState(0,checkstate);
 		item->setText(0, text);
 		parent->addChild(item);
+		filter_tree_itemChanged(item,0);
 	}
 	return item;
 }
@@ -176,12 +179,18 @@ void Log_Widget::makeFilterTree()
 	rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 	rootItem->setText(0, "Фильтры");
 
+	QSettings tmp_settings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini",QSettings::IniFormat,this);
+	chosenFiltersList = tmp_settings.allKeys();
+
 	QStringList str_list = LOGSMODEL::Instance().getFilterSettings()->allKeys();
+	
 	for(int i=0;i<str_list.count();i++)
-	{
+	{	
 		QStringList internal_keys = str_list.at(i).split("/");
 		makelistbranch(rootItem,internal_keys,Qt::Unchecked);
 	}
+	
+
 }
 
 //Функция очистки окна вывода сообщений
@@ -292,4 +301,13 @@ void Log_Widget::makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& 
 		for(int i=0;i<item->childCount();i++)
 			makeFilterPath(item->child(i),path+item->child(i)->text(0),filtersPath);		
 	}
+}
+void Log_Widget::updateFilters()
+{
+	filter_tree->clear();
+	makeFilterTree();
+	if(LOGSMODEL::Instance().getProtocolType())
+		prot_radio->setChecked(true);
+	else
+		log_radio->setChecked(true);
 }

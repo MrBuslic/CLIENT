@@ -38,6 +38,7 @@ signals:
 	void updateRadioState();
 	void retBtnStatus(bool status);
 public slots:
+	void showTable(com_param* param,QVariant value);
 	void finishComExec();
 	void updateLogsMode(QString text);
 	/**

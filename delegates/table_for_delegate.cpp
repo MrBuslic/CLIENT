@@ -4,10 +4,9 @@
 
 
 
-TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
+TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent)
 {
 	key = false;
-	installEventFilter(this);
 	setFont(instruments::firstFont());
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
@@ -45,7 +44,8 @@ TableForDelegate::TableForDelegate(QWidget *parent): QWidget(parent)
 
 	new QShortcut(QKeySequence("Ctrl+A"),addButton,SIGNAL(clicked()));
 	new QShortcut(QKeySequence("Ctrl+D"),removeButton,SIGNAL(clicked()));
-	show();
+	
+	connect(this,SIGNAL(rejected()),this,SLOT(setReturnData()));
 }
 
 void TableForDelegate::setReturnData()
@@ -96,7 +96,7 @@ void TableForDelegate::setReturnData()
 	if(instruments::makeParamInputCriticalMsg(ret_values))
 	{
 		tv_model->clear();
-		close();
+		accept();
 	}
 	setEnabled(true);
 }
@@ -172,12 +172,3 @@ void TableForDelegate::removeRow()
 	if(n>0)
 		tv_model->removeRow(n);
 }	
-bool TableForDelegate::eventFilter(QObject *object, QEvent *event)
-{
-	if(((event->type() == QEvent::Hide)||(event->type() == QEvent::HideToParent)||(event->type() == QEvent::Close)) && (ret_values.count()==0))
-	{
-		setReturnData();
-		return false;
-	}
-	return QWidget::eventFilter(object, event);
-}

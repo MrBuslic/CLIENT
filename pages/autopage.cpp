@@ -24,19 +24,15 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(this,SIGNAL(debugStatusChanged(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(),SLOT(setEnabled(bool)));
 	
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
+	Loki::Field<0>(w_list.back()) = new Log_Widget(this,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
-	
-	instruments::connectPageToLogWidget(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),ui.getLogsListModel());
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeScroll(bool)),ui.getLogsList(),SLOT(setScroll(bool)));
-	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 
 	exe_timer = new QTimer(this);
-	//connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionProcess()));
 	engine = new QScriptEngine;
 	debugger = NULL;
 	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(executionFile(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
+	connect(this,SIGNAL(goToEditorPage(QString,QStringList)),parent,SLOT(toPage(QString)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -57,6 +53,7 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 }
 void AutoPage::executionFile(bool stopped)
 {
+	//exe_timer->stop();
 	QString exec_fileName = ITCObject::Instance().getFileName();
 	if(exec_fileName!="")
 		makeAutoProtocolFile(exec_fileName);
@@ -71,14 +68,18 @@ void AutoPage::executionFile(bool stopped)
 		ITCObject::Instance().setFilePath(filePath);
 		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
-		instruments::checkFile(fileName,errors);
+		instruments::checkFile(filePath,errors);
 		if(errors.count()!=0)
 		{
+			LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла "+filePath+"\nСинтаксические ошибки: ");
+
 			isNormal =false;
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
+			executionFile(false);
 		}
-		SetEvent(ITCObject::Instance().userThreadExec);
+		else
+			SetEvent(ITCObject::Instance().userThreadExec);
 	}
 	else
 		emit setButtonsStatus(true);
@@ -105,7 +106,7 @@ void AutoPage::add_btn_clicked()
 }
 void AutoPage::clear_btn_clicked()
 {
-	//exe_timer->stop();
+	exe_timer->stop();
 	processQueue.clear();
 	ui.clearChosenModel();
 }
@@ -160,7 +161,7 @@ void AutoPage::setDebugStatus()
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(line.contains("НЕ НОРМА"))
+	if(line.contains("НЕ НОРМА")||line.contains("Нет доступа к серверу"))
 		isNormal = false;
 	dataListForProtocol.append(line);
 }

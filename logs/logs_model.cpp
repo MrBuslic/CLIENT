@@ -77,3 +77,7 @@ void Logs_Model::setProtocolType(bool enable)
 	protocolType = enable;
 	reset();
 }
+bool Logs_Model::getProtocolType()
+{
+	return protocolType;
+}

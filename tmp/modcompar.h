@@ -138,6 +138,8 @@ public:
 	///Тип набора
 	QString type;
 	QVector<Protocol*> protocols;
+	///Время задержки
+	int time_delay;
 };
 
 /**

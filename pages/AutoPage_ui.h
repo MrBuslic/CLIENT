@@ -82,12 +82,11 @@ public:
 	*/
 	void recent_list_item_doubleclicked(const QModelIndex &index);
 	void recent_list_item_clicked(const QModelIndex &index);
-	MSortFilterProxyModel* getLogsListModel(){return log_view->getProxyModel();};
 	/**
 	*	\brief Функция загрузки ИОК
 	*/
 	void load_logs_auto();
-	QWidget* getLogsList(){return static_cast<QWidget*>(log_view);}
+	QListView* getLogsList(){return log_view;}
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;

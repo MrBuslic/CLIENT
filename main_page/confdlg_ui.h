@@ -109,7 +109,7 @@ public:
 	 *	\brief Функция выдачи указателя на окно состояний устройств
 	 *
 	 */
-	Status_Group* getStatusGroup();
+	QWidget* getSGTestButton();
 private:
 	///Окно состояний устройств
 	Status_Group* s_gr;

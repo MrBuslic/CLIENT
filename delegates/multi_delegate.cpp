@@ -1,5 +1,4 @@
 #include "multi_delegate.h"
-#include "table_for_delegate.h"
 #include "MultiComboBox.h"
 #include "../common_functions/instruments.h"
 
@@ -14,9 +13,8 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
-		emit blocked(true);
-		TableForDelegate *editor = new TableForDelegate;
-		return editor;
+		emit needShowTable(params->at(i),data->at(i));
+		return NULL;
 	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
@@ -86,11 +84,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 {
 	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
-	{
-		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
-		tableFD->setData(params->at(i),data->at(i));
 		return;
-	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
 		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
@@ -125,15 +119,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 {
 	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
-	{
-		TableForDelegate *tableFD = static_cast<TableForDelegate*>(editor);
-		tableFD->show();
-		QVariant tmp = tableFD->returnData();
-		data->replace(i,tmp);
-		model->setData(index,instruments::variantListToString(data->at(i).toList()),Qt::EditRole);
-		emit blocked(false);
-		return emit changeData();
-	}
+		return; 
 	if(params->at(i)->fix_values.count()!=0)
 	{
 		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
@@ -177,16 +163,8 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
     const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
-	///Определяем место появления окна с таблицей через размер окна приложения и половину размера окна с таблицей
 	if(params->at(i)->matrix_params.count()>0)
-	{
-		int x = QApplication::desktop()->width()/2-editor->width()/2;
-		int y = QApplication::desktop()->height()/2-editor->height()/2;
-
-		QRect rect(x,y,editor->width(),editor->height());
-
-		editor->setGeometry(rect);
-	}
+		return;
 	else
 		editor->setGeometry(option.rect);
 }
@@ -208,4 +186,10 @@ void MultiDelegate::setDefaultData(const QVariantList& values) const
 QVariantList MultiDelegate::returnData() const
 {
 	return *data;
+}
+void MultiDelegate::setData(QVariant value, const QModelIndex& index)
+{
+	int i = paramSingleMode ? paramIndex : index.row();
+	data->replace(i,value);
+	return emit changeData();
 }

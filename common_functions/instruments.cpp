@@ -67,7 +67,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
     QTextStream v_in(&v_file);
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{plusplus: true,eqeq:true,white:true,undef:true}";//,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
+	QString option = "{plusplus: true,eqeq:true,white:true,undef:true,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
 	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
 	errors = val.toString().split("Problem at line ");
@@ -216,11 +216,6 @@ QVariant instruments::exe_com(const QString& name, const QString& head, const QV
 	ITCObject::Instance().readRes(res,log_str);
 
 	return res;
-}
-void instruments::connectPageToLogWidget(QObject* signal_obj,QObject* slot_obj)
-{
-	QObject::connect(signal_obj,SIGNAL(addFilter(QString)),slot_obj,SLOT(AddFilter(QString)));
-	QObject::connect(signal_obj,SIGNAL(removeFilter(QString)),slot_obj,SLOT(RemoveFilter(QString)));
 }
 
 bool instruments::checkCommandParams(const QVariantList& params)

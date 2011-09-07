@@ -6,11 +6,11 @@
 /**
 *	\brief Окно ввода данных для матриц, используется в мульти редакторе параметров директивы
 */
-class TableForDelegate: public QWidget
+class TableForDelegate: public QDialog
 {
 	Q_OBJECT
 public:
-	TableForDelegate(QWidget *parent=0);
+	TableForDelegate(QWidget *_parent=0);
 	/**
 	*	\brief Функция возвращения даты
 	*/
@@ -41,8 +41,6 @@ private:
 	*	Используется при редактировании директив
 	*/
 	void addRowWithData(const QVariant& defaultData);
-protected:
-	bool eventFilter(QObject*object, QEvent *event);
 public slots:
 	/**
 	*	\brief Функция обработки нажатия кнопки добавить строку

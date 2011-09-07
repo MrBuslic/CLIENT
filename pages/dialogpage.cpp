@@ -1,7 +1,7 @@
 #include "dialogpage.h"
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
-
+#include "../delegates/table_for_delegate.h"
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
@@ -24,12 +24,8 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(this, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	connect(parent, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(this);
+	Loki::Field<0>(w_list.back()) = new Log_Widget(this,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
-
-	instruments::connectPageToLogWidget(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),ui.getLogsListModel());
-	connect(static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(changeScroll(bool)),ui.getLogsList(),SLOT(setScroll(bool)));
-	connect(this, SIGNAL(updateRadioState()),static_cast<Log_Widget*>(Loki::Field<0>(w_list.back())),SIGNAL(updateRadioState()));
 	
 	exe_timer = new QTimer(this);
 	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionCommand()));
@@ -37,6 +33,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
+	connect(this,SIGNAL(goToEditorPage(QString,QStringList)),parent,SLOT(toPage(QString)));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -279,4 +276,8 @@ void DialogPage::updateLogsMode(QString text)
 {
 	if(text==instruments::dialPN())
 		emit updateRadioState();
+}
+void DialogPage::showTable(com_param* param,QVariant value)
+{
+	ui.showTable(param,value);
 }

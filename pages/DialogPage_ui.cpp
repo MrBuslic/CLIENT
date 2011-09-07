@@ -4,7 +4,7 @@
 #include "../logs/logs_model.h"
 #include "../searchwindow/searchwindow.h"
 #include "../additional_thread/execThread.h"
-
+#include "../delegates/table_for_delegate.h"
 DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
 {
 }
@@ -131,7 +131,7 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
-	QObject::connect(multidelegate,SIGNAL(blocked(bool)),host_widget,SLOT(setDisabled(bool)));
+	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant)),host_widget,SLOT(showTable(com_param*,QVariant)));
 	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
 }
 void DialogPage_ui::set_param_header()
@@ -471,4 +471,14 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 			return tmp_module_name;
 	}
 	return "";
+}
+void DialogPage_ui::showTable(com_param* param,QVariant value)
+{
+	TableForDelegate* tbl = new TableForDelegate(host_widget);
+	tbl->setData(param,value);
+	tbl->exec();
+	QVariant ret_val = tbl->returnData();
+	QModelIndex index = param_table->currentIndex();
+	multidelegate->setData(ret_val,index);
+	param_model->setData(index,instruments::variantListToString(ret_val.toList()),Qt::EditRole);
 }

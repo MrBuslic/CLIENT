@@ -76,7 +76,6 @@ void confdlg_ui::setUpDialog()
 	
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 	QObject::connect(pagesWidget->widget(findPageIndex(instruments::autoPN())),SIGNAL(goToEditorPage(QString,QStringList)),pagesWidget->widget(findPageIndex(instruments::editPN())),SLOT(checkFiles(QString,QStringList)));
-	QObject::connect(pagesWidget->widget(findPageIndex(instruments::autoPN())),SIGNAL(goToEditorPage(QString,QStringList)),host_widget,SLOT(toPage(QString)));
 }
 
 
@@ -89,9 +88,9 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 	bp = static_cast<base_page*>(pagesWidget->currentWidget());
 	bp->AddWidgetsToPanel();
 }
-Status_Group* confdlg_ui::getStatusGroup()
+QWidget* confdlg_ui::getSGTestButton()
 {
-	return s_gr;
+	return static_cast<QWidget*>(s_gr->getTestButton());
 }
 int confdlg_ui::findPageIndex(const QString& text)
 {

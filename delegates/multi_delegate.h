@@ -121,6 +121,7 @@ public:
 	*	\param values - массив значений
 	*/
 	void setDefaultData(const QVariantList& values) const;
+	void setData(QVariant value,const QModelIndex& index);
 private:
 	///ћассив редактируемых данных
 	QVariantList* data;
@@ -133,6 +134,7 @@ private:
 signals:
 	void changeData() const;
 	void blocked(bool block) const;
+	void needShowTable(com_param* param,QVariant value) const;
 };
 
 #endif

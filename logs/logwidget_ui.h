@@ -10,8 +10,7 @@ class LogView: public QListView
 {
 	Q_OBJECT
 public:
-	LogView(QWidget *parent=0);
-	MSortFilterProxyModel* getProxyModel();
+	LogView(QWidget *_parent=0);
 private:
 	bool scrolling;
 	MSortFilterProxyModel* proxyModel;
@@ -32,8 +31,10 @@ class Log_Widget : public QGroupBox
 {
 	Q_OBJECT
 public:
-	Log_Widget(QWidget *parent);
+	Log_Widget(QWidget *_parent,QListView *_logsList);
 private:
+	QStringList chosenFiltersList;
+	LogView* logsList;
 	///Модель элементов списка модулей
 	QItemSelectionModel* filter_tree_selection_model;
 	///Дерево фильтров
@@ -86,7 +87,7 @@ private:
 	*	\param parent - указатель на корневой раздел дерева фильтров
 	*	\param str - строка с именем будущего раздела и именами его эелментов (разделитель "/") из файла настроек
 	*/
-	void makelistbranch(QTreeWidgetItem* parent,QStringList str,Qt::CheckState checkstate);
+	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list,Qt::CheckState checkstate);
 	/**
 	*	\brief Функция поиска элемента в дереве фильтров
 	*	\param item - указатель на раздела поиска
@@ -106,6 +107,7 @@ signals:
 	void removeFilter(QString del_filter);
 	void changeScroll(bool scroll);
 public slots:
+	void updateFilters();
 	/**
 	*	\brief Функция добавления фильтра
 	*	\param text - имя строкового фильтра
