@@ -12,16 +12,19 @@ class AutoPage: public base_page
 public:
 	AutoPage(QWidget* parent=0);
 private:
+	QTime tmp_time;
 	bool isNormal;
 	QStringList dataListForProtocol;
 	QScriptEngineDebugger* debugger;
 	QScriptEngine* engine;
 	///Очередь процессов на исполнение
-	QList<Process*> processQueue;
+	QList<CProcess*> processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
 	///Таймер запуска исполнения процессов
 	QTimer* exe_timer;
+	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
+	QTimer* update_timer;
 	void createDebugger();
 	void makeAutoProtocolFile(const QString& processName);
 signals:
@@ -30,11 +33,16 @@ signals:
 	void debugStatusChanged(bool status);
 	void updateRadioState();
 public slots:
+	void finishComExec(bool stopped);
+	/**
+	*	\brief Функция обновления времени задержки директивы 
+	*/
+	void updateCommandDelayTime();
 	void serverError(const QString& error);
 	/**
 	*	\brief Функция исполнения директивы
 	*/
-	void executionFile(bool stopped);
+	void executionFile();
 	void updateLogsMode(QString text);
 	void setDebugStatus();
 	void debuggerFile(const QString& fileName);

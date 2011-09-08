@@ -43,7 +43,7 @@ bool DialogPage::makeEmptyCommand()
 {
 	currentEditCommandFromQueue = -1;
 	
-	CProcess* prc = new CProcess;
+	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	if(prc->com!=NULL && ui.getChosenModelCount()==0)
 	{
@@ -70,13 +70,12 @@ void DialogPage::executionCommand()
 {
 	exe_timer->stop();
 
-	CProcess* prc = commandQueue.first();
+	CCommand* prc = commandQueue.takeFirst();
 	tmp_time.start();
 	ui.changeCommandstatus();
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
 	SetEvent(ITCObject::Instance().userThreadExec);
 	ui.deleteCommandFromChosenModel(0);
-	commandQueue.pop_front();
 }
 
 void DialogPage::finishComExec()
@@ -138,7 +137,7 @@ void DialogPage::exec_btn_clicked()
 }
 void DialogPage::add_btn_clicked()
 {
-	CProcess* prc = new CProcess;
+	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	if(prc->com!=NULL)
 	{
@@ -231,7 +230,7 @@ void DialogPage::load_btn_clicked()
 	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QCoreApplication::applicationDirPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
-		CProcess* prc = new CProcess;
+		CCommand* prc = new CCommand;
 		prc->values = loads->value(key).toList();
 		key = key.remove(0,1);
 		prc->com = 	ui.find_command(key,ui.getModules());

@@ -57,7 +57,7 @@ public:
 	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
 	 */
 	int getIndexFocusCommandFromChosenModel();
-	static void serverErrorDialogInAutoMode(QString error);
+	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processName, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()
@@ -87,6 +87,19 @@ public:
 	*/
 	void load_logs_auto();
 	QListView* getLogsList(){return log_view;}
+	 /**
+	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
+	 */
+	void disableCommandTimeDelay();
+		 /**
+	 *	\brief Функция возвращает время задержки директивы
+	 *	Также делает запрет на изменение времени задержки во время выполнения команд
+	 */
+	QTime getTimeDelay(int i);
+	/**
+	 *	\brief Функция изменения статуса директивы
+	 */
+	void changeCommandstatus();
 private:
 	int_map rli_list;
 	ProtocolDialog* process_dialog;

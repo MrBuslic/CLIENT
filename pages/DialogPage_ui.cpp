@@ -418,7 +418,7 @@ bool DialogPage_ui::messageBox(bool tested)
 	return dialog_state==QDialog::Accepted;
 
 }
-void DialogPage_ui::chosen_table_item_doubleclicked(CProcess* pc)
+void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	current_command = pc->com;
 	fillParamTable(pc->values);

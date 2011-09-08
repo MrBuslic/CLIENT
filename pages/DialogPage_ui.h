@@ -103,7 +103,7 @@ public:
 	*	¬ыдает данные о параметрах директивы
 	*	\param command - указатель на директиву
 	*/
-	void chosen_table_item_doubleclicked(CProcess* pc);
+	void chosen_table_item_doubleclicked(CCommand* pc);
 	/**
 	*	\brief ¬озвращает количество строк таблицы очереди директив
 	*	return  оличество строк таблицы

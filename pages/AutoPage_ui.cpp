@@ -199,6 +199,7 @@ Process* AutoPage_ui::findProcess(const QModelIndex &index)
 {
 	QString type = modules_tree_model->data(index.parent()).toString();
 	QString name = modules_tree_model->data(index).toString();
+
 	return processes.at(findProcessIndex(type,name));
 }
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
@@ -310,6 +311,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& p
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 {
+	chosen_model->setData(chosen_model->index(0,0),"00:00:00:000");
 	QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
 	QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
 	QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
@@ -345,6 +347,23 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(toDM()));
 	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(restartLC()));
 
-
 	controlDialog->exec();
+}
+
+void AutoPage_ui::disableCommandTimeDelay()
+{	
+	for(int i=0;i<chosen_model->columnCount();i++)
+		chosen_model->item(0,i)->setEnabled(false);
+}
+QTime AutoPage_ui::getTimeDelay(int i)
+{
+	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
+}
+void AutoPage_ui::changeCommandstatus()
+{
+	if(chosen_model->rowCount()>0)
+	{
+		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
+		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
+	}
 }

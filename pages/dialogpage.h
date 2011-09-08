@@ -17,10 +17,10 @@ public:
 private:
 	QTime tmp_time;
 	int currentEditCommandFromQueue;
-	//CProcess* singleCommand;
+	//CCommand* singleCommand;
 	bool editQueueCommand;
 	///Очередь директив на исполнение
-	QList<CProcess*> commandQueue;
+	QList<CCommand*> commandQueue;
 	///Настройка графического интерфейса страницы
 	DialogPage_ui ui;
 	///Таймер запуска исполнения директив

@@ -28,11 +28,17 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
+	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionFile()));
+
+	update_timer = new QTimer(this);
+	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
+
 	engine = new QScriptEngine;
 	debugger = NULL;
-	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(executionFile(bool)));
+	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
 	connect(this,SIGNAL(goToEditorPage(QString,QStringList)),parent,SLOT(toPage(QString)));
+
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -51,20 +57,18 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	ui.recent_list_item_clicked(index);
 }
-void AutoPage::executionFile(bool stopped)
+
+void AutoPage::executionFile()
 {
-	//exe_timer->stop();
-	QString exec_fileName = ITCObject::Instance().getFileName();
-	if(exec_fileName!="")
-		makeAutoProtocolFile(exec_fileName);
-	if(processQueue.count()>0&&!stopped)
-	{
+		exe_timer->stop();
 		connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
-		Process* proc = processQueue.takeFirst();
+		CProcess* proc = processQueue.takeFirst();
 		QString filePath = proc->path;
 		QString fileName = proc->name;
+		tmp_time.start();
+		ui.changeCommandstatus();
 		ITCObject::Instance().setFilePath(filePath);
 		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
@@ -76,39 +80,78 @@ void AutoPage::executionFile(bool stopped)
 			isNormal =false;
 			for(int j=0; j<errors.count();j++)
 				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
-			executionFile(false);
+			finishComExec(false);
 		}
 		else
 			SetEvent(ITCObject::Instance().userThreadExec);
+}
+
+void AutoPage::finishComExec(bool stopped)
+{
+	QString exec_fileName = ITCObject::Instance().getFileName();
+	if(exec_fileName!="")
+		makeAutoProtocolFile(exec_fileName);
+	if(processQueue.count()>0&&!stopped)
+	{
+		ui.disableCommandTimeDelay();
+		int exe_time = tmp_time.elapsed(); 
+		int wait_time;
+		if(exe_time>processQueue.first()->time_delay)
+			wait_time = 0;
+		else
+			wait_time = processQueue.first()->time_delay - exe_time;
+		exe_timer->start(wait_time);
 	}
 	else
+	{
+		update_timer->stop();
 		emit setButtonsStatus(true);
+	}
+
 }
+
 void AutoPage::exec_btn_clicked()
 {	
 	if(ui.getChosenTableModel()->rowCount()>0)
 	{
 		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
 			ITCObject::Instance().setUserThreadMode(th_mode::AM);
+
 		emit setButtonsStatus(false);
 		debugStatusChanged(false);
+		ui.disableCommandTimeDelay();
+		for(int i=0;i<processQueue.count();i++)
+			processQueue.at(i)->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(i));
 		ITCObject::Instance().setFileName("");
-		executionFile(false);
+		
+		update_timer->start(1000);
+		exe_timer->start(processQueue.at(0)->time_delay);
+		
 		debugStatusChanged(true);
 	}
 	else
 		QMessageBox::critical(0,"Ошибка исполнения!","Очередь не задана!");
 }
 
+
+
 void AutoPage::add_btn_clicked()
 {
-	processQueue.append(ui.addProcessToQueue());
+	foreach(Process* proc,ui.addProcessToQueue())
+	{
+		CProcess* cproc = new CProcess;
+		cproc->name = proc->name;
+		cproc->path = proc->path;
+		processQueue.append(cproc);
+	}
+
 }
 void AutoPage::clear_btn_clicked()
 {
 	exe_timer->stop();
 	processQueue.clear();
 	ui.clearChosenModel();
+	emit setButtonsStatus(true);
 }
 void AutoPage::debug_btn_clicked()
 {
@@ -197,6 +240,16 @@ void AutoPage::updateLogsMode(QString text)
 }
 void AutoPage::serverError(const QString& error)
 {
+	update_timer->stop();
 	emit setButtonsStatus(false);
 	ui.serverErrorDialogInAutoMode(error);
+	update_timer->start();
+}
+
+void AutoPage::updateCommandDelayTime()
+{
+	if(processQueue.count()>0)
+		ui.updateTime();
+	else
+		update_timer->stop();
 }

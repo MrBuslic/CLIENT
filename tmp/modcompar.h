@@ -146,17 +146,33 @@ public:
 *	\brief Исполнительная директива со значениями параметров и временем задержки
 *   Используется в диалоговом режиме
 */
-class CProcess
+class CCommand
 {
 public:
-	CProcess(){};
+	CCommand(){};
 	///Указатель на директиву
 	Command* com;
 	///Список значений параметров
 	QVariantList values;
 	///Время задержки
 	int time_delay;
-	QList<Protocol*> protocols;
+};
+
+
+/**
+*	\brief Исполнительная директива со значениями параметров и временем задержки
+*   Используется в диалоговом режиме
+*/
+class CProcess
+{
+public:
+	CProcess(){};
+	///Имя набора
+	QString name;
+	///Путь к файлу с набором директив
+	QString path;
+	///Время задержки
+	int time_delay;
 };
 
 #endif /* MODCOMPAR_H_ */
