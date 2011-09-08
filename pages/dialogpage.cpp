@@ -239,10 +239,6 @@ void DialogPage::load_btn_clicked()
 	}
 }
 
-void DialogPage::search_btn_clicked()
-{
-	ui.makeSearchWindow();	
-}
 void DialogPage::return_btn_clicked()
 {
 	ITCObject::Instance().setUserThreadMode(th_mode::AM);
@@ -267,9 +263,9 @@ void DialogPage::commandDataChange()
 	}
 }
 
-void DialogPage::search_list_item_clicked(const QModelIndex& index)
+void DialogPage::finishSearh(QString str)
 {
-	ui.searchListItemClicked(index.data().toString());
+	ui.searchListItemClicked(str);
 }
 void DialogPage::updateLogsMode(QString text)
 {

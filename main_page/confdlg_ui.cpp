@@ -15,8 +15,6 @@ confdlg_ui::~confdlg_ui()
 }
 void confdlg_ui::setUpDialog()
 {
-	
-	
     host_widget->setFont(instruments::firstFont());
 
 	contentsWidget = new QListWidget(host_widget);
@@ -69,8 +67,6 @@ void confdlg_ui::setUpDialog()
     host_widget->setLayout(horizontalLayout);
 
     contentsWidget->setCurrentRow(0);
-
-    host_widget->setWindowTitle("Выбор режима");
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	

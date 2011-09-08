@@ -2,7 +2,7 @@
 #include "DialogPage_ui.h"
 #include "../xmlreader/myxmlreader.h"
 #include "../logs/logs_model.h"
-#include "../searchwindow/searchwindow.h"
+
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
 DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
@@ -74,24 +74,20 @@ void DialogPage_ui::setUpDialog()
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
     param_table->setModel(param_model);
-    param_table->setMinimumSize(QSize(QApplication::desktop()->width()/4+modules_list->width(), 180));
+    param_table->setMinimumSize(QSize(modules_list->width(), 180));
 	param_table->setFont(instruments::firstFont());
-
 	set_param_header();
-	horizontalLayout_2->addWidget(param_table);
 	
-	//Таблица очереди команд (3-ая строка страницы)
-	QHBoxLayout* horizontalLayout_3 = new QHBoxLayout();
-
 	chosen_model = new QStandardItemModel;
     chosen_table = new QTableView(host_widget);
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
-    chosen_table->setMinimumSize(QSize(QApplication::desktop()->width()/4+modules_list->width(), 180));
+    chosen_table->setMinimumSize(QSize(modules_list->width(), 180));
     chosen_table->setFont(instruments::firstFont());
 	set_chosen_header();
 
-	horizontalLayout_3->addWidget(chosen_table);
+	horizontalLayout_2->addWidget(param_table);
+	horizontalLayout_2->addWidget(chosen_table);
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
@@ -110,29 +106,29 @@ void DialogPage_ui::setUpDialog()
 	//Имя текщей команды
 	name_lab = new QLabel("Текущая команда: ");
 	name_lab->setFixedHeight(30);
-	search_btn = new QPushButton("Поиск");
 
 	QHBoxLayout* h_layout = new QHBoxLayout;
+	searchEdit = new SearchBox;
+	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
 	h_layout->addWidget(name_lab);
-	h_layout->addWidget(search_btn,0,Qt::AlignRight);
+	h_layout->addWidget(searchEdit,0,Qt::AlignRight);
 
 	pageLayout->addLayout(horizontalLayout);
 	pageLayout->addLayout(h_layout);
 	pageLayout->addLayout(horizontalLayout_2);
-	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
 	current_command = NULL;
-
+	
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 
 	load_logs_dialog();
+	QObject::connect(searchEdit,SIGNAL(finishSearch(QString)),host_widget,SLOT(finishSearh(QString)));
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant)),host_widget,SLOT(showTable(com_param*,QVariant)));
-	QObject::connect(search_btn,SIGNAL(clicked()),host_widget,SLOT(search_btn_clicked()));
 }
 void DialogPage_ui::set_param_header()
 {
@@ -200,16 +196,19 @@ void DialogPage_ui::renew_list(Module* module)
 	{
 		QStandardItem* tmp_item = new QStandardItem(module->children[i]->name);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		modules_list_model->appendRow(tmp_item);
 		tmp_item->setIcon(QIcon(":/images/archive.PNG"));
+		tmp_item->setToolTip(tmp_item->text());
+		modules_list_model->appendRow(tmp_item);
+
 	}
 	//цикл по командам (включить и т.д. иконка файлика в окне
 	for (int i=0; i<module->commands.count(); i++)
 	{
 		QStandardItem* tmp_item = new QStandardItem(module->commands[i]->name);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		modules_list_model->appendRow(tmp_item);
 		tmp_item->setIcon(QIcon(":/images/file.PNG"));
+		tmp_item->setToolTip(tmp_item->text());
+		modules_list_model->appendRow(tmp_item);
 	}
 }
 
@@ -437,13 +436,6 @@ Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>&
 	return NULL;
 }
 
-void DialogPage_ui::makeSearchWindow()
-{
-	SearchWindow* searchWindow = new SearchWindow(static_cast<QDialog*>(host_widget));
-	searchWindow->setListData(XMLReader::Instance().getCommands().keys());
-	searchWindow->exec();
-
-}
 
 void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {

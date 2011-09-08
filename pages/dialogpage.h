@@ -73,10 +73,6 @@ public slots:
 	*	\brief Функция загрузки очереди директив
 	*/
 	void load_btn_clicked();
-	/**
-	*	\brief Функция поиска директивы
-	*/
-	void search_btn_clicked();
 	void return_btn_clicked();
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей
@@ -102,7 +98,7 @@ public slots:
 	*	\brief Функция обработки изменений таблицы редактирования параметров
 	*/
 	void commandDataChange();
-	void search_list_item_clicked(const QModelIndex &index);
+	void finishSearh(QString str);
 };
 
 #endif

@@ -9,6 +9,7 @@
 
 int main(int argc, char *argv[])
 {
+
 	HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
 	QApplication app(argc, argv);
@@ -16,6 +17,18 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
+	
+	QString title = "Клиентское приложение. ";
+	QDir appDir(QCoreApplication::applicationDirPath());
+	if(appDir.exists("PV.ver"))
+	{
+		QFile verFile(appDir.path()+"/PV.ver");
+		if(verFile.open(QIODevice::Text|QIODevice::ReadOnly))
+		{
+			QTextStream in(&verFile);
+			title += in.readLine(100);
+		}
+	}
 
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 
@@ -51,13 +64,16 @@ int main(int argc, char *argv[])
 		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
 
 	img.getDialog()->close();
-	if(init_dialog().exec() == QDialog::Rejected)
+	init_dialog init;
+	init.setWindowTitle(title);
+	if(init.exec() == QDialog::Rejected)
 		return 0;
 	if(!MKPASTATE::Instance().tested)
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	
 	ConfigDialog dialog;
 	dialog.showMaximized();
+	dialog.setWindowTitle(title);
 
 	instruments::make_JSDescription();
 

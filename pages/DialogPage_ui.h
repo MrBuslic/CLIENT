@@ -7,7 +7,7 @@
 #include "../logs/logs_model.h"
 #include "../common_functions/instruments.h"
 #include "../logs/logwidget_ui.h"
-
+#include "../searchwindow/searchwindow.h"
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
  *	
@@ -176,7 +176,7 @@ private:
 	LogView *log_view;
 	///Главное окно
 	QWidget* host_widget;
-	QPushButton* search_btn;
+	SearchBox* searchEdit;
 	QHBoxLayout *commands_layout;
 	QVBoxLayout *pageLayout;
 	/**

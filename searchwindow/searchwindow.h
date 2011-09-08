@@ -1,24 +1,38 @@
-#ifndef SEARCHWINDOW_H
-#define SEARCHWINDOW_H
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
 #include <QtGui>
 #include <QtCore>
-class SearchWindow: public QDialog
+
+class SearchBox : public QWidget
 {
-	Q_OBJECT
+    Q_OBJECT
+
 public:
-	SearchWindow(QDialog *parent);
-	void setListData(const QStringList& processes);
-private:
-	QLineEdit* search_field;
-	QListView* search_list;
-	QStandardItemModel* search_model;
-	QSortFilterProxyModel* sfp_model;
-public slots:
-	void renewSearchList(QString str);
+    SearchBox(QLineEdit *parent = 0);
+    void setListData(const QStringList& processes);
 protected:
-    bool eventFilter(QObject *object, QEvent *event);
+    bool eventFilter(QObject *obj, QEvent *ev);
+
+public slots:
+
+    void doneCompletion();
+    void renewSearchList();
+    void showOptions();
+private:
+    QCheckBox *chb_reg;
+    QCheckBox *chb_full;
+    QCheckBox *chb_start;
+    QTimer *timer;
+    QStandardItemModel* search_model;
+    QSortFilterProxyModel* sfp_model;
+    QLineEdit *editor;
+    QListView *popup;
+    QPushButton *option_but;
+    QWidget* searchOptions;
 signals:
-	void enterPress(const QModelIndex& index);
+    void finishSearch(QString text);
 };
+
 
 #endif
