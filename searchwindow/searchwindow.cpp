@@ -1,4 +1,5 @@
 #include "searchwindow.h"
+#include "../common_functions/instruments.h"///Only for setFont!
 
 SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
 {
@@ -8,6 +9,7 @@ SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
     searchOptions->setFixedSize(200,100);
     searchOptions->setWindowTitle("Параметры поиска");
     searchOptions->setWindowFlags(Qt::WindowCloseButtonHint);
+	searchOptions->setFont(instruments::firstFont());
     QVBoxLayout* v_layout = new QVBoxLayout(searchOptions);
     chb_reg = new QCheckBox("С учетом регистра");
     chb_full = new QCheckBox("Слово целиком");
@@ -20,6 +22,7 @@ SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
     editor = new QLineEdit(this);
     adjustSize();
     resize(400, height());
+	editor->setMinimumWidth(250);
     editor->setFocus();
 
     search_model = new QStandardItemModel();
@@ -31,12 +34,13 @@ SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
 
     popup = new QListView();
     popup->setModel(sfp_model);
-    popup->setWindowFlags(Qt::Popup);
+	popup->setWindowFlags(Qt::Popup);
     popup->setFocusProxy(parent);
     popup->setMouseTracking(true);
     popup->setFrameStyle(QFrame::Box | QFrame::Plain);
     popup->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     popup->installEventFilter(this);
+	popup->setFont(instruments::firstFont());
 
 
     timer = new QTimer(this);
@@ -133,7 +137,7 @@ void SearchBox::renewSearchList()
     popup->setUpdatesEnabled(true);
 
     int h = popup->sizeHintForRow(0) * qMin(7, sfp_model->rowCount()) + 3;
-    popup->resize(popup->width(), h);
+	popup->resize(editor->width(), h);
 
     popup->move(editor->mapToGlobal(QPoint(0, editor->height())));
     popup->setFocus();
