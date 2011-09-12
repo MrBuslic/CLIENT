@@ -345,9 +345,14 @@ void DialogPage_ui::clearChosenModel()
 	set_chosen_header();
 }
 
-int DialogPage_ui::getIndexFocusCommandFromChosenModel()
+QList<int> DialogPage_ui::getIndexFocusCommandFromChosenModel()
 {
-	return chosen_table->currentIndex().row();
+	QList<int> list;
+	foreach(QModelIndex index,chosen_table->selectionModel()->selectedIndexes())
+		if(!list.contains(index.row()))
+			list <<index.row();
+	qStableSort(list.begin(), list.end(), qGreater<int>());
+	return list;
 }
 
 QTime DialogPage_ui::getTimeDelay(int i)
@@ -470,7 +475,6 @@ void DialogPage_ui::showTable(com_param* param,QVariant value)
 	tbl->setData(param,value);
 	tbl->exec();
 	QVariant ret_val = tbl->returnData();
-	int ss = ret_val.toList().count();
 	QModelIndex index = param_table->currentIndex();
 	multidelegate->setData(ret_val,index);
 	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);

@@ -42,7 +42,8 @@ SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
     timer = new QTimer(this);
     timer->setSingleShot(true);
     timer->setInterval(500);
-    option_but = new QPushButton("O-");
+    option_but = new QPushButton();
+	option_but->setIcon(QIcon(":/images/find.png"));
 
     h_layout->addWidget(editor);
     h_layout->addWidget(option_but);

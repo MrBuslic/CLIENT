@@ -37,6 +37,10 @@ public:
 	 *	\brief Функция очистки таблицы очереди
 	 */
 	void clearChosenModel();
+	/**
+	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
+	 */
+	QList<int> getIndexFocusCommandFromChosenModel();
 	 /**
 	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
 	 */
@@ -53,10 +57,6 @@ public:
 	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
 	 */
 	void disableProcessTimeDelay();
-	 /**
-	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
-	 */
-	int getIndexFocusCommandFromChosenModel();
 	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processName, const QString& protocolName);

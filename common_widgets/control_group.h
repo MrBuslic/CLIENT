@@ -20,7 +20,6 @@ private:
     QPushButton *return_btn;
     QPushButton *show_hide_btn;
     QPushButton *add_btn;
-    QPushButton *clear_btn;
     QPushButton *save_btn;
     QPushButton *del_btn;
     QPushButton *load_btn;
@@ -33,10 +32,6 @@ public:
 	QPushButton* get_add_btn() const
 	{
 		return add_btn;
-	}
-	QPushButton* get_clear_btn() const
-	{
-		return clear_btn;
 	}
 	QPushButton* get_del_btn() const
 	{
@@ -69,7 +64,7 @@ private:
     QPushButton *exec_btn;
     QPushButton *add_btn;
 	QPushButton *debug_btn;
-    QPushButton *clear_btn;
+    QPushButton *del_btn;
 	QPushButton *check_btn;
     QLabel *name_lab;
 public:
@@ -85,9 +80,9 @@ public:
 	{
 		return debug_btn;
 	}
-	QPushButton* get_clear_btn() const
+	QPushButton* get_del_btn() const
 	{
-		return clear_btn;
+		return del_btn;
 	}
 	QPushButton* get_check_btn() const
 	{

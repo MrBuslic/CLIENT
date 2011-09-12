@@ -53,7 +53,7 @@ public:
 	 /**
 	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
 	 */
-	int getIndexFocusCommandFromChosenModel();
+	QList<int> getIndexFocusCommandFromChosenModel();
 	 /**
 	 *	\brief Функция возвращает время задержки директивы
 	 *	Также делает запрет на изменение времени задержки во время выполнения команд

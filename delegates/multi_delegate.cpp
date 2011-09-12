@@ -108,7 +108,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	if(params->at(i)->param_type == "целое")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
-		lineedit->setText(QString::number(index.data(i).toInt(), 16).toUpper());
+		lineedit->setText(QString::number(index.data(i).toInt()));
 		return;
 	}
 	if(params->at(i)->param_type == "вещественное")
@@ -150,7 +150,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	if(params->at(i)->param_type == "целое")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
-		data->replace(index.row(),lineedit->text().toInt(0,16));
+		data->replace(index.row(),lineedit->getValue());
 		model->setData(index,lineedit->text(), Qt::EditRole);
 		return emit changeData();
 	}

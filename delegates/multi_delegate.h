@@ -20,28 +20,43 @@ class HexLineEdit : public QLineEdit
 public: 
 	HexLineEdit(QWidget *parent=0):QLineEdit(parent)
 	{
-		QRegExp rx("[A-Fa-f0-9]");
+		QRegExp rx("[A-Fa-f0-9x]");
 		QRegExpValidator v(rx, 0);
 		setValidator(&v);
 		connect(this,SIGNAL(textChanged(QString)),this,SLOT(checkMinMax(QString)));
 	}
 	void setMaxValue(int val){maxVal = val;}
 	void setMinValue(int val){minVal = val;}
+	int getValue(){return value;}
 private:
+	void limit()
+	{
+		if(value<minVal)
+			value = minVal;
+		if(value>maxVal)
+			value = maxVal;
+	}
+	int value;
 	int maxVal;
 	int minVal;
 public slots:
 	void checkMinMax(const QString& text)
 	{
-		int value = text.toInt(0,16);
-		QString str = "0x";
-		if(value<minVal)
-			value = minVal;
-		if(value>maxVal)
-			value = maxVal;
-		if(value<16)
-			str+="0";
-		setText(str+QString::number(value,16).toUpper());
+		if(text.contains(QRegExp("^0x*")))
+		{
+			value = text.toInt(0,16);
+			limit();
+			QString str = "0x";
+			if(value<16)
+				str+="0";
+			setText(str+QString::number(value,16).toUpper());
+		}
+		else
+		{
+			value = text.toInt();
+			limit();
+			setText(QString::number(value));
+		}
 	}
 };
 

@@ -222,6 +222,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 		return;
 	QString tmp_str = current_process->protocols.at(index.row())->name;
 	process_dialog->setDate(tmp_str.left(tmp_str.indexOf('_')));
+	process_dialog->setWindowTitle(tmp_str+"/"+parentIndex.data().toString());
 	process_dialog->loadData(current_process->protocols.at(index.row())->path);
 	process_dialog->exec();
 }
@@ -288,6 +289,7 @@ void AutoPage_ui::updateTime()
 			QTime time = chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
 			if(QTime(0,0,0,0).secsTo(time)>0)
 				time = time.addSecs(-1);
+			
 			chosen_model->setData(chosen_model->index(0,0),time.toString("hh:mm:ss:zzz"));
 			break;
 		}
@@ -297,10 +299,6 @@ void AutoPage_ui::updateTime()
 void AutoPage_ui::disableProcessTimeDelay()
 {
 	chosen_model->item(0,0)->setEditable(false);
-}
-int AutoPage_ui::getIndexFocusCommandFromChosenModel()
-{
-	return chosen_table->currentIndex().row();
 }
 void AutoPage_ui::addProtocolToTree(const QString& processName, const QString& protocolName)
 {
@@ -366,4 +364,13 @@ void AutoPage_ui::changeCommandstatus()
 		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
 		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
 	}
+}
+QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
+{
+	QList<int> list;
+	foreach(QModelIndex index,chosen_table->selectionModel()->selectedIndexes())
+		if(!list.contains(index.row()))
+			list <<index.row();
+	qStableSort(list.begin(), list.end(), qGreater<int>());
+	return list;
 }

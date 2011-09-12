@@ -16,7 +16,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_exe_btn(), SIGNAL(clicked()),this,SLOT(exec_btn_clicked()));
 	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
 	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(), SIGNAL(clicked()),this,SLOT(debug_btn_clicked()));
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_clear_btn(), SIGNAL(clicked()),this,SLOT(clear_btn_clicked()));
+	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
 	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_check_btn(), SIGNAL(clicked()),this,SLOT(check_btn_clicked()));
 	connect(this,SIGNAL(setButtonsStatus(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back())),SLOT(setButtonsStatus(bool)));
 	connect(ui.getChosenTableModel(),SIGNAL(modelReset()),this,SLOT(setDebugStatus()));
@@ -146,22 +146,31 @@ void AutoPage::add_btn_clicked()
 	}
 
 }
-void AutoPage::clear_btn_clicked()
+void AutoPage::del_btn_clicked()
 {
-	exe_timer->stop();
-	processQueue.clear();
-	ui.clearChosenModel();
-	emit setButtonsStatus(true);
+	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
+	{
+		processQueue.removeAt(n);
+		ui.deleteProcessFromChosenModel(n);
+		if(n==0)
+		{
+			exe_timer->stop();
+			if(processQueue.count()>0)
+				exe_timer->start(processQueue.at(0)->time_delay);
+			else
+				ui.clearChosenModel();
+		}
+	}
 }
 void AutoPage::debug_btn_clicked()
 {
 	emit setButtonsStatus(false);
 	createDebugger();
-	int i = ui.getIndexFocusCommandFromChosenModel();
-	if(i<0)
-		return;
-	QString fileName = processQueue.at(i)->path;
-	engine->evaluate(instruments::readFile(fileName),fileName);
+	foreach(int i,ui.getIndexFocusCommandFromChosenModel())
+	{
+		QString fileName = processQueue.at(i)->path;
+		engine->evaluate(instruments::readFile(fileName),fileName);
+	}
 	emit setButtonsStatus(true);
 }
 void AutoPage::createDebugger()

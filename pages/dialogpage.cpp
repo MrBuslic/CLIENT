@@ -14,7 +14,6 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_exe_btn(), SIGNAL(clicked()),this,SLOT(exec_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_clear_btn(), SIGNAL(clicked()),this,SLOT(clear_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
@@ -152,22 +151,20 @@ void DialogPage::add_btn_clicked()
 	}
 	delete prc;
 }
-void DialogPage::clear_btn_clicked()
-{
-	exe_timer->stop();
-	commandQueue.clear();
-	ui.clearChosenModel();
-}
 void DialogPage::del_btn_clicked()
 {
-	int n = ui.getIndexFocusCommandFromChosenModel();
-	commandQueue.removeAt(n);
-	ui.deleteCommandFromChosenModel(n);
-	if(n==0)
+	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
 	{
-		exe_timer->stop();
-		if(commandQueue.count()>0)
-			exe_timer->start(commandQueue.at(0)->time_delay);
+		commandQueue.removeAt(n);
+		ui.deleteCommandFromChosenModel(n);
+		if(n==0)
+		{
+			exe_timer->stop();
+			if(commandQueue.count()>0)
+				exe_timer->start(commandQueue.at(0)->time_delay);
+			else
+				ui.clearChosenModel();
+		}
 	}
 }
 void DialogPage::updateCommandDelayTime()

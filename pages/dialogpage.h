@@ -54,10 +54,6 @@ public slots:
 	*/
 	void add_btn_clicked();
 	/**
-	*	\brief Функция очистки очереди
-	*/
-	void clear_btn_clicked();
-	/**
 	*	\brief Функция удаления директивы из очереди
 	*/
 	void del_btn_clicked();
