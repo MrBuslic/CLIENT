@@ -143,7 +143,8 @@ QString instruments::commandToStr(QString name, QVariantList values)
 		if(values.at(i).canConvert<QVariantList>())
 			log_str+=variantListToString(values.at(i).toList());
 		else
-			log_str+=values.at(i).toString()+",";
+			log_str+=values.at(i).toString();
+		log_str+=",";
 	}
 	if(log_str.right(1) == ",")
 		log_str.chop(1);

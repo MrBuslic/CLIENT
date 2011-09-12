@@ -122,6 +122,8 @@ public:
 	*/
 	void setDefaultData(const QVariantList& values) const;
 	void setData(QVariant value,const QModelIndex& index);
+	void addEmptyValueToData(){data->push_back(QVariant());}
+	void removeDataValue(int i){data->removeAt(i);}
 private:
 	///Массив редактируемых данных
 	QVariantList* data;

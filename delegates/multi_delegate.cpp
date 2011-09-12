@@ -10,7 +10,15 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		if(data->at(i) == QVariant()||data->at(i) == "")
 			data->replace(i,index.model()->data(index.model()->index(i,index.column())));
 	}
-	int i = paramSingleMode ? paramIndex : index.row();
+	int i;
+	if(paramSingleMode)
+	{
+		i = paramIndex;
+		for(int j =0; j<index.model()->rowCount()-data->count();j++)
+			data->push_back(QVariant());
+	}
+	else
+		i = index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
 		emit needShowTable(params->at(i),data->at(i));
@@ -126,36 +134,36 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		QString tmp_str = comboBox->currentText();
 		QStringList tmp_list = tmp_str.split(comboBox->getSplitter());
 		if(tmp_list.count()==1)
-			data->replace(i,tmp_list.at(0));
+			data->replace(index.row(),tmp_list.at(0));
 		else
-			data->replace(i,tmp_list);
+			data->replace(index.row(),tmp_list);
 		model->setData(index, tmp_str, Qt::EditRole);
 		return emit changeData();
 	}
 	if(params->at(i)->param_type == "булево")
 	{
 		QComboBox* combobox = static_cast<QComboBox*>(editor);
-		data->replace(i,combobox->currentIndex()==1);
+		data->replace(index.row(),combobox->currentIndex()==1);
 		model->setData(index,combobox->currentText(),Qt::EditRole);
 		return emit changeData();
 	}
 	if(params->at(i)->param_type == "целое")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
-		data->replace(i,lineedit->text().toInt(0,16));
+		data->replace(index.row(),lineedit->text().toInt(0,16));
 		model->setData(index,lineedit->text(), Qt::EditRole);
 		return emit changeData();
 	}
 	if(params->at(i)->param_type == "вещественное")
 	{
 		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-		data->replace(i,spinbox->value());
+		data->replace(index.row(),spinbox->value());
 		model->setData(index,data->at(i), Qt::EditRole);
 		return emit changeData();
 	}
 	QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-	data->replace(i,lineedit->text());
-	model->setData(index,data->at(i), Qt::EditRole);
+	data->replace(index.row(),lineedit->text());
+	model->setData(index,lineedit->text(), Qt::EditRole);
 	emit changeData();
 }
 
@@ -178,6 +186,12 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 }
 void MultiDelegate::setDefaultData(const QVariantList& values) const
 {
+	if(paramSingleMode)
+	{
+		int n = values.count()-data->count();
+		for(int i=0; i<n;i++)
+			data->push_back(QVariant());
+	}
 	for(int i=0;i<values.count();i++)
 		data->replace(i,values.at(i));
 }
@@ -189,7 +203,6 @@ QVariantList MultiDelegate::returnData() const
 }
 void MultiDelegate::setData(QVariant value, const QModelIndex& index)
 {
-	int i = paramSingleMode ? paramIndex : index.row();
-	data->replace(i,value);
+	data->replace(index.row(),value);
 	return emit changeData();
 }

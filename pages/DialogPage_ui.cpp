@@ -470,7 +470,8 @@ void DialogPage_ui::showTable(com_param* param,QVariant value)
 	tbl->setData(param,value);
 	tbl->exec();
 	QVariant ret_val = tbl->returnData();
+	int ss = ret_val.toList().count();
 	QModelIndex index = param_table->currentIndex();
 	multidelegate->setData(ret_val,index);
-	param_model->setData(index,instruments::variantListToString(ret_val.toList()),Qt::EditRole);
+	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
 }

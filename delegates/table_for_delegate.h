@@ -16,6 +16,10 @@ public:
 	*/
 	QVariantList returnData();
 	/**
+	*	\brief Функция возвращения даты
+	*/
+	QVariantList returnDataForModel();
+	/**
 	*	\brief Функция установки данных для окна
 	*/
 	void setData(com_param* param, const QVariant& value);
@@ -35,6 +39,7 @@ private:
 	///кнопка подтверждения окончания ввода данных
 	QPushButton* acceptButton;
 	///Возвращаемая строка с введенными данными
+	QVariantList ret_model_values;
 	QVariantList ret_values;
 	/**
 	*	\brief Добавление строки с данными

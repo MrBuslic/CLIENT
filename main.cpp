@@ -9,9 +9,8 @@
 
 int main(int argc, char *argv[])
 {
-
 	HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
-
+	
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));

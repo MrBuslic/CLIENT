@@ -28,7 +28,7 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent)
 	tv->setModel(tv_model);
 	tv->verticalHeader()->hide();
 	tv->setMinimumHeight(250);
-	
+
 	h_layout->addWidget(addButton);
 	h_layout->addWidget(removeButton);
 	v_layout->addWidget(label);
@@ -53,9 +53,13 @@ void TableForDelegate::setReturnData()
 	int rowCount = tv_model->invisibleRootItem()->rowCount();
 	int columnCount = tv_model->columnCount();
 	ret_values.clear();
+	ret_model_values.clear();
 	if(columnCount==1)
+	{
 		for(int i=0;i<rowCount;i++)
-			ret_values.push_back(tv_model->data(tv_model->index(i,0)));
+			ret_model_values.push_back(tv_model->data(tv_model->index(i,0)));
+		ret_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->returnData());
+	}
 	else
 	{
 		if(key)
@@ -63,22 +67,35 @@ void TableForDelegate::setReturnData()
 			QVariantMap values_with_key;
 			if(columnCount==2)
 			{
-				QVariantMap tmp_map;
+				QVariantMap tmp_map;	
+				QVariantMap tmp_model_map;
+				QVariantList val_list = static_cast<MultiDelegate*>(tv->itemDelegateForColumn(1))->returnData();
 				for(int i=0;i<rowCount;i++)
-					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),tv_model->data(tv_model->index(i,1)));
+				{
+					tmp_model_map.insert(tv_model->data(tv_model->index(i,0)).toString(),tv_model->data(tv_model->index(i,1)));
+					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),val_list.at(i));
+				}
+				ret_model_values = instruments::MapToList(tmp_model_map);
 				ret_values = instruments::MapToList(tmp_map);
 			}
 			else
 			{
 				QVariantMap tmp_map;
+				QVariantMap tmp_model_map;
 				for(int i=0;i<rowCount;i++)
 				{	
 					QVariantList row_values;
+					QVariantList row_model_values;
 					for(int j=1;j<columnCount;j++)
-						row_values.append(tv_model->data(tv_model->index(i,j)));
+					{
+						row_model_values.append(tv_model->data(tv_model->index(i,j)));
+						row_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(j))->returnData().at(i));
+					}
+					tmp_model_map.insert(tv_model->data(tv_model->index(i,0)).toString(),row_model_values);
 					tmp_map.insert(tv_model->data(tv_model->index(i,0)).toString(),row_values);
 				}
 				ret_values = instruments::MapToList(tmp_map);
+				ret_model_values = instruments::MapToList(tmp_model_map);
 			}
 		}
 		else
@@ -86,9 +103,14 @@ void TableForDelegate::setReturnData()
 			for(int i=0;i<rowCount;i++)
 			{	
 				QVariantList row_values;
+				QVariantList row_model_values;
 				for(int j=0;j<columnCount;j++)
-					row_values.append(tv_model->data(tv_model->index(i,j)));
+				{
+					row_model_values.append(tv_model->data(tv_model->index(i,j)));
+					row_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(j))->returnData().at(i));
+				}
 				ret_values.push_back(row_values);
+				ret_model_values.push_back(row_model_values);
 			}
 		}
 	}
@@ -103,7 +125,7 @@ void TableForDelegate::setReturnData()
 void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
 	QStringList header;
-
+	
 	int n = param->matrix_params.count();
 	tv_model->setColumnCount(param->matrix_params.count());
 	key = param->matrix_params.at(0)->key;
@@ -112,11 +134,10 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		tv->setColumnWidth(i,100);
 		header.push_back(param->matrix_params.at(i)->name);
 		MultiDelegate* multidelegate = new MultiDelegate();
-		multidelegate->setParam(&param->matrix_params);
 		multidelegate->setParamSingleMode(true,i);
+		multidelegate->setParam(&param->matrix_params);
 		tv->setItemDelegateForColumn(i,multidelegate);
 	}
-
 	tv_model->setHorizontalHeaderLabels(header);
 	tv->setMinimumWidth(n*100+2);
 	tv->horizontalHeader()->setStretchLastSection(true);
@@ -124,6 +145,7 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		addRow();
 	else
 		addRowWithData(value.toList());
+	int rows = tv->model()->rowCount();
 }
 
 void TableForDelegate::addRow()
@@ -135,36 +157,74 @@ void TableForDelegate::addRow()
 }
 void TableForDelegate::addRowWithData(const QVariant& defaultData)
 {
-	foreach(QVariant var, defaultData.toList())
+	QVariantList deflist = defaultData.toList();
+	QVariantList newMDDataList;
+	for(int i=0;i<tv->model()->columnCount();i++)
+		newMDDataList.push_back(QVariantList());
+	for(int i=0;i<deflist.count();i++)
 	{	
+		QVariant var = deflist.at(i);
 		QList<QStandardItem*> stditem_list;
 		if(var.canConvert<QVariantList>())
 		{
 			if(key)
 			{
+				QVariantList tmplist = newMDDataList.at(0).toList();
 				stditem_list.append(new QStandardItem(var.toList().at(0).toString()));
-
+				tmplist.append(var.toList().at(0));
+				newMDDataList.replace(0,tmplist);
 				if(var.toList().at(1).canConvert<QVariantList>())
-					foreach(QVariant var_list_val, var.toList().at(1).toList())
+				{
+					QVariantList tmpdeflist = var.toList().at(1).toList();
+					for(int j=1;j<tmpdeflist.count();j++)
+					{
+						QVariant var_list_val = tmpdeflist.at(j);
+						QVariantList tmprowlist = newMDDataList.at(j).toList();
 						stditem_list.append(new QStandardItem(var_list_val.toString()));
+						tmprowlist.append(var_list_val);
+						newMDDataList.replace(j,tmprowlist);
+					}
+				}
 				else
+				{
+					QVariantList tmplist = newMDDataList.at(1).toList();
+					tmplist.append(var.toList().at(1));
+					newMDDataList.replace(1,tmplist);
 					stditem_list.append(new QStandardItem(var.toList().at(1).toString()));
+				}
 			}
 			else
 			{
-				foreach(QVariant var_list_val, var.toList())
+				QVariantList tmpdeflist = var.toList();
+				for(int j=0;j<tmpdeflist.count();j++)
+				{
+					QVariant var_list_val = tmpdeflist.at(j);  
+					QVariantList tmprowlist = newMDDataList.at(j).toList();
 					stditem_list.append(new QStandardItem(var_list_val.toString()));
+					tmprowlist.append(var_list_val);
+					newMDDataList.replace(j,tmprowlist);
+				}
 			}
 		}
 		else
+		{
+			QVariantList tmplist = newMDDataList.at(0).toList();
+			tmplist.append(var);
+			newMDDataList.replace(0,tmplist);
 			stditem_list.append(new QStandardItem(var.toString()));
+		}
 		tv_model->appendRow(stditem_list);
 	}
-
-}
+	for(int i=0;i<newMDDataList.count();i++)
+		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setDefaultData(newMDDataList.at(i).toList());
+}	
 QVariantList TableForDelegate::returnData()
 {
 	return ret_values;
+}
+QVariantList TableForDelegate::returnDataForModel()
+{
+	return ret_model_values;
 }
 void TableForDelegate::removeRow()
 {
