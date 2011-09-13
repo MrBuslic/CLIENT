@@ -5,20 +5,12 @@
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	
-	for(int i=0; i<params->count();i++)
+	for(int i=0; i<data->count();i++)
 	{
 		if(data->at(i) == QVariant()||data->at(i) == "")
 			data->replace(i,index.model()->data(index.model()->index(i,index.column())));
 	}
-	int i;
-	if(paramSingleMode)
-	{
-		i = paramIndex;
-		for(int j =0; j<index.model()->rowCount()-data->count();j++)
-			data->push_back(QVariant());
-	}
-	else
-		i = index.row();
+	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->matrix_params.count()>0)
 	{
 		emit needShowTable(params->at(i),data->at(i));
@@ -108,7 +100,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	if(params->at(i)->param_type == "целое")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
-		lineedit->setText(QString::number(index.data(i).toInt()));
+		lineedit->setText(index.data().toString());
 		return;
 	}
 	if(params->at(i)->param_type == "вещественное")
@@ -181,8 +173,9 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 {
 	params = _params;
 	data->clear();
-	for(int i=0;i<params->count();i++)
-		data->push_back(QVariant());
+	if(!paramSingleMode)
+		for(int i=0;i<params->count();i++)
+			data->push_back(QVariant());
 }
 void MultiDelegate::setDefaultData(const QVariantList& values) const
 {

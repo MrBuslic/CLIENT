@@ -145,14 +145,17 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		addRow();
 	else
 		addRowWithData(value.toList());
-	int rows = tv->model()->rowCount();
 }
 
 void TableForDelegate::addRow()
 {
     QList<QStandardItem*> stditem_list;
-    for(int i=0;i<tv_model->columnCount();i++)
+	int n = tv_model->columnCount();
+    for(int i=0;i<n;i++)
+	{
+		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(tv_model->rowCount()+1);
         stditem_list.append(new QStandardItem(""));
+	}
 	tv_model->appendRow(stditem_list);
 }
 void TableForDelegate::addRowWithData(const QVariant& defaultData)
@@ -228,7 +231,8 @@ QVariantList TableForDelegate::returnDataForModel()
 }
 void TableForDelegate::removeRow()
 {
-	int n = tv->currentIndex().row();
-	if(n>0)
-		tv_model->removeRow(n);
+	int n =tv->currentIndex().row();
+	tv_model->removeRow(n);
+	for(int i=0;i<tv_model->columnCount();i++)
+		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(n);
 }	

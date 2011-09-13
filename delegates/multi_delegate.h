@@ -20,10 +20,7 @@ class HexLineEdit : public QLineEdit
 public: 
 	HexLineEdit(QWidget *parent=0):QLineEdit(parent)
 	{
-		QRegExp rx("[A-Fa-f0-9x]");
-		QRegExpValidator v(rx, 0);
-		setValidator(&v);
-		connect(this,SIGNAL(textChanged(QString)),this,SLOT(checkMinMax(QString)));
+		connect(this,SIGNAL(textEdited(QString)),this,SLOT(checkMinMax(QString)));
 	}
 	void setMaxValue(int val){maxVal = val;}
 	void setMinValue(int val){minVal = val;}
@@ -42,7 +39,8 @@ private:
 public slots:
 	void checkMinMax(const QString& text)
 	{
-		if(text.contains(QRegExp("^0x*")))
+		QRegExp rx("^[0][x].*");
+		if(rx.exactMatch(text))
 		{
 			value = text.toInt(0,16);
 			limit();
@@ -137,8 +135,13 @@ public:
 	*/
 	void setDefaultData(const QVariantList& values) const;
 	void setData(QVariant value,const QModelIndex& index);
-	void addEmptyValueToData(){data->push_back(QVariant());}
-	void removeDataValue(int i){data->removeAt(i);}
+	void adjustDataLenght(int row)
+	{
+		if(row>data->count())
+			data->push_back(QVariant());
+		else 
+			data->removeAt(row);
+	}
 private:
 	///Массив редактируемых данных
 	QVariantList* data;

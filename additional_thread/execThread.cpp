@@ -206,7 +206,7 @@ QScriptValue UserExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 	QVariant res;
 	QString log_str;
 	ITCObject::Instance().readRes(res,log_str);
-	ITCObject::Instance().controlPanel(log_str);
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "Ошибка оператора: "+log_str));
 	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
 	ResetEvent(ITCObject::Instance().serverErrorEvent);
 	ITCObject::Instance().readRes(res,log_str);

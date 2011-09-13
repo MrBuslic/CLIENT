@@ -137,8 +137,8 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
 {
+	rli_list.clear();
 	modules_tree_model->clear();
-   /*QFileDialog::getOpenFileName(this, tr("Open Bookmark File"),QCoreApplication::applicationDirPath(),tr("XML Files (*.xml)"));*/
 	QStringList dirslist = QDir(QCoreApplication::applicationDirPath()+"/processes").entryList(QDir::NoDotAndDotDot|QDir::Dirs);
 	foreach(QString dirName,dirslist)
 	{	

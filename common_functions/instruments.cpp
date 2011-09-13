@@ -228,7 +228,12 @@ bool instruments::checkCommandParams(const QVariantList& params)
 		if(!checkResult)
 			break;
 		if(val.canConvert<QVariantList>())
-			checkResult = checkCommandParams(val.toList());
+		{
+			if(val.toList().count()>0)
+				checkResult = checkCommandParams(val.toList());
+			else
+				return false;
+		}
 		else
 			checkResult = (val.toString()!="");
 	}		
@@ -236,7 +241,7 @@ bool instruments::checkCommandParams(const QVariantList& params)
 }
 bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 {
-	if(checkCommandParams(params))
+	if(checkCommandParams(params)&&params.count()>0)
 		return true;
 	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
 	msg.setFont(instruments::firstFont());

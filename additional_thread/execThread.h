@@ -264,12 +264,6 @@ public:
 	bool allTryToConnectFinished(){return allConnections;}
 	void acceptConnection(){allConnections = true;}
 	/**
-	 *	\brief подача сигнала на выдачу интерфейса с альтернативами. 
-	 *	Выводится при появлении события ошибки на сервере.
-	 *	\param log_str - сообщение, с именем директивы в которой произошла ошибка
-	 */
-	void controlPanel(const QString& log_str){emit serverError("Ошибка оператора: "+log_str);}
-	/**
 	 *	\brief Выдача указателя на поток исполнения директив в заданном режиме 
 	 *	\return Указатель на поток исполнения директив в заданном режиме
 	 */
