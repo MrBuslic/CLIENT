@@ -12,13 +12,17 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
+	
+	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
+	effect->setBlurRadius(10);
+	effect->setColor(Qt::white);
+	effect->setOffset(0,0);
+
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 
-	QString styleSheet("QDialog {background-image: url(\":/images/splash.png\");}");
-
     host_widget->setFont(instruments::firstFont());
-	host_widget->setStyleSheet(styleSheet);
-	QLabel* image = new QLabel();
+	host_widget->setStyleSheet("QDialog {background-image: url(\":/images/splash.png\");}");
+	
 	host_widget->setFixedSize(700,450);
 
 	QHBoxLayout* h_layout = new QHBoxLayout;
@@ -41,21 +45,19 @@ void init_dlg_ui::setUpDialog()
 	h_layout->addWidget(init_button);
 
 	QGroupBox* grb = new QGroupBox;
-	
-	QVBoxLayout* v_layout2 = new QVBoxLayout(grb);
 
     status_lab = new QLabel("Тестирование МКПА...");
-    status_lab->setHidden(true);
-
+	status_lab->setHidden(true);
+	status_lab->setGraphicsEffect(effect);
+	
     progressBar = new QProgressBar;
     progressBar->setHidden(true);
 
-	v_layout2->addWidget(progressBar);
-	v_layout2->addWidget(status_lab);
 
-	v_layout->addWidget(image);
+	v_layout->addItem(new QSpacerItem(100,200,QSizePolicy::Minimum,QSizePolicy::Expanding));
 	v_layout->addLayout(h_layout);
-	v_layout->addLayout(v_layout2);
+	v_layout->addWidget(progressBar);
+	v_layout->addWidget(status_lab);
 }
 
 void init_dlg_ui::TestStarted(int num_modules)
