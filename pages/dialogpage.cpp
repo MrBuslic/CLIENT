@@ -6,8 +6,6 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
 
-	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
-
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group(this);
 	Loki::Field<1>(w_list.back()) = 1;
@@ -32,7 +30,6 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
-	connect(this,SIGNAL(goToEditorPage(QString,QStringList)),parent,SLOT(toPage(QString)));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -263,11 +260,6 @@ void DialogPage::commandDataChange()
 void DialogPage::finishSearh(QString str)
 {
 	ui.searchListItemClicked(str);
-}
-void DialogPage::updateLogsMode(QString text)
-{
-	if(text==instruments::dialPN())
-		emit updateRadioState();
 }
 void DialogPage::showTable(com_param* param,QVariant value)
 {

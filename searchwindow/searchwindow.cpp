@@ -1,29 +1,12 @@
 #include "searchwindow.h"
 #include "../common_functions/instruments.h"///Only for setFont!
 
-SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
+SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
     QHBoxLayout* h_layout = new QHBoxLayout(this);
-    QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
-    searchOptions = new QWidget;
-    searchOptions->setFixedSize(200,100);
-    searchOptions->setWindowTitle("Параметры поиска");
-    searchOptions->setWindowFlags(Qt::WindowCloseButtonHint);
-	searchOptions->setFont(instruments::firstFont());
-    QVBoxLayout* v_layout = new QVBoxLayout(searchOptions);
-    chb_reg = new QCheckBox("С учетом регистра");
-    chb_full = new QCheckBox("Слово целиком");
-    chb_start = new QCheckBox("С начала строки");
-
-    v_layout->addWidget(chb_reg);
-    v_layout->addWidget(chb_full);
-    v_layout->addWidget(chb_start);
-
-    editor = new QLineEdit(this);
-    adjustSize();
-    resize(400, height());
-	editor->setMinimumWidth(250);
-    editor->setFocus();
+	
+    editor = new QLineEdit();
+	editor->setFixedHeight(24);
 
     search_model = new QStandardItemModel();
 
@@ -45,26 +28,39 @@ SearchBox::SearchBox(QLineEdit *parent): QWidget(parent)
 
     timer = new QTimer(this);
     timer->setSingleShot(true);
-    timer->setInterval(500);
-    option_but = new QPushButton();
-	option_but->setIcon(QIcon(":/images/find.png"));
+    timer->setInterval(250);
+    option_but = new QToolButton();
+	option_but->setIcon(QIcon(":/images/search.png"));
+	option_but->setIconSize(QSize(20,20));
+	option_but->setMenu(makeMenu());
+	option_but->setPopupMode(QToolButton::InstantPopup);
+    editor->setFocus();
 
-    h_layout->addWidget(editor);
+	h_layout->addWidget(editor);
     h_layout->addWidget(option_but);
+	h_layout->setSpacing(0);
+	h_layout->setMargin(0);
+
     connect(timer, SIGNAL(timeout()), SLOT(renewSearchList()));
     connect(editor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
-    connect(popup, SIGNAL(itemClicked(QTreeWidgetItem*,int)),SLOT(doneCompletion()));
-    connect(chb_reg, SIGNAL(stateChanged(int)),timer,SLOT(start()));
-    connect(chb_full, SIGNAL(stateChanged(int)),timer,SLOT(start()));
-    connect(chb_start, SIGNAL(stateChanged(int)),timer,SLOT(start()));
-    connect(option_but,SIGNAL(clicked()),this,SLOT(showOptions()));
+    connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
 }
-void SearchBox::showOptions()
+QMenu* SearchBox::makeMenu()
 {
-    timer->start();
-    searchOptions->move(option_but->mapToGlobal(QPoint(0, option_but->height())));
-    searchOptions->show();
+	menu = new QMenu();
+	reg_act = new QAction("С учетом регистра",menu);
+	reg_act->setCheckable(true);
+	full_act = new QAction("Слово целиком",menu);
+	full_act->setCheckable(true);
+	start_act = new QAction("С начала строки",menu);
+	start_act->setCheckable(true);
+	menu->addAction(reg_act);
+	menu->addAction(full_act);
+	menu->addAction(start_act);
+	connect(menu,SIGNAL(triggered(QAction*)),timer,SLOT(start()));
+	return menu;
 }
+
 
 bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
@@ -124,14 +120,9 @@ void SearchBox::renewSearchList()
 {
     QString str = editor->text();
 
-    if(Qt::Checked == chb_full->checkState())
-        str = "^"+str+"$";
-    else
-        str +=".*";
-    if(Qt::Checked == chb_start->checkState())
-        str ="^"+str;
-    if(Qt::Unchecked == chb_reg->checkState())
-		str = str.toUpper();
+	full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
+	start_act->isChecked() ? str ="^"+str : 0 ;
+	reg_act->isChecked() ? 0 : str = str.toUpper();
     sfp_model->setFilterRegExp(str);
     popup->adjustSize();
     popup->setUpdatesEnabled(true);

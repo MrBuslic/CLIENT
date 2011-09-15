@@ -6,7 +6,6 @@ ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 	setFont(instruments::firstFont());
 	status = new Status_Group(this);
 	status->getTestButton()->hide();
-	status->getEmergencyButton()->hide();
 	status_model = new QStandardItemModel();
 	status->setDefaultModel(status_model);
 	list = new QListView;

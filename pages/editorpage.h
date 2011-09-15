@@ -18,7 +18,7 @@ public slots:
 	void findText();
 	void make_function_desc();
 	void setCursorErrorPosition(const QModelIndex& index);
-	void checkFiles(const QString& pageName, const QStringList& filesList);
+	void checkFiles(const QStringList& filesList);
     void newFile();
     void open();
     void closeTab(){ui.closeTab();}

@@ -1,36 +1,4 @@
 /**
- * "че-то11"
- *@include "JSDOC.js"
-*/
-/**
- * "че-то12"
- *@include "commentSrcJson.js"
-*/
-/**
- * "че-то13"
- *@include "frameworkPrototype.js"
-*/
-/**
- * "че-то14"
- *@include "functionCall.js"
-*/
-/**
- * "че-то15"
- *@include "publishSrcHilite.js"
-*/
-/**
- * "че-то16"
- *@include "symbolLink.js"
-*/
-/**
- * "че-то17"
- *@include "tagParamConfig.js"
-*/
-/**
- * "че-то18"
- *@include "tagSynonyms.js"
-*/
-/**
  * @fileOverview
  * @version $Id: main.js 818 2009-11-08 14:51:41Z micmath $
  */

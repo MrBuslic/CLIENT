@@ -20,12 +20,13 @@ class init_dialog : public QDialog
 
 public:
 	init_dialog(QWidget* parent = 0);
+	void hideInitBtn(){ui.deleteInitBtn();}
 protected:
 	/**
 	 *	\brief Отрисовка фонового рисунка
 	 *	\param ev - описатель события отрисовки окна
 	 */
-	void paintEvent(QPaintEvent *ev); // для картинки
+	//void paintEvent(QPaintEvent *ev); // для картинки
 public slots:
 	/**
 	 *	\brief Обработчик нажатия кнопки "Протестировать МКПА"
@@ -59,7 +60,7 @@ private:
 	///Диалог настройки состава тестируемых модулей
 	testOptionsDialog testDialog;
 	///Фоновый рисунок диалога
-	QPixmap pixmap;
+	//QPixmap pixmap;
 	///Настройка графического интерфейса диалога
 	init_dlg_ui ui;
 	///Индекс текущего теста

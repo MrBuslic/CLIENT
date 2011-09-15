@@ -35,12 +35,10 @@ private:
 	bool makeEmptyCommand();
 signals:
 	void changeButtonsStatus(bool status);
-	void updateRadioState();
 	void retBtnStatus(bool status);
 public slots:
 	void showTable(com_param* param,QVariant value);
 	void finishComExec();
-	void updateLogsMode(QString text);
 	/**
 	*	\brief Функция обновления времени задержки директивы 
 	*/

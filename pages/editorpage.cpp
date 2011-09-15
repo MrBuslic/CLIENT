@@ -6,14 +6,15 @@
 
 EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 {
+	connect(parent,SIGNAL(toEPAndCheckFiles(QStringList)),this,SLOT(checkFiles(QStringList)));
 	ui.setUpDialog();
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 1;
 
-	QObject::connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(clear()));
-	QObject::connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(insertHtml(QString)));
+	connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(clear()));
+	connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(insertHtml(QString)));
 
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
@@ -59,7 +60,7 @@ void EditorPage::check()
 
 }
 
-void EditorPage::checkFiles(const QString& pageName, const QStringList& filesList)
+void EditorPage::checkFiles(const QStringList& filesList)
 {
 	foreach(QString fileName,filesList)
 	{

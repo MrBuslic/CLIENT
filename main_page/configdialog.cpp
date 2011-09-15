@@ -12,7 +12,6 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	MKPASTATE::Instance().defaultData();
 	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
-
 	ITCObject::Instance().getModulesStatus();
 }
 ConfigDialog::~ConfigDialog()
@@ -25,8 +24,8 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
         current = previous;
 	
 	ui.SetPage(current);
-	//сделан для обновления состояния radiobuttons при смене страницы, что приводит к переключения режима LOGSMODEL индивидуально для страниц
-	emit pageChanged(current->text());
+	if(current->text()==instruments::autoPN())
+	emit updateAPTree();
 }
 void ConfigDialog::toPage(QString pageName)
 {
@@ -46,6 +45,12 @@ void ConfigDialog::initTest()
 	ITCObject::Instance().updateModuleList();
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	ResetEvent(ITCObject::Instance().mainThreadStopExe);
-	init_dialog().exec();
+	init_dialog iniDlg;
+	iniDlg.hideInitBtn();
+	iniDlg.exec();
 	ITCObject::Instance().getModulesStatus();
+}
+void ConfigDialog::emergency_btn_clicked()
+{
+	ui.setEBtnIcon();	
 }

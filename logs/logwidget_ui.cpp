@@ -2,6 +2,86 @@
 #include <QTextStream>
 #include "../common_functions/instruments.h"
 
+
+
+LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
+{
+	logview = _logview;
+	QVBoxLayout* v_layout = new QVBoxLayout(this);
+
+	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
+	pause_btn->setIconSize(QSize(40,40));
+	save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
+	save_btn->setIconSize(QSize(40,40));
+	clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
+	clear_btn->setIconSize(QSize(40,40));
+
+	tb = new QTabBar();
+	tb->addTab("Журнал");
+	tb->addTab("Протокол");
+
+	QGroupBox* grb = new QGroupBox();
+
+	QHBoxLayout* h_layout2 = new QHBoxLayout(grb);
+
+	QVBoxLayout* v_layout2 = new QVBoxLayout;
+
+
+	v_layout2->addWidget(pause_btn);
+	v_layout2->addWidget(save_btn);
+	v_layout2->addWidget(clear_btn);
+	v_layout2->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+	h_layout2->addWidget(logview);
+	h_layout2->addLayout(v_layout2);
+	
+	v_layout->addWidget(tb,0,Qt::AlignLeft);
+	v_layout->addWidget(grb);
+	v_layout->setSpacing(0);
+	connect(pause_btn,SIGNAL(clicked()),this,SLOT(changeScrollMode()));
+	connect(tb,SIGNAL(currentChanged(int)),this,SLOT(changeProtocolType(int)));
+	connect(save_btn,SIGNAL(clicked()),this,SLOT(saveLogs()));
+	connect(clear_btn,SIGNAL(clicked()),&LOGSMODEL::Instance(),SLOT(clearLogs()));
+	connect(&LOGSMODEL::Instance(),SIGNAL(typeChange()),this,SLOT(updateTB()));
+	tb->setCurrentIndex(1);
+}
+void LogWindow::changeProtocolType(int i)
+{
+	LOGSMODEL::Instance().setProtocolType(i);
+}
+
+void LogWindow::changeScrollMode()
+{
+	scrolling=!scrolling;
+	scrolling ?	pause_btn->setIcon(QIcon(":images/log_pause.png")) : pause_btn->setIcon(QIcon(":images/log_play.png"));
+	logview->setScroll(scrolling);
+}
+
+void LogWindow::updateTB()
+{
+	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
+}
+
+//функция сохранения протокола
+void LogWindow::saveLogs()
+{
+	QString str;
+	if(LOGSMODEL::Instance().getProtocolType())
+		str = "протокола";
+	else
+		str = "журнала";
+	QFile _file(QFileDialog::getSaveFileName(0, "Сохранение "+str));
+	_file.open(QIODevice::WriteOnly);
+	QTextStream in(&_file);
+	in.setCodec("UTF-8");
+	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
+		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
+	/*QAbstractItemModel* model = logview->model();
+	for (int i = 0; i< model->rowCount(); i++)
+		in << model->data(model->index(i,0)).toString() << endl;*/
+	_file.close();
+}
+
 LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
@@ -28,10 +108,8 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent
 {
 	logsList = static_cast<LogView*>(_logsList);
 
-	connect(this,SIGNAL(changeScroll(bool)),logsList,SLOT(setScroll(bool)));
 	connect(this,SIGNAL(addFilter(QString)),logsList->model(),SLOT(AddFilter(QString)));
 	connect(this,SIGNAL(removeFilter(QString)),logsList->model(),SLOT(RemoveFilter(QString)));
-	connect(_parent, SIGNAL(updateRadioState()),this,SLOT(updateFilters()));
 
 	setTitle("Фильтрация сообщений");
 
@@ -41,46 +119,12 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent
 	makeFilterTree();
     filter_tree->setFont(instruments::firstFont());
     filter_tree->setHeaderHidden(true);
-    filter_group = new QGroupBox(this);
-    filter_group->setFixedHeight(130);
-	filter_group->setTitle("Управление протоколом");
-	
-	
-	QVBoxLayout* v_layout3 = new QVBoxLayout;
-
-	prot_radio = new QRadioButton("Протокол");
-    log_radio = new QRadioButton("Журнал");
-
-	v_layout3->addWidget(prot_radio);
-	v_layout3->addWidget(log_radio);
-	
-	QVBoxLayout* v_layout4 = new QVBoxLayout;
-
-
-	run_stop_logging_btn = new QPushButton("Приостановить",filter_group);
-    savelog_btn = new QPushButton("Сохранить протокол",filter_group);
-    clearlog_btn = new QPushButton("Очистить",filter_group);
-
-	v_layout4->addWidget(run_stop_logging_btn);
-	v_layout4->addWidget(savelog_btn);
-	v_layout4->addWidget(clearlog_btn);
-
-   /* contain_box = new QCheckBox(filter_group);
-    contain_box->setGeometry(QRect(15, 110, 100, 16));
-	contain_box->hide();*/
-
-	QHBoxLayout* h_layout = new QHBoxLayout(filter_group);
-	h_layout->addLayout(v_layout3);
-	h_layout->addLayout(v_layout4);
-
-	prot_radio->setChecked(true);
 		
-	filter_edit = new QLineEdit(filter_group);
+	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
 	filter_lab = new QLabel("Ввод фильтра");
 	addfilter_btn = new QPushButton("Добавить фильтр");
 	removefilter_btn = new QPushButton("Удалить фильтр");
-
 
 	QVBoxLayout* v_layout2 = new QVBoxLayout;
 	v_layout2->addWidget(filter_lab);
@@ -96,13 +140,8 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent
 
 	v_layout->addWidget(filter_tree);
 	v_layout->addLayout(h_layout2);
-	v_layout->addWidget(filter_group);
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
-    connect(prot_radio, SIGNAL(toggled(bool)), this, SLOT(radio_clicked()));
-    connect(clearlog_btn, SIGNAL(clicked()), this, SLOT(clearlog_btn_clicked()));
-    connect(run_stop_logging_btn, SIGNAL(clicked()), this, SLOT(run_stop_logging()));
-    connect(savelog_btn, SIGNAL(clicked()), this, SLOT(savelog_btn_clicked()));
 	connect(filter_edit, SIGNAL(textChanged(QString)),this,SLOT(addUserFilter(QString)));
 	connect(addfilter_btn,SIGNAL(clicked()),this,SLOT(addfilter_btn_clicked()));
 	connect(removefilter_btn,SIGNAL(clicked()),this,SLOT(removefilter_btn_clicked()));
@@ -189,28 +228,6 @@ void Log_Widget::makeFilterTree()
 		QStringList internal_keys = str_list.at(i).split("/");
 		makelistbranch(rootItem,internal_keys,Qt::Unchecked);
 	}
-	
-
-}
-
-//Функция очистки окна вывода сообщений
-void Log_Widget::clearlog_btn_clicked()
-{
-	LOGSMODEL::Instance().clearLogs();
-}
-
-//Функция обработки смены типа выводимых сообщений: журнал,протокол
-void Log_Widget::radio_clicked()
-{	
-	LOGSMODEL::Instance().setProtocolType(prot_radio->isChecked());
-}
-
-//Функция отключения журнала и протокола
-void Log_Widget::run_stop_logging()
-{
-	scrolling = !scrolling;
-	emit changeScroll(scrolling);
-	scrolling ? run_stop_logging_btn->setText("Приостановить") : run_stop_logging_btn->setText("Возобновить");
 }
 
 //Функция добавления фильтра
@@ -223,18 +240,6 @@ void Log_Widget::addUserFilter(QString text)
 		emit addFilter(text);
 }
 
-//функция сохранения протокола
-void Log_Widget::savelog_btn_clicked()
-{
-	QFile _file(QFileDialog::getSaveFileName(0, "Сохранение протокола"));
-	_file.open(QIODevice::WriteOnly);
-	QTextStream in(&_file);
-	in.setCodec("UTF-8");
-	LOGSMODEL::Instance().setProtocolType(true);
-	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
-		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
-	_file.close();
-}
 
 void Log_Widget::addfilter_btn_clicked()
 {
@@ -306,8 +311,8 @@ void Log_Widget::updateFilters()
 {
 	filter_tree->clear();
 	makeFilterTree();
-	if(LOGSMODEL::Instance().getProtocolType())
+	/*if(LOGSMODEL::Instance().getProtocolType())
 		prot_radio->setChecked(true);
 	else
-		log_radio->setChecked(true);
+		log_radio->setChecked(true);*/
 }

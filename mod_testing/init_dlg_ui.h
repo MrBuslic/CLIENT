@@ -36,6 +36,7 @@ public:
 	 *	\param N - индекс протестированного устройства
 	 */
 	void NthTestFinished(int N,QString msg);
+	void deleteInitBtn();
 private:
 	QPushButton* test_button;
 	QPushButton* test_options_button;

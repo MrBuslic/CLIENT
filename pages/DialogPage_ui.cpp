@@ -42,7 +42,7 @@ void DialogPage_ui::setUpDialog()
 	path_lab = new QLabel;
     path_lab->setFont(font2);
 	path_lab->setAlignment(Qt::AlignHCenter);
-
+	
 	modules_list_model = new QStandardItemModel;
 	modules_list = new QListView();
 	modules_list->setModel(modules_list_model);
@@ -51,69 +51,80 @@ void DialogPage_ui::setUpDialog()
 	modules_list->setMovement(QListView::Static);
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
-    modules_list->setMinimumSize(QApplication::desktop()->width()/5,200);
     modules_list->setFont(instruments::firstFont());
 	
-	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(modules_list);
-	main->setFixedHeight(230);
-	main->setMinimumWidth(QApplication::desktop()->width()/3);
-	QDockWidget* module_dock = new QDockWidget(main);
-	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
+	searchEdit = new SearchBox(modules_list);
+	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
+
+	QGroupBox* cwidget = new QGroupBox();
+	cwidget->setFixedHeight(270);
+	QVBoxLayout* c_layout = new QVBoxLayout(cwidget);
+	c_layout->addWidget(modules_list);
+	c_layout->addWidget(searchEdit);
+	c_layout->setMargin(0);
+	
+	QDockWidget* module_dock = new QDockWidget;
+	module_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	module_dock->setWidget(modules_tree);
-	module_dock->setTitleBarWidget(path_lab);
-	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(QApplication::desktop()->width()/4);
-	horizontalLayout->addWidget(main);
+	module_dock->setWidget(cwidget);
+	QWidget* lTitleBar = module_dock->titleBarWidget();
+	module_dock->setTitleBarWidget(new QWidget());
+	delete lTitleBar;
+	module_dock->setMinimumWidth(300);
 
-
+	QMainWindow* main = new QMainWindow;
+	modules_tree->setMinimumWidth(200);
+	main->setCentralWidget(modules_tree);
+	main->setFixedHeight(270);
+	main->addDockWidget(Qt::RightDockWidgetArea, module_dock);
 	//Таблица параметров (2-ая строка страницы)
 	QHBoxLayout* horizontalLayout_2 = new QHBoxLayout();
 	
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
     param_table->setModel(param_model);
-    param_table->setMinimumSize(QSize(modules_list->width(), 180));
-	param_table->setFont(instruments::firstFont());
+ 	param_table->setFont(instruments::firstFont());
+	param_table->setMinimumHeight(150);
 	set_param_header();
 	
 	chosen_model = new QStandardItemModel;
     chosen_table = new QTableView(host_widget);
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
-    chosen_table->setMinimumSize(QSize(modules_list->width(), 180));
     chosen_table->setFont(instruments::firstFont());
+	chosen_table->setMinimumHeight(150);
 	set_chosen_header();
 
-	horizontalLayout_2->addWidget(param_table);
-	horizontalLayout_2->addWidget(chosen_table);
+	QVBoxLayout* v_layout = new QVBoxLayout;
+	QVBoxLayout* v_layout2 = new QVBoxLayout;
+	//Имя текщей команды
+	QLabel* ch_header = new QLabel("Очередь на выполнение");
+	name_lab = new QLabel("Текущая команда: ");
+	
+	QHBoxLayout* h_layout = new QHBoxLayout;
+	v_layout->addWidget(name_lab);
+	v_layout->addWidget(param_table);
+
+	v_layout2->addWidget(ch_header,0,Qt::AlignHCenter);
+	v_layout2->addWidget(chosen_table);
+	horizontalLayout_2->addLayout(v_layout);
+	horizontalLayout_2->addLayout(v_layout2);
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
+	log_view = new LogView();
+	log_w = new LogWindow(log_view);
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 
-	log_view = new LogView();
-	
-	dock->setWidget(log_view);
+	dock->setWidget(log_w);
 
 	horizontalLayout_4->addWidget(dock);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
-	//Имя текщей команды
-	name_lab = new QLabel("Текущая команда: ");
-	name_lab->setFixedHeight(30);
-
-	QHBoxLayout* h_layout = new QHBoxLayout;
-	searchEdit = new SearchBox;
-	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
-	h_layout->addWidget(name_lab);
-	h_layout->addWidget(searchEdit,0,Qt::AlignRight);
-
-	pageLayout->addLayout(horizontalLayout);
+	pageLayout->addWidget(main);
 	pageLayout->addLayout(h_layout);
 	pageLayout->addLayout(horizontalLayout_2);
 	pageLayout->addLayout(horizontalLayout_4);

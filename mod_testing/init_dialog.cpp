@@ -3,7 +3,7 @@
 //*******************************************************************
 //*************************init_dialog*******************************
 //*******************************************************************
-init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOptionsDialog(this)), pixmap(":/images/splash.png"), 
+init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOptionsDialog(this))/*, pixmap(":/images/splash.png")*/, 
 											ui(this), N(0)
 {
 	ui.setUpDialog();
@@ -11,13 +11,13 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 	connect(&ITCObject::Instance(), SIGNAL(closeInit()), this, SLOT(accept()));
 }
 
-void init_dialog::paintEvent(QPaintEvent *)
+/*void init_dialog::paintEvent(QPaintEvent *)
 {
 	QPainter painter(this);
 	painter.save();
 	painter.drawPixmap(QRect(0, 0, 700, 500),pixmap);
 	painter.restore();
-}
+}*/
 
 void init_dialog::test_options_mkpa()
 {

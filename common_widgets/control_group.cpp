@@ -45,7 +45,7 @@ control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
 
 	add_btn = new QPushButton("Добавить");
 	add_btn->setFixedHeight(40);
-	check_btn = new QPushButton("Проверь \n на ошибки");
+	check_btn = new QPushButton("Проверить \n на ошибки");
 	check_btn->setFixedHeight(40);
 	del_btn = new QPushButton("Удалить");
 	del_btn->setFixedHeight(40);

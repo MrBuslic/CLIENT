@@ -18,9 +18,11 @@ public:
 	~ConfigDialog();
 	confdlg_ui ui;
 signals:
-	void pageChanged(QString);
+	void updateAPTree();
 	void retBtnStatus(bool status);
+	void toEPAndCheckFiles(QStringList files);
 public slots:
+	void emergency_btn_clicked();
 	void toPage(QString pageName);
 	 /**
 	 *	\brief Тестирование МКПА после запуска

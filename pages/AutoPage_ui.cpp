@@ -51,9 +51,9 @@ void AutoPage_ui::setUpDialog()
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_tree);
-	QLabel *hideTitle = new QLabel("Список ИОК");
-	hideTitle->setAlignment(Qt::AlignHCenter);
-	module_dock->setTitleBarWidget(hideTitle);
+	QWidget* lTitleBar = module_dock->titleBarWidget();
+	module_dock->setTitleBarWidget(new QWidget());
+	delete lTitleBar;
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
 	module_dock->setMinimumWidth(600);
 	horizontalLayout->addWidget(main);
@@ -82,9 +82,9 @@ void AutoPage_ui::setUpDialog()
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	
 	log_view = new LogView();
-
-	dock->setWidget(log_view);
-
+	log_w = new LogWindow(log_view);
+	dock->setWidget(log_w);
+	
 	horizontalLayout_4->addWidget(dock);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 

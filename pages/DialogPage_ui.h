@@ -140,6 +140,7 @@ public:
 	QListView* getLogsList(){return log_view;}
 	void showTable(com_param* param,QVariant value);
 private:
+	QTabWidget* tbw;
 	bool editQueueCommand;
 	///Подтверждение выполнения команды
 	bool noNotification;
@@ -174,6 +175,7 @@ private:
 	QDockWidget *dock;
 	///Список сообщений
 	LogView *log_view;
+	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	SearchBox* searchEdit;

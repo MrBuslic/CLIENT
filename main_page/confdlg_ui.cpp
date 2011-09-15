@@ -6,7 +6,7 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
-confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
+confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL), e_btn_pressed(false)
 {
 }
 
@@ -49,29 +49,41 @@ void confdlg_ui::setUpDialog()
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);
-
+	pagesWidget->setMinimumWidth(550);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	pages_dock->setTitleBarWidget(new QLabel());
+	pages_dock->setTitleBarWidget(new QWidget());
 	pages_dock->titleBarWidget()->close();
 	pages_dock->setWidget(rightPanel);
 	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
 	pages_dock->setMinimumWidth(250);
 
-    QHBoxLayout *horizontalLayout = new QHBoxLayout;
-    horizontalLayout->addWidget(contentsWidget);
-	horizontalLayout->addWidget(main);
-	//horizontalLayout->addLayout(verticalLayout);
+	QHBoxLayout *horizontalLayout = new QHBoxLayout(host_widget);
+	QVBoxLayout* v_layout = new QVBoxLayout;
+	
+	QFont font3;
+    font3.setFamily(QString::fromUtf8("Arial"));
+    font3.setPointSize(11);
+    font3.setBold(true);
+    font3.setWeight(75);
 
-    host_widget->setLayout(horizontalLayout);
+	emergency_btn = new QPushButton(QIcon(":/images/emergency_pop.png"),"");
+	emergency_btn->setIconSize(QSize(100,100));
+	
+	emergency_btn->setFont(font3);
+
+	v_layout->addWidget(contentsWidget);
+	v_layout->addWidget(emergency_btn);
+
+    horizontalLayout->addLayout(v_layout);
+	horizontalLayout->addWidget(main);
 
     contentsWidget->setCurrentRow(0);
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
-	
+	QObject::connect(emergency_btn,SIGNAL(clicked()),host_widget,SLOT(emergency_btn_clicked()));
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
-	QObject::connect(pagesWidget->widget(findPageIndex(instruments::autoPN())),SIGNAL(goToEditorPage(QString,QStringList)),pagesWidget->widget(findPageIndex(instruments::editPN())),SLOT(checkFiles(QString,QStringList)));
 }
 
 
@@ -105,4 +117,10 @@ void confdlg_ui::setAutoPageEnable(bool enabled)
 		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 	else
 		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::NoItemFlags);
+}
+
+void confdlg_ui::setEBtnIcon()
+{
+	e_btn_pressed = !e_btn_pressed;
+	e_btn_pressed ? emergency_btn->setIcon(QIcon(":images/emergency_push.png")) : emergency_btn->setIcon(QIcon(":images/emergency_pop.png"));
 }

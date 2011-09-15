@@ -11,12 +11,13 @@ int MKPA_state::columnCount(const QModelIndex& parent) const
 }
 void MKPA_state::defaultData()
 {
-	modules["айсох"]="ме нопедекемн";
-	modules["лйн-0"]="ме нопедекемн";
-	modules["лйн-1"]="ме нопедекемн";
-	modules["юям-е"]="янед. пюгнпбюмн";
+	modules["айсох"] = "ме нопедекемн";
+	modules["лйн-0"] = "ме нопедекемн";
+	modules["лйн-1"] = "ме нопедекемн";
+	modules["юям-е"] = "янед. пюгнпбюмн";
+	modules["йопд"] = "ме нопедекемн";
+	modules["йопл"] = "ме нопедекемн";
 	reset();
-	dataChanged(QModelIndex(),QModelIndex());
 }
 
 QVariant MKPA_state::data(const QModelIndex& index, int role) const

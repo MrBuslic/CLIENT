@@ -5,7 +5,7 @@
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
 	setTitle("Ñòàòóñ");
-	setFixedHeight(255);
+	setFixedHeight(275);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
@@ -20,53 +20,9 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 
     verticalLayout->addWidget(states_tbl);
 
-    verticalSpacer = new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding);
-
-    verticalLayout->addItem(verticalSpacer);
+    verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
     test_btn = new QPushButton("Ïðîòåñòèðîâàòü ÌÊÏÀ",this);
     verticalLayout->addWidget(test_btn);
 	
-    //*********red***************
-    QBrush brush(QColor(255, 0, 0, 255));
-    brush.setStyle(Qt::SolidPattern);
-    red_palette.setBrush(QPalette::Active, QPalette::WindowText, brush);
-    red_palette.setBrush(QPalette::Inactive, QPalette::WindowText, brush);
-    QBrush brush1(QColor(122, 124, 126, 255));
-    brush1.setStyle(Qt::SolidPattern);
-    red_palette.setBrush(QPalette::Disabled, QPalette::WindowText, brush1);
-
-    //******************************
-
-    //************green**************
-    QBrush brush2(QColor(85, 170, 0, 255));
-    brush2.setStyle(Qt::SolidPattern);
-    green_palette.setBrush(QPalette::Active, QPalette::WindowText, brush2);
-    green_palette.setBrush(QPalette::Inactive, QPalette::WindowText, brush2);
-    green_palette.setBrush(QPalette::Disabled, QPalette::WindowText, brush1);
-
-    //********************************
-
-    //***************orange********
-    QBrush brush3(QColor(255, 170, 0, 255));
-    brush3.setStyle(Qt::SolidPattern);
-    orange_palette.setBrush(QPalette::Active, QPalette::WindowText, brush3);
-    orange_palette.setBrush(QPalette::Inactive, QPalette::WindowText, brush3);
-    orange_palette.setBrush(QPalette::Disabled, QPalette::WindowText, brush1);
-
-	QPalette palette3;
-    palette3.setBrush(QPalette::Active, QPalette::ButtonText, brush);
-    palette3.setBrush(QPalette::Inactive, QPalette::ButtonText, brush);
-    palette3.setBrush(QPalette::Disabled, QPalette::ButtonText, brush1);
-
-	QFont font3;
-    font3.setFamily(QString::fromUtf8("Arial"));
-    font3.setPointSize(11);
-    font3.setBold(true);
-    font3.setWeight(75);
-
-    emergency_btn = new QPushButton("ÀÂÀÐÈÉÍÛÉ ÎÑÒÀÍÎÂ",this);
-	emergency_btn->setFont(font3);
-
-    verticalLayout->addWidget(emergency_btn);
 }

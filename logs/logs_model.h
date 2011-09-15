@@ -79,6 +79,8 @@ public:
 	*/
 	const QSettings* getFilterSettings() const;
 	void setFilterSettings(const QStringList& _filters);
+	bool getProtocolType();
+public slots:
 	/**
 	*	\brief Функция очищает список выводимых сообщений
 	*/
@@ -87,7 +89,6 @@ public:
 	*	\brief Функция смены типа выводимых сообщений
 	*/
 	void setProtocolType(bool);
-	bool getProtocolType();
 private:
 	/**
 	*	\brief Функция формирования списка, выводимого на экран
@@ -104,6 +105,7 @@ private:
 	int start_protocol_index;
 	int start_log_index;
 signals:
+	void typeChange();
 	void logsLineAdded(QString line);
 	void protocolsLineAdded(QString line);
 };

@@ -75,6 +75,7 @@ void Logs_Model::clearLogs()
 void Logs_Model::setProtocolType(bool enable)
 {
 	protocolType = enable;
+	emit typeChange();
 	reset();
 }
 bool Logs_Model::getProtocolType()

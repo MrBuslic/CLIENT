@@ -5,9 +5,10 @@
 
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 {
+	parentPtr = parent;
 	ui.setUpDialog();
 	
-	connect(parent,SIGNAL(pageChanged(QString)),this,SLOT(updateLogsMode(QString)));
+	connect(parent,SIGNAL(updateAPTree()),this,SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group_auto(this); 
@@ -37,8 +38,6 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	debugger = NULL;
 	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
-	connect(this,SIGNAL(goToEditorPage(QString,QStringList)),parent,SLOT(toPage(QString)));
-
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -194,8 +193,8 @@ void AutoPage::check_btn_clicked()
 		return;
 	for(int i=0;i<processQueue.count();i++)
 		filesList.append(processQueue.at(i)->path);
-	emit goToEditorPage(instruments::editPN(),filesList);
-
+	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
+	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
 }
 void AutoPage::debuggerFile(const QString& fileName)
 {
@@ -204,7 +203,7 @@ void AutoPage::debuggerFile(const QString& fileName)
 	debugger->standardWindow()->close();
 	debugger->detach();
 
-	emit goToEditorPage(instruments::editPN(),filesList);
+	//emit goToEditorPage(instruments::editPN(),filesList);
 }
 
 void AutoPage::setDebugStatus()
@@ -239,13 +238,9 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 	ui.addProtocolToTree(processName,tmp_str);
 }
 
-void AutoPage::updateLogsMode(QString text)
+void AutoPage::updateTree()
 {
-	if(text==instruments::autoPN())
-	{
-		emit updateRadioState();
-		ui.load_logs_auto();
-	}
+	ui.load_logs_auto();
 }
 void AutoPage::serverError(const QString& error)
 {

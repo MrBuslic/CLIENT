@@ -127,6 +127,7 @@ private:
 	QDockWidget *dock;
 	///Список сообщений
 	LogView *log_view;
+	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);

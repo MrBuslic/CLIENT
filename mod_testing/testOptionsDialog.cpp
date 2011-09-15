@@ -21,6 +21,7 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 testOptionsDialog::testOptionsDialog(QWidget *parent) : QDialog(parent), ui(this)
 {
 	ui.setUpDialog();
+	setStyleSheet("background-image: url();");
 	ui.makeTree(ITCObject::Instance().getModules());
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
 	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));

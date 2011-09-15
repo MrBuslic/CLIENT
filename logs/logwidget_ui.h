@@ -22,6 +22,26 @@ public slots:
 	}
 };
 
+class LogWindow: public QGroupBox
+{
+	Q_OBJECT
+public:
+	LogWindow(LogView* _logview,QWidget *_parent=0);
+private:
+	QTabBar* tb;
+	bool scrolling;
+	QPushButton* pause_btn;
+	QPushButton* save_btn;
+	QPushButton* clear_btn;
+	LogView* logview;
+public slots:
+	void changeScrollMode();
+	void changeProtocolType(int i);
+	void saveLogs();
+	void updateTB();
+};
+
+
 /**
  *	\brief Реализация интерфейса фильтров
  *	
@@ -40,38 +60,20 @@ private:
 	///Дерево фильтров
 	QTreeWidget *filter_tree;
 	QTreeWidgetItem* rootItem;
-	///Переключатель сообщений в режим протокол
-	QRadioButton *prot_radio;
-	///Переключатель сообщений в режим журнал
-	QRadioButton *log_radio;
 	///Окно ручного ввода фильтра
 	QLineEdit *filter_edit;
 	QCheckBox *contain_box;
-
 	QLabel *filter_lab;
-
 
 	QPushButton *addfilter_btn;
 	QPushButton *removefilter_btn;
-	///Кнопка сохранения сообщений
-	QPushButton *savelog_btn;
-	///Кнопка отчистки окна сообщений
-	QPushButton *clearlog_btn;
-	///Кнопка включения/отключения выдачи сообщений
-	QPushButton *run_stop_logging_btn;
 	///Кнопка сравнения
 	QPushButton *compare_btn;
 	
-    QGroupBox *filter_group;
-
 	///Признак работы сообщений
 	bool scrolling;
 	///Предыдущее значение окна ввода фильтра
 	QString previousText;
-	/**
-	*	\brief Функция обновления списка сообщений
-	*/
-	void renew_log();
 	/**
 	*	\brief Функция создания дерева фильтров
 	*/
@@ -102,7 +104,6 @@ private:
 	QDateTimeEdit *from_edit;
 	QDateTimeEdit *until_edit;*/
 signals:
-	void updateRadioState();
 	void addFilter(QString new_filter);
 	void removeFilter(QString del_filter);
 	void changeScroll(bool scroll);
@@ -119,22 +120,6 @@ public slots:
 	*	\param column - номер раздела дерева фильтров
 	*/
 	void filter_tree_itemChanged(QTreeWidgetItem * item, int column);
-	/**
-	*	\brief Функция очистки окна вывода сообщений
-	*/
-	void clearlog_btn_clicked();
-	/**
-	*	\brief Функция обработки смены типа выводимых сообщений: журнал,протокол
-	*/
-    void radio_clicked();
-	/**
-	*	\brief Функция отключения журнала и протокола
-	*/
-    void run_stop_logging();
-	/**
-	*	\brief функция сохранения протокола
-	*/
-    void savelog_btn_clicked();
 	void addfilter_btn_clicked();
 	void removefilter_btn_clicked();
 };

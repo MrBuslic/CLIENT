@@ -1,15 +1,4 @@
-/**
- * "че-то1"
- *@include "frame.js" 
-*/
-/**
- * "че-то2"
- *@include "main.js" 
-*/
-/**
- * "че-то11"
- *@include "JSDOC.js"
-*/
+
 /**
  * @fileOverview
  * A bootstrap script that creates some basic required objects

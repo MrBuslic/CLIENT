@@ -12,6 +12,7 @@ class AutoPage: public base_page
 public:
 	AutoPage(QWidget* parent=0);
 private:
+	QObject* parentPtr;
 	QTime tmp_time;
 	bool isNormal;
 	QStringList dataListForProtocol;
@@ -28,10 +29,8 @@ private:
 	void createDebugger();
 	void makeAutoProtocolFile(const QString& processName);
 signals:
-	void goToEditorPage(QString pageName,const QStringList& filesList);
 	void setButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
-	void updateRadioState();
 public slots:
 	void finishComExec(bool stopped);
 	/**
@@ -43,7 +42,7 @@ public slots:
 	*	\brief Функция исполнения директивы
 	*/
 	void executionFile();
-	void updateLogsMode(QString text);
+	void updateTree();
 	void setDebugStatus();
 	void debuggerFile(const QString& fileName);
 	/**
