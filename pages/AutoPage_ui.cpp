@@ -24,10 +24,10 @@ void AutoPage_ui::setUpDialog()
 	process_dialog = new ProtocolDialog;
 	//Главная "схема страницы"
 	pageLayout = new QVBoxLayout(host_widget);
-
+	
 	//Дерево модулей (формирование первой строки "схемы страницы")
 	QHBoxLayout* horizontalLayout = new QHBoxLayout();
-
+	
 	modules_tree_model = new QStandardItemModel;
 	modules_tree_selection_model = new QItemSelectionModel(modules_tree_model);
 	modules_tree = new QTreeView(host_widget);
@@ -37,25 +37,40 @@ void AutoPage_ui::setUpDialog()
 	modules_tree->setFont(instruments::firstFont());
 	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	
+
+	
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
     recent_list->setFont(instruments::firstFont());
 	recent_list->setToolTip("Год.Месяц.День_Результат/ИОК");
+	
+	QWidget* cwidget = new QWidget();
+	QLabel* c_title_lab = new QLabel("Результаты выполнения");
+	c_title_lab->setAlignment(Qt::AlignHCenter);
+	QVBoxLayout* c_layout = new QVBoxLayout(cwidget);
+	c_layout->addWidget(c_title_lab);
+	c_layout->addWidget(recent_list);
+	c_layout->setMargin(0);
+	c_layout->setSpacing(0);
+
+	QHBoxLayout* dock_title_layout = new QHBoxLayout;
+
+	QLabel* title_lab = new QLabel("Список ИОК");
+	title_lab->setAlignment(Qt::AlignHCenter);
 
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(recent_list);
+	main->setCentralWidget(cwidget);
 	main->setFixedHeight(230);
 	main->setMinimumWidth(700);
 	QDockWidget* module_dock = new QDockWidget(main);
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_tree);
-	QWidget* lTitleBar = module_dock->titleBarWidget();
-	module_dock->setTitleBarWidget(new QWidget());
-	delete lTitleBar;
+	module_dock->setTitleBarWidget(title_lab);
+	module_dock->titleBarWidget()->setLayout(dock_title_layout);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(600);
+	module_dock->setMinimumWidth(400);
 	horizontalLayout->addWidget(main);
 
 	
@@ -130,6 +145,8 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 	QString ss = protocol->name.left(protocol->name.lastIndexOf("_"));
 	rli_list.insert(QDateTime::fromString(ss,"dd.MM.yyyy_HH.mm.ss").toTime_t(),protocol->name+"/"+process->name);
 	QStandardItem* tmp_item = new QStandardItem(protocol->name);
+	tmp_item->setData("log",Qt::UserRole);
+	tmp_item->setIcon(QIcon(":/images/journal.gif"));
 	tmp_item->setFlags(Qt::ItemIsEnabled);
 	parentItem->appendRow(tmp_item);
 	process->protocols.append(protocol);
@@ -139,38 +156,51 @@ void AutoPage_ui::load_logs_auto()
 {
 	rli_list.clear();
 	modules_tree_model->clear();
-	QStringList dirslist = QDir(QCoreApplication::applicationDirPath()+"/processes").entryList(QDir::NoDotAndDotDot|QDir::Dirs);
+	updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
+	updateItem->setFlags(Qt::ItemIsEnabled);
+	modules_tree_model->invisibleRootItem()->appendRow(updateItem);
+	readDirWithFiles(QCoreApplication::applicationDirPath()+"/processes",modules_tree_model->invisibleRootItem());
+}
+
+
+void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
+{
+	QDir parentDir(path);
+	QStringList dirslist = parentDir.entryList(QDir::NoDotAndDotDot|QDir::Dirs);
 	foreach(QString dirName,dirslist)
-	{	
-		QStandardItem* dir_item = new QStandardItem(dirName);
+	{
+		QStandardItem* dir_item = new QStandardItem(QIcon(":/images/archive.PNG"),dirName);
 		dir_item->setFlags(Qt::ItemIsEnabled);
-		QDir logsDir = QDir(QCoreApplication::applicationDirPath()+"/Протоколы");
-		QStringList fileslist = QDir(QCoreApplication::applicationDirPath()+"/processes"+"/"+dirName).entryList(QDir::NoDotAndDotDot|QDir::Files);
-		foreach(QString fileName,fileslist)
+		dir_item->setData("dir",Qt::UserRole);
+		parent->appendRow(dir_item);
+		readDirWithFiles(path+"/"+dirName,dir_item);
+	}
+	QDir logsDir = QDir(QCoreApplication::applicationDirPath()+"/Протоколы");
+	QStringList filters;
+	filters.append("*.js");
+	QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
+	foreach(QString fileName,fileslist)
+	{
+		Process* process = new Process;
+		process->path = path+"/"+fileName;
+		fileName.chop(3);
+		process->name = fileName;
+		process->type = parentDir.dirName();
+		QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
+		tmp_item->setData("jsfile",Qt::UserRole);
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		parent->appendRow(tmp_item);	
+		if(logsDir.exists())
 		{
-			if(fileName.right(2)=="js")
-			{
-				Process* process = new Process;
-				process->path = QCoreApplication::applicationDirPath()+"/processes"+"/"+dirName+"/"+fileName;
-				fileName.chop(3);
-				process->name = fileName;
-				process->type = dirName;
-				QStandardItem* tmp_item = new QStandardItem(fileName);
-				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				dir_item->appendRow(tmp_item);	
-				if(logsDir.exists())
-				{
-					QStringList logsfileslist = logsDir.entryList(QDir::NoDotAndDotDot|QDir::Files);
-					foreach(QString logfileName,logsfileslist)
-						if(logfileName.startsWith(fileName+"_")&&logfileName.right(3)=="log")
-							makeProtocol(tmp_item,logsDir.path(),process,logfileName);
-				}
-				processes.push_back(process);
-			}
+			QStringList log_filters;
+			log_filters.append(fileName+"_*.log");
+			foreach(QString logfileName,logsDir.entryList(log_filters,QDir::NoDotAndDotDot|QDir::Files))
+					makeProtocol(tmp_item,logsDir.path(),process,logfileName);
 		}
-		modules_tree_model->invisibleRootItem()->appendRow(dir_item);
+		processes.push_back(process);
 	}
 }
+
 void AutoPage_ui::load_recent_list()
 {
 	recent_list_model->clear();
@@ -199,30 +229,30 @@ Process* AutoPage_ui::findProcess(const QModelIndex &index)
 {
 	QString type = modules_tree_model->data(index.parent()).toString();
 	QString name = modules_tree_model->data(index).toString();
-
-	return processes.at(findProcessIndex(type,name));
+	int i = findProcessIndex(type,name);
+	if(i==-1)
+		return new Process();
+	else
+		return processes.at(i);
 }
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 {	
+	if(updateItem == modules_tree_model->itemFromIndex(index))
+		load_logs_auto();
 	QModelIndex parentIndex = index.parent();
-	if(parentIndex!=modules_tree_model->invisibleRootItem()->index())
-	{
-		if(parentIndex.parent() == modules_tree_model->invisibleRootItem()->index())
-			current_process = findProcess(index);
-		else 
-			current_process = findProcess(index.parent());
-	}
+	if("jsfile"==index.data(Qt::UserRole).toString())
+		current_process = findProcess(index);
+	else if("log"==index.data(Qt::UserRole).toString())
+		current_process = findProcess(index.parent());
 }
 
 void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 {	
-	QModelIndex parentIndex = index.parent();
-	QModelIndex rootIndex = modules_tree_model->invisibleRootItem()->index();
-	if(parentIndex==rootIndex||parentIndex.parent()==rootIndex)
+	if("log"!=index.data(Qt::UserRole).toString())
 		return;
 	QString tmp_str = current_process->protocols.at(index.row())->name;
 	process_dialog->setDate(tmp_str.left(tmp_str.indexOf('_')));
-	process_dialog->setWindowTitle(tmp_str+"/"+parentIndex.data().toString());
+	process_dialog->setWindowTitle(tmp_str+"/"+index.parent().data().toString());
 	process_dialog->loadData(current_process->protocols.at(index.row())->path);
 	process_dialog->exec();
 }
@@ -234,7 +264,7 @@ QList<Process*> AutoPage_ui::addProcessToQueue()
 	{
 		foreach(QModelIndex index,modules_tree_selection_model->selectedIndexes())
 		{
-			if(index.parent().parent()==modules_tree_model->invisibleRootItem()->index())
+			if("jsfile"==index.data(Qt::UserRole).toString())
 			{
 				processList.push_back(findProcess(index));
 			

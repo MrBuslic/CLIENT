@@ -26,6 +26,7 @@ namespace instruments{
 	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str);
 	bool checkCommandParams(const QVariantList& params);
 	bool makeParamInputCriticalMsg(const QVariantList& params);
+	void setKeyBoardLanguage(QString lng);
 }
 
 #endif

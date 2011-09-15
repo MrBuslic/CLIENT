@@ -22,5 +22,8 @@
 	  <file>images/log_save.png</file>
 	  <file>images/emergency_pop.png</file> 
 	  <file>images/emergency_push.png</file> 
+	  <file>images/journal.gif</file> 
+	  <file>images/jsfile.png</file> 
+	  <file>images/refresh.jpeg</file> 
     </qresource>
 </RCC>

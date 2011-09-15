@@ -11,11 +11,12 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 
 	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
 	pause_btn->setIconSize(QSize(40,40));
+	pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений");
 	save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
 	save_btn->setIconSize(QSize(40,40));
 	clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
 	clear_btn->setIconSize(QSize(40,40));
-
+	clear_btn->setToolTip("Очистить окно сообщений");
 	tb = new QTabBar();
 	tb->addTab("Журнал");
 	tb->addTab("Протокол");
@@ -53,13 +54,23 @@ void LogWindow::changeProtocolType(int i)
 void LogWindow::changeScrollMode()
 {
 	scrolling=!scrolling;
-	scrolling ?	pause_btn->setIcon(QIcon(":images/log_pause.png")) : pause_btn->setIcon(QIcon(":images/log_play.png"));
+	if(scrolling)
+	{	
+		pause_btn->setIcon(QIcon(":images/log_pause.png"));
+		pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений.");
+	}
+	else
+	{
+		pause_btn->setIcon(QIcon(":images/log_play.png"));
+		pause_btn->setToolTip("Включить автоматическую прокрутку сообщений.");
+	}
 	logview->setScroll(scrolling);
 }
 
 void LogWindow::updateTB()
 {
 	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
+	save_btn->setToolTip("Сохранить "+tb->tabText(tb->currentIndex()).toLower());
 }
 
 //функция сохранения протокола

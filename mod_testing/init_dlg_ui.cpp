@@ -12,7 +12,6 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
-	
 	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
 	effect->setBlurRadius(10);
 	effect->setColor(Qt::white);
@@ -43,8 +42,6 @@ void init_dlg_ui::setUpDialog()
 	h_layout->addWidget(test_button);
 	h_layout->addWidget(test_options_button);
 	h_layout->addWidget(init_button);
-
-	QGroupBox* grb = new QGroupBox;
 
     status_lab = new QLabel("Тестирование МКПА...");
 	status_lab->setHidden(true);

@@ -101,6 +101,7 @@ public:
 	 */
 	void changeCommandstatus();
 private:
+	QStandardItem* updateItem;
 	int_map rli_list;
 	ProtocolDialog* process_dialog;
     ///Модель элементов списка модулей
@@ -133,6 +134,7 @@ private:
 	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);
 	Process* findProcess(const QModelIndex &index);
 	int findProcessIndex(QString type,QString name);
+	void readDirWithFiles(QString path,QStandardItem* parent);
 	void load_recent_list();
 	/**
 	*	\brief Функция создания заголовка таблицы отображения выбранных директив

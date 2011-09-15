@@ -4,6 +4,7 @@
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
 #include "../additional_thread/execThread.h"
+#include <windows.h>
 
 QString instruments::variantListToString(const QVariantList& list)
 {
@@ -248,4 +249,11 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 	msg.addButton(new QPushButton("Разрешить"),QMessageBox::AcceptRole);
 	msg.addButton(new QPushButton("Запретить"),QMessageBox::RejectRole);
 	return !(msg.exec());
+}
+void instruments::setKeyBoardLanguage(QString lng)
+{
+	if(lng.toUpper()=="RUS")
+		ActivateKeyboardLayout(LoadKeyboardLayoutA("00000409", KLF_ACTIVATE),0);
+	else
+		ActivateKeyboardLayout(LoadKeyboardLayoutA("00000419", KLF_ACTIVATE),0);
 }

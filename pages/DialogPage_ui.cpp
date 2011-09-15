@@ -70,7 +70,7 @@ void DialogPage_ui::setUpDialog()
 	QWidget* lTitleBar = module_dock->titleBarWidget();
 	module_dock->setTitleBarWidget(new QWidget());
 	delete lTitleBar;
-	module_dock->setMinimumWidth(300);
+	module_dock->setMinimumWidth(500);
 
 	QMainWindow* main = new QMainWindow;
 	modules_tree->setMinimumWidth(200);
@@ -373,7 +373,6 @@ QTime DialogPage_ui::getTimeDelay(int i)
 
 void DialogPage_ui::changeCommandstatus()
 {
-	name_lab->setText("Текущая команда: " + chosen_model->data(chosen_model->index(0,2),Qt::DisplayRole).toString());
 	if(chosen_model->rowCount()>0)
 	{
 		chosen_model->setData(chosen_model->index(0,1),"Выполняется");

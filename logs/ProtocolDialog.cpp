@@ -18,7 +18,7 @@ ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 	h_layout->addWidget(list);
 	h_layout->addLayout(v_layout);
 	v_layout->addWidget(status);
-	
+	setTableHeader();
 	connect(list,SIGNAL(clicked(QModelIndex)),this,SLOT(changeStatus(QModelIndex)));	
 }
 void ProtocolDialog::setDate(const QString& date)

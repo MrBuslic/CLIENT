@@ -22,7 +22,8 @@ signals:
 	void retBtnStatus(bool status);
 	void toEPAndCheckFiles(QStringList files);
 public slots:
-	void emergency_btn_clicked();
+	void emergency_btn_pressed();
+	void emergency_btn_released();
 	void toPage(QString pageName);
 	 /**
 	 *	\brief Тестирование МКПА после запуска

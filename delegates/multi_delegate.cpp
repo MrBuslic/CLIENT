@@ -1,7 +1,6 @@
 #include "multi_delegate.h"
 #include "MultiComboBox.h"
 #include "../common_functions/instruments.h"
-
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	
@@ -99,6 +98,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->param_type == "целое")
 	{
+		instruments::setKeyBoardLanguage("eng");
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
 		lineedit->setText(index.data().toString());
 		return;

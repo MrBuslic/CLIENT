@@ -110,9 +110,8 @@ public:
 	 *
 	 */
 	QWidget* getSGTestButton();
-	void setEBtnIcon();
+	QPushButton* getEmergencyButton();
 private:
-	bool e_btn_pressed;
 	///Окно состояний устройств
 	Status_Group* s_gr;
 	/**

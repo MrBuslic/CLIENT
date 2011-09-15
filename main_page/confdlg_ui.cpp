@@ -6,7 +6,7 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
-confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL), e_btn_pressed(false)
+confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
 }
 
@@ -49,7 +49,7 @@ void confdlg_ui::setUpDialog()
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);
-	pagesWidget->setMinimumWidth(550);
+	pagesWidget->setMinimumWidth(750);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
@@ -82,7 +82,6 @@ void confdlg_ui::setUpDialog()
     contentsWidget->setCurrentRow(0);
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
-	QObject::connect(emergency_btn,SIGNAL(clicked()),host_widget,SLOT(emergency_btn_clicked()));
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
 
@@ -99,6 +98,10 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 QWidget* confdlg_ui::getSGTestButton()
 {
 	return static_cast<QWidget*>(s_gr->getTestButton());
+}
+QPushButton* confdlg_ui::getEmergencyButton()
+{
+	return emergency_btn;
 }
 int confdlg_ui::findPageIndex(const QString& text)
 {
@@ -117,10 +120,4 @@ void confdlg_ui::setAutoPageEnable(bool enabled)
 		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 	else
 		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::NoItemFlags);
-}
-
-void confdlg_ui::setEBtnIcon()
-{
-	e_btn_pressed = !e_btn_pressed;
-	e_btn_pressed ? emergency_btn->setIcon(QIcon(":images/emergency_push.png")) : emergency_btn->setIcon(QIcon(":images/emergency_pop.png"));
 }

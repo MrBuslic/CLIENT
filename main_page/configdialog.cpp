@@ -11,6 +11,8 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	
 	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
+	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
+	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));
 	ITCObject::Instance().getModulesStatus();
 }
 ConfigDialog::~ConfigDialog()
@@ -49,7 +51,11 @@ void ConfigDialog::initTest()
 	iniDlg.exec();
 	ITCObject::Instance().getModulesStatus();
 }
-void ConfigDialog::emergency_btn_clicked()
+void ConfigDialog::emergency_btn_pressed()
 {
-	ui.setEBtnIcon();	
+	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
+}
+void ConfigDialog::emergency_btn_released()
+{
+	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_pop.png"));
 }
