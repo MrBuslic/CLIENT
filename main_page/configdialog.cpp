@@ -9,7 +9,6 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 {
 	ui.setUpDialog();
 	
-	MKPASTATE::Instance().defaultData();
 	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 	ITCObject::Instance().getModulesStatus();

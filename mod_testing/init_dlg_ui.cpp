@@ -90,5 +90,5 @@ void init_dlg_ui::NthTestFinished(int N,QString msg)
 }
 void init_dlg_ui::deleteInitBtn()
 {
-	delete init_button;
+	init_button->hide();
 }

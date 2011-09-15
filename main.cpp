@@ -34,6 +34,8 @@ int main(int argc, char *argv[])
 	MyLoadImage img;
 	img.getDialog()->show();
 	
+	MKPASTATE::Instance().defaultData();
+	
 	commonLib::MonAppl monitorchik;
 	if(argc==3)
 	{	
@@ -43,7 +45,11 @@ int main(int argc, char *argv[])
 	img.setLabelText(" Поиск сервера...");
 	if(monitorchik.isNull())
 		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
-
+	else
+	{
+		MKPASTATE::Instance().SetModuleState("МКО-0","МОН");
+		MKPASTATE::Instance().SetModuleState("МКО-1","МОН");
+	}
 	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
 
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
