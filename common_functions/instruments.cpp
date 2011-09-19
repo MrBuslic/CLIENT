@@ -257,3 +257,9 @@ void instruments::setKeyBoardLanguage(QString lng)
 	else
 		ActivateKeyboardLayout(LoadKeyboardLayoutA("00000419", KLF_ACTIVATE),0);
 }
+
+void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
+{
+	state ? item->setIcon(0,QIcon(":images/include.jpeg")) : item->setIcon(0,QIcon(":images/exclude.png"));	
+	item->setData(0,Qt::UserRole,state);
+}

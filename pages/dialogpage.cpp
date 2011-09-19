@@ -21,7 +21,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(this, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	connect(parent, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(this,ui.getLogsList());
+	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
 	
 	exe_timer = new QTimer(this);

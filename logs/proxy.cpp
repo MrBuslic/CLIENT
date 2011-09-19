@@ -2,30 +2,62 @@
 
 bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
-
-	if(filters.count()==0)
+	int inc_count = inc_filters.count();
+	int exc_count = exc_filters.count();
+	if((inc_count==0) && (exc_count==0))
 		return true;
-	foreach(QString filter, filters)
-		if(sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString().contains(filter))
-			return true;
-	return false;
+	
+	QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
+	
+	bool inc_filter_result = false;
+	if(inc_count ==0)
+		inc_filter_result = true;
+	foreach(QString filter, inc_filters)
+		if(text.contains(filter))
+		{
+			inc_filter_result = true;
+			break;
+		}
+
+	bool exc_filter_result = true;
+	foreach(QString filter, exc_filters)
+		if(text.contains(filter))
+		{
+			inc_filter_result = false;
+			break;
+		}
+	
+	return (inc_filter_result&&exc_filter_result);
+}
+bool MSortFilterProxyModel::addFilter(const QString& fl,bool state)
+{
+	if(!removeFilter(fl))
+		return false;
+	state ? inc_filters.push_back(fl) : exc_filters.push_back(fl);
+	invalidateFilter();
+	return true;
 }
 
-void MSortFilterProxyModel::AddFilter(const QString& fl)
+bool MSortFilterProxyModel::removeFilter(const QString& fl)
 {
 	if(fl=="")
-		return;
-	filters.push_back(fl);
-	chf_settings->setValue(fl, true);
-	chf_settings->sync();
+		return false;
+	inc_filters.removeAll(fl);
+	exc_filters.removeAll(fl);
 	invalidateFilter();
+	return true;
 }
-void MSortFilterProxyModel::RemoveFilter(const QString& fl)
+void MSortFilterProxyModel::addFilterToSettings(const QString& fl,bool state)
 {
-	if(fl=="")
+	if(!addFilter(fl,state))
 		return;
-	filters.removeAll(fl);
+	chf_settings->setValue(fl, state);
+	chf_settings->sync();
+}
+void MSortFilterProxyModel::removeFilterFromSettings(const QString& fl)
+{
+	if(!removeFilter(fl))
+		return;
 	chf_settings->remove(fl);
 	chf_settings->sync();
-	invalidateFilter();
 }

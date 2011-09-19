@@ -1,11 +1,12 @@
 #include "logwidget_ui.h"
 #include <QTextStream>
 #include "../common_functions/instruments.h"
-
+#include "../delegates/time_edit_delegate.h"
 
 
 LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
+	//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
@@ -26,7 +27,6 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 	QHBoxLayout* h_layout2 = new QHBoxLayout(grb);
 
 	QVBoxLayout* v_layout2 = new QVBoxLayout;
-
 
 	v_layout2->addWidget(pause_btn);
 	v_layout2->addWidget(save_btn);
@@ -119,57 +119,67 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent
 {
 	logsList = static_cast<LogView*>(_logsList);
 
-	connect(this,SIGNAL(addFilter(QString)),logsList->model(),SLOT(AddFilter(QString)));
-	connect(this,SIGNAL(removeFilter(QString)),logsList->model(),SLOT(RemoveFilter(QString)));
+	connect(this,SIGNAL(addFilter(QString,bool)),logsList->model(),SLOT(addFilter(QString,bool)));
+	connect(this,SIGNAL(removeFilter(QString)),logsList->model(),SLOT(removeFilter(QString)));
+	connect(this,SIGNAL(addFilterToSettings(QString,bool)),logsList->model(),SLOT(addFilterToSettings(QString,bool)));
+	connect(this,SIGNAL(removeFilterFromSettings(QString)),logsList->model(),SLOT(removeFilterFromSettings(QString)));
 
 	setTitle("Фильтрация сообщений");
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 	filter_tree = new QTreeWidget(this);
-	makeFilterTree();
     filter_tree->setFont(instruments::firstFont());
     filter_tree->setHeaderHidden(true);
-		
+	filter_tree->setExpandsOnDoubleClick(false);
+
+	combo = new QComboBox();
+	combo->addItem(QIcon(":images/include.jpeg"),"Включая");
+	combo->addItem(QIcon(":images/exclude.png"),"Исключая");
+
 	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
 	filter_lab = new QLabel("Ввод фильтра");
 	addfilter_btn = new QPushButton("Добавить фильтр");
 	removefilter_btn = new QPushButton("Удалить фильтр");
 
-	QVBoxLayout* v_layout2 = new QVBoxLayout;
-	v_layout2->addWidget(filter_lab);
-	v_layout2->addWidget(filter_edit);
-
-	QVBoxLayout* v_layout5 = new QVBoxLayout;
-	v_layout5->addWidget(removefilter_btn);
-	v_layout5->addWidget(addfilter_btn);
-
 	QHBoxLayout* h_layout2 = new QHBoxLayout;
-	h_layout2->addLayout(v_layout2);
-	h_layout2->addLayout(v_layout5);
+	h_layout2->addWidget(filter_edit);
+	h_layout2->addWidget(combo);
+	
+	QHBoxLayout* h_layout3 = new QHBoxLayout;
+	h_layout3->addWidget(removefilter_btn);
+	h_layout3->addWidget(addfilter_btn);
 
 	v_layout->addWidget(filter_tree);
+	v_layout->addWidget(filter_lab);
 	v_layout->addLayout(h_layout2);
+	v_layout->addLayout(h_layout3);
+	
+	chn_filter_settings = new QSettings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini" ,QSettings::IniFormat,this);
+
+	makeFilterTree();
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
+	connect(filter_tree, SIGNAL(itemDoubleClicked(QTreeWidgetItem*, int)),this,SLOT(filter_tree_item_dblClicked()));
 	connect(filter_edit, SIGNAL(textChanged(QString)),this,SLOT(addUserFilter(QString)));
 	connect(addfilter_btn,SIGNAL(clicked()),this,SLOT(addfilter_btn_clicked()));
 	connect(removefilter_btn,SIGNAL(clicked()),this,SLOT(removefilter_btn_clicked()));
+	connect(_parent,SIGNAL(updateTree()),this,SLOT(updateFilters()));
+	connect(combo,SIGNAL(currentIndexChanged(int)),this,SLOT(updateUserFilter(int)));
 }
 
-
-
-//Изменение списка по нажатию чекбокса 
 void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
-	QString tmp_str = item->data(0,2).toString();
-	if(item->checkState(column) != 2)
-		emit removeFilter(tmp_str);
+	bool state = item->data(0,Qt::UserRole).toBool();
+	QString tmp_str = item->text(column);
+	if(item->checkState(0) == Qt::Unchecked)
+		emit removeFilterFromSettings(tmp_str);
 	else
 	{
-		if(item->childCount()==0)
-			emit addFilter(tmp_str);
+		if(item->data(0,Qt::UserRole).isNull())
+			item->setData(0,Qt::UserRole,true);
+		emit addFilterToSettings(tmp_str,state);
 	}
 } 
 
@@ -191,33 +201,36 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 	return empty_item;
 }
 
-
 //Рекурсивная функция создания "ветки" дерева фильтров, по строке из настроек
-void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,Qt::CheckState checkstate)
+void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list)
 {
-	QString tmp_str = str_list.at(0);
-	if(chosenFiltersList.contains(tmp_str))
-		checkstate = Qt::Checked;
+	QString tmp_str = str_list.takeFirst();
 	QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
 	if(tmp_item->text(0)=="")
-		tmp_item = makeFilterTreeBranch(parent,tmp_str,checkstate);
-	str_list.removeAt(0);
+		tmp_item = makeFilterTreeBranch(parent,tmp_str);
 	if(str_list.count()!=0)
-		makelistbranch(tmp_item,str_list,checkstate);
+		makelistbranch(tmp_item,str_list);
 }
 
 //Функция создания "листа" на "ветке" дерева фильтров
-QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,Qt::CheckState checkstate)
+QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
 	if(item->text(0)=="")
 	{
-		item = new QTreeWidgetItem;(parent);
+		item = new QTreeWidgetItem;
 		item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-		item->setCheckState(0,checkstate);
+		if(chn_filter_settings->contains(text))
+		{
+			item->setCheckState(0,Qt::Checked);
+			bool state = chn_filter_settings->value(text).toBool();
+			instruments::setFilterItemIcon(item,state);
+			emit addFilterToSettings(text,state);
+		}
+		else
+			item->setCheckState(0,Qt::Unchecked);
 		item->setText(0, text);
 		parent->addChild(item);
-		filter_tree_itemChanged(item,0);
 	}
 	return item;
 }
@@ -229,26 +242,30 @@ void Log_Widget::makeFilterTree()
 	rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 	rootItem->setText(0, "Фильтры");
 
-	QSettings tmp_settings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini",QSettings::IniFormat,this);
-	chosenFiltersList = tmp_settings.allKeys();
-
 	QStringList str_list = LOGSMODEL::Instance().getFilterSettings()->allKeys();
 	
 	for(int i=0;i<str_list.count();i++)
 	{	
 		QStringList internal_keys = str_list.at(i).split("/");
-		makelistbranch(rootItem,internal_keys,Qt::Unchecked);
+		makelistbranch(rootItem,internal_keys);
 	}
 }
 
 //Функция добавления фильтра
 void Log_Widget::addUserFilter(QString text)
 {	
+	bool state = (combo->currentIndex()==0);
 	if(previousText!="")
-		emit removeFilter(previousText);
+	{
+		QTreeWidgetItem* item = findItem(rootItem,previousText);
+		if(item->text(0)!="")
+			emit addFilter(previousText,item->data(0,Qt::UserRole).toBool());
+		else
+			emit removeFilter(previousText);
+	}
 	previousText = text;
 	if(text!="")
-		emit addFilter(text);
+		emit addFilter(text,state);
 }
 
 
@@ -259,21 +276,19 @@ void Log_Widget::addfilter_btn_clicked()
 	QString text = filter_edit->text();
 	if(text=="")
 		return;
-	if(text.contains("/"))
+	if(filter_tree->currentIndex() != QModelIndex())
+		item = filter_tree->currentItem();	
+	QTreeWidgetItem* new_item = findItem(rootItem,text);
+	if(new_item->text(0)=="")
 	{
-		if(text.at(0)=='/')
-			text.remove(0,1);
-		internal_keys =text.split("/");
+		new_item = new QTreeWidgetItem;
+		new_item->setText(0,text);
+		new_item->setFlags(new_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+		new_item->setCheckState(0,Qt::Checked);
+		instruments::setFilterItemIcon(new_item,(combo->currentIndex()==0));
+		item->addChild(new_item);
 	}
-	else
-	{
-		internal_keys.append(text);
-		if(filter_tree->currentIndex() != QModelIndex())
-			item = filter_tree->currentItem();	
-	}
-	makelistbranch(item,internal_keys,Qt::Checked);
 	expandeFilterTree(item);
-	
 	saveFilters();
 }
 
@@ -294,6 +309,12 @@ void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
 	QTreeWidgetItem* parent = item->parent();
 	expandeFilterTree(parent);
 }
+void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem)
+{
+	for(int i=0;i<parentItem->childCount();i++)
+		removeFilterWithChildren(parentItem->child(i));
+	emit removeFilter(parentItem->text(0));
+}
 void Log_Widget::removefilter_btn_clicked()
 {
 	QModelIndex cur_index = filter_tree->currentIndex();
@@ -301,8 +322,10 @@ void Log_Widget::removefilter_btn_clicked()
 	if(filter_tree->currentItem()== rootItem)
 		return;
 	if(cur_index != QModelIndex())
+	{
+		removeFilterWithChildren(filter_tree->currentItem());
 		filter_tree->model()->removeRow(cur_index.row(),cur_index.parent());
-	
+	}
 	saveFilters();
 }
 
@@ -322,8 +345,34 @@ void Log_Widget::updateFilters()
 {
 	filter_tree->clear();
 	makeFilterTree();
-	/*if(LOGSMODEL::Instance().getProtocolType())
-		prot_radio->setChecked(true);
-	else
-		log_radio->setChecked(true);*/
+}
+
+void Log_Widget::filter_tree_item_dblClicked()
+{
+	QMenu* menu = new QMenu();
+	QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Включая",menu);
+	QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Исключая",menu);
+	connect(inc_act,SIGNAL(triggered(bool)),this,SLOT(includeItem()));
+	connect(exc_act,SIGNAL(triggered(bool)),this,SLOT(excludeItem()));
+	menu->addAction(inc_act);
+	menu->addAction(exc_act);
+	menu->move(QCursor::pos());
+	menu->show();
+}
+
+void Log_Widget::includeItem()
+{
+	filter_tree->currentItem()->setIcon(0,QIcon(":images/include.jpeg"));
+	filter_tree->currentItem()->setData(0,Qt::UserRole,true);
+}
+void Log_Widget::excludeItem()
+{
+	filter_tree->currentItem()->setIcon(0,QIcon(":images/exclude.png"));
+	filter_tree->currentItem()->setData(0,Qt::UserRole,false);
+}
+void Log_Widget::updateUserFilter(int index)
+{
+	QString text = filter_edit->text();
+	if(text!="")
+		emit addFilter(text,(index==0));
 }

@@ -25,5 +25,7 @@
 	  <file>images/journal.gif</file> 
 	  <file>images/jsfile.png</file> 
 	  <file>images/refresh.jpeg</file> 
+	  <file>images/include.jpeg</file> 
+	  <file>images/exclude.png</file>
     </qresource>
 </RCC>

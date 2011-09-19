@@ -3,6 +3,7 @@
 
 #include <QScriptEngine>
 #include <QStandardItem>
+#include <QTreeWidgetItem>
 namespace instruments{
 	/**
 	*	\brief Функция перевода массива в строку
@@ -27,6 +28,7 @@ namespace instruments{
 	bool checkCommandParams(const QVariantList& params);
 	bool makeParamInputCriticalMsg(const QVariantList& params);
 	void setKeyBoardLanguage(QString lng);
+	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
 }
 
 #endif

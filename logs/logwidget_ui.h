@@ -28,6 +28,7 @@ class LogWindow: public QGroupBox
 public:
 	LogWindow(LogView* _logview,QWidget *_parent=0);
 private:
+	QSettings* chn_filter_settings;
 	QTabBar* tb;
 	bool scrolling;
 	QPushButton* pause_btn;
@@ -53,7 +54,8 @@ class Log_Widget : public QGroupBox
 public:
 	Log_Widget(QWidget *_parent,QListView *_logsList);
 private:
-	QStringList chosenFiltersList;
+	QComboBox* combo;
+	QSettings* chn_filter_settings;
 	LogView* logsList;
 	///Модель элементов списка модулей
 	QItemSelectionModel* filter_tree_selection_model;
@@ -83,13 +85,13 @@ private:
 	*	\param parent - указатель на раздел дерева фильтров
 	*	\param text - имя будущего элемента
 	*/
-	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent, QString text,Qt::CheckState checkstate);
+	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent,QString text);
 	/**
 	*	\brief Функция создания нового раздела дерева фильтров
 	*	\param parent - указатель на корневой раздел дерева фильтров
 	*	\param str - строка с именем будущего раздела и именами его эелментов (разделитель "/") из файла настроек
 	*/
-	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list,Qt::CheckState checkstate);
+	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list);
 	/**
 	*	\brief Функция поиска элемента в дереве фильтров
 	*	\param item - указатель на раздела поиска
@@ -98,16 +100,23 @@ private:
 	QTreeWidgetItem* findItem(QTreeWidgetItem* item, QString text);
 	void makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath);
 	void expandeFilterTree(QTreeWidgetItem* item);
+	void removeFilterWithChildren(QTreeWidgetItem* parentItem);
 	void saveFilters();
 	/*QCheckBox *from_box;
 	QCheckBox *until_box;
 	QDateTimeEdit *from_edit;
 	QDateTimeEdit *until_edit;*/
 signals:
-	void addFilter(QString new_filter);
+	void addFilter(QString new_filter,bool state);
+	void addFilterToSettings(QString new_filter,bool state);
 	void removeFilter(QString del_filter);
+	void removeFilterFromSettings(QString del_filter);
 	void changeScroll(bool scroll);
-public slots:
+public slots: 
+	 
+
+	void includeItem();
+	void excludeItem();
 	void updateFilters();
 	/**
 	*	\brief Функция добавления фильтра
@@ -120,8 +129,10 @@ public slots:
 	*	\param column - номер раздела дерева фильтров
 	*/
 	void filter_tree_itemChanged(QTreeWidgetItem * item, int column);
+	void filter_tree_item_dblClicked();
 	void addfilter_btn_clicked();
 	void removefilter_btn_clicked();
+	void updateUserFilter(int index);
 };
 
 #endif

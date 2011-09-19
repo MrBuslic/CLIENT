@@ -6,8 +6,9 @@ base_page::base_page(QWidget* parent) : QWidget(parent)
 
 base_page::~base_page()
 {
-	foreach(WIDGETS_POS p, w_list)
-		delete Loki::Field<0>(p);
+	///×ו-עמ וננמנטע
+/*	foreach(WIDGETS_POS p, w_list)
+		delete Loki::Field<0>(p);*/
 }
 
 void base_page::AddWidgetsToPanel()

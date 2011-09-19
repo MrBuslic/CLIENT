@@ -25,8 +25,8 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
         current = previous;
 	
 	ui.SetPage(current);
-	if(current->text()==instruments::autoPN())
-	emit updateAPTree();
+	if(current->text()==instruments::autoPN()||current->text()==instruments::dialPN())
+		emit updateTree();
 }
 void ConfigDialog::toPage(QString pageName)
 {

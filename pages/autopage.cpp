@@ -8,7 +8,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	parentPtr = parent;
 	ui.setUpDialog();
 	
-	connect(parent,SIGNAL(updateAPTree()),this,SLOT(updateTree()));
+	connect(parent,SIGNAL(updateTree()),this,SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group_auto(this); 
@@ -25,7 +25,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(this,SIGNAL(debugStatusChanged(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(),SLOT(setEnabled(bool)));
 	
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(this,ui.getLogsList());
+	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
@@ -147,6 +147,10 @@ void AutoPage::add_btn_clicked()
 }
 void AutoPage::del_btn_clicked()
 {
+	LOGSMODEL::Instance().addProtocol("Начато выполнение файла 222");
+	LOGSMODEL::Instance().addProtocol("Начато выполнение файла 333");
+	LOGSMODEL::Instance().addProtocol("НаDDD 222");
+	LOGSMODEL::Instance().addProtocol("Нggggто выполнение файла 333");
 	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
 	{
 		processQueue.removeAt(n);

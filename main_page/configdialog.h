@@ -18,7 +18,7 @@ public:
 	~ConfigDialog();
 	confdlg_ui ui;
 signals:
-	void updateAPTree();
+	void updateTree();
 	void retBtnStatus(bool status);
 	void toEPAndCheckFiles(QStringList files);
 public slots:

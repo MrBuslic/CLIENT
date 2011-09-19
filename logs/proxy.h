@@ -16,12 +16,15 @@ public:
 		chf_settings->setIniCodec("cp1251");
 	}
 public slots:
-	void AddFilter(const QString& fl);
-	void RemoveFilter(const QString& fl);
+	bool addFilter(const QString& fl,bool state);
+	bool removeFilter(const QString& fl);
+	void addFilterToSettings(const QString& fl,bool state);
+	void removeFilterFromSettings(const QString& fl);
 protected:
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
 	QSettings* chf_settings;
 	//Список фильтров
-	QStringList filters;
+	QStringList inc_filters;
+	QStringList exc_filters;
 };
