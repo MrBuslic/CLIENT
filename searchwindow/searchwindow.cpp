@@ -66,9 +66,8 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
     if (obj != popup)
         return false;
-
+	instruments::setKeyBoardLanguage("rus");
     if (ev->type() == QEvent::MouseButtonPress) {
-		instruments::setKeyBoardLanguage("rus");
         popup->hide();
         editor->setFocus();
         return true;
@@ -102,7 +101,6 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
             popup->hide();
             break;
         }
-
         return consumed;
     }
 

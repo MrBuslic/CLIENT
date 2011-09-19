@@ -9,7 +9,6 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 	//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
-
 	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
 	pause_btn->setIconSize(QSize(40,40));
 	pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений");
@@ -115,7 +114,7 @@ void LogView::scrollListToBot()
 		scrollToBottom();
 }
 
-Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent), scrolling(true)
+Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList), scrolling(true)
 {
 	logsList = static_cast<LogView*>(_logsList);
 

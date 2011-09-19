@@ -95,7 +95,6 @@ void AutoPage_ui::setUpDialog()
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-	
 	log_view = new LogView();
 	log_w = new LogWindow(log_view);
 	dock->setWidget(log_w);
