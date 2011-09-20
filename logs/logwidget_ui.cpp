@@ -170,7 +170,6 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
 
 void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
-	bool state = item->data(0,Qt::UserRole).toBool();
 	QString tmp_str = item->text(column);
 	if(item->checkState(0) == Qt::Unchecked)
 		emit removeFilterFromSettings(tmp_str);
@@ -178,7 +177,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 	{
 		if(item->data(0,Qt::UserRole).isNull())
 			item->setData(0,Qt::UserRole,true);
-		emit addFilterToSettings(tmp_str,state);
+		emit addFilterToSettings(tmp_str,item->data(0,Qt::UserRole).toBool());
 	}
 } 
 
@@ -224,6 +223,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 			item->setCheckState(0,Qt::Checked);
 			bool state = chn_filter_settings->value(text).toBool();
 			instruments::setFilterItemIcon(item,state);
+			expandeFilterTree(parent);
 			emit addFilterToSettings(text,state);
 		}
 		else

@@ -5,7 +5,7 @@
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
 	setTitle("Статус");
-	setFixedHeight(275);
+	setFixedHeight(280);
 
 	states_tbl = new QTableView(this);
 	states_tbl->verticalHeader()->hide();
@@ -13,7 +13,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	states_tbl->setFont(instruments::firstFont());
 	states_tbl->setColumnWidth(0,100);
 	states_tbl->horizontalHeader()->setStretchLastSection(true);
-	states_tbl->setFixedHeight(225);
+	states_tbl->setFixedHeight(208);
 
 	verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);

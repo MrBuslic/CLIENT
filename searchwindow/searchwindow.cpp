@@ -1,11 +1,24 @@
 #include "searchwindow.h"
 #include "../common_functions/instruments.h"///Only for setFont!
 
+MyLineEdit::MyLineEdit(QWidget *parent)
+ : QLineEdit(parent)
+{}
+
+MyLineEdit::~MyLineEdit()
+{}
+
+void MyLineEdit::mousePressEvent(QMouseEvent * e)
+{
+	QLineEdit::mousePressEvent(e);
+	instruments::setKeyBoardLanguage("rus");
+}
+
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
     QHBoxLayout* h_layout = new QHBoxLayout(this);
 	
-    editor = new QLineEdit();
+    editor = new MyLineEdit();
 	editor->setFixedHeight(24);
 
     search_model = new QStandardItemModel();
@@ -34,7 +47,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	option_but->setIconSize(QSize(20,20));
 	option_but->setMenu(makeMenu());
 	option_but->setPopupMode(QToolButton::InstantPopup);
-    editor->setFocus();
+	editor->setFocus();
 
 	h_layout->addWidget(editor);
     h_layout->addWidget(option_but);
@@ -61,20 +74,16 @@ QMenu* SearchBox::makeMenu()
 	return menu;
 }
 
-
 bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
     if (obj != popup)
         return false;
-	instruments::setKeyBoardLanguage("rus");
     if (ev->type() == QEvent::MouseButtonPress) {
         popup->hide();
         editor->setFocus();
         return true;
     }
-
-    if (ev->type() == QEvent::KeyPress) {
-
+	if (ev->type() == QEvent::KeyPress) {
         bool consumed = false;
         int key = static_cast<QKeyEvent*>(ev)->key();
         switch (key) {
@@ -84,6 +93,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
             consumed = true;
 
         case Qt::Key_Escape:
+
             editor->setFocus();
             popup->hide();
             consumed = true;

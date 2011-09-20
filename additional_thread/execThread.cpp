@@ -55,9 +55,9 @@ void mainExecThread::run()
 					if(head!="")
 					{
 						QString log_str = instruments::commandToStr(name,values);
+						QString time;// = srv.dynamicCall("time_stamp()",values).toString();
+						LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+log_str);
 						
-						LOGSMODEL::Instance().addProtocol("Выполняется директива "+log_str);
-
 						QVariant res = srv.dynamicCall(head.toAscii(),values);
 						instruments::makeProtocolMessage(log_str,res);
 						ITCObject::Instance().writeRes(res,log_str);

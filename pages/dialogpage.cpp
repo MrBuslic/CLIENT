@@ -98,7 +98,7 @@ void DialogPage::exec_btn_clicked()
 		return;
 	
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
-			ITCObject::Instance().setUserThreadMode(th_mode::DM);
+		ITCObject::Instance().setUserThreadMode(th_mode::DM);
 
 	if(commandQueue.count()>0)
 	{
@@ -117,7 +117,7 @@ void DialogPage::exec_btn_clicked()
 	else
 	{
 		QVariantList tmp_list = ui.getCommandValues();
-		if(!instruments::makeParamInputCriticalMsg(tmp_list)&&ui.getParamModelCount()>0)
+		if(ui.getParamModelCount()>0&&!instruments::makeParamInputCriticalMsg(tmp_list))
 			return;
 		if(makeEmptyCommand())
 		{

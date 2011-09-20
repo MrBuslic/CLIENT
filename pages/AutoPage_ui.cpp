@@ -141,8 +141,7 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem,const QString& protocol
 	protocol->path = protocolPath+"/"+protocolName;
 	protocolName.chop(4);
 	protocol->name = protocolName.mid(protocolName.indexOf('_')+1);
-	QString ss = protocol->name.left(protocol->name.lastIndexOf("_"));
-	rli_list.insert(QDateTime::fromString(ss,"dd.MM.yyyy_HH.mm.ss").toTime_t(),protocol->name+"/"+process->name);
+	rli_list.insert(QDateTime::fromString(protocol->name.left(protocol->name.lastIndexOf("_")),"dd.MM.yyyy_HH.mm.ss").toTime_t(),protocol->name+"/"+process->name);
 	QStandardItem* tmp_item = new QStandardItem(protocol->name);
 	tmp_item->setData("log",Qt::UserRole);
 	tmp_item->setIcon(QIcon(":/images/journal.gif"));

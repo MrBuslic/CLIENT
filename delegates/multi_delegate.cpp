@@ -1,6 +1,7 @@
 #include "multi_delegate.h"
 #include "MultiComboBox.h"
 #include "../common_functions/instruments.h"
+#include <windows.h>
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	
@@ -31,7 +32,8 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-
+		///ActivateKeyboardLayout(LoadKeyboardLayoutA("00000409", KLF_ACTIVATE),0);
+		instruments::setKeyBoardLanguage("eng");
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(params->at(i)->leftlimit!="")
 			editor->setMinValue(params->at(i)->leftlimit.toInt(0,16));
@@ -98,7 +100,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		instruments::setKeyBoardLanguage("eng");
+		//instruments::setKeyBoardLanguage("eng");
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
 		lineedit->setText(index.data().toString());
 		return;

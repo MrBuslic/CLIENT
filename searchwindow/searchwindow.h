@@ -4,6 +4,17 @@
 #include <QtGui>
 #include <QtCore>
 
+class MyLineEdit : public QLineEdit
+{
+  Q_OBJECT
+
+public:
+  MyLineEdit(QWidget *parent = 0);
+  ~MyLineEdit();
+protected:
+  virtual void	mousePressEvent (QMouseEvent * e);
+};
+
 class SearchBox : public QWidget
 {
     Q_OBJECT
@@ -13,7 +24,6 @@ public:
     void setListData(const QStringList& processes);
 protected:
     bool eventFilter(QObject *obj, QEvent *ev);
-
 public slots:
     void doneCompletion();
     void renewSearchList();
@@ -26,7 +36,7 @@ private:
     QTimer *timer;
     QStandardItemModel* search_model;
     QSortFilterProxyModel* sfp_model;
-    QLineEdit *editor;
+    MyLineEdit *editor;
     QListView *popup;
     QToolButton *option_but;
 signals:

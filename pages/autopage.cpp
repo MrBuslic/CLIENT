@@ -147,10 +147,6 @@ void AutoPage::add_btn_clicked()
 }
 void AutoPage::del_btn_clicked()
 {
-	LOGSMODEL::Instance().addProtocol("Начато выполнение файла 222");
-	LOGSMODEL::Instance().addProtocol("Начато выполнение файла 333");
-	LOGSMODEL::Instance().addProtocol("НаDDD 222");
-	LOGSMODEL::Instance().addProtocol("Нggggто выполнение файла 333");
 	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
 	{
 		processQueue.removeAt(n);
