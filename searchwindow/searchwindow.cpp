@@ -20,6 +20,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	
     editor = new MyLineEdit();
 	editor->setFixedHeight(24);
+	editor->setToolTip("Поле поиска.");
 
     search_model = new QStandardItemModel();
 
@@ -37,7 +38,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
     popup->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     popup->installEventFilter(this);
 	popup->setFont(instruments::firstFont());
-
+	popup->setToolTip("Результат поиска.");
 
     timer = new QTimer(this);
     timer->setSingleShot(true);
@@ -47,6 +48,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	option_but->setIconSize(QSize(20,20));
 	option_but->setMenu(makeMenu());
 	option_but->setPopupMode(QToolButton::InstantPopup);
+	option_but->setToolTip("Параметры поиска.");
 	editor->setFocus();
 
 	h_layout->addWidget(editor);

@@ -36,7 +36,7 @@ void AutoPage_ui::setUpDialog()
 	modules_tree->setHeaderHidden(true);
 	modules_tree->setFont(instruments::firstFont());
 	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	
+	modules_tree->setToolTip("Список ИОК с результатами их выполнения.\nДля обновления нажмите специально предназначенную для этого кнопку.");
 
 	
 	recent_list_model = new QStandardItemModel;
@@ -57,6 +57,7 @@ void AutoPage_ui::setUpDialog()
 	QHBoxLayout* dock_title_layout = new QHBoxLayout;
 
 	QLabel* title_lab = new QLabel("Список ИОК");
+	title_lab->setToolTip("ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"");
 	title_lab->setAlignment(Qt::AlignHCenter);
 
 	QMainWindow* main = new QMainWindow;
@@ -85,6 +86,7 @@ void AutoPage_ui::setUpDialog()
     chosen_table->setMaximumSize(QSize(16777215, 180));
     chosen_table->setFont(instruments::firstFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
+	chosen_table->setToolTip("Очередь на выполнение. \nВремя до выполнения задается в левой столбце в соотвествующем формате.");
 	set_chosen_header();
 
 	horizontalLayout_3->addWidget(chosen_table);

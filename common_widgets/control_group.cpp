@@ -7,13 +7,18 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
 	setObjectName(QString::fromUtf8("control_group"));
 	setFixedHeight(170);
 	exec_btn = new QPushButton("ВЫПОЛНИТЬ");
+	exec_btn->setToolTip("Выполнение директив из очереди.\nЕсли очередь не задана выполняется текущая выбранная из списка директива.");
 	return_btn = new QPushButton("Вернуться к процессу");
+	return_btn->setToolTip("Переключение в автоматический режим по требованию.");
 	return_btn->setEnabled(false);
 	add_btn = new QPushButton("Добавить");
+	add_btn->setToolTip("Добавление выбранной директивы в очередь.");
 	save_btn = new QPushButton("Сохранить");
+	save_btn->setToolTip("Сохранение очереди в файл.");
 	del_btn = new QPushButton("Удалить");
+	del_btn->setToolTip("Удаление выделенных в очереди директив.");
 	load_btn = new QPushButton("Загрузить");
-
+	load_btn->setToolTip("Загрузка файла с директивами в очередь.");
     QGridLayout *tmp_grid_layout = new QGridLayout;
     
     tmp_grid_layout->addWidget(add_btn, 0, 0);
@@ -44,14 +49,19 @@ control_group_auto::control_group_auto(QWidget *parent): QGroupBox(parent)
 	setFixedHeight(180);
 
 	add_btn = new QPushButton("Добавить");
+	add_btn->setToolTip("Добавление выделенных (в списке) ИОК в очередь.");
 	add_btn->setFixedHeight(40);
 	check_btn = new QPushButton("Проверить \n на ошибки");
+	check_btn->setToolTip("Проверка на синтаксические ошибки выделенных (в очереди) ИОК.");
 	check_btn->setFixedHeight(40);
 	del_btn = new QPushButton("Удалить");
+	del_btn->setToolTip("Удаление выделенных в очереди ИОК.");
 	del_btn->setFixedHeight(40);
 	debug_btn = new QPushButton("Отладить");
+	debug_btn->setToolTip("Отладка выделенных (в очереди) ИОК.");
 	debug_btn->setFixedHeight(40);
 	exec_btn = new QPushButton("ЗАПУСК");
+	exec_btn->setToolTip("Выполнение ИОК из очереди.");
 	exec_btn->setFixedHeight(40);
 
     QGridLayout *tmp_grid_layout = new QGridLayout(this);

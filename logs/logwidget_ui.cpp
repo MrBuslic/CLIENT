@@ -6,6 +6,7 @@
 
 LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
+	setToolTip("Панель управления списком сообщений.");
 	//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
@@ -18,6 +19,7 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 	clear_btn->setIconSize(QSize(40,40));
 	clear_btn->setToolTip("Очистить окно сообщений");
 	tb = new QTabBar();
+	tb->setToolTip("Смена режима вывода сообщений.");
 	tb->addTab("Журнал");
 	tb->addTab("Протокол");
 
@@ -95,7 +97,7 @@ void LogWindow::saveLogs()
 LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
-
+	setToolTip("Окно сообщений.");
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
@@ -131,16 +133,19 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
     filter_tree->setFont(instruments::firstFont());
     filter_tree->setHeaderHidden(true);
 	filter_tree->setExpandsOnDoubleClick(false);
-
+	filter_tree->setToolTip("Список фильтров. При двойном нажатии на элемент списка\nвыпадает меню с дополнительной настройкой фильтра.");
 	combo = new QComboBox();
 	combo->addItem(QIcon(":images/include.jpeg"),"Включая");
 	combo->addItem(QIcon(":images/exclude.png"),"Исключая");
-
+	combo->setToolTip("Меню дополнительной настройки текущего выбранного фильтра.");
 	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
+	filter_edit->setToolTip("Поле ввода фильтра.");
 	filter_lab = new QLabel("Ввод фильтра");
 	addfilter_btn = new QPushButton("Добавить фильтр");
+	addfilter_btn->setToolTip("Добавление фильтра в список.");
 	removefilter_btn = new QPushButton("Удалить фильтр");
+	removefilter_btn->setToolTip("Удаление текущего выделенного фильтра вместе с его вложенными фильтрами.");
 
 	QHBoxLayout* h_layout2 = new QHBoxLayout;
 	h_layout2->addWidget(filter_edit);

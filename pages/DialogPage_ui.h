@@ -154,8 +154,6 @@ private:
     QStandardItemModel *chosen_model;
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
-	///Путь к модулю
-    QLabel *path_lab;
 	///Имя текущей команды
 	QLabel *name_lab;
 	///Указатель на текущую команда

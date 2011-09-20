@@ -26,9 +26,6 @@ void DialogPage_ui::setUpDialog()
 	//Главная "схема страницы"
 	pageLayout = new QVBoxLayout(host_widget);
 
-	//Дерево модулей (формирование первой строки "схемы страницы")
-	QHBoxLayout* horizontalLayout = new QHBoxLayout();
-
 	modules_tree_model = new QStandardItemModel;
 	modules_tree_selection_model = new QItemSelectionModel(modules_tree_model);
 	modules_tree = new QTreeView(host_widget);
@@ -36,12 +33,7 @@ void DialogPage_ui::setUpDialog()
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
 	modules_tree->setFont(instruments::firstFont());
-	
-	//Путь + лист модулей
-	
-	path_lab = new QLabel;
-    path_lab->setFont(font2);
-	path_lab->setAlignment(Qt::AlignHCenter);
+	modules_tree->setToolTip("Список групп директив.");
 	
 	modules_list_model = new QStandardItemModel;
 	modules_list = new QListView();
@@ -52,9 +44,11 @@ void DialogPage_ui::setUpDialog()
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
     modules_list->setFont(instruments::firstFont());
-	
+	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
+
 	searchEdit = new SearchBox(modules_list);
 	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
+	searchEdit->setToolTip("Панель поиска директив.");
 
 	QGroupBox* cwidget = new QGroupBox();
 	cwidget->setFixedHeight(270);
@@ -85,6 +79,7 @@ void DialogPage_ui::setUpDialog()
     param_table->setModel(param_model);
  	param_table->setFont(instruments::firstFont());
 	param_table->setMinimumHeight(150);
+	param_table->setToolTip("Таблица задания параметров выбранной из спика директивы.");
 	set_param_header();
 	
 	chosen_model = new QStandardItemModel;
@@ -93,6 +88,7 @@ void DialogPage_ui::setUpDialog()
     chosen_table->setModel(chosen_model);
     chosen_table->setFont(instruments::firstFont());
 	chosen_table->setMinimumHeight(150);
+	chosen_table->setToolTip("Список директив ожидающих выполнения.\nВремя до выполнения задается в левой столбце в соотвествующем формате.");
 	set_chosen_header();
 
 	QVBoxLayout* v_layout = new QVBoxLayout;
@@ -201,7 +197,6 @@ void DialogPage_ui::renew_list(Module* module)
 	current_command = NULL;
 	name_lab->setText("Текущая команда: ");
 	set_param_header();
-	path_lab->setText(module->path);
 	//цикл по вложенным модулям иконка папки в окне
 	for (int i=0; i<module->children.count(); i++)
 	{
