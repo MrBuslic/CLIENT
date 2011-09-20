@@ -42,7 +42,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		if(params->at(i)->rightlimit!="")
 			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,16));
 		else
-			editor->setMaxValue(255);
+			editor->setMaxValue(0xFFFF);
 		if(data->at(i) != "")
 			editor->setText(QString::number(index.data(i).toInt(), 16).toUpper());
 		else

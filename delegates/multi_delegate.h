@@ -43,11 +43,8 @@ public slots:
 		if(rx.exactMatch(text))
 		{
 			value = text.toInt(0,16);
-			limit();
-			QString str = "0x";
-			if(value<16)
-				str+="0";
-			setText(str+QString::number(value,16).toUpper());
+			limit();	
+			setText("0x"+QString::number(value,16).toUpper());
 		}
 		else
 		{

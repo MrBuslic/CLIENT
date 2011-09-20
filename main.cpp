@@ -10,7 +10,8 @@
 
 int main(int argc, char *argv[])
 {
-	HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
+	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
+	::CoInitialize(0);
 	
 	QApplication app(argc, argv);
 
