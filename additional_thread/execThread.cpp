@@ -21,6 +21,7 @@ void mainExecThread::run()
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		ITCObject::Instance().setModules(srv.Modules());
+		ITCObject::Instance().setDepModules(srv.Modules());
 		ITCObject::Instance().acceptConnection();
 
 		while(flag)
@@ -36,6 +37,9 @@ void mainExecThread::run()
 				break;
 				case mth_exe_mode::TEST_MODULES:
 					srv.TestModules(ITCObject::Instance().getModules());
+				break;
+				case mth_exe_mode::SET_DEP_MODULES:
+					srv.SetDepModules(ITCObject::Instance().getDepModules());
 				break;
 				case mth_exe_mode::QUERY_MODULES_STATUS:
 					srv.getStatus();
@@ -397,5 +401,10 @@ void DataStructure::testModules()
 void DataStructure::getModulesStatus()
 {
 	main_th.setMode(mth_exe_mode::QUERY_MODULES_STATUS);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
+void DataStructure::sendDepModules()
+{
+	main_th.setMode(mth_exe_mode::SET_DEP_MODULES);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }

@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
+#include "mod_testing/assignDepDialog.h"
 #include "startimage.h"
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
@@ -73,6 +74,12 @@ int main(int argc, char *argv[])
 	init.setWindowTitle(title);
 	if(init.exec() == QDialog::Rejected)
 		return 0;
+
+	assignDepDialog a;
+	a.exec();
+	ITCObject::Instance().setDepModules(a.GetDepModules());
+	ITCObject::Instance().sendDepModules();
+
 	if(!MKPASTATE::Instance().tested)
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	

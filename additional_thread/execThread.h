@@ -14,7 +14,7 @@
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES};
 
 class DataStructure;
 
@@ -315,7 +315,9 @@ public:
 	void writeRes(QVariant _serverResult, QString _log_str);
 	void readRes(QVariant& _serverResult, QString& _log_str);
 	void setModules(QVariantList _modules){test_modules = _modules;}
+	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
 	QVariantList getModules(){return test_modules;}
+	QVariantList getDepModules(){return dep_modules;}
 	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
 	QString readServerConnectParam(){return serverConnectParam;}
 	void setServerConnectResult(bool _scResult){scResult = _scResult;}
@@ -324,11 +326,13 @@ public:
 	void updateModuleList();
 	void testModules();
 	void getModulesStatus();
+	void sendDepModules();
 private:
 	/// Флаг завершения всех попыток подключений
 	bool allConnections;
 	bool scResult;
 	QVariantList test_modules;
+	QVariantList dep_modules;
 	QString serverConnectParam;
 	QString logStr;
 	QVariant serverResult;
