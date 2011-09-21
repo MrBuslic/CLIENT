@@ -106,8 +106,7 @@ void DialogPage::exec_btn_clicked()
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		if(ui.setCommandEnable(ec_ind))
-			commandTimeChanged(ec_ind);
+		ui.setCommandEnable(ec_ind);
 		emit changeExeBtnStatus();
 		return;
 	}
@@ -116,18 +115,20 @@ void DialogPage::exec_btn_clicked()
 		if(ui.informationAboutExecMsg())
 		{
 			update_timer->stop();
-			for(int i=1;i<ec_ind;i++)
+			for(int i=1;i<=ec_ind;i++)
 			{
-				ui.resetCommandStatus(i);
+				ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
 				ui.setCommandEnable(i);
 			}
-			ui.resetCommandStatus(0);
+			ui.resetCommandStatus(0,commandQueue.at(0)->time_delay);
 			ec_ind =0;
 		}
+		else
+			commandTimeChanged(ec_ind);
 	}
 	else
 		for(int i=0;i<commandQueue.count();i++)
-			ui.resetCommandStatus(i);
+			ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
 		ITCObject::Instance().setUserThreadMode(th_mode::DM);
 	

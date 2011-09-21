@@ -19,11 +19,8 @@ class DialogPage_ui
 public:
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
-	void resetCommandStatus(int row)
-	{
-		chosen_model->item(row,1)->setText("В очереди");
-	}
-	bool setCommandEnable(int row);
+	void resetCommandStatus(int row,int time);
+	void setCommandEnable(int row);
 	bool informationAboutExecMsg();
 	void fillParamTable(const QVariantList& values);
 	 /**

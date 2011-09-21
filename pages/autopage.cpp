@@ -111,6 +111,8 @@ void AutoPage::finishComExec(bool stopped)
 
 void AutoPage::exec_btn_clicked()
 {	
+	if(!MKPASTATE::Instance().tested)
+		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
 	if(ui.getChosenTableModel()->rowCount()>0)
 	{
 		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)

@@ -492,11 +492,14 @@ bool DialogPage_ui::informationAboutExecMsg()
 	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
 	return msg.exec();
 }
-bool DialogPage_ui::setCommandEnable(int row)
+void DialogPage_ui::setCommandEnable(int row)
 {
-	bool res = (chosen_model->item(row,1)->text()=="В очереди");
-	if(res)
+	if(chosen_model->item(row,1)->text()=="В очереди")
 		for(int i=0;i<chosen_model->columnCount();i++)
 			chosen_model->item(row,i)->setEnabled(true);
-	return res;
+}
+void DialogPage_ui::resetCommandStatus(int row,int time)
+{
+	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
+	chosen_model->item(row,1)->setText("В очереди");
 }
