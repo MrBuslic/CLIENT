@@ -112,6 +112,7 @@ void DialogPage::exec_btn_clicked()
 		return;
 	}
 	if(ec_ind!=0)
+	{
 		if(ui.informationAboutExecMsg())
 		{
 			update_timer->stop();
@@ -123,6 +124,10 @@ void DialogPage::exec_btn_clicked()
 			ui.resetCommandStatus(0);
 			ec_ind =0;
 		}
+	}
+	else
+		for(int i=0;i<commandQueue.count();i++)
+			ui.resetCommandStatus(i);
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
 		ITCObject::Instance().setUserThreadMode(th_mode::DM);
 	
