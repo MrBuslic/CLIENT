@@ -15,6 +15,8 @@ class DialogPage : public base_page
 public:
     DialogPage(QWidget *parent = 0);
 private:
+	bool executed;
+	int ec_ind;
 	QTime tmp_time;
 	int currentEditCommandFromQueue;
 	//CCommand* singleCommand;
@@ -36,8 +38,10 @@ private:
 signals:
 	void changeButtonsStatus(bool status);
 	void retBtnStatus(bool status);
+	void changeExeBtnStatus();
 public slots:
 	void showTable(com_param* param,QVariant value);
+	void commandTimeChanged(int row);
 	void finishComExec();
 	/**
 	*	\brief Функция обновления времени задержки директивы 

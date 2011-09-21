@@ -2,7 +2,7 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
+DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false)
 {
 	ui.setUpDialog();
 
@@ -16,6 +16,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
 	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(), SIGNAL(clicked()),this,SLOT(return_btn_clicked()));
+	connect(this, SIGNAL(changeExeBtnStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeExeBtnStatus()));
 
 	connect(this,SIGNAL(changeButtonsStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus(bool)));
 	connect(this, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
@@ -66,70 +67,91 @@ void DialogPage::executionCommand()
 {
 	exe_timer->stop();
 
-	CCommand* prc = commandQueue.takeFirst();
-	tmp_time.start();
-	ui.changeCommandstatus();
+	CCommand* prc = commandQueue.at(ec_ind);
+	ui.changeCommandstatus(ec_ind,true,prc->time_delay);
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
 	SetEvent(ITCObject::Instance().userThreadExec);
-	ui.deleteCommandFromChosenModel(0);
 }
 
 void DialogPage::finishComExec()
 {
-	if(commandQueue.count()>0)
+	ui.changeCommandstatus(ec_ind,false,commandQueue.at(ec_ind)->time_delay);
+	int m = commandQueue.count();
+	ec_ind++;
+	if(ec_ind<m&&m>0)
 	{	
-
-		ui.disableCommandTimeDelay();
-		int exe_time = tmp_time.elapsed(); 
-		int wait_time;
-		if(exe_time>commandQueue.first()->time_delay)
-			wait_time = 0;
-		else
-			wait_time = commandQueue.first()->time_delay - exe_time;
-		exe_timer->start(wait_time);
+		ui.disableCommandTimeDelay(ec_ind);
+		exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 	}		
 	else
+	{
+		update_timer->stop();
+		ec_ind =0;
+		ui.enableChosenModel();
+		executed = false;
+		emit changeExeBtnStatus();
+		//сюда функцию разрешения редактирования очереди
 		emit changeButtonsStatus(true);
+	}
 }
 
 void DialogPage::exec_btn_clicked()
 {	
+	
 	if(!ui.messageBox(MKPASTATE::Instance().tested))
 		return;
 	
+	executed = !executed;
+	if(!executed)
+	{
+		exe_timer->stop();
+		update_timer->stop();
+		if(ui.setCommandEnable(ec_ind))
+			commandTimeChanged(ec_ind);
+		emit changeExeBtnStatus();
+		return;
+	}
+	if(ec_ind!=0)
+		if(ui.informationAboutExecMsg())
+		{
+			update_timer->stop();
+			for(int i=1;i<ec_ind;i++)
+			{
+				ui.resetCommandStatus(i);
+				ui.setCommandEnable(i);
+			}
+			ui.resetCommandStatus(0);
+			ec_ind =0;
+		}
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
 		ITCObject::Instance().setUserThreadMode(th_mode::DM);
-
+	
 	if(commandQueue.count()>0)
 	{
 		emit changeButtonsStatus(false);
-		if(ui.getChosenModelCount()==0)
-			commandQueue.at(0)->time_delay = 0;
-		else
-		{
-			ui.disableCommandTimeDelay();
-			for(int i=0;i<commandQueue.count();i++)
-				commandQueue.at(i)->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(i)); 
-			update_timer->start(1000);
-		}
-		exe_timer->start(commandQueue.at(0)->time_delay);
+		ui.disableCommandTimeDelay(ec_ind);
+		update_timer->start(1000);
 	}
 	else
 	{
 		QVariantList tmp_list = ui.getCommandValues();
-		if(ui.getParamModelCount()>0&&!instruments::makeParamInputCriticalMsg(tmp_list))
+		if(!instruments::makeParamInputCriticalMsg(tmp_list))
 			return;
 		if(makeEmptyCommand())
 		{
+			ec_ind =0;
 			emit changeButtonsStatus(false);
-			commandQueue.at(0)->values = tmp_list;
-			commandQueue.at(0)->time_delay = 0;
-
-			exe_timer->start(commandQueue.at(0)->time_delay);
+			commandQueue.at(ec_ind)->values = tmp_list;
+			commandQueue.at(ec_ind)->time_delay = 0;
 		}
 		else
-			QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+		{
+			executed = false;
+			return (void)QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+		}
 	}
+	emit changeExeBtnStatus();
+	exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 }
 void DialogPage::add_btn_clicked()
 {
@@ -142,6 +164,7 @@ void DialogPage::add_btn_clicked()
 		{
 			prc->values = tmp_list;
 			ui.addCommandToQueue(ui.getCommand()->name);
+			prc->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(commandQueue.count()));
 			commandQueue.push_back(prc);
 			return;
 		}
@@ -154,20 +177,26 @@ void DialogPage::del_btn_clicked()
 	{
 		commandQueue.removeAt(n);
 		ui.deleteCommandFromChosenModel(n);
-		if(n==0)
+		if(n==ec_ind)
 		{
+			ec_ind++;
 			exe_timer->stop();
-			if(commandQueue.count()>0)
-				exe_timer->start(commandQueue.at(0)->time_delay);
+			int m = commandQueue.count();
+			if(ec_ind<m&&m>0)
+				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			else
+			{
+				ec_ind =0;
 				ui.clearChosenModel();
+			}
 		}
 	}
 }
 void DialogPage::updateCommandDelayTime()
 {
-	if(commandQueue.count()>0)
-		ui.updateTime();
+	int m = commandQueue.count();
+	if(m>0&&ec_ind<m)
+		ui.updateTime(ec_ind);
 	else
 		update_timer->stop();
 }
@@ -227,7 +256,7 @@ void DialogPage::load_btn_clicked()
 		CCommand* prc = new CCommand;
 		prc->values = loads->value(key).toList();
 		key = key.remove(0,1);
-		prc->com = 	ui.find_command(key,ui.getModules());
+		prc->com = ui.find_command(key,ui.getModules());
 		ui.addCommandToQueue(key);
 		commandQueue.push_back(prc);
 	}
@@ -264,4 +293,8 @@ void DialogPage::finishSearh(QString str)
 void DialogPage::showTable(com_param* param,QVariant value)
 {
 	ui.showTable(param,value);
+}
+void DialogPage::commandTimeChanged(int row)
+{	
+	commandQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
 }

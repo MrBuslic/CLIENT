@@ -4,6 +4,7 @@
 TimeEditDelegate::TimeEditDelegate(QObject *parent)
     : QItemDelegate(parent)
 {
+	connect(this,SIGNAL(changeData(int)),parent,SLOT(commandTimeChanged(int)));
 }
 
 QWidget *TimeEditDelegate::createEditor(QWidget *parent,
@@ -11,7 +12,7 @@ QWidget *TimeEditDelegate::createEditor(QWidget *parent,
     const QModelIndex &/* index */) const
 {
     QTimeEdit *editor = new QTimeEdit(parent);
-    editor->setTime(QTime::currentTime().addSecs(60));
+    editor->setTime(QTime::currentTime());
     editor->setDisplayFormat(tr("HH:mm:ss:zzz"));
     return editor;
 }
@@ -33,6 +34,7 @@ void TimeEditDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
     timeEdit->time();
 
     model->setData(index, timeEdit->time().toString(tr("HH:mm:ss:zzz")), Qt::EditRole);
+	emit changeData(index.row());
 }
 
 void TimeEditDelegate::updateEditorGeometry(QWidget *editor,

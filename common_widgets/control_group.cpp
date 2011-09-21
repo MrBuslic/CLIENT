@@ -30,15 +30,19 @@ control_group::control_group(QWidget *parent): QGroupBox(parent)
     vertical_layout->addLayout(tmp_grid_layout);
 	vertical_layout->addWidget(exec_btn);
     vertical_layout->addWidget(return_btn);
+	//connect(exec_btn,SIGNAL(clicked()),this,SLOT());
 
 }
 
 control_group::~control_group()
 {
 }
+void control_group::changeExeBtnStatus()
+{
+	(exec_btn->text()=="ÂÛÏÎËÍÈÒÜ") ? exec_btn->setText("ÎÑÒÀÍÎÂÈÒÜ") : exec_btn->setText("ÂÛÏÎËÍÈÒÜ");
+}
 void control_group::changeButtonsStatus(bool status)
 {
-	exec_btn->setEnabled(status);
 	save_btn->setEnabled(status);
 	load_btn->setEnabled(status);
 }

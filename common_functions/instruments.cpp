@@ -242,7 +242,9 @@ bool instruments::checkCommandParams(const QVariantList& params)
 }
 bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 {
-	if(checkCommandParams(params)&&params.count()>0)
+	if(params.count()==0)
+		return true;
+	if(checkCommandParams(params))
 		return true;
 	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
 	msg.setFont(instruments::firstFont());
@@ -250,6 +252,7 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 	msg.addButton(new QPushButton("Запретить"),QMessageBox::RejectRole);
 	return !(msg.exec());
 }
+
 void instruments::setKeyBoardLanguage(QString lng)
 {
 	if(lng.toUpper()=="RUS")

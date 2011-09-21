@@ -51,6 +51,7 @@ public:
 	}
 public slots:
 	void changeButtonsStatus(bool status);
+	void changeExeBtnStatus();
 };
 
 class control_group_auto : public QGroupBox

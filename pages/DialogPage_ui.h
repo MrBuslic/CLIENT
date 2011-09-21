@@ -4,6 +4,7 @@
 #include <QtGui>
 #include "../tmp/modcompar.h"
 #include "../delegates/multi_delegate.h"
+#include "../delegates/time_edit_delegate.h"
 #include "../logs/logs_model.h"
 #include "../common_functions/instruments.h"
 #include "../logs/logwidget_ui.h"
@@ -18,6 +19,12 @@ class DialogPage_ui
 public:
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
+	void resetCommandStatus(int row)
+	{
+		chosen_model->item(row,1)->setText("В очереди");
+	}
+	bool setCommandEnable(int row);
+	bool informationAboutExecMsg();
 	void fillParamTable(const QVariantList& values);
 	 /**
 	 *	\brief Вывод окна с сообщением о подтверждении выполнения директивы
@@ -62,15 +69,19 @@ public:
 	 /**
 	 *	\brief Функция изменения статуса директивы
 	 */
-	void changeCommandstatus();
+	void changeCommandstatus(int index,bool status,int time_delay);
 	 /**
 	 *	\brief Функция обновления времени задержки
 	 */
-	void updateTime();
+	void updateTime(int index);
 	 /**
 	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
 	 */
-	void disableCommandTimeDelay();
+	void disableCommandTimeDelay(int index);
+	 /**
+	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
+	 */
+	void enableChosenModel();
 	void makeSearchWindow();
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
@@ -140,6 +151,7 @@ public:
 	QListView* getLogsList(){return log_view;}
 	void showTable(com_param* param,QVariant value);
 private:
+	TimeEditDelegate* timedelegate;
 	QTabWidget* tbw;
 	bool editQueueCommand;
 	///Подтверждение выполнения команды

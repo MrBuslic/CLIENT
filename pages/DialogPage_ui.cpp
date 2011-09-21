@@ -127,7 +127,8 @@ void DialogPage_ui::setUpDialog()
 	current_command = NULL;
 	
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
-
+	timedelegate = new TimeEditDelegate(host_widget);
+	chosen_table->setItemDelegateForColumn(0,timedelegate);
 	load_logs_dialog();
 	QObject::connect(searchEdit,SIGNAL(finishSearch(QString)),host_widget,SLOT(finishSearh(QString)));
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -366,34 +367,33 @@ QTime DialogPage_ui::getTimeDelay(int i)
 	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
 }
 
-void DialogPage_ui::changeCommandstatus()
+void DialogPage_ui::changeCommandstatus(int index,bool status,int time_delay)
 {
-	if(chosen_model->rowCount()>0)
-	{
-		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
-		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
-	}
+	if(index>=chosen_model->rowCount())
+		return;
+	QString str_status;
+	status ? str_status = "Выполняется" : str_status = "Завершено";
+	chosen_model->setData(chosen_model->index(index,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(index,1),str_status);
+}
+void DialogPage_ui::enableChosenModel()
+{
+	for(int j=0;j<chosen_model->rowCount();j++)
+		for(int i=0;i<chosen_model->columnCount();i++)
+			chosen_model->item(j,i)->setEnabled(true);
+}
+void DialogPage_ui::updateTime(int index)
+{
+	QTime time = chosen_model->data(chosen_model->index(index,0),Qt::DisplayRole).toTime();
+	if(QTime(0,0,0,0).secsTo(time)>0)
+		time = time.addSecs(-1);
+	chosen_model->setData(chosen_model->index(index,0),time.toString("hh:mm:ss:zzz"));
 }
 
-void DialogPage_ui::updateTime()
-{
-	for(int i=0;i<chosen_model->rowCount();i++)
-	{
-		if(chosen_model->data(chosen_model->index(i,1),Qt::DisplayRole).toString()== "В очереди")
-		{
-			QTime time = chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
-			if(QTime(0,0,0,0).secsTo(time)>0)
-				time = time.addSecs(-1);
-			chosen_model->setData(chosen_model->index(0,0),time.toString("hh:mm:ss:zzz"));
-			break;
-		}
-	}
-}
-
-void DialogPage_ui::disableCommandTimeDelay()
+void DialogPage_ui::disableCommandTimeDelay(int index)
 {	
 	for(int i=0;i<chosen_model->columnCount();i++)
-		chosen_model->item(0,i)->setEnabled(false);
+		chosen_model->item(index,i)->setEnabled(false);
 }
 bool DialogPage_ui::messageBox(bool tested)
 {
@@ -483,4 +483,20 @@ void DialogPage_ui::showTable(com_param* param,QVariant value)
 	QModelIndex index = param_table->currentIndex();
 	multidelegate->setData(ret_val,index);
 	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
+}
+bool DialogPage_ui::informationAboutExecMsg()
+{
+	QMessageBox msg(QMessageBox::Information,"Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?");
+	msg.setFont(instruments::firstFont());
+	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
+	return msg.exec();
+}
+bool DialogPage_ui::setCommandEnable(int row)
+{
+	bool res = (chosen_model->item(row,1)->text()=="В очереди");
+	if(res)
+		for(int i=0;i<chosen_model->columnCount();i++)
+			chosen_model->item(row,i)->setEnabled(true);
+	return res;
 }
