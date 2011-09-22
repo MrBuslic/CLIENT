@@ -29,6 +29,7 @@ namespace instruments{
 	bool makeParamInputCriticalMsg(const QVariantList& params);
 	void setKeyBoardLanguage(QString lng);
 	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
+	bool informationAboutExecMsg();
 }
 
 #endif

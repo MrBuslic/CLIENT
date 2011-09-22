@@ -85,6 +85,9 @@ control_group_auto::~control_group_auto()
 
 void control_group_auto::setButtonsStatus(bool status)
 {
-	exec_btn->setEnabled(status);
 	check_btn->setEnabled(status);
+}
+void control_group_auto::changeExeBtnStatus()
+{
+	(exec_btn->text()=="гюосяй") ? exec_btn->setText("ярно") : exec_btn->setText("гюосяй");
 }

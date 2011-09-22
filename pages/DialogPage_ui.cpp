@@ -484,14 +484,6 @@ void DialogPage_ui::showTable(com_param* param,QVariant value)
 	multidelegate->setData(ret_val,index);
 	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
 }
-bool DialogPage_ui::informationAboutExecMsg()
-{
-	QMessageBox msg(QMessageBox::Information,"Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?");
-	msg.setFont(instruments::firstFont());
-	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
-	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
-	return msg.exec();
-}
 void DialogPage_ui::setCommandEnable(int row)
 {
 	if(chosen_model->item(row,1)->text()=="В очереди")

@@ -4,7 +4,7 @@
 TimeEditDelegate::TimeEditDelegate(QObject *parent)
     : QItemDelegate(parent)
 {
-	connect(this,SIGNAL(changeData(int)),parent,SLOT(commandTimeChanged(int)));
+	connect(this,SIGNAL(changeData(int)),parent,SLOT(exeTimeChanged(int)));
 }
 
 QWidget *TimeEditDelegate::createEditor(QWidget *parent,

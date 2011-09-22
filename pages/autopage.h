@@ -13,8 +13,9 @@ public:
 	AutoPage(QWidget* parent=0);
 private:
 	QObject* parentPtr;
-	QTime tmp_time;
+	bool executed;
 	bool isNormal;
+	int ec_ind;
 	QStringList dataListForProtocol;
 	QScriptEngineDebugger* debugger;
 	QScriptEngine* engine;
@@ -31,7 +32,9 @@ private:
 signals:
 	void setButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
+	void changeExeBtnStatus();
 public slots:
+	void exeTimeChanged(int row);
 	void finishComExec(bool stopped);
 	/**
 	*	\brief Функция обновления времени задержки директивы 

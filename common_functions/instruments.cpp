@@ -266,3 +266,11 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 	state ? item->setIcon(0,QIcon(":images/include.jpeg")) : item->setIcon(0,QIcon(":images/exclude.png"));	
 	item->setData(0,Qt::UserRole,state);
 }
+bool instruments::informationAboutExecMsg()
+{
+	QMessageBox msg(QMessageBox::Information,"Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?");
+	msg.setFont(instruments::firstFont());
+	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
+	return msg.exec();
+}

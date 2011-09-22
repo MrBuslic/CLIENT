@@ -90,7 +90,6 @@ void DialogPage::finishComExec()
 		ui.enableChosenModel();
 		executed = false;
 		emit changeExeBtnStatus();
-		//сюда функцию разрешения редактирования очереди
 		emit changeButtonsStatus(true);
 	}
 }
@@ -107,10 +106,13 @@ void DialogPage::exec_btn_clicked()
 		return;
 	}
 	if(!ui.messageBox(MKPASTATE::Instance().tested))
+	{
+		executed = false;
 		return;
+	}
 	if(ec_ind!=0)
 	{
-		if(ui.informationAboutExecMsg())
+		if(instruments::informationAboutExecMsg())
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -122,7 +124,7 @@ void DialogPage::exec_btn_clicked()
 			ec_ind =0;
 		}
 		else
-			commandTimeChanged(ec_ind);
+			exeTimeChanged(ec_ind);
 	}
 	else
 		for(int i=0;i<commandQueue.count();i++)
@@ -298,7 +300,7 @@ void DialogPage::showTable(com_param* param,QVariant value)
 {
 	ui.showTable(param,value);
 }
-void DialogPage::commandTimeChanged(int row)
+void DialogPage::exeTimeChanged(int row)
 {	
 	commandQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
 }

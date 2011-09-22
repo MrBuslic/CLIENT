@@ -3,7 +3,7 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
+AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false)
 {
 	parentPtr = parent;
 	ui.setUpDialog();
@@ -23,7 +23,8 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(ui.getChosenTableModel(),SIGNAL(modelReset()),this,SLOT(setDebugStatus()));
 	connect(ui.getChosenSelectionModel(),SIGNAL(selectionChanged(QItemSelection,QItemSelection)),this,SLOT(setDebugStatus()));
 	connect(this,SIGNAL(debugStatusChanged(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(),SLOT(setEnabled(bool)));
-	
+	connect(this, SIGNAL(changeExeBtnStatus()),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back())),SLOT(changeExeBtnStatus()));
+
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
@@ -63,11 +64,10 @@ void AutoPage::executionFile()
 		connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
-		CProcess* proc = processQueue.takeFirst();
+		CProcess* proc = processQueue.at(ec_ind);
 		QString filePath = proc->path;
 		QString fileName = proc->name;
-		tmp_time.start();
-		ui.changeCommandstatus();
+		ui.changeCommandstatus(ec_ind,true,proc->time_delay);
 		ITCObject::Instance().setFilePath(filePath);
 		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
@@ -89,20 +89,21 @@ void AutoPage::finishComExec(bool stopped)
 {
 	if(ITCObject::Instance().getFileName()!="")
 		makeAutoProtocolFile(ITCObject::Instance().getFilePath());
-	if(processQueue.count()>0&&!stopped)
+	ui.changeCommandstatus(ec_ind,false,processQueue.at(ec_ind)->time_delay);
+	int m = processQueue.count();
+	ec_ind++;
+	if((ec_ind<m&&m>0)&&!stopped)
 	{
-		ui.disableCommandTimeDelay();
-		int exe_time = tmp_time.elapsed(); 
-		int wait_time;
-		if(exe_time>processQueue.first()->time_delay)
-			wait_time = 0;
-		else
-			wait_time = processQueue.first()->time_delay - exe_time;
-		exe_timer->start(wait_time);
+		ui.disableProcessTimeDelay(ec_ind);
+		exe_timer->start(processQueue.at(ec_ind)->time_delay);
 	}
 	else
 	{
 		update_timer->stop();
+		ec_ind =0;
+		ui.enableChosenModel();
+		executed = false;
+		emit changeExeBtnStatus();
 		emit setButtonsStatus(true);
 	}
 
@@ -110,30 +111,62 @@ void AutoPage::finishComExec(bool stopped)
 
 void AutoPage::exec_btn_clicked()
 {	
+	executed = !executed;
+	if(!executed)
+	{
+		exe_timer->stop();
+		update_timer->stop();
+		ui.setProcessEnable(ec_ind);
+		emit changeExeBtnStatus();
+		return;
+	}
 	if(!MKPASTATE::Instance().tested)
 	{
 		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
+		executed= false;
 		return;
 	}
-	if(ui.getChosenTableModel()->rowCount()>0)
+	if(ec_ind!=0)
 	{
-		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
-			ITCObject::Instance().setUserThreadMode(th_mode::AM);
-
-		emit setButtonsStatus(false);
-		debugStatusChanged(false);
-		ui.disableCommandTimeDelay();
+		if(instruments::informationAboutExecMsg())
+		{
+			update_timer->stop();
+			for(int i=1;i<=ec_ind;i++)
+			{
+				ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
+				ui.setProcessEnable(i);
+			}
+			ui.resetProcessStatus(0,processQueue.at(0)->time_delay);
+			ec_ind =0;
+		}
+		else
+			exeTimeChanged(ec_ind);
+	}
+	else
 		for(int i=0;i<processQueue.count();i++)
-			processQueue.at(i)->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(i));
+			ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
+
+	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
+		ITCObject::Instance().setUserThreadMode(th_mode::AM);
+	if(ui.getChosenTableModel()->rowCount()>0)
+	{	
+		emit setButtonsStatus(false);
+		emit debugStatusChanged(false);
+		ui.disableProcessTimeDelay(ec_ind);
+
 		ITCObject::Instance().setFileName("");
 		
 		update_timer->start(1000);
+		emit changeExeBtnStatus();
 		exe_timer->start(processQueue.at(0)->time_delay);
 		
-		debugStatusChanged(true);
+		emit debugStatusChanged(true);
 	}
 	else
+	{
 		QMessageBox::critical(0,"Ошибка исполнения!","Очередь не задана!");
+		executed = false;
+	}
 }
 
 
@@ -145,6 +178,7 @@ void AutoPage::add_btn_clicked()
 		CProcess* cproc = new CProcess;
 		cproc->name = proc->name;
 		cproc->path = proc->path;
+		cproc->time_delay= QTime(0,0,0,0).msecsTo(ui.getTimeDelay(processQueue.count()));
 		processQueue.append(cproc);
 	}
 
@@ -155,13 +189,18 @@ void AutoPage::del_btn_clicked()
 	{
 		processQueue.removeAt(n);
 		ui.deleteProcessFromChosenModel(n);
-		if(n==0)
+		if(n==ec_ind)
 		{
+			ec_ind++;
 			exe_timer->stop();
-			if(processQueue.count()>0)
-				exe_timer->start(processQueue.at(0)->time_delay);
+			int m = processQueue.count();
+			if(ec_ind<m&&m>0)
+				exe_timer->start(processQueue.at(ec_ind)->time_delay);
 			else
+			{
+				ec_ind =0;
 				ui.clearChosenModel();
+			}
 		}
 	}
 }
@@ -227,7 +266,6 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	QString processName = processPath;
 	processName.remove(QCoreApplication::applicationDirPath()+"/processes/");
 	processName.chop(3);
-	ui.deleteProcessFromChosenModel(0);
 	QString protPath = ui.getProtocolsDirPath();
 	QString status_str = isNormal ? "Успешно": "Ошибка";
 	QString tmp_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_")+status_str+".log";
@@ -259,8 +297,13 @@ void AutoPage::serverError(const QString& error)
 
 void AutoPage::updateCommandDelayTime()
 {
-	if(processQueue.count()>0)
-		ui.updateTime();
+	int m = processQueue.count();
+	if(m>0&&ec_ind<m)
+		ui.updateTime(ec_ind);
 	else
 		update_timer->stop();
+}
+void AutoPage::exeTimeChanged(int row)
+{	
+	processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
 }

@@ -90,6 +90,7 @@ public:
 		return check_btn;
 	}
 public slots:
+	void changeExeBtnStatus();
 	void setButtonsStatus(bool status);
 };
 

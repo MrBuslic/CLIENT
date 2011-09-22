@@ -108,6 +108,8 @@ void AutoPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
 	current_process = NULL;
+	timedelegate = new TimeEditDelegate(host_widget);
+	chosen_table->setItemDelegateForColumn(0,timedelegate);
 	load_logs_auto();
 	load_recent_list();
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -298,24 +300,24 @@ void AutoPage_ui::changeProcessStatus()
 	}
 }
 
-void AutoPage_ui::updateTime()
+void AutoPage_ui::enableChosenModel()
 {
-	for(int i=0;i<chosen_model->rowCount();i++)
-	{
-		if(chosen_model->data(chosen_model->index(i,1),Qt::DisplayRole).toString()== "В очереди")
-		{
-			QTime time = chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
-			if(QTime(0,0,0,0).secsTo(time)>0)
-				time = time.addSecs(-1);
-			chosen_model->setData(chosen_model->index(0,0),time.toString("hh:mm:ss:zzz"));
-			break;
-		}
-	}
+	for(int j=0;j<chosen_model->rowCount();j++)
+		for(int i=0;i<chosen_model->columnCount();i++)
+			chosen_model->item(j,i)->setEnabled(true);
+}
+void AutoPage_ui::updateTime(int index)
+{
+	QTime time = chosen_model->data(chosen_model->index(index,0),Qt::DisplayRole).toTime();
+	if(QTime(0,0,0,0).secsTo(time)>0)
+		time = time.addSecs(-1);
+	chosen_model->setData(chosen_model->index(index,0),time.toString("hh:mm:ss:zzz"));
 }
 
-void AutoPage_ui::disableProcessTimeDelay()
+void AutoPage_ui::disableProcessTimeDelay(int index)
 {
-	chosen_model->item(0,0)->setEditable(false);
+	for(int i=0;i<chosen_model->columnCount();i++)
+		chosen_model->item(index,i)->setEnabled(false);
 }
 void AutoPage_ui::addProtocolToTree(const QString& processPath, const QString& protocolName)
 {
@@ -375,22 +377,18 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	controlDialog->exec();
 }
 
-void AutoPage_ui::disableCommandTimeDelay()
-{	
-	for(int i=0;i<chosen_model->columnCount();i++)
-		chosen_model->item(0,i)->setEnabled(false);
-}
 QTime AutoPage_ui::getTimeDelay(int i)
 {
 	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
 }
-void AutoPage_ui::changeCommandstatus()
+void AutoPage_ui::changeCommandstatus(int index,bool status,int time_delay)
 {
-	if(chosen_model->rowCount()>0)
-	{
-		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
-		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
-	}
+	if(index>=chosen_model->rowCount())
+		return;
+	QString str_status;
+	status ? str_status = "Выполняется" : str_status = "Завершено";
+	chosen_model->setData(chosen_model->index(index,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(index,1),str_status);
 }
 QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
@@ -415,4 +413,16 @@ QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPat
 		}
 	}
 	return new QStandardItem();
+}
+void AutoPage_ui::setProcessEnable(int row)
+{
+	if(chosen_model->item(row,1)->text()=="В очереди")
+		for(int i=0;i<chosen_model->columnCount();i++)
+			chosen_model->item(row,i)->setEnabled(true);
+}
+
+void AutoPage_ui::resetProcessStatus(int row,int time)
+{
+	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
+	chosen_model->item(row,1)->setText("В очереди");
 }

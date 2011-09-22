@@ -7,6 +7,7 @@
 #include "../logs/ProtocolDialog.h"
 #include "../additional_thread/execThread.h"
 #include "../logs/logwidget_ui.h"
+#include "../delegates/time_edit_delegate.h"
 /**
  *	\brief Реализация интерфейса пользователя страницы диалового режима
  *	
@@ -19,6 +20,9 @@ class AutoPage_ui
 public:
 	AutoPage_ui(QWidget* host);
 	~AutoPage_ui();
+	void setProcessEnable(int row);
+	void resetProcessStatus(int row,int time);
+	void enableChosenModel();
 	QString getProtocolsDirPath(){return protocolpath;}
 	/**
 	 *	\brief Настройка графического интерфейса
@@ -53,11 +57,11 @@ public:
 	 /**
 	 *	\brief Функция обновления времени задержки
 	 */
-	void updateTime();
+	void updateTime(int index);
 	 /**
 	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
 	 */
-	void disableProcessTimeDelay();
+	void disableProcessTimeDelay(int index);
 	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processPath, const QString& protocolName);
@@ -88,10 +92,6 @@ public:
 	*/
 	void load_logs_auto();
 	QListView* getLogsList(){return log_view;}
-	 /**
-	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
-	 */
-	void disableCommandTimeDelay();
 		 /**
 	 *	\brief Функция возвращает время задержки директивы
 	 *	Также делает запрет на изменение времени задержки во время выполнения команд
@@ -100,8 +100,10 @@ public:
 	/**
 	 *	\brief Функция изменения статуса директивы
 	 */
-	void changeCommandstatus();
+	void changeCommandstatus(int index,bool status,int time_delay);
 private:
+	TimeEditDelegate* timedelegate;
+	///Обновление дерева
 	QStandardItem* updateItem;
 	int_map rli_list;
 	ProtocolDialog* process_dialog;

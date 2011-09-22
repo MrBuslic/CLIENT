@@ -19,7 +19,6 @@ private:
 	int ec_ind;
 	QTime tmp_time;
 	int currentEditCommandFromQueue;
-	//CCommand* singleCommand;
 	bool editQueueCommand;
 	///Очередь директив на исполнение
 	QList<CCommand*> commandQueue;
@@ -41,7 +40,7 @@ signals:
 	void changeExeBtnStatus();
 public slots:
 	void showTable(com_param* param,QVariant value);
-	void commandTimeChanged(int row);
+	void exeTimeChanged(int row);
 	void finishComExec();
 	/**
 	*	\brief Функция обновления времени задержки директивы 

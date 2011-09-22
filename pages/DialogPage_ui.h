@@ -21,7 +21,6 @@ public:
 	~DialogPage_ui();
 	void resetCommandStatus(int row,int time);
 	void setCommandEnable(int row);
-	bool informationAboutExecMsg();
 	void fillParamTable(const QVariantList& values);
 	 /**
 	 *	\brief Вывод окна с сообщением о подтверждении выполнения директивы
