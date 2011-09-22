@@ -21,6 +21,7 @@ void mainExecThread::run()
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		ITCObject::Instance().setModules(srv.Modules());
+		ITCObject::Instance().setOptModules(srv.Modules());
 		ITCObject::Instance().setDepModules(srv.Modules());
 		ITCObject::Instance().acceptConnection();
 

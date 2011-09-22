@@ -59,6 +59,7 @@ public slots:
 private:
 	///Диалог настройки состава тестируемых модулей
 	testOptionsDialog testDialog;
+
 	///Фоновый рисунок диалога
 	//QPixmap pixmap;
 	///Настройка графического интерфейса диалога

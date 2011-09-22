@@ -22,6 +22,7 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 void init_dialog::test_options_mkpa()
 {
 	testDialog.SaveModules();
+
 	if(testDialog.exec() != Accepted)
 		testDialog.RestoreModules();
 }
@@ -30,6 +31,13 @@ void init_dialog::test_mkpa()
 {
 	N = 0;
 	int count = 0;
+	if(testDialog.needToAssign())
+	{
+		testDialog.refreshTree(0);
+		testDialog.exec();
+	}
+	ITCObject::Instance().setDepModules(testDialog.GetDepModules());
+	ITCObject::Instance().sendDepModules();
 	ITCObject::Instance().setModules(testDialog.GetModulesForTest(count));
 	if(count>0)
 	{

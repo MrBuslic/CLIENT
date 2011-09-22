@@ -314,9 +314,11 @@ public:
 	QString getFileName(){return fileName;};
 	void writeRes(QVariant _serverResult, QString _log_str);
 	void readRes(QVariant& _serverResult, QString& _log_str);
-	void setModules(QVariantList _modules){test_modules = _modules;}
+	void setModules(QVariantList _modules){all_modules = _modules;}
+	void setOptModules(QVariantList _modules){test_modules = _modules;}
 	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
-	QVariantList getModules(){return test_modules;}
+	QVariantList getModules(){return all_modules;}
+	QVariantList getOptModules(){return test_modules;}
 	QVariantList getDepModules(){return dep_modules;}
 	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
 	QString readServerConnectParam(){return serverConnectParam;}
@@ -333,6 +335,7 @@ private:
 	bool scResult;
 	QVariantList test_modules;
 	QVariantList dep_modules;
+	QVariantList all_modules;
 	QString serverConnectParam;
 	QString logStr;
 	QVariant serverResult;

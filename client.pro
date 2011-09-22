@@ -18,9 +18,7 @@ HEADERS  = 	AppServer.h \
 			mod_testing/init_dialog.h \
 			mod_testing/init_dlg_ui.h \
 			mod_testing/testOptionsDialog.h \
-			mod_testing/assignDepDialog.h \
 			mod_testing/testOptionsDlg_ui.h \
-			mod_testing/assignDepDlg_ui.h \
 			common_widgets/status_group.h \
 			common_widgets/control_group.h \
 			pages/dialogpage.h \
@@ -52,7 +50,6 @@ SOURCES  = 	main.cpp \
 			mod_testing/init_dialog.cpp \
 			mod_testing/init_dlg_ui.cpp \
 			mod_testing/testOptionsDialog.cpp \
-			mod_testing/assignDepDialog.cpp \
 			common_widgets/status_group.cpp \
 			common_widgets/control_group.cpp \
 			pages/dialogpage.cpp \
