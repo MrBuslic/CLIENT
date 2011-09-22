@@ -3,11 +3,10 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 
-
+//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
 	setToolTip("Панель управления списком сообщений.");
-	//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
@@ -86,11 +85,11 @@ void LogWindow::saveLogs()
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
 	in.setCodec("UTF-8");
-	for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
-		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;
-	/*QAbstractItemModel* model = logview->model();
+	/*for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
+		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;*/
+	QAbstractItemModel* model = logview->model();
 	for (int i = 0; i< model->rowCount(); i++)
-		in << model->data(model->index(i,0)).toString() << endl;*/
+		in << model->data(model->index(i,0)).toString() << endl;
 	_file.close();
 }
 
@@ -134,10 +133,12 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
     filter_tree->setHeaderHidden(true);
 	filter_tree->setExpandsOnDoubleClick(false);
 	filter_tree->setToolTip("Список фильтров. При двойном нажатии на элемент списка\nвыпадает меню с дополнительной настройкой фильтра.");
+
 	combo = new QComboBox();
 	combo->addItem(QIcon(":images/include.jpeg"),"Включая");
 	combo->addItem(QIcon(":images/exclude.png"),"Исключая");
 	combo->setToolTip("Меню дополнительной настройки текущего выбранного фильтра.");
+
 	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
 	filter_edit->setToolTip("Поле ввода фильтра.");
@@ -205,29 +206,29 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 }
 
 //Рекурсивная функция создания "ветки" дерева фильтров, по строке из настроек
-void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list)
+void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVariantList status_list)
 {
 	QString tmp_str = str_list.takeFirst();
+	bool state = status_list.takeFirst().toBool();
 	QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
 	if(tmp_item->text(0)=="")
-		tmp_item = makeFilterTreeBranch(parent,tmp_str);
+		tmp_item = makeFilterTreeBranch(parent,tmp_str,state);
 	if(str_list.count()!=0)
-		makelistbranch(tmp_item,str_list);
+		makelistbranch(tmp_item,str_list,status_list);
 }
 
 //Функция создания "листа" на "ветке" дерева фильтров
-QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text)
+QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
 	if(item->text(0)=="")
 	{
 		item = new QTreeWidgetItem;
 		item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+		instruments::setFilterItemIcon(item,state);
 		if(chn_filter_settings->contains(text))
 		{
 			item->setCheckState(0,Qt::Checked);
-			bool state = chn_filter_settings->value(text).toBool();
-			instruments::setFilterItemIcon(item,state);
 			expandeFilterTree(parent);
 			emit addFilterToSettings(text,state);
 		}
@@ -251,7 +252,8 @@ void Log_Widget::makeFilterTree()
 	for(int i=0;i<str_list.count();i++)
 	{	
 		QStringList internal_keys = str_list.at(i).split("/");
-		makelistbranch(rootItem,internal_keys);
+		QVariantList keys_values = LOGSMODEL::Instance().getFilterSettings()->value(str_list.at(i)).toList();
+		makelistbranch(rootItem,internal_keys,keys_values);
 	}
 }
 
@@ -298,8 +300,8 @@ void Log_Widget::addfilter_btn_clicked()
 
 void Log_Widget::saveFilters()
 {
-	QStringList filtersPath;
-	makeFilterPath(rootItem,"",filtersPath);
+	QVariantMap filtersPath;
+	makeFiltersForSettings(rootItem,"",filtersPath,QVariantList());
 	LOGSMODEL::Instance().setFilterSettings(filtersPath);
 }
 
@@ -333,17 +335,26 @@ void Log_Widget::removefilter_btn_clicked()
 	saveFilters();
 }
 
-void Log_Widget::makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath)
+void Log_Widget::makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVariantMap& filtersPath,QVariantList statusList)
 {
 	if(item->childCount()==0)
-		filtersPath.append(path);
+		filtersPath.insert(path,statusList);
 	else
 	{
 		if(path!="")
 			path+="/";
+		statusList.push_back(item->data(0,Qt::UserRole));
 		for(int i=0;i<item->childCount();i++)
-			makeFilterPath(item->child(i),path+item->child(i)->text(0),filtersPath);		
+			makeFiltersForSettings(item->child(i),path+item->child(i)->text(0),filtersPath,statusList);		
 	}
+	statusList.pop_back();
+}
+QString Log_Widget::makeFilterPath(QTreeWidgetItem* item,QVariantList& statusList)
+{
+	QString path;
+	(item->parent()!=rootItem) ? path = makeFilterPath(item->parent(),statusList)+"/"+item->text(0): path = item->text(0);
+	statusList.push_back(item->data(0,Qt::UserRole));
+	return path;
 }
 void Log_Widget::updateFilters()
 {
@@ -368,11 +379,17 @@ void Log_Widget::includeItem()
 {
 	filter_tree->currentItem()->setIcon(0,QIcon(":images/include.jpeg"));
 	filter_tree->currentItem()->setData(0,Qt::UserRole,true);
+	QVariantList statusList;
+	QString key = makeFilterPath(filter_tree->currentItem(),statusList);
+	LOGSMODEL::Instance().setFilterValueToSettings(key,statusList);
 }
 void Log_Widget::excludeItem()
 {
 	filter_tree->currentItem()->setIcon(0,QIcon(":images/exclude.png"));
 	filter_tree->currentItem()->setData(0,Qt::UserRole,false);
+	QVariantList statusList;
+	QString key = makeFilterPath(filter_tree->currentItem(),statusList);
+	LOGSMODEL::Instance().setFilterValueToSettings(key,statusList);
 }
 void Log_Widget::updateUserFilter(int index)
 {

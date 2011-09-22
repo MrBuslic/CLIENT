@@ -1,5 +1,32 @@
 #include "logs_model.h"
 
+Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),addedProtocolsCount(0),limitVirtualRows(100)
+{
+	mutex = new QMutex();
+	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
+	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
+
+	QDir appDir(QCoreApplication::applicationDirPath());
+	QString logDirName = "Журнал и Протокол";
+	if(!appDir.exists(logDirName))
+		appDir.mkdir(logDirName);
+	log_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Журнал "+cur_dt_str);
+	log_file->open(QIODevice::Append | QIODevice::Text);
+	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Протокол "+cur_dt_str);
+	protocol_file->open(QIODevice::Append | QIODevice::Text);
+	protocolType = true;
+	start_protocol_index = 0;
+	start_log_index = 0;
+	filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
+	filters_settings->setIniCodec("cp1251");
+	if(!QFile::exists(fileName))
+		makeDefaultFilterSettings(filters_settings);
+	timer = new QTimer(this);
+	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
+	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
+	timer->setInterval(60000);
+};
+
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
 	if(protocolType)
@@ -21,15 +48,37 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 	}
 }
 
+void Logs_Model::saveLogsToFile()
+{
+	mutex->lock();
+	log_file->close();
+	log_file->open(QIODevice::Append | QIODevice::Text);
+	mutex->unlock();
+}
+void Logs_Model::saveProtocolsToFile()
+{
+	mutex->lock();
+	protocol_file->close();
+	protocol_file->open(QIODevice::Append | QIODevice::Text);
+	mutex->unlock();
+}
 
 void Logs_Model::addLog(const QVariant &value)
 {
+	addedLogsCount++;
+	if(addedLogsCount=limitVirtualRows)
+		saveLogsToFile();
+	log_file->write("\n"+value.toByteArray());
 	logs.append(value.toString());
 	this->reset();
 	emit logsLineAdded(value.toString());
 }
 void Logs_Model::addProtocol(const QVariant& value)
 {
+	addedProtocolsCount++;
+	if(addedProtocolsCount=limitVirtualRows)
+		saveProtocolsToFile();
+	protocol_file->write("\n"+value.toByteArray());
 	protocols.append(value.toString());
 	this->reset();
 	emit protocolsLineAdded(value.toString());
@@ -37,12 +86,9 @@ void Logs_Model::addProtocol(const QVariant& value)
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 {
-	settings->setValue("СЧБИ/чтение_СЧБИ", "чтение_СЧБИ");
-	settings->setValue("СЧБИ/контроль_СЧБИ", "контроль_СЧБИ");
-	settings->setValue("СЧБИ/контроль_СЧБИ/контроль ШД", "контроль ШД");
-	settings->setValue("СЧБИ/контроль_СЧБИ/контроль ША", "контроль ША");
-	settings->setValue("СЧБК/чтение_СЧБК", "чтение СЧБК");
-	settings->setValue("СЧБК/контроль_СЧБК", "контроль СЧБК");
+	QVariantList status_list;
+	status_list.push_back(true);
+	settings->setValue("СЧБИ", status_list);
 	settings->sync();
 }
 
@@ -52,13 +98,18 @@ const QSettings* Logs_Model::getFilterSettings() const
 {
 	return filters_settings;
 }
+void Logs_Model::setFilterValueToSettings(QString key, QVariant value)
+{
+	filters_settings->setValue(key,value);
+	filters_settings->sync();
+}
 
-//Функция возвращает настройки
-void Logs_Model::setFilterSettings(const QStringList& _filters)
+//Функция задания настроек
+void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 {
 	filters_settings->clear();
-	for(int i=0;i<_filters.count();i++)
-		filters_settings->setValue(_filters.at(i),_filters.at(i).split("/").last());
+	for(QVariantMap::iterator i=_filters.begin();i!=_filters.end();i++)
+		filters_settings->setValue(i.key(),i.value());
 	filters_settings->sync();
 }
 

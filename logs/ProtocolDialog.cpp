@@ -71,7 +71,7 @@ void ProtocolDialog::changeStatus(const QModelIndex &index)
 }
 void ProtocolDialog::makeTimeMap(QString date)
 {
-	QFile file(QCoreApplication::applicationDirPath()+"/StatusLogs/"+date+"_statusLog.txt");
+	QFile file(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::fromString(date,"yyyy.MM.dd").toString("dd.MM.yyyy")+"_statusLog.txt");
 	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return ;
 	QTextStream in(&file);

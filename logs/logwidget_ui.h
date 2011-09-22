@@ -85,20 +85,21 @@ private:
 	*	\param parent - указатель на раздел дерева фильтров
 	*	\param text - имя будущего элемента
 	*/
-	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent,QString text);
+	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state);
 	/**
 	*	\brief Функция создания нового раздела дерева фильтров
 	*	\param parent - указатель на корневой раздел дерева фильтров
 	*	\param str - строка с именем будущего раздела и именами его эелментов (разделитель "/") из файла настроек
 	*/
-	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list);
+	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVariantList status_list);
 	/**
 	*	\brief Функция поиска элемента в дереве фильтров
 	*	\param item - указатель на раздела поиска
 	*	\param str - имя искомого элемента
 	*/
 	QTreeWidgetItem* findItem(QTreeWidgetItem* item, QString text);
-	void makeFilterPath(QTreeWidgetItem* item,QString path,QStringList& filtersPath);
+	void makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVariantMap& filtersPath,QVariantList statusList);
+	QString makeFilterPath(QTreeWidgetItem* item,QVariantList& statusList);
 	void expandeFilterTree(QTreeWidgetItem* item);
 	void removeFilterWithChildren(QTreeWidgetItem* parentItem);
 	void saveFilters();

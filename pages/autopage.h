@@ -27,7 +27,7 @@ private:
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
 	void createDebugger();
-	void makeAutoProtocolFile(const QString& processName);
+	void makeAutoProtocolFile(const QString& processPathe);
 signals:
 	void setButtonsStatus(bool status);
 	void debugStatusChanged(bool status);

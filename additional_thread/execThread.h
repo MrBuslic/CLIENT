@@ -301,17 +301,22 @@ public:
 	 *	\brief Задание пути к папке с файлом
  	 *	\param _filePath - путь к папке с файлом
 	 */
-	void setFilePath(QString _filePath){u_th.setCurPath(_filePath.left(_filePath.lastIndexOf('/')));};
+	void setFilePath(QString _filePath)
+	{
+		filePath = _filePath;
+		u_th.setCurPath(_filePath.left(_filePath.lastIndexOf('/')));
+	}
 	/**
 	 *	\brief Задание имени файла
  	 *	\param _fileName - имя файла
 	 */
-	void setFileName(QString _fileName){fileName = _fileName;};
+	void setFileName(QString _fileName){fileName = _fileName;}
 	/**
 	 *	\brief Задание имени файла
  	 *	\param _fileName - имя файла
 	 */
-	QString getFileName(){return fileName;};
+	QString getFileName(){return fileName;}
+	QString getFilePath(){return filePath;}
 	void writeRes(QVariant _serverResult, QString _log_str);
 	void readRes(QVariant& _serverResult, QString& _log_str);
 	void setModules(QVariantList _modules){all_modules = _modules;}
@@ -343,6 +348,7 @@ private:
 	UserExecThread u_th;
 	QFile* statusLogFile;
 	QString fileName;
+	QString filePath;
 	QMutex mutex;
 	QString head;
 	QString name;

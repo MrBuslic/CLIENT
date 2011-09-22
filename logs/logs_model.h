@@ -27,18 +27,13 @@ class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
 public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 
-	Logs_Model(QObject* parent = NULL) : QAbstractListModel(parent)
+	Logs_Model(QObject* parent = NULL); 
+	~Logs_Model()
 	{
-		QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
-		protocolType = true;
-		start_protocol_index = 0;
-		start_log_index = 0;
-		filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
-		filters_settings->setIniCodec("cp1251");
-		if(!QFile::exists(fileName))
-			makeDefaultFilterSettings(filters_settings);
+		timer->stop();
+		log_file->close();
+		protocol_file->close();
 	};
-	~Logs_Model(){};
 
 public:
 	 /**
@@ -78,7 +73,8 @@ public:
 	*	\brief Функция возвращает текущие настройки интерфейса фильтров
 	*/
 	const QSettings* getFilterSettings() const;
-	void setFilterSettings(const QStringList& _filters);
+	void setFilterSettings(const QVariantMap& _filters);
+	void setFilterValueToSettings(QString key, QVariant value);
 	bool getProtocolType();
 public slots:
 	/**
@@ -89,7 +85,14 @@ public slots:
 	*	\brief Функция смены типа выводимых сообщений
 	*/
 	void setProtocolType(bool);
+	void saveLogsToFile();
+	void saveProtocolsToFile();
 private:
+	QMutex* mutex;
+	QTimer* timer;
+	int limitVirtualRows;
+	int addedLogsCount;
+	int addedProtocolsCount;
 	/**
 	*	\brief Функция формирования списка, выводимого на экран
 	*/
@@ -104,6 +107,8 @@ private:
 	bool protocolType;
 	int start_protocol_index;
 	int start_log_index;
+	QFile* log_file;
+	QFile* protocol_file;
 signals:
 	void typeChange();
 	void logsLineAdded(QString line);

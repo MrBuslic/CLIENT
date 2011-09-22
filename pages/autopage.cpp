@@ -87,9 +87,8 @@ void AutoPage::executionFile()
 
 void AutoPage::finishComExec(bool stopped)
 {
-	QString exec_fileName = ITCObject::Instance().getFileName();
-	if(exec_fileName!="")
-		makeAutoProtocolFile(exec_fileName);
+	if(ITCObject::Instance().getFileName()!="")
+		makeAutoProtocolFile(ITCObject::Instance().getFilePath());
 	if(processQueue.count()>0&&!stopped)
 	{
 		ui.disableCommandTimeDelay();
@@ -112,7 +111,10 @@ void AutoPage::finishComExec(bool stopped)
 void AutoPage::exec_btn_clicked()
 {	
 	if(!MKPASTATE::Instance().tested)
+	{
 		QMessageBox::critical(0,"Îøèáêà","ÌÊÏÀ íå ïğîòåñòèğîâàíî. Âûïîëíåíèå äèğåêòèâ çàïğåùåíî. Ïğîòåñòèğóéòå ÌÊÏÀ.",QMessageBox::Ok);
+		return;
+	}
 	if(ui.getChosenTableModel()->rowCount()>0)
 	{
 		if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
@@ -218,18 +220,21 @@ void AutoPage::addLineToProtocolList(QString line)
 		isNormal = false;
 	dataListForProtocol.append(line);
 }
-void AutoPage::makeAutoProtocolFile(const QString& processName)
+void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 	QDir appDir(QCoreApplication::applicationDirPath());
+	QString processName = processPath;
+	processName.remove(QCoreApplication::applicationDirPath()+"/processes/");
+	processName.chop(3);
 	ui.deleteProcessFromChosenModel(0);
-	QString protDN = "Ïğîòîêîëû";
+	QString protPath = ui.getProtocolsDirPath();
 	QString status_str = isNormal ? "Óñïåøíî": "Îøèáêà";
 	QString tmp_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_")+status_str+".log";
-	QString fileName = appDir.path()+"/"+protDN+"/"+processName+"_"+tmp_str;
-	
-	if(!appDir.exists(protDN))
-		appDir.mkdir(protDN);
+	QString fileName = protPath+"/"+processName.replace("/","+")+"_"+tmp_str;
+
+	if(!appDir.exists(protPath))
+		appDir.mkdir(protPath);
 
 	QFile file(fileName);
 	file.open(QIODevice::WriteOnly);
@@ -237,7 +242,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processName)
 	while(dataListForProtocol.count()>0)
 		out<<dataListForProtocol.takeFirst()+"\n\r";
 	file.close();
-	ui.addProtocolToTree(processName,tmp_str);
+	ui.addProtocolToTree(processPath,tmp_str);
 }
 
 void AutoPage::updateTree()

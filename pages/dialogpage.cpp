@@ -97,10 +97,6 @@ void DialogPage::finishComExec()
 
 void DialogPage::exec_btn_clicked()
 {	
-	
-	if(!ui.messageBox(MKPASTATE::Instance().tested))
-		return;
-	
 	executed = !executed;
 	if(!executed)
 	{
@@ -110,6 +106,8 @@ void DialogPage::exec_btn_clicked()
 		emit changeExeBtnStatus();
 		return;
 	}
+	if(!ui.messageBox(MKPASTATE::Instance().tested))
+		return;
 	if(ec_ind!=0)
 	{
 		if(ui.informationAboutExecMsg())

@@ -19,6 +19,7 @@ class AutoPage_ui
 public:
 	AutoPage_ui(QWidget* host);
 	~AutoPage_ui();
+	QString getProtocolsDirPath(){return protocolpath;}
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -59,7 +60,7 @@ public:
 	void disableProcessTimeDelay();
 	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
-	void addProtocolToTree(const QString& processName, const QString& protocolName);
+	void addProtocolToTree(const QString& processPath, const QString& protocolName);
 	QAbstractItemModel* getChosenTableModel()
 	{
 		return chosen_model;
@@ -131,9 +132,12 @@ private:
 	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
-	void makeProtocol(QStandardItem* parentItem,const QString& protocolPath, Process* process,QString protocolName);
-	Process* findProcess(const QModelIndex &index);
-	int findProcessIndex(QString type,QString name);
+	QString protocolpath;
+	QString processpath;
+	void makeProtocol(QStandardItem* parentItem, Process* process,QString protocolName);
+	Process* findProcessByPath(QString processPath);
+	QStandardItem* getItemByProcessInternalPath(QStringList internalPath,QStandardItem* parentItem);
+	QString makeInternalPathByModelIndex(const QModelIndex& index);
 	void readDirWithFiles(QString path,QStandardItem* parent);
 	void load_recent_list();
 	/**

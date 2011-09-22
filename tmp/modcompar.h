@@ -110,18 +110,6 @@ public:
 };
 
 /**
-*	\brief Протокол
-*/
-class Protocol
-{
-public:
-	Protocol(){}
-	///Отображаемое имя протокола
-	QString name;
-	///Путь к файлу с протоколом
-	QString path;
-};
-/**
 *	\brief Набор директив
 *   Используется в автоматическом режиме
 */
@@ -133,11 +121,10 @@ public:
 	QString name;
 	///Путь к файлу с набором директив
 	QString path;
+	QString internalPath;
 	///Описание набора директив
 	QString description;
-	///Тип набора
-	QString type;
-	QVector<Protocol*> protocols;
+	QStringList protocols;
 	///Время задержки
 	int time_delay;
 };
