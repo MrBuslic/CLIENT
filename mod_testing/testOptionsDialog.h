@@ -121,6 +121,35 @@ public:
 		}
 		return flag;
 	}
+	void switchInactive(QString _module, bool de_activate)
+	{
+		if(may_be_inactive_lst.contains(_module))
+		{
+			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+			for(int i = 0; i < root->childCount(); i++)
+			{
+				QTreeWidgetItem* item = root->child(i);
+				if(!_module.compare(item->text(0)))
+				{
+					item->setDisabled(de_activate);
+					if (de_activate)
+					{
+						item->setCheckState(0, Qt::Unchecked);
+						checkItem(item, 0);
+					}
+					for(int j = 0; j < item->childCount(); j++)
+					{
+						item->child(j)->setDisabled(de_activate);
+						if (de_activate)
+						{
+							item->child(j)->setCheckState(0, Qt::Unchecked);
+							checkItem(item->child(j), 0);
+						}
+					}
+				}
+			}
+		}
+	}
 private:
 	/**
 	 *	\brief Установка соответствующих состояний элементов дерева
@@ -190,6 +219,16 @@ public slots:
 	 *	Добавляет все модули в список состояний модулей и устройств. Также выбирает все выбранные элементы дерева
 	 */
 	void checkStates();
+
+	void addedModule(QString _module)
+	{
+		switchInactive(_module, false);
+	}
+	void removedModule(QString _module)
+	{
+		switchInactive(_module, true);
+	}
+
 private:
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_opt_modules;
@@ -210,6 +249,7 @@ private:
 	DEP_LIST tmp_dep_modules;
 	int full;
 	QSettings* dep_settings;
+	QStringList may_be_inactive_lst;
 };
 
 
@@ -218,8 +258,8 @@ class ComboDelegate : public QItemDelegate
     Q_OBJECT
 
 public:
-	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULES_LIST &_cur_list, testOptionsDialog::DEP_LIST &_cur_modules)
-	    : QItemDelegate(parent), cur_list(_cur_list), cur_modules(_cur_modules)
+	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULES_LIST &_cur_list, testOptionsDialog::DEP_LIST &_cur_modules, testOptionsDialog* _parent)
+	    : QItemDelegate(parent), cur_list(_cur_list), cur_modules(_cur_modules), dialog_parent(_parent)
 	{
 	}
 	/**
@@ -263,10 +303,16 @@ public:
 	{
 		QComboBox* combobox = static_cast<QComboBox*>(editor);
 		if (index.data().toString().compare("Не задано"))
+		{
 			cur_list[index.parent().data().toString()].push_back(index.data().toString());
+			dialog_parent->switchInactive(index.data().toString(), true);
+		}
 
 		if (combobox->currentText().compare("Не задано"))
+		{
 			cur_list[index.parent().data().toString()].removeOne(combobox->currentText());
+			dialog_parent->switchInactive(combobox->currentText(), false);
+		}
 
 		model->setData(index,combobox->currentText(),Qt::EditRole);
 		cur_modules[index.parent().data().toString()][index.sibling(index.row(), 0).data().toString()] = combobox->currentText();
@@ -286,6 +332,7 @@ public:
 private:
 	testOptionsDialog::MODULES_LIST &cur_list;
 	testOptionsDialog::DEP_LIST &cur_modules;
+	testOptionsDialog* dialog_parent;
 };
 
 

@@ -37,7 +37,7 @@ void mainExecThread::run()
 					flag = false;
 				break;
 				case mth_exe_mode::TEST_MODULES:
-					srv.TestModules(ITCObject::Instance().getModules());
+					srv.TestModules(ITCObject::Instance().getOptModules());
 				break;
 				case mth_exe_mode::SET_DEP_MODULES:
 					srv.SetDepModules(ITCObject::Instance().getDepModules());

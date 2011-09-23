@@ -23,7 +23,8 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(paren
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
 	ui.makeTree(ITCObject::Instance().getModules(), full);
-	ui.tests_tree->setItemDelegateForColumn(1, new ComboDelegate(NULL, cur_list, cur_dep_modules));
+	ComboDelegate* tmp_combo_delegate = new ComboDelegate(NULL, cur_list, cur_dep_modules, this);
+	ui.tests_tree->setItemDelegateForColumn(1, tmp_combo_delegate);
 	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate);
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
 	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
@@ -32,11 +33,12 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(paren
 	dep_settings = new QSettings(QApplication::applicationDirPath()+QString("/dep_modules.ini"), QSettings::IniFormat, this);
 
 	loadDepModules();
+	checkStates();
 }
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 {
-	if(full)
+	if(full&&!column)
 	{
 		QTreeWidgetItem *root = item->parent();
 
@@ -73,7 +75,10 @@ void testOptionsDialog::loadDepModules()
 					QString dep_module = tmp_hash.value(item->child(j)->text(0));
 					cur_dep_modules[item->text(0)][item->child(j)->text(0)] = dep_module;
 					if (dep_module.compare("Не задано"))
+					{
 						cur_list[item->text(0)].removeOne(dep_module);
+						switchInactive(dep_module, false);
+					}
 //					cur_list.value(item->text(0).remove(tmp_hash.value(item->child(j)->text(0))));
 					item->child(j)->setText(1, tmp_hash.value(item->child(j)->text(0)));
 				}
@@ -95,6 +100,7 @@ void testOptionsDialog::setTreeStates()
 			for(int j = 0; j < item->childCount(); j++)
 			{
 				item->child(j)->setText(1, cur_dep_modules[item->text(0)][item->child(j)->text(0)]);
+				switchInactive(cur_dep_modules[item->text(0)][item->child(j)->text(0)], false);
 			}
 		if(full)
 			if(cur_opt_modules.find(item->text(0)) != cur_opt_modules.end())
@@ -132,16 +138,19 @@ void testOptionsDialog::checkStates()
 	if (full)
 	{
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		//if(cur_opt_modules.count()==0)
-		//	return;
+		if(cur_opt_modules.count()==0)
+			return;
 		for(int i = 0; i < root->childCount(); i++)
 		{
 			QTreeWidgetItem* item = root->child(i);
-			QStringList tmp_list;
-			for(int j = 0; j < item->childCount(); j++)
-				tmp_list.append(item->child(j)->text(0));
-			cur_opt_modules.insert(item->text(0),tmp_list);
-			item->setCheckState(0,Qt::Checked);
+			if (!item->isDisabled())
+			{
+				QStringList tmp_list;
+				for(int j = 0; j < item->childCount(); j++)
+					tmp_list.append(item->child(j)->text(0));
+				cur_opt_modules.insert(item->text(0),tmp_list);
+				item->setCheckState(0,Qt::Checked);
+			}
 		}
 	}
 }

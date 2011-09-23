@@ -30,9 +30,9 @@ public:
 		tests_tree->setFont(instruments::firstFont());
 
 		acceptButton = new QPushButton("Ïîäòâåðäèòü",host_widget);
-		checkButton = new QPushButton("Âûáðàòü âñå",host_widget);
-		uncheckButton = new QPushButton("Îòìåíèòü âñå",host_widget);
-		cancelButton = new QPushButton("Îòìåíèòü",host_widget);
+		checkButton = new QPushButton("Îòìåòèòü âñå",host_widget);
+		uncheckButton = new QPushButton("Î÷èñòèòü âñå",host_widget);
+		cancelButton = new QPushButton("Ñáðîñ",host_widget);
 
 		acceptButton->setFont(instruments::firstFont());
 		checkButton->setFont(instruments::firstFont());
@@ -66,6 +66,7 @@ public:
 		 * [ÈÌß ÌÎÄÓËß,[ÈÌß ÓÑÒÐÎÉÑÒÂÀ, ÈÌß ÓÑÒÐÎÉÑÒÂÀ,...],...[ÈÌß ÌÎÄÓËß,[ÈÌß ÓÑÒÐÎÉÑÒÂÀ, ÈÌß ÓÑÒÐÎÉÑÒÂÀ,...]
 		 */
 		tests_tree->clear();
+		items.clear();
 
 		for (int i = 0; i < v_list.count(); ++i)
 		{
@@ -73,11 +74,7 @@ public:
 			if(m_list.isEmpty())
 			 continue;
 
-
-
 			QVariantList& devices_list = m_list.at(1).toList();
-
-
 
 			if(devices_list.isEmpty())
 			 continue;
@@ -92,10 +89,16 @@ public:
 			}
 			if(full|flag)
 			{
+				if(m_list.at(3).toBool())
+					host_widget->may_be_inactive_lst.push_back(m_list.at(0).toString());
 				QTreeWidgetItem* tree_item = new QTreeWidgetItem;
-				tree_item->setFlags(tree_item->flags()|Qt::ItemFlags((Qt::ItemIsUserCheckable|Qt::ItemIsTristate)*full));
+				if (full)
+					tree_item->setFlags(tree_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+				tree_item->setDisabled(m_list.at(3).toBool());
 				if(full)
-					tree_item->setCheckState(0,Qt::Checked);
+				{
+					tree_item->setCheckState(0,m_list.at(3).toBool()?Qt::Unchecked:Qt::Checked);
+				}
 
 				tree_item->setText(0, m_list.at(0).toString());
 				host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
@@ -110,12 +113,14 @@ public:
 					}
 					if(full)
 					{
-						item_child->setCheckState(0,Qt::Checked);
+						item_child->setCheckState(0,m_list.at(3).toBool()?Qt::Unchecked:Qt::Checked);
 						item_child->setFlags(item_child->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+						item_child->setDisabled(m_list.at(3).toBool());
 					}
 
 					item_child->setText(0, devices_list.at(j).toString());
-					host_widget->cur_opt_modules[m_list.at(0).toString()].append(devices_list.at(j).toString());
+					if(!m_list.at(3).toBool())
+						host_widget->cur_opt_modules[m_list.at(0).toString()].append(devices_list.at(j).toString());
 				}
 
 				items.append(tree_item);

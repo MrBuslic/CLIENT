@@ -38,7 +38,7 @@ void init_dialog::test_mkpa()
 	}
 	ITCObject::Instance().setDepModules(testDialog.GetDepModules());
 	ITCObject::Instance().sendDepModules();
-	ITCObject::Instance().setModules(testDialog.GetModulesForTest(count));
+	ITCObject::Instance().setOptModules(testDialog.GetModulesForTest(count));
 	if(count>0)
 	{
 		ui.TestStarted(count);
