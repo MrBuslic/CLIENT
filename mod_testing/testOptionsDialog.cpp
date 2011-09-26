@@ -138,17 +138,15 @@ void testOptionsDialog::checkStates()
 	if (full)
 	{
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		if(cur_opt_modules.count()==0)
-			return;
+		//if(cur_opt_modules.count()==0)
+		//	return;
 		for(int i = 0; i < root->childCount(); i++)
 		{
 			QTreeWidgetItem* item = root->child(i);
 			if (!item->isDisabled())
 			{
-				QStringList tmp_list;
-				for(int j = 0; j < item->childCount(); j++)
-					tmp_list.append(item->child(j)->text(0));
-				cur_opt_modules.insert(item->text(0),tmp_list);
+				//for(int j = 0; j < item->childCount(); j++)
+				//	item->child(j)->setCheckState(0,Qt::Checked);
 				item->setCheckState(0,Qt::Checked);
 			}
 		}

@@ -38,11 +38,16 @@ int main(int argc, char *argv[])
 	MKPASTATE::Instance().defaultData();
 	
 	commonLib::MonAppl monitorchik;
+	QString con_str;
 	if(argc==3)
 	{	
-		QString con_str = QString(argv[2]) + QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-		monitorchik.setControl(con_str);
+		con_str = QString(argv[2]);
 	}
+	con_str += QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
+	for (int i=0;i<2;i++)
+		if (monitorchik.isNull())
+			monitorchik.setControl(con_str);
+
 	img.setLabelText(" Поиск сервера...");
 	if(monitorchik.isNull())
 		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);

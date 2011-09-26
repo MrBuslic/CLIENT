@@ -43,7 +43,9 @@ void mainExecThread::run()
 		comappLib::MApplication srv;
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
-		srv.setControl(con_str);
+		for (int i=0;i<2;i++)
+			if (srv.isNull())
+				srv.setControl(con_str);
 
 		ITCObject::Instance().setServerConnectResult(!srv.isNull());
 
