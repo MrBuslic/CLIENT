@@ -65,9 +65,17 @@ public:
 	void serverErrorDialogInAutoMode(QString error);
 	void renew_list();
 	void addProtocolToTree(const QString& processPath, const QString& protocolName);
-	QAbstractItemModel* getChosenTableModel()
+	/**
+	*	\brief ¬озвращает количество строк таблицы очереди директив
+	*	return  оличество строк таблицы
+	*/
+	int getChosenModelCount()
 	{
-		return chosen_model;
+		return chosen_model->rowCount();
+	}
+	QObject* getChosenTableModel()
+	{
+		return static_cast<QObject*>(chosen_model);
 	}
 	QItemSelectionModel* getChosenSelectionModel()
 	{

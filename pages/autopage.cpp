@@ -3,6 +3,7 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
+
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false)
 {
 	parentPtr = parent;
@@ -14,16 +15,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	Loki::Field<0>(w_list.back()) = new control_group_auto(this); 
 	Loki::Field<1>(w_list.back()) = 1;
 
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_exe_btn(), SIGNAL(clicked()),this,SLOT(exec_btn_clicked()));
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(), SIGNAL(clicked()),this,SLOT(debug_btn_clicked()));
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
-	connect(static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_check_btn(), SIGNAL(clicked()),this,SLOT(check_btn_clicked()));
-	connect(this,SIGNAL(setButtonsStatus(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back())),SLOT(setButtonsStatus(bool)));
-	connect(ui.getChosenTableModel(),SIGNAL(modelReset()),this,SLOT(setDebugStatus()));
 	connect(ui.getChosenSelectionModel(),SIGNAL(selectionChanged(QItemSelection,QItemSelection)),this,SLOT(setDebugStatus()));
-	connect(this,SIGNAL(debugStatusChanged(bool)),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back()))->get_debug_btn(),SLOT(setEnabled(bool)));
-	connect(this, SIGNAL(changeExeBtnStatus()),static_cast<control_group_auto*>(Loki::Field<0>(w_list.back())),SLOT(changeExeBtnStatus()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
@@ -104,12 +96,12 @@ void AutoPage::finishComExec(bool stopped)
 		ui.enableChosenModel();
 		executed = false;
 		emit changeExeBtnStatus();
-		emit setButtonsStatus(true);
+		emit changeButtonsStatus(true);
 	}
 
 }
 
-void AutoPage::exec_btn_clicked()
+void AutoPage::exe_btn_clicked()
 {	
 	executed = !executed;
 	if(!executed)
@@ -128,7 +120,7 @@ void AutoPage::exec_btn_clicked()
 	}
 	if(ec_ind!=0)
 	{
-		if(instruments::informationAboutExecMsg())
+		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -143,14 +135,14 @@ void AutoPage::exec_btn_clicked()
 			exeTimeChanged(ec_ind);
 	}
 	else
-		for(int i=0;i<processQueue.count();i++)
+		for(int i=0;i<ui.getChosenModelCount();i++)
 			ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
 
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
 		ITCObject::Instance().setUserThreadMode(th_mode::AM);
-	if(ui.getChosenTableModel()->rowCount()>0)
+	if(ui.getChosenModelCount()>0)
 	{	
-		emit setButtonsStatus(false);
+		emit changeButtonsStatus(false);
 		emit debugStatusChanged(false);
 		ui.disableProcessTimeDelay(ec_ind);
 
@@ -159,8 +151,6 @@ void AutoPage::exec_btn_clicked()
 		update_timer->start(1000);
 		emit changeExeBtnStatus();
 		exe_timer->start(processQueue.at(0)->time_delay);
-		
-		emit debugStatusChanged(true);
 	}
 	else
 	{
@@ -204,16 +194,35 @@ void AutoPage::del_btn_clicked()
 		}
 	}
 }
+void AutoPage::clear_btn_clicked()
+{
+	ss->startShow("ОМС","ОТКЛЮЧЕНО");
+	if(ui.getChosenModelCount()==0)
+		return;
+	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	{
+		ec_ind =0;
+		ui.clearChosenModel();
+		processQueue.clear();
+		if(executed)
+		{
+			executed = false;
+			emit changeButtonsStatus(true);
+			emit changeExeBtnStatus();
+			emit debugStatusChanged(false);
+		}
+	}
+}
 void AutoPage::debug_btn_clicked()
 {
-	emit setButtonsStatus(false);
+	emit changeButtonsStatus(false);
 	createDebugger();
 	foreach(int i,ui.getIndexFocusCommandFromChosenModel())
 	{
 		QString fileName = processQueue.at(i)->path;
 		engine->evaluate(instruments::readFile(fileName),fileName);
 	}
-	emit setButtonsStatus(true);
+	emit changeButtonsStatus(true);
 }
 void AutoPage::createDebugger()
 {
@@ -248,10 +257,9 @@ void AutoPage::debuggerFile(const QString& fileName)
 
 	//emit goToEditorPage(instruments::editPN(),filesList);
 }
-
 void AutoPage::setDebugStatus()
 {
-	emit debugStatusChanged(ui.getChosenTableModel()->rowCount()!=0);
+	executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenModelCount()!=0);
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
@@ -290,7 +298,7 @@ void AutoPage::updateTree()
 void AutoPage::serverError(const QString& error)
 {
 	update_timer->stop();
-	emit setButtonsStatus(false);
+	emit changeButtonsStatus(false);
 	ui.serverErrorDialogInAutoMode(error);
 	update_timer->start();
 }

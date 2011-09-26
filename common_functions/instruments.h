@@ -19,6 +19,8 @@ namespace instruments{
 	QString autoPN();
 	QString dialPN();
 	QString editPN();
+	QString archPN();
+	QString protocolsPath();
 	QString commandToStr(QString name, QVariantList values);
 	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
 	void changeModeMsg(const QString& text);
@@ -29,7 +31,7 @@ namespace instruments{
 	bool makeParamInputCriticalMsg(const QVariantList& params);
 	void setKeyBoardLanguage(QString lng);
 	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
-	bool informationAboutExecMsg();
+	bool showSimpleMsg(QString title,QString text);
 }
 
 #endif

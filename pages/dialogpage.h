@@ -49,7 +49,7 @@ public slots:
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
 	*/
-	void exec_btn_clicked();
+	void exe_btn_clicked();
 	/**
 	*	\brief Функция постановки директивы в очередь
 	*/
@@ -58,7 +58,11 @@ public slots:
 	*	\brief Функция удаления директивы из очереди
 	*/
 	void del_btn_clicked();
-		/**
+	/**
+	*	\brief Функция удаления всех директив из очереди
+	*/
+	void clear_btn_clicked();
+	/**
 	*	\brief Функция исполнения директивы
 	*/
 	void executionCommand();
@@ -70,6 +74,9 @@ public slots:
 	*	\brief Функция загрузки очереди директив
 	*/
 	void load_btn_clicked();
+	/**
+	*	\brief Функция возврата в автоматический режим
+	*/
 	void return_btn_clicked();
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент списка модулей

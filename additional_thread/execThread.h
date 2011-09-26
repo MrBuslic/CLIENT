@@ -11,6 +11,19 @@
 #include "../AppServer.h"
 #include "../common.h"
 
+class MyMsg : public QMessageBox
+{
+	Q_OBJECT
+public:
+	MyMsg(QString _text);
+private:
+	int i;
+	QTimer* updateTimer;
+	QString text;
+public slots:
+	void updateText();
+};
+
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
@@ -278,12 +291,6 @@ public:
 	 */
 	void closeIniDial(){emit closeInit();}
 	/**
-	 *	\brief Подача сигнала о смене страницы (смене режима) и выдача информации об этом в протокол
-	 *	\param msg - сообщение в протокол
-	 *	\param pageName - имя страницы (режима)
-	 */
-	void changeExeMode(QString pageName){emit changeMode(pageName);}
-	/**
 	 *	\brief Запись директивы в ресурсы для обмена данными между потоками исполнения директив
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
@@ -329,7 +336,6 @@ public:
 	QString readServerConnectParam(){return serverConnectParam;}
 	void setServerConnectResult(bool _scResult){scResult = _scResult;}
 	bool getServerConnectResult(){return scResult;}
-	void emitSignalChangeMode(QString modeName){emit changeMode(modeName);}
 	void updateModuleList();
 	void testModules();
 	void getModulesStatus();
@@ -387,8 +393,9 @@ public slots:
 		LOGSMODEL::Instance().addLog(str);
 	}
 signals:
+	void makeToastMsg(QString device,QString msg);
 	void closeInit();
-	void changeMode(QString modeName);
+	void changemode(QString modeName);
 	void serverError(const QString& error);
 	void testRes(QString module, QString device, QString Msg);
 };

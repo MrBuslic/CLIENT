@@ -3,6 +3,7 @@
 #include "../pages/dialogpage.h"
 #include "../pages/base_page.h"
 #include "../pages/editorpage.h"
+#include "../pages/archivepage.h"
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
@@ -38,13 +39,11 @@ void confdlg_ui::setUpDialog()
 	s_gr->setDefaultModel(&MKPASTATE::Instance());
 	s_gr->setObjectName("StatusGrid");
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
-	//verticalLayout->addStretch();
-	//verticalLayout->it;
-
-	AddPage<AutoPage>(instruments::autoPN(),   ":/images/auto.PNG"   );
-	AddPage<DialogPage>(instruments::dialPN(),    ":/images/dialog.PNG" );
-//	AddPage<DialogPage>("Архив",     ":/images/archive.PNG");
-	AddPage<EditorPage>(instruments::editPN(),  ":/images/editor.PNG" );
+	
+	AddPage<AutoPage>(instruments::autoPN(),":/images/auto.PNG");
+	AddPage<DialogPage>(instruments::dialPN(),":/images/dialog.PNG");
+	AddPage<ArchivePage>(instruments::archPN(),":/images/archive.PNG");
+	AddPage<EditorPage>(instruments::editPN(),":/images/editor.PNG" );
 //	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
 
 	QMainWindow* main = new QMainWindow;

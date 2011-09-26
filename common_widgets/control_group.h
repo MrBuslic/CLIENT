@@ -3,94 +3,62 @@
 #include <QtCore>
 #include <QtGui>
 
+class control_base : public QGroupBox
+{
+	Q_OBJECT
+public:
+
+	control_base(QWidget *parent=0,QString _exe_str="",QString _stop_str="");
+	~control_base(){};
+protected:
+	QPushButton* get_exe_btn() const{return exe_btn;}
+	QPushButton* get_add_btn() const{return add_btn;}
+	QPushButton* get_del_btn() const{return del_btn;}
+	QPushButton* get_clear_btn() const{return clear_btn;}
+private:
+	QPushButton *exe_btn;
+    QPushButton *add_btn;
+    QPushButton *del_btn;
+	QPushButton *clear_btn;
+private:
+	QString exe_str;
+	QString stop_str;
+public slots:
+	void changeExeBtnStatus();
+};
 /**
  * \brief ѕанель управлени€ диалогового режима
  *
  * —одержит кнопки управл€ющими процессом работы с директивами диалогового режима
  */
-class control_group : public QGroupBox
+class control_group : public control_base
 {
 	Q_OBJECT
 public:
-	control_group(QWidget *parent);
-	~control_group();
-
+	control_group(QWidget *parent=0);
+	~control_group(){};
+	QPushButton* get_return_btn() const{return return_btn;}
 private:
-    QPushButton *exec_btn;
     QPushButton *return_btn;
-    QPushButton *show_hide_btn;
-    QPushButton *add_btn;
     QPushButton *save_btn;
-    QPushButton *del_btn;
     QPushButton *load_btn;
     QLabel *name_lab;
-public:
-	QPushButton* get_exe_btn() const
-	{
-		return exec_btn;
-	}
-	QPushButton* get_add_btn() const
-	{
-		return add_btn;
-	}
-	QPushButton* get_del_btn() const
-	{
-		return del_btn;
-	}
-	QPushButton* get_save_btn() const
-	{
-		return save_btn;
-	}
-	QPushButton* get_load_btn() const
-	{
-		return load_btn;
-	}
-	QPushButton* get_return_btn() const
-	{
-		return return_btn;
-	}
 public slots:
 	void changeButtonsStatus(bool status);
-	void changeExeBtnStatus();
 };
 
-class control_group_auto : public QGroupBox
+class control_group_auto : public control_base
 {
 	Q_OBJECT
 public:
-	control_group_auto(QWidget *parent);
-	~control_group_auto();
+	control_group_auto(QWidget *parent=0);
+	~control_group_auto(){};
 
 private:
-    QPushButton *exec_btn;
-    QPushButton *add_btn;
 	QPushButton *debug_btn;
-    QPushButton *del_btn;
 	QPushButton *check_btn;
     QLabel *name_lab;
-public:
-	QPushButton* get_exe_btn() const
-	{
-		return exec_btn;
-	}
-	QPushButton* get_add_btn() const
-	{
-		return add_btn;
-	}
-	QPushButton* get_debug_btn() const
-	{
-		return debug_btn;
-	}
-	QPushButton* get_del_btn() const
-	{
-		return del_btn;
-	}
-	QPushButton* get_check_btn() const
-	{
-		return check_btn;
-	}
 public slots:
-	void changeExeBtnStatus();
-	void setButtonsStatus(bool status);
+	void changeButtonsStatus(bool status);
 };
 

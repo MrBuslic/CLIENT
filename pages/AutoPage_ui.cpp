@@ -3,7 +3,7 @@
 #include "../xmlreader/myxmlreader.h"
 
 
-AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/Протоколы ИОК"),processpath(QCoreApplication::applicationDirPath()+"/processes")
+AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath()),processpath(QCoreApplication::applicationDirPath()+"/processes")
 {
 }
 

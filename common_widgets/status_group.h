@@ -5,6 +5,19 @@
 #include <QtGui>
 #include <QTableView>
 
+class MyToastMsg : public QWidget
+{
+	Q_OBJECT
+public:
+	MyToastMsg(QWidget* parent);
+private:
+	float opacity;
+	QLabel* label;
+	QTimer* updateTimer;
+public slots:
+	void startShow(QString device,QString state);
+	void updateOpacity();
+};
 /**
  *	\brief Панель отображения результатов тестирования модулей МКПА
  *

@@ -12,6 +12,7 @@ class AutoPage: public base_page
 public:
 	AutoPage(QWidget* parent=0);
 private:
+	MyToastMsg* ss;
 	QObject* parentPtr;
 	bool executed;
 	bool isNormal;
@@ -30,7 +31,7 @@ private:
 	void createDebugger();
 	void makeAutoProtocolFile(const QString& processPathe);
 signals:
-	void setButtonsStatus(bool status);
+	void changeButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
 	void changeExeBtnStatus();
 public slots:
@@ -51,7 +52,7 @@ public slots:
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
 	*/
-	void exec_btn_clicked();
+	void exe_btn_clicked();
 	/**
 	*	\brief Функция постановки директивы в очередь
 	*/
@@ -60,6 +61,10 @@ public slots:
 	*	\brief Функция очистки очереди
 	*/
 	void del_btn_clicked();
+	/**
+	*	\brief Функция удаления всех директив из очереди
+	*/
+	void clear_btn_clicked();
 	/**
 	*	\brief Функция проверки скриптов
 	*	Передает список файлов редатору и переходит на страницу с ним

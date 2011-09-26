@@ -9,7 +9,7 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 {
 	ui.setUpDialog();
 	
-	connect(&ITCObject::Instance(),SIGNAL(changeMode(QString)),this,SLOT(toPage(QString)));
+	connect(&ITCObject::Instance(),SIGNAL(changemode(QString)),this,SLOT(toPage(QString)));
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
 	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));

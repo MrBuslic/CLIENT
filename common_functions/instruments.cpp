@@ -171,6 +171,15 @@ QString instruments::editPN()
 {
 	return "Редактор";
 }
+QString instruments::archPN()
+{
+	return "Архив";
+}
+QString instruments::protocolsPath()
+{
+	return "Протоколы ИОК";
+}
+
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
 	QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
@@ -183,12 +192,7 @@ void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 
 void instruments::changeModeMsg(const QString& text)
 {
-	QMessageBox msg(QMessageBox::Information,"Смена режима работы",text+"\n будет выполнен через 3 секунды");
-	msg.setWindowFlags(Qt::SubWindow);
-	msg.setFont(instruments::firstFont());
-	QTimer::singleShot(3000,&msg,SLOT(accept()));
-	msg.exec();
-
+	MyMsg(text).exec();
 }
 QString instruments::readFile(const QString& fileName)
 {
@@ -266,9 +270,9 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 	state ? item->setIcon(0,QIcon(":images/include.jpeg")) : item->setIcon(0,QIcon(":images/exclude.png"));	
 	item->setData(0,Qt::UserRole,state);
 }
-bool instruments::informationAboutExecMsg()
+bool instruments::showSimpleMsg(QString title,QString text)
 {
-	QMessageBox msg(QMessageBox::Information,"Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?");
+	QMessageBox msg(QMessageBox::Information,title,text);
 	msg.setFont(instruments::firstFont());
 	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
 	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);

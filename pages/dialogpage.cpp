@@ -10,17 +10,6 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),
 	Loki::Field<0>(w_list.back()) = new control_group(this);
 	Loki::Field<1>(w_list.back()) = 1;
 
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_exe_btn(), SIGNAL(clicked()),this,SLOT(exec_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_add_btn(), SIGNAL(clicked()),this,SLOT(add_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_del_btn(), SIGNAL(clicked()),this,SLOT(del_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_save_btn(), SIGNAL(clicked()),this,SLOT(save_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_load_btn(), SIGNAL(clicked()),this,SLOT(load_btn_clicked()));
-	connect(static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(), SIGNAL(clicked()),this,SLOT(return_btn_clicked()));
-	connect(this, SIGNAL(changeExeBtnStatus()),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeExeBtnStatus()));
-
-	connect(this,SIGNAL(changeButtonsStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back())),SLOT(changeButtonsStatus(bool)));
-	connect(this, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
-	connect(parent, SIGNAL(retBtnStatus(bool)),static_cast<control_group*>(Loki::Field<0>(w_list.back()))->get_return_btn(),SLOT(setEnabled(bool)));
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
@@ -94,7 +83,7 @@ void DialogPage::finishComExec()
 	}
 }
 
-void DialogPage::exec_btn_clicked()
+void DialogPage::exe_btn_clicked()
 {	
 	executed = !executed;
 	if(!executed)
@@ -112,7 +101,7 @@ void DialogPage::exec_btn_clicked()
 	}
 	if(ec_ind!=0)
 	{
-		if(instruments::informationAboutExecMsg())
+		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -127,7 +116,7 @@ void DialogPage::exec_btn_clicked()
 			exeTimeChanged(ec_ind);
 	}
 	else
-		for(int i=0;i<commandQueue.count();i++)
+		for(int i=0;i<ui.getChosenModelCount();i++)
 			ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
 		ITCObject::Instance().setUserThreadMode(th_mode::DM);
@@ -198,13 +187,22 @@ void DialogPage::del_btn_clicked()
 		}
 	}
 }
-void DialogPage::updateCommandDelayTime()
+void DialogPage::clear_btn_clicked()
 {
-	int m = commandQueue.count();
-	if(m>0&&ec_ind<m)
-		ui.updateTime(ec_ind);
-	else
-		update_timer->stop();
+	if(ui.getChosenModelCount()==0)
+		return;
+	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	{
+		ec_ind =0;
+		ui.clearChosenModel();
+		commandQueue.clear();
+		if(executed)
+		{
+			executed = false;
+			emit changeButtonsStatus(true);
+			emit changeExeBtnStatus();
+		}
+	}
 }
 void DialogPage::save_btn_clicked()
 {
@@ -267,13 +265,21 @@ void DialogPage::load_btn_clicked()
 		commandQueue.push_back(prc);
 	}
 }
-
 void DialogPage::return_btn_clicked()
 {
 	ITCObject::Instance().setUserThreadMode(th_mode::AM);
-	ITCObject::Instance().changeExeMode(instruments::autoPN());
+	instruments::changeModeMsg("Переход в автоматический режим");
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::autoPN()));
 	emit retBtnStatus(false);
 	SetEvent(ITCObject::Instance().userThreadExec);
+}
+void DialogPage::updateCommandDelayTime()
+{
+	int m = commandQueue.count();
+	if(m>0&&ec_ind<m)
+		ui.updateTime(ec_ind);
+	else
+		update_timer->stop();
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {

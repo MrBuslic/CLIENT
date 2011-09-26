@@ -6,6 +6,34 @@
 #include "../xmlreader/myxmlreader.h"
 #include "../MKPA_state.h"
 
+
+
+MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
+{
+	
+	updateTimer = new QTimer();
+	setText(text+"\n будет выполнен через "+QString::number(i)+" секунды");
+	setWindowFlags(Qt::SubWindow);
+	setFont(instruments::firstFont());
+	connect(updateTimer,SIGNAL(timeout()),this,SLOT(updateText()));
+	updateTimer->start(1000);
+}
+
+void MyMsg::updateText()
+{
+	i--;
+	if(i==0)
+	{
+		updateTimer->stop();
+		accept();
+	}
+	else 
+	{
+		setText(text+"\n будет выполнен через "+QString::number(i)+" секунды");
+		update();
+	}
+}
+
 void mainExecThread::run()
 {
 		flag =true;
@@ -176,7 +204,8 @@ QScriptValue UserExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 	ITCObject::Instance().getUserExecThread()->delayCurrentCommand();
 	ITCObject::Instance().getUserExecThread()->clearCurProgram();
 	ITCObject::Instance().setUserThreadMode(th_mode::DM);
-	ITCObject::Instance().changeExeMode(instruments::dialPN());
+	instruments::changeModeMsg("Переход в диалоговый режим");
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::dialPN()));
 	return true;
 }
 QScriptValue UserExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
@@ -204,6 +233,7 @@ QScriptValue UserExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue UserExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
+	//печать на экран из скрипта
 	return true;
 }
 QScriptValue UserExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
@@ -273,7 +303,6 @@ void UserExecThread::stopEvaluate()
 void UserExecThread::toDM()
 {
 	toDialog(0,0);
-	instruments::changeModeMsg("Переход в диалоговый режим");
 	resume();
 }
 
@@ -347,6 +376,7 @@ void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _
 
 void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {
+	emit makeToastMsg(device,Msg);
 	MKPASTATE::Instance().SetModuleState(device, Msg);
 	statusChangeToFile(time);
 }
