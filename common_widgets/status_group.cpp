@@ -32,11 +32,11 @@ void MyToastMsg::startShow(QString device,QString state)
 	int x = QApplication::desktop()->width()/2-label->width()/2;
 	move(QPoint(x,0));
 	show();
-	updateTimer->start(200);
+	updateTimer->start(50);
 }
 void MyToastMsg::updateOpacity()
 {
-	opacity-=0.1;
+	opacity-=0.025;
 	(opacity<=0) ? close() :	setWindowOpacity(opacity);
 }
 

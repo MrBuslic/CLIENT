@@ -121,7 +121,7 @@ void DialogPage::exe_btn_clicked()
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
 		ITCObject::Instance().setUserThreadMode(th_mode::DM);
 	
-	if(commandQueue.count()>0)
+	if(ui.getChosenModelCount()>0)
 	{
 		emit changeButtonsStatus(false);
 		ui.disableCommandTimeDelay(ec_ind);
@@ -150,6 +150,8 @@ void DialogPage::exe_btn_clicked()
 }
 void DialogPage::add_btn_clicked()
 {
+	if(ui.getChosenModelCount()==0)
+		commandQueue.clear();
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	if(prc->com!=NULL)

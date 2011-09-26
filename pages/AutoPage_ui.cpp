@@ -241,9 +241,9 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 	if("log"!=index.data(Qt::UserRole).toString())
 		return;
 	QString tmp_str = index.data().toString();
-	process_dialog->setDate(tmp_str.left(tmp_str.indexOf('_')));
+	process_dialog->makeTimeMap(tmp_str.left(tmp_str.indexOf('_')));
 	process_dialog->setWindowTitle(tmp_str+"/"+index.parent().data().toString());
-	process_dialog->loadData(protocolpath+"/"+current_process->protocols.at(index.row())+".log");
+	process_dialog->loadData(protocolpath,current_process->protocols.at(index.row())+".log");
 	process_dialog->exec();
 }
 
