@@ -103,6 +103,11 @@ void Logs_Model::setFilterValueToSettings(QString key, QVariant value)
 	filters_settings->setValue(key,value);
 	filters_settings->sync();
 }
+void Logs_Model::removeFilterFromSettings(QString key)
+{
+	filters_settings->remove(key);
+	filters_settings->sync();
+}
 
 //Функция задания настроек
 void Logs_Model::setFilterSettings(const QVariantMap& _filters)

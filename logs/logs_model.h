@@ -75,6 +75,7 @@ public:
 	const QSettings* getFilterSettings() const;
 	void setFilterSettings(const QVariantMap& _filters);
 	void setFilterValueToSettings(QString key, QVariant value);
+	void removeFilterFromSettings(QString key);
 	bool getProtocolType();
 public slots:
 	/**

@@ -233,7 +233,11 @@ QScriptValue UserExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue UserExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	//печать на экран из скрипта
+	/*QVariantList values;
+	for(int i=0;i<ctx->argumentCount();i++)
+		values.append(ctx->argument(i).toVariant());
+	ctx->argument(0).setData();
+	engine->globalObject().setProperty("arguments", arr);*/
 	return true;
 }
 QScriptValue UserExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)

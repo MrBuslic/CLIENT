@@ -253,8 +253,15 @@ void Log_Widget::makeFilterTree()
 	{	
 		QStringList internal_keys = str_list.at(i).split("/");
 		QVariantList keys_values = LOGSMODEL::Instance().getFilterSettings()->value(str_list.at(i)).toList();
-		makelistbranch(rootItem,internal_keys,keys_values);
+		if(internal_keys.count()!=keys_values.count())
+		{
+			QMessageBox::critical(0,"Ошибка файла фильтров:\"filter_settings.ini\"","Фильтр "+str_list.at(i)+" содержит неправильный формат данных и будет удален!");
+			LOGSMODEL::Instance().removeFilterFromSettings(str_list.at(i));
+		}
+		else
+			makelistbranch(rootItem,internal_keys,keys_values);
 	}
+
 }
 
 //Функция добавления фильтра
