@@ -197,6 +197,7 @@ public:
 	*	\return Возвращает результат выполнения в ИП
 	*/
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue printText(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
 public slots:
 	///Обработка кнопок меню с ошибкой исполнения команд на сервере в автоматическом режиме
@@ -270,6 +271,7 @@ public:
 	HANDLE userThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
+	HANDLE inputDataEvent;
 	///Событие "размораживания" главного потока исполнения директив
 	HANDLE mainThreadStartExe;
 	///Событие завершения исполнения директивы главным потоком
@@ -397,6 +399,7 @@ signals:
 	void closeInit();
 	void changemode(QString modeName);
 	void serverError(const QString& error);
+	void inputValue(const QString& text,const QString& name,const QString& reg_limit);
 	void testRes(QString module, QString device, QString Msg);
 };
 

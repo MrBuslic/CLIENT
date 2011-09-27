@@ -263,6 +263,7 @@ void DialogPage::load_btn_clicked()
 		prc->values = loads->value(key).toList();
 		key = key.remove(0,1);
 		prc->com = ui.find_command(key,ui.getModules());
+		prc->time_delay =0;
 		ui.addCommandToQueue(key);
 		commandQueue.push_back(prc);
 	}

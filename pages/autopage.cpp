@@ -31,6 +31,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	debugger = NULL;
 	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
+	connect(&ITCObject::Instance(),SIGNAL(inputValue(QString,QString,QString)),this,SLOT(inputValue(QString,QString,QString)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -196,7 +197,6 @@ void AutoPage::del_btn_clicked()
 }
 void AutoPage::clear_btn_clicked()
 {
-	ss->startShow("ОМС","ОТКЛЮЧЕНО");
 	if(ui.getChosenModelCount()==0)
 		return;
 	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
@@ -301,6 +301,10 @@ void AutoPage::serverError(const QString& error)
 	emit changeButtonsStatus(false);
 	ui.serverErrorDialogInAutoMode(error);
 	update_timer->start();
+}
+void AutoPage::inputValue(const QString& text, const QString& name, const QString& reg_lim)
+{
+	ui.inputValueDialog(text,name,reg_lim);
 }
 
 void AutoPage::updateCommandDelayTime()

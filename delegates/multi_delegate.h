@@ -18,7 +18,7 @@ class HexLineEdit : public QLineEdit
 {
 	Q_OBJECT;
 public: 
-	HexLineEdit(QWidget *parent=0):QLineEdit(parent)
+	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF)
 	{
 		connect(this,SIGNAL(textEdited(QString)),this,SLOT(checkMinMax(QString)));
 	}

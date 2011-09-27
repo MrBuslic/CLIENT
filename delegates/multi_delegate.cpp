@@ -37,12 +37,8 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(params->at(i)->leftlimit!="")
 			editor->setMinValue(params->at(i)->leftlimit.toInt(0,16));
-		else
-			editor->setMinValue(0);
 		if(params->at(i)->rightlimit!="")
 			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,16));
-		else
-			editor->setMaxValue(0xFFFF);
 		if(data->at(i) != "")
 			editor->setText(QString::number(index.data(i).toInt(), 16).toUpper());
 		else

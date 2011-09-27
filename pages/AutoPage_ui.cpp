@@ -1,7 +1,46 @@
 #include "../main_page/configdialog.h"
 #include "AutoPage_ui.h"
 #include "../xmlreader/myxmlreader.h"
+#include "../delegates/multi_delegate.h"
+#include <QScriptEngine>
+#include <QScriptEngineDebugger>
 
+InDialog::InDialog(QString text, QString _name, QString _reg_limit, QWidget *parent):QDialog(parent),name(_name),reg_limit(_reg_limit)
+{
+	setWindowTitle("Ввод значения переменной");
+	setWindowFlags(Qt::SubWindow);
+	setFont(instruments::firstFont());
+
+	QVBoxLayout* v_layout = new QVBoxLayout(this);
+
+	label = new QLabel(text,this);
+	confirm_btn = new QPushButton("Подтвердить");
+	value_field = new QLineEdit(this);
+
+	v_layout->addWidget(label);
+	v_layout->addWidget(value_field);
+	v_layout->addWidget(confirm_btn);
+
+	connect(value_field,SIGNAL(textChanged(QString)),this,SLOT(returnTextColor()));
+	connect(confirm_btn,SIGNAL(clicked()),this,SLOT(checkValue()));
+}
+void InDialog::returnTextColor()
+{
+	pal.setColor(QPalette::Active,QPalette::Text,Qt::black);
+	value_field->setPalette(pal);
+}
+QString InDialog::getValue()
+{
+	return value_field->text();
+}
+
+void InDialog::checkValue()
+{
+	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
+	QScriptEngine eng;
+	eng.globalObject().setProperty(name,value_field->text());
+	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
+}
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath()),processpath(QCoreApplication::applicationDirPath()+"/processes")
 {
@@ -375,6 +414,14 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(restartLC()));
 
 	controlDialog->exec();
+}
+void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, const QString& reg_lim)
+{
+	InDialog in_dial(text,name,reg_lim);
+	in_dial.exec();
+	
+	ITCObject::Instance().writeRes(in_dial.getValue(),QString());
+	SetEvent(ITCObject::Instance().inputDataEvent);
 }
 
 QTime AutoPage_ui::getTimeDelay(int i)

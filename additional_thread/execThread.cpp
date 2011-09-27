@@ -7,7 +7,6 @@
 #include "../MKPA_state.h"
 
 
-
 MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Ñìåíà ğåæèìà ğàáîòû",""),text(_text),i(3)
 {
 	
@@ -137,6 +136,7 @@ void UserExecThread::run()
 	fs_map.insert("ÑÒÎÏ",UserExecThread::stop);
 	fs_map.insert("ÂÛÏÎËÍÈÒÜ",UserExecThread::execScript);
 	fs_map.insert("ÂÂÅÑÒÈ",UserExecThread::inInform);
+	fs_map.insert("ÂÛÂÅÑÒÈ",UserExecThread::printText);
 	fs_map.insert("ALT",UserExecThread::alternative);
 
 	WaitForSingleObject(ITCObject::Instance().userThreadExec,INFINITE);
@@ -235,12 +235,24 @@ QScriptValue UserExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue UserExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	/*QVariantList values;
+	QVariant res;
+	QVariantList values;
 	for(int i=0;i<ctx->argumentCount();i++)
 		values.append(ctx->argument(i).toVariant());
-	ctx->argument(0).setData();
-	engine->globalObject().setProperty("arguments", arr);*/
+	while(values.count()<3)
+		values.append(0);
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, values.at(0).toString()),Q_ARG(QString, values.at(1).toString()),Q_ARG(QString, values.at(2).toString()));
+	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
+	ResetEvent(ITCObject::Instance().inputDataEvent);
+	ITCObject::Instance().readRes(res,QString());
+	eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
+	
 	return true;
+}
+QScriptValue UserExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
+{
+	LOGSMODEL::Instance().addProtocol(ctx->argument(0).toString());
+	return QScriptValue();
 }
 QScriptValue UserExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
@@ -337,6 +349,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											userThreadExec(CreateEventA(0,true,false,"UserExecThread")),
 											serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
 											devicesStatus(CreateEventA(0,true,false,"Status")),
+											inputDataEvent(CreateEventA(0,true,false,"InputDataEvent")),
 											allConnections(false)
 {	
 

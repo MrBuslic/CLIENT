@@ -15,6 +15,24 @@
  */
 typedef QMultiMap<int,QString> int_map;
 
+class InDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	InDialog(QString text,QString _val_name,QString _reg_limit,QWidget* parent=0);
+	QString getValue();
+private:
+	QPalette pal;
+	QLabel* label;
+	QPushButton* confirm_btn;
+	QLineEdit* value_field;
+	QString name;
+	QString reg_limit;
+public slots:
+	void checkValue();
+	void returnTextColor();
+};
+
 class AutoPage_ui
 {
 public:
@@ -63,6 +81,7 @@ public:
 	 */
 	void disableProcessTimeDelay(int index);
 	void serverErrorDialogInAutoMode(QString error);
+	void inputValueDialog(const QString& text, const QString& name, const QString& reg_lim);
 	void renew_list();
 	void addProtocolToTree(const QString& processPath, const QString& protocolName);
 	/**
