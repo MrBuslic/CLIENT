@@ -43,14 +43,22 @@ int main(int argc, char *argv[])
 		con_str = QString(argv[2]);
 	}
 	con_str += QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-	for (int i=0;i<2;i++)
-		if (monitorchik.isNull())
-			monitorchik.setControl(con_str);
+	while(monitorchik.isNull())
+	{
+		monitorchik.setControl(con_str);
+		if(monitorchik.isNull())
+		{
+			ask_reconnect a(0, "монитор");
+			a.exec();
+			if(a.result() == QDialog::Rejected)
+				break;
+			if(a.result() == 2)
+				return 0;
+		}
+	}
 
 	img.setLabelText(" Поиск сервера...");
-	if(monitorchik.isNull())
-		QMessageBox::critical(0,"Ошибка подключения монитора","Не удалось установить подключение к монитору МКО",QMessageBox::Ok);
-	else
+	if(!monitorchik.isNull())
 	{
 		MKPASTATE::Instance().SetModuleState("МКО-0","МОН");
 		MKPASTATE::Instance().SetModuleState("МКО-1","МОН");

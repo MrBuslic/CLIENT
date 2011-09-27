@@ -7,7 +7,18 @@
 #include "../AppServer.h"
 #include "../MKPA_state.h"
 
+class ask_reconnect : public QDialog
+{
+	Q_OBJECT
 
+public:
+	ask_reconnect(QWidget* parent = 0, QString msg = "");
+private:
+	QPushButton* continue_btn;
+	QPushButton* reconnect_btn;
+	QPushButton* cancel_btn;
+	QLabel* msg_label;
+};
 /**
  *	\brief Диалог инициализации устройств МКПА
  *

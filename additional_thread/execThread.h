@@ -33,6 +33,12 @@ class DataStructure;
 
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
 
+class monitorInitThread: public QThread
+{
+	Q_OBJECT
+public:
+};
+
 /**
  *	\brief Главный поток исполнения директив
  *	

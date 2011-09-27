@@ -2,6 +2,7 @@
 #include "execThread.h"
 
 #include "../common_functions/instruments.h"
+#include "../mod_testing/init_dialog.h"
 #include <windows.h>
 #include "../xmlreader/myxmlreader.h"
 #include "../MKPA_state.h"
@@ -42,10 +43,19 @@ void mainExecThread::run()
 		comappLib::MApplication srv;
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
-		for (int i=0;i<2;i++)
-			if (srv.isNull())
-				srv.setControl(con_str);
-
+		//while(srv.isNull())
+		//{
+		//	ask_reconnect a(0, "сервер");
+		//	a.exec();
+		//	if(a.result() == QDialog::Accepted)
+		//		srv.setControl(con_str);
+		//	if(a.result() == QDialog::Rejected)
+		//		break;
+		//	if(a.result() == 2)
+		//		flag = false;
+		//}
+		
+		srv.setControl(con_str);
 		ITCObject::Instance().setServerConnectResult(!srv.isNull());
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
