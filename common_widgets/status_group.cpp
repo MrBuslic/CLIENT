@@ -13,7 +13,6 @@ MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
     font.setPointSize(13);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
-	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
 	label = new QLabel();
 	label->setFont(font);
 	setWindowOpacity(1);

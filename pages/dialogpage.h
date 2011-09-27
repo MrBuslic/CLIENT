@@ -15,6 +15,8 @@ class DialogPage : public base_page
 public:
     DialogPage(QWidget *parent = 0);
 private:
+	///Подтверждение выполнения команды
+	bool noNotification;
 	bool executed;
 	int ec_ind;
 	QTime tmp_time;

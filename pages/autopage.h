@@ -12,7 +12,8 @@ class AutoPage: public base_page
 public:
 	AutoPage(QWidget* parent=0);
 private:
-	MyToastMsg* ss;
+	///Подтверждение выполнения команды
+	bool noNotification;
 	QObject* parentPtr;
 	bool executed;
 	bool isNormal;
@@ -43,9 +44,8 @@ public slots:
 	void updateCommandDelayTime();
 	void serverError(const QString& error);
 	void inputValue(const QString& text, const QString& name, const QString& reg_lim);
-	/**
-	*	\brief Функция исполнения директивы
-	*/
+	void makeProcess(QString name,QString path);
+	void startExeProcess();
 	void executionFile();
 	void updateTree();
 	void setDebugStatus();

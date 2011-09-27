@@ -22,11 +22,6 @@ public:
 	void resetCommandStatus(int row,int time);
 	void setCommandEnable(int row);
 	void fillParamTable(const QVariantList& values);
-	 /**
-	 *	\brief Вывод окна с сообщением о подтверждении выполнения директивы
-	 *
-	 */
-	bool messageBox(bool tested);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -150,8 +145,6 @@ private:
 	TimeEditDelegate* timedelegate;
 	QTabWidget* tbw;
 	bool editQueueCommand;
-	///Подтверждение выполнения команды
-	bool noNotification;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей

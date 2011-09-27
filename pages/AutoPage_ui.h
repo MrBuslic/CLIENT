@@ -52,6 +52,7 @@ public:
 	 *	\brief Функция добавления директивы в очередь
 	 */
 	QList<Process*> addProcessToQueue();
+	QList<Process*> selectedProcessesInTree();
 	 /**
 	 *	\brief Функция удаления команды из таблицы очереди
 	 */

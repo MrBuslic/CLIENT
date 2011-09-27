@@ -106,8 +106,6 @@ private:
 	QSettings* filters_settings;
 	///Тип выводимых сообщений (true - Протокол, false - Журнал)
 	bool protocolType;
-	int start_protocol_index;
-	int start_log_index;
 	QFile* log_file;
 	QFile* protocol_file;
 signals:

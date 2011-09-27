@@ -14,7 +14,6 @@ DialogPage_ui::~DialogPage_ui(void)
 }
 void DialogPage_ui::setUpDialog()
 {
-	noNotification = false;
 	//Настройка шрифтов
 	QFont font2;
     font2.setPointSize(12);
@@ -395,38 +394,7 @@ void DialogPage_ui::disableCommandTimeDelay(int index)
 	for(int i=0;i<chosen_model->columnCount();i++)
 		chosen_model->item(index,i)->setEnabled(false);
 }
-bool DialogPage_ui::messageBox(bool tested)
-{
-	if(noNotification)
-		return true;
-	QCheckBox* check = new QCheckBox("Отключить это уведомление");
-	QPushButton* acceptButton = new QPushButton("Да");
-	QPushButton* rejectButton = new QPushButton("Нет");
-	QDialog* msgBox = new QDialog;
-	QHBoxLayout* h_layout = new QHBoxLayout;
-	h_layout->addWidget(acceptButton);
-	h_layout->addWidget(rejectButton);
-	QVBoxLayout* v_layout = new QVBoxLayout(msgBox);
-	QLabel* text = new QLabel("Вы уверены что хотите выполнить директиву?");
-	text->setAlignment(Qt::AlignHCenter);
-	v_layout->addWidget(text);
-	v_layout->addLayout(h_layout);
-	v_layout->addWidget(check);
-	QObject::connect(acceptButton,SIGNAL(clicked()),msgBox,SLOT(accept()));
-	QObject::connect(rejectButton,SIGNAL(clicked()),msgBox,SLOT(reject()));
-	if(!tested)
-	{
-		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
-		return false;
-	}
 
-	msgBox->setFont(instruments::firstFont());
-	int dialog_state = msgBox->exec();
-	if(check->checkState() == Qt::Checked)
-		noNotification = true;
-	return dialog_state==QDialog::Accepted;
-
-}
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	current_command = pc->com;

@@ -4,7 +4,7 @@
 #include "../common_functions/instruments.h"
 
 
-AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false)
+AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false)
 {
 	parentPtr = parent;
 	ui.setUpDialog();
@@ -50,6 +50,26 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	ui.recent_list_item_clicked(index);
 }
+void AutoPage::makeProcess(QString name,QString path)
+{
+	CProcess* cproc = new CProcess;
+	cproc->name = name;
+	cproc->path = path;
+	cproc->time_delay = 0;
+	processQueue.append(cproc);
+}
+
+void AutoPage::startExeProcess()
+{
+	emit changeButtonsStatus(false);
+	emit debugStatusChanged(false);
+	ui.disableProcessTimeDelay(ec_ind);
+
+	ITCObject::Instance().setFileName("");
+	
+	emit changeExeBtnStatus();
+	exe_timer->start(processQueue.at(0)->time_delay);
+}
 
 void AutoPage::executionFile()
 {
@@ -60,7 +80,8 @@ void AutoPage::executionFile()
 		CProcess* proc = processQueue.at(ec_ind);
 		QString filePath = proc->path;
 		QString fileName = proc->name;
-		ui.changeCommandstatus(ec_ind,true,proc->time_delay);
+		if(ui.getChosenModelCount()>0)
+			ui.changeCommandstatus(ec_ind,true,proc->time_delay);
 		ITCObject::Instance().setFilePath(filePath);
 		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
@@ -113,10 +134,9 @@ void AutoPage::exe_btn_clicked()
 		emit changeExeBtnStatus();
 		return;
 	}
-	if(!MKPASTATE::Instance().tested)
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
 	{
-		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
-		executed= false;
+		executed = false;
 		return;
 	}
 	if(ec_ind!=0)
@@ -142,21 +162,21 @@ void AutoPage::exe_btn_clicked()
 	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
 		ITCObject::Instance().setUserThreadMode(th_mode::AM);
 	if(ui.getChosenModelCount()>0)
-	{	
-		emit changeButtonsStatus(false);
-		emit debugStatusChanged(false);
-		ui.disableProcessTimeDelay(ec_ind);
-
-		ITCObject::Instance().setFileName("");
-		
-		update_timer->start(1000);
-		emit changeExeBtnStatus();
-		exe_timer->start(processQueue.at(0)->time_delay);
-	}
+		startExeProcess();
 	else
 	{
-		QMessageBox::critical(0,"Ошибка исполнения!","Очередь не задана!");
-		executed = false;
+		QList<Process*> selected_process_list = ui.selectedProcessesInTree();
+		if(selected_process_list.count()>0)
+		{
+			add_btn_clicked();
+			update_timer->start(1000);
+			startExeProcess();
+		}
+		else
+		{
+			QMessageBox::critical(0,"Ошибка исполнения!","ИОК не задано!");
+			executed = false;
+		}
 	}
 }
 
@@ -165,14 +185,7 @@ void AutoPage::exe_btn_clicked()
 void AutoPage::add_btn_clicked()
 {
 	foreach(Process* proc,ui.addProcessToQueue())
-	{
-		CProcess* cproc = new CProcess;
-		cproc->name = proc->name;
-		cproc->path = proc->path;
-		cproc->time_delay= QTime(0,0,0,0).msecsTo(ui.getTimeDelay(processQueue.count()));
-		processQueue.append(cproc);
-	}
-
+		makeProcess(proc->name,proc->path);
 }
 void AutoPage::del_btn_clicked()
 {

@@ -286,6 +286,15 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 	process_dialog->exec();
 }
 
+QList<Process*> AutoPage_ui::selectedProcessesInTree()
+{
+	QList<Process*> processList;
+	foreach(QModelIndex index,modules_tree_selection_model->selectedIndexes())
+		if("jsfile"==index.data(Qt::UserRole).toString())
+			processList.push_back(findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js"));
+	return processList;
+}
+
 QList<Process*> AutoPage_ui::addProcessToQueue()
 {
 	QList<Process*> processList;

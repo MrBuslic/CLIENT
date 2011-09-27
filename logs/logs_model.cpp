@@ -15,8 +15,6 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Протокол "+cur_dt_str);
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	protocolType = true;
-	start_protocol_index = 0;
-	start_log_index = 0;
 	filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
 	filters_settings->setIniCodec("cp1251");
 	if(!QFile::exists(fileName))
@@ -30,9 +28,9 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
 	if(protocolType)
-		return protocols.count()- start_protocol_index;
+		return protocols.count();
 	else
-		return logs.count()- start_log_index;
+		return logs.count();
 }
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
@@ -42,9 +40,9 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 	else
 	{
 		if(protocolType)
-			return protocols.at(start_protocol_index+index.row());
+			return protocols.at(index.row());
 		else
-			return logs.at(start_log_index+index.row());
+			return logs.at(index.row());
 	}
 }
 
@@ -70,6 +68,8 @@ void Logs_Model::addLog(const QVariant &value)
 		saveLogsToFile();
 	log_file->write("\n"+value.toByteArray());
 	logs.append(value.toString());
+	if(logs.count()>200)
+		logs.removeAt(0);
 	this->reset();
 	emit logsLineAdded(value.toString());
 }
@@ -80,6 +80,8 @@ void Logs_Model::addProtocol(const QVariant& value)
 		saveProtocolsToFile();
 	protocol_file->write("\n"+value.toByteArray());
 	protocols.append(value.toString());
+	if(protocols.count()>200)
+		protocols.removeAt(0);
 	this->reset();
 	emit protocolsLineAdded(value.toString());
 }
@@ -122,9 +124,15 @@ void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 void Logs_Model::clearLogs()
 {
 	if(protocolType)
-		start_protocol_index = protocols.count();
+	{	
+		saveProtocolsToFile();
+		protocols.clear();
+	}
 	else
-		start_log_index = logs.count();
+	{
+		saveLogsToFile();
+		logs.clear();
+	}
 	reset();
 }
 

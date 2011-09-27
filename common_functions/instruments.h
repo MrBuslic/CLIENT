@@ -32,6 +32,7 @@ namespace instruments{
 	void setKeyBoardLanguage(QString lng);
 	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
 	bool showSimpleMsg(QString title,QString text);
+	bool showAdvanceMsg(bool tested, bool& noNotification,QString text);
 }
 
 #endif

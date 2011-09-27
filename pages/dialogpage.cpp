@@ -2,7 +2,7 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false)
+DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false)
 {
 	ui.setUpDialog();
 
@@ -94,7 +94,7 @@ void DialogPage::exe_btn_clicked()
 		emit changeExeBtnStatus();
 		return;
 	}
-	if(!ui.messageBox(MKPASTATE::Instance().tested))
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"¬ы уверены что хотите выполнить директиву?"))
 	{
 		executed = false;
 		return;
