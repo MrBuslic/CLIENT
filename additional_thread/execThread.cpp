@@ -54,8 +54,9 @@ void mainExecThread::run()
 		//	if(a.result() == 2)
 		//		flag = false;
 		//}
-		
+#ifdef FAST_CONNECT_SERVER
 		srv.setControl(con_str);
+#endif
 		ITCObject::Instance().setServerConnectResult(!srv.isNull());
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
