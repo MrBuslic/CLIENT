@@ -68,7 +68,7 @@ void Logs_Model::addLog(const QVariant &value)
 		saveLogsToFile();
 	log_file->write("\n"+value.toByteArray());
 	logs.append(value.toString());
-	if(logs.count()>200)
+	if(logs.count()>2000)
 		logs.removeAt(0);
 	this->reset();
 	emit logsLineAdded(value.toString());
@@ -80,7 +80,7 @@ void Logs_Model::addProtocol(const QVariant& value)
 		saveProtocolsToFile();
 	protocol_file->write("\n"+value.toByteArray());
 	protocols.append(value.toString());
-	if(protocols.count()>200)
+	if(protocols.count()>2000)
 		protocols.removeAt(0);
 	this->reset();
 	emit protocolsLineAdded(value.toString());

@@ -36,6 +36,7 @@ void ConfigDialog::toPage(QString pageName)
 	{
 		enabled = false;
 		emit retBtnStatus(true);
+		instruments::changeModeMsg("Переход в диалоговый режим");
 	}
 	ui.setAutoPageEnable(enabled);
 	ui.goToPage(pageName);
@@ -45,7 +46,6 @@ void ConfigDialog::initTest()
 {
 	ITCObject::Instance().updateModuleList();
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
-	ResetEvent(ITCObject::Instance().mainThreadStopExe);
 	init_dialog iniDlg;
 	iniDlg.hideInitBtn();
 	iniDlg.exec();

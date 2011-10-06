@@ -134,7 +134,7 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
-	QObject::connect(multidelegate,SIGNAL(changeData()),host_widget,SLOT(commandDataChange()));
+	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange()));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant)),host_widget,SLOT(showTable(com_param*,QVariant)));
 }
 void DialogPage_ui::set_param_header()
@@ -266,7 +266,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		param_model->setItem(i,3,tmpDescrValue);
 	}
 	param_table->setItemDelegateForColumn(2,multidelegate);
-	multidelegate->setDefaultData(values);
+	multidelegate->setDefaultData(param_model,values);
 }
 void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
@@ -449,7 +449,7 @@ void DialogPage_ui::showTable(com_param* param,QVariant value)
 	tbl->exec();
 	QVariant ret_val = tbl->returnData();
 	QModelIndex index = param_table->currentIndex();
-	multidelegate->setData(ret_val,index);
+	multidelegate->setData(param_model,ret_val,index);
 	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
 }
 void DialogPage_ui::setCommandEnable(int row)

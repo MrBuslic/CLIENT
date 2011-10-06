@@ -6,6 +6,7 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <QScriptEngine>
+#include <QScriptEngineDebugger>
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
@@ -25,6 +26,7 @@ public slots:
 };
 
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
+typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES};
@@ -85,16 +87,7 @@ private:
 	bool flag;
 
 };
-
-/**
- *	\brief Поток исполнения директив в заданном режиме
- *	
- *	Является промежуточным звеном между главным потоком исполнения директив (ГПИД)
- *	и графическим интерфейсом пользователя. 
- *	Сформированный заголовок директивы с данными передается в ГПИД
- * 
- */
-class UserExecThread: public QThread
+class DialogExecThread: public QThread
 {
 	Q_OBJECT
 public:
@@ -108,16 +101,36 @@ public:
 	 *
 	 */
 	void stopThread();
+private:
+		///Флаг прекращения работы потока
+	bool flag;
+signals:
+	///Сигнал о завершении выполнения команды в диалоговом режиме
+	void execFinishDM();
+};
+
+/**
+ *	\brief Поток исполнения директив в заданном режиме
+ *	
+ *	Является промежуточным звеном между главным потоком исполнения директив (ГПИД)
+ *	и графическим интерфейсом пользователя. 
+ *	Сформированный заголовок директивы с данными передается в ГПИД
+ * 
+ */
+class AutoExecThread: public QThread
+{
+	Q_OBJECT
+public:
 	/**
-	 *	\brief Установка режима работы потока
-	 *	\param md - режим работы
+	 *	\brief Запустить поток
+	 *
 	 */
-	void setMode(th_mode md){mode = md;}
+	void run();
 	/**
-	 *	\brief Выдача режима работы потока
-	 *	\return Возвращает режим работы
+	 *	\brief Остановить поток
+	 *
 	 */
-	int getMode(){return mode;}
+	void stopThread();
 	/**
 	 *	\brief Очистка очереди исполнения текущего командного файла
 	 */
@@ -149,11 +162,12 @@ public:
 	 *	Добавление в начало стека неисполненных директив текущего исполняющегося командного файла.
 	 */
 	void delayCurrentCommand(){addProgramToStack(currentProgram,curFileName);}
+	void loadProgram();
 	/**
 	 *	\brief Подключение мехнизма исполнения интерпретируемой программы (МИИП)
  	 *	\param engine - МИИП
 	 */
-	void setEngine(QScriptEngine* engine);
+	void setEngine(QScriptEngine* _engine);
 	/**
 	 *	\brief Временное хранение последней исполненной директивы
  	 *	\param name - имя директивы
@@ -205,6 +219,9 @@ public:
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue printText(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
+	void setDebug(bool _debug){debug = _debug;}
+	bool isDebug(){return debug;}
+	void clearCommandStack();
 public slots:
 	///Обработка кнопок меню с ошибкой исполнения команд на сервере в автоматическом режиме
 	/**
@@ -224,15 +241,18 @@ public slots:
 	*/
 	void restartLC();
 signals:
-	///Сигнал о завершении выполнения команды в диалоговом режиме
-	void execFinishDM();
 	///Сигнал о завершении выполнения команды в автоматическом режиме
 	void execFinishAM(bool stopped);
 private:
+	QMutex mutex;
+	QScriptEngine* this_engine;
+	str_map com_map; 
+	QScriptEngine* engine;
 	///Режим работы
 	th_mode mode;
 	///Флаг отмены исполнения директив
 	bool stopped;
+	bool debug;
 	///Флаг прекращения работы потока
 	bool flag;
 	///Имя текущего ИКМ
@@ -247,13 +267,12 @@ private:
 	QVariantList commandLIFO;
 	///Стек имен ИКМ
 	QStringList fileNameLIFO;
-	//МИИП
-	QScriptEngine* engine;
 	///Список привязки имен функции перехвата команд из ИП с их реализацией
 	str_fs_map fs_map;
 	///Подключение функции перехвата команд из ИП к МИИП
 	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
 };
+
 
 /**
  *	\brief Класс ответственный за межпотоковое взаимодействие
@@ -269,12 +288,15 @@ public:
 	~DataStructure()
 	{
 		statusLogFile->close();
-		u_th.stopThread();
+		a_th.stopThread();
+		d_th.stopThread();
 		main_th.stopThread();
 	}
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока исполнения директив в заданном режиме
-	HANDLE userThreadExec;
+	HANDLE autoThreadExec;
+	HANDLE backToAM;
+	HANDLE dialogThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
 	HANDLE inputDataEvent;
@@ -282,13 +304,10 @@ public:
 	HANDLE mainThreadStartExe;
 	///Событие завершения исполнения директивы главным потоком
 	HANDLE mainThreadStopExe;
+	HANDLE debuggerIsTouched;
 	bool allTryToConnectFinished(){return allConnections;}
 	void acceptConnection(){allConnections = true;}
-	/**
-	 *	\brief Выдача указателя на поток исполнения директив в заданном режиме 
-	 *	\return Указатель на поток исполнения директив в заданном режиме
-	 */
-	UserExecThread* getUserExecThread(){return &u_th;};
+	AutoExecThread* getAutoExecThread(){return &a_th;};
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -313,24 +332,10 @@ public:
 	 */
 	void readStructure(QString& _name,QString& _head, QVariantList& _values);
 	/**
-	 *	\brief Задание пути к папке с файлом
- 	 *	\param _filePath - путь к папке с файлом
+	 *	\brief Задание полного пути с полным именем файла
+ 	 *	\param _filePath - полный путь к файлу
 	 */
-	void setFilePath(QString _filePath)
-	{
-		filePath = _filePath;
-		u_th.setCurPath(_filePath.left(_filePath.lastIndexOf('/')));
-	}
-	/**
-	 *	\brief Задание имени файла
- 	 *	\param _fileName - имя файла
-	 */
-	void setFileName(QString _fileName){fileName = _fileName;}
-	/**
-	 *	\brief Задание имени файла
- 	 *	\param _fileName - имя файла
-	 */
-	QString getFileName(){return fileName;}
+	void setFilePath(QString _filePath){filePath = _filePath;}
 	QString getFilePath(){return filePath;}
 	void writeRes(QVariant _serverResult, QString _log_str);
 	void readRes(QVariant& _serverResult, QString& _log_str);
@@ -348,6 +353,7 @@ public:
 	void testModules();
 	void getModulesStatus();
 	void sendDepModules();
+	void emitChangeMode(QString modeName){emit changemode(modeName);}
 private:
 	/// Флаг завершения всех попыток подключений
 	bool allConnections;
@@ -359,7 +365,8 @@ private:
 	QString logStr;
 	QVariant serverResult;
 	mainExecThread main_th;
-	UserExecThread u_th;
+	AutoExecThread a_th;
+	DialogExecThread d_th;
 	QFile* statusLogFile;
 	QString fileName;
 	QString filePath;
@@ -401,6 +408,8 @@ public slots:
 		LOGSMODEL::Instance().addLog(str);
 	}
 signals:
+	void execFinishDM();
+	void setDebuggerBlock(bool block);
 	void makeToastMsg(QString device,QString msg);
 	void closeInit();
 	void changemode(QString modeName);

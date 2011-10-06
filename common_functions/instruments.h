@@ -33,6 +33,7 @@ namespace instruments{
 	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
 	bool showSimpleMsg(QString title,QString text);
 	bool showAdvanceMsg(bool tested, bool& noNotification,QString text);
+	QString deleteExeScriptCode(QString program,int line,QString funcName);
 }
 
 #endif

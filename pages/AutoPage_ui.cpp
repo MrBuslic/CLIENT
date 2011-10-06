@@ -36,6 +36,8 @@ QString InDialog::getValue()
 
 void InDialog::checkValue()
 {
+	if(reg_limit=="0")
+		return accept();
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
 	QScriptEngine eng;
 	eng.globalObject().setProperty(name,value_field->text());
@@ -286,13 +288,13 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 	process_dialog->exec();
 }
 
-QList<Process*> AutoPage_ui::selectedProcessesInTree()
+QStringList AutoPage_ui::selectedProcessesInTree()
 {
-	QList<Process*> processList;
+	QStringList processPathList;
 	foreach(QModelIndex index,modules_tree_selection_model->selectedIndexes())
 		if("jsfile"==index.data(Qt::UserRole).toString())
-			processList.push_back(findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js"));
-	return processList;
+			processPathList.push_back(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
+	return processPathList;
 }
 
 QList<Process*> AutoPage_ui::addProcessToQueue()
@@ -417,10 +419,10 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 	QObject::connect(repeat_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
 
-	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(resume()));
-	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(stopEvaluate()));
-	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(toDM()));
-	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getUserExecThread(),SLOT(restartLC()));
+	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(resume()));
+	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(stopEvaluate()));
+	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(toDM()));
+	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(restartLC()));
 
 	controlDialog->exec();
 }
@@ -429,7 +431,7 @@ void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, con
 	InDialog in_dial(text,name,reg_lim);
 	in_dial.exec();
 	
-	ITCObject::Instance().writeRes(in_dial.getValue(),QString());
+	ITCObject::Instance().writeRes(in_dial.getValue(),"");
 	SetEvent(ITCObject::Instance().inputDataEvent);
 }
 

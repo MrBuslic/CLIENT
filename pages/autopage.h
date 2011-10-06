@@ -22,6 +22,8 @@ private:
 	QScriptEngineDebugger* debugger;
 	QScriptEngine* engine;
 	///Очередь процессов на исполнение
+	QList<CProcess*> debugQueue;
+	///Очередь процессов на исполнение
 	QList<CProcess*> processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
@@ -29,13 +31,16 @@ private:
 	QTimer* exe_timer;
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
-	void createDebugger();
 	void makeAutoProtocolFile(const QString& processPathe);
+	void createDebugger(QScriptEngine* eng);
+	void addCommandsToDebugEngine();
 signals:
 	void changeButtonsStatus(bool status);
 	void debugStatusChanged(bool status);
 	void changeExeBtnStatus();
 public slots:
+	void restartDebugger();
+	void setDebuggerBlock(bool block);
 	void exeTimeChanged(int row);
 	void finishComExec(bool stopped);
 	/**

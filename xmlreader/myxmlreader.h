@@ -73,7 +73,7 @@ private:
 	*	\param name - имя текщего элемента
 	*/
 	void readParamData(com_param* param, QString _name);
-
+	void readParamMask(com_param* param, QString _name);
 	///Синтаксический анализатор
     QXmlStreamReader xml;
 };

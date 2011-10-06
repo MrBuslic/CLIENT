@@ -65,6 +65,8 @@ public:
 		paramSingleMode = false;
 		paramIndex = 0;
 		data = new QVariantList();
+		rowsInputMask = new QStringList();
+		rowsValidator = new QStringList();
 	}
 	~MultiDelegate()
 	{
@@ -130,16 +132,27 @@ public:
 	*	\brief ‘ункци€ задани€ значений по умолчанию
 	*	\param values - массив значений
 	*/
-	void setDefaultData(const QVariantList& values) const;
-	void setData(QVariant value,const QModelIndex& index);
+	void setDefaultData(QAbstractItemModel *model,const QVariantList& values);
+	void setData(QAbstractItemModel *model,QVariant value,const QModelIndex& index);
 	void adjustDataLenght(int row)
 	{
 		if(row>data->count())
+		{
 			data->push_back(QVariant());
-		else 
+			rowsInputMask->push_back("");
+			rowsValidator->push_back(".*");
+
+		}
+		else
+		{
 			data->removeAt(row);
+			rowsInputMask->removeAt(row);
+			rowsValidator->removeAt(row);
+		}
 	}
 private:
+	QStringList* rowsInputMask;
+	QStringList* rowsValidator;
 	///ћассив редактируемых данных
 	QVariantList* data;
 	///индекс параметра команды
@@ -149,9 +162,11 @@ private:
 	///¬ектор указателей параметров
 	QList<com_param*>* params;
 signals:
-	void changeData() const;
+	void changeData(QAbstractItemModel* model,const QModelIndex& index) const;
 	void blocked(bool block) const;
 	void needShowTable(com_param* param,QVariant value) const;
+public slots:
+	void setRowMask(QAbstractItemModel* model,const QModelIndex& index);
 };
 
 #endif

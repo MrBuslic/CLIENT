@@ -19,7 +19,7 @@ DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
-	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
+	connect(&ITCObject::Instance(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -59,7 +59,7 @@ void DialogPage::executionCommand()
 	CCommand* prc = commandQueue.at(ec_ind);
 	ui.changeCommandstatus(ec_ind,true,prc->time_delay);
 	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
-	SetEvent(ITCObject::Instance().userThreadExec);
+	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 
 void DialogPage::finishComExec()
@@ -92,6 +92,7 @@ void DialogPage::exe_btn_clicked()
 		update_timer->stop();
 		ui.setCommandEnable(ec_ind);
 		emit changeExeBtnStatus();
+		emit changeButtonsStatus(true);
 		return;
 	}
 	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"¬ы уверены что хотите выполнить директиву?"))
@@ -118,8 +119,7 @@ void DialogPage::exe_btn_clicked()
 	else
 		for(int i=0;i<ui.getChosenModelCount();i++)
 			ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
-	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::DM)
-		ITCObject::Instance().setUserThreadMode(th_mode::DM);
+
 	
 	if(ui.getChosenModelCount()>0)
 	{
@@ -270,11 +270,13 @@ void DialogPage::load_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	ITCObject::Instance().setUserThreadMode(th_mode::AM);
 	instruments::changeModeMsg("ѕереход в автоматический режим");
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::autoPN()));
+	if(ITCObject::Instance().getAutoExecThread()->isDebug())
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,false));
 	emit retBtnStatus(false);
-	SetEvent(ITCObject::Instance().userThreadExec);
+	SetEvent(ITCObject::Instance().serverErrorEvent);
+	SetEvent(ITCObject::Instance().backToAM);
 }
 void DialogPage::updateCommandDelayTime()
 {

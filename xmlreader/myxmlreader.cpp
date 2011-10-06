@@ -105,6 +105,20 @@ void MyXMLReader::readCommand(Command* command)
     }
 
 }
+void MyXMLReader::readParamMask(com_param* param, QString _name)
+{
+	param->dependence = xml.attributes().value("dependence").toString().toInt();
+	while(!(xml.name()==_name && xml.isEndElement()))
+    {
+		xml.readNext();
+		if(xml.name() == "row" && xml.isStartElement())
+		{
+			param->mask.insert(xml.attributes().value("key").toString(),
+				new ParamMask(xml.attributes().value("inputmask").toString(),
+				        	 xml.attributes().value("validator").toString()));
+		}
+	}
+}
 
 void MyXMLReader::readParamData(com_param* param, QString _name)
 {
@@ -121,6 +135,8 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 			param->rightlimit = xml.attributes().value("right").toString();
 			param->step = xml.attributes().value("step").toString();
 		}
+		if(xml.name() == "mask" && xml.isStartElement())
+			readParamMask(param,"mask");
 		if(xml.name() == "matrix_param" && xml.isStartElement())
 		{
 			com_param* matrix_param = new com_param;

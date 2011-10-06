@@ -22,7 +22,8 @@ CompareDialog::CompareDialog(QWidget *parent):QDialog(parent)
 	connect(start_comp_btn,SIGNAL(clicked()),this,SLOT(startCompare()));
 }
 void CompareDialog::setDataList(QStringList protList)
-{
+{	
+	model->clear();
 	protList.removeOne(fileName);
 	foreach(QString str,protList)
 	{
@@ -175,6 +176,6 @@ void ProtocolDialog::makeCompareDialog()
 }
 void ProtocolDialog::renewList(QString str)
 {
-	sfp_model->setFilterRegExp("^"+str+".*");
+	sfp_model->setFilterRegExp(str);
 	sfp_model->sort(0);
 }

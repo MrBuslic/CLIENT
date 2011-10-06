@@ -4,6 +4,7 @@
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
 #include "../additional_thread/execThread.h"
+#include "../xmlreader/myxmlreader.h"
 #include <windows.h>
 
 QString instruments::variantListToString(const QVariantList& list)
@@ -207,8 +208,7 @@ QString instruments::readFile(const QString& fileName)
 }
 QStringList instruments::splitFile(const QString& fileName)
 {
-	QStringList tmp_list = readFile(fileName)/*.replace(';',";\n")*/.split("\n",QString::SkipEmptyParts);
-	//tmp_list.removeAll("\n");
+	QStringList tmp_list = readFile(fileName).split("\n",QString::SkipEmptyParts);
 	return tmp_list;
 }
 QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str) 
@@ -306,4 +306,15 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	int dialog_state = msgBox->exec();
 	noNotification = (check->checkState() == Qt::Checked);
 	return dialog_state==QDialog::Accepted;
+}
+QString instruments::deleteExeScriptCode(QString program,int line,QString funcName)
+{
+	QStringList programLines = program.split("\n");
+	QString cut_program;
+	for(int i=line;i<programLines.count();i++)
+		cut_program += programLines.at(i);
+	QString str = programLines.at(line-1);
+
+	str.remove(0,str.indexOf(funcName));
+	return str.remove(0,str.indexOf(";")+1)+cut_program;
 }

@@ -11,6 +11,17 @@
 #include <QtCore>
 #include <QtGui>
 
+class ParamMask
+{
+public:
+	ParamMask(QString _inputMask="",QString _validator=".*"):inputMask(_inputMask),validator(_validator){}
+	QString getInputMask(){return inputMask;}
+	QString getValidator(){return validator;}
+private:
+	QString inputMask;
+	QString validator;
+};
+
 /**
 *	\brief параметр директивы
 */
@@ -26,6 +37,7 @@ public:
 		description = "";
 		default_value = "";
 		matrix_params = QList<com_param*>();
+		dependence = -1;
 	}
 	/*~com_param()
 	{
@@ -53,6 +65,8 @@ public:
 	QString default_value;
 	///Список элементов матрицы(параметров)
 	QList<com_param*> matrix_params;
+	int dependence;
+	QMap<QString,ParamMask*> mask;
 };
 
 /**

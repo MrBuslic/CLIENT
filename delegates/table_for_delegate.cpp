@@ -137,6 +137,9 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		multidelegate->setParamSingleMode(true,i);
 		multidelegate->setParam(&param->matrix_params);
 		tv->setItemDelegateForColumn(i,multidelegate);
+		int dep = param->matrix_params.at(i)->dependence;
+		if(dep>=0) 
+			connect(tv->itemDelegateForColumn(dep),SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));
 	}
 	tv_model->setHorizontalHeaderLabels(header);
 	tv->setMinimumWidth(n*100+2);
@@ -218,8 +221,8 @@ void TableForDelegate::addRowWithData(const QVariant& defaultData)
 		}
 		tv_model->appendRow(stditem_list);
 	}
-	for(int i=0;i<newMDDataList.count();i++)
-		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setDefaultData(newMDDataList.at(i).toList());
+	for(int i=newMDDataList.count()-1;i>=0;i--)
+		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setDefaultData(tv->model(),newMDDataList.at(i).toList());
 }	
 QVariantList TableForDelegate::returnData()
 {

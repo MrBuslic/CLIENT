@@ -4,7 +4,7 @@
 #include "../common_functions/instruments.h"
 
 
-AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false)
+AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false),debugger(NULL)
 {
 	parentPtr = parent;
 	ui.setUpDialog();
@@ -28,10 +28,11 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
 	engine = new QScriptEngine;
-	debugger = NULL;
-	connect(ITCObject::Instance().getUserExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
+	debugger = new QScriptEngineDebugger();
+	connect(ITCObject::Instance().getAutoExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
 	connect(&ITCObject::Instance(),SIGNAL(inputValue(QString,QString,QString)),this,SLOT(inputValue(QString,QString,QString)));
+	connect(&ITCObject::Instance(),SIGNAL(setDebuggerBlock(bool)),this,SLOT(setDebuggerBlock(bool)));
 }
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
@@ -65,7 +66,7 @@ void AutoPage::startExeProcess()
 	emit debugStatusChanged(false);
 	ui.disableProcessTimeDelay(ec_ind);
 
-	ITCObject::Instance().setFileName("");
+	ITCObject::Instance().setFilePath("");
 	
 	emit changeExeBtnStatus();
 	exe_timer->start(processQueue.at(0)->time_delay);
@@ -77,13 +78,18 @@ void AutoPage::executionFile()
 		connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
+		if(ITCObject::Instance().getAutoExecThread()->isDebug())
+		{
+			CProcess* proc = debugQueue.takeFirst();
+			ITCObject::Instance().setFilePath(proc->path);
+			SetEvent(ITCObject::Instance().autoThreadExec);
+			return;
+		}
 		CProcess* proc = processQueue.at(ec_ind);
 		QString filePath = proc->path;
-		QString fileName = proc->name;
 		if(ui.getChosenModelCount()>0)
 			ui.changeCommandstatus(ec_ind,true,proc->time_delay);
 		ITCObject::Instance().setFilePath(filePath);
-		ITCObject::Instance().setFileName(fileName);
 		QStringList errors;
 		instruments::checkFile(filePath,errors);
 		if(errors.count()!=0)
@@ -92,39 +98,53 @@ void AutoPage::executionFile()
 
 			isNormal =false;
 			for(int j=0; j<errors.count();j++)
-				LOGSMODEL::Instance().addProtocol(fileName+" "+errors.at(j));
+				LOGSMODEL::Instance().addProtocol(filePath+" "+errors.at(j));
 			finishComExec(false);
 		}
 		else
-			SetEvent(ITCObject::Instance().userThreadExec);
+			SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
 void AutoPage::finishComExec(bool stopped)
 {
-	if(ITCObject::Instance().getFileName()!="")
+	if(ITCObject::Instance().getFilePath()!="")
 		makeAutoProtocolFile(ITCObject::Instance().getFilePath());
-	ui.changeCommandstatus(ec_ind,false,processQueue.at(ec_ind)->time_delay);
-	int m = processQueue.count();
-	ec_ind++;
-	if((ec_ind<m&&m>0)&&!stopped)
+	if(ITCObject::Instance().getAutoExecThread()->isDebug())
 	{
-		ui.disableProcessTimeDelay(ec_ind);
-		exe_timer->start(processQueue.at(ec_ind)->time_delay);
+		if(debugQueue.count()==0)
+		{
+			ITCObject::Instance().getAutoExecThread()->setDebug(false);
+			emit changeButtonsStatus(true);
+		}
+		else
+			exe_timer->start(0);
 	}
 	else
 	{
-		update_timer->stop();
-		ec_ind =0;
-		ui.enableChosenModel();
-		executed = false;
-		emit changeExeBtnStatus();
-		emit changeButtonsStatus(true);
+		ui.changeCommandstatus(ec_ind,false,processQueue.at(ec_ind)->time_delay);
+		int m = processQueue.count();
+		ec_ind++;
+		if(((ec_ind<m&&m>0)&&!stopped)&&!ITCObject::Instance().getAutoExecThread()->isDebug())
+		{
+			ui.disableProcessTimeDelay(ec_ind);
+			exe_timer->start(processQueue.at(ec_ind)->time_delay);
+		}
+		else
+		{
+			update_timer->stop();
+			ec_ind =0;
+			ui.enableChosenModel();
+			executed = false;
+			emit changeExeBtnStatus();
+			emit changeButtonsStatus(true);
+		}
 	}
 
 }
 
 void AutoPage::exe_btn_clicked()
 {	
+	ITCObject::Instance().getAutoExecThread()->setDebug(false);
 	executed = !executed;
 	if(!executed)
 	{
@@ -132,6 +152,7 @@ void AutoPage::exe_btn_clicked()
 		update_timer->stop();
 		ui.setProcessEnable(ec_ind);
 		emit changeExeBtnStatus();
+		emit changeButtonsStatus(true);
 		return;
 	}
 	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
@@ -158,15 +179,11 @@ void AutoPage::exe_btn_clicked()
 	else
 		for(int i=0;i<ui.getChosenModelCount();i++)
 			ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
-
-	if(ITCObject::Instance().getUserExecThread()->getMode()!=th_mode::AM)
-		ITCObject::Instance().setUserThreadMode(th_mode::AM);
 	if(ui.getChosenModelCount()>0)
 		startExeProcess();
 	else
 	{
-		QList<Process*> selected_process_list = ui.selectedProcessesInTree();
-		if(selected_process_list.count()>0)
+		if(ui.selectedProcessesInTree().count()>0)
 		{
 			add_btn_clicked();
 			update_timer->start(1000);
@@ -226,49 +243,71 @@ void AutoPage::clear_btn_clicked()
 		}
 	}
 }
+void AutoPage::restartDebugger()
+{
+	LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
+	ITCObject::Instance().getAutoExecThread()->clearCommandStack();
+	debug_btn_clicked();
+}
 void AutoPage::debug_btn_clicked()
 {
 	emit changeButtonsStatus(false);
-	createDebugger();
-	foreach(int i,ui.getIndexFocusCommandFromChosenModel())
-	{
-		QString fileName = processQueue.at(i)->path;
-		engine->evaluate(instruments::readFile(fileName),fileName);
-	}
-	emit changeButtonsStatus(true);
+	debugQueue.clear();
+	engine->clearExceptions();
+	
+	createDebugger(engine);
+	ITCObject::Instance().getAutoExecThread()->setEngine(engine);
+	ITCObject::Instance().getAutoExecThread()->setDebug(true);
+	QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
+	qStableSort(int_list.begin(), int_list.end());
+	foreach(int i,int_list)
+		debugQueue.push_back(processQueue[i]);
+	if(debugQueue.count()>0)
+		exe_timer->start(0);
 }
-void AutoPage::createDebugger()
+void AutoPage::createDebugger(QScriptEngine* eng)
 {
 	if(debugger!=NULL)
 	{
 		debugger->detach();
 		delete debugger;
 	}
-
-	debugger = new QScriptEngineDebugger(this);
-	debugger->attachTo(engine);
+	debugger = new QScriptEngineDebugger;
+	debugger->attachTo(eng);
 	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
-
+	connect(debugger, SIGNAL(restart()), this, SLOT(restartDebugger()));
 	connect(debugger,SIGNAL(editor(QString)),this,SLOT(debuggerFile(QString)));
+	connect(debugger,SIGNAL(closeStdWindow(QString)),&ITCObject::Instance(),SLOT(toProtocols(QString)));
 }
+void AutoPage::addCommandsToDebugEngine()
+{
+	foreach(int i,ui.getIndexFocusCommandFromChosenModel())
+	{
+		ITCObject::Instance().setFilePath(processQueue.at(i)->path);
+		ITCObject::Instance().getAutoExecThread()->loadProgram();
+	}
+}
+
 void AutoPage::check_btn_clicked()
 {
 	QStringList filesList;
-	if(processQueue.count()==0)
-		return;
-	for(int i=0;i<processQueue.count();i++)
-		filesList.append(processQueue.at(i)->path);
+	int n = processQueue.count();
+	if(n>0)
+		for(int i=0;i<n;i++)
+			filesList.append(processQueue.at(i)->path);
+	else
+		filesList = ui.selectedProcessesInTree();
 	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
 	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
 }
 void AutoPage::debuggerFile(const QString& fileName)
 {
+	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
 	QStringList filesList;
 	filesList.append(fileName);
-	debugger->standardWindow()->close();
-	debugger->detach();
-
-	//emit goToEditorPage(instruments::editPN(),filesList);
+	ITCObject::Instance().getAutoExecThread()->clearCommandStack();
+	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
+	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
 }
 void AutoPage::setDebugStatus()
 {
@@ -331,4 +370,9 @@ void AutoPage::updateCommandDelayTime()
 void AutoPage::exeTimeChanged(int row)
 {	
 	processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
+}
+void AutoPage::setDebuggerBlock(bool block)
+{
+	debugger->standardWindow()->setDisabled(block);	
+	block ? debugger->standardWindow()->showMinimized() : debugger->standardWindow()->showMaximized();
 }
