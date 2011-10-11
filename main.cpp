@@ -46,18 +46,20 @@ int main(int argc, char *argv[])
 		con_str = QString(argv[2]);
 	}
 	con_str += QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
+#ifdef FAST_CONNECT_MONITOR
+	monitorchik.setControl(con_str);
+#endif
 	while(monitorchik.isNull())
 	{
+
+		ask_reconnect a(0, "монитор");
+		a.exec();
+		if(a.result() == QDialog::Rejected)
+			break;
+		if(a.result() == 2)
+			return 0;
+
 		monitorchik.setControl(con_str);
-		if(monitorchik.isNull())
-		{
-			ask_reconnect a(0, "монитор");
-			a.exec();
-			if(a.result() == QDialog::Rejected)
-				break;
-			if(a.result() == 2)
-				return 0;
-		}
 	}
 
 	img.setLabelText(" Поиск сервера...");
