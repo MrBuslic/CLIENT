@@ -23,6 +23,8 @@ public:
 		text_edit = new QTextEdit();
 		text_edit->setFont(instruments::firstFont());
 		v_layout->addWidget(text_edit);
+		QObject::connect(_parent,SIGNAL(changeFuncDesc(QString)),text_edit,SLOT(clear()));
+		QObject::connect(_parent,SIGNAL(changeFuncDesc(QString)),text_edit,SLOT(insertHtml(QString)));
 	};
 	/**
 	*	\brief ¬озвращает указатель на текстовое поле

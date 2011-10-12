@@ -13,8 +13,7 @@ EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 1;
 
-	connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(clear()));
-	connect(this,SIGNAL(changeFuncDesc(QString)),static_cast<JSDescW*>(Loki::Field<0>(w_list.back()))->getTextEdit(),SLOT(insertHtml(QString)));
+	
 
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
