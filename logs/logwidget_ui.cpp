@@ -85,8 +85,6 @@ void LogWindow::saveLogs()
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
 	in.setCodec("UTF-8");
-	/*for (int i = 0; i< LOGSMODEL::Instance().rowCount(QModelIndex()); i++)
-		in << LOGSMODEL::Instance().data(LOGSMODEL::Instance().index(i,0),Qt::DisplayRole).toString() << endl;*/
 	QAbstractItemModel* model = logview->model();
 	for (int i = 0; i< model->rowCount(); i++)
 		in << model->data(model->index(i,0)).toString() << endl;
@@ -115,9 +113,9 @@ void LogView::scrollListToBot()
 		scrollToBottom();
 }
 
-Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList), scrolling(true)
+Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_parent)
 {
-	logsList = static_cast<LogView*>(_logsList);
+	LogView* logsList = static_cast<LogView*>(_logsList);
 
 	connect(this,SIGNAL(addFilter(QString,bool)),logsList->model(),SLOT(addFilter(QString,bool)));
 	connect(this,SIGNAL(removeFilter(QString)),logsList->model(),SLOT(removeFilter(QString)));
@@ -142,7 +140,7 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
 	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
 	filter_edit->setToolTip("Поле ввода фильтра.");
-	filter_lab = new QLabel("Ввод фильтра");
+	QLabel * filter_lab = new QLabel("Ввод фильтра");
 	addfilter_btn = new QPushButton("Добавить фильтр");
 	addfilter_btn->setToolTip("Добавление фильтра в список.");
 	removefilter_btn = new QPushButton("Удалить фильтр");

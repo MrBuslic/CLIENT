@@ -5,17 +5,32 @@
 #include <QtGui>
 #include <QTableView>
 
+/**
+*	\brief Руализация сообщения(исчезающего со временем) об изменении статуса устройством
+*/
+
 class MyToastMsg : public QWidget
 {
 	Q_OBJECT
 public:
 	MyToastMsg(QWidget* parent);
 private:
+	///Прозрачность сообщения
 	float opacity;
+	///Поле с содержанием сообщения
 	QLabel* label;
+	///Секундный таймер
 	QTimer* updateTimer;
 public slots:
+	/**
+	*	\brief Вывод сообщения
+	*	\param device - имя устройства
+	*	\param state - статус устройства
+	*/
 	void startShow(QString device,QString state);
+	/**
+	*	\brief Изменение прозрачности сообщения
+	*/
 	void updateOpacity();
 };
 /**
@@ -33,22 +48,21 @@ public:
 	 *	\brief Установка режима доступа к кнопке "Протестировать МКПА"
 	 *	\param enable - разрешение на доступ к кнопке. true - доступ разрешен, false - доступ запрещен
 	 */
-	void enable_testing(bool enable)
-	{
-		test_btn->setEnabled(enable);
-	}
-
-	QPushButton* getTestButton()
-	{
-		return test_btn;
-	}
-	void setDefaultModel(QAbstractItemModel* model)
-	{
-		states_tbl->setModel(model);
-	}
+	void enable_testing(bool enable){test_btn->setEnabled(enable);}
+	/**
+	*	\brief Возвращает указатель на кнопку начала тестирования
+	*	\return Указатель на кнопку начала тестирования
+	*/
+	QPushButton* getTestButton(){return test_btn;}
+	/**
+	*	\brief Подключение модели к средству отображения(таблице состояний утсройств)
+	*	\param model - модель
+	*/
+	void setDefaultModel(QAbstractItemModel* model){states_tbl->setModel(model);}
 private:
-    QVBoxLayout *verticalLayout;
+	///Кнопка начала тестирования
     QPushButton *test_btn;
+	///Таблица состояний устройств
 	QTableView* states_tbl;
 };
 

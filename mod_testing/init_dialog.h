@@ -20,6 +20,7 @@ private:
 	QLabel* msg_label;
 };
 /**
+ *!\class init_dialog
  *	\brief Диалог инициализации устройств МКПА
  *
  *	Диалог предоставляет средства первичного тестирования аппаратуры МКПА. Есть возможность пропустить тестирование аппаратуры. 
@@ -30,14 +31,17 @@ class init_dialog : public QDialog
 	Q_OBJECT
 
 public:
+	///Конструктор класса init_dialog
 	init_dialog(QWidget* parent = 0);
+	/**
+	 *	\brief Скрыть функцию настройки при повторном вызове(с панель управления) диалога 
+	 */
 	void hideInitBtn(){ui.deleteInitBtn();}
 protected:
 	/**
 	 *	\brief Отрисовка фонового рисунка
 	 *	\param ev - описатель события отрисовки окна
 	 */
-	//void paintEvent(QPaintEvent *ev); // для картинки
 public slots:
 	/**
 	 *	\brief Обработчик нажатия кнопки "Протестировать МКПА"
@@ -70,9 +74,6 @@ public slots:
 private:
 	///Диалог настройки состава тестируемых модулей
 	testOptionsDialog testDialog;
-
-	///Фоновый рисунок диалога
-	//QPixmap pixmap;
 	///Настройка графического интерфейса диалога
 	init_dlg_ui ui;
 	///Индекс текущего теста

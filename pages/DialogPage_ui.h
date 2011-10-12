@@ -10,6 +10,7 @@
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
 /**
+ *!\class DialogPage_ui
  *	\brief Реализация интерфейса пользователя страницы диалового режима
  *	
  *	
@@ -17,10 +18,25 @@
 class DialogPage_ui
 {
 public:
+	///Конструктор класса DialogPage_ui
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
+	/**
+	 *	\brief Сброс статуса и времени директив в таблице очереди
+ 	 *	\param row - номер строки в таблице очереди
+	 *	\param time - время до начала исполнения директивы
+	 */
 	void resetCommandStatus(int row,int time);
+	/**
+	*	\brief Разблокирование текущего диективы, если её выполнение еще не началось
+	*	\param row - номер строки в таблице очереди
+	*/
 	void setCommandEnable(int row);
+	/**
+	*	\brief Формирование таблицы параметров, списком параметров текущей выбранной директивы
+	*	Создается заголовок талиы а также для каждого параметра заполняются следующие поля: имя параметра, тип, описание.
+	*	Поле значение для параметра автоматически заполняется при нажатии на директиву из очереди
+	*/
 	void fillParamTable(const QVariantList& values);
 	/**
 	 *	\brief Настройка графического интерфейса
@@ -29,64 +45,74 @@ public:
 	 */
 	void setUpDialog();
 	 /**
-	 *	\brief Функция выдачи текущей директивы 
+	 *	\brief Возврат текущей директивы
+	 *	\return Текущую директиву
 	 */
 	Command* getCommand();
 	/**
-	 *	\brief Функция выдачи отредактированных значений текущей директивы 
+	 *	\brief Возврат отредактированных значений текущей директивы 
+	 *	\return Отредактированные значения текущей директивы 
 	 */
 	QVariantList getCommandValues();
 	 /**
-	 *	\brief Функция добавления директивы в таблицу очереди
+	 *	\brief Добавление директивы в таблицу очереди
+	 *	\param name - имя директивы
 	 */
 	void addCommandToQueue(QString name);
 	 /**
-	 *	\brief Функция удаления команды из таблицы очереди
+	 *	\brief Удаление команды из таблицы очереди
+	 *	\param row - номер строки в таблице очереди
 	 */
-	void deleteCommandFromChosenModel(int n);
+	void deleteCommandFromChosenModel(int row);
 	 /**
-	 *	\brief Функция очистки таблицы очереди
+	 *	\brief Очистка таблицы очереди
 	 */
 	void clearChosenModel();
 	 /**
-	 *	\brief Функция возвращает индекс выделенной команды в таблице очереди
+	 *	\brief Возврат списка индексов команд, выделенных в таблице очереди
+	 *	\return список индексов команд, выделенных в таблице очереди
 	 */
 	QList<int> getIndexFocusCommandFromChosenModel();
 	 /**
 	 *	\brief Функция возвращает время задержки директивы
 	 *	Также делает запрет на изменение времени задержки во время выполнения команд
+	 *	\param row - номер строки в таблице очереди
 	 */
-	QTime getTimeDelay(int i);
+	QTime getTimeDelay(int row);
 	 /**
-	 *	\brief Функция изменения статуса директивы
+	 *	\brief Изменение статуса директивы
+ 	 *	\param row - номер строки в таблице очереди
+	 *	\param executing - флаг исполнения текущей директивы 
+	 *	\param time_delay - время задержки выполнения при следующем запуске
 	 */
-	void changeCommandstatus(int index,bool status,int time_delay);
+	void changeCommandstatus(int row,bool executing,int time_delay);
 	 /**
 	 *	\brief Функция обновления времени задержки
+	 *	\param row - номер строки в таблице очереди
 	 */
 	void updateTime(int index);
 	 /**
-	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
+	 *	\brief Запрет изменения времени задержки директивы в процессе её выполнения
+	 *	\param row - номер строки в таблице очереди
 	 */
-	void disableCommandTimeDelay(int index);
-	 /**
-	 *	\brief Функция делает запрет на изменение времени задержки во время исполнения директив
-	 */
+	void disableCommandTimeDelay(int row);
+	/**
+	*	\brief Разблокирование всех элементов таблицы очереди
+	*/
 	void enableChosenModel();
-	void makeSearchWindow();
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
 	*	\param state - флаг состояния подтверждений
 	*/
 	void setNotification(int state);
 	/**
-	*	\brief Функция обработки одинарного нажатия на элемент дерева модулей
+	*	\brief Обработка одинарного нажатия на элемент дерева модулей
 	*	Обновляет список модулей
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_clicked(const QModelIndex &index);
 	/**
-	*	\brief Функция обработки одинарного нажатия на элемент списка модулей
+	*	\brief Обработка одинарного нажатия на элемент списка модулей
 	*	Обновляет список модулей и таблицу отображения параметров команды. 
 	*	Если текущий выбранный элемент команда, то формируется заголовок таблицы отображения 
 	*	параметров и заполняется таблица её параметрами.
@@ -101,50 +127,57 @@ public:
 	*/
 	void modules_list_item_doubleclicked(const QModelIndex &index);
 	/**
-	*	\brief Функция обработки одинарного нажатия на элемент списка очереди
+	*	\brief Обработка одинарного нажатия на элемент списка очереди
 	*	Выдает данные о параметрах директивы
-	*	\param command - указатель на директиву
+	*	\param pc - указатель на директиву
 	*/
 	void chosen_table_item_doubleclicked(CCommand* pc);
 	/**
 	*	\brief Возвращает количество строк таблицы очереди директив
 	*	return Количество строк таблицы
 	*/
-	int getChosenModelCount()
-	{
-		return chosen_model->rowCount();
-	}
+	int getChosenModelCount(){return chosen_model->rowCount();}
 	/**
 	*	\brief Возвращает количество строк таблицы редактирования параметров
 	*	return Количество строк таблицы
 	*/
-	int getParamModelCount()
-	{
-		return param_model->rowCount();
-	}
+	int getParamModelCount(){return param_model->rowCount();}
 	/**
-	*	\brief Функция поиска директивы
-	*	\param command_name - имя команды
+	*	\brief Поиск директивы
+	*	\param command_name - имя директивы
 	*	\param modules - список модулей
-	*	\return Указатель на запрашиваемую команду
+	*	\return Директиву
 	*/
 	Command* find_command(QString command_name, const QList<Module*>& modules);
 	/**
 	*	\brief Функция возвращает список модулей
 	*	\return Список модулей
 	*/
-	const QList<Module*> getModules()
-	{
-		return modules;
-	}
+	const QList<Module*> getModules(){return modules;}
+	/*
+	*	\brief Подтверждение выбранной директивы из меню поиска
+	*	\param com_name - имя выбранной директиы
+	*/
 	void searchListItemClicked(const QString &com_name);
+	/*
+	*	\brief Поиск имени модуля по имени директивы
+	*	\param com_name - имя директиы
+	*	\param modules - список модулей
+	*	\return Имя модуля
+	*/
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
+	/**
+	*	\brief Возвращает указатель на список сообщений
+	*	\return Указатель на список сообщений
+	*/
 	QListView* getLogsList(){return log_view;}
+	/**
+	*   \brief Вывод на экран окна для ввода матрицы
+	*	\param param - параметр, для которого вводится матрица
+	*	\param value - предыдущее значение параметра
+	*/
 	void showTable(com_param* param,QVariant value);
 private:
-	TimeEditDelegate* timedelegate;
-	QTabWidget* tbw;
-	bool editQueueCommand;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей
@@ -157,7 +190,7 @@ private:
 	QItemSelectionModel* modules_tree_selection_model;
 	///Имя текущей команды
 	QLabel *name_lab;
-	///Указатель на текущую команда
+	///Указатель на текущую директиву
 	Command* current_command;
 	///Вектор указателей на модули
 	QList<Module*> modules;
@@ -165,6 +198,7 @@ private:
 	Module* current_list_module;
 	///Индекс текущего модуля в дереве модулей
 	QModelIndex current_tree_index;
+	///Мультитиповой редактор параметров директивы
 	MultiDelegate* multidelegate;
 	///Таблица отображения параметров директивы
     QTableView *param_table;
@@ -174,12 +208,12 @@ private:
 	QDockWidget *dock;
 	///Список сообщений
 	LogView *log_view;
+	///Окно упраления списком сообщений
 	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
+	///Меню поиска директив
 	SearchBox* searchEdit;
-	QHBoxLayout *commands_layout;
-	QVBoxLayout *pageLayout;
 	/**
 	*	\brief Функция загрузки модулей из XML файла
 	*/

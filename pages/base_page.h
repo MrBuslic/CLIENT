@@ -13,6 +13,7 @@
 typedef Loki::Tuple<Loki::TL::MakeTypelist<QWidget*, int>::Result> WIDGETS_POS;
 
 /**
+ *!\class base_page
  *	\brief Базовый класс для страниц пользовательского интерфейса
  *
  *	Предполагается наличие следующих страниц, отражающих различные режимы работы СПО МКПА:
@@ -31,6 +32,7 @@ class base_page : public QWidget
 {
 	Q_OBJECT
 public:
+	///Конструктор класса base_page
 	base_page(QWidget* parent = NULL);
 	virtual ~base_page();
 public:

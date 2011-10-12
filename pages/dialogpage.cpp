@@ -303,9 +303,9 @@ void DialogPage::commandDataChange()
 	}
 }
 
-void DialogPage::finishSearh(QString str)
+void DialogPage::finishSearh(QString com_name)
 {
-	ui.searchListItemClicked(str);
+	ui.searchListItemClicked(com_name);
 }
 void DialogPage::showTable(com_param* param,QVariant value)
 {

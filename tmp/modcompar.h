@@ -2,7 +2,7 @@
  * modcompar.h
  *
  *  Created on: 06.05.2011
- *      Author: sham
+ *      Author: 911
  */
 
 #ifndef MODCOMPAR_H_
@@ -11,24 +11,41 @@
 #include <QtCore>
 #include <QtGui>
 
+/**
+*!\class ParamMask
+*	\brief Маска допустимых значений параметра
+*/
 class ParamMask
 {
 public:
+	///Конструктор класса ParamMask
 	ParamMask(QString _inputMask="",QString _validator=".*"):inputMask(_inputMask),validator(_validator){}
+	/**
+	*	\brief Возврат маски ввода
+	*	\return Маска ввода
+	*/
 	QString getInputMask(){return inputMask;}
+	/**
+	*	\brief Возврат валидатора
+	*	\return Валидатор
+	*/
 	QString getValidator(){return validator;}
 private:
+	///Маска ввода
 	QString inputMask;
+	///Валидатор введенных данных
 	QString validator;
 };
 
 /**
-*	\brief параметр директивы
+*!\class com_param
+*	\brief Параметр директивы
 */
 
 class com_param
 {
 public:
+	///Конструктор класса com_param
 	com_param(){
 		key = false;
 		rightlimit = "";
@@ -65,16 +82,20 @@ public:
 	QString default_value;
 	///Список элементов матрицы(параметров)
 	QList<com_param*> matrix_params;
+	///Номер параметра(в директиве), определяющего зависимость значений данного параметра
 	int dependence;
+	///Маска допустимых значений параметра
 	QMap<QString,ParamMask*> mask;
 };
 
 /**
+*!\class Command
 *	\brief Директива
 */
 class Command
 {
 public:
+	///Конструктор класса Command
 	Command(){}
 	~Command()
 	{
@@ -91,12 +112,15 @@ public:
 };
 
 /**
+*!\class Module
 *	\brief Модуль
+*   Используется в диалоговом режиме
 */
 class Module
 {
 public:
 	Module(){}
+	///Конструктор класса Module
 	~Module()
 	{
 		if(children != QList<Module*>())
@@ -124,12 +148,32 @@ public:
 };
 
 /**
+*!\class CCommand
+*	\brief Исполнительная директива со значениями параметров и временем задержки
+*   Используется в диалоговом режиме
+*/
+class CCommand
+{
+public:
+	///Конструктор класса CCommand
+	CCommand(){};
+	///Указатель на директиву
+	Command* com;
+	///Список значений параметров
+	QVariantList values;
+	///Время задержки
+	int time_delay;
+};
+
+/**
+*!\class Process
 *	\brief Набор директив
 *   Используется в автоматическом режиме
 */
 class Process
 {
 public:
+	///Конструктор класса Process
 	Process(){}
 	///Имя набора
 	QString name;
@@ -144,29 +188,14 @@ public:
 };
 
 /**
-*	\brief Исполнительная директива со значениями параметров и временем задержки
-*   Используется в диалоговом режиме
-*/
-class CCommand
-{
-public:
-	CCommand(){};
-	///Указатель на директиву
-	Command* com;
-	///Список значений параметров
-	QVariantList values;
-	///Время задержки
-	int time_delay;
-};
-
-
-/**
-*	\brief Исполнительная директива со значениями параметров и временем задержки
-*   Используется в диалоговом режиме
+*!\class CProcess
+*	\brief Исполнительный набор директив со значениями параметров и временем задержки
+*   Используется в автоматическом режиме
 */
 class CProcess
 {
 public:
+	///Конструктор класса CProcess
 	CProcess(){};
 	///Имя набора
 	QString name;

@@ -307,14 +307,3 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	noNotification = (check->checkState() == Qt::Checked);
 	return dialog_state==QDialog::Accepted;
 }
-QString instruments::deleteExeScriptCode(QString program,int line,QString funcName)
-{
-	QStringList programLines = program.split("\n");
-	QString cut_program;
-	for(int i=line;i<programLines.count();i++)
-		cut_program += programLines.at(i);
-	QString str = programLines.at(line-1);
-
-	str.remove(0,str.indexOf(funcName));
-	return str.remove(0,str.indexOf(";")+1)+cut_program;
-}

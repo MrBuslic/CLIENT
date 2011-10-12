@@ -17,16 +17,16 @@ class Logs_Model;
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
 
 /**
+ *!\class Logs_Model
  *	\brief Описание модели данных сообщений
  */
 class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
 {
 	Q_OBJECT
 
-/*private:*/
 public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
-
+	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
 	~Logs_Model()
 	{
@@ -55,7 +55,7 @@ public:
 	 *	\param value - ссылка на данные
 	 */
 	void addLog(const QVariant& value);
-		/**
+	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в протокол
 	 *	\param value - ссылка на данные
 	 */
@@ -67,15 +67,34 @@ public:
 	void makeDefaultFilterSettings(QSettings* settings);
 	/**
 	*	\brief Функция включения режима фильтрации
+	*	\param enable - флаг включения
 	*/
 	void enable_filters(bool enable);
 	/**
-	*	\brief Функция возвращает текущие настройки интерфейса фильтров
+	*	\brief Возврат текущих настроек интерфейса фильтров
+	*	\return Текущие настройки интерфейса фильтров
 	*/
 	const QSettings* getFilterSettings() const;
+	/**
+	*	\brief Запись в файл настроек нового списка фильтров
+	*	\param _filters - таблица соотнешений путей фильтров и их наборов состояний
+	*/
 	void setFilterSettings(const QVariantMap& _filters);
+	/**
+	*	\brief Записть изменение набора состояний фильтра в файл настроек
+	*	\param key - имя фильтра
+	*	\param value - набор состояний фильтра
+	*/
 	void setFilterValueToSettings(QString key, QVariant value);
+	/**
+	*	\brief Удаление фильтра из файла настроек
+	*	\param key - имя фильтра
+	*/
 	void removeFilterFromSettings(QString key);
+	/**
+	*	\brief Возвращает тип выводимых сообщений 
+	*	\return Тип выводимых сообщений
+	*/
 	bool getProtocolType();
 public slots:
 	/**
@@ -83,16 +102,28 @@ public slots:
 	*/
 	void clearLogs();
 	/**
-	*	\brief Функция смены типа выводимых сообщений
+	*	\brief Смена типа выводимых сообщений
+	*	\param enable - флаг выставления выводимых сообщений из протокола(true - протокол,false - журнал)
 	*/
-	void setProtocolType(bool);
+	void setProtocolType(bool enable);
+	/**
+	*	\brief Сохранение сообщений журнала в файл
+	*/
 	void saveLogsToFile();
+	/**
+	*	\brief Сохранение сообщений протокола в файл
+	*/
 	void saveProtocolsToFile();
 private:
+	///Синхронизация сброса сообщений в файл из списка сообщени	и вывода и на экран 
 	QMutex* mutex;
+	///Таймер синхронного сброса сообщений в файл
 	QTimer* timer;
+	///Максимально допустимый предел несброшенных в файл строк сообщений
 	int limitVirtualRows;
+	///Текущее количество несброшенных строк журнала
 	int addedLogsCount;
+	///Текущее количество несброшенных строк протокола
 	int addedProtocolsCount;
 	/**
 	*	\brief Функция формирования списка, выводимого на экран
@@ -102,15 +133,29 @@ private:
 	QStringList logs;
 	///Список выводимых сообщений (Протокол)
 	QStringList protocols;
-	///Натсройки нтерфейса фильтров
+	///Настройки режима фильтрации
 	QSettings* filters_settings;
 	///Тип выводимых сообщений (true - Протокол, false - Журнал)
 	bool protocolType;
+	///Файлы для хранения создаются при каждом запуске программы с временной меткой запуска
+	///Файл для хранения сообщений журнала
 	QFile* log_file;
+	///Файл для хранения сообщений протокола
 	QFile* protocol_file;
 signals:
+	/**
+	*	\brief Сигнал смены типа выводимых сообщений
+	*/
 	void typeChange();
+	/**
+	*	\brief Сигнал добавления строки в журнал
+	*	\param line - добавленная строка
+	*/
 	void logsLineAdded(QString line);
+	/**
+	*	\brief Сигнал добавления строки в протокол
+	*	\param line - добавленная строка
+	*/
 	void protocolsLineAdded(QString line);
 };
 

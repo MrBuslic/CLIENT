@@ -102,14 +102,10 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"ÇÀ
 
     setTitle("Óïğàâëåíèå");
 
-	connect(parent,SIGNAL(changeButtonsStatus(bool)),this,SLOT(changeButtonsStatus(bool)));
+	connect(parent,SIGNAL(changeCheckBtnStatus(bool)),check_btn,SLOT(setEnabled(bool)));
 	connect(parent,SIGNAL(debugStatusChanged(bool)),debug_btn,SLOT(setEnabled(bool)));
 	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
 	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
 
 }
 
-void control_group_auto::changeButtonsStatus(bool status)
-{
-	check_btn->setEnabled(status);
-}

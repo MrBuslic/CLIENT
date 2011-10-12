@@ -3,6 +3,7 @@
 #include <QtCore>
 #include <QtGui>
 /**
+ *!\class TimeEditDelegate
  *	\brief Реализация редактора времени
  * 
  */
@@ -11,6 +12,7 @@ class TimeEditDelegate : public QItemDelegate
     Q_OBJECT
 
 public:
+	///Конструктор класса TimeEditDelegate
     TimeEditDelegate(QObject *parent = 0);
 	/**
 	*	\brief Функция создания редактора
@@ -44,6 +46,10 @@ public:
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const;
 signals:
+	/**
+	*	\brief Сигнал изменения данных
+	*	\param row - номер строки в графическом объекте
+	*/
 	void changeData(int row) const;
 };
 

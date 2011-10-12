@@ -3,62 +3,103 @@
 #include <QtCore>
 #include <QtGui>
 
+/**
+ *!\class control_base
+ * \brief Панель управления
+ *
+ * Содержит общие кнопки,управляющие процессом работы, для всех панелей управления
+ */
 class control_base : public QGroupBox
 {
 	Q_OBJECT
 public:
-
+	///Конструктор класса control_base
 	control_base(QWidget *parent=0,QString _exe_str="",QString _stop_str="");
 	~control_base(){};
 protected:
+	/**
+	*	\brief Возвращает указатель на кнопку запуска/остановки исполнения
+	*	\return Указатель на кнопку запуска/остановки исполнения
+	*/
 	QPushButton* get_exe_btn() const{return exe_btn;}
+	/**
+	*	\brief Возвращает указатель на кнопку добавления выделенных элементов в очередь
+	*	\return Указатель на кнопку добавления выделенных элементов в очередь
+	*/
 	QPushButton* get_add_btn() const{return add_btn;}
+	/**
+	*	\brief Возвращает указатель на кнопку удаления выделенных элементов из очереди
+	*	\return Указатель на кнопку удаления выделенных элементов из очереди
+	*/
 	QPushButton* get_del_btn() const{return del_btn;}
+	/**
+	*	\brief Возвращает указатель на кнопку очистки очереди
+	*	\return Указатель на кнопку очистки очереди
+	*/
 	QPushButton* get_clear_btn() const{return clear_btn;}
 private:
+	///Кнопка запуска/остановки исполнения
 	QPushButton *exe_btn;
+	///Кнопка добавления выделенных элементов в очередь
     QPushButton *add_btn;
+	///Кнопка удаления выделенных элементов из очереди
     QPushButton *del_btn;
+	///Кнопка очистки очереди
 	QPushButton *clear_btn;
-private:
+	///Название кнопки запуска
 	QString exe_str;
+	///Название кнопки остановки
 	QString stop_str;
 public slots:
 	void changeExeBtnStatus();
 };
+
 /**
+ *!\class control_group
  * \brief Панель управления диалогового режима
  *
- * Содержит кнопки управляющими процессом работы с директивами диалогового режима
+ * Содержит кнопки,управляющие процессом работы с директивами диалогового режима
  */
 class control_group : public control_base
 {
 	Q_OBJECT
 public:
+	///Конструктор класса control_group
 	control_group(QWidget *parent=0);
 	~control_group(){};
-	QPushButton* get_return_btn() const{return return_btn;}
 private:
+	///Кнопка возрата к процессу автоматического режима
     QPushButton *return_btn;
+	///Кнопка сохранения таблицы очереди директив в файл
     QPushButton *save_btn;
+	///Кнопка загрузки таблицы очереди директив из файла
     QPushButton *load_btn;
-    QLabel *name_lab;
 public slots:
+	/**
+	*	\brief Вкл/выкл кнопок загрузки и сохранения
+	*	\param status - флаг включения
+	*/
 	void changeButtonsStatus(bool status);
 };
 
+/**
+ *!\class control_group_auto
+ * \brief Панель управления автоматического режима
+ *
+ * Содержит кнопки,управляющие процессом работы с процессами автоматического режима
+ */
 class control_group_auto : public control_base
 {
 	Q_OBJECT
 public:
+	///Конструктор класса control_group_auto
 	control_group_auto(QWidget *parent=0);
 	~control_group_auto(){};
 
 private:
+	///Кнопка отладки выделенных процессов
 	QPushButton *debug_btn;
+	///Кнопка проверки на наличие синтаксических ошибок 
 	QPushButton *check_btn;
-    QLabel *name_lab;
-public slots:
-	void changeButtonsStatus(bool status);
 };
 

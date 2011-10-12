@@ -5,6 +5,7 @@
 #include "../common_functions/instruments.h"
 
 /**
+ *!\class confdlg_ui
  *	\brief Реализация интерфейса пользователя главного окна
  *
  *	Все операции, затрагивающие внешний вид окна, определены в классе confdlg_ui:
@@ -15,14 +16,23 @@
 class confdlg_ui
 {
 public:
+	///Конструктор класса confdlg_ui
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
-	QGroupBox* rightPanel;
+	/**
+	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
+	*	\param enabled - флаг доступа
+	*/
 	void setAutoPageEnable(bool enabled);
+	/**
+	*	\brief Переход на страницу пользовательского интерфейса
+	*	\param name - имя страницы пользовательского интерфейса
+	*/
 	void goToPage(QString name);
 	/**
-	 *	\brief Поиск индекса страницы по её названию
-	 *	
+	 *	\brief Поиск индекса страницы по имени
+	 *	\param text - имя страницы пользовательского интерфейса
+	 *	\return Индекс страницы
 	 */
 	int findPageIndex(const QString& text);
 	/**
@@ -37,14 +47,7 @@ public:
 	 *	В списке страниц #pagesWidget выставляется текущая страница,соответствующая текущей странице списка #contentsWidget.
 	 *	\param current - Указатель на выбранную страницу в списке режимов #contentsWidget
 	 */
-	void SetPage(QListWidgetItem *current);/*
-	{
-		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
-		bp->RemoveWidgetsFromPanel();
-
-		pagesWidget->setCurrentIndex(contentsWidget->row(current));	
-	}*/
-
+	void SetPage(QListWidgetItem *current);
 	/**
 	 *	\brief Вставка панели в управляющую панель главного окна
 	 *
@@ -68,7 +71,6 @@ public:
 		QLayoutItem* item =  verticalLayout->takeAt(index);
 		if(item)
 			item->widget()->hide();
-		//verticalLayout->removeItem(ttt);
 	}
 
 	/**
@@ -77,10 +79,7 @@ public:
 	 *	Добавляется панель в конец списка панелей управляющей панели главного окна (отображается справа при любом текущем режиме работы СПО).
 	 *	\param widget - Панель, добавляемая на управляющую панель
 	 */
-	void AddPanelWidget(QWidget* widget)
-	{
-		verticalLayout->addWidget(widget);
-	}
+	void AddPanelWidget(QWidget* widget){verticalLayout->addWidget(widget);}
 
 	/**
 	 *	\brief Получение указателя на панель с указанным идентификатором
@@ -104,13 +103,18 @@ public:
 		}
 		return wd;
 	}
-
 	/**
-	 *	\brief Функция выдачи указателя на окно состояний устройств
-	 *
+	 *	\brief Возврат указателя на кнопку запуска тестирования
+	 *	\return Указатель на кнопку запуска тестирования
 	 */
 	QWidget* getSGTestButton();
+	/**
+	 *	\brief Возврат указателя на кнопку аварийной остановки
+	 *	\return Указатель на кнопку аварийной остановки
+	 */
 	QPushButton* getEmergencyButton();
+	///Правая панель управления
+	QGroupBox* rightPanel;
 private:
 	///Окно состояний устройств
 	Status_Group* s_gr;
@@ -139,10 +143,14 @@ private:
 
 	}
 private:
+	///Кнопа аварийной остановки
 	QPushButton* emergency_btn;
 	///Указатель на главное окно приложения
 	QWidget* host_widget;
+	///Список режимов
 	QListWidget *contentsWidget;
+	///Стэк иконок режимов
     QStackedWidget *pagesWidget;
+	///Схема графических элементов страницы
 	QVBoxLayout* verticalLayout;
 };

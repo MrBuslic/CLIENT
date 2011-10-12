@@ -235,3 +235,20 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 	rowsInputMask->replace(r,param_mask->getInputMask());
 	rowsValidator->replace(r,param_mask->getValidator());
 }
+
+void MultiDelegate::adjustDataLenght(int row)
+{
+	if(row>data->count())
+	{
+		data->push_back(QVariant());
+		rowsInputMask->push_back("");
+		rowsValidator->push_back(".*");
+
+	}
+	else
+	{
+		data->removeAt(row);
+		rowsInputMask->removeAt(row);
+		rowsValidator->removeAt(row);
+	}
+}

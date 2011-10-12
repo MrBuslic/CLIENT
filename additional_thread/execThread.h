@@ -11,30 +11,48 @@
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
 #include "../common.h"
+///Список сокращений
+///МИИП - мехнизм исполнения интерпретируемой программы
+///ГПИД - главный поток исполнения директив
+///ИКФ - исполняющийся командный файл
+///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
+
+/**
+ *!\class MyMsg
+ * \brief Диалоговое окно с информацией о текущей смене режима
+ */
 class MyMsg : public QMessageBox
 {
 	Q_OBJECT
 public:
+	///Конструктор класса MyMsg
 	MyMsg(QString _text);
 private:
+	///Время до закрытия
 	int i;
+	///Секундный таймер отсчета времени до закрытия
 	QTimer* updateTimer;
+	///Информаци о текущей смене режимма
 	QString text;
 public slots:
+	///Графическое обновление времени до закрытия
 	void updateText();
 };
-
+///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
+///Тип таблица связи имен функций с их заголовком
 typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
+///Описание набора режимов работы ГПИД
 enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES};
 
 class DataStructure;
-
+///Опредение глобального объекта межпотокового взаимодействия
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
 
+///Поток монитора еще не реализован
 class monitorInitThread: public QThread
 {
 	Q_OBJECT
@@ -42,7 +60,8 @@ public:
 };
 
 /**
- *	\brief Главный поток исполнения директив
+ *!\class mainExecThread
+ *	\brief Главный поток исполнения директив (ГПИД)
  *	
  *	поток работает с сервером
  */
@@ -57,12 +76,12 @@ public:
 	 */
 	void setMode(mth_exe_mode md);
 	/**
-	 *	\brief Выдача режима работы потока
-	 *	\return Возвращает режим работы
+	 *	\brief Возврат режима работы потока
+	 *	\return Режим работы
 	 */
 	int getMode(){return mode;}
 	/**
-	 *	\brief Запустить поток
+	 *	\brief Запуск поток
 	 *
 	 */
 	void run();
@@ -72,21 +91,31 @@ public:
 	 */
 	static void exe();
 	/**
-	 *	\brief Остановка потока
+	 *	\brief Завершение потока
 	 *
 	 */
 	void stopThread();
 private:
+	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
+	///Режим работы главного поток исполнения директив
 	mth_exe_mode mode;
 	/**
 	 *	\brief Флаг выполнения потока
-	 *
-	 *  true - работать, false - остановить поток
+	 *  true - работать, false - завершить поток
 	 */
 	bool flag;
 
 };
+
+/**
+ *!\class DialogExecThread
+ *	\brief Поток исполнения директив в диалоговом режиме
+ *	Является промежуточным звеном между ГПИД и графическим интерфейсом пользователя. 
+ *	Сформированный заголовок директивы с данными передается в ГПИД
+ * 
+ */
+
 class DialogExecThread: public QThread
 {
 	Q_OBJECT
@@ -104,17 +133,13 @@ public:
 private:
 		///Флаг прекращения работы потока
 	bool flag;
-signals:
-	///Сигнал о завершении выполнения команды в диалоговом режиме
-	void execFinishDM();
 };
 
 /**
- *	\brief Поток исполнения директив в заданном режиме
- *	
- *	Является промежуточным звеном между главным потоком исполнения директив (ГПИД)
- *	и графическим интерфейсом пользователя. 
- *	Сформированный заголовок директивы с данными передается в ГПИД
+ *!\class AutoExecThread
+ *	\brief Поток ИКФ
+ *	Является промежуточным звеном между ГПИД и графическим интерфейсом пользователя. 
+ *  По считанным данным из командного файла формирует заголовки директив и передает их в ГПИД
  * 
  */
 class AutoExecThread: public QThread
@@ -123,12 +148,10 @@ class AutoExecThread: public QThread
 public:
 	/**
 	 *	\brief Запустить поток
-	 *
 	 */
 	void run();
 	/**
 	 *	\brief Остановить поток
-	 *
 	 */
 	void stopThread();
 	/**
@@ -137,34 +160,38 @@ public:
 	void clearCurProgram(){currentProgram.clear();}
 	/**
 	 *	\brief Прямое выставление текущей команды
- 	 *	\param program - список строк ИКМ
- 	 *	\param fileName - имя ИКМ
+ 	 *	\param program - список строк ИКФ
+ 	 *	\param fileName - имя ИКФ
 	 */
 	void setCurrentProgram(QStringList program,QString fileName);
 	/**
-	 *	\brief Выдача пути (папки) текущего исполняющегося командного файла (ИКМ)
-	 *	\return Возвращает путь к текущему ИКМ
+	 *	\brief Возврат пути (папки) текущего ИКФ
+	 *	\return Путь к текущему ИКФ
 	 */
 	QString getCurPath(){return curPath;}
 	/**
-	 *	\brief Задание пути (папки) для следующего ИКМ
-	 *	\param path - путь к папке с ИКМ
+	 *	\brief Задание пути (папки) для следующего ИКФ
+	 *	\param path - путь к папке с ИКФ
 	 */
 	void setCurPath(QString path){curPath = path;}
 	/**
-	 *	\brief Добавление в начало стека неисполненных директив командного файла.
- 	 *	\param program - список строк ИКМ
- 	 *	\param fileName - имя ИКМ
+	 *	\brief Добавление в начало стека неисполненных директив ИКФ.
+ 	 *	\param program - список строк ИКФ
+ 	 *	\param fileName - имя ИКФ
 	 */
 	void addProgramToStack(QStringList program,QString fileName);
 	/**
-	 *	\brief Временно отложить исполнение текущего командного файла.
-	 *	Добавление в начало стека неисполненных директив текущего исполняющегося командного файла.
+	 *	\brief Временно отложить исполнение ИКФ.
+	 *	Добавление в начало стека текущего ИКФ.
 	 */
 	void delayCurrentCommand(){addProgramToStack(currentProgram,curFileName);}
+	/**
+	 *	\brief Загрузка командного файла
+	 *	Добавление в начало стека неисполненных директив ИКФ.
+	 */
 	void loadProgram();
 	/**
-	 *	\brief Подключение мехнизма исполнения интерпретируемой программы (МИИП)
+	 *	\brief Подключение МИИП
  	 *	\param engine - МИИП
 	 */
 	void setEngine(QScriptEngine* _engine);
@@ -175,19 +202,19 @@ public:
 	 *	\param values - значения параметров
 	 */
 	void setAutoModeLC(QString name,QString head,QVariantList values);
-	///Функции перехвата команд из ИП 
+	///Функции перехвата команд из командного файла 
 	/**
 	*	\brief Функция исполнение директив исполняемых сервером
 	*	\param ctx - контекст
 	*	\param eng - МИИП
-	*	\return Возвращает результат выполнения в ИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
 	/**
 	*	\brief Функция перехода в диалоговый режим
 	*	\param ctx - контекст
 	*	\param eng - МИИП
-	*	\return Возвращает результат выполнения в ИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue toDialog(QScriptContext* ctx, QScriptEngine*eng);
 	/**
@@ -195,7 +222,7 @@ public:
 	*	и продолжение выполнения вызвавшего его процесса (для процесса верхнего уровня - закончить выполнение контроля).
 	*	\param ctx - контекст
 	*	\param eng - МИИП
-	*	\return Возвращает результат выполнения в ИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue exit(QScriptContext* ctx, QScriptEngine*eng);
 	/**
@@ -203,29 +230,57 @@ public:
 	*	Управление передается в меню, из которого был вызван процесс верхнего уровня.
 	*	\param ctx - контекст
 	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue stop(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Функция запускает процесс с указанным именем, по окончании которого возвратить управление в текущий процесс.
 	*	\param ctx - контекст
 	*	\param eng - МИИП
-	*	\return Возвращает результат выполнения в ИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue execScript(QScriptContext* ctx, QScriptEngine*eng);
 	/**
-	*	\brief НЕ РЕАЛИЗОВАНА
-	*	\return Возвращает результат выполнения в ИП
+	*	\brief Задание значения переменной(параметру)
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Возврат значения переменной(параметру)
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue printText(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Вывод панели альтернативных решений продолжения исполнения командного файла
+	*	Выдает меню со списком альтернатив
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Вкл(выкл) режима отладки
+	*	Выставляет флаг отладки
+	*	\param _debug  - состояние флага отладки
+	*/
 	void setDebug(bool _debug){debug = _debug;}
+	/**
+	*	\brief Возврат состояния режима отладки
+	*	\return Флаг отладки
+	*/
 	bool isDebug(){return debug;}
+	/**
+	*	\brief Очистка стека неисполненных директив ИКФ
+	*/
 	void clearCommandStack();
 public slots:
-	///Обработка кнопок меню с ошибкой исполнения команд на сервере в автоматическом режиме
+	///Обработка кнопок панели альтернативных решений продолжения исполнения командного файла
 	/**
-	*	\brief Продолжить выполнение процесса управления, не обращая внимания на результат выполнения оператора СПО
+	*	\brief Продолжить выполнение процесса управления
 	*/
 	void resume();
 	/**
@@ -241,42 +296,52 @@ public slots:
 	*/
 	void restartLC();
 signals:
-	///Сигнал о завершении выполнения команды в автоматическом режиме
+	/**
+	*	\brief Сигнал о завершении исполнения командного файла в автоматическом режиме
+	*	\param stopped - флаг принудительного завершения исполнения
+	*/
 	void execFinishAM(bool stopped);
 private:
+	///Синхронизация задания и выдачи полного имени командного файла
 	QMutex mutex;
+	///Внутрипотоковый МИИП
 	QScriptEngine* this_engine;
+	///Таблица связи имен команд с их заголовками
 	str_map com_map; 
+	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.
 	QScriptEngine* engine;
 	///Режим работы
 	th_mode mode;
-	///Флаг отмены исполнения директив
+	///Флаг отмены исполнения ИКФ
 	bool stopped;
+	///Флаг отладки
 	bool debug;
 	///Флаг прекращения работы потока
 	bool flag;
-	///Имя текущего ИКМ
+	///Имя текущего ИКФ
 	QString curFileName;
-	///Путь (папка)текущего ИКМ
+	///Путь (папка)текущего ИКФ
 	QString curPath;
-	///Список строк ИКМ
+	///Список строк ИКФ
 	QStringList currentProgram;
 	///Последняя исполненная директива
 	QVariantMap last_com;
 	///Стек команд
 	QVariantList commandLIFO;
-	///Стек имен ИКМ
+	///Стек имен ИКФ
 	QStringList fileNameLIFO;
-	///Список привязки имен функции перехвата команд из ИП с их реализацией
+	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
-	///Подключение функции перехвата команд из ИП к МИИП
+	///Подключение функции перехвата директив из ИКФ к МИИП
 	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
 };
 
 
 /**
+ *!\class DataStructure
  *	\brief Класс ответственный за межпотоковое взаимодействие
- *	Порождает два потока исполнения и предоставляет им свои ресурсы для обмена данными
+ *	Порождает три дополнительных потока исполнения(ГПИД, поток ИКФ
+ *	и поток исполнения директив в диалоговом режиме), а также предоставляет им свои ресурсы для обмена данными
  *	
  */
 class DataStructure: public QObject,public boost::noncopyable
@@ -284,7 +349,9 @@ class DataStructure: public QObject,public boost::noncopyable
 	Q_OBJECT
 public:
 	friend struct Loki::CreateUsingNew<DataStructure>;
+	///Конструктор класса DataStructure
 	DataStructure(QObject* parent=0);
+	///Деструктор класса DataStructure
 	~DataStructure()
 	{
 		statusLogFile->close();
@@ -293,20 +360,38 @@ public:
 		main_th.stopThread();
 	}
 	HANDLE devicesStatus;
-	///Событие "размораживания" потока исполнения директив в заданном режиме
+	///Событие "размораживания" потока ИКФ
 	HANDLE autoThreadExec;
+	///Событие возвращения из диалогового режима в автоматический
 	HANDLE backToAM;
+	///Событие "размораживания" потока исполнения директив в диалоговом режиме
 	HANDLE dialogThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
+	///СОбытие завершения ввода оператором значения переменной(параметра)
 	HANDLE inputDataEvent;
 	///Событие "размораживания" главного потока исполнения директив
 	HANDLE mainThreadStartExe;
 	///Событие завершения исполнения директивы главным потоком
 	HANDLE mainThreadStopExe;
-	HANDLE debuggerIsTouched;
-	bool allTryToConnectFinished(){return allConnections;}
-	void acceptConnection(){allConnections = true;}
+	/**
+	*	\brief Функция выдачи результата о подключении к серверу.
+	*	\return Результат подключения к серверу
+	*/
+	bool getServerConnectionResult(){return scResult;}
+	/**
+	*	\brief Функция возвращает флаг завершения всех попыток подключений
+	*	\return Флаг завершения всех попыток подключений
+	*/
+	bool isConnectedToServer(){return allConnections;}
+	/**
+	*	\brief функция выставления флага завершения всех попыток подключений 
+	*/
+	void acceptConnectionToServer(bool _result);
+	/**
+	*	\brief функция возврата указателя на поток ИКФ
+	*	\return Указатель на поток ИКФ
+	*/
 	AutoExecThread* getAutoExecThread(){return &a_th;};
 	/**
 	 *	\brief Установка режима работы потока
@@ -314,67 +399,108 @@ public:
 	 */
 	void setUserThreadMode(th_mode md);
 	/**
-	 *	\brief Подача сигнала закрытия окна инициализации
-	 */
-	void closeIniDial(){emit closeInit();}
-	/**
-	 *	\brief Запись директивы в ресурсы для обмена данными между потоками исполнения директив
+	 *	\brief Загрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
 	void writeStructure(QString _name, QString _head, QVariantList _values);
 	/**
-	 *	\brief Чтение директивы из ресурсов для обмена данными между потоками исполнения директив
+	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
 	void readStructure(QString& _name,QString& _head, QVariantList& _values);
 	/**
-	 *	\brief Задание полного пути с полным именем файла
- 	 *	\param _filePath - полный путь к файлу
+	 *	\brief Задание полного имени командного файла
+ 	 *	\param _filePath - полное имя командного файла
 	 */
 	void setFilePath(QString _filePath){filePath = _filePath;}
+	/**
+	 *	\brief Возврат полного имени командного файла
+ 	 *	\return Полное имя командного файла
+	 */
 	QString getFilePath(){return filePath;}
+	 /**
+	 *	\brief Запись результата выполнения директивы
+ 	 *	\param _serverResult - результат выполнения директивы
+	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
+	 */
 	void writeRes(QVariant _serverResult, QString _log_str);
+	 /**
+	 *	\brief Возврат результата выполнения директивы
+ 	 *	\param _serverResult - результат выполнения директивы
+	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
+	 */
 	void readRes(QVariant& _serverResult, QString& _log_str);
+	 /**
+	 *	\brief Запись параметра подключения к серверу. 
+	 *	Используется в ГПИД при подключении к серверу.
+	 *	\param serverParam - параметр подключения
+	 */
+	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
+	/**
+	 *	\brief Чтение параметра подключения к серверу. 
+	 *	Используется в ГПИД при подключении к серверу.
+	 * 	\return Параметр подключения
+	 */
+	QString readServerConnectParam(){return serverConnectParam;}
+	/**
+	 *	\brief Тестирование модулей устройств МКПА
+	 */
+	void testModules();
+	//Олег все в твоих руках
 	void setModules(QVariantList _modules){all_modules = _modules;}
 	void setOptModules(QVariantList _modules){test_modules = _modules;}
 	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
 	QVariantList getModules(){return all_modules;}
 	QVariantList getOptModules(){return test_modules;}
 	QVariantList getDepModules(){return dep_modules;}
-	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
-	QString readServerConnectParam(){return serverConnectParam;}
-	void setServerConnectResult(bool _scResult){scResult = _scResult;}
-	bool getServerConnectResult(){return scResult;}
 	void updateModuleList();
-	void testModules();
 	void getModulesStatus();
 	void sendDepModules();
-	void emitChangeMode(QString modeName){emit changemode(modeName);}
 private:
-	/// Флаг завершения всех попыток подключений
+	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
+	///Флаг результата подключения к серверу
 	bool scResult;
+	///Параметр подключения к серверу
+	QString serverConnectParam;
+	///Cообщение с информацией о последней выполненной директиву (имя + входные параметры)
+	QString logStr;
+	///Результат выполнения директивы
+	QVariant serverResult;
+	///ГПИД
+	mainExecThread main_th;
+	///Поток ИКФ
+	AutoExecThread a_th;
+	///Поток исполнения директив в диалоговом режиме
+	DialogExecThread d_th;
+	//Файл содержащий информацию об изменении состояний устройств
+	QFile* statusLogFile;
+	///Синхронизация запись и выдачи результата исполнения последней директивы
+	QMutex mutex;
+	///Набор данных межпотокового взаимодействия. 
+	///Используются для передачи из GUI потока в дополнительные потоки исполнения.
+	///Заголовок директивы
+	QString head;
+	///Имя директивы
+	QString name;
+	///Список параметров директивы
+	QVariantList values;
+	///Полное имя командного файла
+	QString filePath;
+	/**
+	 *	\brief Запись информации состояний устройств в файл
+	 *  Запись осуществляется смене состояния хотя бы одним устройством
+	 *	\param time - временная метка
+	 */
+	void statusChangeToFile(const QString& time);
+	//Олег все в твоих руках
 	QVariantList test_modules;
 	QVariantList dep_modules;
 	QVariantList all_modules;
-	QString serverConnectParam;
-	QString logStr;
-	QVariant serverResult;
-	mainExecThread main_th;
-	AutoExecThread a_th;
-	DialogExecThread d_th;
-	QFile* statusLogFile;
-	QString fileName;
-	QString filePath;
-	QMutex mutex;
-	QString head;
-	QString name;
-	QVariantList values;
-	void statusChangeToFile(const QString& time);
 public slots:
 	 /**
 	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
@@ -389,10 +515,11 @@ public slots:
 	 *	Производится обработка сообщения от сервера и запись текщуего состояния устройств в соответствующую модель #MKPA_state
 	 *	\param device - идентификатор тестируемого устройства
 	 *	\param Msg - сообщение с результатом тестирования устройства
+	 *  \param time - временная метка
 	 */
 	void changeDeviceStatus(QString device, QString Msg,QString time);
 	/**
-	*	\brief Функция добавления сообщения в Протокол
+	*	\brief Добавления сообщения в Протокол
 	*	\param str - сообщение
 	*/
 	void toProtocols(QString str)
@@ -400,21 +527,51 @@ public slots:
 		LOGSMODEL::Instance().addProtocol(str);
 	}
 	/**
-	*	\brief Функция добавления сообщения в Журнал
+	*	\brief Добавления сообщения в Журнал
 	*	\param str - сообщение
 	*/
-	void toLogs(QString str)
-	{
-		LOGSMODEL::Instance().addLog(str);
-	}
+	void toLogs(QString str){LOGSMODEL::Instance().addLog(str);}
 signals:
+	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();
+	/**
+	*	\brief Сигнал блокировки/разблокировки отладчика при переходе в диалоговый режим
+	*	\param block - флаг блокировки
+	*/
 	void setDebuggerBlock(bool block);
-	void makeToastMsg(QString device,QString msg);
+	/**
+	*	\brief Сигнал вывода сообщения об изменении статуса устройством
+	*	\param device - имя устройства
+	*	\param state - статус устройства
+	*/
+	void makeToastMsg(QString device,QString state);
+	/**
+	*	\brief Сигнал закрытия окна инициализации
+	*/
 	void closeInit();
+	/**
+	*	\brief Сигнал смены режима работы
+	*	\param modeName - режим работы
+	*/
 	void changemode(QString modeName);
+	/**
+	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
+	*	\param error - сообщение об ошибке
+	*/
 	void serverError(const QString& error);
+	/**
+	*	\brief Сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим
+	*	\param text - информация о вводимом параметре
+	*	\param name - имя параметра
+	*	\param reg_limit - ограничения допустимых значений для переменной(параметра),задается в виде мини программы понятной МИИПу
+	*/
 	void inputValue(const QString& text,const QString& name,const QString& reg_limit);
+	/**
+	*	\brief Сигнал окончания тестирования устройства
+	*	\param module - имя модуля
+	*	\param device - имя устройства
+	*	\param Msg - сообщение о результатах тестирования
+	*/
 	void testRes(QString module, QString device, QString Msg);
 };
 

@@ -6,19 +6,21 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
+
+class MyXMLReader;
+
+typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew, Loki::NoDestroy> XMLReader;
 /**
+ *!\class MyXMLReader
  *	\brief Синтаксический анализатор
  *
  *	Считывается XML документ со списком директив и их параметров
  */
-class MyXMLReader;
-
-typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew, Loki::NoDestroy> XMLReader;
-
 class MyXMLReader:public boost::noncopyable
 {
 public:
 	friend struct Loki::CreateUsingNew<MyXMLReader>;
+	///Конструктор класса MyXMLReader
     MyXMLReader();
 	~MyXMLReader(){};
 	/**
@@ -33,13 +35,19 @@ public:
 	*/
     QString openFile(QString fileName);
 	/**
-	*	\brief Функция возврата модулей
-	*	\return Вектор модулей
+	*	\brief Возврат списка модулей
+	*	\return Список модулей
 	*/
     QList<Module*> getModules();
+	/**
+	*	\brief Возвращает таблицу соотвествия имен команд и их заголовков
+	*	\return Таблицу соотвествия имен команд и их заголовков
+	*/
 	QMap<QString,QString> getCommands();
 private:
+	///Таблица соотвествия имен команд и их заголовков
 	QMap<QString,QString> com_map;
+	///Список модулей
 	QList<Module*> modules;
 	/**
 	*	\brief Функция чтения документа
@@ -48,31 +56,36 @@ private:
 	*/
 	bool read(QIODevice *device);
 	/**
-	*	\brief Функция чтения данных документа
+	*	\brief Чтение данных документа
 	*/
     void readXML();
 	/**
-	*	\brief Функция чтения данных модуля
+	*	\brief Чтение данных модуля
 	*	\param parent - указатель на текущий модуль
 	*/
     void readModule(Module* parent);
 	/**
-	*	\brief Функция чтения данных команды
+	*	\brief Чтение данных команды
 	*	\param parent - указатель на текущую команду
 	*/
     void readCommand(Command* parent);
 	/**
-	*	\brief Функция чтения параметра команды
+	*	\brief Чтение параметра команды
 	*	\param parent - указатель на текущий параметр
 	*	\param typeName - тип параметра (параметр команды или элемент матрицы параметра)
 	*/
     void readParam(com_param* parent,QString typeName);
 	/**
-	*	\brief Функция чтения данных
+	*	\brief Чтение данных параметра команды
 	*	\param parent - указатель на текущий параметр команды
 	*	\param name - имя текщего элемента
 	*/
 	void readParamData(com_param* param, QString _name);
+	/**
+	*	\brief Чтение маски параметра команды
+	*	\param parent - указатель на текущий параметр команды
+	*	\param name - имя текщего элемента
+	*/
 	void readParamMask(com_param* param, QString _name);
 	///Синтаксический анализатор
     QXmlStreamReader xml;

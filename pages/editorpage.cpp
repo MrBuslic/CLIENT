@@ -44,10 +44,7 @@ void EditorPage::open()
 		}
 	}
 }
-void EditorPage::callTipShowed(QString _line)
-{
-	ui.callTipShowed(_line);
-}
+
 void EditorPage::check()
 {
 	QStringList errors;
@@ -73,7 +70,7 @@ void EditorPage::checkFiles(const QStringList& filesList)
 		ui.setConnectsToEditor();
 	}
 }
-void EditorPage::setCursorErrorPosition(const QModelIndex &index)
+void EditorPage::errorListItemClick(const QModelIndex &index)
 {
 	QString str = index.data().toString().split(":").at(0);
 	ui.setCursorErrorLine(str.split(" ").at(0).toInt(),str.split(" ").at(2).toInt());

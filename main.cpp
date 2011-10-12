@@ -7,6 +7,9 @@
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
 
+
+
+
 int main(int argc, char *argv[])
 {
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
@@ -78,12 +81,12 @@ int main(int argc, char *argv[])
 	SetEvent(ITCObject::Instance().autoThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);
-	while(!ITCObject::Instance().allTryToConnectFinished())
+	while(!ITCObject::Instance().isConnectedToServer())
 	{
 		QApplication::processEvents();
 	}
 
-	if(!ITCObject::Instance().getServerConnectResult())
+	if(!ITCObject::Instance().getServerConnectionResult())
 		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
 
 	img.getDialog()->close();

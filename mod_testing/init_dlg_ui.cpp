@@ -82,7 +82,7 @@ void init_dlg_ui::NthTestFinished(int N,QString msg)
 		status_lab->hide();
 		progressBar->setHidden(true);
 		progressBar->setValue(progressBar->maximum());
-		ITCObject::Instance().closeIniDial();
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
 	}
 }
 void init_dlg_ui::deleteInitBtn()

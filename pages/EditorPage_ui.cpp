@@ -16,9 +16,9 @@ void EditorPage_ui::setUpDialog()
 	errorList->setMinimumHeight(100);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
+	
+	QWidget	*centralWidget = new QWidget();
 
-
-    centralWidget = new QWidget;
     QGridLayout *gridLayout = new QGridLayout(centralWidget);
 
     tab_widget = new QTabWidget;
@@ -29,7 +29,7 @@ void EditorPage_ui::setUpDialog()
 
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
-
+	
 	QDockWidget* error_dock = new QDockWidget(main);
 	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
 	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
@@ -55,7 +55,7 @@ void EditorPage_ui::setUpDialog()
     createToolBars();
     createStatusBar();
 
-	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(setCursorErrorPosition(QModelIndex)));
+	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(newAct, SIGNAL(triggered()), host_widget, SLOT(newFile()));
 	QObject::connect(openAct, SIGNAL(triggered()), host_widget, SLOT(open()));
 	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(closeTab()));
@@ -63,7 +63,7 @@ void EditorPage_ui::setUpDialog()
 	QObject::connect(saveAsAct, SIGNAL(triggered()), host_widget, SLOT(saveAs()));
 	QObject::connect(exitAct, SIGNAL(triggered()), host_widget, SLOT(close()));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)), host_widget, SLOT(tabChanged(int)));
-    QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(onTabClose(int)));
+    QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab()));
 	QObject::connect(pasteAct, SIGNAL(triggered()), host_widget, SLOT(paste()));
     QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
     QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
@@ -71,20 +71,7 @@ void EditorPage_ui::setUpDialog()
 	QObject::connect(findAct, SIGNAL(triggered()), host_widget, SLOT(findText()));
 }
 
-void EditorPage_ui::onTabClose(int index)
-{
-	int tmp_old_tab = cur_editor;
-	if (index == cur_editor)
-		closeTab();
-	else
-	{
-		cur_editor = index;
-		if (closeTab()&&(tmp_old_tab>index))
-			tmp_old_tab--;
-		//cur_editor = tmp_old_tab;
-		//tab_widget->setCurrentIndex(cur_editor);
-	}
-}
+
 void EditorPage_ui::documentWasModified()
 {
     //setWindowModified(textEditors[cur_editor]->isModified());
@@ -119,15 +106,15 @@ void EditorPage_ui::createActions()
 
     cutAct = new QAction(QIcon(":/images/cut.png"), "Вырезать", main);
     cutAct->setShortcut(QString("Ctrl+X"));
-    cutAct->setStatusTip("Вырезать содержимое текущего выделения в буфер обмена");
+    cutAct->setStatusTip("Вырезать выделеннный текст в буфер");
 
     copyAct = new QAction(QIcon(":/images/copy.png"), "Копировать", main);
     copyAct->setShortcut(QString("Ctrl+C"));
-    copyAct->setStatusTip("Скопировать содержимое текущего выделения в буфер обмена");
+    copyAct->setStatusTip("Скопировать выделеннный текст в буфер");
 
     pasteAct = new QAction(QIcon(":/images/paste.png"), "Вставить", main);
     pasteAct->setShortcut(QString("Ctrl+V"));
-    pasteAct->setStatusTip("Вставить содержимое буфера обмена в текущее выделение");
+    pasteAct->setStatusTip("Вставить содержимое буфера в текущее выделение");
 	
 	checkAct = new QAction(QIcon(":/images/check.png"),"Проверка",main);
 	checkAct->setShortcut(QString("Ctrl+H"));
@@ -310,14 +297,6 @@ void EditorPage_ui::load_java_api()
 		}
 	    api_javascript->prepare();
 	}
-}
-
-void EditorPage_ui::callTipShowed(QString _line)
-{
-	main->activateWindow();
-	int line;
-	int index;
-	textEditors[cur_editor]->getCursorPosition(&line, &index);
 }
 
 void EditorPage_ui::create_editor()

@@ -36,13 +36,13 @@ void MultiComboBox::showPopup()
     QComboBox::showPopup();
 }
 
-bool MultiComboBox::eventFilter(QObject *object, QEvent *event)
+bool MultiComboBox::eventFilter(QObject *obj, QEvent *ev)
 {
-    QMouseEvent* m = static_cast<QMouseEvent*>(event);
+    QMouseEvent* m = static_cast<QMouseEvent*>(ev);
     QModelIndex index = view()->indexAt(m->pos());
     QRect vrect = view()->visualRect(index);
 
-    if(event->type() == QEvent::MouseButtonPress && vrect.contains(m->pos()))
+    if(ev->type() == QEvent::MouseButtonPress && vrect.contains(m->pos()))
     {
         if(m->modifiers() == Qt::ControlModifier)
         {
@@ -65,7 +65,7 @@ bool MultiComboBox::eventFilter(QObject *object, QEvent *event)
     else
     {
       updateSelection();
-      bool ret =  QComboBox::eventFilter(object, event);
+      bool ret =  QComboBox::eventFilter(obj, ev);
       if(model()->rowCount()==defaultItemsCount+1)
       {
           setCurrentText();

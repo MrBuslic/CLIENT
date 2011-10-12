@@ -53,7 +53,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	states_tbl->setFixedHeight(208);
 	states_tbl->setToolTip("Таблица утсройств и их состояний.");
 	
-	verticalLayout = new QVBoxLayout(this);
+	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 
     verticalLayout->addWidget(states_tbl);

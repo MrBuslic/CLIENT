@@ -13,11 +13,10 @@ InDialog::InDialog(QString text, QString _name, QString _reg_limit, QWidget *par
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-	label = new QLabel(text,this);
 	confirm_btn = new QPushButton("Подтвердить");
 	value_field = new QLineEdit(this);
 
-	v_layout->addWidget(label);
+	v_layout->addWidget(new QLabel(text,this));
 	v_layout->addWidget(value_field);
 	v_layout->addWidget(confirm_btn);
 
@@ -64,20 +63,20 @@ void AutoPage_ui::setUpDialog()
     
 	process_dialog = new ProtocolDialog;
 	//Главная "схема страницы"
-	pageLayout = new QVBoxLayout(host_widget);
+	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 	
 	//Дерево модулей (формирование первой строки "схемы страницы")
 	QHBoxLayout* horizontalLayout = new QHBoxLayout();
 	
-	modules_tree_model = new QStandardItemModel;
-	modules_tree_selection_model = new QItemSelectionModel(modules_tree_model);
-	modules_tree = new QTreeView(host_widget);
-	modules_tree->setModel(modules_tree_model);
-	modules_tree->setSelectionModel(modules_tree_selection_model);
-	modules_tree->setHeaderHidden(true);
-	modules_tree->setFont(instruments::firstFont());
-	modules_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	modules_tree->setToolTip("Список ИОК с результатами их выполнения.\nДля обновления нажмите специально предназначенную для этого кнопку.");
+	process_tree_model = new QStandardItemModel;
+	process_tree_selection_model = new QItemSelectionModel(process_tree_model);
+	process_tree = new QTreeView(host_widget);
+	process_tree->setModel(process_tree_model);
+	process_tree->setSelectionModel(process_tree_selection_model);
+	process_tree->setHeaderHidden(true);
+	process_tree->setFont(instruments::firstFont());
+	process_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
+	process_tree->setToolTip("Список ИОК с результатами их выполнения.\nДля обновления нажмите специально предназначенную для этого кнопку.");
 
 	
 	recent_list_model = new QStandardItemModel;
@@ -108,7 +107,7 @@ void AutoPage_ui::setUpDialog()
 	QDockWidget* module_dock = new QDockWidget(main);
 	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	module_dock->setWidget(modules_tree);
+	module_dock->setWidget(process_tree);
 	module_dock->setTitleBarWidget(title_lab);
 	module_dock->titleBarWidget()->setLayout(dock_title_layout);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
@@ -149,12 +148,11 @@ void AutoPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
 	current_process = NULL;
-	timedelegate = new TimeEditDelegate(host_widget);
-	chosen_table->setItemDelegateForColumn(0,timedelegate);
+	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_auto();
 	load_recent_list();
-	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
-	QObject::connect(modules_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
+	QObject::connect(process_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(process_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(recent_list_item_clicked(QModelIndex)));
 }
@@ -194,11 +192,11 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem, Process* process,QStri
 void AutoPage_ui::load_logs_auto()
 {
 	rli_list.clear();
-	modules_tree_model->clear();
+	process_tree_model->clear();
 	updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
 	updateItem->setFlags(Qt::ItemIsEnabled);
-	modules_tree_model->invisibleRootItem()->appendRow(updateItem);
-	readDirWithFiles(processpath,modules_tree_model->invisibleRootItem());
+	process_tree_model->invisibleRootItem()->appendRow(updateItem);
+	readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
 }
 
 
@@ -255,21 +253,21 @@ void AutoPage_ui::load_recent_list()
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
 	QString internalPath = index.data().toString().split("/").at(1);
-	modules_tree->setCurrentIndex(getItemByProcessInternalPath(internalPath.split("+"),modules_tree_model->invisibleRootItem())->index());
+	process_tree->setCurrentIndex(getItemByProcessInternalPath(internalPath.split("+"),process_tree_model->invisibleRootItem())->index());
 	current_process = findProcessByPath(processpath+"/"+internalPath.replace("+","/")+".js");
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
 	QStringList tmp_list = index.data().toString().split("/").at(0).split("+");
-	QStandardItem* curTreeItem = modules_tree_model->itemFromIndex(modules_tree->currentIndex());
+	QStandardItem* curTreeItem = process_tree_model->itemFromIndex(process_tree->currentIndex());
 	curTreeItem = getItemByProcessInternalPath(tmp_list,curTreeItem);
-	modules_tree->setCurrentIndex(curTreeItem->index());
+	process_tree->setCurrentIndex(curTreeItem->index());
 	tree_item_doubleclicked(curTreeItem->index());
 }
 
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 {	
-	if(updateItem == modules_tree_model->itemFromIndex(index))
+	if(updateItem == process_tree_model->itemFromIndex(index))
 		load_logs_auto();
 	if("jsfile"==index.data(Qt::UserRole).toString())
 		current_process = findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
@@ -291,7 +289,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 QStringList AutoPage_ui::selectedProcessesInTree()
 {
 	QStringList processPathList;
-	foreach(QModelIndex index,modules_tree_selection_model->selectedIndexes())
+	foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
 		if("jsfile"==index.data(Qt::UserRole).toString())
 			processPathList.push_back(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
 	return processPathList;
@@ -300,9 +298,9 @@ QStringList AutoPage_ui::selectedProcessesInTree()
 QList<Process*> AutoPage_ui::addProcessToQueue()
 {
 	QList<Process*> processList;
-	if(modules_tree->isActiveWindow())
+	if(process_tree->isActiveWindow())
 	{
-		foreach(QModelIndex index,modules_tree_selection_model->selectedIndexes())
+		foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
 		{
 			if("jsfile"==index.data(Qt::UserRole).toString())
 			{
@@ -324,9 +322,9 @@ QList<Process*> AutoPage_ui::addProcessToQueue()
 }
 
 
-void AutoPage_ui::deleteProcessFromChosenModel(int i)
+void AutoPage_ui::deleteProcessFromChosenModel(int row)
 {
-	chosen_model->removeRow(i);
+	chosen_model->removeRow(row);
 }
 
 void AutoPage_ui::clearChosenModel()
@@ -335,45 +333,30 @@ void AutoPage_ui::clearChosenModel()
 	set_chosen_header();
 }
 
-QString AutoPage_ui::getNameFocusProcess()
-{
-	return chosen_table->currentIndex().row();
-}
-
-
-void AutoPage_ui::changeProcessStatus()
-{
-	if(chosen_model->rowCount()>0)
-	{
-		chosen_model->setData(chosen_model->index(0,1),"Выполняется");
-		chosen_model->setData(chosen_model->index(0,0),QTime(0,0,0,0).toString("hh:mm:ss:zzz"));
-	}
-}
-
 void AutoPage_ui::enableChosenModel()
 {
 	for(int j=0;j<chosen_model->rowCount();j++)
 		for(int i=0;i<chosen_model->columnCount();i++)
 			chosen_model->item(j,i)->setEnabled(true);
 }
-void AutoPage_ui::updateTime(int index)
+void AutoPage_ui::updateTime(int row)
 {
-	QTime time = chosen_model->data(chosen_model->index(index,0),Qt::DisplayRole).toTime();
+	QTime time = chosen_model->data(chosen_model->index(row,0),Qt::DisplayRole).toTime();
 	if(QTime(0,0,0,0).secsTo(time)>0)
 		time = time.addSecs(-1);
-	chosen_model->setData(chosen_model->index(index,0),time.toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row,0),time.toString("hh:mm:ss:zzz"));
 }
 
-void AutoPage_ui::disableProcessTimeDelay(int index)
+void AutoPage_ui::disableProcessTimeDelay(int row)
 {
 	for(int i=0;i<chosen_model->columnCount();i++)
-		chosen_model->item(index,i)->setEnabled(false);
+		chosen_model->item(row,i)->setEnabled(false);
 }
 void AutoPage_ui::addProtocolToTree(const QString& processPath, const QString& protocolName)
 {
 	Process* proc = findProcessByPath(processPath);
 	QString i_path(proc->internalPath+"+"+proc->name);
-	QStandardItem* item = getItemByProcessInternalPath(i_path.split("+"),modules_tree_model->invisibleRootItem());
+	QStandardItem* item = getItemByProcessInternalPath(i_path.split("+"),process_tree_model->invisibleRootItem());
 	makeProtocol(item,proc,proc->internalPath+"+"+proc->name+"_"+protocolName);
 	
 	load_recent_list();
@@ -381,7 +364,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath, const QString& p
 QString AutoPage_ui::makeInternalPathByModelIndex(const QModelIndex& index)
 {
 	QString text = index.data().toString();
-	if(index.parent() != modules_tree->rootIndex())
+	if(index.parent() != process_tree->rootIndex())
 		return makeInternalPathByModelIndex(index.parent())+"/"+text;
 	return text;
 }
@@ -435,18 +418,18 @@ void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, con
 	SetEvent(ITCObject::Instance().inputDataEvent);
 }
 
-QTime AutoPage_ui::getTimeDelay(int i)
+QTime AutoPage_ui::getTimeDelay(int row)
 {
-	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
+	return chosen_model->data(chosen_model->index(row,0),Qt::DisplayRole).toTime();
 }
-void AutoPage_ui::changeCommandstatus(int index,bool status,int time_delay)
+void AutoPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 {
-	if(index>=chosen_model->rowCount())
+	if(row>=chosen_model->rowCount())
 		return;
 	QString str_status;
-	status ? str_status = "Выполняется" : str_status = "Завершено";
-	chosen_model->setData(chosen_model->index(index,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-	chosen_model->setData(chosen_model->index(index,1),str_status);
+	executing ? str_status = "Выполняется" : str_status = "Завершено";
+	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row,1),str_status);
 }
 QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {

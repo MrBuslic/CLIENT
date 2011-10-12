@@ -76,7 +76,7 @@ void init_dialog::no_test_mkpa()
 {
 	accept();
 }
-
+///Функция подтверждения окончания тестирования устройства.
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
 	if(ITCObject::Instance().getModules().count()>0)

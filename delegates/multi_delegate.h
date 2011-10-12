@@ -4,28 +4,38 @@
 #include <QtCore>
 #include <QtGui>
 #include "../tmp/modcompar.h"
-	/**
-	 *	\brief Реализация множественного редактора параметров команды
-	 * 
-	 *	Список редакторов:
-	 *	- Комбинированный управляющий элемент
-	 *	- Строка редактирования
-	 *	- Окошко счетчика для целых чисел
-	 *	- Окошко счетчика для цдествительных чисел
-	 */
 
+/**
+ *!\class HexLineEdit
+ *	\brief Реализация редактора целых чисел
+ * 
+ */
 class HexLineEdit : public QLineEdit
 {
 	Q_OBJECT;
 public: 
-	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF)
-	{
-		connect(this,SIGNAL(textEdited(QString)),this,SLOT(checkMinMax(QString)));
-	}
+	///Конструктор класса HexLineEdit
+	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF){
+		connect(this,SIGNAL(textEdited(QString)),this,SLOT(checkMinMax(QString)));}
+	/**
+	*	\brief Установление максимального допустимого значения
+	*	\param val - максимально допустимое значение
+	*/
 	void setMaxValue(int val){maxVal = val;}
+	/**
+	*	\brief Установление минимального допустимого значения
+	*	\param val - минимально допустимое значение
+	*/
 	void setMinValue(int val){minVal = val;}
+	/**
+	*	\brief Возврат текущего значения
+	*	\return Текущее значение
+	*/
 	int getValue(){return value;}
 private:
+	/**
+	*	\brief Задание текущего значения по заданным ограничениям
+	*/
 	void limit()
 	{
 		if(value<minVal)
@@ -33,10 +43,16 @@ private:
 		if(value>maxVal)
 			value = maxVal;
 	}
+	///Текущее значение
 	int value;
+	///Максимально допустимое значение
 	int maxVal;
+	///Минимально допустимое значение
 	int minVal;
 public slots:
+	/**
+	*	\brief Проверка введенных данных заданному шаблону
+	*/
 	void checkMinMax(const QString& text)
 	{
 		QRegExp rx("^[0][x].*");
@@ -54,12 +70,23 @@ public slots:
 		}
 	}
 };
-
+/**
+ *!\class MultiDelegate
+ *	\brief Реализация мультитипового редактора параметров команды
+ * 
+ *	Список редакторов:
+ *	- Комбинированный управляющий элемент
+ *	- Строка редактирования
+ *	- Окошко счетчика для целых чисел
+ *	- Окошко счетчика для дествительных чисел
+ *  - Внешнее окно ввода матрицы
+ */
 class MultiDelegate : public QItemDelegate
 {
     Q_OBJECT
  
 public:
+	///Конструктор класса MultiDelegate
 	MultiDelegate(QObject *parent=0):QItemDelegate(parent)
 	{
 		paramSingleMode = false;
@@ -68,19 +95,18 @@ public:
 		rowsInputMask = new QStringList();
 		rowsValidator = new QStringList();
 	}
-	~MultiDelegate()
-	{
-		delete data;
-	}
+	~MultiDelegate(){delete data;}
+	///Текущий индекс параметра
 	int i;
 	/**
 	 *	\brief Добавление параметра команды в список редактора
-	 * 
+	 *
 	 *	По набору данных из параметра выбирается наиболее подходящий редактор.
-	 *	Данные текущего выбранного параметра подгружаются в редактор.
+	 *	Данные текущего выбранного параметра подгружаются в окно редактирования.
+	 *	\param _params - список параметров
 	 *	
 	 */
-	void setParam(QList<com_param*>* _param);
+	void setParam(QList<com_param*>* _params);
 	/**
 	*	\brief Функция создания редактора
 	*	\param parent - указатель на родителя компонента
@@ -124,34 +150,32 @@ public:
 		paramIndex = _paramIndex;
 	}
 	/**
-	*	\brief Возвращает массив значений, заданных с помощью редактора
+	*	\brief Возврат массива значений, заданных с помощью редактора
 	*	\return массив значений
 	*/
 	QVariantList returnData() const;
 	/**
-	*	\brief Функция задания значений по умолчанию
+	*	\brief Задания значений по умолчанию
 	*	\param values - массив значений
 	*/
 	void setDefaultData(QAbstractItemModel *model,const QVariantList& values);
+	/**
+	*	\brief Задание значения элементу модели средства отображения
+	*	\param model - модель средства отображения
+	*	\param value - значение
+	*	\param index - индекс в модели средства отображения
+	*/
 	void setData(QAbstractItemModel *model,QVariant value,const QModelIndex& index);
-	void adjustDataLenght(int row)
-	{
-		if(row>data->count())
-		{
-			data->push_back(QVariant());
-			rowsInputMask->push_back("");
-			rowsValidator->push_back(".*");
-
-		}
-		else
-		{
-			data->removeAt(row);
-			rowsInputMask->removeAt(row);
-			rowsValidator->removeAt(row);
-		}
-	}
+	/**
+	*	\brief Изменение размера внутреннего массива данных 
+	*	исходя из количества строк в модели средства отображения
+	*	\param row - номер строки в окне ввода матрицы
+	*/
+	void adjustDataLenght(int row);
 private:
+	///Маска ввода данных матрицы
 	QStringList* rowsInputMask;
+	///Список текущих применяемых валидаторов Формируется исходя из маски ввода
 	QStringList* rowsValidator;
 	///Массив редактируемых данных
 	QVariantList* data;
@@ -162,10 +186,24 @@ private:
 	///Вектор указателей параметров
 	QList<com_param*>* params;
 signals:
+	/**
+	*	\brief Сигнал изменения данных
+	*	\param model - модель средства отображения
+	*	\param index - индекс модели средства отображения
+	*/
 	void changeData(QAbstractItemModel* model,const QModelIndex& index) const;
-	void blocked(bool block) const;
+	/**
+	*	\brief Сигнал необходимости вывода на экран окна для ввода матрицы
+	*	\param param - параметр, для которого вводится матрица
+	*	\param value - предыдущее значение параметра
+	*/
 	void needShowTable(com_param* param,QVariant value) const;
 public slots:
+	/**
+	*	\brief Смена валидатора исходя из маски ввода при изменении данных
+	*	\param model - модель средства отображения
+	*	\param index - индекс модели средства отображения
+	*/
 	void setRowMask(QAbstractItemModel* model,const QModelIndex& index);
 };
 

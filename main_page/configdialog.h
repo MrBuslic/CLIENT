@@ -5,6 +5,7 @@
 #include "../logs/logs_model.h"
 
 /**
+ *!\class ConfigDialog
  *	\brief Главное окно приложения
  *
  *	Главное окно содержит список режимов и предоставляет возможность их(режимов) смены.
@@ -14,16 +15,39 @@ class ConfigDialog : public QWidget
     Q_OBJECT
 
 public:
+	///Конструктор класса ConfigDialog
     ConfigDialog(QWidget* parent = 0);
 	~ConfigDialog();
+	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 signals:
+	/*
+	* \brief Сигнал обновления списка ИОК
+	*/
 	void updateTree();
+	/**
+	*	\brief Сигнал вкл/выкл кнопки "Возврат к процессу"
+	*	\param status - флаг включения
+	*/
 	void retBtnStatus(bool status);
+	/**
+	*	\brief Сигнал принудительного перехода на страницу редактора с последующей проверкой переданных файлов на ошибки
+	*	\param files - список файлов
+	*/
 	void toEPAndCheckFiles(QStringList files);
 public slots:
+	/**
+	*	\brief Зажать кнопку аварийной остановки
+	*/
 	void emergency_btn_pressed();
+	/**
+	*	\brief Отпустить кнопку аварийной остановки
+	*/
 	void emergency_btn_released();
+	/**
+	*	\brief Смена режима(страницы пользовательского интерфейса)
+	*	\param name - имя страницы пользовательского интерфейса
+	*/
 	void toPage(QString pageName);
 	 /**
 	 *	\brief Тестирование МКПА после запуска

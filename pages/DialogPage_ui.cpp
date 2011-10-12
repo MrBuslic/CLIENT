@@ -23,7 +23,7 @@ void DialogPage_ui::setUpDialog()
 	/////////////////////////////
     
 	//Главная "схема страницы"
-	pageLayout = new QVBoxLayout(host_widget);
+	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 
 	modules_tree_model = new QStandardItemModel;
 	modules_tree_selection_model = new QItemSelectionModel(modules_tree_model);
@@ -126,8 +126,7 @@ void DialogPage_ui::setUpDialog()
 	current_command = NULL;
 	
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
-	timedelegate = new TimeEditDelegate(host_widget);
-	chosen_table->setItemDelegateForColumn(0,timedelegate);
+	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_dialog();
 	QObject::connect(searchEdit,SIGNAL(finishSearch(QString)),host_widget,SLOT(finishSearh(QString)));
 	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -291,7 +290,6 @@ void DialogPage_ui::tree_item_clicked(const QModelIndex &index)
 	renew_list(tmp_module);
 }
 
-//рекурсивный поиск пути из корня и выдача указателя найденного модуля
 Module* DialogPage_ui::find_module(const QModelIndex &index)
 {
 	QModelIndex tmp_index;
@@ -336,9 +334,9 @@ void DialogPage_ui::addCommandToQueue(QString name)
 		chosen_model->invisibleRootItem()->appendRow(chosen_list);
 }
 
-void DialogPage_ui::deleteCommandFromChosenModel(int n)
+void DialogPage_ui::deleteCommandFromChosenModel(int row)
 {
-	chosen_model->removeRow(n);
+	chosen_model->removeRow(row);
 }
 
 void DialogPage_ui::clearChosenModel()
@@ -361,19 +359,19 @@ QList<int> DialogPage_ui::getIndexFocusCommandFromChosenModel()
 	return list;
 }
 
-QTime DialogPage_ui::getTimeDelay(int i)
+QTime DialogPage_ui::getTimeDelay(int row)
 {
-	return chosen_model->data(chosen_model->index(i,0),Qt::DisplayRole).toTime();
+	return chosen_model->data(chosen_model->index(row,0),Qt::DisplayRole).toTime();
 }
 
-void DialogPage_ui::changeCommandstatus(int index,bool status,int time_delay)
+void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 {
-	if(index>=chosen_model->rowCount())
+	if(row>=chosen_model->rowCount())
 		return;
 	QString str_status;
-	status ? str_status = "Выполняется" : str_status = "Завершено";
-	chosen_model->setData(chosen_model->index(index,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-	chosen_model->setData(chosen_model->index(index,1),str_status);
+	executing  ? str_status = "Выполняется" : str_status = "Завершено";
+	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row,1),str_status);
 }
 void DialogPage_ui::enableChosenModel()
 {
@@ -389,10 +387,10 @@ void DialogPage_ui::updateTime(int index)
 	chosen_model->setData(chosen_model->index(index,0),time.toString("hh:mm:ss:zzz"));
 }
 
-void DialogPage_ui::disableCommandTimeDelay(int index)
+void DialogPage_ui::disableCommandTimeDelay(int row)
 {	
 	for(int i=0;i<chosen_model->columnCount();i++)
-		chosen_model->item(index,i)->setEnabled(false);
+		chosen_model->item(row,i)->setEnabled(false);
 }
 
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)

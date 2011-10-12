@@ -5,88 +5,230 @@
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
 #include "../common_functions/instruments.h"
+///Список сокращений:
+///ИПП - интерфейс прикладного программирования
 
+
+/**
+ *!\class EditorPage_ui
+ *	\brief Реализация интерфейса пользователя страницы редактора
+ *	
+ *	
+ */
 class EditorPage_ui
 {
 public:
+	///Конструктор класса EditorPage_ui
 	EditorPage_ui(QWidget *parent = 0);
-	QWidget* host_widget;
+	/**
+	 *	\brief Настройка графического интерфейса
+	 *
+	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 */
 	void setUpDialog();
 private:
+	///Главное окно
+	QWidget* host_widget;
+	///Поле поиска
 	QLineEdit* findField;
+	///Тип таблица связи имен файлов и с ошибками
 	QMap<QString,QStringList> strMap;
+	///Список ошибок
 	QListView* errorList;
+    ///Модель элементов списка ошибок
 	QStandardItemModel* error_model;
-	QString filename;
+	/**
+	*	Меню "Файл" 
+	*	Состоит из следующих элементов:
+	*	- Новый(Создать новый файл)
+	*	- Открыть(Oткрыть существующий файл)
+	*	- Закрыть(Закрыть текущий файл)
+	*	- Сохранить(Сохранить файл на диске)
+	*	- Сохранить как(Сохранить файл под другим именем)
+	*	- Выход(Выход из приложения)
+	*/
     QMenu *fileMenu;
+	/**
+	*	Меню "Правка" 
+	*	Состоит из следующих элементов:
+	*	- Вырезать(Вырезать выделеннный текст в буфер)
+	*	- Копировать(Скопировать выделеннный текст в буфер)
+	*	- Вставить(Вставить содержимое буфера в текущее выделение)
+	*	- Проверка(Проверить содержимое текущего файла на ошибки)
+	*	- Поиск(Поиск в файле)
+	*/
     QMenu *editMenu;
+	///Панель инструментов с элементами меню "Файл"
     QToolBar *fileToolBar;
+	///Панель инструментов с элементами меню "Правка"
     QToolBar *editToolBar;
-    QWidget *centralWidget;
-    QGroupBox *groupBox;
-    QRadioButton *radioButton;
-    QRadioButton *radioButton_2;
+	///Лексический анализатор С++
     QsciLexerCPP *lexer_cpp;
+	///Лексический анализатор JS
     QsciLexerJavaScript *lexer_javascript;
+	///ИПП С++
     QsciAPIs *api_cpp;
+	///ИПП JS
     QsciAPIs *api_javascript;
+	///Набор редакторов кода. По одному на каждую вкладку с файлом.
 	QList<QsciScintilla*> textEditors;
+	///Список имен файлов, открытых в редакторах
     QStringList filenames;
+	///Список отображаемых имен файлов,  в редакторах
     QStringList show_filenames;
+	///Главное управляющее окно
 	QMainWindow* main;
-	QAction *findAct;
+	///Операция создания нового файла
 	QAction *newAct;
+	///Операция открытия существующего файл
     QAction *openAct;
+	///Операция закрытия текущего файл
     QAction *closeAct;
+	///Операция сохранения файла на диске
     QAction *saveAct;
+	///Операция сохранения файла под другим именем
     QAction *saveAsAct;
+	///Операция выхода из приложения
     QAction *exitAct;
+	///Операция вырезки выделенного текста в буфер
     QAction *cutAct;
+	///Операция копирования выделенного текста в буфер
     QAction *copyAct;
+	///Операция вставки содержимого буфера в текущее выделение
     QAction *pasteAct;
+	///Операция проверки содержимого текущего файла на ошибки
 	QAction *checkAct;
+	///Операция поиска в файле
+	QAction *findAct;
+	///Гарфический элемент со вкладками графических элементов
 	QTabWidget *tab_widget;
+	///Текущий индекс редактора
     int cur_editor;
+	/**
+	 *	\brief Создание операций
+	 */
     void createActions();
+	/**
+	 *	\brief Создание меню
+	 */
     void createMenus();
+	/**
+	 *	\brief Создание панелей инструментов
+	 */
     void createToolBars();
+	/**
+	 *	\brief Создание строки текущего состояния
+	 */
     void createStatusBar();
-    void readSettings();
-    void writeSettings();
+	/**
+	 *	\brief Сохранение файла
+	 *	\param fileName - имя файла
+	 *	\return Успешность операции сохранения
+	 */
     bool saveFile(const QString &fileName);
+	/**
+	 *	\brief Задание текущего файла
+	 *	Переключается на открытый файл с таким именем, иначе создается пустой файл
+	 *	\param fileName - имя файла
+	 */
     void setCurrentFile(const QString &fileName);
+	/**
+	 *	\brief Выдает имя файла с символом модификации "*", если он изменялся после сохранения
+	 *	\param fileName - имя файла
+	 *	\return Новое имя файла
+	 */
     QString formDisplayFile(const QString &fileName);
+	/**
+	 *	\brief Возврат имени файла по его полному имени
+	 *	\param fullFileName - полное имя файла
+	 *	\return Имя файла
+	 */
     QString strippedName(const QString &fullFileName);
+	/**
+	 *	\brief Загрузка списка доступных функций в ИПП JS
+	 */
     void load_java_api();
+	/**
+	 *	\brief Создание редактора
+	 */
     void create_editor();
+	/**
+	 *	\brief Отключение операций
+	 */
 	void disableActs();
 public:
+	/**
+	 *	\brief Вывод сообщения с предложением сохранить файл,если файл не был сохранен после последних изменений
+	 *	\return Результат подтверждения
+	 */
 	bool maybeSave();
+	/**
+	 *	\brief Создание списка ошибок
+	 */
 	void makeErrorList();
-	void setFileErrors(const QString& fileName,const QStringList& errors)
-	{
-		strMap.insert(fileName,errors);
-	}
-	void EditorPage_ui::removeFileErrors(const QString& fileName)
-	{
-		strMap.remove(fileName);
-	}
-	QString getFindFieldText()
-	{
-		return findField->text();
-	}
+	/**
+	 *	\brief Привязка списка ошибок к имени файла
+	 *	\param fileName - имя файла
+ 	 *	\param errors - список ошибок
+	 */
+	void setFileErrors(const QString& fileName,const QStringList& errors){strMap.insert(fileName,errors);}
+	/**
+	 *	\brief Очистка списка ошибок файла
+	 *	\param fileName - имя файла
+	 */
+	void removeFileErrors(const QString& fileName){strMap.remove(fileName);}
+	/**
+	 *	\brief Возврат содержимого поля поиска
+	 *	\return Содержимое поля поиска
+	 */
+	QString getFindFieldText(){return findField->text();}
+	/**
+	 *	\brief Возврат имени текущего редактируемого файла
+	 *	\return Имя текущего редактируемого файла
+	 */
 	QString getCurrentFileName();
+	/**
+	 *	\brief Создание пустого файла
+	 */
 	void newFile();
-    bool closeTab();
+	/**
+	 *	\brief Сохранение файла на диск
+	 */
     bool save();
+	/**
+	 *	\brief Сохранение файла под новым именем
+	 */
     bool saveAs();
+	/**
+	 *	\brief Загрузка содержимого файла в редактор
+	 */
 	void loadFile(QFile* file);
+	/**
+	*	\brief Подсветка изменения файла после последнего сохранения
+	*/
     void documentWasModified();
-    void callTipShowed(QString _line);
+	/**
+	*	\brief Смена вкладки
+	*	\param index - номер вкладки
+	*/
 	void tabChanged(int index);
-	void onTabClose(int index);
+	/**
+	 *	\brief Закрытие вкладки
+	 *	\param index - номер вкладки
+	 */
+	 bool closeTab();
+	/**
+	 *	\brief Возврат указателя на текущий редактор
+	 *	\return Указатель на текущий редактор
+	 */
 	QsciScintilla* getCurrentTextEditor();
-	QWidget* getErrorListPointer(){return static_cast<QWidget*>(errorList);}
+	/**
+	 *	\brief Подключение обработчиков сигналов редактора
+	 */
 	void setConnectsToEditor();
+	/**
+	 *	\brief Перевод курсора на место ошибки
+	 *	Переход происходит после нажатия на строку из списка ошибок
+	 */
 	void setCursorErrorLine(int line,int column);
 };

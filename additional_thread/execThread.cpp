@@ -43,28 +43,16 @@ void mainExecThread::run()
 		comappLib::MApplication srv;
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
-		//while(srv.isNull())
-		//{
-		//	ask_reconnect a(0, "сервер");
-		//	a.exec();
-		//	if(a.result() == QDialog::Accepted)
-		//		srv.setControl(con_str);
-		//	if(a.result() == QDialog::Rejected)
-		//		break;
-		//	if(a.result() == 2)
-		//		flag = false;
-		//}
 		
 #ifdef FAST_CONNECT_SERVER
 		srv.setControl(con_str);
 #endif
-		ITCObject::Instance().setServerConnectResult(!srv.isNull());
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		ITCObject::Instance().setModules(srv.Modules());
 		ITCObject::Instance().setOptModules(srv.Modules());
 		ITCObject::Instance().setDepModules(srv.Modules());
-		ITCObject::Instance().acceptConnection();
+		ITCObject::Instance().acceptConnectionToServer(!srv.isNull());
 
 		while(flag)
 		{
@@ -397,7 +385,6 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
 											devicesStatus(CreateEventA(0,false,false,"Status")),
 											inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
-											debuggerIsTouched(CreateEventA(0,true,false,"DebuggerIsTouchedEvent")),
 											backToAM(CreateEventA(0,false,false,"BackToAM")),
 											allConnections(false)
 
@@ -506,4 +493,9 @@ void DataStructure::sendDepModules()
 {
 	main_th.setMode(mth_exe_mode::SET_DEP_MODULES);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
+void DataStructure::acceptConnectionToServer(bool _result)
+{
+	allConnections = true;
+	scResult = _result;
 }

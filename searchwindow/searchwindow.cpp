@@ -62,7 +62,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 }
 QMenu* SearchBox::makeMenu()
 {
-	menu = new QMenu();
+	QMenu* menu = new QMenu();
 	reg_act = new QAction("С учетом регистра",menu);
 	reg_act->setCheckable(true);
 	full_act = new QAction("Слово целиком",menu);

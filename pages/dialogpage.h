@@ -7,21 +7,24 @@
 
 
 /**
+ *!\class DialogPage
  *	\brief Страница диалогового режима работы СПО МКПА
  */
 class DialogPage : public base_page
 {
 	Q_OBJECT
 public:
+	///Конструктор класса DialogPage
     DialogPage(QWidget *parent = 0);
 private:
 	///Подтверждение выполнения команды
 	bool noNotification;
+	///Флаг исполнения
 	bool executed;
+	///Текущий индекс исполняемой директивы
 	int ec_ind;
-	QTime tmp_time;
+	///Текущий индекс редактируемой комманды(из очереди)
 	int currentEditCommandFromQueue;
-	bool editQueueCommand;
 	///Очередь директив на исполнение
 	QList<CCommand*> commandQueue;
 	///Настройка графического интерфейса страницы
@@ -31,18 +34,42 @@ private:
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
 	/**
-	*	\brief Функция создания пустой команды
-	*	Параметры команды доступны для редактирования в таблице.
-	*	Если очередь пуста команда, добавляется в очередь
+	*	\brief Функция создания пустой директивы
+	*	Параметры директивы доступны для редактирования в таблице.
+	*	Если очередь пуста, директива добавляется в очередь(но не в таблицу очереди)
 	*/
 	bool makeEmptyCommand();
 signals:
+	/**
+	*	\brief Сигнал вкл/выкл кнопок "Сохранить", "Загрузить"
+	*	\param status - флаг включения
+	*/
 	void changeButtonsStatus(bool status);
+	/**
+	*	\brief Сигнал вкл/выкл кнопки "Возврат к процессу"
+	*	\param status - флаг включения
+	*/
 	void retBtnStatus(bool status);
+	/**
+	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
+	*/
 	void changeExeBtnStatus();
 public slots:
+	/**
+	*	\brief Обаботка сигнала необходимости вывода на экран окна для ввода матрицы
+	*	\param param - параметр, для которого вводится матрица
+	*	\param value - предыдущее значение параметра
+	*/
 	void showTable(com_param* param,QVariant value);
+	/**
+	*	\brief Обработка редактирования времени выполнения диретивы из таблицы
+	*	\param row - номер строки в таблице очереди
+	*/
 	void exeTimeChanged(int row);
+	/**
+	*	\brief Завершение выполнения директив
+	*	Запускает выполнение следующей директивы, если осталишь еще не исполненные
+	*/
 	void finishComExec();
 	/**
 	*	\brief Функция обновления времени задержки директивы 
@@ -77,7 +104,7 @@ public slots:
 	*/
 	void load_btn_clicked();
 	/**
-	*	\brief Функция возврата в автоматический режим
+	*	\brief Возврат к процессу автоматического режима
 	*/
 	void return_btn_clicked();
 	/**
@@ -104,7 +131,11 @@ public slots:
 	*	\brief Функция обработки изменений таблицы редактирования параметров
 	*/
 	void commandDataChange();
-	void finishSearh(QString str);
+	/*
+	*	\brief Обработка выбора директивы из меню поиска
+	*	\param com_name - имя выбранной директиы
+	*/
+	void finishSearh(QString com_name);
 };
 
 #endif

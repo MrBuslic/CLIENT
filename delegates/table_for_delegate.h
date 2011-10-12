@@ -4,28 +4,32 @@
 #include <QtGui>
 #include "multi_delegate.h"
 /**
+*!\class TableForDelegate
 *	\brief Окно ввода данных для матриц, используется в мульти редакторе параметров директивы
 */
 class TableForDelegate: public QDialog
 {
 	Q_OBJECT
 public:
+	///Конструктор класса TableForDelegate
 	TableForDelegate(QWidget *_parent=0);
 	/**
-	*	\brief Функция возвращения даты
+	*	\brief Возврат реальных значений элементов матрицы
+	*	\return Реальные значения элементов матрицы
 	*/
 	QVariantList returnData();
 	/**
-	*	\brief Функция возвращения даты
+	*	\brief Возврат отображаемых значения элементов для отображения матрицы в основной модели
+	*	\return Отображаемые значения элементов матрицы
 	*/
 	QVariantList returnDataForModel();
 	/**
 	*	\brief Функция установки данных для окна
+	*	\param param - параметр для которого вводится матрица
+	*	\param value - список значений элементов матрицы по умолчанию
 	*/
 	void setData(com_param* param, const QVariant& value);
 private:
-	//Скрываемая при отсутствии ключа надпись
-	QLabel* label;
 	///Таблица ввода данных матрицы
 	QTableView* tv;
 	///Поле ввода ключа для матрицы
@@ -38,25 +42,27 @@ private:
 	QPushButton* removeButton;
 	///кнопка подтверждения окончания ввода данных
 	QPushButton* acceptButton;
-	///Возвращаемая строка с введенными данными
+	///Отображаемые значения элементов матрицы
 	QVariantList ret_model_values;
+	///Реальные значения элементов матрицы
 	QVariantList ret_values;
 	/**
 	*	\brief Добавление строки с данными
 	*	Используется при редактировании директив
+	*	\param defaultData - данные
 	*/
 	void addRowWithData(const QVariant& defaultData);
 public slots:
 	/**
-	*	\brief Функция обработки нажатия кнопки добавить строку
+	*	\brief Обработка нажатия кнопки добавить строку
 	*/
 	void addRow();
 	/**
-	*	\brief Функция формирования выходных данных для редактируемого параметра
+	*	\brief Формирование выходных данных для редактируемого параметра
 	*/
 	void setReturnData();
 	/**
-	*	\brief Функция обработки нажатия кнопки удалить строку
+	*	\brief Обработка нажатия кнопки удалить строку
 	*/
 	void removeRow();
 };

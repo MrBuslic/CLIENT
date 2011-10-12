@@ -3,17 +3,24 @@
 #include <QtGui>
 #include <QtCore>
 #include "../common_functions/instruments.h"
-
+/**
+ *!\class MyLoadImage
+ *	\brief Стартовое окно ожидая подключения к серверу
+ */
 class MyLoadImage
 {
 private:
+	///Главное диалоговое коно
 	QDialog*  startDialog;
+	///Титульная строка главного диалогового окна
 	QLabel* lab;
 public:
-	QWidget* getDialog()
-	{
-		return static_cast<QWidget*>(startDialog);
-	}
+	/**
+	 *	\brief Возврат указателя на главное диалоговое окно
+	 *	\return Указатель на главное диалоговое окно
+	 */
+	QWidget* getDialog(){return static_cast<QWidget*>(startDialog);}
+	///Конструктор класса MyLoadImage
 	MyLoadImage()
 	{
 		startDialog = new QDialog(0,Qt::SplashScreen);
@@ -35,6 +42,10 @@ public:
 		v_layout->addWidget(label);
 		startDialog->setStyleSheet("background: white");
 	}
+	/**
+	 *	\brief Задание титульной строки
+	 *	\param newText - новый текст титульной строки
+	 */
 	void setLabelText(QString newText){lab->setText(newText);}
 };
 #endif
