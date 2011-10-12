@@ -6,9 +6,6 @@ base_page::base_page(QWidget* parent) : QWidget(parent)
 
 base_page::~base_page()
 {
-	///Че-то еррорит иногда
-	foreach(WIDGETS_POS p, w_list)
-		delete Loki::Field<0>(p);
 }
 
 void base_page::AddWidgetsToPanel()

@@ -31,9 +31,10 @@ bool DialogPage::makeEmptyCommand()
 	
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
+			///Если директива успешна создалась добавить её в очередь, иначе очистить выделенную память
 	if(prc->com!=NULL && ui.getChosenModelCount()==0)
 	{
-		commandQueue.clear();
+ 		commandQueue.clear();
 		commandQueue.push_back(prc);
 		return true;
 	}

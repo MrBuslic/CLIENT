@@ -12,7 +12,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	connect(parent,SIGNAL(updateTree()),this,SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new control_group_auto(this); 
+	Loki::Field<0>(w_list.back()) = new control_group_auto(this);
 	Loki::Field<1>(w_list.back()) = 1;
 
 	connect(ui.getChosenSelectionModel(),SIGNAL(selectionChanged(QItemSelection,QItemSelection)),this,SLOT(setDebugStatus()));
