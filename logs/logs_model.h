@@ -31,7 +31,9 @@ public:
 	~Logs_Model()
 	{
 		timer->stop();
+		saveLogsToFile();
 		log_file->close();
+		saveProtocolsToFile();
 		protocol_file->close();
 	};
 

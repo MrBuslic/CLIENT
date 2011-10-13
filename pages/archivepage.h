@@ -2,6 +2,21 @@
 #define ARCHIVEPAGE_H
 #include "ArchivePage_ui.h"
 #include "base_page.h"
+#include "../delegates/time_edit_delegate.h"
+
+class DateTimeFilterPanel: public QGroupBox
+{
+	Q_OBJECT
+public:
+	DateTimeFilterPanel(QWidget* _parent=0);
+private:
+	QCheckBox *from_box;
+	QCheckBox *until_box;
+	QCheckBox *include_box;
+	QDateTimeEdit *from_edit;
+	QDateTimeEdit *until_edit;
+	QLineEdit* search_field;
+};
 
 class ArchivePage: public base_page
 {

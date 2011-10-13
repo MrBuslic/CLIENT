@@ -219,7 +219,7 @@ void DialogPage::save_btn_clicked()
 			QFile file(fileName);
 			file.open(QIODevice::WriteOnly);
 			QTextStream out(&file);
-			out.setCodec("cp1251");
+			out.setCodec("UTF-8");
 			QString str;
 			for(int i=0; i<commandQueue.count();i++)
 			{

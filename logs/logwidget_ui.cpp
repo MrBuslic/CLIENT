@@ -113,7 +113,7 @@ void LogView::scrollListToBot()
 		scrollToBottom();
 }
 
-Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox()
+Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList)
 {
 	LogView* logsList = static_cast<LogView*>(_logsList);
 

@@ -1,6 +1,6 @@
 #include "logs_model.h"
 
-Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),addedProtocolsCount(0),limitVirtualRows(100)
+Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),addedProtocolsCount(0),limitVirtualRows(50)
 {
 	mutex = new QMutex();
 	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
@@ -22,7 +22,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	timer = new QTimer(this);
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
-	timer->setInterval(60000);
+	timer->setInterval(30000);
 };
 
 int Logs_Model::rowCount(const QModelIndex &parent) const
@@ -64,9 +64,9 @@ void Logs_Model::saveProtocolsToFile()
 void Logs_Model::addLog(const QVariant &value)
 {
 	addedLogsCount++;
-	if(addedLogsCount=limitVirtualRows)
-		saveLogsToFile();
 	log_file->write("\n"+value.toByteArray());
+	if(addedLogsCount==limitVirtualRows)
+		saveLogsToFile();
 	logs.append(value.toString());
 	if(logs.count()>2000)
 		logs.removeAt(0);
@@ -76,9 +76,9 @@ void Logs_Model::addLog(const QVariant &value)
 void Logs_Model::addProtocol(const QVariant& value)
 {
 	addedProtocolsCount++;
-	if(addedProtocolsCount=limitVirtualRows)
-		saveProtocolsToFile();
 	protocol_file->write("\n"+value.toByteArray());
+	if(addedProtocolsCount==limitVirtualRows)
+		saveProtocolsToFile();
 	protocols.append(value.toString());
 	if(protocols.count()>2000)
 		protocols.removeAt(0);

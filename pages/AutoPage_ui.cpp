@@ -105,7 +105,6 @@ void AutoPage_ui::setUpDialog()
 	main->setFixedHeight(230);
 	main->setMinimumWidth(700);
 	QDockWidget* module_dock = new QDockWidget(main);
-	module_dock->setAllowedAreas(Qt::LeftDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(process_tree);
 	module_dock->setTitleBarWidget(title_lab);

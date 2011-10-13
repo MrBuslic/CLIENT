@@ -44,9 +44,9 @@ void mainExecThread::run()
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 		
-#ifdef FAST_CONNECT_SERVER
+//#ifdef FAST_CONNECT_SERVER
 		srv.setControl(con_str);
-#endif
+//#endif
 
 		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
 		ITCObject::Instance().setModules(srv.Modules());
@@ -159,7 +159,6 @@ void AutoExecThread::run()
 	fs_map.insert("ÂÂÅÑÒÈ",AutoExecThread::inInform);
 	fs_map.insert("ÂÛÂÅÑÒÈ",AutoExecThread::printText);
 	fs_map.insert("ALT",AutoExecThread::alternative);
-
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	this_engine = new QScriptEngine() ;
@@ -311,7 +310,8 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, values.at(0).toString()),Q_ARG(QString, values.at(1).toString()),Q_ARG(QString, values.at(2).toString()));
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
 	ITCObject::Instance().readRes(res,QString());
-	eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
+	ctx->thisObject().setProperty(ctx->argument(1).toString(),res.toString());
+	//eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
 	
 	return true;
 }

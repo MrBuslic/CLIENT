@@ -13,7 +13,6 @@
 int main(int argc, char *argv[])
 {
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
-
 	::CoInitialize(0);
 
 	QApplication app(argc, argv);
@@ -21,7 +20,6 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-
 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
@@ -49,9 +47,9 @@ int main(int argc, char *argv[])
 		con_str = QString(argv[2]);
 	}
 	con_str += QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-#ifdef FAST_CONNECT_MONITOR
+//#ifdef FAST_CONNECT_MONITOR
 	monitorchik.setControl(con_str);
-#endif
+//#endif
 	while(monitorchik.isNull())
 	{
 

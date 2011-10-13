@@ -57,7 +57,6 @@ void DialogPage_ui::setUpDialog()
 	c_layout->setMargin(0);
 	
 	QDockWidget* module_dock = new QDockWidget;
-	module_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(cwidget);
 	QWidget* lTitleBar = module_dock->titleBarWidget();
