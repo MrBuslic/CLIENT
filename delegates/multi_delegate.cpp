@@ -2,6 +2,7 @@
 #include "MultiComboBox.h"
 #include "../common_functions/instruments.h"
 #include <windows.h>
+
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	
@@ -40,17 +41,30 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->param_type == "целое")
 	{
+		QRegExp rx("^[0][x].*");
+		int base;
 		instruments::setKeyBoardLanguage("eng");
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(params->at(i)->leftlimit!="")
-			editor->setMinValue(params->at(i)->leftlimit.toInt(0,16));
+		{
+			rx.exactMatch(params->at(i)->leftlimit) ? base =	16 : base = 10;
+			editor->setMinValue(params->at(i)->leftlimit.toInt(0,base));
+		}
 		if(params->at(i)->rightlimit!="")
-			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,16));
+		{
+			rx.exactMatch(params->at(i)->rightlimit) ? base =	16 : base = 10;
+			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,base));
+		}
 		if(data->at(i) != "")
-			editor->setText(QString::number(index.data(i).toInt(), 16).toUpper());
-		else
-			if(params->at(i)->default_value != "")
-				editor->setText(QString::number(params->at(i)->default_value.toInt(), 16).toUpper());
+		{
+			rx.exactMatch(data->at(i).toString()) ? base =	16 : base = 10;
+			editor->setText(QString::number(index.data(i).toInt(), base).toUpper());
+		}
+		else if(params->at(i)->default_value != "")
+			{
+				rx.exactMatch(params->at(i)->default_value) ? base =	16 : base = 10;
+				editor->setText(QString::number(params->at(i)->default_value.toInt(), base).toUpper());
+			}
 		return editor;
 	}
 	if(params->at(i)->param_type == "вещественное")
@@ -84,6 +98,37 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	return editor;
 }
 
+bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList& values)
+{
+	if(values.count()==0)
+		return false;
+	bool isValid = false;
+	if(type == "строка")
+		return true;
+	if(type == "целое")
+	{
+		QRegExp rx("^[0][x].*");
+		foreach(QString val,values)
+		{
+			int base; 
+			rx.exactMatch(val) ? base =	16 : base = 10;
+			val.toInt(&isValid,base);
+			if(!isValid)
+				break;
+		}
+	}
+	if(type == "вещественное")
+	{
+		foreach(QString val,values)
+		{
+			val.toDouble(&isValid);
+			if(!isValid)
+				break;
+		}
+	}
+	return isValid;
+}
+
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
@@ -99,6 +144,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	{
 		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
 		comboBox->insertItems(0,params->at(i)->fix_values);
+		
 		return;
 	}
 	if(params->at(i)->param_type == "булево")
@@ -159,6 +205,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	if(params->at(i)->param_type == "целое")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
+		lineedit->checkText();
 		data->replace(index.row(),lineedit->getValue());
 		model->setData(index,lineedit->text(), Qt::EditRole);
 		return emit changeData(model,index);
@@ -196,6 +243,7 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 		for(int i=0;i<params->count();i++)
 			data->push_back(QVariant());
 }
+
 void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList& values)
 {
 	if(paramSingleMode)
@@ -209,11 +257,11 @@ void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList
 	}
 }
 
-
 QVariantList MultiDelegate::returnData() const
 {
 	return *data;
 }
+
 void MultiDelegate::setData(QAbstractItemModel *model,QVariant value, const QModelIndex& index)
 {
 	data->replace(index.row(),value);

@@ -15,8 +15,8 @@ class HexLineEdit : public QLineEdit
 	Q_OBJECT;
 public: 
 	///Конструктор класса HexLineEdit
-	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF){
-		connect(this,SIGNAL(textEdited(QString)),this,SLOT(checkMinMax(QString)));}
+	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF),isValid(true){
+		connect(this,SIGNAL(editingFinished()),this,SLOT(checkText()));}
 	/**
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение
@@ -33,16 +33,8 @@ public:
 	*/
 	int getValue(){return value;}
 private:
-	/**
-	*	\brief Задание текущего значения по заданным ограничениям
-	*/
-	void limit()
-	{
-		if(value<minVal)
-			value = minVal;
-		if(value>maxVal)
-			value = maxVal;
-	}
+	///Флаг валидности введенных данных
+	bool isValid;
 	///Текущее значение
 	int value;
 	///Максимально допустимое значение
@@ -53,21 +45,22 @@ public slots:
 	/**
 	*	\brief Проверка введенных данных заданному шаблону
 	*/
-	void checkMinMax(const QString& text)
+	bool checkText()
 	{
 		QRegExp rx("^[0][x].*");
-		if(rx.exactMatch(text))
+		int base; 
+		rx.exactMatch(text()) ? base =	16 : base = 10;
+		int value = text().toInt(&isValid,base);
+		if(!isValid || value<minVal || value>maxVal)
 		{
-			value = text.toInt(0,16);
-			limit();	
-			setText("0x"+QString::number(value,16).toUpper());
+			setText(QString::number(minVal));
+			QMessageBox::critical(0,"Ошибка ввода данных","Ограничения: от "
+									+QString::number(minVal)+" до "+QString::number(maxVal));
+			value = minVal;
+			return false;
 		}
 		else
-		{
-			value = text.toInt();
-			limit();
-			setText(QString::number(value));
-		}
+			return true;
 	}
 };
 /**
@@ -172,6 +165,13 @@ public:
 	*	\param row - номер строки в окне ввода матрицы
 	*/
 	void adjustDataLenght(int row);
+	/**
+	*	\brief Проверка входных данных комбинируещего элемента управления на соответствие заданному типу
+	*	\param type - тип данных
+	*	\param values - данные
+	*	\return Результат проверки
+	*/
+	static bool checkValuesForComboBox(const QString& type,const QStringList& values);
 private:
 	///Маска ввода данных матрицы
 	QStringList* rowsInputMask;

@@ -1,6 +1,5 @@
 #include "../main_page/configdialog.h"
 #include "AutoPage_ui.h"
-#include "../xmlreader/myxmlreader.h"
 #include "../delegates/multi_delegate.h"
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>

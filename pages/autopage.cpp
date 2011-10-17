@@ -3,7 +3,6 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-
 AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false),debugger(NULL)
 {
 	parentPtr = parent;
