@@ -40,20 +40,10 @@ void mainExecThread::run()
 		::CoInitialize(0);
 		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
-		comappLib::MApplication srv;
+		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
+
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
-		
-//#ifdef FAST_CONNECT_SERVER
-		srv.setControl(con_str);
-//#endif
-
-		instruments::makeConnectsToServer(&srv,&ITCObject::Instance());
-		ITCObject::Instance().setModules(srv.Modules());
-		ITCObject::Instance().setOptModules(srv.Modules());
-		ITCObject::Instance().setDepModules(srv.Modules());
-		ITCObject::Instance().acceptConnectionToServer(!srv.isNull());
-
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
@@ -61,22 +51,67 @@ void mainExecThread::run()
 			
 			switch (mode)
 			{
+				case mth_exe_mode::EVENT_LOOP:
+				{
+					while(event_flag)
+					{
+						Sleep(200);
+						QApplication::processEvents(QEventLoop::EventLoopExec);
+					}
+				}
+					break;
+				case mth_exe_mode::CONNECT_SERVER:
+					#ifdef FAST_CONNECT_SERVER
+						srv->setControl(con_str);
+					#else
+						if ((ITCObject::Instance().readServerConnectParam() != QString()) && (srv->isNull()))
+							srv->setControl(con_str);
+					#endif
+
+						
+					bool cancel_flag;
+					while(srv->isNull())
+					{
+				
+						//QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int, ask_code),Q_ARG(QString, "сервер"));
+						//WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+						int ask_code = ITCObject::Instance().emitAskReconnect("сервер");
+						if(ask_code != QDialog::Accepted)
+							break;
+						//if(ask_code == 2)
+						//	ITCObject::Instance().setCancelFlag();
+				
+						srv->setControl(con_str);
+					}
+					instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+					if (!srv->connect_to_monitor())
+						ITCObject::Instance().setCancelFlag();
+					ITCObject::Instance().setModules(srv->Modules());
+					ITCObject::Instance().setOptModules(srv->Modules());
+					ITCObject::Instance().setDepModules(srv->Modules());
+					ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
+					startEventLoop();
+				break;
 				case mth_exe_mode::TERMINATE:
 					flag = false;
 				break;
 				case mth_exe_mode::TEST_MODULES:
-					srv.TestModules(ITCObject::Instance().getOptModules());
+					srv->TestModules(ITCObject::Instance().getOptModules());
+					startEventLoop();
 				break;
 				case mth_exe_mode::SET_DEP_MODULES:
-					srv.SetDepModules(ITCObject::Instance().getDepModules());
+					srv->SetDepModules(ITCObject::Instance().getDepModules());
+					startEventLoop();
 				break;
 				case mth_exe_mode::QUERY_MODULES_STATUS:
-					srv.getStatus();
+					srv->getStatus();
+					startEventLoop();
 				break;
 				case mth_exe_mode::UPDATE_MODULES_LIST:
 				{
-					ITCObject::Instance().setModules(srv.Modules());
+					ITCObject::Instance().setModules(srv->Modules());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
+					startEventLoop();
 				}
 				break;
 				default:
@@ -88,17 +123,18 @@ void mainExecThread::run()
 					if(head!="")
 					{
 						QString log_str = instruments::commandToStr(name,values);
-						QString time = srv.time_stamp();
+						QString time = srv->time_stamp();
 						LOGSMODEL::Instance().addProtocol(time + " ¬ыполн€етс€ директива "+log_str);
 						
-						QVariant res = srv.dynamicCall(head.toAscii(),values);
+						QVariant res = srv->dynamicCall(head.toAscii(),values);
 						instruments::makeProtocolMessage(time+" "+log_str,res);
 						ITCObject::Instance().writeRes(res,log_str);
 					}
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
+					startEventLoop();
 				}
 			}	
-			mode = mth_exe_mode::NORMAL;
+			mode = mth_exe_mode::EVENT_LOOP;
 			mutex.unlock();
 		}
 		::CoUninitialize();
@@ -111,13 +147,22 @@ void mainExecThread::stopThread()
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
+void mainExecThread::startEventLoop()
+{
+	event_flag = true;
+	mode = mth_exe_mode::EVENT_LOOP;
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
+
 void mainExecThread::exe()
 {
+	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::NORMAL);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 }
 void mainExecThread::setMode(mth_exe_mode md)
 {
+	event_flag = false;
 	mutex.lock();
 
 	mode = md;
@@ -386,7 +431,9 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											devicesStatus(CreateEventA(0,false,false,"Status")),
 											inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
 											backToAM(CreateEventA(0,false,false,"BackToAM")),
-											allConnections(false)
+											connectToServer(CreateEventA(0,false,false,"connectToServer")),
+											allConnections(false),
+											cancelFlag(false)
 
 {	
 
@@ -395,6 +442,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 		appDir.mkdir("StatusLogs");
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
+	bool sdas = connect(this, SIGNAL(askReconnect(bool, QString)), this, SLOT(slotAskReconnect(bool, QString)), Qt::DirectConnection);
 	a_th.start();
 	d_th.start();
 	main_th.start();
@@ -494,8 +542,24 @@ void DataStructure::sendDepModules()
 	main_th.setMode(mth_exe_mode::SET_DEP_MODULES);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
+void DataStructure::setConnectToServer()
+{
+	main_th.setMode(mth_exe_mode::CONNECT_SERVER);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+}
 void DataStructure::acceptConnectionToServer(bool _result)
 {
 	allConnections = true;
 	scResult = _result;
+}
+
+void DataStructure::slotAskReconnect(bool ret_code, QString service_name)
+{
+	ask_reconnect a(0, service_name);
+	return_code  = a.exec();
+	//SetEvent(connectToServer);
+}
+void DataStructure::slotAskReconnectFromServer(int &return_code, QString service_name)
+{
+	//QMetaObject::invokeMethod(this,"askReconnect",Qt::QueuedConnection,Q_ARG(int, return_code),Q_ARG(QString, "сервер"));
 }

@@ -31,7 +31,10 @@ public:
 	*	\brief Возврат текущего значения
 	*	\return Текущее значение
 	*/
-	int getValue(){return value;}
+	int getValue()
+	{
+		return value;
+	}
 private:
 	///Флаг валидности введенных данных
 	bool isValid;
@@ -50,7 +53,7 @@ public slots:
 		QRegExp rx("^[0][x].*");
 		int base; 
 		rx.exactMatch(text()) ? base =	16 : base = 10;
-		int value = text().toInt(&isValid,base);
+		value = text().toInt(&isValid,base);
 		if(!isValid || value<minVal || value>maxVal)
 		{
 			setText(QString::number(minVal));

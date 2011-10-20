@@ -35,40 +35,51 @@ int main(int argc, char *argv[])
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 
 	MyLoadImage img;
+
+	img.setLabelText(" Поиск сервера...");
+
 	img.getDialog()->show();
 	
 	MKPASTATE::Instance().defaultData();
-	
-	commonLib::MonAppl monitorchik;
-	QString con_str;
-	if(argc==3)
-	{	
-		con_str = QString(argv[2]);
-	}
-	con_str += QString("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-//#ifdef FAST_CONNECT_MONITOR
-	monitorchik.setControl(con_str);
-//#endif
-	while(monitorchik.isNull())
-	{
 
-		ask_reconnect a(0, "монитор");
-		a.exec();
-		if(a.result() == QDialog::Rejected)
-			break;
-		if(a.result() == 2)
+
+	ITCObject::Instance().setConnectToServer();
+	while(!ITCObject::Instance().isConnectedToServer())
+	{
+		QApplication::processEvents();
+	}
+	
+	bool no_devices = false;
+	if(!ITCObject::Instance().getServerConnectionResult())
+	{
+//		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
+		no_devices = true;
+	}else
+
+		if(!ITCObject::Instance().getModules().count())
+		{
+			QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
+			no_devices = true;
+		}
+
+
+	img.getDialog()->close();
+	if(!no_devices)
+	{
+		ITCObject::Instance().getMainExecThread()->make_connections();
+		QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(toProtocols(QString)),&ITCObject::Instance(),SLOT(toProtocols(QString)));
+		QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(toLogs(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
+		//QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(emitAskReconnect(int&, QString)),&ITCObject::Instance(),SLOT(slotAskReconnect(int&, QString)));
+		//QString ghg = ITCObject::Instance().getMainExecThread()->get_srv()->time_stamp();
+		//QString ftf = ITCObject::Instance().getMainExecThread()->get_str();
+		init_dialog init;
+		init.setWindowTitle(title);
+		if(init.exec() == QDialog::Rejected)
 			return 0;
 
-		monitorchik.setControl(con_str);
+		if(!MKPASTATE::Instance().tested)
+			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
-
-	img.setLabelText(" Поиск сервера...");
-	if(!monitorchik.isNull())
-	{
-		MKPASTATE::Instance().SetModuleState("МКО-0","МОН");
-		MKPASTATE::Instance().SetModuleState("МКО-1","МОН");
-	}
-	QObject::connect(&monitorchik,SIGNAL(toLog(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
 
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);
@@ -78,22 +89,7 @@ int main(int argc, char *argv[])
 	SetEvent(ITCObject::Instance().autoThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);
-	while(!ITCObject::Instance().isConnectedToServer())
-	{
-		QApplication::processEvents();
-	}
 
-	if(!ITCObject::Instance().getServerConnectionResult())
-		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
-
-	img.getDialog()->close();
-	init_dialog init;
-	init.setWindowTitle(title);
-	if(init.exec() == QDialog::Rejected)
-		return 0;
-
-	if(!MKPASTATE::Instance().tested)
-		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	
 	ConfigDialog dialog;
 	dialog.showMaximized();

@@ -11,6 +11,7 @@
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
 #include "../common.h"
+#include <boost/shared_ptr.hpp>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -46,18 +47,11 @@ typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 ///Описание набора режимов работы ГПИД
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP};
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
-
-///Поток монитора еще не реализован
-class monitorInitThread: public QThread
-{
-	Q_OBJECT
-public:
-};
 
 /**
  *!\class mainExecThread
@@ -70,6 +64,7 @@ class mainExecThread: public QThread
 	Q_OBJECT
 	
 public:
+
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -95,16 +90,46 @@ public:
 	 *
 	 */
 	void stopThread();
+	void startEventLoop();
+	void make_connections()
+	{
+		bool fl1 = connect(srv.get(),SIGNAL(toProtocols(QString)),this,SLOT(toProtocolsSlot(QString)));
+		bool fl2 = connect(srv.get(),SIGNAL(toLogs(QString)),this,SLOT(toLogsSlot(QString)));
+	}
+	comappLib::MApplication* get_srv()
+	{
+		return srv.get();
+	}
+	QString get_str()
+	{
+		return srv->time_stamp();
+	}
+
 private:
-	///Синхронизация загрузки и выгрузки директив
-	QMutex mutex;
-	///Режим работы главного поток исполнения директив
-	mth_exe_mode mode;
+	boost::shared_ptr<comappLib::MApplication> srv;
 	/**
 	 *	\brief Флаг выполнения потока
 	 *  true - работать, false - завершить поток
 	 */
 	bool flag;
+	///Синхронизация загрузки и выгрузки директив
+	QMutex mutex;
+	///Режим работы главного поток исполнения директив
+	mth_exe_mode mode;
+
+	bool event_flag;
+public slots:
+	void toLogsSlot(QString msg)
+	{
+		emit toLogs(msg);
+	}
+	void toProtocolsSlot(QString msg)
+	{
+		emit toProtocols(msg);
+	}
+signals:
+	void toLogs(QString msg);
+	void toProtocols(QString msg);
 
 };
 
@@ -374,6 +399,9 @@ public:
 	HANDLE mainThreadStartExe;
 	///Событие завершения исполнения директивы главным потоком
 	HANDLE mainThreadStopExe;
+	///Событие соединения с сервером
+	HANDLE connectToServer;
+
 	/**
 	*	\brief Функция выдачи результата о подключении к серверу.
 	*	\return Результат подключения к серверу
@@ -392,7 +420,12 @@ public:
 	*	\brief функция возврата указателя на поток ИКФ
 	*	\return Указатель на поток ИКФ
 	*/
-	AutoExecThread* getAutoExecThread(){return &a_th;};
+	AutoExecThread* getAutoExecThread(){return &a_th;}
+	/**
+	*	\brief функция возврата указателя на главный поток
+	*	\return Указатель на главный поток
+	*/
+	mainExecThread* getMainExecThread(){return &main_th;}
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -460,11 +493,21 @@ public:
 	void updateModuleList();
 	void getModulesStatus();
 	void sendDepModules();
+	///Пользователь отменил запуск клиента из-за неуспешного соединения с сервером
+	void setCancelFlag()
+	{
+		cancelFlag = true;
+	}
+	///Установление соединения с сервером
+	void setConnectToServer();
+
 private:
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
 	///Флаг результата подключения к серверу
 	bool scResult;
+	///Флаг отмены запуска клиента
+	bool cancelFlag;
 	///Параметр подключения к серверу
 	QString serverConnectParam;
 	///Cообщение с информацией о последней выполненной директиву (имя + входные параметры)
@@ -501,7 +544,15 @@ private:
 	QVariantList test_modules;
 	QVariantList dep_modules;
 	QVariantList all_modules;
+
+	int return_code;
+
 public slots:
+	int emitAskReconnect(QString msg)
+	{
+		emit askReconnect(false, msg);
+		return return_code;
+	}
 	 /**
 	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
 	 *
@@ -530,7 +581,21 @@ public slots:
 	*	\brief Добавления сообщения в Журнал
 	*	\param str - сообщение
 	*/
-	void toLogs(QString str){LOGSMODEL::Instance().addLog(str);}
+	void toLogs(QString str)
+	{
+		LOGSMODEL::Instance().addLog(str);
+	}
+	
+	/**
+	*	\brief Обработка запроса на переподключение
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void slotAskReconnect(bool return_code, QString service_name);
+	/**
+	*	\brief Обработка запроса на переподключение от сервера
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void slotAskReconnectFromServer(int &return_code, QString service_name);
 signals:
 	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();
@@ -573,6 +638,12 @@ signals:
 	*	\param Msg - сообщение о результатах тестирования
 	*/
 	void testRes(QString module, QString device, QString Msg);
+	/**
+	*	\brief Запрос на переподключение к COM объекту
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void  askReconnect(bool ret_code, QString service_name);
+
 };
 
 
