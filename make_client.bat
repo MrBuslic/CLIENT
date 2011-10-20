@@ -1,5 +1,5 @@
 cd Server && call make_tlb.bat %1 && cd ..
-cd COMMonitor && call make_tlb.bat %1 && cd ..
+
 qmake -tp vc
 devenv /build %1 /project Client Client.vcproj
 
