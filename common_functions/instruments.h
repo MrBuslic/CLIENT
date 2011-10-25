@@ -103,12 +103,6 @@ namespace instruments{
 	*/
 	QString readFile(const QString& fileName);
 	/**
-	*	\brief Разбиение содержимого файла на строки
-	*	\param fileName - имя файла
-	*	\return Массив строк содержимого файла
-	*/
-	QStringList splitFile(const QString& fileName);
-	/**
 	*	\brief Выполнение директивы в ГПИД
 	*	\param name - имя
 	*	\param head - заголовок
@@ -163,6 +157,13 @@ namespace instruments{
 	*	\return Результат выбора
 	*/
 	bool showAdvanceMsg(bool tested, bool& noNotification,QString text);
+	/**
+	*	\brief Перевод массива в объект скрипта
+	*	\param list - массив данных
+	*	\param eng - МИИП
+	*	\return Строка с данными массива
+	*/
+	QScriptValue QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng);
 }
 
 #endif

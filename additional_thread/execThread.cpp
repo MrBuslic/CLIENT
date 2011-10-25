@@ -41,7 +41,7 @@ void mainExecThread::run()
 		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
 		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
-
+	
 
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 		while(flag)
@@ -61,6 +61,7 @@ void mainExecThread::run()
 				}
 					break;
 				case mth_exe_mode::CONNECT_SERVER:
+				{
 					#ifdef FAST_CONNECT_SERVER
 						srv->setControl(con_str);
 					#else
@@ -68,29 +69,37 @@ void mainExecThread::run()
 							srv->setControl(con_str);
 					#endif
 
-						
-					bool cancel_flag;
+					bool stop_connected = false;
 					while(srv->isNull())
 					{
-				
-						//QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int, ask_code),Q_ARG(QString, "сервер"));
-						//WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
-						int ask_code = ITCObject::Instance().emitAskReconnect("сервер");
-						if(ask_code != QDialog::Accepted)
+						int ask_code;
+						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"сервер"));
+						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+						if(ask_code == QDialog::Rejected)
+						{
+							stop_connected = true;
 							break;
-						//if(ask_code == 2)
-						//	ITCObject::Instance().setCancelFlag();
+						}
+						if(ask_code == 2)
+							break;
 				
 						srv->setControl(con_str);
 					}
-					instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-					if (!srv->connect_to_monitor())
-						ITCObject::Instance().setCancelFlag();
-					ITCObject::Instance().setModules(srv->Modules());
-					ITCObject::Instance().setOptModules(srv->Modules());
-					ITCObject::Instance().setDepModules(srv->Modules());
-					ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
-					startEventLoop();
+					if(stop_connected)
+						flag = false;
+					else
+					{
+						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+						if(srv->connect_to_monitor())
+						{
+							ITCObject::Instance().setModules(srv->Modules());
+							ITCObject::Instance().setOptModules(srv->Modules());
+							ITCObject::Instance().setDepModules(srv->Modules());
+							ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
+							startEventLoop();
+						}
+					}
+				}
 				break;
 				case mth_exe_mode::TERMINATE:
 					flag = false;
@@ -111,6 +120,13 @@ void mainExecThread::run()
 				{
 					ITCObject::Instance().setModules(srv->Modules());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
+					startEventLoop();
+				}
+				break;
+				case mth_exe_mode::BINDBUFFER:
+				{
+					ITCObject::Instance().writeRes(srv->MKO_buf(),"");
+					SetEvent(ITCObject::Instance().mainThreadStopExe);
 					startEventLoop();
 				}
 				break;
@@ -138,7 +154,6 @@ void mainExecThread::run()
 			mutex.unlock();
 		}
 		::CoUninitialize();
-		this->finished();
 };
 
 void mainExecThread::stopThread()
@@ -183,7 +198,6 @@ void DialogExecThread::run()
 
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"execFinishDM");
 	}
-	this->finished();
 }
 void DialogExecThread::stopThread()
 {
@@ -213,28 +227,14 @@ void AutoExecThread::run()
 	{
 		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 		mutex.lock();
+		
 		if(!flag) break;
 
-		if(!debug)
-			engine = this_engine;
-
+		if(!debug) engine = this_engine;
+		
 		stopped = false;
-		if(commandLIFO.count()==0)
-			loadProgram();
-		LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+curFileName);
-		while(commandLIFO.count()>0)
-		{
-			curFileName = fileNameLIFO.takeFirst();
-			curPath = curFileName.left(curFileName.lastIndexOf('/'));
-			currentProgram = commandLIFO.takeFirst().toStringList();
-			while(currentProgram.count()>0)
-			{
-				if(stopped)
-					break;
-				engine->evaluate(currentProgram.takeFirst(),curFileName);
-			}
-			LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+curFileName);
-		}
+		evaluateFile(ITCObject::Instance().getFilePath());
+
 		mutex.unlock();
 		emit execFinishAM(stopped);
 	}
@@ -271,22 +271,11 @@ void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values
 	last_com.insert("values",values);
 }
 
-void AutoExecThread::addProgramToStack(QStringList program,QString fileName)
-{
-	commandLIFO.push_front(program);
-	fileNameLIFO.push_front(fileName);
-}
-void AutoExecThread::clearCommandStack()
-{
-	commandLIFO.clear();
-}
-
 void AutoExecThread::stopEvaluate()
 {
-	stopped = true; 
+	stopped = true;
 	engine->clearExceptions();
 	engine->abortEvaluation();
-	clearCommandStack();
 	LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
 	resume();
 }
@@ -309,12 +298,6 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	return res.toBool();
 }
 
-void AutoExecThread::setCurrentProgram(QStringList program,QString fileName)
-{
-	currentProgram = program;
-	curFileName = fileName;
-}
-
 void AutoExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
 {
 	QScriptValue paramProto = eng->newObject();
@@ -331,13 +314,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
 		return false;
 	}
-	QVariantList values;
-	for(int i=0;i<n;i++)
-		values.append(ctx->argument(i).toVariant());
-	QString fileName = ITCObject::Instance().getAutoExecThread()->getCurPath()+"/"+values.at(0).toString()+".js";
-	ITCObject::Instance().getAutoExecThread()->delayCurrentCommand();
-	ITCObject::Instance().getAutoExecThread()->setCurrentProgram(instruments::splitFile(fileName),fileName);
-	LOGSMODEL::Instance().addProtocol("Выполняется файл "+fileName);
+	evaluateFile(ITCObject::Instance().getAutoExecThread()->getCurPath()+"/"+ctx->argument(0).toString()+".js");
 	return true;
 }
 QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
@@ -348,14 +325,9 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 3)");
 		return false;
 	}
-	QVariant res;
-	QVariantList values;
-	for(int i=0;i<n;i++)
-		values.append(ctx->argument(i).toVariant());
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, values.at(0).toString()),Q_ARG(QString, values.at(1).toString()),Q_ARG(QString, values.at(2).toString()));
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, ctx->argument(0).toString()),Q_ARG(QString, ctx->argument(1).toString()),Q_ARG(QString, ctx->argument(2).toString()));
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
-	ITCObject::Instance().readRes(res,QString());
-	ctx->thisObject().setProperty(ctx->argument(1).toString(),res.toString());
+	ctx->thisObject().setProperty(ctx->argument(1).toString(),ITCObject::Instance().readRes(QString()).toString());
 	//eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
 	
 	return true;
@@ -367,28 +339,21 @@ QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 }
 QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
-	ResetEvent(ITCObject::Instance().serverErrorEvent);
-	QVariant res;
 	QString log_str;
-	ITCObject::Instance().readRes(res,log_str);
+	ITCObject::Instance().readRes(log_str);
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "Ошибка оператора: "+log_str));
 	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
-	ITCObject::Instance().readRes(res,log_str);
-	return res.toBool();
+	return ITCObject::Instance().readRes(log_str).toBool();
 }
 
-void AutoExecThread::loadProgram()
+void AutoExecThread::evaluateFile(QString fileName)
 {
-	curFileName = ITCObject::Instance().getFilePath();
-	if(!debug)
-		addProgramToStack(instruments::splitFile(curFileName),curFileName);
-	else
-	{
-		QStringList tmp_list;
-		tmp_list.append(instruments::readFile(curFileName));
-		addProgramToStack(tmp_list,curFileName);
-	}
-
+	QString priviousPath = ITCObject::Instance().getAutoExecThread()->getCurPath();
+	ITCObject::Instance().getAutoExecThread()->setCurPath(fileName.left(fileName.lastIndexOf('/')));
+	LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+fileName);
+	ITCObject::Instance().getAutoExecThread()->getEngine()->evaluate(instruments::readFile(fileName),fileName);
+	LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+fileName);
+	ITCObject::Instance().getAutoExecThread()->setCurPath(priviousPath);
 }
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 {
@@ -400,7 +365,9 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue AutoExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getAutoExecThread()->clearCurProgram();
+	ITCObject::Instance().getAutoExecThread()->getEngine()->clearExceptions();
+	ITCObject::Instance().getAutoExecThread()->getEngine()->abortEvaluation();
+
 	return true;
 }
 QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
@@ -411,6 +378,7 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	mutex.lock();
+	_engine->globalObject().setProperty("МКО_БУФЕР",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
 	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
 		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
@@ -422,6 +390,15 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 	mutex.unlock();
 }
 
+QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
+{
+	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::BINDBUFFER);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes(QString()).toList(),
+			ITCObject::Instance().getAutoExecThread()->getEngine());
+
+}
 DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
 											mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
@@ -432,8 +409,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 											inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
 											backToAM(CreateEventA(0,false,false,"BackToAM")),
 											connectToServer(CreateEventA(0,false,false,"connectToServer")),
-											allConnections(false),
-											cancelFlag(false)
+											allConnections(false)
 
 {	
 
@@ -442,7 +418,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 		appDir.mkdir("StatusLogs");
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
-	bool sdas = connect(this, SIGNAL(askReconnect(bool, QString)), this, SLOT(slotAskReconnect(bool, QString)), Qt::DirectConnection);
+	connect(this, SIGNAL(askReconnect(int, QString)), this, SLOT(slotAskReconnect(int, QString)), Qt::DirectConnection);
 	a_th.start();
 	d_th.start();
 	main_th.start();
@@ -513,14 +489,14 @@ void DataStructure::writeRes(QVariant _serverResult, QString _log_str)
 
 	mutex.unlock();
 }
-void DataStructure::readRes(QVariant& _serverResult, QString& _log_str)
+QVariant DataStructure::readRes(QString& _log_str)
 {
 	mutex.lock();
 
-	_serverResult = serverResult;
 	_log_str = logStr;
 
 	mutex.unlock();
+	return serverResult;
 }
 void DataStructure::updateModuleList()
 {
@@ -551,13 +527,6 @@ void DataStructure::acceptConnectionToServer(bool _result)
 {
 	allConnections = true;
 	scResult = _result;
-}
-
-void DataStructure::slotAskReconnect(bool ret_code, QString service_name)
-{
-	ask_reconnect a(0, service_name);
-	return_code  = a.exec();
-	//SetEvent(connectToServer);
 }
 void DataStructure::slotAskReconnectFromServer(int &return_code, QString service_name)
 {

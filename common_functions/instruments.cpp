@@ -183,9 +183,9 @@ QString instruments::protocolsPath()
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
-	//QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
-	//QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
-	QObject::connect(signal_obj,SIGNAL(emitAskReconnect(int&, QString)),slot_obj,SLOT(slotAskReconnectFromServer(int&, QString)));
+	QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
+	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
+	QObject::connect(signal_obj,SIGNAL(emitAskReconnect(int*, QString)),slot_obj,SIGNAL(askReconnect(int*, QString)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
@@ -207,22 +207,13 @@ QString instruments::readFile(const QString& fileName)
 	file.close();
 	return fileText;
 }
-QStringList instruments::splitFile(const QString& fileName)
-{
-	QStringList tmp_list = readFile(fileName).split("\n",QString::SkipEmptyParts);
-	return tmp_list;
-}
 QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str) 
 {	
-	QVariant res;
-
 	ITCObject::Instance().writeStructure(name,head,values);
 
 	mainExecThread::exe();
 
-	ITCObject::Instance().readRes(res,log_str);
-
-	return res;
+	return ITCObject::Instance().readRes(log_str);
 }
 
 bool instruments::checkCommandParams(const QVariantList& params)
@@ -307,4 +298,12 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	int dialog_state = msgBox->exec();
 	noNotification = (check->checkState() == Qt::Checked);
 	return dialog_state==QDialog::Accepted;
+}
+
+QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng)
+{
+	QScriptValue result = eng->newArray(list.count());
+	for(int i=0;i<list.count();i++)
+		result.setProperty(i,list[i].toInt());
+	return result;
 }

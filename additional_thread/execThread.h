@@ -47,7 +47,7 @@ typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 ///Описание набора режимов работы ГПИД
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,BINDBUFFER};
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
@@ -90,21 +90,16 @@ public:
 	 *
 	 */
 	void stopThread();
+	/**
+	 *	\brief Преревод потока в режим ожидания событий
+	 *
+	 */
 	void startEventLoop();
-	void make_connections()
-	{
-		bool fl1 = connect(srv.get(),SIGNAL(toProtocols(QString)),this,SLOT(toProtocolsSlot(QString)));
-		bool fl2 = connect(srv.get(),SIGNAL(toLogs(QString)),this,SLOT(toLogsSlot(QString)));
-	}
-	comappLib::MApplication* get_srv()
-	{
-		return srv.get();
-	}
+	//жить или не жить ей вот в чем вопрос(не используется Олег сам разбереться)
 	QString get_str()
 	{
 		return srv->time_stamp();
 	}
-
 private:
 	boost::shared_ptr<comappLib::MApplication> srv;
 	/**
@@ -116,20 +111,8 @@ private:
 	QMutex mutex;
 	///Режим работы главного поток исполнения директив
 	mth_exe_mode mode;
-
+	///Флаг перехода в режим ожидания
 	bool event_flag;
-public slots:
-	void toLogsSlot(QString msg)
-	{
-		emit toLogs(msg);
-	}
-	void toProtocolsSlot(QString msg)
-	{
-		emit toProtocols(msg);
-	}
-signals:
-	void toLogs(QString msg);
-	void toProtocols(QString msg);
 
 };
 
@@ -180,41 +163,20 @@ public:
 	 */
 	void stopThread();
 	/**
-	 *	\brief Очистка очереди исполнения текущего командного файла
+	 *	\brief Задание пути (папки) для следующего ИКФ
+	 *	\param path - путь к папке с ИКФ
 	 */
-	void clearCurProgram(){currentProgram.clear();}
-	/**
-	 *	\brief Прямое выставление текущей команды
- 	 *	\param program - список строк ИКФ
- 	 *	\param fileName - имя ИКФ
-	 */
-	void setCurrentProgram(QStringList program,QString fileName);
+	void setCurPath(QString path){curPath = path;}
 	/**
 	 *	\brief Возврат пути (папки) текущего ИКФ
 	 *	\return Путь к текущему ИКФ
 	 */
 	QString getCurPath(){return curPath;}
 	/**
-	 *	\brief Задание пути (папки) для следующего ИКФ
-	 *	\param path - путь к папке с ИКФ
+	 *	\brief Возврат указателя на МИИП
+ 	 *	\return Указатель на МИИП
 	 */
-	void setCurPath(QString path){curPath = path;}
-	/**
-	 *	\brief Добавление в начало стека неисполненных директив ИКФ.
- 	 *	\param program - список строк ИКФ
- 	 *	\param fileName - имя ИКФ
-	 */
-	void addProgramToStack(QStringList program,QString fileName);
-	/**
-	 *	\brief Временно отложить исполнение ИКФ.
-	 *	Добавление в начало стека текущего ИКФ.
-	 */
-	void delayCurrentCommand(){addProgramToStack(currentProgram,curFileName);}
-	/**
-	 *	\brief Загрузка командного файла
-	 *	Добавление в начало стека неисполненных директив ИКФ.
-	 */
-	void loadProgram();
+	QScriptEngine* getEngine(){return engine;}
 	/**
 	 *	\brief Подключение МИИП
  	 *	\param engine - МИИП
@@ -288,6 +250,14 @@ public:
 	*/
 	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
 	/**
+	*	\brief Функция взаимодействия с буфером сервера
+	*	позволяет записывать данные в буфер и считывать из него
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
+	/**
 	*	\brief Вкл(выкл) режима отладки
 	*	Выставляет флаг отладки
 	*	\param _debug  - состояние флага отладки
@@ -298,10 +268,6 @@ public:
 	*	\return Флаг отладки
 	*/
 	bool isDebug(){return debug;}
-	/**
-	*	\brief Очистка стека неисполненных директив ИКФ
-	*/
-	void clearCommandStack();
 public slots:
 	///Обработка кнопок панели альтернативных решений продолжения исполнения командного файла
 	/**
@@ -343,22 +309,24 @@ private:
 	bool debug;
 	///Флаг прекращения работы потока
 	bool flag;
-	///Имя текущего ИКФ
-	QString curFileName;
 	///Путь (папка)текущего ИКФ
 	QString curPath;
-	///Список строк ИКФ
-	QStringList currentProgram;
 	///Последняя исполненная директива
 	QVariantMap last_com;
-	///Стек команд
-	QVariantList commandLIFO;
-	///Стек имен ИКФ
-	QStringList fileNameLIFO;
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
-	///Подключение функции перехвата директив из ИКФ к МИИП
+	/**
+	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
+	*	\param eng - МИИП
+	*	\param name - имя директивы
+	*	\param header - заголовок директивы
+	*/
 	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
+	/**
+	*	\brief Исполнение командного файла МИИПом
+	*	\param fileName - имя файла
+	*/
+	static void evaluateFile(QString fileName);
 };
 
 
@@ -466,7 +434,7 @@ public:
  	 *	\param _serverResult - результат выполнения директивы
 	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
 	 */
-	void readRes(QVariant& _serverResult, QString& _log_str);
+	QVariant readRes(QString& _log_str);
 	 /**
 	 *	\brief Запись параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
@@ -493,21 +461,13 @@ public:
 	void updateModuleList();
 	void getModulesStatus();
 	void sendDepModules();
-	///Пользователь отменил запуск клиента из-за неуспешного соединения с сервером
-	void setCancelFlag()
-	{
-		cancelFlag = true;
-	}
 	///Установление соединения с сервером
 	void setConnectToServer();
-
 private:
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
 	///Флаг результата подключения к серверу
 	bool scResult;
-	///Флаг отмены запуска клиента
-	bool cancelFlag;
 	///Параметр подключения к серверу
 	QString serverConnectParam;
 	///Cообщение с информацией о последней выполненной директиву (имя + входные параметры)
@@ -544,15 +504,7 @@ private:
 	QVariantList test_modules;
 	QVariantList dep_modules;
 	QVariantList all_modules;
-
-	int return_code;
-
 public slots:
-	int emitAskReconnect(QString msg)
-	{
-		emit askReconnect(false, msg);
-		return return_code;
-	}
 	 /**
 	 *	\brief Обработка сообщений от сервера с требованием подтверждения пользователя
 	 *
@@ -585,18 +537,17 @@ public slots:
 	{
 		LOGSMODEL::Instance().addLog(str);
 	}
-	
-	/**
-	*	\brief Обработка запроса на переподключение
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
-	*/
-	void slotAskReconnect(bool return_code, QString service_name);
 	/**
 	*	\brief Обработка запроса на переподключение от сервера
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
 	void slotAskReconnectFromServer(int &return_code, QString service_name);
 signals:
+	/**
+	*	\brief Запрос на переподключение к COM объекту
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void  askReconnect(int* ret_code, QString service_name);
 	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();
 	/**
@@ -638,12 +589,6 @@ signals:
 	*	\param Msg - сообщение о результатах тестирования
 	*/
 	void testRes(QString module, QString device, QString Msg);
-	/**
-	*	\brief Запрос на переподключение к COM объекту
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
-	*/
-	void  askReconnect(bool ret_code, QString service_name);
-
 };
 
 

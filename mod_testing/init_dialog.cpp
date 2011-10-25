@@ -1,29 +1,6 @@
 #include "init_dialog.h"
 #include "../logs/logs_model.h"
 
-
-ask_reconnect::ask_reconnect(QWidget* parent, QString msg) : QDialog(parent)
-{	
-	setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
-	continue_btn = new QPushButton("Продолжить");
-	reconnect_btn = new QPushButton("Переподключиться");
-	cancel_btn = new QPushButton("Отмена");
-	msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"));
-	QVBoxLayout* main_layout = new QVBoxLayout;
-	QHBoxLayout* btns_layout = new QHBoxLayout;
-	btns_layout->addWidget(reconnect_btn);
-	btns_layout->addWidget(continue_btn);
-	btns_layout->addWidget(cancel_btn);
-	main_layout->addWidget(msg_label);
-	main_layout->addLayout(btns_layout);
-	setLayout(main_layout);
-	connect(continue_btn, SIGNAL(clicked()), this, SLOT(reject()));
-	connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
-	connect(cancel_btn, SIGNAL(clicked()), this, SLOT(done(2)));
-}
-
-
-
 //*******************************************************************
 //*************************init_dialog*******************************
 //*******************************************************************

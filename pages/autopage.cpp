@@ -262,7 +262,6 @@ void AutoPage::debug_btn_clicked()
 void AutoPage::restartDebugger()
 {
 	LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
-	ITCObject::Instance().getAutoExecThread()->clearCommandStack();
 	debug_btn_clicked();
 }
 void AutoPage::createDebugger(QScriptEngine* eng)
@@ -297,7 +296,6 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
 	QStringList filesList;
 	filesList.append(fileName);
-	ITCObject::Instance().getAutoExecThread()->clearCommandStack();
 	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
 	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
 }

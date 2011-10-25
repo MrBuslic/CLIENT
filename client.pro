@@ -4,7 +4,7 @@ QT += core
 QT += script
 QT += gui
 QT += scripttools
-
+QT += sql
 CONFIG += qaxcontainer
 
 TYPELIBS = Server/TLB/comapp.tlb
@@ -43,7 +43,8 @@ HEADERS  = 	AppServer.h \
 			js_description/js_io.h \
 			js_description/js_desc_widget.h \
 			pages/archivepage.h \
-			pages/ArchivePage_ui.h
+			pages/ArchivePage_ui.h \
+			DBMS/DBMClass.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -74,7 +75,8 @@ SOURCES  = 	main.cpp \
 			searchwindow/searchwindow.cpp \
 			js_description/js_io.cpp \
 			pages/archivepage.cpp \
-			pages/ArchivePage_ui.cpp 
+			pages/ArchivePage_ui.cpp \
+			DBMS/DBMClass.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

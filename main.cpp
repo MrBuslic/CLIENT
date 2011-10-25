@@ -33,12 +33,14 @@ int main(int argc, char *argv[])
 	}
 
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
-
+	
 	MyLoadImage img;
+
+	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
 
 	img.setLabelText(" Поиск сервера...");
 
-	img.getDialog()->show();
+	img.show();
 	
 	MKPASTATE::Instance().defaultData();
 
@@ -47,6 +49,8 @@ int main(int argc, char *argv[])
 	while(!ITCObject::Instance().isConnectedToServer())
 	{
 		QApplication::processEvents();
+		if(ITCObject::Instance().getMainExecThread()->isFinished())
+			return 0;
 	}
 	
 	bool no_devices = false;
@@ -63,15 +67,9 @@ int main(int argc, char *argv[])
 		}
 
 
-	img.getDialog()->close();
+	img.close();
 	if(!no_devices)
 	{
-		ITCObject::Instance().getMainExecThread()->make_connections();
-		QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(toProtocols(QString)),&ITCObject::Instance(),SLOT(toProtocols(QString)));
-		QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(toLogs(QString)),&ITCObject::Instance(),SLOT(toLogs(QString)));
-		//QObject::connect(ITCObject::Instance().getMainExecThread(),SIGNAL(emitAskReconnect(int&, QString)),&ITCObject::Instance(),SLOT(slotAskReconnect(int&, QString)));
-		//QString ghg = ITCObject::Instance().getMainExecThread()->get_srv()->time_stamp();
-		//QString ftf = ITCObject::Instance().getMainExecThread()->get_str();
 		init_dialog init;
 		init.setWindowTitle(title);
 		if(init.exec() == QDialog::Rejected)

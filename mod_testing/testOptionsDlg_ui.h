@@ -30,7 +30,7 @@ public:
 		tests_tree->setFont(instruments::firstFont());
 
 		acceptButton = new QPushButton("Подтвердить",host_widget);
-		checkButton = new QPushButton("Отметить все",host_widget);
+		checkButton = new QPushButton("Выбрать все",host_widget);
 		uncheckButton = new QPushButton("Очистить все",host_widget);
 		cancelButton = new QPushButton("Сброс",host_widget);
 
@@ -127,11 +127,6 @@ public:
 			}
 		}
 		tests_tree->insertTopLevelItems(0,items);
-		if(items.count()==0)
-		{
-			QTreeWidgetItem* tmp_item = new QTreeWidgetItem(tests_tree->invisibleRootItem());
-			tmp_item->setText(0,"Нет доступного обрудования!");
-		}
 		tests_tree->expandAll();
 	}
 public:
