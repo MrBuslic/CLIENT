@@ -10,7 +10,6 @@
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
-#include "../common.h"
 #include <boost/shared_ptr.hpp>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы

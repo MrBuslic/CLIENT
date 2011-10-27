@@ -378,15 +378,19 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	mutex.lock();
+
 	_engine->globalObject().setProperty("лйн_астеп",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
+
 	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
 		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
+
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
 	{
 		if(!fs_map.contains(i.key()))
 			connectDirectivesToEngine(_engine,i.key(),i.value());
 	}
 	engine = _engine;
+
 	mutex.unlock();
 }
 

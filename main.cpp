@@ -1,5 +1,6 @@
+
+
 #include <QApplication>
-#include <windows.h>
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
 #include "startimage.h"
@@ -7,10 +8,11 @@
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
 
-
-
+#include <windows.h>
+#include <Objbase.h>
 int main(int argc, char *argv[])
 {
+
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
 	::CoInitialize(0);
 
@@ -19,7 +21,7 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-
+	
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	if(appDir.exists("PV.ver"))

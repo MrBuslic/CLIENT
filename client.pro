@@ -9,6 +9,8 @@ CONFIG += qaxcontainer
 
 TYPELIBS = Server/TLB/comapp.tlb
 
+DEFINES += _UNICODE
+
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
 			additional_thread/execThread.h \
@@ -44,7 +46,7 @@ HEADERS  = 	AppServer.h \
 			js_description/js_desc_widget.h \
 			pages/archivepage.h \
 			pages/ArchivePage_ui.h \
-			DBMS/DBMClass.h
+
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -76,12 +78,13 @@ SOURCES  = 	main.cpp \
 			js_description/js_io.cpp \
 			pages/archivepage.cpp \
 			pages/ArchivePage_ui.cpp \
-			DBMS/DBMClass.cpp
+
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
+
 
 RC_FILE = icon.rc
 
@@ -89,3 +92,4 @@ INCLUDEPATH += $$(OMNIBUS_HOME)/INCLUDE
 LIBS += -lqscintilla2
 LIBS += -l$$(OMNIBUS_HOME)/LIB/BTI1553
 LIBS += -l$$(OMNIBUS_HOME)/LIB/BTICARD
+
