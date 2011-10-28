@@ -62,6 +62,7 @@ void mainExecThread::run()
 					break;
 				case mth_exe_mode::CONNECT_SERVER:
 				{
+					int ask_code=-1;
 					#ifdef FAST_CONNECT_SERVER
 						srv->setControl(con_str);
 					#else
@@ -69,25 +70,24 @@ void mainExecThread::run()
 							srv->setControl(con_str);
 					#endif
 
-					bool stop_connected = false;
 					while(srv->isNull())
 					{
-						int ask_code;
 						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"сервер"));
 						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						if(ask_code == QDialog::Rejected)
 						{
-							stop_connected = true;
+							flag = false;
 							break;
 						}
 						if(ask_code == 2)
+						{
+							ITCObject::Instance().acceptConnectionToServer(false);
 							break;
+						}
 				
 						srv->setControl(con_str);
 					}
-					if(stop_connected)
-						flag = false;
-					else
+					if(flag&&ask_code!=2)
 					{
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						if(srv->connect_to_monitor())
@@ -96,7 +96,6 @@ void mainExecThread::run()
 							ITCObject::Instance().setOptModules(srv->Modules());
 							ITCObject::Instance().setDepModules(srv->Modules());
 							ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
-							startEventLoop();
 						}
 					}
 				}
@@ -106,28 +105,23 @@ void mainExecThread::run()
 				break;
 				case mth_exe_mode::TEST_MODULES:
 					srv->TestModules(ITCObject::Instance().getOptModules());
-					startEventLoop();
 				break;
 				case mth_exe_mode::SET_DEP_MODULES:
 					srv->SetDepModules(ITCObject::Instance().getDepModules());
-					startEventLoop();
 				break;
 				case mth_exe_mode::QUERY_MODULES_STATUS:
 					srv->getStatus();
-					startEventLoop();
 				break;
 				case mth_exe_mode::UPDATE_MODULES_LIST:
 				{
 					ITCObject::Instance().setModules(srv->Modules());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
-					startEventLoop();
 				}
 				break;
 				case mth_exe_mode::BINDBUFFER:
 				{
 					ITCObject::Instance().writeRes(srv->MKO_buf(),"");
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
-					startEventLoop();
 				}
 				break;
 				default:
@@ -147,10 +141,9 @@ void mainExecThread::run()
 						ITCObject::Instance().writeRes(res,log_str);
 					}
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
-					startEventLoop();
 				}
 			}	
-			mode = mth_exe_mode::EVENT_LOOP;
+			startEventLoop();
 			mutex.unlock();
 		}
 		::CoUninitialize();
