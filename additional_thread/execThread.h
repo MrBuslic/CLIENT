@@ -369,6 +369,12 @@ public:
 	///Событие соединения с сервером
 	HANDLE connectToServer;
 
+	void startThreads()
+	{
+		a_th.start();
+		d_th.start();
+		main_th.start();
+	}
 	/**
 	*	\brief Функция выдачи результата о подключении к серверу.
 	*	\return Результат подключения к серверу

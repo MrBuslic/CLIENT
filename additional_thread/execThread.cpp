@@ -416,9 +416,6 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
 	connect(this, SIGNAL(askReconnect(int, QString)), this, SLOT(slotAskReconnect(int, QString)), Qt::DirectConnection);
-	a_th.start();
-	d_th.start();
-	main_th.start();
 }
 
 void DataStructure::setUserThreadMode(th_mode md)

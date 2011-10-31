@@ -33,7 +33,7 @@ int main(int argc, char *argv[])
 			title += in.readLine(100);
 		}
 	}
-
+	ITCObject::Instance().startThreads();
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 	
 	MyLoadImage img;
