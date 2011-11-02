@@ -308,9 +308,9 @@ void DialogPage::finishSearh(QString com_name)
 {
 	ui.searchListItemClicked(com_name);
 }
-void DialogPage::showTable(com_param* param,QVariant value)
+void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 {
-	ui.showTable(param,value);
+	ui.showTable(param,value,control_val);
 }
 void DialogPage::exeTimeChanged(int row)
 {	

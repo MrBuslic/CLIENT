@@ -29,7 +29,12 @@ public:
 	*	\param value - список значений элементов матрицы по умолчанию
 	*/
 	void setData(com_param* param, const QVariant& value);
+	void setMaskMode(QString c_val,com_param* param,QVariant value);
 private:
+	bool checkValuesInMaskMode();
+	QStringList convertIntToHexString(QVariantList in_list);
+	QList<com_param*> mask_param_list;
+	bool maskMode;
 	///Таблица ввода данных матрицы
 	QTableView* tv;
 	///Поле ввода ключа для матрицы
@@ -51,12 +56,13 @@ private:
 	*	Используется при редактировании директив
 	*	\param defaultData - данные
 	*/
-	void addRowWithData(const QVariant& defaultData);
+	void addRowsWithDefaultData(const QVariant& defaultData);
+	void addDataToSingleColumn(const QStringList& column_data);
 public slots:
 	/**
 	*	\brief Обработка нажатия кнопки добавить строку
 	*/
-	void addRow();
+	void addEmptyRow();
 	/**
 	*	\brief Формирование выходных данных для редактируемого параметра
 	*/

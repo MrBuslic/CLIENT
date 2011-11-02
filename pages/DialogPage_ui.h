@@ -176,7 +176,7 @@ public:
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
 	*/
-	void showTable(com_param* param,QVariant value);
+	void showTable(com_param* param,QVariant value,QString control_val);
 private:
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;

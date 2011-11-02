@@ -69,22 +69,22 @@ void MyXMLReader::readModule(Module* module)
 {
     while(!(xml.name()=="module" && xml.isEndElement()))
     {
-            xml.readNext();
-            if(xml.name()=="module" && xml.isStartElement())
-            {
-                Module* tmp_module = new Module();
-                tmp_module->parent = module;
-                tmp_module->name = xml.attributes().value("name").toString();
-				tmp_module->path = QString(module->path+"/"+xml.attributes().value("name").toString());
-                readModule(tmp_module);
-                module->children.push_back(tmp_module);
-            }
-            else if(xml.name() == "command" && xml.isStartElement())
-            {
-                Command* command = new Command();
-                readCommand(command);
-                module->commands.push_back(command);
-            }
+        xml.readNext();
+        if(xml.name()=="module" && xml.isStartElement())
+        {
+            Module* tmp_module = new Module();
+            tmp_module->parent = module;
+            tmp_module->name = xml.attributes().value("name").toString();
+			tmp_module->path = QString(module->path+"/"+xml.attributes().value("name").toString());
+            readModule(tmp_module);
+            module->children.push_back(tmp_module);
+        }
+        else if(xml.name() == "command" && xml.isStartElement())
+        {
+            Command* command = new Command();
+            readCommand(command);
+            module->commands.push_back(command);
+        }
     }
 }
 
@@ -95,29 +95,33 @@ void MyXMLReader::readCommand(Command* command)
 	com_map.insert(command->name,command->header);
     while(!(xml.name()=="command" && xml.isEndElement()))
     {
-            xml.readNext();
-            if(xml.name() == "param" && xml.isStartElement())
-            {
-                com_param* param = new com_param;
-                readParam(param,"param");
-                command->params.push_back(param);
-            }
+        xml.readNext();
+        if(xml.name() == "param" && xml.isStartElement())
+        {
+            com_param* param = new com_param;
+            readParam(param,"param");
+            command->params.push_back(param);
+        }
     }
 
 }
 void MyXMLReader::readParamMask(com_param* param, QString _name)
 {
+	QString key = xml.attributes().value("key").toString();
 	param->dependence = xml.attributes().value("dependence").toString().toInt();
+	QList<ParamMask*> mask_param_list;
 	while(!(xml.name()==_name && xml.isEndElement()))
     {
 		xml.readNext();
 		if(xml.name() == "row" && xml.isStartElement())
 		{
-			param->mask.insert(xml.attributes().value("key").toString(),
-				new ParamMask(xml.attributes().value("inputmask").toString(),
-				        	 xml.attributes().value("validator").toString()));
+			QString inp_mask = xml.attributes().value("inputmask").toString();
+			QString valid = xml.attributes().value("validator").toString();
+			QString desc = xml.attributes().value("description").toString();
+			mask_param_list.push_back(new ParamMask(inp_mask,valid,desc,xml.readElementText()));
 		}
 	}
+	param->mask.insert(key,mask_param_list);
 }
 
 void MyXMLReader::readParamData(com_param* param, QString _name)
@@ -135,8 +139,8 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 			param->rightlimit = xml.attributes().value("right").toString();
 			param->step = xml.attributes().value("step").toString();
 		}
-		if(xml.name() == "mask" && xml.isStartElement())
-			readParamMask(param,"mask");
+		if(xml.name() == "param_mask" && xml.isStartElement())
+			readParamMask(param,"param_mask");
 		if(xml.name() == "matrix_param" && xml.isStartElement())
 		{
 			com_param* matrix_param = new com_param;

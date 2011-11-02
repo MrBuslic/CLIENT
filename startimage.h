@@ -53,9 +53,7 @@ public:
 	 */
 	///Конструктор класса MyLoadImage
 	MyLoadImage():QDialog()
-	{
-		setWindowFlags(Qt::SplashScreen);
-			
+	{		
 		QVBoxLayout * v_layout = new QVBoxLayout(this);
 
 		lab = new QLabel("Подключение к монитору МКО");
@@ -71,7 +69,10 @@ public:
 
 		v_layout->addWidget(lab);
 		v_layout->addWidget(label);
-		setStyleSheet("background: white");
+		
+		setWindowFlags(Qt::FramelessWindowHint);
+		setAttribute(Qt::WA_TranslucentBackground);
+
 	}
 	/**
 	 *	\brief Задание титульной строки

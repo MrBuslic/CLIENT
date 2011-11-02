@@ -18,8 +18,11 @@
 class ParamMask
 {
 public:
+	const QString defaultValue;
+	const QString desc;
 	///Конструктор класса ParamMask
-	ParamMask(QString _inputMask="",QString _validator=".*"):inputMask(_inputMask),validator(_validator){}
+	ParamMask(QString _inputMask="",QString _validator=".*",QString _desc="",QString _defaultValue="")
+		:inputMask(_inputMask),validator(_validator),desc(_desc),defaultValue(_defaultValue){}
 	/**
 	*	\brief Возврат маски ввода
 	*	\return Маска ввода
@@ -85,7 +88,7 @@ public:
 	///Номер параметра(в директиве), определяющего зависимость значений данного параметра
 	int dependence;
 	///Маска допустимых значений параметра
-	QMap<QString,ParamMask*> mask;
+	QMap<QString,QList<ParamMask*>> mask;
 };
 
 /**

@@ -66,6 +66,7 @@ public slots:
 			return true;
 	}
 };
+
 /**
  *!\class MultiDelegate
  *	\brief Реализация мультитипового редактора параметров команды
@@ -83,13 +84,11 @@ class MultiDelegate : public QItemDelegate
  
 public:
 	///Конструктор класса MultiDelegate
-	MultiDelegate(QObject *parent=0):QItemDelegate(parent)
+	MultiDelegate(QObject *parent=0):QItemDelegate(parent),paramSingleMode(false),maskMode(false),
+										paramIndex(0)
 	{
-		paramSingleMode = false;
-		paramIndex = 0;
 		data = new QVariantList();
-		rowsInputMask = new QStringList();
-		rowsValidator = new QStringList();
+		static_mask = new QList<ParamMask*>();
 	}
 	~MultiDelegate(){delete data;}
 	///Текущий индекс параметра
@@ -175,17 +174,18 @@ public:
 	*	\return Результат проверки
 	*/
 	static bool checkValuesForComboBox(const QString& type,const QStringList& values);
+	void addDepend(int ctrl_index,int dep_index);
 private:
-	///Маска ввода данных матрицы
-	QStringList* rowsInputMask;
-	///Список текущих применяемых валидаторов Формируется исходя из маски ввода
-	QStringList* rowsValidator;
+	static QLineEdit* createLineEditEditor(QWidget* parent,QString input_mask,QString validator,QString toolTip);
+	QMap<int,int> dep_map;
+	QList<ParamMask*>* static_mask;
 	///Массив редактируемых данных
 	QVariantList* data;
 	///индекс параметра команды
 	int paramIndex;
 	///Флаг одиночного режима редактирования
 	bool paramSingleMode;
+	bool maskMode;
 	///Вектор указателей параметров
 	QList<com_param*>* params;
 signals:
@@ -200,7 +200,7 @@ signals:
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
 	*/
-	void needShowTable(com_param* param,QVariant value) const;
+	void needShowTable(com_param* param,QVariant value,QString control_val) const;
 public slots:
 	/**
 	*	\brief Смена валидатора исходя из маски ввода при изменении данных
@@ -208,6 +208,7 @@ public slots:
 	*	\param index - индекс модели средства отображения
 	*/
 	void setRowMask(QAbstractItemModel* model,const QModelIndex& index);
+	void setStaticMask(QList<ParamMask*>* mask_list);
 };
 
 #endif

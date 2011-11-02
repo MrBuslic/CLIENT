@@ -60,7 +60,7 @@ public slots:
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
 	*/
-	void showTable(com_param* param,QVariant value);
+	void showTable(com_param* param,QVariant value,QString control_val);
 	/**
 	*	\brief Обработка редактирования времени выполнения диретивы из таблицы
 	*	\param row - номер строки в таблице очереди

@@ -110,9 +110,7 @@ void DialogPage_ui::setUpDialog()
 	log_w = new LogWindow(log_view);
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-
 	dock->setWidget(log_w);
 
 	horizontalLayout_4->addWidget(dock);
@@ -133,7 +131,7 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange()));
-	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant)),host_widget,SLOT(showTable(com_param*,QVariant)));
+	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),host_widget,SLOT(showTable(com_param*,QVariant,QString)));
 }
 void DialogPage_ui::set_param_header()
 {
@@ -226,7 +224,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 			current_command = current_list_module->commands[tmp_ind];
 			QVariantList values;
 			for(int i=0;i<current_command->params.count();i++)
-				values.append("");
+				values.append(current_command->params.at(i)->default_value);
 			fillParamTable(values);
 		}
 	}
@@ -262,6 +260,12 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		param_model->setItem(i,1,tmpParamType);
 		param_model->setItem(i,2,tmpParamValue);
 		param_model->setItem(i,3,tmpDescrValue);
+		int dep = current_command->params.at(i)->dependence;
+		if(dep>=0) 
+		{
+			QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));
+			multidelegate->addDepend(dep,i);
+		}
 	}
 	param_table->setItemDelegateForColumn(2,multidelegate);
 	multidelegate->setDefaultData(param_model,values);
@@ -439,15 +443,27 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 	}
 	return "";
 }
-void DialogPage_ui::showTable(com_param* param,QVariant value)
+void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_val)
 {
 	TableForDelegate* tbl = new TableForDelegate(host_widget);
-	tbl->setData(param,value);
+	tbl->setFont(instruments::firstFont());
+	if(control_val!="")
+		tbl->setMaskMode(control_val,param,value);
+	else
+		tbl->setData(param,value);
 	tbl->exec();
 	QVariant ret_val = tbl->returnData();
 	QModelIndex index = param_table->currentIndex();
-	multidelegate->setData(param_model,ret_val,index);
-	param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
+	if(ret_val.toList().count()==0)
+	{
+		multidelegate->setData(param_model,"",index);
+		param_model->setData(index,"",Qt::EditRole);
+	}
+	else
+	{
+		multidelegate->setData(param_model,ret_val,index);
+		param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
+	}
 }
 void DialogPage_ui::setCommandEnable(int row)
 {

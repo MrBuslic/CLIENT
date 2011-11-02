@@ -13,6 +13,7 @@ void EditorPage_ui::setUpDialog()
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 	
 	errorList = new QListView();
+	errorList->setFont(instruments::firstFont());
 	errorList->setMinimumHeight(100);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);

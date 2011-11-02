@@ -4,10 +4,11 @@
 
 
 
-TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent)
+TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false)
 {
-	key = false;
 	setFont(instruments::firstFont());
+	//setWindowFlags(Qt::Dialog|Qt::CustomizeWindowHint|Qt::WindowTitleHint);
+	setWindowTitle("Ввод матрицы");
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
 	
@@ -17,28 +18,25 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent)
 	removeButton = new QPushButton("Удалить строку");
 	removeButton->setFixedWidth(130);
 
-	QLabel* label = new QLabel("Введенная матрица");
-
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	
 	tv_model = new QStandardItemModel;
 
 	tv = new QTableView(this);
+	tv->setFont(instruments::firstFont());
 	tv->setModel(tv_model);
-	tv->verticalHeader()->hide();
 	tv->setMinimumHeight(250);
 
 	h_layout->addWidget(addButton);
 	h_layout->addWidget(removeButton);
-	v_layout->addWidget(label);
 	v_layout->addWidget(tv);
 	v_layout->addLayout(h_layout);
 	v_layout->addWidget(acceptButton,0,Qt::AlignHCenter);
 	
 	setMinimumSize(300,400);
 
-	connect(addButton,SIGNAL(clicked()),this,SLOT(addRow()));
+	connect(addButton,SIGNAL(clicked()),this,SLOT(addEmptyRow()));
 	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
 
@@ -50,8 +48,19 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent)
 
 void TableForDelegate::setReturnData()
 {	
+	if(maskMode)
+	{
+		if(!checkValuesInMaskMode())
+		{
+			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение в целого числа");
+			msg.setFont(instruments::firstFont());
+			msg.exec();
+			return;
+		}
+	}
 	int rowCount = tv_model->invisibleRootItem()->rowCount();
 	int columnCount = tv_model->columnCount();
+	tv->verticalHeader()->show();
 	ret_values.clear();
 	ret_model_values.clear();
 	if(columnCount==1)
@@ -137,20 +146,53 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		multidelegate->setParamSingleMode(true,i);
 		multidelegate->setParam(&param->matrix_params);
 		tv->setItemDelegateForColumn(i,multidelegate);
-		int dep = param->matrix_params.at(i)->dependence;
+		/*int dep = param->matrix_params.at(i)->dependence;
 		if(dep>=0) 
-			connect(tv->itemDelegateForColumn(dep),SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));
+			connect(tv->itemDelegateForColumn(dep),SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));*/
 	}
 	tv_model->setHorizontalHeaderLabels(header);
 	tv->setMinimumWidth(n*100+2);
 	tv->horizontalHeader()->setStretchLastSection(true);
 	if(value==QVariant()||value.toList().count()==0)
-		addRow();
+		addEmptyRow();
 	else
-		addRowWithData(value.toList());
+		addRowsWithDefaultData(value.toList());
 }
-
-void TableForDelegate::addRow()
+void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value)
+{
+		addButton->hide();
+		removeButton->hide();
+		removeButton->setDisabled(true);
+		addButton->setDisabled(true);
+		QStringList header;
+		maskMode=true;
+		mask_param_list.push_back(param);
+		
+		tv->setColumnWidth(0,100);
+		header.push_back(param->name);
+		MultiDelegate* multidelegate = new MultiDelegate();
+		multidelegate->setParamSingleMode(true,0);
+		multidelegate->setParam(&mask_param_list);
+		multidelegate->setStaticMask(&param->mask[c_val]);
+		tv->setItemDelegateForColumn(0,multidelegate);
+		tv_model->setHorizontalHeaderLabels(header);
+		tv->setMinimumWidth(100+2);
+		tv->horizontalHeader()->setStretchLastSection(true);
+		QVariantList tmp_list;
+		QList<ParamMask*> tmp_param_list = param->mask.value(c_val);
+		if(value==QVariant()||value.toList().count()==0)
+		{
+			for(int i=0;i<tmp_param_list.count();i++)
+				tmp_list.push_back(tmp_param_list.at(i)->defaultValue);
+			addRowsWithDefaultData(tmp_list);
+		}
+		else
+		{
+			addDataToSingleColumn(convertIntToHexString(value.toList()));
+			multidelegate->setDefaultData(tv->model(),value.toList());
+		}
+}
+void TableForDelegate::addEmptyRow()
 {
     QList<QStandardItem*> stditem_list;
 	int n = tv_model->columnCount();
@@ -161,7 +203,13 @@ void TableForDelegate::addRow()
 	}
 	tv_model->appendRow(stditem_list);
 }
-void TableForDelegate::addRowWithData(const QVariant& defaultData)
+void TableForDelegate::addDataToSingleColumn(const QStringList& column_data)
+{
+	static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->adjustDataLenght(column_data.count());
+	for(int i=0;i<column_data.count();i++)
+		tv_model->appendRow(new QStandardItem(column_data.at(i)));
+}
+void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 {
 	QVariantList deflist = defaultData.toList();
 	QVariantList newMDDataList;
@@ -176,6 +224,7 @@ void TableForDelegate::addRowWithData(const QVariant& defaultData)
 			if(key)
 			{
 				QVariantList tmplist = newMDDataList.at(0).toList();
+				QStandardItem irrr;
 				stditem_list.append(new QStandardItem(var.toList().at(0).toString()));
 				tmplist.append(var.toList().at(0));
 				newMDDataList.replace(0,tmplist);
@@ -239,3 +288,24 @@ void TableForDelegate::removeRow()
 	for(int i=0;i<tv_model->columnCount();i++)
 		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(n);
 }	
+QStringList TableForDelegate::convertIntToHexString(QVariantList in_list)
+{
+	QStringList out_list;
+	for(int i=0;i<in_list.count();i++)
+	{
+		QString tmp_str = in_list.at(i).toString();
+		if(!tmp_str.contains("X"))
+			out_list.push_back("0x"+QString::number(in_list.at(i).toInt(),16));
+		else
+			out_list.push_back(tmp_str);
+	}
+	return out_list;
+}
+
+bool TableForDelegate::checkValuesInMaskMode()
+{
+	for(int i=0;i<tv_model->rowCount();i++)
+		if(tv_model->index(i,0).data().toString().contains("X"))
+			return false;
+	return true;
+}
