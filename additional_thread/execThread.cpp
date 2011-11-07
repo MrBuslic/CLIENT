@@ -89,8 +89,10 @@ void mainExecThread::run()
 					}
 					if(flag&&ask_code!=2)
 					{
+						slotObject slot_obj;
+						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),&slot_obj,SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-						if(srv->connect_to_monitor())
+						if(flag = srv->connect_to_monitor())
 						{
 							ITCObject::Instance().setModules(srv->Modules());
 							ITCObject::Instance().setOptModules(srv->Modules());
@@ -415,7 +417,6 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 		appDir.mkdir("StatusLogs");
 	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
 	statusLogFile->open(QIODevice::Append | QIODevice::Text);
-	connect(this, SIGNAL(askReconnect(int, QString)), this, SLOT(slotAskReconnect(int, QString)), Qt::DirectConnection);
 }
 
 void DataStructure::setUserThreadMode(th_mode md)
@@ -522,7 +523,10 @@ void DataStructure::acceptConnectionToServer(bool _result)
 	allConnections = true;
 	scResult = _result;
 }
-void DataStructure::slotAskReconnectFromServer(int &return_code, QString service_name)
+
+void slotObject::askReconnect(QString msg, int& code)
 {
-	//QMetaObject::invokeMethod(this,"askReconnect",Qt::QueuedConnection,Q_ARG(int, return_code),Q_ARG(QString, "сервер"));
+	code = 2;
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&code),Q_ARG(QString,msg));
+	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }

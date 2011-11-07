@@ -53,6 +53,24 @@ class DataStructure;
 typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
 
 /**
+ *!\class slotObject
+ * \brief Класс для обработки сигналов от сервера, требующих передачи данных по ссылке
+ */
+class slotObject: public QObject
+{
+	Q_OBJECT
+public:
+	slotObject(){}
+public slots:
+	/**
+	 *	\brief Обработка запроса на переподключение устройства
+	 *	\param msg - имя устройства
+	 *	\param code - результат запроса; возвращается по ссылке
+	 */
+	void askReconnect(QString msg, int& code);
+};
+
+/**
  *!\class mainExecThread
  *	\brief Главный поток исполнения директив (ГПИД)
  *	
@@ -456,15 +474,47 @@ public:
 	 *	\brief Тестирование модулей устройств МКПА
 	 */
 	void testModules();
-	//Олег все в твоих руках
+	 /**
+	 *	\brief Сохранение общего спсика устойств
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _modules - данные по устройствам
+	 */
 	void setModules(QVariantList _modules){all_modules = _modules;}
+	 /**
+	 *	\brief Сохранение списка устройств для тестирования
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _modules - данные по устройствам
+	 */
 	void setOptModules(QVariantList _modules){test_modules = _modules;}
+	 /**
+	 *	\brief Сохранение списка устройств для назначения зависимых модулей
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _modules - данные по устройствам
+	 */
 	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
+	 /**
+	 *	\brief Получение общего списка устройств
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
 	QVariantList getModules(){return all_modules;}
+	 /**
+	 *	\brief Получение списка устройств для тестирования
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
 	QVariantList getOptModules(){return test_modules;}
+	 /**
+	 *	\brief Получение списка устройств для назначения зависимых модулей
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
 	QVariantList getDepModules(){return dep_modules;}
+	///Обновление  списков устройств
 	void updateModuleList();
+	///Получение статусов устройтв
 	void getModulesStatus();
+	///Передача серверу списка зависимых модулей
 	void sendDepModules();
 	///Установление соединения с сервером
 	void setConnectToServer();
@@ -505,9 +555,11 @@ private:
 	 *	\param time - временная метка
 	 */
 	void statusChangeToFile(const QString& time);
-	//Олег все в твоих руках
+	///Список устройств для тестирования
 	QVariantList test_modules;
+	///Список зависимых устройств
 	QVariantList dep_modules;
+	///Общий список устройств
 	QVariantList all_modules;
 public slots:
 	 /**
@@ -542,11 +594,6 @@ public slots:
 	{
 		LOGSMODEL::Instance().addLog(str);
 	}
-	/**
-	*	\brief Обработка запроса на переподключение от сервера
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
-	*/
-	void slotAskReconnectFromServer(int &return_code, QString service_name);
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту

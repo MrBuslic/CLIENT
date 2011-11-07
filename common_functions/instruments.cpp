@@ -181,11 +181,20 @@ QString instruments::protocolsPath()
 	return "Протоколы ИОК";
 }
 
+//struct int_amp
+//{
+//	int_amp(): code(0){}
+//	~int_amp(){}
+//	int& code;
+//};
+
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
+
+	//qRegisterMetaType<int_amp>("int&");
 	QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
 	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
-	QObject::connect(signal_obj,SIGNAL(emitAskReconnect(int*, QString)),slot_obj,SIGNAL(askReconnect(int*, QString)));
+	//QObject::connect(signal_obj,SIGNAL(emitAskReconnect(QString, bool&)),slot_obj,SLOT(slotAskReconnectFromServer(QString, bool&)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
