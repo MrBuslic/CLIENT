@@ -1,6 +1,6 @@
 #ifndef LOGS_MODEL_H
 #define LOGS_MODEL_H
-
+#include "../DBMS/DBMClass.h"
 #include <QSettings>
 #include <QAbstractListModel>
 #include <QStringList>
@@ -11,7 +11,6 @@
 #include <boost/noncopyable.hpp>
 
 #include "proxy.h"
-
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
@@ -36,8 +35,8 @@ public:
 		saveProtocolsToFile();
 		protocol_file->close();
 	};
-
-public:
+	///Подключение к базе данных
+	DBMClass* db;
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели

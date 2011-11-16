@@ -9,7 +9,7 @@
 
 class MyXMLReader;
 
-typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew, Loki::NoDestroy> XMLReader;
+typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
 /**
  *!\class MyXMLReader
  *	\brief Синтаксический анализатор

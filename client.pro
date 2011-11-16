@@ -46,7 +46,7 @@ HEADERS  = 	AppServer.h \
 			js_description/js_desc_widget.h \
 			pages/archivepage.h \
 			pages/ArchivePage_ui.h \
-
+			DBMS/DBMClass.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -78,13 +78,15 @@ SOURCES  = 	main.cpp \
 			js_description/js_io.cpp \
 			pages/archivepage.cpp \
 			pages/ArchivePage_ui.cpp \
-
+			DBMS/DBMClass.cpp \
+			../mongodb/client/mongo_client_lib.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
-
+INCLUDEPATH += ../mongodb
+INCLUDEPATH += ../mongodb/third_party/pcre-7.4
 
 RC_FILE = icon.rc
 
@@ -92,4 +94,5 @@ INCLUDEPATH += $$(OMNIBUS_HOME)/INCLUDE
 LIBS += -lqscintilla2
 LIBS += -l$$(OMNIBUS_HOME)/LIB/BTI1553
 LIBS += -l$$(OMNIBUS_HOME)/LIB/BTICARD
-
+LIBS += -L"$$(BOOST_HOME)/stage/lib"
+LIBS += -lws2_32

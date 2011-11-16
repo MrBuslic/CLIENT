@@ -25,6 +25,8 @@ public:
 	ArchivePage(QWidget* parent=0);
 private:
 	ArchivePage_ui ui;
+public slots:
+	void updateList(QString fileName);
 };
 
 #endif

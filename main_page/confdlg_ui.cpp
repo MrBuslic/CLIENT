@@ -38,6 +38,9 @@ void confdlg_ui::setUpDialog()
 	s_gr = new Status_Group(host_widget);
 	s_gr->setDefaultModel(&MKPASTATE::Instance());
 	s_gr->setObjectName("StatusGrid");
+	
+	QObject::connect(&MKPASTATE::Instance(),SIGNAL(modelReset()),s_gr,SLOT(updateTreeColumnSize()));
+
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	
 	AddPage<AutoPage>(instruments::autoPN(),":/images/auto.PNG");
@@ -81,6 +84,7 @@ void confdlg_ui::setUpDialog()
     contentsWidget->setCurrentRow(0);
 
 	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
+
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
 

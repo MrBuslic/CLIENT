@@ -1,8 +1,12 @@
 #include "logs_model.h"
 
-Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),addedProtocolsCount(0),limitVirtualRows(50)
+Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
+											addedProtocolsCount(0),limitVirtualRows(50)
 {
+
 	mutex = new QMutex();
+	db = new DBMClass;
+
 	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
 	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
 

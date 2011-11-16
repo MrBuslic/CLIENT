@@ -3,7 +3,6 @@
 
 #include "../common_functions/instruments.h"
 #include "../mod_testing/init_dialog.h"
-#include <windows.h>
 #include "../xmlreader/myxmlreader.h"
 #include "../MKPA_state.h"
 #include <QScriptContextInfo>
@@ -41,8 +40,6 @@ void mainExecThread::run()
 		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
 
 		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
-	
-
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 		while(flag)
 		{
@@ -92,6 +89,8 @@ void mainExecThread::run()
 						slotObject slot_obj;
 						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),&slot_obj,SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+						connect(srv.get(),SIGNAL(client_list_updated(QStringList)),LOGSMODEL::Instance().db,SLOT(reconfigRS(QStringList)));
+						srv->add_client_IP(LOGSMODEL::Instance().db->getIP());
 						if(flag = srv->connect_to_monitor())
 						{
 							ITCObject::Instance().setModules(srv->Modules());
@@ -106,7 +105,18 @@ void mainExecThread::run()
 					flag = false;
 				break;
 				case mth_exe_mode::TEST_MODULES:
-					srv->TestModules(ITCObject::Instance().getOptModules());
+				{		
+					try
+					{
+						srv->TestModules(ITCObject::Instance().getOptModules());
+					}
+					catch(...)
+					{
+						
+						LOGSMODEL::Instance().addProtocol("Ошибка тестирования оборудования");
+						QMessageBox::critical(0,"Ошибка","Ошибка тестирования оборудования");
+					}
+				}
 				break;
 				case mth_exe_mode::SET_DEP_MODULES:
 					srv->SetDepModules(ITCObject::Instance().getDepModules());
@@ -148,18 +158,21 @@ void mainExecThread::run()
 			startEventLoop();
 			mutex.unlock();
 		}
+		disconnect(srv.get(),SIGNAL(client_list_updated(QStringList)),LOGSMODEL::Instance().db,SLOT(reconfigRS(QStringList)));
+		srv->remove_client_IP(LOGSMODEL::Instance().db->getIP());
 		::CoUninitialize();
 };
 
 void mainExecThread::stopThread()
 {
+	event_flag = false;
 	mode = mth_exe_mode::TERMINATE;
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
 void mainExecThread::startEventLoop()
 {
-	event_flag = true;
+
 	mode = mth_exe_mode::EVENT_LOOP;
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }

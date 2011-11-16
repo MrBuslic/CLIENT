@@ -29,9 +29,20 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 
 ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 {
-	ui.setUpDialog();
 
+	ui.setUpDialog();
+	
+	connect(LOGSMODEL::Instance().db,SIGNAL(updateFilesList(QString)),this,SLOT(updateList(QString)));
+	connect(parent,SIGNAL(updateArchiveList(QString)),this,SLOT(updateList(QString)));
+	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);
 	Loki::Field<1>(w_list.back()) = 1;
+}
+
+void ArchivePage::updateList(QString fileName)
+{
+	if(fileName!="")
+		LOGSMODEL::Instance().db->fileDownLoaded(fileName);
+	ui.updateFilesList();
 }

@@ -58,12 +58,24 @@ public:
 	*	\brief Подключение модели к средству отображения(таблице состояний утсройств)
 	*	\param model - модель
 	*/
-	void setDefaultModel(QAbstractItemModel* model){states_tbl->setModel(model);}
+	void setDefaultModel(QAbstractItemModel* model)
+	{
+		tree->setModel(model);
+		tree->expandAll();
+		tree->resizeColumnToContents(1);
+	}
 private:
 	///Кнопка начала тестирования
     QPushButton *test_btn;
 	///Таблица состояний устройств
 	QTableView* states_tbl;
+	QTreeView* tree;
+public slots:
+	void updateTreeColumnSize()
+	{
+		tree->expandAll();
+		tree->resizeColumnToContents(1);
+	}
 };
 
 #endif

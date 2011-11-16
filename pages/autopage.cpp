@@ -331,6 +331,13 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		out<<dataListForProtocol.takeFirst()+"\n\r";
 	file.close();
 	ui.addProtocolToTree(processPath,tmp_str);
+	QString str("{");
+	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\""+protPath+"\",";
+	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
+		str+="\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"\":"+"\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"\",";
+	str.chop(1);
+	str+="}";
+	LOGSMODEL::Instance().db->insertData(str);
 }
 
 void AutoPage::updateTree()

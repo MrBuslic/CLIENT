@@ -1,5 +1,3 @@
-
-
 #include <QApplication>
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
@@ -7,21 +5,16 @@
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
-
-#include <windows.h>
-#include <Objbase.h>
 int main(int argc, char *argv[])
 {
 
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
-	::CoInitialize(0);
 
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
-	
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	if(appDir.exists("PV.ver"))
@@ -37,7 +30,6 @@ int main(int argc, char *argv[])
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 	
 	MyLoadImage img;
-
 	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
 
 	img.setLabelText(" Поиск сервера...");
@@ -98,6 +90,11 @@ int main(int argc, char *argv[])
 	instruments::make_JSDescription();
 
 	int ret_exe = app.exec();
-	::CoUninitialize();
+	ITCObject::Instance().stopThreads();
+	while(ITCObject::Instance().getMainExecThread()->isRunning())
+	{
+		Sleep(200);	
+		QApplication::processEvents();
+	}
 	return ret_exe;
 }

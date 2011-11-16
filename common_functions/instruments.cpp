@@ -69,7 +69,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
     QTextStream v_in(&v_file);
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{bitwise:true,regexp:true,passfail:false,sloppy:true,plusplus: true,eqeq:true,white:true,undef:true,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
+	QString option = "{evil:true,iondent:true,confusion:true,sub:true,bitwise:true,regexp:true,passfail:false,sloppy:true,plusplus:true,eqeq:true,white:true,undef:true,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
 	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
 	errors = val.toString().split("Problem at line ");
@@ -180,21 +180,16 @@ QString instruments::protocolsPath()
 {
 	return "Протоколы ИОК";
 }
-
-//struct int_amp
-//{
-//	int_amp(): code(0){}
-//	~int_amp(){}
-//	int& code;
-//};
+QString instruments::logsPath()
+{
+	return "Журнал и Протокол";
+}
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
 
-	//qRegisterMetaType<int_amp>("int&");
 	QObject::connect(signal_obj,SIGNAL(toProtocols(QString)),slot_obj,SLOT(toProtocols(QString)));
 	QObject::connect(signal_obj,SIGNAL(toLogs(QString)),slot_obj,SLOT(toLogs(QString)));
-	//QObject::connect(signal_obj,SIGNAL(emitAskReconnect(QString, bool&)),slot_obj,SLOT(slotAskReconnectFromServer(QString, bool&)));
 	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj,SIGNAL(QueryOption(QString, bool&)),slot_obj,SLOT(userAccept(QString, bool&)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
@@ -315,4 +310,20 @@ QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngi
 	for(int i=0;i<list.count();i++)
 		result.setProperty(i,list[i].toInt());
 	return result;
+}
+
+char* instruments::getMyCurrentIP()
+{	
+	char HostName[1024]; // создаем буфер для имени хоста
+	char* ip_string = new char;
+    WSADATA wsaData;
+    
+	WSAStartup(MAKEWORD(1,1), &wsaData); // инициализируем socket'ы используя Ws2_32.dll для процесса
+    if(!gethostname(HostName, 1024)) // получаем имя хоста
+    {
+        LPHOSTENT lphost =  gethostbyname(HostName);// получаем IP хоста, т.е. нашего компа
+		strcpy(ip_string, inet_ntoa(*((in_addr*)lphost->h_addr_list[0])));
+    }
+    WSACleanup(); // освобождаем сокеты, т.е. завершаем использование Ws2_32.dll
+	return ip_string;
 }

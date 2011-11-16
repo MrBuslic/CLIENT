@@ -188,6 +188,8 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 //Функция поиска элемента в дереве фильтров
 QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 {
+	if(item->text(0)==text)
+		return item;
 	if(item->childCount()>0)
 	{
 		for(int i=0;i<item->childCount();i++)
@@ -197,8 +199,7 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 				return tmp_item;
 		}
 	}
-	if(item->text(0)==text)
-		return item;
+
 	QTreeWidgetItem* empty_item = new QTreeWidgetItem;
 	return empty_item;
 }

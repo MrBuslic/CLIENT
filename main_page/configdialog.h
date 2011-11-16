@@ -22,6 +22,10 @@ public:
 	confdlg_ui ui;
 signals:
 	/*
+	* \brief Сигнал обновления архивов
+	*/
+	void updateArchiveList(const QString& tmp);
+	/*
 	* \brief Сигнал обновления списка ИОК
 	*/
 	void updateTree();

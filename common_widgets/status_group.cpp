@@ -43,22 +43,18 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
 	setTitle("Статус");
 	setFixedHeight(280);
-
-	states_tbl = new QTableView(this);
-	states_tbl->verticalHeader()->hide();
-	states_tbl->setWordWrap(true);
-	states_tbl->setFont(instruments::firstFont());
-	states_tbl->setColumnWidth(0,100);
-	states_tbl->horizontalHeader()->setStretchLastSection(true);
-	states_tbl->setFixedHeight(208);
-	states_tbl->setToolTip("Таблица утсройств и их состояний.");
-	
+	tree = new QTreeView(this);
+	tree->setWordWrap(true);
+    tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+    tree->header()->hide();
+	tree->setTextElideMode(Qt::ElideNone);
+	tree->setToolTip("Древовидная схема состояний устройств");
+	tree->setFont(instruments::firstFont());
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
-
-    verticalLayout->addWidget(states_tbl);
-
-    verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
+	
+	verticalLayout->addWidget(tree);
+    //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
     test_btn = new QPushButton("Протестировать МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна тестирования устройств МКПА.");

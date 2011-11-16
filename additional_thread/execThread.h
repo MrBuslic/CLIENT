@@ -2,7 +2,7 @@
 #define EXECTHREAD_H
 #include <QtGui>
 #include <QtCore>
-#include <windows.h>
+
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <QScriptEngine>
@@ -11,6 +11,8 @@
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
 #include <boost/shared_ptr.hpp>
+#include <windows.h>
+#include <Objbase.h>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -50,7 +52,7 @@ enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
-typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
+typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
 
 /**
  *!\class slotObject
@@ -130,7 +132,6 @@ private:
 	mth_exe_mode mode;
 	///Флаг перехода в режим ожидания
 	bool event_flag;
-
 };
 
 /**
@@ -362,13 +363,7 @@ public:
 	///Конструктор класса DataStructure
 	DataStructure(QObject* parent=0);
 	///Деструктор класса DataStructure
-	~DataStructure()
-	{
-		statusLogFile->close();
-		a_th.stopThread();
-		d_th.stopThread();
-		main_th.stopThread();
-	}
+	~DataStructure(){}
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока ИКФ
 	HANDLE autoThreadExec;
@@ -386,7 +381,13 @@ public:
 	HANDLE mainThreadStopExe;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
-
+	void stopThreads()
+	{	
+		statusLogFile->close();
+		a_th.stopThread();
+		d_th.stopThread();
+		main_th.stopThread();
+	}
 	void startThreads()
 	{
 		a_th.start();

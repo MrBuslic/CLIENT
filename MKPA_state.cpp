@@ -1,6 +1,6 @@
 #include "MKPA_state.h"
 
-int MKPA_state::rowCount(const QModelIndex& parent) const
+/*int MKPA_state::rowCount(const QModelIndex& parent) const
 {
 	return modules.count();
 }
@@ -54,4 +54,51 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 	static const char* header[] = {" сЯРПНИЯРБН", "яНЯРНЪМХЕ"};
 
 	return header[section];
+}*/
+void MKPA_state::defaultData()
+{
+	SetModuleState("айсох","ме нопедекемн");
+	SetModuleState("лйн-0","ме нопедекемн");
+	SetModuleState("лйн-1","ме нопедекемн");
+	SetModuleState("юям-е","янед. пюгнпбюмн");
+	SetModuleState("йопд","ме нопедекемн");
+	SetModuleState("йопл","ме нопедекемн");
+	reset();
+}
+QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
+{
+    for(int i=0;i<parent->rowCount();i++)
+    {
+        if(parent->child(i,0)->text() == text)
+            return parent->child(i,0);
+    }
+    return NULL;
+}
+
+void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString status)
+{
+    QString tmp_str = keys_list.takeFirst();
+    QStandardItem* tmp_item = findChild(parent,tmp_str);
+    int rows = parent->rowCount();
+	if((keys_list.count() == 0) && (tmp_item != NULL))
+		return parent->child(tmp_item->row(),1)->setText(status);
+    if(tmp_item == NULL)
+    {
+        tmp_item = new QStandardItem(tmp_str);
+        tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+        parent->setChild(rows,0,tmp_item);
+    }
+    if(keys_list.count() == 0)
+    {
+        QStandardItem* status_item = new QStandardItem(status);
+        status_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+        parent->setChild(rows,1,status_item);
+    }
+    else
+       addDevice(tmp_item,keys_list,status);
+}
+void MKPA_state::SetModuleState(const QString& device, const QString& state)
+{
+    addDevice(invisibleRootItem(),device.split("/"),state);
+	reset();
 }

@@ -1,7 +1,7 @@
 #include "ArchivePage_ui.h"
+#include "../common_functions/instruments.h"
 
-
-ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host)/*,protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath())*/
+ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath())
 {
 
 }
@@ -24,6 +24,7 @@ void ArchivePage_ui::setUpDialog()
 	prot_list_model = new QStandardItemModel;
 	prot_list = new QListView(host_widget);
 	prot_list->setModel(prot_list_model);
+	prot_list->setFont(instruments::firstFont());
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(prot_list);
@@ -43,4 +44,22 @@ void ArchivePage_ui::setUpDialog()
 
 	main->addDockWidget(Qt::LeftDockWidgetArea,dock);
 	pageLayout->addWidget(main);
+	addFileToList(LOGSMODEL::Instance().db->getFilesName(""));
+}
+
+void ArchivePage_ui::addFileToList(QStringList files)
+{
+	foreach(QString fileName,files)
+	{
+		QStandardItem* tmp_item = new QStandardItem(fileName.remove(protocolpath+"/"));
+		
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		prot_list_model->appendRow(tmp_item);
+	}
+
+}
+void ArchivePage_ui::updateFilesList()
+{
+	prot_list_model->clear();
+	addFileToList(LOGSMODEL::Instance().db->getFilesName(query));
 }

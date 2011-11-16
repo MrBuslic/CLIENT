@@ -178,7 +178,10 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem, Process* process,QStri
 {
 	protocolName.chop(4);
 	QString shortName = protocolName.mid(protocolName.indexOf('_')+1);
-	rli_list.insert(QDateTime::fromString(protocolName.left(protocolName.lastIndexOf("_")),"dd.MM.yyyy_HH.mm.ss").toTime_t(),shortName+"/"+process->internalPath+"+"+process->name);
+	QString tmp_str;
+	if(process->internalPath!="")
+		tmp_str = process->internalPath+"+";
+	rli_list.insert(QDateTime::fromString(protocolName.left(protocolName.lastIndexOf("_")),"dd.MM.yyyy_HH.mm.ss").toTime_t(),shortName+"/"+tmp_str+process->name);
 	QStandardItem* tmp_item = new QStandardItem(shortName);
 	tmp_item->setData("log",Qt::UserRole);
 	tmp_item->setIcon(QIcon(":/images/journal.gif"));
@@ -220,8 +223,11 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		process->path = path+"/"+fileName;
 		fileName.chop(3);
 		process->name = fileName;
-		process->internalPath = path;
-		process->internalPath.remove(processpath+"/").replace("/","+");
+		if(path!=processpath)
+		{
+			process->internalPath = path;
+			process->internalPath.remove(processpath+"/").replace("/","+");
+		}
 		QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
 		tmp_item->setData("jsfile",Qt::UserRole);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
@@ -229,7 +235,10 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		if(logsDir.exists())
 		{
 			QStringList log_filters;
-			log_filters.append(process->internalPath+"+"+fileName+"_*.log");
+			if(process->internalPath!="")
+				log_filters.append(process->internalPath+"+"+fileName+"_*.log");
+			else
+				log_filters.append(fileName+"_*.log");
 			foreach(QString logfileName,logsDir.entryList(log_filters,QDir::NoDotAndDotDot|QDir::Files))
 				makeProtocol(tmp_item,process,logfileName);
 		}

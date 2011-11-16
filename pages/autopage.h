@@ -1,6 +1,5 @@
 #ifndef AUTOPAGE_H
 #define AUTOPAGE_H
-
 #include "AutoPage_ui.h"
 #include "base_page.h"
 #include <QScriptEngine>
