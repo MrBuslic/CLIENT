@@ -4,7 +4,7 @@
 
 #include <QtCore>
 #include <QMessageBox>
-
+#include <cassert>
 #pragma warning(push)
 #pragma warning(disable: 4996)
 #pragma warning(disable: 4100)
