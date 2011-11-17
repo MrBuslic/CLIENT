@@ -1,7 +1,6 @@
 ﻿#include "DBMClass.h"
 #include "../common_functions/instruments.h"
 #include <client/gridfs.h>
-#include "../logs/logs_model.h"
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
 namespace mn = mongo;
@@ -29,20 +28,27 @@ void LogCopyThread::run()
 			emit fileDownloadFinished(protFullPath+"\\"+tmp_f.getFileName());
 	}
 }
-DBMClass::DBMClass(QString _replSet, QString _db, QString col_name, QStringList db_servers,QObject* parent):
-	QObject(parent),replset(_replSet.toStdString()),db_name(_db.toStdString()),my_ip(instruments::getMyCurrentIP()),
+DBMClass::DBMClass(QObject* parent):
+	QObject(parent),
 	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath().replace("/","\\")))
 	
 {
 	connect(&lc_th,SIGNAL(fileDownloadFinished(QString)),this,SIGNAL(updateFilesList(QString)));
 	connect(&lc_th,SIGNAL(fileDownloadError(QString,QString)),this,SLOT(removeFileFromDB(QString,QString)));
 	
+}
+bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStringList db_servers)
+{
+	replset = _replSet;
+	db_name = _db;
+	my_ip = instruments::getMyCurrentIP();
+
 	std::vector<mn::HostAndPort> servers;
 
 	if(db_servers.count()==0)
 		db_servers.push_back(my_ip+":27017");
-	foreach(QString tmp_srv,db_servers)
-		servers.push_back(mn::HostAndPort(tmp_srv.toStdString()));
+	for(int i=0;i<db_servers.size();i++)
+		servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
 	std::string errmsg;
 	int available_servers_count = servers.size();
 	try{
@@ -62,19 +68,20 @@ DBMClass::DBMClass(QString _replSet, QString _db, QString col_name, QStringList 
 				}
 			}
 		}
-		if(available_servers_count == 0)
-			LOGSMODEL::Instance().addProtocol("Ошибка подключения к базе данных.\nНет доступных серверов баз данных.");
-		else
-			setCurrentCollection(col_name.toStdString());
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка подключения к базе данных."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка подключения к базе данных."+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка подключения к базе данных."+QString(exp.what()));
+		emit dbError("Ошибка подключения к базе данных."+QString(exp.what()));
 	}
+	if(available_servers_count == 0)
+		emit dbError("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
+	else
+		return setCurrentCollection(col_name);
+	return false;
 }
 
 QStringList DBMClass::getFilesName(const QString& query)
@@ -83,7 +90,7 @@ QStringList DBMClass::getFilesName(const QString& query)
 	QStringList ret_list;
 	try{
 		checkFiles();
-		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns,mn::fromjson(query.toUtf8().data()));
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::fromjson(query.toUtf8().data()));
 		while(cursor->more())
 		{
 			QString fname(tr(cursor->next().getStringField("fileName")));
@@ -93,11 +100,11 @@ QStringList DBMClass::getFilesName(const QString& query)
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка запроса списка файлов из БД."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка запроса списка файлов из БД."+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка запроса списка файлов из БД."+QString(exp.what()));
+		emit dbError("Ошибка запроса списка файлов из БД."+QString(exp.what()));
 	}
     return ret_list;
 }
@@ -105,23 +112,23 @@ void DBMClass::insertData(QString data)
 {
 	try{
 		if(!db_connect->isFailed())
-			db_connect->insert(ns,mn::fromjson(data.toUtf8().data()));
+			db_connect->insert(ns.toUtf8().data(),mn::fromjson(data.toUtf8().data()));
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol(boost::diagnostic_information(exp).c_str());
+		emit dbError(boost::diagnostic_information(exp).c_str());
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol(exp.what());
+		emit dbError(exp.what());
 	}
 }
 void DBMClass::checkFiles()
 {
 	try{
 		if(db_connect->isFailed())
-			return LOGSMODEL::Instance().addProtocol("Ошибка проверки списка файлов.\nСервер БД не доступен.");
-		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns,mn::Query());
+			return emit dbError("Ошибка проверки списка файлов. Сервер БД не доступен.");
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::Query());
 		QString fname;
 		while(cursor->more())
 		{
@@ -140,17 +147,17 @@ void DBMClass::checkFiles()
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка проверки списка файлов."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка проверки списка файлов."+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка проверки списка файлов."+QString(exp.what()));
+		emit dbError("Ошибка проверки списка файлов."+QString(exp.what()));
 	}
 }
 
 std::string DBMClass::makeConfig(const QStringList& db_servers)
 {
-	std::string cnfg = "{_id: '"+replset+"',members: [";
+	std::string cnfg = "{_id: '"+replset.toStdString()+"',members: [";
 	char buffer [10];
 	for(int i =0;i<db_servers.size();i++) 
 		cnfg = cnfg+"{_id: "+itoa(i,buffer,10)+", host: '"+db_servers[i].toStdString()+"',priority:1}";
@@ -162,52 +169,58 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	try{
 		mn::BSONObj info_bo;
 		if(db_connect->isFailed())
-			return LOGSMODEL::Instance().addProtocol("Ошибка обновления конфигурации БД.\nСервер БД не доступен.");
+			return emit dbError("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
 		db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(db_servers))),info_bo);
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка обновления конфигурации БД."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка обновления конфигурации БД."+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка обновления конфигурации БД."+QString(exp.what()));
+		emit dbError("Ошибка обновления конфигурации БД."+QString(exp.what()));
 	}
 }
-void DBMClass::setCurrentCollection(const std::string& col)
+bool DBMClass::setCurrentCollection(const QString& col)
 {
 	try{
 		if(db_connect->isFailed())
-			return LOGSMODEL::Instance().addProtocol("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
+		{
+			emit dbError("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
+			return false;
+		}
 		ns = db_name+"."+col;
 		cur_col = col;
-		if(!db_connect->exists(ns))
-			db_connect->createCollection(ns);
+		if(!db_connect->exists(ns.toUtf8().data()))
+			db_connect->createCollection(ns.toUtf8().data());
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка смены текущей коллекции(таблицы) БД."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка смены текущей коллекции(таблицы) БД."+QString(boost::diagnostic_information(exp).c_str()));
+		return false;
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка смены текущей коллекции(таблицы) БД."+QString(exp.what()));
+		emit dbError("Ошибка смены текущей коллекции(таблицы) БД."+QString(exp.what()));
+		return false;
 	}
+	return true;
 }
 void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 {
 	try{
-		LOGSMODEL::Instance().addProtocol("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg);
+		emit dbError("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg);
 
 		QString query = "{fileName:\""+fileName+"\"}";
-		db_connect->remove(ns,mn::fromjson(query.toUtf8().data()));
+		db_connect->remove(ns.toUtf8().data(),mn::fromjson(query.toUtf8().data()));
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка копирования файла: "+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка копирования файла: "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка копирования файла: "+QString(exp.what()));
+		emit dbError("Ошибка копирования файла: "+QString(exp.what()));
 	}
 }
 /*BSONObj DBMClass::makeBSONObj(QVariantMap values)

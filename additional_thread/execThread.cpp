@@ -88,6 +88,8 @@ void mainExecThread::run()
 					{
 						slotObject slot_obj;
 						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),&slot_obj,SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+						connect(srv.get(),SIGNAL(toProtocols(QString)),&LOGSMODEL::Instance(),SLOT(addLog(QVariant)));
+						connect(srv.get(),SIGNAL(toLogs(QString)),&LOGSMODEL::Instance(),SLOT(toLogs(QVariant)));
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						connect(srv.get(),SIGNAL(client_list_updated(QStringList)),LOGSMODEL::Instance().db,SLOT(reconfigRS(QStringList)));
 						srv->add_client_IP(LOGSMODEL::Instance().db->getIP());

@@ -583,18 +583,18 @@ public slots:
 	*	\brief Добавления сообщения в Протокол
 	*	\param str - сообщение
 	*/
-	void toProtocols(QString str)
+	/*void toProtocols(QString str)
 	{
 		LOGSMODEL::Instance().addProtocol(str);
-	}
+	}*/
 	/**
 	*	\brief Добавления сообщения в Журнал
 	*	\param str - сообщение
 	*/
-	void toLogs(QString str)
+	/*void toLogs(QString str)
 	{
 		LOGSMODEL::Instance().addLog(str);
-	}
+	}*/
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту

@@ -1,11 +1,11 @@
 #include "logs_model.h"
 
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
-											addedProtocolsCount(0),limitVirtualRows(50)
+										addedProtocolsCount(0),limitVirtualRows(50)
 {
-
-	mutex = new QMutex();
 	db = new DBMClass;
+	db->connectToDB("logs","mkpa","logs",QStringList());
+	mutex = new QMutex();
 
 	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
 	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
@@ -26,6 +26,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	timer = new QTimer(this);
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
+	connect(db,SIGNAL(dbError(QString)),this,SLOT(addProtocol(QString)));
 	timer->setInterval(30000);
 };
 
@@ -65,29 +66,29 @@ void Logs_Model::saveProtocolsToFile()
 	mutex->unlock();
 }
 
-void Logs_Model::addLog(const QVariant &value)
+void Logs_Model::addLog(const QString& value)
 {
 	addedLogsCount++;
-	log_file->write("\n"+value.toByteArray());
+	log_file->write("\n"+value.toAscii());
 	if(addedLogsCount==limitVirtualRows)
 		saveLogsToFile();
-	logs.append(value.toString());
+	logs.append(value);
 	if(logs.count()>2000)
 		logs.removeAt(0);
 	this->reset();
-	emit logsLineAdded(value.toString());
+	emit logsLineAdded(value);
 }
-void Logs_Model::addProtocol(const QVariant& value)
+void Logs_Model::addProtocol(const QString& value)
 {
 	addedProtocolsCount++;
-	protocol_file->write("\n"+value.toByteArray());
+	protocol_file->write("\n"+value.toAscii());
 	if(addedProtocolsCount==limitVirtualRows)
 		saveProtocolsToFile();
-	protocols.append(value.toString());
+	protocols.append(value);
 	if(protocols.count()>2000)
 		protocols.removeAt(0);
 	this->reset();
-	emit protocolsLineAdded(value.toString());
+	emit protocolsLineAdded(value);
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)

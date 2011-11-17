@@ -22,7 +22,6 @@ typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
 class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
 {
 	Q_OBJECT
-
 public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
@@ -35,7 +34,6 @@ public:
 		saveProtocolsToFile();
 		protocol_file->close();
 	};
-	///Подключение к базе данных
 	DBMClass* db;
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -51,16 +49,6 @@ public:
 	 *	\return Данные из модели по индексу
 	 */
 	QVariant data(const QModelIndex& index, int role) const;
-	 /**
-	 *	\brief Функция добавления данных(сообщений)в модель в журнал
-	 *	\param value - ссылка на данные
-	 */
-	void addLog(const QVariant& value);
-	/**
-	 *	\brief Функция добавления данных(сообщений)в модель в протокол
-	 *	\param value - ссылка на данные
-	 */
-	void addProtocol(const QVariant& value);
 	 /**
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
 	 *	\param settings - указатель на настройки
@@ -98,6 +86,16 @@ public:
 	*/
 	bool getProtocolType();
 public slots:
+		/**
+	 *	\brief Функция добавления данных(сообщений)в модель в журнал
+	 *	\param value - ссылка на данные
+	 */
+	void addLog(const QString& value);
+	/**
+	 *	\brief Функция добавления данных(сообщений)в модель в протокол
+	 *	\param value - ссылка на данные
+	 */
+	void addProtocol(const QString& value);
 	/**
 	*	\brief Функция очищает список выводимых сообщений
 	*/
@@ -116,7 +114,7 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
-	///Синхронизация сброса сообщений в файл из списка сообщени	и вывода и на экран 
+	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex* mutex;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer* timer;
