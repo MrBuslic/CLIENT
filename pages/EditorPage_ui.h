@@ -216,7 +216,7 @@ public:
 	 *	\brief Закрытие вкладки
 	 *	\param index - номер вкладки
 	 */
-	 bool closeTab();
+	 bool closeTab(int index);
 	/**
 	 *	\brief Возврат указателя на текущий редактор
 	 *	\return Указатель на текущий редактор

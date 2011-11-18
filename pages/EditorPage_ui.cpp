@@ -59,12 +59,12 @@ void EditorPage_ui::setUpDialog()
 	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(newAct, SIGNAL(triggered()), host_widget, SLOT(newFile()));
 	QObject::connect(openAct, SIGNAL(triggered()), host_widget, SLOT(open()));
-	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(closeTab()));
+	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
 	QObject::connect(saveAct, SIGNAL(triggered()), host_widget, SLOT(save()));
 	QObject::connect(saveAsAct, SIGNAL(triggered()), host_widget, SLOT(saveAs()));
 	QObject::connect(exitAct, SIGNAL(triggered()), host_widget, SLOT(close()));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)), host_widget, SLOT(tabChanged(int)));
-    QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab()));
+    QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
 	QObject::connect(pasteAct, SIGNAL(triggered()), host_widget, SLOT(paste()));
     QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
     QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
@@ -355,8 +355,11 @@ void EditorPage_ui::newFile()
     tab_widget->setCurrentIndex(cur_editor);
 }
 
-bool EditorPage_ui::closeTab()
+bool EditorPage_ui::closeTab(int index)
 {	
+	int tmp_index = cur_editor;
+	if(index >= 0)
+		cur_editor = index;
 	bool res = maybeSave();
 	if (res)
 	{
@@ -365,6 +368,9 @@ bool EditorPage_ui::closeTab()
 		show_filenames.erase(show_filenames.begin()+cur_editor);
 		tab_widget->removeTab(cur_editor);
 	}
+	if (tmp_index>cur_editor)
+		tmp_index--;
+	cur_editor = tmp_index;
 	if (textEditors.count()==0)
 		disableActs();
 	return res;

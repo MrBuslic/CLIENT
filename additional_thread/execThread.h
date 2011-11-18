@@ -275,6 +275,7 @@ public:
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Вкл(выкл) режима отладки
 	*	Выставляет флаг отладки

@@ -228,6 +228,7 @@ void AutoExecThread::run()
 	fs_map.insert("ВВЕСТИ",AutoExecThread::inInform);
 	fs_map.insert("ВЫВЕСТИ",AutoExecThread::printText);
 	fs_map.insert("ALT",AutoExecThread::alternative);
+	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",AutoExecThread::textToFile);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	this_engine = new QScriptEngine() ;
@@ -412,6 +413,28 @@ QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
 	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes(QString()).toList(),
 			ITCObject::Instance().getAutoExecThread()->getEngine());
 
+}
+QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
+{
+	int n =ctx->argumentCount();
+	if(n!=2)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 2)");
+		return false;
+	}
+	QString fname = ctx->argument(0).toString().replace("/","\\");
+	QFile file(fname);
+	QDir file_dir = QFileInfo(file).absoluteDir();
+	if(!file_dir.exists())
+		file_dir.mkpath(file_dir.path());
+	if(!file.open(QIODevice::WriteOnly))
+	{
+		LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
+		return false;
+	}
+	file.write(ctx->argument(1).toString().toAscii());
+	file.close();
+	return true;
 }
 DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),

@@ -62,7 +62,8 @@ public slots:
 	*	\brief Закрытие вкладки с файлом в редакторе
 	*	Если файл не был сохранен после последних изменений выводится сообщение с предложением сохраненить файл
 	*/
-    void closeTab(){ui.closeTab();}
+    void closeTab(int index){ui.closeTab(index);}
+	void actionCloseTab(){ui.closeTab(-1);}
 	/**
 	*	\brief Сохранение текущего открытого  в редакторе файла
 	*/

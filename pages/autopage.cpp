@@ -276,7 +276,7 @@ void AutoPage::createDebugger(QScriptEngine* eng)
 	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
 	connect(debugger, SIGNAL(restart()), this, SLOT(restartDebugger()));
 	connect(debugger,SIGNAL(editor(QString)),this,SLOT(debuggerFileToEditor(QString)));
-	connect(debugger,SIGNAL(closeStdWindow(QString)),&ITCObject::Instance(),SLOT(toProtocols(QString)));
+	connect(debugger,SIGNAL(closeStdWindow(QString)),&LOGSMODEL::Instance(),SLOT(addProtocol(QString)));
 }
 
 void AutoPage::check_btn_clicked()
