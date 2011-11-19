@@ -58,8 +58,8 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 void MKPA_state::defaultData()
 {
 	SetModuleState("айсох","ме нопедекемн");
-	SetModuleState("лйн-0","ме нопедекемн");
-	SetModuleState("лйн-1","ме нопедекемн");
+	SetModuleState("лйн/лйн-0","ме нопедекемн");
+	SetModuleState("лйн/лйн-1","ме нопедекемн");
 	SetModuleState("юям-е","янед. пюгнпбюмн");
 	SetModuleState("йопд","ме нопедекемн");
 	SetModuleState("йопл","ме нопедекемн");

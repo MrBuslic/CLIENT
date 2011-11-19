@@ -12,6 +12,8 @@ int main(int argc, char *argv[])
 
 	QApplication app(argc, argv);
 
+	QMessageBox::warning(0,"sdasd","sadasdsad");
+		
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));

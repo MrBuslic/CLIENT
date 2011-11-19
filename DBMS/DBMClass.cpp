@@ -3,6 +3,7 @@
 #include <client/gridfs.h>
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
+
 namespace mn = mongo;
 
 void LogCopyThread::run()
@@ -41,7 +42,15 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 {
 	replset = _replSet;
 	db_name = _db;
+	int available_servers_count;
+	try{
+
+	//QList<QHostAddress> addr_list = QNetworkInterface::allAddresses();
+	//if (!addr_list.count())
+	//	throw std::exception("Нет IP адресов");
+	//my_ip = addr_list[0].toString();
 	my_ip = instruments::getMyCurrentIP();
+	
 
 	std::vector<mn::HostAndPort> servers;
 
@@ -50,8 +59,8 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 	for(int i=0;i<db_servers.size();i++)
 		servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
 	std::string errmsg;
-	int available_servers_count = servers.size();
-	try{
+	available_servers_count = servers.size();
+	
 		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
 		if(!db_connect->connect())
 		{

@@ -4,12 +4,12 @@
 
 #include <QtCore>
 #include <QMessageBox>
-#include <cassert>
-#pragma warning(push)
-#pragma warning(disable: 4996)
-#pragma warning(disable: 4100)
+
+#pragma warning ( push )
+#pragma warning ( disable : 4100 )
+
 #include "client/dbclient.h"
-#pragma warning(pop)
+#pragma warning ( pop )
 class MyRemoteFile
 {
 public:

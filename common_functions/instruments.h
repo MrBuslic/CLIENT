@@ -164,7 +164,7 @@ namespace instruments{
 	*	\return Строка с данными массива
 	*/
 	QScriptValue QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng);
-	char* getMyCurrentIP();
+	QString getMyCurrentIP();
 	QString logsPath();
 }
 

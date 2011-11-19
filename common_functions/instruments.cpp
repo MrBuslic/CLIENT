@@ -5,6 +5,7 @@
 #include "../logs/logs_model.h"
 #include "../additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
+#include <boost/asio.hpp>
 #include <windows.h>
 
 QString instruments::variantListToString(const QVariantList& list)
@@ -309,18 +310,29 @@ QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngi
 	return result;
 }
 
-char* instruments::getMyCurrentIP()
+QString instruments::getMyCurrentIP()
 {	
-	char HostName[1024]; // создаем буфер для имени хоста
-	char* ip_string = new char;
-    WSADATA wsaData;
-    
-	WSAStartup(MAKEWORD(1,1), &wsaData); // инициализируем socket'ы используя Ws2_32.dll для процесса
-    if(!gethostname(HostName, 1024)) // получаем имя хоста
-    {
-        LPHOSTENT lphost =  gethostbyname(HostName);// получаем IP хоста, т.е. нашего компа
-		strcpy(ip_string, inet_ntoa(*((in_addr*)lphost->h_addr_list[0])));
-    }
-    WSACleanup(); // освобождаем сокеты, т.е. завершаем использование Ws2_32.dll
-	return ip_string;
+	//char HostName[1024]; // создаем буфер для имени хоста
+	//char* ip_string = new char;
+ //   WSADATA wsaData;
+ //   
+	//WSAStartup(MAKEWORD(1,1), &wsaData); // инициализируем socket'ы используя Ws2_32.dll для процесса
+ //   if(!gethostname(HostName, 1024)) // получаем имя хоста
+ //   {
+ //       LPHOSTENT lphost =  gethostbyname(HostName);// получаем IP хоста, т.е. нашего компа
+	//	strcpy(ip_string, inet_ntoa(*((in_addr*)lphost->h_addr_list[0])));
+ //   }
+ //   WSACleanup(); // освобождаем сокеты, т.е. завершаем использование Ws2_32.dll
+	//return ip_string;
+	boost::system::error_code ec;
+	std::string name = boost::asio::ip::host_name(ec);
+	if(ec)
+		throw std::exception("ip:host_name завершилось с ошибкой");
+	boost::asio::io_service io;
+	boost::asio::ip::tcp::resolver r(io);
+	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(name, "http"), ec);
+	if(ec)
+		throw std::exception("resolve завершилось с ошибкой");
+	QString tmp_str = QString(ep.address().to_string().c_str());
+	return tmp_str;
 }
