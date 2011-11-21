@@ -174,7 +174,7 @@ void mainExecThread::stopThread()
 
 void mainExecThread::startEventLoop()
 {
-
+	event_flag = true;
 	mode = mth_exe_mode::EVENT_LOOP;
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
