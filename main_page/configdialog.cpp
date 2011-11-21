@@ -61,3 +61,10 @@ void ConfigDialog::emergency_btn_released()
 {
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_pop.png"));
 }
+
+void ConfigDialog::closeEvent(QCloseEvent *event)
+{
+	bool flag;
+	emit closeEditorFiles(flag);
+	(flag) ? event->accept() : event->ignore();
+}

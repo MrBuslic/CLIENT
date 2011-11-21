@@ -103,9 +103,6 @@ void mainExecThread::run()
 					}
 				}
 				break;
-				case mth_exe_mode::TERMINATE:
-					flag = false;
-				break;
 				case mth_exe_mode::TEST_MODULES:
 				{		
 					try
@@ -168,7 +165,7 @@ void mainExecThread::run()
 void mainExecThread::stopThread()
 {
 	event_flag = false;
-	mode = mth_exe_mode::TERMINATE;
+	flag = false;
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 

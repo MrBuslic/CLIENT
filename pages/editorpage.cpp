@@ -7,6 +7,7 @@
 EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 {
 	connect(parent,SIGNAL(toEPAndCheckFiles(QStringList)),this,SLOT(checkFiles(QStringList)));
+	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));
 	ui.setUpDialog();
 
 	w_list.push_back(WIDGETS_POS());
@@ -116,4 +117,17 @@ void EditorPage::findText()
 	QString text = ui.getFindFieldText();
 	if(ui.getCurrentTextEditor()!=NULL && text!= "")
 		ui.getCurrentTextEditor()->findFirst(text,true,false,true,true);
+}
+void EditorPage::closeFiles(bool& flag)
+{
+	flag = true;
+	for (int i=0;i<ui.getTextEditorsCount();i++)
+	{
+		ui.setCurrentEditor(i);
+		if (!ui.maybeSave())
+		{
+			flag = false;
+			break;
+		}
+	}
 }

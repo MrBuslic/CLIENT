@@ -28,6 +28,7 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	void closeFiles(bool& flag);
 	/**
 	*	\brief Найти далее искомый текст в текущем открытом файле в редакторе
 	*/

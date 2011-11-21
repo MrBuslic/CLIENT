@@ -440,3 +440,14 @@ QString EditorPage_ui::getCurrentFileName()
 {
 	return filenames[cur_editor];
 }
+
+bool EditorPage_ui::setCurrentEditor(int i)
+{
+	if((i>=0)&&(i<textEditors.count()))
+	{
+		cur_editor = i;
+		return true;
+	}
+	else
+		return false;
+}

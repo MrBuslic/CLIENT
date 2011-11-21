@@ -20,7 +20,10 @@ public:
 	~ConfigDialog();
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
+protected:
+	void closeEvent(QCloseEvent *event);
 signals:
+	void closeEditorFiles(bool& flag);
 	/*
 	* \brief Сигнал обновления архивов
 	*/

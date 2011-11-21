@@ -48,7 +48,7 @@ typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 ///Описание набора режимов работы ГПИД
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,TERMINATE,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,BINDBUFFER};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,BINDBUFFER};
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия

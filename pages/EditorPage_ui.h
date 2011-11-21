@@ -157,6 +157,8 @@ private:
 	 */
 	void disableActs();
 public:
+	int getTextEditorsCount(){return textEditors.count();}
+	bool setCurrentEditor(int i);
 	/**
 	 *	\brief Вывод сообщения с предложением сохранить файл,если файл не был сохранен после последних изменений
 	 *	\return Результат подтверждения
