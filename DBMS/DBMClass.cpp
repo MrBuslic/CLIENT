@@ -44,22 +44,16 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 	db_name = _db;
 	int available_servers_count;
 	try{
+		my_ip = instruments::getMyCurrentIP();
+		
+		std::vector<mn::HostAndPort> servers;
 
-	//QList<QHostAddress> addr_list = QNetworkInterface::allAddresses();
-	//if (!addr_list.count())
-	//	throw std::exception("Нет IP адресов");
-	//my_ip = addr_list[0].toString();
-	my_ip = instruments::getMyCurrentIP();
-	
-
-	std::vector<mn::HostAndPort> servers;
-
-	if(db_servers.count()==0)
-		db_servers.push_back(my_ip+":27017");
-	for(int i=0;i<db_servers.size();i++)
-		servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
-	std::string errmsg;
-	available_servers_count = servers.size();
+		if(db_servers.count()==0)
+			db_servers.push_back(my_ip+":27017");
+		for(int i=0;i<db_servers.size();i++)
+			servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
+		std::string errmsg;
+		available_servers_count = servers.size();
 	
 		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
 		if(!db_connect->connect())

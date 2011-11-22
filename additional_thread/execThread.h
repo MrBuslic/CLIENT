@@ -172,6 +172,7 @@ class AutoExecThread: public QThread
 {
 	Q_OBJECT
 public:
+	const QMap<QString,int> getTimeMap(){return time_map;}
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -276,6 +277,7 @@ public:
 	*/
 	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Вкл(выкл) режима отладки
 	*	Выставляет флаг отладки
@@ -312,6 +314,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	QMap<QString,int> time_map;
 	///Синхронизация задания и выдачи полного имени командного файла
 	QMutex mutex;
 	///Внутрипотоковый МИИП

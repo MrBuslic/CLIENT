@@ -68,9 +68,10 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 		return false;
 	}
     QTextStream v_in(&v_file);
+
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{evil:true,iondent:true,confusion:true,sub:true,bitwise:true,regexp:true,passfail:false,sloppy:true,plusplus:true,eqeq:true,white:true,undef:true,unparam:true,devel:true,forin:true,maxlen:500,nomen:true}";
+	QString option = "{devel: false, bitwise: true, regexp: true, confusion: true, undef: true, node: false, 'continue': true, unparam: true, debug: true, sloppy: true, widget: false, eqeq: true, sub: true, windows: false, es5: true, vars: true, evil: true, white: true, passfail: true, forin: true, css: true, newcap: true, cap: true, nomen: true, on: true, plusplus: true, fragment: true}";
 	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
 	errors = val.toString().split("Problem at line ");

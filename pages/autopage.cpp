@@ -149,6 +149,7 @@ void AutoPage::exe_btn_clicked()
 	{
 		exe_timer->stop();
 		update_timer->stop();
+		exeTimeChanged(ec_ind);
 		ui.setProcessEnable(ec_ind);
 		emit changeExeBtnStatus();
 		emit changeCheckBtnStatus(true);
@@ -159,7 +160,7 @@ void AutoPage::exe_btn_clicked()
 		executed = false;
 		return;
 	}
-	if(ec_ind!=0)
+	if(ec_ind != 0)
 	{
 		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
@@ -179,7 +180,10 @@ void AutoPage::exe_btn_clicked()
 		for(int i=0;i<ui.getChosenModelCount();i++)
 			ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
 	if(ui.getChosenModelCount()>0)
+	{
+		update_timer->start(1000);
 		startExeProcess();
+	}
 	else
 	{
 		if(ui.selectedProcessesInTree().count()>0)
@@ -209,7 +213,7 @@ void AutoPage::del_btn_clicked()
 	{
 		processQueue.removeAt(n);
 		ui.deleteProcessFromChosenModel(n);
-		if(n==ec_ind)
+		if((n==ec_ind) && executed)
 		{
 			ec_ind++;
 			exe_timer->stop();

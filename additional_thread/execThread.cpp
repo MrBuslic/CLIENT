@@ -226,11 +226,17 @@ void AutoExecThread::run()
 	fs_map.insert("ВЫВЕСТИ",AutoExecThread::printText);
 	fs_map.insert("ALT",AutoExecThread::alternative);
 	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",AutoExecThread::textToFile);
+	fs_map.insert("ОЖИДАНИЕ",AutoExecThread::waitTime);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	this_engine = new QScriptEngine() ;
 	setEngine(this_engine);
 	
+	time_map.insert("мс",1);
+	time_map.insert("с",1000);
+	time_map.insert("мин",60000);
+	time_map.insert("час",1440000);
+
 	while(flag)
 	{
 		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
@@ -431,6 +437,31 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	file.write(ctx->argument(1).toString().toAscii());
 	file.close();
+	return true;
+}
+QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
+{
+	int n =ctx->argumentCount();
+	if(n!=2)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 2)");
+		return false;
+	}
+
+	QMap<QString,int> map = ITCObject::Instance().getAutoExecThread()->getTimeMap();
+	QString k_str = ctx->argument(1).toString();
+	if(!map.contains(k_str))
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неправильно задан тип времени");
+		return false;
+	}
+	int t = ctx->argument(0).toInt32();
+	if(t<=0)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: время не может быть отрицательным");
+		return false;
+	}
+	Sleep(map.value(k_str)*t);
 	return true;
 }
 DataStructure::DataStructure(QObject*parent):QObject(parent),
