@@ -85,38 +85,38 @@ void instruments::make_JSDescription()
 {
 	QApplication::processEvents();
 
-	QScriptEngine* engine= new QScriptEngine();
+	QScriptEngine engine;
 	QString path = QCoreApplication::applicationDirPath()+"/jsdoc/";
-	QScriptValue arr = engine->newArray(4);
+	QScriptValue arr = engine.newArray(4);
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
 	arr.setProperty(2,"-d="+QCoreApplication::applicationDirPath()+"/doc/out");
 	arr.setProperty(3,QCoreApplication::applicationDirPath()+"/doc/ќператоры");
 
 	QObject* io = new IO();
-	QScriptValue objectValue = engine->newQObject(io);
+	QScriptValue objectValue = engine.newQObject(io);
 	objectValue.setProperty("encoding","UTF-8");
 
-	engine->globalObject().setProperty("arguments", arr);
-	engine->globalObject().setProperty("IO",objectValue);
+	engine.globalObject().setProperty("arguments", arr);
+	engine.globalObject().setProperty("IO",objectValue);
 	
 	QDir frameDir(path+"app/frame");
 	foreach(QString frameFile,frameDir.entryList(QDir::Files))
-		engine->evaluate(instruments::readFile(frameDir.path()+"/"+frameFile));
-	engine->evaluate(instruments::readFile(path+"app/frame.js"));
+		engine.evaluate(instruments::readFile(frameDir.path()+"/"+frameFile));
+	engine.evaluate(instruments::readFile(path+"app/frame.js"));
 
-	engine->evaluate(instruments::readFile(path+"app/lib/JSDOC.js"));
+	engine.evaluate(instruments::readFile(path+"app/lib/JSDOC.js"));
 	QDir jsdocDir(path+"app/lib/JSDOC");
 	foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
-		engine->evaluate(instruments::readFile(jsdocDir.path()+"/"+jsdocFile));
+		engine.evaluate(instruments::readFile(jsdocDir.path()+"/"+jsdocFile));
 	
 	QDir pluginsDir(path+"app/plugins");
 	foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
-		engine->evaluate(instruments::readFile(pluginsDir.path()+"/"+pluginsFile));
-	engine->evaluate(instruments::readFile(path+"/templates/jsdoc/publish.js"));
+		engine.evaluate(instruments::readFile(pluginsDir.path()+"/"+pluginsFile));
+	engine.evaluate(instruments::readFile(path+"/templates/jsdoc/publish.js"));
 
-	engine->evaluate(instruments::readFile(path+"app/main.js"));
-	engine->evaluate(instruments::readFile(path+"app/run.js"));
+	engine.evaluate(instruments::readFile(path+"app/main.js"));
+	engine.evaluate(instruments::readFile(path+"app/run.js"));
 }
 QFont instruments::firstFont()
 {
@@ -313,18 +313,6 @@ QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngi
 
 QString instruments::getMyCurrentIP()
 {	
-	//char HostName[1024]; // создаем буфер дл€ имени хоста
-	//char* ip_string = new char;
- //   WSADATA wsaData;
- //   
-	//WSAStartup(MAKEWORD(1,1), &wsaData); // инициализируем socket'ы использу€ Ws2_32.dll дл€ процесса
- //   if(!gethostname(HostName, 1024)) // получаем им€ хоста
- //   {
- //       LPHOSTENT lphost =  gethostbyname(HostName);// получаем IP хоста, т.е. нашего компа
-	//	strcpy(ip_string, inet_ntoa(*((in_addr*)lphost->h_addr_list[0])));
- //   }
- //   WSACleanup(); // освобождаем сокеты, т.е. завершаем использование Ws2_32.dll
-	//return ip_string;
 	boost::system::error_code ec;
 	std::string name = boost::asio::ip::host_name(ec);
 	if(ec)
@@ -334,6 +322,5 @@ QString instruments::getMyCurrentIP()
 	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(name, "http"), ec);
 	if(ec)
 		throw std::exception("resolve завершилось с ошибкой");
-	QString tmp_str = QString(ep.address().to_string().c_str());
-	return tmp_str;
+	return QString(ep.address().to_string().c_str());
 }

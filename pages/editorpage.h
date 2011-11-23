@@ -17,6 +17,7 @@ public:
 	///Конструктор класса EditorPage
 	EditorPage(QWidget *parent = 0);
 private:
+	QSettings* path_settings;
 	///Настройка графического интерфейса страницы
 	EditorPage_ui ui;
 	///Текст поля поиска
