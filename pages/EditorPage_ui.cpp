@@ -315,7 +315,6 @@ void EditorPage_ui::create_editor()
     tmp_editor->setBackspaceUnindents(true);
     tmp_editor->setAutoCompletionFillupsEnabled(true);
     //tmp_editor->setAutoCompletionFillups(">");
-    tmp_editor->setAutoCompletionShowSingle(true);
     //tmp_editor->setAutoCompletionThreshold(1);
     tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
 	tmp_editor->setMarginWidth(1, "000000");
