@@ -16,6 +16,10 @@ private:
 	QDateTimeEdit *from_edit;
 	QDateTimeEdit *until_edit;
 	QLineEdit* search_field;
+public slots:
+	void makeRetStr();
+signals: 
+	void updated(QString ret_str);
 };
 
 class ArchivePage: public base_page
@@ -26,6 +30,7 @@ public:
 private:
 	ArchivePage_ui ui;
 public slots:
+	void setQuery(QString query);
 	void updateList(QString fileName);
 };
 

@@ -10,6 +10,8 @@ public:
 	~ArchivePage_ui();
 	void setUpDialog();
 	void updateFilesList();
+	void setQuery(QString _query){query = _query;}
+	void removeFromQuery(QString remove_str){query.remove(remove_str);}
 private:
 	QString query;
 	QString protocolpath;

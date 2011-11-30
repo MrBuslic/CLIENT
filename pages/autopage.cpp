@@ -322,7 +322,8 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	processName.chop(3);
 	QString protPath = ui.getProtocolsDirPath();
 	QString status_str = isNormal ? "Успешно": "Ошибка";
-	QString tmp_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_")+status_str+".log";
+	QString dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_");
+	QString tmp_str = dt_str+status_str+".log";
 	QString fileName = protPath+"/"+processName.replace("/","+")+"_"+tmp_str;
 
 	if(!appDir.exists(protPath))
@@ -336,6 +337,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	file.close();
 	ui.addProtocolToTree(processPath,tmp_str);
 	QString str("{");
+	str+="datetime:\""+dt_str+"\",";
 	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\""+protPath+"\",";
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str+="\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"\":"+"\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"\",";

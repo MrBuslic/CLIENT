@@ -61,5 +61,6 @@ void ArchivePage_ui::addFileToList(QStringList files)
 void ArchivePage_ui::updateFilesList()
 {
 	prot_list_model->clear();
-	addFileToList(LOGSMODEL::Instance().db->getFilesName(query));
+	addFileToList(LOGSMODEL::Instance().db->getFilesName("{"+query+"}"));
 }
+

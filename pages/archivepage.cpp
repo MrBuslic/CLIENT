@@ -9,9 +9,11 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 
 	from_box = new QCheckBox("с",this);
 	from_edit = new QDateTimeEdit(this);
+	from_edit->setDisplayFormat("yyyy.MM.dd_HH.mm.ss");
 
 	until_box = new QCheckBox("по",this);
 	until_edit = new QDateTimeEdit(this);
+	until_edit->setDisplayFormat("yyyy.MM.dd_HH.mm.ss");
 	until_edit->setDate(QDate::currentDate());
 
 	include_box = new QCheckBox("содержит",this);
@@ -23,7 +25,31 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	g_layout->addWidget(until_edit,1,1);
 	g_layout->addWidget(include_box,2,0);
 	g_layout->addWidget(search_field,2,1);
+	///Обработка изменений чекбоксов
+	connect(from_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
+	connect(until_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
+	//connect(include_box,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr()));
+	///Обработка изменений содержимых полей
+	connect(from_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
+	connect(until_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
+	connect(this,SIGNAL(updated(QString)),_parent,SLOT(setQuery(QString)));
+	//connect(search_field,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr())); // Здесь уже 2-ая ступень отсева будет
 }
+void DateTimeFilterPanel::makeRetStr()
+{
+	QString ret_str;
+	if(until_box->isChecked()&&from_box->isChecked())
+		ret_str+="datetime:{$gte:\""+from_edit->text()+"\",$lte:\""+until_edit->text()+"\"}";
+	else
+	{
+		if(from_box->isChecked())
+			ret_str+="datetime:{$gte:\""+from_edit->text()+"\"}";
+		else
+			if(until_box->isChecked())
+				ret_str+="datetime:{$lte:\""+until_edit->text()+"\"}";
+	}
+	emit updated(ret_str);
+}	
 
 
 
@@ -44,5 +70,10 @@ void ArchivePage::updateList(QString fileName)
 {
 	if(fileName!="")
 		LOGSMODEL::Instance().db->fileDownLoaded(fileName);
+	ui.updateFilesList();
+}
+void ArchivePage::setQuery(QString query)
+{
+	ui.setQuery(query);
 	ui.updateFilesList();
 }
