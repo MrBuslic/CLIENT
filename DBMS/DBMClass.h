@@ -58,7 +58,7 @@ private:
 	QString db_name;
 	QString cur_col;
 	QString replset;
-	std::string makeConfig(const QStringList& db_servers);
+	std::string makeConfig(QStringList db_servers);
 	mongo::DBClientReplicaSet* db_connect;
 public slots:
 	void removeFileFromDB(QString err_msg,QString fileName);

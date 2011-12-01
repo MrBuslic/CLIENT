@@ -44,12 +44,12 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 	db_name = _db;
 	int available_servers_count;
 	try{
-		my_ip = instruments::getMyCurrentIP();
+		my_ip = instruments::getMyCurrentIP()+":27017";
 		
 		std::vector<mn::HostAndPort> servers;
 
 		if(db_servers.count()==0)
-			db_servers.push_back(my_ip+":27017");
+			db_servers.push_back(my_ip);
 		for(int i=0;i<db_servers.size();i++)
 			servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
 		std::string errmsg;
@@ -71,11 +71,11 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 				}
 			}
 		}
+		
 		if(available_servers_count == 0)
-			emit throw("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
+			throw std::exception("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
 		else
 			return setCurrentCollection(col_name);
-		return false;
 	}
 	catch(boost::exception& exp)
 	{
@@ -85,6 +85,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 	{
 		emit dbError("Ошибка подключения к базе данных."+QString(exp.what()));
 	}
+	return false;
 }
 
 QStringList DBMClass::getFilesName(const QString& query)
@@ -100,7 +101,6 @@ QStringList DBMClass::getFilesName(const QString& query)
 			if(!download_files.contains(protFullPath+"\\"+fname))
 				ret_list.push_front(fname);
 		}
-		return ret_list;
 	}
 	catch(boost::exception& exp)
 	{
@@ -110,6 +110,7 @@ QStringList DBMClass::getFilesName(const QString& query)
 	{
 		emit dbError("Ошибка запроса списка файлов из БД."+QString(exp.what()));
 	}
+	return ret_list;
 }
 void DBMClass::insertData(QString data)
 {
@@ -130,7 +131,7 @@ void DBMClass::checkFiles()
 {
 	try{
 		if(db_connect->isFailed())
-			return throw("Ошибка проверки списка файлов. Сервер БД не доступен.");
+			return throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::Query());
 		QString fname;
 		while(cursor->more())
@@ -158,22 +159,38 @@ void DBMClass::checkFiles()
 	}
 }
 
-std::string DBMClass::makeConfig(const QStringList& db_servers)
+std::string DBMClass::makeConfig(QStringList db_servers)
 {
-	std::string cnfg = "{_id: '"+replset.toStdString()+"',members: [";
+	QString cnfg = "{_id: \""+replset+"\",members: [";
 	char buffer [10];
+	db_servers.removeDuplicates();
+	db_servers.removeOne(my_ip);
+	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1},";
 	for(int i =0;i<db_servers.size();i++) 
-		cnfg = cnfg+"{_id: "+itoa(i,buffer,10)+", host: '"+db_servers[i].toStdString()+"',priority:1}";
+		cnfg +="{_id: "+QString::number(i+1)+", host: \""+db_servers[i]+"\",priority:1},";
+	cnfg.chop(1);
 	cnfg+="]}";
-	return cnfg;
+	return cnfg.toStdString();
 }
 void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try{
+		QString fname;
 		mn::BSONObj info_bo;
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
+		while(cursor->more())
+		{
+			std::vector<mn::BSONElement> hosts_vect = cursor->next().getField("members").Array();
+			for(int i=0; i<hosts_vect.size();i++)
+			{
+				fname += hosts_vect.at(i).Obj().getStringField("host");
+				if(fname != (my_ip))
+					db_connect->runCommand("admin",BSON("replSetRemove"<<fname.toStdString().c_str()),info_bo);
+			}
+		}
 		if(db_connect->isFailed())
-			return throw("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
-		db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(db_servers))),info_bo);
+			return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
+		db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(db_servers).c_str())),info_bo);
 	}
 	catch(boost::exception& exp)
 	{
@@ -189,7 +206,7 @@ bool DBMClass::setCurrentCollection(const QString& col)
 	try{
 		if(db_connect->isFailed())
 		{
-			throw("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
+			throw std::exception("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
 			return false;
 		}
 		ns = db_name+"."+col;
@@ -212,7 +229,7 @@ bool DBMClass::setCurrentCollection(const QString& col)
 void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 {
 	try{
-		throw("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg);
+		throw std::exception("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
 
 		QString query = "{fileName:\""+fileName+"\"}";
 		db_connect->remove(ns.toUtf8().data(),mn::fromjson(query.toUtf8().data()));

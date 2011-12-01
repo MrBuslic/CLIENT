@@ -9,11 +9,11 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 
 	from_box = new QCheckBox("с",this);
 	from_edit = new QDateTimeEdit(this);
-	from_edit->setDisplayFormat("yyyy.MM.dd_HH.mm.ss");
+	from_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 
 	until_box = new QCheckBox("по",this);
 	until_edit = new QDateTimeEdit(this);
-	until_edit->setDisplayFormat("yyyy.MM.dd_HH.mm.ss");
+	until_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 	until_edit->setDate(QDate::currentDate());
 
 	include_box = new QCheckBox("содержит",this);
