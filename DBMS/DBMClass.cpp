@@ -56,6 +56,8 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 		available_servers_count = servers.size();
 	
 		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
+		db_connect->isFailed();
+
 		if(!db_connect->connect())
 		{
 			mn::BSONObj info_bo;
@@ -67,6 +69,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 				else
 				{
 					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(db_servers))),info_bo);
+					Sleep(10000);//Ждем пока станет главным сервером
 					break;
 				}
 			}
@@ -165,7 +168,7 @@ std::string DBMClass::makeConfig(QStringList db_servers)
 	char buffer [10];
 	db_servers.removeDuplicates();
 	db_servers.removeOne(my_ip);
-	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1},";
+	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1,votes:1},";
 	for(int i =0;i<db_servers.size();i++) 
 		cnfg +="{_id: "+QString::number(i+1)+", host: \""+db_servers[i]+"\",priority:1},";
 	cnfg.chop(1);
