@@ -68,13 +68,18 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 					available_servers_count-=1;
 				else
 				{
-					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(db_servers))),info_bo);
-					Sleep(10000);//Ждем пока станет главным сервером
+					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(db_servers))),mn::BSONObj());
+					
+					while(!QString(info_bo.toString().c_str()).contains("PRIMARY"))
+					{
+						Sleep(200);
+						tmp_connect.runCommand("admin",mn::fromjson("{replSetGetStatus:1}"),info_bo);
+					}
+
 					break;
 				}
 			}
 		}
-		
 		if(available_servers_count == 0)
 			throw std::exception("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
 		else
