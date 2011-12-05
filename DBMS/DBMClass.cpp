@@ -68,7 +68,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 					available_servers_count-=1;
 				else
 				{
-					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(db_servers))),mn::BSONObj());
+					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(0,db_servers))),mn::BSONObj());
 					
 					while(!QString(info_bo.toString().c_str()).contains("PRIMARY"))
 					{
@@ -167,11 +167,10 @@ void DBMClass::checkFiles()
 	}
 }
 
-std::string DBMClass::makeConfig(QStringList db_servers)
+std::string DBMClass::makeConfig(int version,QStringList db_servers)
 {
-	QString cnfg = "{_id: \""+replset+"\",members: [";
+	QString cnfg = "{_id: \""+replset+"\",version:"+QString::number(++version)+",members: [";
 	char buffer [10];
-	db_servers.removeDuplicates();
 	db_servers.removeOne(my_ip);
 	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1,votes:1},";
 	for(int i =0;i<db_servers.size();i++) 
@@ -183,22 +182,26 @@ std::string DBMClass::makeConfig(QStringList db_servers)
 void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try{
-		QString fname;
 		mn::BSONObj info_bo;
+		if(db_connect->isFailed()) 
+				return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
-		while(cursor->more())
+		if(cursor->more())
 		{
-			std::vector<mn::BSONElement> hosts_vect = cursor->next().getField("members").Array();
+			QStringList old_server_list;
+			db_servers.removeDuplicates();//при отключении отладки сервер не удаляет клиента, для себя сделал, да и на крайний случай ^__^
+			db_servers.sort();
+			mn::BSONObj tmp_bo = cursor->next();
+			std::vector<mn::BSONElement> hosts_vect = tmp_bo.getField("members").Array();
 			for(int i=0; i<hosts_vect.size();i++)
+				old_server_list.push_back(hosts_vect.at(i).Obj().getStringField("host"));
+			old_server_list.sort();
+			if(!(old_server_list.join(",") == db_servers.join(",")))
 			{
-				fname += hosts_vect.at(i).Obj().getStringField("host");
-				if(fname != (my_ip))
-					db_connect->runCommand("admin",BSON("replSetRemove"<<fname.toStdString().c_str()),info_bo);
+				//db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),QStringList()).c_str())),info_bo); Нужна для работы более чем с двумя клиентами базы
+				db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),db_servers).c_str())),info_bo);
 			}
 		}
-		if(db_connect->isFailed())
-			return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
-		db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(db_servers).c_str())),info_bo);
 	}
 	catch(boost::exception& exp)
 	{

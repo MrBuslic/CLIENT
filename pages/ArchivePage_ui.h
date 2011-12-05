@@ -21,5 +21,4 @@ private:
 	QStandardItemModel* prot_list_model;
 	///Главное окно
 	QWidget* host_widget;
-	void addFileToList(QStringList files);
 };

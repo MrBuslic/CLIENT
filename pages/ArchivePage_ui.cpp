@@ -44,23 +44,17 @@ void ArchivePage_ui::setUpDialog()
 
 	main->addDockWidget(Qt::LeftDockWidgetArea,dock);
 	pageLayout->addWidget(main);
-	addFileToList(LOGSMODEL::Instance().db->getFilesName(""));
 }
 
-void ArchivePage_ui::addFileToList(QStringList files)
+void ArchivePage_ui::updateFilesList()
 {
-	foreach(QString fileName,files)
+	prot_list_model->clear();
+	foreach(QString fileName,LOGSMODEL::Instance().db->getFilesName("{"+query+"}"))
 	{
 		QStandardItem* tmp_item = new QStandardItem(fileName.remove(protocolpath+"/"));
 		
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		prot_list_model->appendRow(tmp_item);
 	}
-
-}
-void ArchivePage_ui::updateFilesList()
-{
-	prot_list_model->clear();
-	addFileToList(LOGSMODEL::Instance().db->getFilesName("{"+query+"}"));
 }
 
