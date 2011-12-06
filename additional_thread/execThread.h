@@ -70,6 +70,8 @@ public slots:
 	 *	\param code - результат запроса; возвращаетс€ по ссылке
 	 */
 	void askReconnect(QString msg, int& code);
+
+	void queryOption(QString msg, bool& flag);
 };
 
 /**
@@ -568,13 +570,6 @@ private:
 	QVariantList all_modules;
 public slots:
 	 /**
-	 *	\brief ќбработка сообщений от сервера с требованием подтверждени€ пользовател€
-	 *
-	 *	\param Msg - сообщение с запросом на подтверждение
-	 *	\param flag - указатель на результат подтверждени€
-	 */
-	void userAccept(QString Msg, bool& flag);
-	 /**
 	 *	\brief ќбработка сообщений от сервера о состо€нии устройств
 	 *
 	 *	ѕроизводитс€ обработка сообщени€ от сервера и запись текщуего состо€ни€ устройств в соответствующую модель #MKPA_state
@@ -605,6 +600,7 @@ signals:
 	*	\param service_name - им€ сервиса, соединение к которому закончилось ошибкой
 	*/
 	void  askReconnect(int* ret_code, QString service_name);
+	void userAccept(bool* flag, QString Msg);
 	///—игнал о завершении выполнени€ команды в диалоговом режиме
 	void execFinishDM();
 	/**

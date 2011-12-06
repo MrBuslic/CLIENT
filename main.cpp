@@ -12,9 +12,9 @@ int main(int argc, char *argv[])
 
 	QApplication app(argc, argv);
 
-	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("CP1251"));
+	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForLocale(QTextCodec::codecForName("CP1251"));
+    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	if(appDir.exists("PV.ver"))
@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
 	
 	MyLoadImage img;
 	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
+	QObject::connect(&ITCObject::Instance(),SIGNAL(userAccept(bool*,QString)),&img,SLOT(slotQueryOption(bool*,QString)));
 
 	img.setLabelText(" Поиск сервера...");
 

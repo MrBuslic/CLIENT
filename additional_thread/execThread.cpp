@@ -88,6 +88,8 @@ void mainExecThread::run()
 					{
 						slotObject slot_obj;
 						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),&slot_obj,SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+						connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),&slot_obj,SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+
 						connect(srv.get(),SIGNAL(toProtocols(QString)),&LOGSMODEL::Instance(),SLOT(addProtocol(QString)));
 						connect(srv.get(),SIGNAL(toLogs(QString)),&LOGSMODEL::Instance(),SLOT(addLog(QString)));
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
@@ -520,15 +522,6 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 	MKPASTATE::Instance().SetModuleState(device, Msg);
 	statusChangeToFile(time);
 }
-void DataStructure::userAccept(QString Msg, bool& flag)
-{
-	QMessageBox msgBox;
-	msgBox.addButton("Да",QMessageBox::AcceptRole);
-	msgBox.addButton("Нет",QMessageBox::RejectRole);
-	msgBox.setText(Msg);
-	msgBox.setFont(instruments::firstFont());
-	flag = (bool)msgBox.exec();
-}
 void DataStructure::statusChangeToFile(const QString& time)
 {
 	QTextStream out(statusLogFile);
@@ -594,5 +587,10 @@ void slotObject::askReconnect(QString msg, int& code)
 {
 	code = 2;
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&code),Q_ARG(QString,msg));
+	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+}
+void slotObject::queryOption(QString msg, bool &flag)
+{
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(bool*,&flag),Q_ARG(QString,msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }

@@ -10,6 +10,8 @@ CONFIG += qaxcontainer
 TYPELIBS = Server/TLB/comapp.tlb
 
 DEFINES += _UNICODE
+DEFINES += _SCL_SECURE_NO_WARNINGS
+DEFINES += _CRT_SECURE_NO_WARNINGS
 
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
