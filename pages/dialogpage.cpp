@@ -175,7 +175,7 @@ void DialogPage::del_btn_clicked()
 	{
 		commandQueue.removeAt(n);
 		ui.deleteCommandFromChosenModel(n);
-		if(n==ec_ind)
+		if(n==ec_ind && executed)
 		{
 			ec_ind++;
 			exe_timer->stop();

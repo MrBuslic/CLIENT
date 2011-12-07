@@ -307,8 +307,10 @@ void Log_Widget::addfilter_btn_clicked()
 void Log_Widget::saveFilters()
 {
 	QVariantMap filtersPath;
+	chn_filter_settings->clear();
 	makeFiltersForSettings(rootItem,"",filtersPath,QVariantList());
 	LOGSMODEL::Instance().setFilterSettings(filtersPath);
+	chn_filter_settings->sync();
 }
 
 void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
@@ -343,17 +345,22 @@ void Log_Widget::removefilter_btn_clicked()
 
 void Log_Widget::makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVariantMap& filtersPath,QVariantList statusList)
 {
-	if(item->childCount()==0)
-		filtersPath.insert(path,statusList);
-	else
+	if(!path.isEmpty())
 	{
-		if(path!="")
-			path+="/";
 		statusList.push_back(item->data(0,Qt::UserRole));
-		for(int i=0;i<item->childCount();i++)
-			makeFiltersForSettings(item->child(i),path+item->child(i)->text(0),filtersPath,statusList);		
+		if(item->childCount()==0)
+		{
+			filtersPath.insert(path,statusList);
+			if(item->checkState(0)==Qt::Checked)
+				chn_filter_settings->setValue(item->text(0),true);
+		}
+		else
+			path+="/";
 	}
-	statusList.pop_back();
+	for(int i=0;i<item->childCount();i++)
+		makeFiltersForSettings(item->child(i),path+item->child(i)->text(0),filtersPath,statusList);	
+	if(statusList.count()>0)
+		statusList.removeLast();
 }
 QString Log_Widget::makeFilterPath(QTreeWidgetItem* item,QVariantList& statusList)
 {

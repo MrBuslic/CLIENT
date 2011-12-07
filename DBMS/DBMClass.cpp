@@ -183,8 +183,8 @@ void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try{
 		mn::BSONObj info_bo;
-		if(db_connect->isFailed()) 
-				return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");
+		/*if(db_connect->isFailed()) 
+				return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");*/
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
 		if(cursor->more())
 		{

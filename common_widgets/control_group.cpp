@@ -26,13 +26,11 @@ void control_base::changeExeBtnStatus()
 	{
 		exe_btn->setText(stop_str);
 		exe_btn->setToolTip("Остановка выполнения директив/ИОК из очереди.");
-		clear_btn->setEnabled(false);
 	}
 	else
 	{
 		exe_btn->setText(exe_str);
 		exe_btn->setToolTip("Выполнение директив/ИОК из очереди.");
-		clear_btn->setEnabled(true);
 	}
 }
 control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ")
