@@ -139,7 +139,7 @@ void DBMClass::checkFiles()
 {
 	try{
 		if(db_connect->isFailed())
-			return throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
+			throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::Query());
 		QString fname;
 		while(cursor->more())
@@ -216,10 +216,7 @@ bool DBMClass::setCurrentCollection(const QString& col)
 {
 	try{
 		if(db_connect->isFailed())
-		{
 			throw std::exception("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
-			return false;
-		}
 		ns = db_name+"."+col;
 		cur_col = col;
 		if(!db_connect->exists(ns.toUtf8().data()))
