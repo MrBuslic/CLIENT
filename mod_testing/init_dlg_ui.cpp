@@ -27,23 +27,23 @@ void init_dlg_ui::setUpDialog()
 	QHBoxLayout* h_layout = new QHBoxLayout;
 
 	test_button = new QPushButton(host_widget);
-	test_button->setText("Ïðîòåñòèðîâàòü ÌÊÏÀ");
+	test_button->setText("ÐŸÑ€Ð¾Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ ÐœÐšÐŸÐ");
 
 	QObject::connect(test_button, SIGNAL(clicked()), host_widget, SLOT(test_mkpa()));
 
 	init_button = new QPushButton;
-	init_button->setText("Âõîä áåç òåñòèðîâàíèÿ");
+	init_button->setText("Ð’Ñ…Ð¾Ð´ Ð±ÐµÐ· Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ");
 	QObject::connect(init_button, SIGNAL(clicked()), host_widget, SLOT(no_test_mkpa()));
 
 	test_options_button = new QPushButton;
-	test_options_button->setText("Íàñòðîèòü");
+	test_options_button->setText("ÐÐ°ÑÑ‚Ñ€Ð¾Ð¸Ñ‚ÑŒ");
 	QObject::connect(test_options_button, SIGNAL(clicked()), host_widget, SLOT(test_options_mkpa()));
 	
 	h_layout->addWidget(test_button);
 	h_layout->addWidget(test_options_button);
 	h_layout->addWidget(init_button);
 
-    status_lab = new QLabel("Òåñòèðîâàíèå ÌÊÏÀ...");
+    status_lab = new QLabel("Ð¢ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ ÐœÐšÐŸÐ...");
 	status_lab->setHidden(true);
 	status_lab->setGraphicsEffect(effect);
 	
@@ -65,7 +65,7 @@ void init_dlg_ui::TestStarted(int num_modules)
 	test_button->hide();
 	init_button->hide();
 	test_options_button->hide();
-	status_lab->setText("Òåñòèðîâàíèå ÌÊÏÀ ...");
+	status_lab->setText("Ð¢ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ ÐœÐšÐŸÐ ...");
 	status_lab->show();
 	QApplication::processEvents();
 }

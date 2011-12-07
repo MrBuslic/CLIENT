@@ -35,7 +35,7 @@ void EditorPage_ui::setUpDialog()
 	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
 	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	error_dock->setWidget(errorList);
-	error_dock->setWindowTitle("Список ошибок");
+	error_dock->setWindowTitle("РЎРїРёСЃРѕРє РѕС€РёР±РѕРє");
 	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
 
 
@@ -82,48 +82,48 @@ void EditorPage_ui::documentWasModified()
 void EditorPage_ui::createActions()
 {
 
-    newAct = new QAction(QIcon(":/images/new.png"), "Новый", main);
+    newAct = new QAction(QIcon(":/images/new.png"), "РќРѕРІС‹Р№", main);
     newAct->setShortcut(QString("Ctrl+N"));
-    newAct->setStatusTip("Создать новый файл");
+    newAct->setStatusTip("РЎРѕР·РґР°С‚СЊ РЅРѕРІС‹Р№ С„Р°Р№Р»");
 
-    openAct = new QAction(QIcon(":/images/open.png"), "Открыть...", main);
+    openAct = new QAction(QIcon(":/images/open.png"), "РћС‚РєСЂС‹С‚СЊ...", main);
     openAct->setShortcut(QString("Ctrl+O"));
-    openAct->setStatusTip("Oткрыть существующий файл");
+    openAct->setStatusTip("OС‚РєСЂС‹С‚СЊ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ С„Р°Р№Р»");
 
-    closeAct = new QAction("Закрыть", main);
+    closeAct = new QAction("Р—Р°РєСЂС‹С‚СЊ", main);
     closeAct->setShortcut(QString("Ctrl+W"));
-    closeAct->setStatusTip("Закрыть текущий файл");
+    closeAct->setStatusTip("Р—Р°РєСЂС‹С‚СЊ С‚РµРєСѓС‰РёР№ С„Р°Р№Р»");
 
-    saveAct = new QAction(QIcon(":/images/save.png"), "Сохранить", main);
+    saveAct = new QAction(QIcon(":/images/save.png"), "РЎРѕС…СЂР°РЅРёС‚СЊ", main);
     saveAct->setShortcut(QString("Ctrl+S"));
-    saveAct->setStatusTip("Сохранить файл на диске");
+    saveAct->setStatusTip("РЎРѕС…СЂР°РЅРёС‚СЊ С„Р°Р№Р» РЅР° РґРёСЃРєРµ");
 
-    saveAsAct = new QAction("Сохранить как...", main);
-    saveAsAct->setStatusTip("Сохранить файл под другим именем");
+    saveAsAct = new QAction("РЎРѕС…СЂР°РЅРёС‚СЊ РєР°Рє...", main);
+    saveAsAct->setStatusTip("РЎРѕС…СЂР°РЅРёС‚СЊ С„Р°Р№Р» РїРѕРґ РґСЂСѓРіРёРј РёРјРµРЅРµРј");
 
-    exitAct = new QAction("Выход", main);
+    exitAct = new QAction("Р’С‹С…РѕРґ", main);
     exitAct->setShortcut(QString("Ctrl+Q"));
-    exitAct->setStatusTip("Выход из приложения");
+    exitAct->setStatusTip("Р’С‹С…РѕРґ РёР· РїСЂРёР»РѕР¶РµРЅРёСЏ");
 
-    cutAct = new QAction(QIcon(":/images/cut.png"), "Вырезать", main);
+    cutAct = new QAction(QIcon(":/images/cut.png"), "Р’С‹СЂРµР·Р°С‚СЊ", main);
     cutAct->setShortcut(QString("Ctrl+X"));
-    cutAct->setStatusTip("Вырезать выделеннный текст в буфер");
+    cutAct->setStatusTip("Р’С‹СЂРµР·Р°С‚СЊ РІС‹РґРµР»РµРЅРЅРЅС‹Р№ С‚РµРєСЃС‚ РІ Р±СѓС„РµСЂ");
 
-    copyAct = new QAction(QIcon(":/images/copy.png"), "Копировать", main);
+    copyAct = new QAction(QIcon(":/images/copy.png"), "РљРѕРїРёСЂРѕРІР°С‚СЊ", main);
     copyAct->setShortcut(QString("Ctrl+C"));
-    copyAct->setStatusTip("Скопировать выделеннный текст в буфер");
+    copyAct->setStatusTip("РЎРєРѕРїРёСЂРѕРІР°С‚СЊ РІС‹РґРµР»РµРЅРЅРЅС‹Р№ С‚РµРєСЃС‚ РІ Р±СѓС„РµСЂ");
 
-    pasteAct = new QAction(QIcon(":/images/paste.png"), "Вставить", main);
+    pasteAct = new QAction(QIcon(":/images/paste.png"), "Р’СЃС‚Р°РІРёС‚СЊ", main);
     pasteAct->setShortcut(QString("Ctrl+V"));
-    pasteAct->setStatusTip("Вставить содержимое буфера в текущее выделение");
+    pasteAct->setStatusTip("Р’СЃС‚Р°РІРёС‚СЊ СЃРѕРґРµСЂР¶РёРјРѕРµ Р±СѓС„РµСЂР° РІ С‚РµРєСѓС‰РµРµ РІС‹РґРµР»РµРЅРёРµ");
 	
-	checkAct = new QAction(QIcon(":/images/check.png"),"Проверка",main);
+	checkAct = new QAction(QIcon(":/images/check.png"),"РџСЂРѕРІРµСЂРєР°",main);
 	checkAct->setShortcut(QString("Ctrl+H"));
-	checkAct->setStatusTip("Проверить содержимое текущего файла на ошибки");
+	checkAct->setStatusTip("РџСЂРѕРІРµСЂРёС‚СЊ СЃРѕРґРµСЂР¶РёРјРѕРµ С‚РµРєСѓС‰РµРіРѕ С„Р°Р№Р»Р° РЅР° РѕС€РёР±РєРё");
 
-    findAct = new QAction(QIcon(":/images/find.png"), "Поиск", main);
+    findAct = new QAction(QIcon(":/images/find.png"), "РџРѕРёСЃРє", main);
     findAct->setShortcut(QString("Ctrl+F"));
-    findAct->setStatusTip("Поиск в файле");
+    findAct->setStatusTip("РџРѕРёСЃРє РІ С„Р°Р№Р»Рµ");
 
 	disableActs();
 }
@@ -141,7 +141,7 @@ void EditorPage_ui::disableActs()
 
 void EditorPage_ui::createMenus()
 {
-    fileMenu = main->menuBar()->addMenu("Файл");
+    fileMenu = main->menuBar()->addMenu("Р¤Р°Р№Р»");
     fileMenu->addAction(newAct);
     fileMenu->addAction(openAct);
     fileMenu->addAction(saveAct);
@@ -151,7 +151,7 @@ void EditorPage_ui::createMenus()
     fileMenu->addAction(exitAct);
     fileMenu->setFont(instruments::firstFont());
     main->menuBar()->setFont(instruments::firstFont());
-    editMenu = main->menuBar()->addMenu("Правка");
+    editMenu = main->menuBar()->addMenu("РџСЂР°РІРєР°");
     editMenu->addAction(cutAct);
     editMenu->addAction(copyAct);
     editMenu->addAction(pasteAct);
@@ -162,7 +162,7 @@ void EditorPage_ui::createMenus()
 
 void EditorPage_ui::createToolBars()
 {
-    fileToolBar = main->addToolBar("Файл");
+    fileToolBar = main->addToolBar("Р¤Р°Р№Р»");
     fileToolBar->addAction(newAct);
     fileToolBar->addAction(openAct);
     fileToolBar->addAction(saveAct);
@@ -170,7 +170,7 @@ void EditorPage_ui::createToolBars()
 	
 	findField = new QLineEdit();
 	findField->setFixedWidth(100);
-    editToolBar = main->addToolBar("Правка");
+    editToolBar = main->addToolBar("РџСЂР°РІРєР°");
     editToolBar->addAction(cutAct);
     editToolBar->addAction(copyAct);
     editToolBar->addAction(pasteAct);
@@ -182,18 +182,18 @@ void EditorPage_ui::createToolBars()
 
 void EditorPage_ui::createStatusBar()
 {
-    main->statusBar()->showMessage("Готово");
+    main->statusBar()->showMessage("Р“РѕС‚РѕРІРѕ");
 }
 
 bool EditorPage_ui::maybeSave()
 {
     if (textEditors[cur_editor]->isModified()) 
 	{
-		QMessageBox msg(QMessageBox::Question,"Редактор",
-                     "Документ был модифицирован.\n Хотите сохранит изменения?");
-		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
-		QPushButton* noButton = msg.addButton("Нет",QMessageBox::NoRole);
-		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
+		QMessageBox msg(QMessageBox::Question,"Р РµРґР°РєС‚РѕСЂ",
+                     "Р”РѕРєСѓРјРµРЅС‚ Р±С‹Р» РјРѕРґРёС„РёС†РёСЂРѕРІР°РЅ.\n РҐРѕС‚РёС‚Рµ СЃРѕС…СЂР°РЅРёС‚ РёР·РјРµРЅРµРЅРёСЏ?");
+		QPushButton* acceptButton = msg.addButton("Р”Р°",QMessageBox::YesRole);
+		QPushButton* noButton = msg.addButton("РќРµС‚",QMessageBox::NoRole);
+		QPushButton* cancelButton = msg.addButton("РћС‚РјРµРЅР°",QMessageBox::RejectRole);
         msg.exec();
 		if (msg.clickedButton() == acceptButton)
             return save();
@@ -231,7 +231,7 @@ void EditorPage_ui::loadFile(QFile* file)
     tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
     tab_widget->setCurrentIndex(cur_editor);
 
-    main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
+    main->statusBar()->showMessage("Р¤Р°Р№Р» "+file->fileName()+"Р·Р°РіСЂСѓР¶РµРЅ", 2000);
     //api_javascript->savePrepared("prerpared.api");
 }
 
@@ -240,7 +240,7 @@ bool EditorPage_ui::saveFile(const QString &fileName)
     QFile file(fileName);
 	bool res = file.open(QFile::WriteOnly);
     if (!res) 
-        QMessageBox::warning(host_widget, "Редактор",QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+        QMessageBox::warning(host_widget, "Р РµРґР°РєС‚РѕСЂ",QString("РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РїРёСЃР°С‚СЊ РІ С„Р°Р№Р» %1:\n%2.").arg(fileName).arg(file.errorString()));
 	else
 	{
 		QTextStream out(&file);
@@ -253,7 +253,7 @@ bool EditorPage_ui::saveFile(const QString &fileName)
 
 		textEditors[cur_editor]->setModified(false);
 		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
-		main->statusBar()->showMessage("Файл сохранен", 2000);
+		main->statusBar()->showMessage("Р¤Р°Р№Р» СЃРѕС…СЂР°РЅРµРЅ", 2000);
 	}
     return res;
 }
@@ -384,7 +384,7 @@ bool EditorPage_ui::save()
 
 bool EditorPage_ui::saveAs()
 {
-    QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", QCoreApplication::applicationDirPath()+"/processes", "Файлы ИОК(*.js);;Все файлы(*.*)");
+    QString fileName = QFileDialog::getSaveFileName(host_widget, "РЎРѕС…СЂР°РЅРµРЅРёРµ С„Р°Р№Р»Р°", QCoreApplication::applicationDirPath()+"/processes", "Р¤Р°Р№Р»С‹ РРћРљ(*.js);;Р’СЃРµ С„Р°Р№Р»С‹(*.*)");
     if (fileName.isEmpty())
         return false;
     filenames[cur_editor] = strippedName(fileName);

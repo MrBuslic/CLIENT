@@ -31,7 +31,7 @@ bool DialogPage::makeEmptyCommand()
 	
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
-			///Åñëè äèðåêòèâà óñïåøíà ñîçäàëàñü äîáàâèòü å¸ â î÷åðåäü, èíà÷å î÷èñòèòü âûäåëåííóþ ïàìÿòü
+			///Ð•ÑÐ»Ð¸ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ð° ÑƒÑÐ¿ÐµÑˆÐ½Ð° ÑÐ¾Ð·Ð´Ð°Ð»Ð°ÑÑŒ Ð´Ð¾Ð±Ð°Ð²Ð¸Ñ‚ÑŒ ÐµÑ‘ Ð² Ð¾Ñ‡ÐµÑ€ÐµÐ´ÑŒ, Ð¸Ð½Ð°Ñ‡Ðµ Ð¾Ñ‡Ð¸ÑÑ‚Ð¸Ñ‚ÑŒ Ð²Ñ‹Ð´ÐµÐ»ÐµÐ½Ð½ÑƒÑŽ Ð¿Ð°Ð¼ÑÑ‚ÑŒ
 	if(prc->com!=NULL && ui.getChosenModelCount()==0)
 	{
  		commandQueue.clear();
@@ -96,14 +96,14 @@ void DialogPage::exe_btn_clicked()
 		emit changeButtonsStatus(true);
 		return;
 	}
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Âû óâåðåíû ÷òî õîòèòå âûïîëíèòü äèðåêòèâó?"))
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Ð’Ñ‹ ÑƒÐ²ÐµÑ€ÐµÐ½Ñ‹ Ñ‡Ñ‚Ð¾ Ñ…Ð¾Ñ‚Ð¸Ñ‚Ðµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÑŒ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñƒ?"))
 	{
 		executed = false;
 		return;
 	}
 	if(ec_ind!=0)
 	{
-		if(instruments::showSimpleMsg("Âûïîëíåíèå äèðåêòèâû","Íå âñå äèðåêòèâû áûëè âûïîëíåíû.\nÂû õîòèòå ïðîäîëæèòü?"))
+		if(instruments::showSimpleMsg("Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹","ÐÐµ Ð²ÑÐµ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹ Ð±Ñ‹Ð»Ð¸ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ñ‹.\nÐ’Ñ‹ Ñ…Ð¾Ñ‚Ð¸Ñ‚Ðµ Ð¿Ñ€Ð¾Ð´Ð¾Ð»Ð¶Ð¸Ñ‚ÑŒ?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -143,7 +143,7 @@ void DialogPage::exe_btn_clicked()
 		else
 		{
 			executed = false;
-			return (void)QMessageBox::critical(0,"Îøèáêà èñïîëíåíèÿ äèðåêòèâû!","Äèðåêòèâà íå çàäàíà!",QMessageBox::Ok);
+			return (void)QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ° Ð¸ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹!","Ð”Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ð° Ð½Ðµ Ð·Ð°Ð´Ð°Ð½Ð°!",QMessageBox::Ok);
 		}
 	}
 	emit changeExeBtnStatus();
@@ -194,7 +194,7 @@ void DialogPage::clear_btn_clicked()
 {
 	if(ui.getChosenModelCount()==0)
 		return;
-	if(!instruments::showSimpleMsg("Âíèìàíèå","Âû óâåðåíû ÷òî õîòèòå î÷èñòèòü î÷åðåäü?"))
+	if(!instruments::showSimpleMsg("Ð’Ð½Ð¸Ð¼Ð°Ð½Ð¸Ðµ","Ð’Ñ‹ ÑƒÐ²ÐµÑ€ÐµÐ½Ñ‹ Ñ‡Ñ‚Ð¾ Ñ…Ð¾Ñ‚Ð¸Ñ‚Ðµ Ð¾Ñ‡Ð¸ÑÑ‚Ð¸Ñ‚ÑŒ Ð¾Ñ‡ÐµÑ€ÐµÐ´ÑŒ?"))
 	{
 		ec_ind =0;
 		ui.clearChosenModel();
@@ -210,10 +210,10 @@ void DialogPage::clear_btn_clicked()
 void DialogPage::save_btn_clicked()
 {
 	if(commandQueue.count()==0)
-		QMessageBox::critical(0,"Îøèáêà","Íåâîçìîæíî âûïîëíèòü ñîõðàíåíèå: îòñóòñòâóþò äèðåêòèâû â î÷åðåäè!",QMessageBox::Ok);
+		QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ°","ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð²Ñ‹Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÑŒ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ: Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‚ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹ Ð² Ð¾Ñ‡ÐµÑ€ÐµÐ´Ð¸!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Ñîõðàíåíèå êîìàíäíîãî ôàéëà",QCoreApplication::applicationDirPath(),"Êîìàíäíûå ôàéëû (*.mcf);;Ôàéëû ÈÎÊ(*.js)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Ð¡Ð¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ ÐºÐ¾Ð¼Ð°Ð½Ð´Ð½Ð¾Ð³Ð¾ Ñ„Ð°Ð¹Ð»Ð°",QCoreApplication::applicationDirPath(),"ÐšÐ¾Ð¼Ð°Ð½Ð´Ð½Ñ‹Ðµ Ñ„Ð°Ð¹Ð»Ñ‹ (*.mcf);;Ð¤Ð°Ð¹Ð»Ñ‹ Ð˜ÐžÐš(*.js)");
 		if(fileName.right(2)=="js")
 		{
 			QFile file(fileName);
@@ -257,7 +257,7 @@ void DialogPage::load_btn_clicked()
 {
 	commandQueue.clear();
 	ui.clearChosenModel();			
-	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Âûáåðèòå êîìàíäíûé ôàéë",QCoreApplication::applicationDirPath(),"Ôàéëû (*.mcf)"),QSettings::IniFormat,this);
+	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ ÐºÐ¾Ð¼Ð°Ð½Ð´Ð½Ñ‹Ð¹ Ñ„Ð°Ð¹Ð»",QCoreApplication::applicationDirPath(),"Ð¤Ð°Ð¹Ð»Ñ‹ (*.mcf)"),QSettings::IniFormat,this);
 	foreach(QString key,loads->allKeys())
 	{
 		CCommand* prc = new CCommand;
@@ -271,7 +271,7 @@ void DialogPage::load_btn_clicked()
 }
 void DialogPage::return_btn_clicked()
 {
-	instruments::changeModeMsg("Ïåðåõîä â àâòîìàòè÷åñêèé ðåæèì");
+	instruments::changeModeMsg("ÐŸÐµÑ€ÐµÑ…Ð¾Ð´ Ð² Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ Ñ€ÐµÐ¶Ð¸Ð¼");
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::autoPN()));
 	if(ITCObject::Instance().getAutoExecThread()->isDebug())
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,false));

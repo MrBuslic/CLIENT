@@ -2,21 +2,21 @@
 
 DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 {
-	setTitle("Фильтрация");
+	setTitle("Р¤РёР»СЊС‚СЂР°С†РёСЏ");
 	setFixedHeight(120);
 	setFont(instruments::firstFont());
 	QGridLayout * g_layout = new QGridLayout(this);
 
-	from_box = new QCheckBox("с",this);
+	from_box = new QCheckBox("СЃ",this);
 	from_edit = new QDateTimeEdit(this);
 	from_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 
-	until_box = new QCheckBox("по",this);
+	until_box = new QCheckBox("РїРѕ",this);
 	until_edit = new QDateTimeEdit(this);
 	until_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 	until_edit->setDate(QDate::currentDate());
 
-	include_box = new QCheckBox("содержит",this);
+	include_box = new QCheckBox("СЃРѕРґРµСЂР¶РёС‚",this);
 	search_field = new QLineEdit(this);
 	
 	g_layout->addWidget(from_box,0,0);
@@ -25,15 +25,15 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	g_layout->addWidget(until_edit,1,1);
 	g_layout->addWidget(include_box,2,0);
 	g_layout->addWidget(search_field,2,1);
-	///Обработка изменений чекбоксов
+	///РћР±СЂР°Р±РѕС‚РєР° РёР·РјРµРЅРµРЅРёР№ С‡РµРєР±РѕРєСЃРѕРІ
 	connect(from_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
 	connect(until_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
 	//connect(include_box,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr()));
-	///Обработка изменений содержимых полей
+	///РћР±СЂР°Р±РѕС‚РєР° РёР·РјРµРЅРµРЅРёР№ СЃРѕРґРµСЂР¶РёРјС‹С… РїРѕР»РµР№
 	connect(from_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
 	connect(until_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
 	connect(this,SIGNAL(updated(QString)),_parent,SLOT(setQuery(QString)));
-	//connect(search_field,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr())); // Здесь уже 2-ая ступень отсева будет
+	//connect(search_field,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr())); // Р—РґРµСЃСЊ СѓР¶Рµ 2-Р°СЏ СЃС‚СѓРїРµРЅСЊ РѕС‚СЃРµРІР° Р±СѓРґРµС‚
 }
 void DateTimeFilterPanel::makeRetStr()
 {

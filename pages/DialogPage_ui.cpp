@@ -14,7 +14,7 @@ DialogPage_ui::~DialogPage_ui(void)
 }
 void DialogPage_ui::setUpDialog()
 {
-	//Настройка шрифтов
+	//РќР°СЃС‚СЂРѕР№РєР° С€СЂРёС„С‚РѕРІ
 	QFont font2;
     font2.setPointSize(12);
     font2.setBold(true);
@@ -22,7 +22,7 @@ void DialogPage_ui::setUpDialog()
     host_widget->setFont(instruments::firstFont());
 	/////////////////////////////
     
-	//Главная "схема страницы"
+	//Р“Р»Р°РІРЅР°СЏ "СЃС…РµРјР° СЃС‚СЂР°РЅРёС†С‹"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 
 	modules_tree_model = new QStandardItemModel;
@@ -32,7 +32,7 @@ void DialogPage_ui::setUpDialog()
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
 	modules_tree->setFont(instruments::firstFont());
-	modules_tree->setToolTip("Список групп директив.");
+	modules_tree->setToolTip("РЎРїРёСЃРѕРє РіСЂСѓРїРї РґРёСЂРµРєС‚РёРІ.");
 	
 	modules_list_model = new QStandardItemModel;
 	modules_list = new QListView();
@@ -43,11 +43,11 @@ void DialogPage_ui::setUpDialog()
 	modules_list->setGridSize(QSize(120, 120));
 	modules_list->setWordWrap(true);
     modules_list->setFont(instruments::firstFont());
-	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
+	modules_list->setToolTip("РЎРїРёСЃРѕРє РІР»РѕР¶РµРЅРЅС‹С… РіСЂСѓРїРї РґРёСЂРµРєС‚РёРІ Рё РґРёСЂРµРєС‚РёРІ С‚РµРєСѓС‰РµР№ РіСЂСѓРїРїС‹.");
 
 	searchEdit = new SearchBox(modules_list);
 	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
-	searchEdit->setToolTip("Панель поиска директив.");
+	searchEdit->setToolTip("РџР°РЅРµР»СЊ РїРѕРёСЃРєР° РґРёСЂРµРєС‚РёРІ.");
 
 	QGroupBox* cwidget = new QGroupBox();
 	cwidget->setFixedHeight(270);
@@ -69,7 +69,7 @@ void DialogPage_ui::setUpDialog()
 	main->setCentralWidget(modules_tree);
 	main->setFixedHeight(270);
 	main->addDockWidget(Qt::RightDockWidgetArea, module_dock);
-	//Таблица параметров (2-ая строка страницы)
+	//РўР°Р±Р»РёС†Р° РїР°СЂР°РјРµС‚СЂРѕРІ (2-Р°СЏ СЃС‚СЂРѕРєР° СЃС‚СЂР°РЅРёС†С‹)
 	QHBoxLayout* horizontalLayout_2 = new QHBoxLayout();
 	
 	param_model = new QStandardItemModel;
@@ -77,7 +77,7 @@ void DialogPage_ui::setUpDialog()
     param_table->setModel(param_model);
  	param_table->setFont(instruments::firstFont());
 	param_table->setMinimumHeight(150);
-	param_table->setToolTip("Таблица задания параметров выбранной из спика директивы.");
+	param_table->setToolTip("РўР°Р±Р»РёС†Р° Р·Р°РґР°РЅРёСЏ РїР°СЂР°РјРµС‚СЂРѕРІ РІС‹Р±СЂР°РЅРЅРѕР№ РёР· СЃРїРёРєР° РґРёСЂРµРєС‚РёРІС‹.");
 	set_param_header();
 	
 	chosen_model = new QStandardItemModel;
@@ -86,14 +86,14 @@ void DialogPage_ui::setUpDialog()
     chosen_table->setModel(chosen_model);
     chosen_table->setFont(instruments::firstFont());
 	chosen_table->setMinimumHeight(150);
-	chosen_table->setToolTip("Список директив ожидающих выполнения.\nВремя до выполнения задается в левой столбце в соотвествующем формате.");
+	chosen_table->setToolTip("РЎРїРёСЃРѕРє РґРёСЂРµРєС‚РёРІ РѕР¶РёРґР°СЋС‰РёС… РІС‹РїРѕР»РЅРµРЅРёСЏ.\nР’СЂРµРјСЏ РґРѕ РІС‹РїРѕР»РЅРµРЅРёСЏ Р·Р°РґР°РµС‚СЃСЏ РІ Р»РµРІРѕР№ СЃС‚РѕР»Р±С†Рµ РІ СЃРѕРѕС‚РІРµСЃС‚РІСѓСЋС‰РµРј С„РѕСЂРјР°С‚Рµ.");
 	set_chosen_header();
 
 	QVBoxLayout* v_layout = new QVBoxLayout;
 	QVBoxLayout* v_layout2 = new QVBoxLayout;
-	//Имя текщей команды
-	QLabel* ch_header = new QLabel("Очередь на выполнение");
-	name_lab = new QLabel("Текущая команда: ");
+	//РРјСЏ С‚РµРєС‰РµР№ РєРѕРјР°РЅРґС‹
+	QLabel* ch_header = new QLabel("РћС‡РµСЂРµРґСЊ РЅР° РІС‹РїРѕР»РЅРµРЅРёРµ");
+	name_lab = new QLabel("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: ");
 	
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	v_layout->addWidget(name_lab);
@@ -108,7 +108,7 @@ void DialogPage_ui::setUpDialog()
 
 	log_view = new LogView();
 	log_w = new LogWindow(log_view);
-	dock = new QDockWidget("Окно сообщений");
+	dock = new QDockWidget("РћРєРЅРѕ СЃРѕРѕР±С‰РµРЅРёР№");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	dock->setWidget(log_w);
@@ -136,10 +136,10 @@ void DialogPage_ui::setUpDialog()
 void DialogPage_ui::set_param_header()
 {
 	QStringList headers;
-	headers.push_back("Параметр");
-	headers.push_back("Тип");
-	headers.push_back("Значение");
-	headers.push_back("Описание");
+	headers.push_back("РџР°СЂР°РјРµС‚СЂ");
+	headers.push_back("РўРёРї");
+	headers.push_back("Р—РЅР°С‡РµРЅРёРµ");
+	headers.push_back("РћРїРёСЃР°РЅРёРµ");
 	param_model->setHorizontalHeaderLabels(headers);
     param_table->horizontalHeader()->setStretchLastSection(true);
 	param_table->setColumnWidth(0, 100);
@@ -152,16 +152,16 @@ void DialogPage_ui::set_param_header()
 void DialogPage_ui::set_chosen_header()
 {
 	QStringList headers;
-	headers.push_back("Задержка");
-	headers.push_back("Статус");
-	headers.push_back("Оператор");
+	headers.push_back("Р—Р°РґРµСЂР¶РєР°");
+	headers.push_back("РЎС‚Р°С‚СѓСЃ");
+	headers.push_back("РћРїРµСЂР°С‚РѕСЂ");
 	chosen_model->setHorizontalHeaderLabels(headers);
     chosen_table->horizontalHeader()->setStretchLastSection(true);
 	chosen_table->setColumnWidth(0, 120);
 	chosen_table->setColumnWidth(1, 100);
 }
 
-//Составление дерева команд из XML файла
+//РЎРѕСЃС‚Р°РІР»РµРЅРёРµ РґРµСЂРµРІР° РєРѕРјР°РЅРґ РёР· XML С„Р°Р№Р»Р°
 void DialogPage_ui::load_logs_dialog()
 {
 	modules = XMLReader::Instance().getModules();
@@ -171,7 +171,7 @@ void DialogPage_ui::load_logs_dialog()
 }
 
 
-//обновление дерева
+//РѕР±РЅРѕРІР»РµРЅРёРµ РґРµСЂРµРІР°
 void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	QStandardItem* tmp_item = new QStandardItem(module->name);
@@ -183,7 +183,7 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 
 }
 
-//обновление списка
+//РѕР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєР°
 void DialogPage_ui::renew_list(Module* module)
 {
 	current_list_module = module;
@@ -191,9 +191,9 @@ void DialogPage_ui::renew_list(Module* module)
 	//name_lab->setText("");
 	param_model->clear();
 	current_command = NULL;
-	name_lab->setText("Текущая команда: ");
+	name_lab->setText("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: ");
 	set_param_header();
-	//цикл по вложенным модулям иконка папки в окне
+	//С†РёРєР» РїРѕ РІР»РѕР¶РµРЅРЅС‹Рј РјРѕРґСѓР»СЏРј РёРєРѕРЅРєР° РїР°РїРєРё РІ РѕРєРЅРµ
 	for (int i=0; i<module->children.count(); i++)
 	{
 		QStandardItem* tmp_item = new QStandardItem(module->children[i]->name);
@@ -203,7 +203,7 @@ void DialogPage_ui::renew_list(Module* module)
 		modules_list_model->appendRow(tmp_item);
 
 	}
-	//цикл по командам (включить и т.д. иконка файлика в окне
+	//С†РёРєР» РїРѕ РєРѕРјР°РЅРґР°Рј (РІРєР»СЋС‡РёС‚СЊ Рё С‚.Рґ. РёРєРѕРЅРєР° С„Р°Р№Р»РёРєР° РІ РѕРєРЅРµ
 	for (int i=0; i<module->commands.count(); i++)
 	{
 		QStandardItem* tmp_item = new QStandardItem(module->commands[i]->name);
@@ -233,14 +233,14 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		param_model->clear();
 		set_param_header();
 		current_command = NULL;
-		name_lab->setText("Текущая команда: ");
+		name_lab->setText("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: ");
 	}
 }
 void DialogPage_ui::fillParamTable(const QVariantList& values)
 {
 	param_model->clear();
 	set_param_header();
-	name_lab->setText("Текущая команда: " + current_command->name);
+	name_lab->setText("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: " + current_command->name);
 	multidelegate->setParam(&current_command->params);
 	for (int i = 0;i<current_command->params.count();i++)
 	{
@@ -326,7 +326,7 @@ void DialogPage_ui::addCommandToQueue(QString name)
 		QList<QStandardItem*> chosen_list;
 		chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
 
-		QStandardItem *tmpStatus = new QStandardItem("В очереди");
+		QStandardItem *tmpStatus = new QStandardItem("Р’ РѕС‡РµСЂРµРґРё");
 		tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		chosen_list.push_back(tmpStatus);
 
@@ -346,9 +346,9 @@ void DialogPage_ui::clearChosenModel()
 {
 	chosen_model->clear();
 	if(current_command!=NULL)
-		name_lab->setText("Текущая команда: " + current_command->name);
+		name_lab->setText("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: " + current_command->name);
 	else
-		name_lab->setText("Текущая команда: ");
+		name_lab->setText("РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: ");
 	set_chosen_header();
 }
 
@@ -372,7 +372,7 @@ void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 	if(row>=chosen_model->rowCount())
 		return;
 	QString str_status;
-	executing  ? str_status = "Выполняется" : str_status = "Завершено";
+	executing  ? str_status = "Р’С‹РїРѕР»РЅСЏРµС‚СЃСЏ" : str_status = "Р—Р°РІРµСЂС€РµРЅРѕ";
 	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
 	chosen_model->setData(chosen_model->index(row,1),str_status);
 }
@@ -467,12 +467,12 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 }
 void DialogPage_ui::setCommandEnable(int row)
 {
-	if(chosen_model->item(row,1)->text()=="В очереди")
+	if(chosen_model->item(row,1)->text()=="Р’ РѕС‡РµСЂРµРґРё")
 		for(int i=0;i<chosen_model->columnCount();i++)
 			chosen_model->item(row,i)->setEnabled(true);
 }
 void DialogPage_ui::resetCommandStatus(int row,int time)
 {
 	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
-	chosen_model->item(row,1)->setText("В очереди");
+	chosen_model->item(row,1)->setText("Р’ РѕС‡РµСЂРµРґРё");
 }

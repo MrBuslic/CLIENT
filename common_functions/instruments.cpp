@@ -64,7 +64,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
     if(!v_file.open(QIODevice::ReadOnly))
 	{
-		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
+		QMessageBox::critical(0,"РћС€РёР±РєР°","РџСЂРѕРІРµСЂРєР° СЃРёРЅС‚Р°РєСЃРёСЃР° РЅРµРІРѕР·РјРѕР¶РЅР°. РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ С„Р°Р№Р» РїСЂРѕРІРµСЂРєРё");
 		return false;
 	}
     QTextStream v_in(&v_file);
@@ -91,7 +91,7 @@ void instruments::make_JSDescription()
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
 	arr.setProperty(2,"-d="+QCoreApplication::applicationDirPath()+"/doc/out");
-	arr.setProperty(3,QCoreApplication::applicationDirPath()+"/doc/Операторы");
+	arr.setProperty(3,QCoreApplication::applicationDirPath()+"/doc/РћРїРµСЂР°С‚РѕСЂС‹");
 
 	QObject* io = new IO();
 	QScriptValue objectValue = engine.newQObject(io);
@@ -159,32 +159,32 @@ QString instruments::commandToStr(QString name, QVariantList values)
 void instruments::makeProtocolMessage(QString log_str,QVariant res)
 {
 	QString msg("%1 %2");
-	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "РќРµС‚ РґРѕСЃС‚СѓРїР° Рє СЃРµСЂРІРµСЂСѓ" : (res.toBool()==true ? "РќРћР РњРђ" : "РќР• РќРћР РњРђ"))));
 	
 }
 QString instruments::autoPN()
 {
-	return "Автомат";
+	return "РђРІС‚РѕРјР°С‚";
 }
 QString instruments::dialPN()
 {
-	return "Диалог";
+	return "Р”РёР°Р»РѕРі";
 }
 QString instruments::editPN()
 {
-	return "Редактор";
+	return "Р РµРґР°РєС‚РѕСЂ";
 }
 QString instruments::archPN()
 {
-	return "Архив";
+	return "РђСЂС…РёРІ";
 }
 QString instruments::protocolsPath()
 {
-	return "Протоколы ИОК";
+	return "РџСЂРѕС‚РѕРєРѕР»С‹ РРћРљ";
 }
 QString instruments::logsPath()
 {
-	return "Журнал и Протокол";
+	return "Р–СѓСЂРЅР°Р» Рё РџСЂРѕС‚РѕРєРѕР»";
 }
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
@@ -244,10 +244,10 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 		return true;
 	if(checkCommandParams(params))
 		return true;
-	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
+	QMessageBox msg(QMessageBox::Critical,"РћС€РёР±РєР° РІРІРѕРґР° РґР°РЅРЅС‹С…","РџСЂРёСЃСѓС‚СЃС‚РІСѓСЋС‚ РїСѓСЃС‚С‹Рµ СЌР»РµРјРµРЅС‚С‹");
 	msg.setFont(instruments::firstFont());
-	msg.addButton(new QPushButton("Разрешить"),QMessageBox::AcceptRole);
-	msg.addButton(new QPushButton("Запретить"),QMessageBox::RejectRole);
+	msg.addButton(new QPushButton("Р Р°Р·СЂРµС€РёС‚СЊ"),QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Р—Р°РїСЂРµС‚РёС‚СЊ"),QMessageBox::RejectRole);
 	return !(msg.exec());
 }
 
@@ -268,17 +268,17 @@ bool instruments::showSimpleMsg(QString title,QString text)
 {
 	QMessageBox msg(QMessageBox::Information,title,text);
 	msg.setFont(instruments::firstFont());
-	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
-	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
+	msg.addButton(new QPushButton("Р”Р°"),QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("РќРµС‚"),QMessageBox::RejectRole);
 	return msg.exec();
 }
 bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 {
 	if(noNotification)
 		return true;
-	QCheckBox* check = new QCheckBox("Отключить это уведомление");
-	QPushButton* acceptButton = new QPushButton("Да");
-	QPushButton* rejectButton = new QPushButton("Нет");
+	QCheckBox* check = new QCheckBox("РћС‚РєР»СЋС‡РёС‚СЊ СЌС‚Рѕ СѓРІРµРґРѕРјР»РµРЅРёРµ");
+	QPushButton* acceptButton = new QPushButton("Р”Р°");
+	QPushButton* rejectButton = new QPushButton("РќРµС‚");
 	QDialog* msgBox = new QDialog;
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	h_layout->addWidget(acceptButton);
@@ -293,7 +293,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	QObject::connect(rejectButton,SIGNAL(clicked()),msgBox,SLOT(reject()));
 	if(!tested)
 	{
-		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
+		QMessageBox::critical(0,"РћС€РёР±РєР°","РњРљРџРђ РЅРµ РїСЂРѕС‚РµСЃС‚РёСЂРѕРІР°РЅРѕ. Р’С‹РїРѕР»РЅРµРЅРёРµ РґРёСЂРµРєС‚РёРІ Р·Р°РїСЂРµС‰РµРЅРѕ. РџСЂРѕС‚РµСЃС‚РёСЂСѓР№С‚Рµ РњРљРџРђ.",QMessageBox::Ok);
 		return false;
 	}
 	msgBox->setFont(instruments::firstFont());
@@ -315,11 +315,11 @@ QString instruments::getMyCurrentIP()
 	boost::system::error_code ec;
 	std::string name = boost::asio::ip::host_name(ec);
 	if(ec)
-		throw std::exception("ip:host_name завершилось с ошибкой");
+		throw std::exception("ip:host_name Р·Р°РІРµСЂС€РёР»РѕСЃСЊ СЃ РѕС€РёР±РєРѕР№");
 	boost::asio::io_service io;
 	boost::asio::ip::tcp::resolver r(io);
 	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(name, "http"), ec);
 	if(ec)
-		throw std::exception("resolve завершилось с ошибкой");
+		throw std::exception("resolve Р·Р°РІРµСЂС€РёР»РѕСЃСЊ СЃ РѕС€РёР±РєРѕР№");
 	return QString(ep.address().to_string().c_str());
 }

@@ -93,7 +93,7 @@ void AutoPage::executionFile()
 		instruments::checkFile(filePath,errors);
 		if(errors.count()!=0)
 		{
-			LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла "+filePath+"\nСинтаксические ошибки: ");
+			LOGSMODEL::Instance().addProtocol("РќРµРІРѕР·РјРѕР¶РЅРѕ РІС‹РїРѕР»РЅРµРЅРёРµ С„Р°Р№Р»Р° "+filePath+"\nРЎРёРЅС‚Р°РєСЃРёС‡РµСЃРєРёРµ РѕС€РёР±РєРё: ");
 
 			isNormal =false;
 			for(int j=0; j<errors.count();j++)
@@ -155,14 +155,14 @@ void AutoPage::exe_btn_clicked()
 		emit changeCheckBtnStatus(true);
 		return;
 	}
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Р’С‹ СѓРІРµСЂРµРЅС‹ С‡С‚Рѕ С…РѕС‚РёС‚Рµ Р·Р°РїСѓСЃС‚РёС‚СЊ РРћРљ?"))
 	{
 		executed = false;
 		return;
 	}
 	if(ec_ind != 0)
 	{
-		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
+		if(instruments::showSimpleMsg("Р’С‹РїРѕР»РЅРµРЅРёРµ РґРёСЂРµРєС‚РёРІС‹","РќРµ РІСЃРµ РґРёСЂРµРєС‚РёРІС‹ Р±С‹Р»Рё РІС‹РїРѕР»РЅРµРЅС‹.\nР’С‹ С…РѕС‚РёС‚Рµ РїСЂРѕРґРѕР»Р¶РёС‚СЊ?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -194,7 +194,7 @@ void AutoPage::exe_btn_clicked()
 		}
 		else
 		{
-			QMessageBox::critical(0,"Ошибка исполнения!","ИОК не задано!");
+			QMessageBox::critical(0,"РћС€РёР±РєР° РёСЃРїРѕР»РЅРµРЅРёСЏ!","РРћРљ РЅРµ Р·Р°РґР°РЅРѕ!");
 			executed = false;
 		}
 	}
@@ -232,7 +232,7 @@ void AutoPage::clear_btn_clicked()
 {
 	if(ui.getChosenModelCount()==0)
 		return;
-	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	if(!instruments::showSimpleMsg("Р’РЅРёРјР°РЅРёРµ","Р’С‹ СѓРІРµСЂРµРЅС‹ С‡С‚Рѕ С…РѕС‚РёС‚Рµ РѕС‡РёСЃС‚РёС‚СЊ РѕС‡РµСЂРµРґСЊ?"))
 	{
 		ec_ind =0;
 		ui.clearChosenModel();
@@ -248,7 +248,7 @@ void AutoPage::clear_btn_clicked()
 }
 void AutoPage::debug_btn_clicked()
 {
-	LOGSMODEL::Instance().addProtocol("Запуск исполнения под отладчиком.");
+	LOGSMODEL::Instance().addProtocol("Р—Р°РїСѓСЃРє РёСЃРїРѕР»РЅРµРЅРёСЏ РїРѕРґ РѕС‚Р»Р°РґС‡РёРєРѕРј.");
 	emit changeCheckBtnStatus(false);
 	debugQueue.clear();
 	engine->clearExceptions();
@@ -265,7 +265,7 @@ void AutoPage::debug_btn_clicked()
 }
 void AutoPage::restartDebugger()
 {
-	LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
+	LOGSMODEL::Instance().addProtocol("РџРѕРІС‚РѕСЂРЅС‹Р№ Р·Р°РїСѓСЃРє РѕС‚Р»Р°РґС‡РёРєР°.");
 	debug_btn_clicked();
 }
 void AutoPage::createDebugger(QScriptEngine* eng)
@@ -297,7 +297,7 @@ void AutoPage::check_btn_clicked()
 }
 void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
-	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
+	LOGSMODEL::Instance().addProtocol("РџРµСЂРµС…РѕРґ РёР· РѕС‚Р»Р°РґС‡РёРєР° РІ СЂРµРґР°РєС‚РѕСЂ.");
 	QStringList filesList;
 	filesList.append(fileName);
 	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
@@ -309,7 +309,7 @@ void AutoPage::setDebugStatus()
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(line.contains("НЕ НОРМА")||line.contains("Нет доступа к серверу"))
+	if(line.contains("РќР• РќРћР РњРђ")||line.contains("РќРµС‚ РґРѕСЃС‚СѓРїР° Рє СЃРµСЂРІРµСЂСѓ"))
 		isNormal = false;
 	dataListForProtocol.append(line);
 }
@@ -321,7 +321,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	processName.remove(QCoreApplication::applicationDirPath()+"/processes/");
 	processName.chop(3);
 	QString protPath = ui.getProtocolsDirPath();
-	QString status_str = isNormal ? "Успешно": "Ошибка";
+	QString status_str = isNormal ? "РЈСЃРїРµС€РЅРѕ": "РћС€РёР±РєР°";
 	QString dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_");
 	QString tmp_str = dt_str+status_str+".log";
 	QString fileName = protPath+"/"+processName.replace("/","+")+"_"+tmp_str;

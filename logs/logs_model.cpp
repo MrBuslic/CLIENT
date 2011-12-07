@@ -11,12 +11,12 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
 
 	QDir appDir(QCoreApplication::applicationDirPath());
-	QString logDirName = "Журнал и Протокол";
+	QString logDirName = "Р–СѓСЂРЅР°Р» Рё РџСЂРѕС‚РѕРєРѕР»";
 	if(!appDir.exists(logDirName))
 		appDir.mkdir(logDirName);
-	log_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Журнал "+cur_dt_str);
+	log_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Р–СѓСЂРЅР°Р» "+cur_dt_str);
 	log_file->open(QIODevice::Append | QIODevice::Text);
-	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Протокол "+cur_dt_str);
+	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"РџСЂРѕС‚РѕРєРѕР» "+cur_dt_str);
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	protocolType = true;
 	filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
@@ -90,17 +90,17 @@ void Logs_Model::addProtocol(const QString& value)
 	this->reset();
 	emit protocolsLineAdded(value);
 }
-//Функция создания настроек фильтра по умолчанию
+//Р¤СѓРЅРєС†РёСЏ СЃРѕР·РґР°РЅРёСЏ РЅР°СЃС‚СЂРѕРµРє С„РёР»СЊС‚СЂР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 {
 	QVariantList status_list;
 	status_list.push_back(true);
-	settings->setValue("СЧБИ", status_list);
+	settings->setValue("РЎР§Р‘Р", status_list);
 	settings->sync();
 }
 
 
-//Функция возвращает настройки
+//Р¤СѓРЅРєС†РёСЏ РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР°СЃС‚СЂРѕР№РєРё
 const QSettings* Logs_Model::getFilterSettings() const
 {
 	return filters_settings;
@@ -116,7 +116,7 @@ void Logs_Model::removeFilterFromSettings(QString key)
 	filters_settings->sync();
 }
 
-//Функция задания настроек
+//Р¤СѓРЅРєС†РёСЏ Р·Р°РґР°РЅРёСЏ РЅР°СЃС‚СЂРѕРµРє
 void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 {
 	filters_settings->clear();
@@ -125,7 +125,7 @@ void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 	filters_settings->sync();
 }
 
-//Функция очистки сообщений
+//Р¤СѓРЅРєС†РёСЏ РѕС‡РёСЃС‚РєРё СЃРѕРѕР±С‰РµРЅРёР№
 void Logs_Model::clearLogs()
 {
 	if(protocolType)

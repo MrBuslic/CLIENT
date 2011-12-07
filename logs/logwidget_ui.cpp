@@ -3,24 +3,24 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 
-//WINDOW À ÍÅ WIDGET!!!!!!!!!!!!!!!
+//WINDOW Ð ÐÐ• WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
-	setToolTip("Ïàíåëü óïðàâëåíèÿ ñïèñêîì ñîîáùåíèé.");
+	setToolTip("ÐŸÐ°Ð½ÐµÐ»ÑŒ ÑƒÐ¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ñ ÑÐ¿Ð¸ÑÐºÐ¾Ð¼ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹.");
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
 	pause_btn->setIconSize(QSize(40,40));
-	pause_btn->setToolTip("Îòêëþ÷èòü àâòîìàòè÷åñêóþ ïðîêðóòêó ñîîáùåíèé");
+	pause_btn->setToolTip("ÐžÑ‚ÐºÐ»ÑŽÑ‡Ð¸Ñ‚ÑŒ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÑƒÑŽ Ð¿Ñ€Ð¾ÐºÑ€ÑƒÑ‚ÐºÑƒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹");
 	save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
 	save_btn->setIconSize(QSize(40,40));
 	clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
 	clear_btn->setIconSize(QSize(40,40));
-	clear_btn->setToolTip("Î÷èñòèòü îêíî ñîîáùåíèé");
+	clear_btn->setToolTip("ÐžÑ‡Ð¸ÑÑ‚Ð¸Ñ‚ÑŒ Ð¾ÐºÐ½Ð¾ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹");
 	tb = new QTabBar();
-	tb->setToolTip("Ñìåíà ðåæèìà âûâîäà ñîîáùåíèé.");
-	tb->addTab("Æóðíàë");
-	tb->addTab("Ïðîòîêîë");
+	tb->setToolTip("Ð¡Ð¼ÐµÐ½Ð° Ñ€ÐµÐ¶Ð¸Ð¼Ð° Ð²Ñ‹Ð²Ð¾Ð´Ð° ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹.");
+	tb->addTab("Ð–ÑƒÑ€Ð½Ð°Ð»");
+	tb->addTab("ÐŸÑ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»");
 
 	QGroupBox* grb = new QGroupBox();
 
@@ -57,12 +57,12 @@ void LogWindow::changeScrollMode()
 	if(scrolling)
 	{	
 		pause_btn->setIcon(QIcon(":images/log_pause.png"));
-		pause_btn->setToolTip("Îòêëþ÷èòü àâòîìàòè÷åñêóþ ïðîêðóòêó ñîîáùåíèé.");
+		pause_btn->setToolTip("ÐžÑ‚ÐºÐ»ÑŽÑ‡Ð¸Ñ‚ÑŒ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÑƒÑŽ Ð¿Ñ€Ð¾ÐºÑ€ÑƒÑ‚ÐºÑƒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹.");
 	}
 	else
 	{
 		pause_btn->setIcon(QIcon(":images/log_play.png"));
-		pause_btn->setToolTip("Âêëþ÷èòü àâòîìàòè÷åñêóþ ïðîêðóòêó ñîîáùåíèé.");
+		pause_btn->setToolTip("Ð’ÐºÐ»ÑŽÑ‡Ð¸Ñ‚ÑŒ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÑƒÑŽ Ð¿Ñ€Ð¾ÐºÑ€ÑƒÑ‚ÐºÑƒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹.");
 	}
 	logview->setScroll(scrolling);
 }
@@ -70,18 +70,18 @@ void LogWindow::changeScrollMode()
 void LogWindow::updateTB()
 {
 	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
-	save_btn->setToolTip("Ñîõðàíèòü "+tb->tabText(tb->currentIndex()).toLower());
+	save_btn->setToolTip("Ð¡Ð¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ "+tb->tabText(tb->currentIndex()).toLower());
 }
 
-//ôóíêöèÿ ñîõðàíåíèÿ ïðîòîêîëà
+//Ñ„ÑƒÐ½ÐºÑ†Ð¸Ñ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ñ Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»Ð°
 void LogWindow::saveLogs()
 {
 	QString str;
 	if(LOGSMODEL::Instance().getProtocolType())
-		str = "ïðîòîêîëà";
+		str = "Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»Ð°";
 	else
-		str = "æóðíàëà";
-	QFile _file(QFileDialog::getSaveFileName(0, "Ñîõðàíåíèå "+str));
+		str = "Ð¶ÑƒÑ€Ð½Ð°Ð»Ð°";
+	QFile _file(QFileDialog::getSaveFileName(0, "Ð¡Ð¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ "+str));
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
 	in.setCodec("UTF-8");
@@ -94,7 +94,7 @@ void LogWindow::saveLogs()
 LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
-	setToolTip("Îêíî ñîîáùåíèé.");
+	setToolTip("ÐžÐºÐ½Ð¾ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹.");
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
@@ -122,7 +122,7 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
 	connect(this,SIGNAL(addFilterToSettings(QString,bool)),logsList->model(),SLOT(addFilterToSettings(QString,bool)));
 	connect(this,SIGNAL(removeFilterFromSettings(QString)),logsList->model(),SLOT(removeFilterFromSettings(QString)));
 
-	setTitle("Ôèëüòðàöèÿ ñîîáùåíèé");
+	setTitle("Ð¤Ð¸Ð»ÑŒÑ‚Ñ€Ð°Ñ†Ð¸Ñ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹");
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
@@ -130,21 +130,21 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
     filter_tree->setFont(instruments::firstFont());
     filter_tree->setHeaderHidden(true);
 	filter_tree->setExpandsOnDoubleClick(false);
-	filter_tree->setToolTip("Ñïèñîê ôèëüòðîâ. Ïðè äâîéíîì íàæàòèè íà ýëåìåíò ñïèñêà\nâûïàäàåò ìåíþ ñ äîïîëíèòåëüíîé íàñòðîéêîé ôèëüòðà.");
+	filter_tree->setToolTip("Ð¡Ð¿Ð¸ÑÐ¾Ðº Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð². ÐŸÑ€Ð¸ Ð´Ð²Ð¾Ð¹Ð½Ð¾Ð¼ Ð½Ð°Ð¶Ð°Ñ‚Ð¸Ð¸ Ð½Ð° ÑÐ»ÐµÐ¼ÐµÐ½Ñ‚ ÑÐ¿Ð¸ÑÐºÐ°\nÐ²Ñ‹Ð¿Ð°Ð´Ð°ÐµÑ‚ Ð¼ÐµÐ½ÑŽ Ñ Ð´Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ð¹ Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¾Ð¹ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°.");
 
 	combo = new QComboBox();
-	combo->addItem(QIcon(":images/include.jpeg"),"Âêëþ÷àÿ");
-	combo->addItem(QIcon(":images/exclude.png"),"Èñêëþ÷àÿ");
-	combo->setToolTip("Ìåíþ äîïîëíèòåëüíîé íàñòðîéêè òåêóùåãî âûáðàííîãî ôèëüòðà.");
+	combo->addItem(QIcon(":images/include.jpeg"),"Ð’ÐºÐ»ÑŽÑ‡Ð°Ñ");
+	combo->addItem(QIcon(":images/exclude.png"),"Ð˜ÑÐºÐ»ÑŽÑ‡Ð°Ñ");
+	combo->setToolTip("ÐœÐµÐ½ÑŽ Ð´Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ð¹ Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¸ Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð²Ñ‹Ð±Ñ€Ð°Ð½Ð½Ð¾Ð³Ð¾ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°.");
 
 	filter_edit = new QLineEdit;
 	filter_edit->setFixedWidth(130);
-	filter_edit->setToolTip("Ïîëå ââîäà ôèëüòðà.");
-	QLabel * filter_lab = new QLabel("Ââîä ôèëüòðà");
-	addfilter_btn = new QPushButton("Äîáàâèòü ôèëüòð");
-	addfilter_btn->setToolTip("Äîáàâëåíèå ôèëüòðà â ñïèñîê.");
-	removefilter_btn = new QPushButton("Óäàëèòü ôèëüòð");
-	removefilter_btn->setToolTip("Óäàëåíèå òåêóùåãî âûäåëåííîãî ôèëüòðà âìåñòå ñ åãî âëîæåííûìè ôèëüòðàìè.");
+	filter_edit->setToolTip("ÐŸÐ¾Ð»Ðµ Ð²Ð²Ð¾Ð´Ð° Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°.");
+	QLabel * filter_lab = new QLabel("Ð’Ð²Ð¾Ð´ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°");
+	addfilter_btn = new QPushButton("Ð”Ð¾Ð±Ð°Ð²Ð¸Ñ‚ÑŒ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€");
+	addfilter_btn->setToolTip("Ð”Ð¾Ð±Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð° Ð² ÑÐ¿Ð¸ÑÐ¾Ðº.");
+	removefilter_btn = new QPushButton("Ð£Ð´Ð°Ð»Ð¸Ñ‚ÑŒ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€");
+	removefilter_btn->setToolTip("Ð£Ð´Ð°Ð»ÐµÐ½Ð¸Ðµ Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð²Ñ‹Ð´ÐµÐ»ÐµÐ½Ð½Ð¾Ð³Ð¾ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð° Ð²Ð¼ÐµÑÑ‚Ðµ Ñ ÐµÐ³Ð¾ Ð²Ð»Ð¾Ð¶ÐµÐ½Ð½Ñ‹Ð¼Ð¸ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°Ð¼Ð¸.");
 
 	QHBoxLayout* h_layout2 = new QHBoxLayout;
 	h_layout2->addWidget(filter_edit);
@@ -185,7 +185,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 	}
 } 
 
-//Ôóíêöèÿ ïîèñêà ýëåìåíòà â äåðåâå ôèëüòðîâ
+//Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ Ð¿Ð¾Ð¸ÑÐºÐ° ÑÐ»ÐµÐ¼ÐµÐ½Ñ‚Ð° Ð² Ð´ÐµÑ€ÐµÐ²Ðµ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð²
 QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 {
 	if(item->text(0)==text)
@@ -204,7 +204,7 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 	return empty_item;
 }
 
-//Ðåêóðñèâíàÿ ôóíêöèÿ ñîçäàíèÿ "âåòêè" äåðåâà ôèëüòðîâ, ïî ñòðîêå èç íàñòðîåê
+//Ð ÐµÐºÑƒÑ€ÑÐ¸Ð²Ð½Ð°Ñ Ñ„ÑƒÐ½ÐºÑ†Ð¸Ñ ÑÐ¾Ð·Ð´Ð°Ð½Ð¸Ñ "Ð²ÐµÑ‚ÐºÐ¸" Ð´ÐµÑ€ÐµÐ²Ð° Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð², Ð¿Ð¾ ÑÑ‚Ñ€Ð¾ÐºÐµ Ð¸Ð· Ð½Ð°ÑÑ‚Ñ€Ð¾ÐµÐº
 void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVariantList status_list)
 {
 	QString tmp_str = str_list.takeFirst();
@@ -216,7 +216,7 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVa
 		makelistbranch(tmp_item,str_list,status_list);
 }
 
-//Ôóíêöèÿ ñîçäàíèÿ "ëèñòà" íà "âåòêå" äåðåâà ôèëüòðîâ
+//Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ ÑÐ¾Ð·Ð´Ð°Ð½Ð¸Ñ "Ð»Ð¸ÑÑ‚Ð°" Ð½Ð° "Ð²ÐµÑ‚ÐºÐµ" Ð´ÐµÑ€ÐµÐ²Ð° Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð²
 QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
@@ -239,12 +239,12 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 	return item;
 }
 
-//Ôóíêöèÿ ñîçäàíèÿ äåðåâà ôèëüòðîâ
+//Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ ÑÐ¾Ð·Ð´Ð°Ð½Ð¸Ñ Ð´ÐµÑ€ÐµÐ²Ð° Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð²
 void Log_Widget::makeFilterTree()
 {
 	rootItem = new QTreeWidgetItem(filter_tree->invisibleRootItem());
 	rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	rootItem->setText(0, "Ôèëüòðû");
+	rootItem->setText(0, "Ð¤Ð¸Ð»ÑŒÑ‚Ñ€Ñ‹");
 
 	QStringList str_list = LOGSMODEL::Instance().getFilterSettings()->allKeys();
 	
@@ -254,7 +254,7 @@ void Log_Widget::makeFilterTree()
 		QVariantList keys_values = LOGSMODEL::Instance().getFilterSettings()->value(str_list.at(i)).toList();
 		if(internal_keys.count()!=keys_values.count())
 		{
-			QMessageBox::critical(0,"Îøèáêà ôàéëà ôèëüòðîâ:\"filter_settings.ini\"","Ôèëüòð "+str_list.at(i)+" ñîäåðæèò íåïðàâèëüíûé ôîðìàò äàííûõ è áóäåò óäàëåí!");
+			QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ° Ñ„Ð°Ð¹Ð»Ð° Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð²:\"filter_settings.ini\"","Ð¤Ð¸Ð»ÑŒÑ‚Ñ€ "+str_list.at(i)+" ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚ Ð½ÐµÐ¿Ñ€Ð°Ð²Ð¸Ð»ÑŒÐ½Ñ‹Ð¹ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ Ð´Ð°Ð½Ð½Ñ‹Ñ… Ð¸ Ð±ÑƒÐ´ÐµÑ‚ ÑƒÐ´Ð°Ð»ÐµÐ½!");
 			LOGSMODEL::Instance().removeFilterFromSettings(str_list.at(i));
 		}
 		else
@@ -263,7 +263,7 @@ void Log_Widget::makeFilterTree()
 
 }
 
-//Ôóíêöèÿ äîáàâëåíèÿ ôèëüòðà
+//Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ Ð´Ð¾Ð±Ð°Ð²Ð»ÐµÐ½Ð¸Ñ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°
 void Log_Widget::addUserFilter(QString text)
 {	
 	bool state = (combo->currentIndex()==0);
@@ -378,8 +378,8 @@ void Log_Widget::updateFilters()
 void Log_Widget::filter_tree_item_dblClicked()
 {
 	QMenu* menu = new QMenu();
-	QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Âêëþ÷àÿ",menu);
-	QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Èñêëþ÷àÿ",menu);
+	QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Ð’ÐºÐ»ÑŽÑ‡Ð°Ñ",menu);
+	QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Ð˜ÑÐºÐ»ÑŽÑ‡Ð°Ñ",menu);
 	connect(inc_act,SIGNAL(triggered(bool)),this,SLOT(includeItem()));
 	connect(exc_act,SIGNAL(triggered(bool)),this,SLOT(excludeItem()));
 	menu->addAction(inc_act);

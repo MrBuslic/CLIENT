@@ -6,18 +6,18 @@
 #include "../common_functions/instruments.h"
 /**
  *!\class JSDescW
- * \brief Реализация интерфейса отображения описания функций на странице редактора
+ * \brief Р РµР°Р»РёР·Р°С†РёСЏ РёРЅС‚РµСЂС„РµР№СЃР° РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ РѕРїРёСЃР°РЅРёСЏ С„СѓРЅРєС†РёР№ РЅР° СЃС‚СЂР°РЅРёС†Рµ СЂРµРґР°РєС‚РѕСЂР°
  *	
   *	
  */
 class JSDescW: public QGroupBox
 {
 public:
-	///Конструктор класса JSDescW
+	///РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° JSDescW
 	JSDescW(QWidget *_parent) : QGroupBox(_parent)
 	{
 		setMinimumHeight(310);
-		setTitle("Описание функции");
+		setTitle("РћРїРёСЃР°РЅРёРµ С„СѓРЅРєС†РёРё");
 
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 		text_edit = new QTextEdit();
@@ -27,11 +27,11 @@ public:
 		QObject::connect(_parent,SIGNAL(changeFuncDesc(QString)),text_edit,SLOT(insertHtml(QString)));
 	};
 	/**
-	*	\brief Возвращает указатель на текстовое поле
+	*	\brief Р’РѕР·РІСЂР°С‰Р°РµС‚ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С‚РµРєСЃС‚РѕРІРѕРµ РїРѕР»Рµ
 	*/
 	QWidget* getTextEdit(){return static_cast<QWidget*>(text_edit);}
 private:
-	///Текстовое поле с описанием(в формате html) функции
+	///РўРµРєСЃС‚РѕРІРѕРµ РїРѕР»Рµ СЃ РѕРїРёСЃР°РЅРёРµРј(РІ С„РѕСЂРјР°С‚Рµ html) С„СѓРЅРєС†РёРё
 	QTextEdit* text_edit;
 };
 

@@ -10,15 +10,15 @@ CompareDialog::CompareDialog(QWidget *parent):QDialog(parent)
 	view->setModel(model);
 	view->setFont(instruments::firstFont());
 
-	start_comp_btn = new QPushButton("Ñðàâíèòü");
-	canñel_btn = new QPushButton("Îòìåíà");
+	start_comp_btn = new QPushButton("Ð¡Ñ€Ð°Ð²Ð½Ð¸Ñ‚ÑŒ");
+	canÑel_btn = new QPushButton("ÐžÑ‚Ð¼ÐµÐ½Ð°");
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	h_layout->addWidget(start_comp_btn);
-	h_layout->addWidget(canñel_btn);
+	h_layout->addWidget(canÑel_btn);
 	v_layout->addWidget(view);
 	v_layout->addLayout(h_layout);
 
-	connect(canñel_btn,SIGNAL(clicked()),this,SLOT(accept()));
+	connect(canÑel_btn,SIGNAL(clicked()),this,SLOT(accept()));
 	connect(start_comp_btn,SIGNAL(clicked()),this,SLOT(startCompare()));
 }
 void CompareDialog::setDataList(QStringList protList)
@@ -38,7 +38,7 @@ void CompareDialog::startCompare()
 {
 	QString str = view->currentIndex().data().toString();
 	if(str=="")
-		return (void)QMessageBox::critical(0,"Îøèáêà ñðàâíåíèÿ","Âûáåðèòå ïðîòîêîë èç ñïèñêà.");
+		return (void)QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ° ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ñ","Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð» Ð¸Ð· ÑÐ¿Ð¸ÑÐºÐ°.");
 	QProcess *proc = new QProcess;
 	QString dir_path = QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath();
 	QString r_file = dir_path+"/"+common_name+"_"+str+".log";
@@ -71,15 +71,15 @@ ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 	list->setMinimumSize(500,300);
 	list->setFont(instruments::firstFont());
 
-	QGroupBox* grb = new QGroupBox("Óïðàâëåíèå ïðîòîêîëîì");
+	QGroupBox* grb = new QGroupBox("Ð£Ð¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»Ð¾Ð¼");
 	QGridLayout* grid_layout = new QGridLayout(grb);
 	
-	QPushButton* compare_btn = new QPushButton("Ñðàâíèòü ñ...");
+	QPushButton* compare_btn = new QPushButton("Ð¡Ñ€Ð°Ð²Ð½Ð¸Ñ‚ÑŒ Ñ...");
 	
 	search_field = new QLineEdit();
 	grid_layout->addItem(new QSpacerItem(40,20,QSizePolicy::Expanding,QSizePolicy::Expanding),0,0);
 	grid_layout->addWidget(compare_btn,0,1);
-	grid_layout->addWidget(new QLabel("Ñîäåðæèò"),1,0);
+	grid_layout->addWidget(new QLabel("Ð¡Ð¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚"),1,0);
 	grid_layout->addWidget(search_field,1,1);
 
 	QVBoxLayout* v_layout = new QVBoxLayout;
@@ -104,12 +104,12 @@ void ProtocolDialog::makeTimeMap(QString date)
 	while(!in.atEnd())
 	{
 		QString str = in.readLine(); 
-		if(str.contains(QString("Âðåìÿ")))
+		if(str.contains(QString("Ð’Ñ€ÐµÐ¼Ñ")))
 		{
 			QStringList values;
 			foreach(QString val,in.readLine().split("|"))
 				values.append(val.split("="));
-			m_data.insert(str.split("Âðåìÿ: ").at(1),values);
+			m_data.insert(str.split("Ð’Ñ€ÐµÐ¼Ñ: ").at(1),values);
 		}
 		
 	}
@@ -135,8 +135,8 @@ void ProtocolDialog::loadData(const QString& procPath,const QString& fileName)
 void ProtocolDialog::setTableHeader()
 {
 	QStringList header;
-	header.append("Óñòðîéñòâî");
-	header.append("Ñîñòîÿíèå");
+	header.append("Ð£ÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð¾");
+	header.append("Ð¡Ð¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ");
 	status_model->setHorizontalHeaderLabels(header);
 }
 void ProtocolDialog::changeStatus(const QModelIndex &index)

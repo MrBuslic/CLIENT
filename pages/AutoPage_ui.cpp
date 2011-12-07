@@ -6,13 +6,13 @@
 
 InDialog::InDialog(QString text, QString _name, QString _reg_limit, QWidget *parent):QDialog(parent),name(_name),reg_limit(_reg_limit)
 {
-	setWindowTitle("Ââîä çíà÷åíèÿ ïåðåìåííîé");
+	setWindowTitle("Ð’Ð²Ð¾Ð´ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ñ Ð¿ÐµÑ€ÐµÐ¼ÐµÐ½Ð½Ð¾Ð¹");
 	setWindowFlags(Qt::SubWindow);
 	setFont(instruments::firstFont());
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-	confirm_btn = new QPushButton("Ïîäòâåðäèòü");
+	confirm_btn = new QPushButton("ÐŸÐ¾Ð´Ñ‚Ð²ÐµÑ€Ð´Ð¸Ñ‚ÑŒ");
 	value_field = new QLineEdit(this);
 
 	v_layout->addWidget(new QLabel(text,this));
@@ -51,7 +51,7 @@ AutoPage_ui::~AutoPage_ui(void)
 }
 void AutoPage_ui::setUpDialog()
 {
-	//Íàñòðîéêà øðèôòîâ
+	//ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ° ÑˆÑ€Ð¸Ñ„Ñ‚Ð¾Ð²
 
 	QFont font2;
     font2.setPointSize(12);
@@ -61,10 +61,10 @@ void AutoPage_ui::setUpDialog()
 	/////////////////////////////
     
 	process_dialog = new ProtocolDialog;
-	//Ãëàâíàÿ "ñõåìà ñòðàíèöû"
+	//Ð“Ð»Ð°Ð²Ð½Ð°Ñ "ÑÑ…ÐµÐ¼Ð° ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 	
-	//Äåðåâî ìîäóëåé (ôîðìèðîâàíèå ïåðâîé ñòðîêè "ñõåìû ñòðàíèöû")
+	//Ð”ÐµÑ€ÐµÐ²Ð¾ Ð¼Ð¾Ð´ÑƒÐ»ÐµÐ¹ (Ñ„Ð¾Ñ€Ð¼Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ Ð¿ÐµÑ€Ð²Ð¾Ð¹ ÑÑ‚Ñ€Ð¾ÐºÐ¸ "ÑÑ…ÐµÐ¼Ñ‹ ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹")
 	QHBoxLayout* horizontalLayout = new QHBoxLayout();
 	
 	process_tree_model = new QStandardItemModel;
@@ -75,17 +75,17 @@ void AutoPage_ui::setUpDialog()
 	process_tree->setHeaderHidden(true);
 	process_tree->setFont(instruments::firstFont());
 	process_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	process_tree->setToolTip("Ñïèñîê ÈÎÊ ñ ðåçóëüòàòàìè èõ âûïîëíåíèÿ.\nÄëÿ îáíîâëåíèÿ íàæìèòå ñïåöèàëüíî ïðåäíàçíà÷åííóþ äëÿ ýòîãî êíîïêó.");
+	process_tree->setToolTip("Ð¡Ð¿Ð¸ÑÐ¾Ðº Ð˜ÐžÐš Ñ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ð°Ð¼Ð¸ Ð¸Ñ… Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ.\nÐ”Ð»Ñ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ñ Ð½Ð°Ð¶Ð¼Ð¸Ñ‚Ðµ ÑÐ¿ÐµÑ†Ð¸Ð°Ð»ÑŒÐ½Ð¾ Ð¿Ñ€ÐµÐ´Ð½Ð°Ð·Ð½Ð°Ñ‡ÐµÐ½Ð½ÑƒÑŽ Ð´Ð»Ñ ÑÑ‚Ð¾Ð³Ð¾ ÐºÐ½Ð¾Ð¿ÐºÑƒ.");
 
 	
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
     recent_list->setFont(instruments::firstFont());
-	recent_list->setToolTip("Ãîä.Ìåñÿö.Äåíü_Ðåçóëüòàò/ÈÎÊ");
+	recent_list->setToolTip("Ð“Ð¾Ð´.ÐœÐµÑÑÑ†.Ð”ÐµÐ½ÑŒ_Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚/Ð˜ÐžÐš");
 	
 	QWidget* cwidget = new QWidget();
-	QLabel* c_title_lab = new QLabel("Ðåçóëüòàòû âûïîëíåíèÿ");
+	QLabel* c_title_lab = new QLabel("Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ñ‹ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ");
 	c_title_lab->setAlignment(Qt::AlignHCenter);
 	QVBoxLayout* c_layout = new QVBoxLayout(cwidget);
 	c_layout->addWidget(c_title_lab);
@@ -95,8 +95,8 @@ void AutoPage_ui::setUpDialog()
 
 	QHBoxLayout* dock_title_layout = new QHBoxLayout;
 
-	QLabel* title_lab = new QLabel("Ñïèñîê ÈÎÊ");
-	title_lab->setToolTip("ÈÎÊ - ïðîãðàììà \"Èíôîðìàöèîííîå îáåñïå÷åíèå êîíòðîëÿ (èñïûòàíèé) ÁÊÓÏÈ\"");
+	QLabel* title_lab = new QLabel("Ð¡Ð¿Ð¸ÑÐ¾Ðº Ð˜ÐžÐš");
+	title_lab->setToolTip("Ð˜ÐžÐš - Ð¿Ñ€Ð¾Ð³Ñ€Ð°Ð¼Ð¼Ð° \"Ð˜Ð½Ñ„Ð¾Ñ€Ð¼Ð°Ñ†Ð¸Ð¾Ð½Ð½Ð¾Ðµ Ð¾Ð±ÐµÑÐ¿ÐµÑ‡ÐµÐ½Ð¸Ðµ ÐºÐ¾Ð½Ñ‚Ñ€Ð¾Ð»Ñ (Ð¸ÑÐ¿Ñ‹Ñ‚Ð°Ð½Ð¸Ð¹) Ð‘ÐšÐ£ÐŸÐ˜\"");
 	title_lab->setAlignment(Qt::AlignHCenter);
 
 	QMainWindow* main = new QMainWindow;
@@ -113,7 +113,7 @@ void AutoPage_ui::setUpDialog()
 	horizontalLayout->addWidget(main);
 
 	
-	//Òàáëèöà î÷åðåäè êîìàíä (3-àÿ ñòðîêà ñòðàíèöû)
+	//Ð¢Ð°Ð±Ð»Ð¸Ñ†Ð° Ð¾Ñ‡ÐµÑ€ÐµÐ´Ð¸ ÐºÐ¾Ð¼Ð°Ð½Ð´ (3-Ð°Ñ ÑÑ‚Ñ€Ð¾ÐºÐ° ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹)
 	QHBoxLayout* horizontalLayout_3 = new QHBoxLayout();
 
 	chosen_model = new QStandardItemModel;
@@ -124,7 +124,7 @@ void AutoPage_ui::setUpDialog()
     chosen_table->setMaximumSize(QSize(16777215, 180));
     chosen_table->setFont(instruments::firstFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	chosen_table->setToolTip("Î÷åðåäü íà âûïîëíåíèå. \nÂðåìÿ äî âûïîëíåíèÿ çàäàåòñÿ â ëåâîé ñòîëáöå â ñîîòâåñòâóþùåì ôîðìàòå.");
+	chosen_table->setToolTip("ÐžÑ‡ÐµÑ€ÐµÐ´ÑŒ Ð½Ð° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ. \nÐ’Ñ€ÐµÐ¼Ñ Ð´Ð¾ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð·Ð°Ð´Ð°ÐµÑ‚ÑÑ Ð² Ð»ÐµÐ²Ð¾Ð¹ ÑÑ‚Ð¾Ð»Ð±Ñ†Ðµ Ð² ÑÐ¾Ð¾Ñ‚Ð²ÐµÑÑ‚Ð²ÑƒÑŽÑ‰ÐµÐ¼ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ðµ.");
 	set_chosen_header();
 
 	horizontalLayout_3->addWidget(chosen_table);
@@ -132,7 +132,7 @@ void AutoPage_ui::setUpDialog()
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	dock = new QDockWidget("Îêíî ñîîáùåíèé");
+	dock = new QDockWidget("ÐžÐºÐ½Ð¾ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ð¹");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	log_view = new LogView();
@@ -158,9 +158,9 @@ void AutoPage_ui::setUpDialog()
 void AutoPage_ui::set_chosen_header()
 {
 	QStringList headers;
-	headers.push_back("Âðåìÿ");
-	headers.push_back("Ñòàòóñ");
-	headers.push_back("Ïðîöåññ");
+	headers.push_back("Ð’Ñ€ÐµÐ¼Ñ");
+	headers.push_back("Ð¡Ñ‚Ð°Ñ‚ÑƒÑ");
+	headers.push_back("ÐŸÑ€Ð¾Ñ†ÐµÑÑ");
 	chosen_model->setHorizontalHeaderLabels(headers);
     chosen_table->horizontalHeader()->setStretchLastSection(true);
 	chosen_table->setColumnWidth(0, 120);
@@ -189,12 +189,12 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem, Process* process,QStri
 	parentItem->appendRow(tmp_item);
 	process->protocols.append(protocolName);
 }
-//Ñîñòàâëåíèå äåðåâà êîìàíä èç XML ôàéëà
+//Ð¡Ð¾ÑÑ‚Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ Ð´ÐµÑ€ÐµÐ²Ð° ÐºÐ¾Ð¼Ð°Ð½Ð´ Ð¸Ð· XML Ñ„Ð°Ð¹Ð»Ð°
 void AutoPage_ui::load_logs_auto()
 {
 	rli_list.clear();
 	process_tree_model->clear();
-	updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Îáíîâèòü ñïèñîê");
+	updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"ÐžÐ±Ð½Ð¾Ð²Ð¸Ñ‚ÑŒ ÑÐ¿Ð¸ÑÐ¾Ðº");
 	updateItem->setFlags(Qt::ItemIsEnabled);
 	process_tree_model->invisibleRootItem()->appendRow(updateItem);
 	readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
@@ -315,7 +315,7 @@ QList<Process*> AutoPage_ui::addProcessToQueue()
 			
 				QList<QStandardItem*> chosen_list;
 				chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
-				QStandardItem *tmpStatus = new QStandardItem("Â î÷åðåäè");
+				QStandardItem *tmpStatus = new QStandardItem("Ð’ Ð¾Ñ‡ÐµÑ€ÐµÐ´Ð¸");
 				tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				chosen_list.push_back(tmpStatus);
 				QStandardItem *tmpProcess = new QStandardItem(processList.back()->name);
@@ -379,15 +379,15 @@ QString AutoPage_ui::makeInternalPathByModelIndex(const QModelIndex& index)
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 {
 	chosen_model->setData(chosen_model->index(0,0),"00:00:00:000");
-	QPushButton* repeat_but = new QPushButton("Ïîâòîðèòü âûïîëíåíèå îïåðàòîðà");
-	QPushButton* resume_but = new QPushButton("Ïðîäîëæèòü ïðîöåññ óïðàâëåíèÿ");
-	QPushButton* to_dm_but = new QPushButton("Âûéòè â ÄÈÀËÎÃ");
-	QPushButton* abort_but = new QPushButton("Ïðåêðàòèòü êîíòðîëü");
+	QPushButton* repeat_but = new QPushButton("ÐŸÐ¾Ð²Ñ‚Ð¾Ñ€Ð¸Ñ‚ÑŒ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ð¾Ð¿ÐµÑ€Ð°Ñ‚Ð¾Ñ€Ð°");
+	QPushButton* resume_but = new QPushButton("ÐŸÑ€Ð¾Ð´Ð¾Ð»Ð¶Ð¸Ñ‚ÑŒ Ð¿Ñ€Ð¾Ñ†ÐµÑÑ ÑƒÐ¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ñ");
+	QPushButton* to_dm_but = new QPushButton("Ð’Ñ‹Ð¹Ñ‚Ð¸ Ð² Ð”Ð˜ÐÐ›ÐžÐ“");
+	QPushButton* abort_but = new QPushButton("ÐŸÑ€ÐµÐºÑ€Ð°Ñ‚Ð¸Ñ‚ÑŒ ÐºÐ¾Ð½Ñ‚Ñ€Ð¾Ð»ÑŒ");
 
 	QDialog* controlDialog = new QDialog;
 	controlDialog->setFont(instruments::firstFont());
 	controlDialog->setWindowFlags(Qt::SubWindow);
-	controlDialog->setWindowTitle("Îøèáêà íà ñåðâåðå. Âûáåðèòå äåéñòâèå");
+	controlDialog->setWindowTitle("ÐžÑˆÐ¸Ð±ÐºÐ° Ð½Ð° ÑÐµÑ€Ð²ÐµÑ€Ðµ. Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ðµ");
 	controlDialog->setMinimumSize(300,250);
 	QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
 	QTextEdit* text_edit = new QTextEdit;
@@ -434,7 +434,7 @@ void AutoPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 	if(row>=chosen_model->rowCount())
 		return;
 	QString str_status;
-	executing ? str_status = "Âûïîëíÿåòñÿ" : str_status = "Çàâåðøåíî";
+	executing ? str_status = "Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÑÐµÑ‚ÑÑ" : str_status = "Ð—Ð°Ð²ÐµÑ€ÑˆÐµÐ½Ð¾";
 	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
 	chosen_model->setData(chosen_model->index(row,1),str_status);
 }
@@ -464,7 +464,7 @@ QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPat
 }
 void AutoPage_ui::setProcessEnable(int row)
 {
-	if(chosen_model->item(row,1)->text()=="Â î÷åðåäè")
+	if(chosen_model->item(row,1)->text()=="Ð’ Ð¾Ñ‡ÐµÑ€ÐµÐ´Ð¸")
 		for(int i=0;i<chosen_model->columnCount();i++)
 			chosen_model->item(row,i)->setEnabled(true);
 }
@@ -472,5 +472,5 @@ void AutoPage_ui::setProcessEnable(int row)
 void AutoPage_ui::resetProcessStatus(int row,int time)
 {
 	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
-	chosen_model->item(row,1)->setText("Â î÷åðåäè");
+	chosen_model->item(row,1)->setText("Ð’ Ð¾Ñ‡ÐµÑ€ÐµÐ´Ð¸");
 }

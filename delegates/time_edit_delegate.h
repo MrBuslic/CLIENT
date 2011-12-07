@@ -4,7 +4,7 @@
 #include <QtGui>
 /**
  *!\class TimeEditDelegate
- *	\brief Реализация редактора времени
+ *	\brief Р РµР°Р»РёР·Р°С†РёСЏ СЂРµРґР°РєС‚РѕСЂР° РІСЂРµРјРµРЅРё
  * 
  */
 class TimeEditDelegate : public QItemDelegate
@@ -12,43 +12,43 @@ class TimeEditDelegate : public QItemDelegate
     Q_OBJECT
 
 public:
-	///Конструктор класса TimeEditDelegate
+	///РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° TimeEditDelegate
     TimeEditDelegate(QObject *parent = 0);
 	/**
-	*	\brief Функция создания редактора
-	*	\param parent - указатель на родителя компонента
-	*	\param option - стилевые опции отображения
-	*	\param index - ссылка на индекс в модели средства отображения
-	*	\return Редактор
+	*	\brief Р¤СѓРЅРєС†РёСЏ СЃРѕР·РґР°РЅРёСЏ СЂРµРґР°РєС‚РѕСЂР°
+	*	\param parent - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЂРѕРґРёС‚РµР»СЏ РєРѕРјРїРѕРЅРµРЅС‚Р°
+	*	\param option - СЃС‚РёР»РµРІС‹Рµ РѕРїС†РёРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\param index - СЃСЃС‹Р»РєР° РЅР° РёРЅРґРµРєСЃ РІ РјРѕРґРµР»Рё СЃСЂРµРґСЃС‚РІР° РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\return Р РµРґР°РєС‚РѕСЂ
 	*/
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
                           const QModelIndex &index) const;
 	/**
-	*	\brief Функция задания исходных данных редактору
-	*	\param editor - указатель редактор
-	*	\param index - ссылка на индекс в модели средства отображения
+	*	\brief Р¤СѓРЅРєС†РёСЏ Р·Р°РґР°РЅРёСЏ РёСЃС…РѕРґРЅС‹С… РґР°РЅРЅС‹С… СЂРµРґР°РєС‚РѕСЂСѓ
+	*	\param editor - СѓРєР°Р·Р°С‚РµР»СЊ СЂРµРґР°РєС‚РѕСЂ
+	*	\param index - СЃСЃС‹Р»РєР° РЅР° РёРЅРґРµРєСЃ РІ РјРѕРґРµР»Рё СЃСЂРµРґСЃС‚РІР° РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
 	*/
     void setEditorData(QWidget *editor, const QModelIndex &index) const;
 	/**
-	*	\brief Функция передачи данных в модель
-	*	\param editor - указатель на редактор
-	*	\param model - указатель на модель данных
-	*	\param index - ссылка на индекс в модели средства отображения
+	*	\brief Р¤СѓРЅРєС†РёСЏ РїРµСЂРµРґР°С‡Рё РґР°РЅРЅС‹С… РІ РјРѕРґРµР»СЊ
+	*	\param editor - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЂРµРґР°РєС‚РѕСЂ
+	*	\param model - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° РјРѕРґРµР»СЊ РґР°РЅРЅС‹С…
+	*	\param index - СЃСЃС‹Р»РєР° РЅР° РёРЅРґРµРєСЃ РІ РјРѕРґРµР»Рё СЃСЂРµРґСЃС‚РІР° РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
 	*/
     void setModelData(QWidget *editor, QAbstractItemModel *model,
                       const QModelIndex &index) const;
 	/**
-	*	\brief Функция стилевого отображения
-	*	\param editor - указатель на редактор
-	*	\param option - стилевые опции отображения
-	*	\param index - ссылка на индекс в модели средства отображения
+	*	\brief Р¤СѓРЅРєС†РёСЏ СЃС‚РёР»РµРІРѕРіРѕ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\param editor - СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЂРµРґР°РєС‚РѕСЂ
+	*	\param option - СЃС‚РёР»РµРІС‹Рµ РѕРїС†РёРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\param index - СЃСЃС‹Р»РєР° РЅР° РёРЅРґРµРєСЃ РІ РјРѕРґРµР»Рё СЃСЂРµРґСЃС‚РІР° РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
 	*/
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const;
 signals:
 	/**
-	*	\brief Сигнал изменения данных
-	*	\param row - номер строки в графическом объекте
+	*	\brief РЎРёРіРЅР°Р» РёР·РјРµРЅРµРЅРёСЏ РґР°РЅРЅС‹С…
+	*	\param row - РЅРѕРјРµСЂ СЃС‚СЂРѕРєРё РІ РіСЂР°С„РёС‡РµСЃРєРѕРј РѕР±СЉРµРєС‚Рµ
 	*/
 	void changeData(int row) const;
 };

@@ -11,28 +11,28 @@ public:
 	testOptionsDlg_ui(T* host) : host_widget(host){};
 	~testOptionsDlg_ui(){};
 	/**
-	 *	\brief Õ‡ÒÚÓÈÍ‡ „‡ÙË˜ÂÒÍÓ„Ó ËÌÚÂÙÂÈÒ‡
+	 *	\brief –ù–∞—Å—Ç—Ä–æ–π–∫–∞ –≥—Ä–∞—Ñ–∏—á–µ—Å–∫–æ–≥–æ –∏–Ω—Ç–µ—Ä—Ñ–µ–π—Å–∞
 	 *
-	 *	—ÓÁ‰‡˛ÚÒˇ ‚ÒÂ „‡ÙË˜ÂÒÍËÂ ˝ÎÂÏÂÌÚ˚ ÛÔ‡‚ÎÂÌËˇ. œÓËÁ‚Ó‰ËÚÒˇ Ì‡ÒÚÓÈÍ‡ ‡ÁÏÂÓ‚ Ë ÔÓ‚Â‰ÂÌËˇ.
+	 *	–°–æ–∑–¥–∞—é—Ç—Å—è –≤—Å–µ –≥—Ä–∞—Ñ–∏—á–µ—Å–∫–∏–µ —ç–ª–µ–º–µ–Ω—Ç—ã —É–ø—Ä–∞–≤–ª–µ–Ω–∏—è. –ü—Ä–æ–∏–∑–≤–æ–¥–∏—Ç—Å—è –Ω–∞—Å—Ç—Ä–æ–π–∫–∞ —Ä–∞–∑–º–µ—Ä–æ–≤ –∏ –ø–æ–≤–µ–¥–µ–Ω–∏—è.
 	 */
 	void setUpDialog()
 	{
 		
-		host_widget->setWindowTitle("—ÔËÒÓÍ ÚÂÒÚÓ‚ Ã œ¿");
+		host_widget->setWindowTitle("–°–ø–∏—Å–æ–∫ —Ç–µ—Å—Ç–æ–≤ –ú–ö–ü–ê");
 		host_widget->setFixedSize(522,435);
 		host_widget->setFont(instruments::firstFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(2);
 		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0,380);
-		tests_tree->setWindowTitle("ÃÓ‰ÛÎË ‰ÓÒÚÛÔÌ˚Â ‰Îˇ ÚÂÒÚËÓ‚‡ÌËˇ");
+		tests_tree->setWindowTitle("–ú–æ–¥—É–ª–∏ –¥–æ—Å—Ç—É–ø–Ω—ã–µ –¥–ª—è —Ç–µ—Å—Ç–∏—Ä–æ–≤–∞–Ω–∏—è");
 		tests_tree->setFixedSize(500,370);
 		tests_tree->setFont(instruments::firstFont());
 
-		acceptButton = new QPushButton("œÓ‰Ú‚Â‰ËÚ¸",host_widget);
-		checkButton = new QPushButton("¬˚·‡Ú¸ ‚ÒÂ",host_widget);
-		uncheckButton = new QPushButton("Œ˜ËÒÚËÚ¸ ‚ÒÂ",host_widget);
-		cancelButton = new QPushButton("—·ÓÒ",host_widget);
+		acceptButton = new QPushButton("–ü–æ–¥—Ç–≤–µ—Ä–¥–∏—Ç—å",host_widget);
+		checkButton = new QPushButton("–í—ã–±—Ä–∞—Ç—å –≤—Å–µ",host_widget);
+		uncheckButton = new QPushButton("–û—á–∏—Å—Ç–∏—Ç—å –≤—Å–µ",host_widget);
+		cancelButton = new QPushButton("–°–±—Ä–æ—Å",host_widget);
 
 		acceptButton->setFont(instruments::firstFont());
 		checkButton->setFont(instruments::firstFont());
@@ -55,15 +55,15 @@ public:
 	}
 
 	/**
-	 *	\brief ÕÂÔÓÒÂ‰ÒÚ‚ÂÌÌÓÂ ÔÓÒÚÓÂÌËÂ ‰ÂÂ‚‡ ÏÓ‰ÛÎÂÈ
+	 *	\brief –ù–µ–ø–æ—Å—Ä–µ–¥—Å—Ç–≤–µ–Ω–Ω–æ–µ –ø–æ—Å—Ç—Ä–æ–µ–Ω–∏–µ –¥–µ—Ä–µ–≤–∞ –º–æ–¥—É–ª–µ–π
 	 *
-	 *	ƒÂÂ‚Ó ÏÓ‰ÛÎÂÈ ÒÚÓËÚÒˇ Ì‡ ÓÒÌÓ‚Â Á‡‰‡‚‡ÂÏÓ„Ó ÒÔËÒÍ‡ v_list
-	 *	\param v_list - ÒÔËÒÓÍ ‰ÓÒÚÛÔÌ˚ı ÏÓ‰ÛÎÂÈ Ë ÛÒÚÓÈÒÚ‚ Ã œ¿
+	 *	–î–µ—Ä–µ–≤–æ –º–æ–¥—É–ª–µ–π —Å—Ç—Ä–æ–∏—Ç—Å—è –Ω–∞ –æ—Å–Ω–æ–≤–µ –∑–∞–¥–∞–≤–∞–µ–º–æ–≥–æ —Å–ø–∏—Å–∫–∞ v_list
+	 *	\param v_list - —Å–ø–∏—Å–æ–∫ –¥–æ—Å—Ç—É–ø–Ω—ã—Ö –º–æ–¥—É–ª–µ–π –∏ —É—Å—Ç—Ä–æ–π—Å—Ç–≤ –ú–ö–ü–ê
 	 */
 	void makeTree(const QVariantList& v_list, bool full)
 	{
-		/* —ÚÛÍÚÛ‡ v_list:
-		 * [»Ãﬂ ÃŒƒ”Àﬂ,[»Ãﬂ ”—“–Œ…—“¬¿, »Ãﬂ ”—“–Œ…—“¬¿,...],...[»Ãﬂ ÃŒƒ”Àﬂ,[»Ãﬂ ”—“–Œ…—“¬¿, »Ãﬂ ”—“–Œ…—“¬¿,...]
+		/* –°—Ç—Ä—É–∫—Ç—É—Ä–∞ v_list:
+		 * [–ò–ú–Ø –ú–û–î–£–õ–Ø,[–ò–ú–Ø –£–°–¢–†–û–ô–°–¢–í–ê, –ò–ú–Ø –£–°–¢–†–û–ô–°–¢–í–ê,...],...[–ò–ú–Ø –ú–û–î–£–õ–Ø,[–ò–ú–Ø –£–°–¢–†–û–ô–°–¢–í–ê, –ò–ú–Ø –£–°–¢–†–û–ô–°–¢–í–ê,...]
 		 */
 		tests_tree->clear();
 		items.clear();
@@ -108,8 +108,8 @@ public:
 					if(flag)
 					{
 						item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
-						item_child->setText(1, "ÕÂ Á‡‰‡ÌÓ");
-						host_widget->cur_dep_modules[m_list.at(0).toString()][devices_list.at(j).toString()] = "ÕÂ Á‡‰‡ÌÓ";
+						item_child->setText(1, "–ù–µ –∑–∞–¥–∞–Ω–æ");
+						host_widget->cur_dep_modules[m_list.at(0).toString()][devices_list.at(j).toString()] = "–ù–µ –∑–∞–¥–∞–Ω–æ";
 					}
 					if(full)
 					{

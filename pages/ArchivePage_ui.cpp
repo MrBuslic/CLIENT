@@ -12,7 +12,7 @@ ArchivePage_ui::~ArchivePage_ui(void)
 void ArchivePage_ui::setUpDialog()
 {
 	
-	//Главная "схема страницы"
+	//Р“Р»Р°РІРЅР°СЏ "СЃС…РµРјР° СЃС‚СЂР°РЅРёС†С‹"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 
 

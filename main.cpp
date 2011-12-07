@@ -8,14 +8,14 @@
 int main(int argc, char *argv[])
 {
 
-	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - óáèâàåò copy â Qscintilla O_o >_< >o<
+	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - ÑƒÐ±Ð¸Ð²Ð°ÐµÑ‚ copy Ð² Qscintilla O_o >_< >o<
 
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	QString title = "Êëèåíòñêîå ïðèëîæåíèå. ";
+	QString title = "ÐšÐ»Ð¸ÐµÐ½Ñ‚ÑÐºÐ¾Ðµ Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	if(appDir.exists("PV.ver"))
 	{
@@ -33,7 +33,7 @@ int main(int argc, char *argv[])
 	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
 	QObject::connect(&ITCObject::Instance(),SIGNAL(userAccept(bool*,QString)),&img,SLOT(slotQueryOption(bool*,QString)));
 
-	img.setLabelText(" Ïîèñê ñåðâåðà...");
+	img.setLabelText(" ÐŸÐ¾Ð¸ÑÐº ÑÐµÑ€Ð²ÐµÑ€Ð°...");
 
 	img.show();
 	
@@ -51,13 +51,13 @@ int main(int argc, char *argv[])
 	bool no_devices = false;
 	if(!ITCObject::Instance().getServerConnectionResult())
 	{
-//		QMessageBox::critical(NULL,"Îøèáêà îáíàðóæåíèÿ ÏÓÎÏ","Íåâîçìîæíî îáðàòèòüñÿ ê ôóíêöèÿì ÑÏÎ ÌÊÏÀ íà ÏÓÎÏ.\nÏðîâåðüòå ïèòàíèå íà ÏÓÎÏ, åñëè ïèòàíèå ïîäàíî, ïåðåçàïóñòèòü ñëóæáó ñåðâåðà.", QMessageBox::Ok);
+//		QMessageBox::critical(NULL,"ÐžÑˆÐ¸Ð±ÐºÐ° Ð¾Ð±Ð½Ð°Ñ€ÑƒÐ¶ÐµÐ½Ð¸Ñ ÐŸÐ£ÐžÐŸ","ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð¾Ð±Ñ€Ð°Ñ‚Ð¸Ñ‚ÑŒÑÑ Ðº Ñ„ÑƒÐ½ÐºÑ†Ð¸ÑÐ¼ Ð¡ÐŸÐž ÐœÐšÐŸÐ Ð½Ð° ÐŸÐ£ÐžÐŸ.\nÐŸÑ€Ð¾Ð²ÐµÑ€ÑŒÑ‚Ðµ Ð¿Ð¸Ñ‚Ð°Ð½Ð¸Ðµ Ð½Ð° ÐŸÐ£ÐžÐŸ, ÐµÑÐ»Ð¸ Ð¿Ð¸Ñ‚Ð°Ð½Ð¸Ðµ Ð¿Ð¾Ð´Ð°Ð½Ð¾, Ð¿ÐµÑ€ÐµÐ·Ð°Ð¿ÑƒÑÑ‚Ð¸Ñ‚ÑŒ ÑÐ»ÑƒÐ¶Ð±Ñƒ ÑÐµÑ€Ð²ÐµÑ€Ð°.", QMessageBox::Ok);
 		no_devices = true;
 	}else
 
 		if(!ITCObject::Instance().getModules().count())
 		{
-			QMessageBox::warning(0,"Óñòðîéñòâà íå îáíàðóæåíû","Óñòðîéñòâà ÏÓÎÏ íå îáíàðóæåíû.\nÏðîâåðüòå ïèòàíèå íà ÏÓÎÏ, åñëè ïèòàíèå ïîäàíî, ïåðåçàïóñòèòü ñëóæáó ñåðâåðà.");
+			QMessageBox::warning(0,"Ð£ÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð° Ð½Ðµ Ð¾Ð±Ð½Ð°Ñ€ÑƒÐ¶ÐµÐ½Ñ‹","Ð£ÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð° ÐŸÐ£ÐžÐŸ Ð½Ðµ Ð¾Ð±Ð½Ð°Ñ€ÑƒÐ¶ÐµÐ½Ñ‹.\nÐŸÑ€Ð¾Ð²ÐµÑ€ÑŒÑ‚Ðµ Ð¿Ð¸Ñ‚Ð°Ð½Ð¸Ðµ Ð½Ð° ÐŸÐ£ÐžÐŸ, ÐµÑÐ»Ð¸ Ð¿Ð¸Ñ‚Ð°Ð½Ð¸Ðµ Ð¿Ð¾Ð´Ð°Ð½Ð¾, Ð¿ÐµÑ€ÐµÐ·Ð°Ð¿ÑƒÑÑ‚Ð¸Ñ‚ÑŒ ÑÐ»ÑƒÐ¶Ð±Ñƒ ÑÐµÑ€Ð²ÐµÑ€Ð°.");
 			no_devices = true;
 		}
 
@@ -71,14 +71,14 @@ int main(int argc, char *argv[])
 			return 0;
 
 		if(!MKPASTATE::Instance().tested)
-			QMessageBox::warning(0, "Çàïóñê áåç òåñòèðîâàíèÿ", "Çàïóñê ïðîöåññîâ áåç òåñòèðîâàíèÿ ÌÊÏÀ çàïðåùåí. Òåñòèðîâàíèå ìîæíî ïðîâåñòè â ëþáîé ìîìåíò íàæàòèåì íà êíîïêó \"Ïðîòåñòèðîâàòü ÌÊÏÀ\"");
+			QMessageBox::warning(0, "Ð—Ð°Ð¿ÑƒÑÐº Ð±ÐµÐ· Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ", "Ð—Ð°Ð¿ÑƒÑÐº Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ¾Ð² Ð±ÐµÐ· Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ ÐœÐšÐŸÐ Ð·Ð°Ð¿Ñ€ÐµÑ‰ÐµÐ½. Ð¢ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ Ð¼Ð¾Ð¶Ð½Ð¾ Ð¿Ñ€Ð¾Ð²ÐµÑÑ‚Ð¸ Ð² Ð»ÑŽÐ±Ð¾Ð¹ Ð¼Ð¾Ð¼ÐµÐ½Ñ‚ Ð½Ð°Ð¶Ð°Ñ‚Ð¸ÐµÐ¼ Ð½Ð° ÐºÐ½Ð¾Ð¿ÐºÑƒ \"ÐŸÑ€Ð¾Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ ÐœÐšÐŸÐ\"");
 	}
 
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)
-		QMessageBox::critical(0,"Îøèáêà çàãðóçêè ñïèñêà äèðåêòèâ!",error_str,QMessageBox::Ok);
-	//Ïîòîê èñïîëíåíèÿ æäåò ïîêà íå áóäåò ïðî÷òåí ÕÌË ôàéë
+		QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ° Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ¸ ÑÐ¿Ð¸ÑÐºÐ° Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²!",error_str,QMessageBox::Ok);
+	//ÐŸÐ¾Ñ‚Ð¾Ðº Ð¸ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð¶Ð´ÐµÑ‚ Ð¿Ð¾ÐºÐ° Ð½Ðµ Ð±ÑƒÐ´ÐµÑ‚ Ð¿Ñ€Ð¾Ñ‡Ñ‚ÐµÐ½ Ð¥ÐœÐ› Ñ„Ð°Ð¹Ð»
 	SetEvent(ITCObject::Instance().autoThreadExec);
 
 	Q_INIT_RESOURCE(configdialog);

@@ -2,16 +2,16 @@
 control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): QGroupBox(parent),exe_str(_exe_str),stop_str(_stop_str)
 {
 	exe_btn = new QPushButton(exe_str);
-	exe_btn->setToolTip("Выполнение директив/ИОК из очереди.");//\nЕсли очередь не задана выполняется текущая выбранная из списка директива.");
+	exe_btn->setToolTip("Р’С‹РїРѕР»РЅРµРЅРёРµ РґРёСЂРµРєС‚РёРІ/РРћРљ РёР· РѕС‡РµСЂРµРґРё.");//\nР•СЃР»Рё РѕС‡РµСЂРµРґСЊ РЅРµ Р·Р°РґР°РЅР° РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ С‚РµРєСѓС‰Р°СЏ РІС‹Р±СЂР°РЅРЅР°СЏ РёР· СЃРїРёСЃРєР° РґРёСЂРµРєС‚РёРІР°.");
 
-	add_btn = new QPushButton("Добавить");
-	add_btn->setToolTip("Добавление выбранной директивы/ИОК в очередь.");
+	add_btn = new QPushButton("Р”РѕР±Р°РІРёС‚СЊ");
+	add_btn->setToolTip("Р”РѕР±Р°РІР»РµРЅРёРµ РІС‹Р±СЂР°РЅРЅРѕР№ РґРёСЂРµРєС‚РёРІС‹/РРћРљ РІ РѕС‡РµСЂРµРґСЊ.");
 
-	del_btn = new QPushButton("Удалить");
-	del_btn->setToolTip("Удаление выделенных в очереди директив/ИОК.");
+	del_btn = new QPushButton("РЈРґР°Р»РёС‚СЊ");
+	del_btn->setToolTip("РЈРґР°Р»РµРЅРёРµ РІС‹РґРµР»РµРЅРЅС‹С… РІ РѕС‡РµСЂРµРґРё РґРёСЂРµРєС‚РёРІ/РРћРљ.");
 
-	clear_btn = new QPushButton("Очистить");
-	clear_btn->setToolTip("Удаление всех директив/ИОК из очереди.");
+	clear_btn = new QPushButton("РћС‡РёСЃС‚РёС‚СЊ");
+	clear_btn->setToolTip("РЈРґР°Р»РµРЅРёРµ РІСЃРµС… РґРёСЂРµРєС‚РёРІ/РРћРљ РёР· РѕС‡РµСЂРµРґРё.");
 
 	connect(exe_btn, SIGNAL(clicked()),parent,SLOT(exe_btn_clicked()));
 	connect(add_btn, SIGNAL(clicked()),parent,SLOT(add_btn_clicked()));
@@ -25,27 +25,27 @@ void control_base::changeExeBtnStatus()
 	if(exe_btn->text()==exe_str)
 	{
 		exe_btn->setText(stop_str);
-		exe_btn->setToolTip("Остановка выполнения директив/ИОК из очереди.");
+		exe_btn->setToolTip("РћСЃС‚Р°РЅРѕРІРєР° РІС‹РїРѕР»РЅРµРЅРёСЏ РґРёСЂРµРєС‚РёРІ/РРћРљ РёР· РѕС‡РµСЂРµРґРё.");
 	}
 	else
 	{
 		exe_btn->setText(exe_str);
-		exe_btn->setToolTip("Выполнение директив/ИОК из очереди.");
+		exe_btn->setToolTip("Р’С‹РїРѕР»РЅРµРЅРёРµ РґРёСЂРµРєС‚РёРІ/РРћРљ РёР· РѕС‡РµСЂРµРґРё.");
 	}
 }
-control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ")
+control_group::control_group(QWidget *parent): control_base(parent,"Р’Р«РџРћР›РќРРўР¬","РћРЎРўРђРќРћР’РРўР¬")
 {
 	setObjectName(QString::fromUtf8("control_group"));
 	setFixedHeight(170);
 	
-	return_btn = new QPushButton("Вернуться к процессу");
-	return_btn->setToolTip("Переключение в автоматический режим по требованию.");
+	return_btn = new QPushButton("Р’РµСЂРЅСѓС‚СЊСЃСЏ Рє РїСЂРѕС†РµСЃСЃСѓ");
+	return_btn->setToolTip("РџРµСЂРµРєР»СЋС‡РµРЅРёРµ РІ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРёР№ СЂРµР¶РёРј РїРѕ С‚СЂРµР±РѕРІР°РЅРёСЋ.");
 	return_btn->setEnabled(false);
 
-	save_btn = new QPushButton("Сохранить");
-	save_btn->setToolTip("Сохранение очереди в файл.");
-	load_btn = new QPushButton("Загрузить");
-	load_btn->setToolTip("Загрузка файла с директивами в очередь.");
+	save_btn = new QPushButton("РЎРѕС…СЂР°РЅРёС‚СЊ");
+	save_btn->setToolTip("РЎРѕС…СЂР°РЅРµРЅРёРµ РѕС‡РµСЂРµРґРё РІ С„Р°Р№Р».");
+	load_btn = new QPushButton("Р—Р°РіСЂСѓР·РёС‚СЊ");
+	load_btn->setToolTip("Р—Р°РіСЂСѓР·РєР° С„Р°Р№Р»Р° СЃ РґРёСЂРµРєС‚РёРІР°РјРё РІ РѕС‡РµСЂРµРґСЊ.");
 
     QGridLayout *tmp_grid_layout = new QGridLayout(this);
     
@@ -56,7 +56,7 @@ control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛНИТЬ","
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	tmp_grid_layout->addWidget(return_btn,3,0,1,2);
-    setTitle("Управление");
+    setTitle("РЈРїСЂР°РІР»РµРЅРёРµ");
 
 	connect(save_btn,SIGNAL(clicked()),parent,SLOT(save_btn_clicked()));
 	connect(load_btn,SIGNAL(clicked()),parent,SLOT(load_btn_clicked()));
@@ -72,7 +72,7 @@ void control_group::changeButtonsStatus(bool status)
 	load_btn->setEnabled(status);
 }
 
-control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"ЗАПУСК","СТОП")
+control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"Р—РђРџРЈРЎРљ","РЎРўРћРџ")
 {
 	setObjectName(QString::fromUtf8("control_group"));
 	setFixedHeight(180);
@@ -81,12 +81,12 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"ЗА
 	get_del_btn()->setFixedHeight(40);
 	get_exe_btn()->setFixedHeight(40);
 	get_clear_btn()->setFixedHeight(40);
-	check_btn = new QPushButton("Проверить \n на ошибки");
-	check_btn->setToolTip("Проверка на синтаксические ошибки выделенных (в очереди) ИОК.");
+	check_btn = new QPushButton("РџСЂРѕРІРµСЂРёС‚СЊ \n РЅР° РѕС€РёР±РєРё");
+	check_btn->setToolTip("РџСЂРѕРІРµСЂРєР° РЅР° СЃРёРЅС‚Р°РєСЃРёС‡РµСЃРєРёРµ РѕС€РёР±РєРё РІС‹РґРµР»РµРЅРЅС‹С… (РІ РѕС‡РµСЂРµРґРё) РРћРљ.");
 	check_btn->setFixedHeight(40);
 
-	debug_btn = new QPushButton("Отладить");
-	debug_btn->setToolTip("Отладка выделенных (в очереди) ИОК.");
+	debug_btn = new QPushButton("РћС‚Р»Р°РґРёС‚СЊ");
+	debug_btn->setToolTip("РћС‚Р»Р°РґРєР° РІС‹РґРµР»РµРЅРЅС‹С… (РІ РѕС‡РµСЂРµРґРё) РРћРљ.");
 	debug_btn->setFixedHeight(40);
 
     QGridLayout *tmp_grid_layout = new QGridLayout(this);
@@ -98,7 +98,7 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"ЗА
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	debug_btn->setEnabled(false);
 
-    setTitle("Управление");
+    setTitle("РЈРїСЂР°РІР»РµРЅРёРµ");
 
 	connect(parent,SIGNAL(changeCheckBtnStatus(bool)),check_btn,SLOT(setEnabled(bool)));
 	connect(parent,SIGNAL(debugStatusChanged(bool)),debug_btn,SLOT(setEnabled(bool)));

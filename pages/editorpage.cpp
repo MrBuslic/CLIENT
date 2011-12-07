@@ -14,7 +14,7 @@ EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 	path_settings->setIniCodec("cp1251");
 	if(!QFile::exists(fileName))
 	{
-		path_settings->setValue("ИОК", QCoreApplication::applicationDirPath()+"/processes");
+		path_settings->setValue("РРћРљ", QCoreApplication::applicationDirPath()+"/processes");
 		path_settings->sync();
 	}
 	w_list.push_back(WIDGETS_POS());
@@ -35,16 +35,16 @@ void EditorPage::newFile()
 
 void EditorPage::open()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", path_settings->value("ИОК").toString(), "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getOpenFileName(this, "РћС‚РєСЂС‹С‚РёРµ С„Р°Р№Р»Р°", path_settings->value("РРћРљ").toString(), "Р¤Р°Р№Р»С‹ РРћРљ(*.js);;Р’СЃРµ С„Р°Р№Р»С‹(*.*)");
 	if (!fileName.isEmpty())
 	{
 		QString new_path = QFileInfo(fileName).absoluteDir().path();
-		path_settings->setValue("ИОК",new_path);
+		path_settings->setValue("РРћРљ",new_path);
 		path_settings->sync();
 
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly)) 
-			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+			QMessageBox::warning(this, "Р РµРґР°РєС‚РѕСЂ",QString("РќРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РєСЂС‹С‚СЊ С„Р°Р№Р» %1:\n%2.").arg(fileName).arg(file.errorString()));
 		else
 		{
 			ui.removeFileErrors(fileName);
@@ -111,10 +111,10 @@ void EditorPage::make_function_desc()
 			}
 		}
 		if(desc_str == "")
-			desc_str = "<h5>Невозможно загрузить информацию</h5>";
+			desc_str = "<h5>РќРµРІРѕР·РјРѕР¶РЅРѕ Р·Р°РіСЂСѓР·РёС‚СЊ РёРЅС„РѕСЂРјР°С†РёСЋ</h5>";
 	}
 	else
-		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
+		desc_str = "<h5>РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё С„Р°Р№Р»Р° СЃРѕРґРµСЂР¶Р°С‰РµРіРѕ РѕРїРёСЃР°РЅРёСЏ С„СѓРЅРєС†РёР№</h5>";
 	emit changeFuncDesc(desc_str);
 }
 

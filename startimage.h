@@ -13,11 +13,11 @@ public:
 	ask_reconnect(QWidget* parent = 0, QString msg = ""): QDialog(parent)
 	{	
 		setFont(instruments::firstFont());
-		setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
-		continue_btn = new QPushButton("Продолжить",this);
-		reconnect_btn = new QPushButton("Переподключиться",this);
-		cancel_btn = new QPushButton("Отмена",this);
-		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
+		setWindowTitle(QString("РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ ")+msg+QString("РѕРј"));
+		continue_btn = new QPushButton("РџСЂРѕРґРѕР»Р¶РёС‚СЊ",this);
+		reconnect_btn = new QPushButton("РџРµСЂРµРїРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ",this);
+		cancel_btn = new QPushButton("РћС‚РјРµРЅР°",this);
+		msg_label = new QLabel(QString("РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ ")+msg+QString("РѕРј. РќР°Р¶РјРёС‚Рµ РїСЂРѕРґРѕР»Р¶РёС‚СЊ РґР»СЏ Р»РѕРєР°Р»СЊРЅРѕР№ СЂР°Р±РѕС‚С‹"),this);
 		QVBoxLayout* main_layout = new QVBoxLayout;
 		QHBoxLayout* btns_layout = new QHBoxLayout;
 		btns_layout->addWidget(reconnect_btn);
@@ -41,22 +41,22 @@ private:
 
 /**
  *!\class MyLoadImage
- *	\brief Стартовое окно ожидая подключения к серверу
+ *	\brief РЎС‚Р°СЂС‚РѕРІРѕРµ РѕРєРЅРѕ РѕР¶РёРґР°СЏ РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє СЃРµСЂРІРµСЂСѓ
  */
 class MyLoadImage: public QDialog
 {
 	Q_OBJECT
 public:
 	/**
-	 *	\brief Возврат указателя на главное диалоговое окно
-	 *	\return Указатель на главное диалоговое окно
+	 *	\brief Р’РѕР·РІСЂР°С‚ СѓРєР°Р·Р°С‚РµР»СЏ РЅР° РіР»Р°РІРЅРѕРµ РґРёР°Р»РѕРіРѕРІРѕРµ РѕРєРЅРѕ
+	 *	\return РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РіР»Р°РІРЅРѕРµ РґРёР°Р»РѕРіРѕРІРѕРµ РѕРєРЅРѕ
 	 */
-	///Конструктор класса MyLoadImage
+	///РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° MyLoadImage
 	MyLoadImage():QDialog()
 	{		
 		QVBoxLayout * v_layout = new QVBoxLayout(this);
 
-		lab = new QLabel("Подключение к монитору МКО");
+		lab = new QLabel("РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє РјРѕРЅРёС‚РѕСЂСѓ РњРљРћ");
 		lab->setFont(instruments::firstFont());
 		lab->setAlignment(Qt::AlignHCenter);
 
@@ -75,17 +75,17 @@ public:
 
 	}
 	/**
-	 *	\brief Задание титульной строки
-	 *	\param newText - новый текст титульной строки
+	 *	\brief Р—Р°РґР°РЅРёРµ С‚РёС‚СѓР»СЊРЅРѕР№ СЃС‚СЂРѕРєРё
+	 *	\param newText - РЅРѕРІС‹Р№ С‚РµРєСЃС‚ С‚РёС‚СѓР»СЊРЅРѕР№ СЃС‚СЂРѕРєРё
 	 */
 	void setLabelText(QString newText){lab->setText(newText);}
 private:
-	///Титульная строка главного диалогового окна
+	///РўРёС‚СѓР»СЊРЅР°СЏ СЃС‚СЂРѕРєР° РіР»Р°РІРЅРѕРіРѕ РґРёР°Р»РѕРіРѕРІРѕРіРѕ РѕРєРЅР°
 	QLabel* lab;
 public slots:
 	/**
-	*	\brief Обработка запроса на переподключение
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*	\brief РћР±СЂР°Р±РѕС‚РєР° Р·Р°РїСЂРѕСЃР° РЅР° РїРµСЂРµРїРѕРґРєР»СЋС‡РµРЅРёРµ
+	*	\param service_name - РёРјСЏ СЃРµСЂРІРёСЃР°, СЃРѕРµРґРёРЅРµРЅРёРµ Рє РєРѕС‚РѕСЂРѕРјСѓ Р·Р°РєРѕРЅС‡РёР»РѕСЃСЊ РѕС€РёР±РєРѕР№
 	*/
 	void slotAskReconnect(int* ret_code, QString service_name)
 	{
@@ -95,8 +95,8 @@ public slots:
 	void slotQueryOption(bool* flag, QString msg)
 	{
 		QMessageBox msgBox;
-		msgBox.addButton("Да",QMessageBox::AcceptRole);
-		msgBox.addButton("Нет",QMessageBox::RejectRole);
+		msgBox.addButton("Р”Р°",QMessageBox::AcceptRole);
+		msgBox.addButton("РќРµС‚",QMessageBox::RejectRole);
 		msgBox.setText(msg);
 		msgBox.setFont(instruments::firstFont());
 		*flag = (bool)msgBox.exec();

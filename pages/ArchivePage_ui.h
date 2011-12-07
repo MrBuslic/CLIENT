@@ -19,6 +19,6 @@ private:
 	QTreeView* main_tree;
 	QStandardItemModel* main_tree_model;
 	QStandardItemModel* prot_list_model;
-	///Главное окно
+	///Р“Р»Р°РІРЅРѕРµ РѕРєРЅРѕ
 	QWidget* host_widget;
 };

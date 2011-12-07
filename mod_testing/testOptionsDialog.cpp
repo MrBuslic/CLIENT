@@ -42,7 +42,7 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 	{
 		QTreeWidgetItem *root = item->parent();
 
-		if(root)//Åñëè äåâàéñ
+		if(root)//Ð•ÑÐ»Ð¸ Ð´ÐµÐ²Ð°Ð¹Ñ
 		{
 			if(item->checkState(0) == Qt::Unchecked)
 				cur_opt_modules[root->text(0)].removeOne(item->text(0));
@@ -74,7 +74,7 @@ void testOptionsDialog::loadDepModules()
 				{
 					QString dep_module = tmp_hash.value(item->child(j)->text(0));
 					cur_dep_modules[item->text(0)][item->child(j)->text(0)] = dep_module;
-					if (dep_module.compare("Íå çàäàíî"))
+					if (dep_module.compare("ÐÐµ Ð·Ð°Ð´Ð°Ð½Ð¾"))
 					{
 						cur_list[item->text(0)].removeOne(dep_module);
 						switchInactive(dep_module, false);

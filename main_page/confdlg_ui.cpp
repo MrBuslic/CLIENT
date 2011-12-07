@@ -47,7 +47,7 @@ void confdlg_ui::setUpDialog()
 	AddPage<DialogPage>(instruments::dialPN(),":/images/dialog.PNG");
 	AddPage<ArchivePage>(instruments::archPN(),":/images/archive.PNG");
 	AddPage<EditorPage>(instruments::editPN(),":/images/editor.PNG" );
-//	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
+//	AddPage<DialogPage>("РќР°СЃС‚СЂРѕР№РєРё", ":/images/archive.PNG");
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);

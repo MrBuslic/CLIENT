@@ -15,7 +15,7 @@ public:
 	void setFileName(QString _fileName);
 private:
 	QString common_name;
-	QPushButton* canÒel_btn;
+	QPushButton* can—Åel_btn;
 	QPushButton* start_comp_btn;
 	QString fileName;
 	QStandardItemModel* model;

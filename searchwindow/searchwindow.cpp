@@ -20,7 +20,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	
     editor = new MyLineEdit();
 	editor->setFixedHeight(24);
-	editor->setToolTip("Ïîëå ïîèñêà.");
+	editor->setToolTip("ÐŸÐ¾Ð»Ðµ Ð¿Ð¾Ð¸ÑÐºÐ°.");
 
     search_model = new QStandardItemModel();
 
@@ -38,7 +38,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
     popup->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     popup->installEventFilter(this);
 	popup->setFont(instruments::firstFont());
-	popup->setToolTip("Ðåçóëüòàò ïîèñêà.");
+	popup->setToolTip("Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ Ð¿Ð¾Ð¸ÑÐºÐ°.");
 
     timer = new QTimer(this);
     timer->setSingleShot(true);
@@ -48,7 +48,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	option_but->setIconSize(QSize(20,20));
 	option_but->setMenu(makeMenu());
 	option_but->setPopupMode(QToolButton::InstantPopup);
-	option_but->setToolTip("Ïàðàìåòðû ïîèñêà.");
+	option_but->setToolTip("ÐŸÐ°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ñ‹ Ð¿Ð¾Ð¸ÑÐºÐ°.");
 	editor->setFocus();
 
 	h_layout->addWidget(editor);
@@ -63,11 +63,11 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 QMenu* SearchBox::makeMenu()
 {
 	QMenu* menu = new QMenu();
-	reg_act = new QAction("Ñ ó÷åòîì ðåãèñòðà",menu);
+	reg_act = new QAction("Ð¡ ÑƒÑ‡ÐµÑ‚Ð¾Ð¼ Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð°",menu);
 	reg_act->setCheckable(true);
-	full_act = new QAction("Ñëîâî öåëèêîì",menu);
+	full_act = new QAction("Ð¡Ð»Ð¾Ð²Ð¾ Ñ†ÐµÐ»Ð¸ÐºÐ¾Ð¼",menu);
 	full_act->setCheckable(true);
-	start_act = new QAction("Ñ íà÷àëà ñòðîêè",menu);
+	start_act = new QAction("Ð¡ Ð½Ð°Ñ‡Ð°Ð»Ð° ÑÑ‚Ñ€Ð¾ÐºÐ¸",menu);
 	start_act->setCheckable(true);
 	menu->addAction(reg_act);
 	menu->addAction(full_act);

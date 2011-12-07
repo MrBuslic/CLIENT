@@ -11,14 +11,14 @@ MyXMLReader::MyXMLReader()
 QString MyXMLReader::openFile(QString fileName)
 {
     if (fileName.isEmpty())
-        return "Имя файла незадано!";
+        return "РРјСЏ С„Р°Р№Р»Р° РЅРµР·Р°РґР°РЅРѕ!";
     QFile file(fileName);
     if (!file.open(QFile::ReadOnly | QFile::Text))
-        return QString("Невозможно открыть файл %1:\n%2.")
+        return QString("РќРµРІРѕР·РјРѕР¶РЅРѕ РѕС‚РєСЂС‹С‚СЊ С„Р°Р№Р» %1:\n%2.")
                 .arg(fileName)
                 .arg(file.errorString());
     if (!read(&file))
-        return QString("Ошибка при чтении файла %1:\n\n%2")
+        return QString("РћС€РёР±РєР° РїСЂРё С‡С‚РµРЅРёРё С„Р°Р№Р»Р° %1:\n\n%2")
         .arg(fileName)
         .arg(errorString());
     return "SUCCESS!";
@@ -30,7 +30,7 @@ bool MyXMLReader::read(QIODevice *device)
     if (xml.readNextStartElement())
         readXML();
     else
-        xml.raiseError("Ошибка при чтении элемента!");
+        xml.raiseError("РћС€РёР±РєР° РїСЂРё С‡С‚РµРЅРёРё СЌР»РµРјРµРЅС‚Р°!");
     return !xml.error();
 }
 

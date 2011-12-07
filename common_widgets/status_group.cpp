@@ -27,7 +27,7 @@ void MyToastMsg::startShow(QString device,QString state)
 	updateTimer->stop();
 	close();
 	opacity = 1.0;
-	label->setText("Óñòðîéñòâî: "+device+"\nCîñòîÿíèå: "+state);
+	label->setText("Ð£ÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð¾: "+device+"\nCÐ¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ: "+state);
 	int x = QApplication::desktop()->width()/2-label->width()/2;
 	move(QPoint(x,0));
 	show();
@@ -41,14 +41,14 @@ void MyToastMsg::updateOpacity()
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 {
-	setTitle("Ñòàòóñ");
+	setTitle("Ð¡Ñ‚Ð°Ñ‚ÑƒÑ");
 	setFixedHeight(280);
 	tree = new QTreeView(this);
 	tree->setWordWrap(true);
     tree->header()->setResizeMode(QHeaderView::ResizeToContents);
     tree->header()->hide();
 	tree->setTextElideMode(Qt::ElideNone);
-	tree->setToolTip("Äðåâîâèäíàÿ ñõåìà ñîñòîÿíèé óñòðîéñòâ");
+	tree->setToolTip("Ð”Ñ€ÐµÐ²Ð¾Ð²Ð¸Ð´Ð½Ð°Ñ ÑÑ…ÐµÐ¼Ð° ÑÐ¾ÑÑ‚Ð¾ÑÐ½Ð¸Ð¹ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²");
 	tree->setFont(instruments::firstFont());
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
@@ -56,8 +56,8 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
-    test_btn = new QPushButton("Ïðîòåñòèðîâàòü ÌÊÏÀ",this);
-	test_btn->setToolTip("Çàïóñê äèàëîãîâîãî îêíà òåñòèðîâàíèÿ óñòðîéñòâ ÌÊÏÀ.");
+    test_btn = new QPushButton("ÐŸÑ€Ð¾Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ ÐœÐšÐŸÐ",this);
+	test_btn->setToolTip("Ð—Ð°Ð¿ÑƒÑÐº Ð´Ð¸Ð°Ð»Ð¾Ð³Ð¾Ð²Ð¾Ð³Ð¾ Ð¾ÐºÐ½Ð° Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð² ÐœÐšÐŸÐ.");
     verticalLayout->addWidget(test_btn);
 	MyToastMsg* mtm = new MyToastMsg(this);
 	connect(&ITCObject::Instance(),SIGNAL(makeToastMsg(QString,QString)),mtm,SLOT(startShow(QString,QString)));

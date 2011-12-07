@@ -19,7 +19,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		QString control_val = data->at(params->at(i)->dependence).toString();
 		if(!params->at(i)->mask.contains(control_val))
 		{
-			QMessageBox msg(QMessageBox::Critical,"Œ¯Ë·Í‡ ‚‚Ó‰‡ ‰‡ÌÌ˚ı","¬˚·ÂËÚÂ ÁÌ‡˜ÂÌËÂ "+params->at(params->at(i)->dependence)->name);
+			QMessageBox msg(QMessageBox::Critical,"–û—à–∏–±–∫–∞ –≤–≤–æ–¥–∞ –¥–∞–Ω–Ω—ã—Ö","–í—ã–±–µ—Ä–∏—Ç–µ –∑–Ω–∞—á–µ–Ω–∏–µ "+params->at(params->at(i)->dependence)->name);
 			msg.setFont(instruments::firstFont());
 			msg.exec();
 			return NULL;
@@ -40,18 +40,18 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	if(params->at(i)->fix_values.count()!=0)
 	{
 		MultiComboBox *editor = new MultiComboBox(parent);
-		editor->setToolTip("¬˚·ÂËÚÂ ÁÌ‡˜ÂÌËÂ ËÁ ÒÔËÒÍ‡");
+		editor->setToolTip("–í—ã–±–µ—Ä–∏—Ç–µ –∑–Ω–∞—á–µ–Ω–∏–µ –∏–∑ —Å–ø–∏—Å–∫–∞");
 		return editor;
 	}
-	if(params->at(i)->param_type == "·ÛÎÂ‚Ó")
+	if(params->at(i)->param_type == "–±—É–ª–µ–≤–æ")
 	{
 		QComboBox *editor = new QComboBox(parent);
-		editor->setToolTip("¬˚·ÂËÚÂ ÁÌ‡˜ÂÌËÂ ËÁ ÒÔËÒÍ‡");
-		editor->insertItem(0,"ÀÓÊ¸");
-		editor->insertItem(1,"»ÒÚËÌ‡");
+		editor->setToolTip("–í—ã–±–µ—Ä–∏—Ç–µ –∑–Ω–∞—á–µ–Ω–∏–µ –∏–∑ —Å–ø–∏—Å–∫–∞");
+		editor->insertItem(0,"–õ–æ–∂—å");
+		editor->insertItem(1,"–ò—Å—Ç–∏–Ω–∞");
 		return editor;
 	}
-	if(params->at(i)->param_type == "ˆÂÎÓÂ")
+	if(params->at(i)->param_type == "—Ü–µ–ª–æ–µ")
 	{
 		QRegExp rx("^[0][x].*");
 		int base;
@@ -79,7 +79,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 			}*/
 		return editor;
 	}
-	if(params->at(i)->param_type == "‚Â˘ÂÒÚ‚ÂÌÌÓÂ")
+	if(params->at(i)->param_type == "–≤–µ—â–µ—Å—Ç–≤–µ–Ω–Ω–æ–µ")
 	{
 		QDoubleSpinBox *editor = new QDoubleSpinBox(parent);
 		if(params->at(i)->leftlimit!="")
@@ -91,9 +91,9 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		else
 			editor->setSingleStep(0.01);
 		if(params->at(i)->description == "")
-			editor->setToolTip("¬‚Â‰ËÚÂ ÁÌ‡˜ÂÌËÂ ‚ ÔÂ‰ÂÎ‡ı ÓÚ "
-						   +params->at(i)->leftlimit+" ‰Ó "
-						   +params->at(i)->rightlimit+" Ò ÚÓ˜ÌÓÒÚ¸˛ ‰Ó "
+			editor->setToolTip("–í–≤–µ–¥–∏—Ç–µ –∑–Ω–∞—á–µ–Ω–∏–µ –≤ –ø—Ä–µ–¥–µ–ª–∞—Ö –æ—Ç "
+						   +params->at(i)->leftlimit+" –¥–æ "
+						   +params->at(i)->rightlimit+" —Å —Ç–æ—á–Ω–æ—Å—Ç—å—é –¥–æ "
 						   +params->at(i)->step);
 		else
 			editor->setToolTip(params->at(i)->description);
@@ -112,9 +112,9 @@ bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList
 	if(values.count()==0)
 		return false;
 	bool isValid = false;
-	if(type == "ÒÚÓÍ‡")
+	if(type == "—Å—Ç—Ä–æ–∫–∞")
 		return true;
-	if(type == "ˆÂÎÓÂ")
+	if(type == "—Ü–µ–ª–æ–µ")
 	{
 		QRegExp rx("^[0][x].*");
 		foreach(QString val,values)
@@ -126,7 +126,7 @@ bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList
 				break;
 		}
 	}
-	if(type == "‚Â˘ÂÒÚ‚ÂÌÌÓÂ")
+	if(type == "–≤–µ—â–µ—Å—Ç–≤–µ–Ω–Ω–æ–µ")
 	{
 		foreach(QString val,values)
 		{
@@ -159,19 +159,19 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 		
 		return;
 	}
-	if(params->at(i)->param_type == "·ÛÎÂ‚Ó")
+	if(params->at(i)->param_type == "–±—É–ª–µ–≤–æ")
 	{
 		QComboBox *combobox = static_cast<QComboBox*>(editor);
 		combobox->setCurrentIndex(combobox->findText(index.data().toString()));
 		return;
 	}
-	if(params->at(i)->param_type == "ˆÂÎÓÂ")
+	if(params->at(i)->param_type == "—Ü–µ–ª–æ–µ")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
 		lineedit->setText(index.data().toString());
 		return;
 	}
-	if(params->at(i)->param_type == "‚Â˘ÂÒÚ‚ÂÌÌÓÂ")
+	if(params->at(i)->param_type == "–≤–µ—â–µ—Å—Ç–≤–µ–Ω–Ω–æ–µ")
 	{
 		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
 		spinbox->setValue(index.data().toDouble());
@@ -227,14 +227,14 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		model->setData(index, tmp_str, Qt::EditRole);
 		return emit changeData(model,index);
 	}
-	if(params->at(i)->param_type == "·ÛÎÂ‚Ó")
+	if(params->at(i)->param_type == "–±—É–ª–µ–≤–æ")
 	{
 		QComboBox* combobox = static_cast<QComboBox*>(editor);
 		data->replace(index.row(),combobox->currentIndex()==1);
 		model->setData(index,combobox->currentText(),Qt::EditRole);
 		return emit changeData(model,index);
 	}
-	if(params->at(i)->param_type == "ˆÂÎÓÂ")
+	if(params->at(i)->param_type == "—Ü–µ–ª–æ–µ")
 	{
 		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
 		lineedit->checkText();
@@ -242,7 +242,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		model->setData(index,lineedit->text(), Qt::EditRole);
 		return emit changeData(model,index);
 	}
-	if(params->at(i)->param_type == "‚Â˘ÂÒÚ‚ÂÌÌÓÂ")
+	if(params->at(i)->param_type == "–≤–µ—â–µ—Å—Ç–≤–µ–Ω–Ω–æ–µ")
 	{
 		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
 		data->replace(index.row(),spinbox->value());

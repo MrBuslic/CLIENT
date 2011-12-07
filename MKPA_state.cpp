@@ -11,12 +11,12 @@ int MKPA_state::columnCount(const QModelIndex& parent) const
 }
 void MKPA_state::defaultData()
 {
-	modules["айсох"] = "ме нопедекемн";
-	modules["лйн-0"] = "ме нопедекемн";
-	modules["лйн-1"] = "ме нопедекемн";
-	modules["юям-е"] = "янед. пюгнпбюмн";
-	modules["йопд"] = "ме нопедекемн";
-	modules["йопл"] = "ме нопедекемн";
+	modules["п▒п пёп÷п≤"] = "п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·";
+	modules["п°п п·-0"] = "п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·";
+	modules["п°п п·-1"] = "п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·";
+	modules["п░п║п²-п∙"] = "п║п·п∙п■. п═п░п≈п·п═п▓п░п²п·";
+	modules["п п÷п═п■"] = "п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·";
+	modules["п п÷п═п°"] = "п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·";
 	reset();
 }
 
@@ -38,7 +38,7 @@ QVariant MKPA_state::data(const QModelIndex& index, int role) const
 				case 1:
 					return itr.value();
 				default:
-					throw std::exception("нАПЮЫЕМХЕ Й МЕХГБЕЯРМНЛС ОНКЧ");
+					throw std::exception("п·п╠я─п╟я┴п╣п╫п╦п╣ п╨ п╫п╣п╦п╥п╡п╣я│я┌п╫п╬п╪я┐ п©п╬п╩я▌");
 			}
 		}
 		break;
@@ -51,18 +51,18 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 	if(role != Qt::DisplayRole)
 		return QVariant();
 
-	static const char* header[] = {" сЯРПНИЯРБН", "яНЯРНЪМХЕ"};
+	static const char* header[] = {" пёя│я┌я─п╬п╧я│я┌п╡п╬", "п║п╬я│я┌п╬я▐п╫п╦п╣"};
 
 	return header[section];
 }*/
 void MKPA_state::defaultData()
 {
-	SetModuleState("айсох","ме нопедекемн");
-	SetModuleState("лйн/лйн-0","ме нопедекемн");
-	SetModuleState("лйн/лйн-1","ме нопедекемн");
-	SetModuleState("юям-е","янед. пюгнпбюмн");
-	SetModuleState("йопд","ме нопедекемн");
-	SetModuleState("йопл","ме нопедекемн");
+	SetModuleState("п▒п пёп÷п≤","п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·");
+	SetModuleState("п°п п·/п°п п·-0","п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·");
+	SetModuleState("п°п п·/п°п п·-1","п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·");
+	SetModuleState("п░п║п²-п∙","п║п·п∙п■. п═п░п≈п·п═п▓п░п²п·");
+	SetModuleState("п п÷п═п■","п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·");
+	SetModuleState("п п÷п═п°","п²п∙ п·п÷п═п∙п■п∙п⌡п∙п²п·");
 	reset();
 }
 QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)

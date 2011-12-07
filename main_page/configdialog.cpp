@@ -38,7 +38,7 @@ void ConfigDialog::toPage(QString pageName)
 	{
 		enabled = false;
 		emit retBtnStatus(true);
-		instruments::changeModeMsg("Переход в диалоговый режим");
+		instruments::changeModeMsg("РџРµСЂРµС…РѕРґ РІ РґРёР°Р»РѕРіРѕРІС‹Р№ СЂРµР¶РёРј");
 	}
 	ui.setAutoPageEnable(enabled);
 	ui.goToPage(pageName);

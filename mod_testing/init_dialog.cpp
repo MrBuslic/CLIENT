@@ -48,12 +48,12 @@ void init_dialog::test_mkpa()
 	else
 		accept();
 }
-//Ôóíêöèÿ çàïóñêà áåç òåñòèðîâàíèÿ ÌÊÏÀ
+//Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ Ð·Ð°Ð¿ÑƒÑÐºÐ° Ð±ÐµÐ· Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ ÐœÐšÐŸÐ
 void init_dialog::no_test_mkpa()
 {
 	accept();
 }
-///Ôóíêöèÿ ïîäòâåðæäåíèÿ îêîí÷àíèÿ òåñòèðîâàíèÿ óñòðîéñòâà.
+///Ð¤ÑƒÐ½ÐºÑ†Ð¸Ñ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´ÐµÐ½Ð¸Ñ Ð¾ÐºÐ¾Ð½Ñ‡Ð°Ð½Ð¸Ñ Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð°.
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
 	if(ITCObject::Instance().getModules().count()>0)

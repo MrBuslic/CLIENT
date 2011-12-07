@@ -7,11 +7,11 @@
 #include "../MKPA_state.h"
 #include <QScriptContextInfo>
 
-MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Ñìåíà ðåæèìà ðàáîòû",""),text(_text),i(3)
+MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Ð¡Ð¼ÐµÐ½Ð° Ñ€ÐµÐ¶Ð¸Ð¼Ð° Ñ€Ð°Ð±Ð¾Ñ‚Ñ‹",""),text(_text),i(3)
 {
 	
 	updateTimer = new QTimer();
-	setText(text+"\n áóäåò âûïîëíåí ÷åðåç "+QString::number(i)+" ñåêóíäû");
+	setText(text+"\n Ð±ÑƒÐ´ÐµÑ‚ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½ Ñ‡ÐµÑ€ÐµÐ· "+QString::number(i)+" ÑÐµÐºÑƒÐ½Ð´Ñ‹");
 	setWindowFlags(Qt::SubWindow);
 	setFont(instruments::firstFont());
 	connect(updateTimer,SIGNAL(timeout()),this,SLOT(updateText()));
@@ -28,7 +28,7 @@ void MyMsg::updateText()
 	}
 	else 
 	{
-		setText(text+"\n áóäåò âûïîëíåí ÷åðåç "+QString::number(i)+" ñåêóíäû");
+		setText(text+"\n Ð±ÑƒÐ´ÐµÑ‚ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½ Ñ‡ÐµÑ€ÐµÐ· "+QString::number(i)+" ÑÐµÐºÑƒÐ½Ð´Ñ‹");
 		update();
 	}
 }
@@ -69,7 +69,7 @@ void mainExecThread::run()
 
 					while(srv->isNull())
 					{
-						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"ñåðâåð"));
+						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"ÑÐµÑ€Ð²ÐµÑ€"));
 						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						if(ask_code == QDialog::Rejected)
 						{
@@ -114,8 +114,8 @@ void mainExecThread::run()
 					catch(...)
 					{
 						
-						LOGSMODEL::Instance().addProtocol("Îøèáêà òåñòèðîâàíèÿ îáîðóäîâàíèÿ");
-						QMessageBox::critical(0,"Îøèáêà","Îøèáêà òåñòèðîâàíèÿ îáîðóäîâàíèÿ");
+						LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ Ð¾Ð±Ð¾Ñ€ÑƒÐ´Ð¾Ð²Ð°Ð½Ð¸Ñ");
+						QMessageBox::critical(0,"ÐžÑˆÐ¸Ð±ÐºÐ°","ÐžÑˆÐ¸Ð±ÐºÐ° Ñ‚ÐµÑÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ Ð¾Ð±Ð¾Ñ€ÑƒÐ´Ð¾Ð²Ð°Ð½Ð¸Ñ");
 					}
 				}
 				break;
@@ -147,7 +147,7 @@ void mainExecThread::run()
 					{
 						QString log_str = instruments::commandToStr(name,values);
 						QString time = srv->time_stamp();
-						LOGSMODEL::Instance().addProtocol(time + " Âûïîëíÿåòñÿ äèðåêòèâà "+log_str);
+						LOGSMODEL::Instance().addProtocol(time + " Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÑÐµÑ‚ÑÑ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ð° "+log_str);
 						
 						QVariant res = srv->dynamicCall(head.toAscii(),values);
 						instruments::makeProtocolMessage(time+" "+log_str,res);
@@ -220,24 +220,24 @@ void AutoExecThread::run()
 	flag =true;
 	debug = false;
 	com_map = XMLReader::Instance().getCommands();
-	fs_map.insert("ÄÈÀËÎÃ",AutoExecThread::toDialog);
-	fs_map.insert("ÂÛÕÎÄ",AutoExecThread::exit);
-	fs_map.insert("ÑÒÎÏ",AutoExecThread::stop);
-	fs_map.insert("ÂÛÏÎËÍÈÒÜ",AutoExecThread::execScript);
-	fs_map.insert("ÂÂÅÑÒÈ",AutoExecThread::inInform);
-	fs_map.insert("ÂÛÂÅÑÒÈ",AutoExecThread::printText);
+	fs_map.insert("Ð”Ð˜ÐÐ›ÐžÐ“",AutoExecThread::toDialog);
+	fs_map.insert("Ð’Ð«Ð¥ÐžÐ”",AutoExecThread::exit);
+	fs_map.insert("Ð¡Ð¢ÐžÐŸ",AutoExecThread::stop);
+	fs_map.insert("Ð’Ð«ÐŸÐžÐ›ÐÐ˜Ð¢Ð¬",AutoExecThread::execScript);
+	fs_map.insert("Ð’Ð’Ð•Ð¡Ð¢Ð˜",AutoExecThread::inInform);
+	fs_map.insert("Ð’Ð«Ð’Ð•Ð¡Ð¢Ð˜",AutoExecThread::printText);
 	fs_map.insert("ALT",AutoExecThread::alternative);
-	fs_map.insert("ÂÛÂÅÑÒÈ_Â_ÔÀÉË",AutoExecThread::textToFile);
-	fs_map.insert("ÎÆÈÄÀÍÈÅ",AutoExecThread::waitTime);
+	fs_map.insert("Ð’Ð«Ð’Ð•Ð¡Ð¢Ð˜_Ð’_Ð¤ÐÐ™Ð›",AutoExecThread::textToFile);
+	fs_map.insert("ÐžÐ–Ð˜Ð”ÐÐÐ˜Ð•",AutoExecThread::waitTime);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	this_engine = new QScriptEngine() ;
 	setEngine(this_engine);
 	
-	time_map.insert("ìñ",1);
-	time_map.insert("ñ",1000);
-	time_map.insert("ìèí",60000);
-	time_map.insert("÷àñ",1440000);
+	time_map.insert("Ð¼Ñ",1);
+	time_map.insert("Ñ",1000);
+	time_map.insert("Ð¼Ð¸Ð½",60000);
+	time_map.insert("Ñ‡Ð°Ñ",1440000);
 
 	while(flag)
 	{
@@ -292,7 +292,7 @@ void AutoExecThread::stopEvaluate()
 	stopped = true;
 	engine->clearExceptions();
 	engine->abortEvaluation();
-	LOGSMODEL::Instance().addProtocol("Ïðåêðàùåíèå âûïîëíåíèÿ òåêóùåãî ïðîöåññà è âñåõ âûçâàâøèõ åãî ïðîöåññîâ");
+	LOGSMODEL::Instance().addProtocol("ÐŸÑ€ÐµÐºÑ€Ð°Ñ‰ÐµÐ½Ð¸Ðµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ° Ð¸ Ð²ÑÐµÑ… Ð²Ñ‹Ð·Ð²Ð°Ð²ÑˆÐ¸Ñ… ÐµÐ³Ð¾ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ¾Ð²");
 	resume();
 }
 
@@ -327,7 +327,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	int n =ctx->argumentCount();
 	if(n==0)
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: íåçàäàíî èìÿ ôàéëà.");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð½ÐµÐ·Ð°Ð´Ð°Ð½Ð¾ Ð¸Ð¼Ñ Ñ„Ð°Ð¹Ð»Ð°.");
 		return false;
 	}
 	evaluateFile(ITCObject::Instance().getAutoExecThread()->getCurPath()+"/"+ctx->argument(0).toString()+".js");
@@ -338,7 +338,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	int n =ctx->argumentCount();
 	if(n!=3)
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: íåâåðíîå êîëè÷åñòâî âõîäíûõ ïàðàìåòðîâ("+QString::number(n)+" âìåñòî 3)");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð½ÐµÐ²ÐµÑ€Ð½Ð¾Ðµ ÐºÐ¾Ð»Ð¸Ñ‡ÐµÑÑ‚Ð²Ð¾ Ð²Ñ…Ð¾Ð´Ð½Ñ‹Ñ… Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð¾Ð²("+QString::number(n)+" Ð²Ð¼ÐµÑÑ‚Ð¾ 3)");
 		return false;
 	}
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, ctx->argument(0).toString()),Q_ARG(QString, ctx->argument(1).toString()),Q_ARG(QString, ctx->argument(2).toString()));
@@ -357,7 +357,7 @@ QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 {
 	QString log_str;
 	ITCObject::Instance().readRes(log_str);
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "Îøèáêà îïåðàòîðà: "+log_str));
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "ÐžÑˆÐ¸Ð±ÐºÐ° Ð¾Ð¿ÐµÑ€Ð°Ñ‚Ð¾Ñ€Ð°: "+log_str));
 	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
 	return ITCObject::Instance().readRes(log_str).toBool();
 }
@@ -366,9 +366,9 @@ void AutoExecThread::evaluateFile(QString fileName)
 {
 	QString priviousPath = ITCObject::Instance().getAutoExecThread()->getCurPath();
 	ITCObject::Instance().getAutoExecThread()->setCurPath(fileName.left(fileName.lastIndexOf('/')));
-	LOGSMODEL::Instance().addProtocol("Íà÷àòî âûïîëíåíèå ôàéëà "+fileName);
+	LOGSMODEL::Instance().addProtocol("ÐÐ°Ñ‡Ð°Ñ‚Ð¾ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ñ„Ð°Ð¹Ð»Ð° "+fileName);
 	ITCObject::Instance().getAutoExecThread()->getEngine()->evaluate(instruments::readFile(fileName),fileName);
-	LOGSMODEL::Instance().addProtocol("Çàâåðøåíî âûïîëíåíèå ôàéëà "+fileName);
+	LOGSMODEL::Instance().addProtocol("Ð—Ð°Ð²ÐµÑ€ÑˆÐµÐ½Ð¾ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ñ„Ð°Ð¹Ð»Ð° "+fileName);
 	ITCObject::Instance().getAutoExecThread()->setCurPath(priviousPath);
 }
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
@@ -395,7 +395,7 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	mutex.lock();
 
-	_engine->globalObject().setProperty("ÌÊÎ_ÁÓÔÅÐ",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
+	_engine->globalObject().setProperty("ÐœÐšÐž_Ð‘Ð£Ð¤Ð•Ð ",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
 
 	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
 		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
@@ -424,7 +424,7 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 	int n =ctx->argumentCount();
 	if(n!=2)
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: íåâåðíîå êîëè÷åñòâî âõîäíûõ ïàðàìåòðîâ("+QString::number(n)+" âìåñòî 2)");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð½ÐµÐ²ÐµÑ€Ð½Ð¾Ðµ ÐºÐ¾Ð»Ð¸Ñ‡ÐµÑÑ‚Ð²Ð¾ Ð²Ñ…Ð¾Ð´Ð½Ñ‹Ñ… Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð¾Ð²("+QString::number(n)+" Ð²Ð¼ÐµÑÑ‚Ð¾ 2)");
 		return false;
 	}
 	QString fname = ctx->argument(0).toString().replace("/","\\");
@@ -434,7 +434,7 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 		file_dir.mkpath(file_dir.path());
 	if(!file.open(QIODevice::WriteOnly))
 	{
-		LOGSMODEL::Instance().addProtocol("Íåâîçìîæíî çàïèñàòü äàííûå â ôàéë.");
+		LOGSMODEL::Instance().addProtocol("ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð·Ð°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ Ð´Ð°Ð½Ð½Ñ‹Ðµ Ð² Ñ„Ð°Ð¹Ð».");
 		return false;
 	}
 	file.write(ctx->argument(1).toString().toAscii());
@@ -446,7 +446,7 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	int n =ctx->argumentCount();
 	if(n!=2)
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: íåâåðíîå êîëè÷åñòâî âõîäíûõ ïàðàìåòðîâ("+QString::number(n)+" âìåñòî 2)");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð½ÐµÐ²ÐµÑ€Ð½Ð¾Ðµ ÐºÐ¾Ð»Ð¸Ñ‡ÐµÑÑ‚Ð²Ð¾ Ð²Ñ…Ð¾Ð´Ð½Ñ‹Ñ… Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð¾Ð²("+QString::number(n)+" Ð²Ð¼ÐµÑÑ‚Ð¾ 2)");
 		return false;
 	}
 
@@ -454,13 +454,13 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	QString k_str = ctx->argument(1).toString();
 	if(!map.contains(k_str))
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: íåïðàâèëüíî çàäàí òèï âðåìåíè");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð½ÐµÐ¿Ñ€Ð°Ð²Ð¸Ð»ÑŒÐ½Ð¾ Ð·Ð°Ð´Ð°Ð½ Ñ‚Ð¸Ð¿ Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸");
 		return false;
 	}
 	int t = ctx->argument(0).toInt32();
 	if(t<=0)
 	{
-		LOGSMODEL::Instance().addProtocol("Îøèáêà âûïîëíåíèÿ äèðåêòèâû: âðåìÿ íå ìîæåò áûòü îòðèöàòåëüíûì");
+		LOGSMODEL::Instance().addProtocol("ÐžÑˆÐ¸Ð±ÐºÐ° Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¸Ð²Ñ‹: Ð²Ñ€ÐµÐ¼Ñ Ð½Ðµ Ð¼Ð¾Ð¶ÐµÑ‚ Ð±Ñ‹Ñ‚ÑŒ Ð¾Ñ‚Ñ€Ð¸Ñ†Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¼");
 		return false;
 	}
 	Sleep(map.value(k_str)*t);
@@ -490,9 +490,9 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 void DataStructure::setUserThreadMode(th_mode md)
 {
 	if(md==th_mode::AM)
-		LOGSMODEL::Instance().addProtocol("Òåêóùèé ðåæèì: àâòîìàòè÷åñêèé.");
+		LOGSMODEL::Instance().addProtocol("Ð¢ÐµÐºÑƒÑ‰Ð¸Ð¹ Ñ€ÐµÐ¶Ð¸Ð¼: Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹.");
 	else
-		LOGSMODEL::Instance().addProtocol("Òåêóùèé ðåæèì: äèàëîãîâûé.");
+		LOGSMODEL::Instance().addProtocol("Ð¢ÐµÐºÑƒÑ‰Ð¸Ð¹ Ñ€ÐµÐ¶Ð¸Ð¼: Ð´Ð¸Ð°Ð»Ð¾Ð³Ð¾Ð²Ñ‹Ð¹.");
 }
 
 void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values)
@@ -525,7 +525,7 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 void DataStructure::statusChangeToFile(const QString& time)
 {
 	QTextStream out(statusLogFile);
-	out<<"Äàòà: "+QDate::currentDate().toString("dd.MM.yyyy")+";Âðåìÿ: "+time+"\n";
+	out<<"Ð”Ð°Ñ‚Ð°: "+QDate::currentDate().toString("dd.MM.yyyy")+";Ð’Ñ€ÐµÐ¼Ñ: "+time+"\n";
 	QString str;
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str+=MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()

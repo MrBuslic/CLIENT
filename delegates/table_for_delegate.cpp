@@ -8,14 +8,14 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 {
 	setFont(instruments::firstFont());
 	//setWindowFlags(Qt::Dialog|Qt::CustomizeWindowHint|Qt::WindowTitleHint);
-	setWindowTitle("Ввод матрицы");
-	addButton = new QPushButton("Добавить строку");
+	setWindowTitle("Р’РІРѕРґ РјР°С‚СЂРёС†С‹");
+	addButton = new QPushButton("Р”РѕР±Р°РІРёС‚СЊ СЃС‚СЂРѕРєСѓ");
 	addButton->setFixedWidth(130);
 	
-	acceptButton = new QPushButton("Подтвердить");
+	acceptButton = new QPushButton("РџРѕРґС‚РІРµСЂРґРёС‚СЊ");
 	acceptButton->setFixedWidth(130);
 
-	removeButton = new QPushButton("Удалить строку");
+	removeButton = new QPushButton("РЈРґР°Р»РёС‚СЊ СЃС‚СЂРѕРєСѓ");
 	removeButton->setFixedWidth(130);
 
 	QHBoxLayout* h_layout = new QHBoxLayout;
@@ -52,7 +52,7 @@ void TableForDelegate::setReturnData()
 	{
 		if(!checkValuesInMaskMode())
 		{
-			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение в целого числа");
+			QMessageBox msg(QMessageBox::Critical,"РћС€РёР±РєР° РІРІРѕРґР° РґР°РЅРЅС‹С…","РќРµРґРѕРїСѓСЃС‚РёРјРѕРµ Р·РЅР°С‡РµРЅРёРµ РІ С†РµР»РѕРіРѕ С‡РёСЃР»Р°");
 			msg.setFont(instruments::firstFont());
 			msg.exec();
 			return;
