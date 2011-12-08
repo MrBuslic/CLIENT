@@ -3193,7 +3193,7 @@ klass:              do {
                         the_statement.id !== 'delete' &&
                         the_statement.id !== '++' &&
                         the_statement.id !== '--') {
-                    warn('assignment_function_expression', token);
+                    //warn('assignment_function_expression', token);
                 }
                 semicolon();
             }
@@ -3268,7 +3268,7 @@ klass:              do {
         } else if (!ordinary) {
             stop('expected_a_b', next_token, '{', artifact());
         } else {
-            warn('expected_a_b', next_token, '{', artifact());
+            //warn('expected_a_b', next_token, '{', artifact());
             array = [statement()];
             array.disrupt = array[0].disrupt;
         }
@@ -3557,8 +3557,9 @@ klass:              do {
         return that;
     }, 'boolean');
     infix('instanceof', 120, null, 'boolean');
-    infix('+', 130, function (left, that) {
-        if (left.id === '(number)') {
+    infix('+', 130, function (left, that) {//Отключил здесь warning
+	var right = expression(130);
+       /* if (left.id === '(number)') { 
             if (left.number === 0) {
                 warn('unexpected_a', left, '0');
             }
@@ -3567,7 +3568,6 @@ klass:              do {
                 warn('expected_a_b', left, 'String', '\'\'');
             }
         }
-        var right = expression(130);
         if (right.id === '(number)') {
             if (right.number === 0) {
                 warn('unexpected_a', right, '0');
@@ -3576,7 +3576,7 @@ klass:              do {
             if (right.string === '') {
                 warn('expected_a_b', right, 'String', '\'\'');
             }
-        }
+        }*/
         if (left.id === right.id) {
             if (left.id === '(string)' || left.id === '(number)') {
                 if (left.id === '(string)') {
@@ -3609,13 +3609,13 @@ klass:              do {
         return this;
     });
     infix('-', 130, function (left, that) {
-        if ((left.id === '(number)' && left.number === 0) || left.id === '(string)') {
+	var right = expression(130);
+      /*  if ((left.id === '(number)' && left.number === 0) || left.id === '(string)') {
             warn('unexpected_a', left);
         }
-        var right = expression(130);
         if ((right.id === '(number)' && right.number === 0) || right.id === '(string)') {
             warn('unexpected_a', left);
-        }
+        }*/
         if (left.id === right.id && left.id === '(number)') {
             left.number -= right.number;
             left.thru = right.thru;
