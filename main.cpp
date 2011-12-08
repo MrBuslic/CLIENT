@@ -11,7 +11,7 @@ int main(int argc, char *argv[])
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
 
 	QApplication app(argc, argv);
-	QMessageBox::critical(NULL,"as","dasdas", QMessageBox::Ok);
+	//QMessageBox::critical(NULL,"as","dasdas", QMessageBox::Ok);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
