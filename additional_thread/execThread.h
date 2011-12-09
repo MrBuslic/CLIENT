@@ -209,7 +209,8 @@ public:
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
-	void setAutoModeLC(QString name,QString head,QVariantList values);
+	void setAutoModeLC(QString name,QString head,QVariantList values,QString show_values);
+	QVariantMap getAutoModeLC(){return last_com;}
 	///Функции перехвата команд из командного файла 
 	/**
 	*	\brief Функция исполнение директив исполняемых сервером
@@ -280,6 +281,7 @@ public:
 	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Вкл(выкл) режима отладки
 	*	Выставляет флаг отладки
@@ -435,14 +437,14 @@ public:
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
-	void writeStructure(QString _name, QString _head, QVariantList _values);
+	void writeStructure(QString _name, QString _head, QVariantList _values, QString _show_values);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
-	void readStructure(QString& _name,QString& _head, QVariantList& _values);
+	void readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -458,13 +460,13 @@ public:
  	 *	\param _serverResult - результат выполнения директивы
 	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
 	 */
-	void writeRes(QVariant _serverResult, QString _log_str);
+	void writeRes(QVariant _serverResult);
 	 /**
 	 *	\brief Возврат результата выполнения директивы
  	 *	\param _serverResult - результат выполнения директивы
 	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
 	 */
-	QVariant readRes(QString& _log_str);
+	QVariant readRes();
 	 /**
 	 *	\brief Запись параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
@@ -532,8 +534,6 @@ private:
 	bool scResult;
 	///Параметр подключения к серверу
 	QString serverConnectParam;
-	///Cообщение с информацией о последней выполненной директиву (имя + входные параметры)
-	QString logStr;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///ГПИД
@@ -554,6 +554,8 @@ private:
 	QString name;
 	///Список параметров директивы
 	QVariantList values;
+	///Отображаемые параметры команды
+	QString show_values;
 	///Полное имя командного файла
 	QString filePath;
 	/**
@@ -578,28 +580,12 @@ public slots:
 	 *  \param time - временная метка
 	 */
 	void changeDeviceStatus(QString device, QString Msg,QString time);
-	/**
-	*	\brief Добавления сообщения в Протокол
-	*	\param str - сообщение
-	*/
-	/*void toProtocols(QString str)
-	{
-		LOGSMODEL::Instance().addProtocol(str);
-	}*/
-	/**
-	*	\brief Добавления сообщения в Журнал
-	*	\param str - сообщение
-	*/
-	/*void toLogs(QString str)
-	{
-		LOGSMODEL::Instance().addLog(str);
-	}*/
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
-	void  askReconnect(int* ret_code, QString service_name);
+	void askReconnect(int* ret_code, QString service_name);
 	void userAccept(bool* flag, QString Msg);
 	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();

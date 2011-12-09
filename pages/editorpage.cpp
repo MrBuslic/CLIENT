@@ -10,13 +10,6 @@ EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));
 	ui.setUpDialog();
 	QString fileName = QCoreApplication::applicationDirPath()+"/path_settings.ini";
-	path_settings = new QSettings(fileName,QSettings::IniFormat,this);
-	path_settings->setIniCodec("cp1251");
-	if(!QFile::exists(fileName))
-	{
-		path_settings->setValue("ИОК", QCoreApplication::applicationDirPath()+"/processes");
-		path_settings->sync();
-	}
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 1;
@@ -35,13 +28,10 @@ void EditorPage::newFile()
 
 void EditorPage::open()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", path_settings->value("ИОК").toString(), "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", LOGSMODEL::Instance().getPath("ИОК"), "Файлы ИОК(*.js);;Все файлы(*.*)");
 	if (!fileName.isEmpty())
 	{
-		QString new_path = QFileInfo(fileName).absoluteDir().path();
-		path_settings->setValue("ИОК",new_path);
-		path_settings->sync();
-
+		LOGSMODEL::Instance().setPath("ИОК",QFileInfo(fileName).absoluteDir().path());
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly)) 
 			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
@@ -117,7 +107,10 @@ void EditorPage::make_function_desc()
 		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
 	emit changeFuncDesc(desc_str);
 }
-
+void EditorPage::showFindReplaceWidget()
+{
+	ui.showFindReplaceWidget();
+}
 void EditorPage::findNext()
 {
 	ui.getCurrentTextEditor()->findNext();
@@ -125,9 +118,15 @@ void EditorPage::findNext()
 
 void EditorPage::findText()
 {
-	QString text = ui.getFindFieldText();
-	if(ui.getCurrentTextEditor()!=NULL && text!= "")
-		ui.getCurrentTextEditor()->findFirst(text,true,false,true,true);
+	ui.findText();
+}
+void EditorPage::replaceAll()
+{
+	ui.replaceAll();
+}
+void EditorPage::replaceText()
+{
+	ui.replaceText();
 }
 void EditorPage::closeFiles(bool& flag)
 {

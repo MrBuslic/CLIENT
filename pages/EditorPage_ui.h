@@ -5,6 +5,8 @@
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
 #include "../common_functions/instruments.h"
+#include "../searchwindow/searchwindow.h"
+
 ///Список сокращений:
 ///ИПП - интерфейс прикладного программирования
 
@@ -29,8 +31,6 @@ public:
 private:
 	///Главное окно
 	QWidget* host_widget;
-	///Поле поиска
-	QLineEdit* findField;
 	///Тип таблица связи имен файлов и с ошибками
 	QMap<QString,QStringList> strMap;
 	///Список ошибок
@@ -104,6 +104,7 @@ private:
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора
     int cur_editor;
+	FindReplaceWidget* find_replace_w;
 	/**
 	 *	\brief Создание операций
 	 */
@@ -156,7 +157,12 @@ private:
 	 *	\brief Отключение операций
 	 */
 	void disableActs();
+	bool doFind(QString text,bool from_start=false);
 public:
+	void showFindReplaceWidget(){find_replace_w->show();}
+	void findText();
+	void replaceText();
+	void replaceAll();
 	int getTextEditorsCount(){return textEditors.count();}
 	bool setCurrentEditor(int i);
 	/**
@@ -179,11 +185,6 @@ public:
 	 *	\param fileName - имя файла
 	 */
 	void removeFileErrors(const QString& fileName){strMap.remove(fileName);}
-	/**
-	 *	\brief Возврат содержимого поля поиска
-	 *	\return Содержимое поля поиска
-	 */
-	QString getFindFieldText(){return findField->text();}
 	/**
 	 *	\brief Возврат имени текущего редактируемого файла
 	 *	\return Имя текущего редактируемого файла

@@ -10,6 +10,8 @@ void EditorPage_ui::setUpDialog()
 {
     host_widget->setFont(instruments::firstFont());
 	
+	find_replace_w = new FindReplaceWidget(host_widget);
+
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 	
 	errorList = new QListView();
@@ -41,6 +43,7 @@ void EditorPage_ui::setUpDialog()
 
 	v_layout->addWidget(main);
 
+
 	lexer_cpp = new QsciLexerCPP;
     lexer_cpp->setFoldComments(true);
     lexer_javascript = new QsciLexerJavaScript;
@@ -69,7 +72,11 @@ void EditorPage_ui::setUpDialog()
     QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
     QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
 	QObject::connect(checkAct, SIGNAL(triggered()), host_widget, SLOT(check()));
-	QObject::connect(findAct, SIGNAL(triggered()), host_widget, SLOT(findText()));
+	QObject::connect(findAct, SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
+	QObject::connect(find_replace_w->getSearchBtn(),SIGNAL(clicked()),host_widget,SLOT(findText()));
+	QObject::connect(find_replace_w->getReplaceBtn(),SIGNAL(clicked()),host_widget,SLOT(replaceText()));
+	QObject::connect(find_replace_w->getReplaceAllBtn(),SIGNAL(clicked()),host_widget,SLOT(replaceAll()));
+
 }
 
 
@@ -168,15 +175,12 @@ void EditorPage_ui::createToolBars()
     fileToolBar->addAction(saveAct);
     fileToolBar->setFont(instruments::firstFont());
 	
-	findField = new QLineEdit();
-	findField->setFixedWidth(100);
     editToolBar = main->addToolBar("Правка");
     editToolBar->addAction(cutAct);
     editToolBar->addAction(copyAct);
     editToolBar->addAction(pasteAct);
 	editToolBar->addAction(checkAct);
 	editToolBar->addAction(findAct);
-	editToolBar->addWidget(findField);
 
 }
 
@@ -190,7 +194,7 @@ bool EditorPage_ui::maybeSave()
     if (textEditors[cur_editor]->isModified()) 
 	{
 		QMessageBox msg(QMessageBox::Question,"Редактор",
-                     "Документ был модифицирован.\n Хотите сохранит изменения?");
+                     "Документ "+show_filenames[cur_editor]+" был модифицирован.\n Хотите сохранить изменения?");
 		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
 		QPushButton* noButton = msg.addButton("Нет",QMessageBox::NoRole);
 		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
@@ -449,4 +453,51 @@ bool EditorPage_ui::setCurrentEditor(int i)
 	}
 	else
 		return false;
+}
+bool EditorPage_ui::doFind(QString text,bool from_start)
+{
+	int start_pos = -1;
+	int flags = find_replace_w->getFlags();
+	if(from_start||(flags&FR_FROMSTART))
+		start_pos = 0;
+	return getCurrentTextEditor()->findFirst(text,
+												 flags&FR_Flags::FR_REGEXP,
+												 flags&FR_Flags::FR_MATCHCASE,
+												 flags&FR_Flags::FR_WHOLEWORD,
+												 true,
+												 true,start_pos,start_pos);
+}
+
+void EditorPage_ui::findText()
+{
+	QString text = find_replace_w->getSearchText();
+	
+	if(getCurrentTextEditor()!=NULL && text!= "")
+		doFind(text);
+}
+void EditorPage_ui::replaceText()
+{
+	QString text = find_replace_w->getSearchText();
+	if(getCurrentTextEditor()!=NULL && text!= "")
+	{
+		if(doFind(text))
+			getCurrentTextEditor()->replaceSelectedText(find_replace_w->getReplaceText());
+	}
+}
+void EditorPage_ui::replaceAll()
+{
+	QString text = find_replace_w->getSearchText();
+	QString r_text = find_replace_w->getReplaceText();
+	int i=0;
+	if(getCurrentTextEditor()!=NULL && text!= "")
+	{
+		if(doFind(text,true))
+		{
+			do{
+				i++;
+				getCurrentTextEditor()->replaceSelectedText(r_text);
+			}while(getCurrentTextEditor()->findNext());
+			QMessageBox::information(0,"Операция замены","Выполнено замен:"+QString::number(i));
+		}
+	}
 }

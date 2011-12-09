@@ -1,6 +1,7 @@
 #include "control_group.h"
 control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): QGroupBox(parent),exe_str(_exe_str),stop_str(_stop_str)
 {
+	setTitle("Управление");
 	exe_btn = new QPushButton(exe_str);
 	exe_btn->setToolTip("Выполнение директив/ИОК из очереди.");//\nЕсли очередь не задана выполняется текущая выбранная из списка директива.");
 
@@ -56,8 +57,7 @@ control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛН
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	tmp_grid_layout->addWidget(return_btn,3,0,1,2);
-    setTitle("Управление");
-
+ 
 	connect(save_btn,SIGNAL(clicked()),parent,SLOT(save_btn_clicked()));
 	connect(load_btn,SIGNAL(clicked()),parent,SLOT(load_btn_clicked()));
 	connect(return_btn,SIGNAL(clicked()),parent,SLOT(return_btn_clicked()));
@@ -97,8 +97,6 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"З
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	debug_btn->setEnabled(false);
-
-    setTitle("Управление");
 
 	connect(parent,SIGNAL(changeCheckBtnStatus(bool)),check_btn,SLOT(setEnabled(bool)));
 	connect(parent,SIGNAL(debugStatusChanged(bool)),debug_btn,SLOT(setEnabled(bool)));

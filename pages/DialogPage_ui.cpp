@@ -318,6 +318,27 @@ QVariantList DialogPage_ui::getCommandValues()
 	else
 		return multidelegate->returnData();
 }
+QString DialogPage_ui::getCommandShowValues()
+{
+	QString show_values_str;
+	//param_table->update();
+	if(current_command!=NULL)
+	{
+		for(int i=0; i<param_model->rowCount();i++)
+		{
+			QString tmp_str = param_model->item(i,2)->text();
+			QString type = param_model->item(i,1)->text();
+			if((type=="строка")||(type=="целое"))
+				tmp_str = "\""+tmp_str+"\",";
+			else
+				tmp_str += ",";
+			show_values_str += tmp_str;
+		}
+		show_values_str.chop(1);
+	}
+	return show_values_str;
+}
+
 
 void DialogPage_ui::addCommandToQueue(QString name)
 {

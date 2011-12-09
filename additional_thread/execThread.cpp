@@ -133,7 +133,7 @@ void mainExecThread::run()
 				break;
 				case mth_exe_mode::BINDBUFFER:
 				{
-					ITCObject::Instance().writeRes(srv->MKO_buf(),"");
+					ITCObject::Instance().writeRes(srv->MKO_buf());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 				break;
@@ -142,16 +142,16 @@ void mainExecThread::run()
 					QString name;
 					QString head;
 					QVariantList values;
-					ITCObject::Instance().readStructure(name,head,values);
+					QString show_values;
+					ITCObject::Instance().readStructure(name,head,values,show_values);
 					if(head!="")
 					{
-						QString log_str = instruments::commandToStr(name,values);
 						QString time = srv->time_stamp();
-						LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+log_str);
+						LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
 						
 						QVariant res = srv->dynamicCall(head.toAscii(),values);
-						instruments::makeProtocolMessage(time+" "+log_str,res);
-						ITCObject::Instance().writeRes(res,log_str);
+						instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
+						ITCObject::Instance().writeRes(res);
 					}
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
@@ -229,6 +229,7 @@ void AutoExecThread::run()
 	fs_map.insert("ALT",AutoExecThread::alternative);
 	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",AutoExecThread::textToFile);
 	fs_map.insert("ОЖИДАНИЕ",AutoExecThread::waitTime);
+	fs_map.insert("ПРОПУСТИТЬ_НПК",AutoExecThread::skipNPK);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	this_engine = new QScriptEngine() ;
@@ -268,8 +269,7 @@ void AutoExecThread::resume()
 }
 void AutoExecThread::restartLC()
 {
-	QString log_str;
-	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),log_str);
+	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),last_com.value("show_values").toString());
 	resume();
 }
 
@@ -280,11 +280,12 @@ void AutoExecThread::stopThread()
 }
 
 
-void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values)
+void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values,QString show_values)
 {
 	last_com.insert("name",name);
 	last_com.insert("head",head);
 	last_com.insert("values",values);
+	last_com.insert("show_values",show_values);
 }
 
 void AutoExecThread::stopEvaluate()
@@ -302,14 +303,28 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	QString name = params.property("name").toString();
 	QString head = params.property("head").toString();
 	QVariantList values;
-	QString log_str;
-
+	QString show_values;
 	for(int i=0;i<ctx->argumentCount();i++)
+	{
 		values.append(ctx->argument(i).toVariant());
+		if(ctx->argument(i).isNumber())
+		{
+			bool isValid;
+			QString tmp_str = ctx->argument(i).toString();
+			tmp_str.toInt(&isValid);
+			if(isValid)
+			{
+				show_values += ("0x"+QString::number(tmp_str.toInt(),16).toUpper()+",");
+				continue;
+			}
+		}
+		show_values += (ctx->argument(i).toString()+",");
+	}
+	show_values.chop(1);
 
-	ITCObject::Instance().getAutoExecThread()->setAutoModeLC(name,head,values);
+	ITCObject::Instance().getAutoExecThread()->setAutoModeLC(name,head,values,show_values);
 
-	QVariant res = instruments::exe_com(name,head,values,log_str);
+	QVariant res = instruments::exe_com(name,head,values,show_values);
 
 	return res.toBool();
 }
@@ -343,7 +358,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, ctx->argument(0).toString()),Q_ARG(QString, ctx->argument(1).toString()),Q_ARG(QString, ctx->argument(2).toString()));
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
-	ctx->thisObject().setProperty(ctx->argument(1).toString(),ITCObject::Instance().readRes(QString()).toString());
+	ctx->thisObject().setProperty(ctx->argument(1).toString(),ITCObject::Instance().readRes().toString());
 	//eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
 	
 	return true;
@@ -355,11 +370,11 @@ QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 }
 QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
-	QString log_str;
-	ITCObject::Instance().readRes(log_str);
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "Ошибка оператора: "+log_str));
+	QVariantMap lc_map = ITCObject::Instance().getAutoExecThread()->getAutoModeLC();
+	QString tmp_lc = lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"serverError",Qt::QueuedConnection,Q_ARG(QString, "Ошибка оператора: "+tmp_lc));
 	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
-	return ITCObject::Instance().readRes(log_str).toBool();
+	return ITCObject::Instance().readRes().toBool();
 }
 
 void AutoExecThread::evaluateFile(QString fileName)
@@ -415,7 +430,7 @@ QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
 	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::BINDBUFFER);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
-	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes(QString()).toList(),
+	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes().toList(),
 			ITCObject::Instance().getAutoExecThread()->getEngine());
 
 }
@@ -466,6 +481,10 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	Sleep(map.value(k_str)*t);
 	return true;
 }
+QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
+{
+		return true;
+}
 DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
 											mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
@@ -495,23 +514,25 @@ void DataStructure::setUserThreadMode(th_mode md)
 		LOGSMODEL::Instance().addProtocol("Текущий режим: диалоговый.");
 }
 
-void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values)
+void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values,QString _show_values)
 {
 	mutex.lock();
 	
 	name = _name;
 	head = _head; 
 	values = _values;
+	show_values = _show_values;
 
 	mutex.unlock();
 }
-void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values)
+void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values)
 {
 	mutex.lock();
 	
 	_name = name;
 	_head = head;
 	_values = values;
+	_show_values = show_values;
 
 	mutex.unlock();
 }
@@ -534,22 +555,16 @@ void DataStructure::statusChangeToFile(const QString& time)
 	out<<str+"\n";
 }
 
-void DataStructure::writeRes(QVariant _serverResult, QString _log_str)
+void DataStructure::writeRes(QVariant _serverResult)
 {
 	mutex.lock();
 
 	serverResult = _serverResult;
-	logStr = _log_str;
 
 	mutex.unlock();
 }
-QVariant DataStructure::readRes(QString& _log_str)
+QVariant DataStructure::readRes()
 {
-	mutex.lock();
-
-	_log_str = logStr;
-
-	mutex.unlock();
 	return serverResult;
 }
 void DataStructure::updateModuleList()

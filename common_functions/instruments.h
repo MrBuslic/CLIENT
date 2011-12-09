@@ -76,7 +76,7 @@ namespace instruments{
 	*	\param values - список значений параметров
 	*	\return Строка с именем директивы и её значениями параметров
 	*/
-	QString commandToStr(QString name, QVariantList values);
+//	QString commandToStr(QString name, QVariantList values);
 	/**
 	*	\brief Подключение обработки сигналов сервера
 	*	Обрабатываются следующие сигналы:
@@ -110,7 +110,7 @@ namespace instruments{
 	*	\param log_str - строка с именем директивы и её значения параметров
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str);
+	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values,const QString& show_values);
 	/**
 	*	\brief Выполнение директивы в ГПИД
 	*	\param name - имя

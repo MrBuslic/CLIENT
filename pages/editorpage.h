@@ -17,7 +17,6 @@ public:
 	///Конструктор класса EditorPage
 	EditorPage(QWidget *parent = 0);
 private:
-	QSettings* path_settings;
 	///Настройка графического интерфейса страницы
 	EditorPage_ui ui;
 	///Текст поля поиска
@@ -30,6 +29,9 @@ signals:
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
 	void closeFiles(bool& flag);
+	void showFindReplaceWidget();
+	void replaceText();
+	void replaceAll();
 	/**
 	*	\brief Найти далее искомый текст в текущем открытом файле в редакторе
 	*/

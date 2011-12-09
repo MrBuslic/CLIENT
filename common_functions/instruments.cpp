@@ -72,7 +72,8 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
 	QString option = "{devel: false, bitwise: true, regexp: true, confusion: true, undef: true, node: false, 'continue': true, unparam: true, debug: true, sloppy: true, widget: false, eqeq: true, sub: true, windows: false, es5: true, vars: true, evil: true, white: true, passfail: true, forin: true, css: true, newcap: true, cap: true, nomen: true, on: true, plusplus: true, fragment: true}";
-	QString program ="JSLINT(\""+in.readAll().replace('\n',"\\n").replace('\r',"  ").replace("\"","\\\"")+"\","+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
+	engine.globalObject().setProperty("my_program",in.readAll());
+	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
 	errors = val.toString().split("Problem at line ");
 	errors.removeFirst();
@@ -138,7 +139,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 	}
 	return NULL;
 }
-QString instruments::commandToStr(QString name, QVariantList values)
+/*QString instruments::commandToStr(QString name, QVariantList values)
 {
 	QString log_str;
 	log_str = name+"(";
@@ -155,7 +156,7 @@ QString instruments::commandToStr(QString name, QVariantList values)
 	log_str+=")";
 
 	return log_str;
-}
+}*/
 void instruments::makeProtocolMessage(QString log_str,QVariant res)
 {
 	QString msg("%1 %2");
@@ -209,13 +210,13 @@ QString instruments::readFile(const QString& fileName)
 	file.close();
 	return fileText;
 }
-QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,QString& log_str) 
+QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,const QString& show_values) 
 {	
-	ITCObject::Instance().writeStructure(name,head,values);
+	ITCObject::Instance().writeStructure(name,head,values,show_values);
 
 	mainExecThread::exe();
 
-	return ITCObject::Instance().readRes(log_str);
+	return ITCObject::Instance().readRes();
 }
 
 bool instruments::checkCommandParams(const QVariantList& params)

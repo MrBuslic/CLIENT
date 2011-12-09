@@ -85,6 +85,8 @@ public:
 	*	\return Тип выводимых сообщений
 	*/
 	bool getProtocolType();
+	QString getPath(QString key){return path_settings->value(key).toString();}
+	void setPath(QString key, QString path);
 public slots:
 		/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -114,6 +116,7 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
+	QSettings* path_settings;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex* mutex;
 	///Таймер синхронного сброса сообщений в файл

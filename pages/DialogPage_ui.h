@@ -54,6 +54,7 @@ public:
 	 *	\return Отредактированные значения текущей директивы 
 	 */
 	QVariantList getCommandValues();
+	QString getCommandShowValues();
 	 /**
 	 *	\brief Добавление директивы в таблицу очереди
 	 *	\param name - имя директивы

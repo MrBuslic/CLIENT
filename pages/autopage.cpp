@@ -84,10 +84,9 @@ void AutoPage::executionFile()
 			SetEvent(ITCObject::Instance().autoThreadExec);
 			return;
 		}
-		CProcess* proc = processQueue.at(ec_ind);
-		QString filePath = proc->path;
+		QString filePath = processQueue.at(ec_ind)->path;
 		if(ui.getChosenModelCount()>0)
-			ui.changeCommandstatus(ec_ind,true,proc->time_delay);
+			ui.changeCommandstatus(ec_ind,true,processQueue.at(ec_ind)->time_delay);
 		ITCObject::Instance().setFilePath(filePath);
 		QStringList errors;
 		instruments::checkFile(filePath,errors);
@@ -230,19 +229,22 @@ void AutoPage::del_btn_clicked()
 }
 void AutoPage::clear_btn_clicked()
 {
+
 	if(ui.getChosenModelCount()==0)
 		return;
 	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
+		exe_timer->stop();
+		update_timer->stop();
 		ec_ind =0;
 		ui.clearChosenModel();
 		processQueue.clear();
+		emit debugStatusChanged(false);
 		if(executed)
 		{
 			executed = false;
 			emit changeCheckBtnStatus(true);
 			emit changeExeBtnStatus();
-			emit debugStatusChanged(false);
 		}
 	}
 }

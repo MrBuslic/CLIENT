@@ -38,8 +38,8 @@ void InDialog::checkValue()
 		return accept();
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
 	QScriptEngine eng;
-	eng.globalObject().setProperty(tr(name.toUtf8().data()),tr(value_field->text().toUtf8().data()));
-	eng.evaluate(tr(reg_limit.toUtf8().data())).toBool() ? accept() : value_field->setPalette(pal);
+	eng.globalObject().setProperty(name,value_field->text());
+	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath()),processpath(QCoreApplication::applicationDirPath()+"/processes")
@@ -421,7 +421,7 @@ void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, con
 	InDialog in_dial(text,name,reg_lim);
 	in_dial.exec();
 	
-	ITCObject::Instance().writeRes(in_dial.getValue(),"");
+	ITCObject::Instance().writeRes(in_dial.getValue());
 	SetEvent(ITCObject::Instance().inputDataEvent);
 }
 

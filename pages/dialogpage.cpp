@@ -56,10 +56,10 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 void DialogPage::executionCommand()
 {
 	exe_timer->stop();
-
-	CCommand* prc = commandQueue.at(ec_ind);
-	ui.changeCommandstatus(ec_ind,true,prc->time_delay);
-	ITCObject::Instance().writeStructure(prc->com->name,prc->com->header,prc->values);
+	QStringList param_type_list;
+	CCommand prc = *commandQueue.at(ec_ind);
+	ui.changeCommandstatus(ec_ind,true,prc.time_delay);
+	ITCObject::Instance().writeStructure(prc.com->name,prc.com->header,prc.values,prc.show_values);
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 
@@ -137,8 +137,9 @@ void DialogPage::exe_btn_clicked()
 		{
 			ec_ind =0;
 			emit changeButtonsStatus(false);
-			commandQueue.at(ec_ind)->values = tmp_list;
-			commandQueue.at(ec_ind)->time_delay = 0;
+			commandQueue[ec_ind]->values = tmp_list;
+			commandQueue[ec_ind]->show_values = ui.getCommandShowValues();
+			commandQueue[ec_ind]->time_delay = 0;
 		}
 		else
 		{
@@ -161,6 +162,7 @@ void DialogPage::add_btn_clicked()
 		if(instruments::makeParamInputCriticalMsg(tmp_list)||ui.getParamModelCount()==0)
 		{
 			prc->values = tmp_list;
+			prc->show_values = ui.getCommandShowValues();
 			ui.addCommandToQueue(ui.getCommand()->name);
 			prc->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(commandQueue.count()));
 			commandQueue.push_back(prc);
@@ -196,6 +198,8 @@ void DialogPage::clear_btn_clicked()
 		return;
 	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
+		exe_timer->stop();
+		update_timer->stop();
 		ec_ind =0;
 		ui.clearChosenModel();
 		commandQueue.clear();
@@ -213,7 +217,9 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла",QCoreApplication::applicationDirPath(),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", LOGSMODEL::Instance().getPath("ДИАЛОГ"),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		LOGSMODEL::Instance().setPath("ДИАЛОГ",QFileInfo(fileName).absoluteDir().path());
+
 		if(fileName.right(2)=="js")
 		{
 			QFile file(fileName);
@@ -223,17 +229,7 @@ void DialogPage::save_btn_clicked()
 			QString str;
 			for(int i=0; i<commandQueue.count();i++)
 			{
-				str += commandQueue.at(i)->com->name+"(";
-				foreach(QVariant val, commandQueue.at(i)->values)
-				{
-					if(val.canConvert<QVariantList>())
-						str+=instruments::variantListToString(val.toList());
-					else
-						str+=val.toString();
-					str+=",";
-				}
-				if(str.right(1) == ",")
-					str.chop(1);
+				str += commandQueue[i]->com->name+"("+commandQueue[i]->show_values;
 				str.push_back(");\n");
 			}
 			out<<str;
@@ -256,17 +252,26 @@ void DialogPage::save_btn_clicked()
 void DialogPage::load_btn_clicked()
 {
 	commandQueue.clear();
-	ui.clearChosenModel();			
-	QSettings* loads = new QSettings(QFileDialog::getOpenFileName(this, "Выберите командный файл",QCoreApplication::applicationDirPath(),"Файлы (*.mcf)"),QSettings::IniFormat,this);
-	foreach(QString key,loads->allKeys())
+	ui.clearChosenModel();		
+	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",LOGSMODEL::Instance().getPath("ДИАЛОГ"),"Файлы (*.mcf)");
+
+
+	if (!fileName.isEmpty())
 	{
-		CCommand* prc = new CCommand;
-		prc->values = loads->value(key).toList();
-		key = key.remove(0,1);
-		prc->com = ui.find_command(key,ui.getModules());
-		prc->time_delay =0;
-		ui.addCommandToQueue(key);
-		commandQueue.push_back(prc);
+		QSettings* loads = new QSettings(fileName,QSettings::IniFormat,this);
+		LOGSMODEL::Instance().setPath("ДИАЛОГ",QFileInfo(fileName).absoluteDir().path());
+
+
+		foreach(QString key,loads->allKeys())
+		{
+			CCommand* prc = new CCommand;
+			prc->values = loads->value(key).toList();
+			key = key.remove(0,1);
+			prc->com = ui.find_command(key,ui.getModules());
+			prc->time_delay =0;
+			ui.addCommandToQueue(key);
+			commandQueue.push_back(prc);
+		}
 	}
 }
 void DialogPage::return_btn_clicked()
@@ -297,10 +302,16 @@ void DialogPage::commandDataChange()
 	if(commandQueue.count()>0)
 	{
 		if(ui.getChosenModelCount()==0)
-				commandQueue.at(0)->values = ui.getCommandValues();
+		{
+			commandQueue[0]->values = ui.getCommandValues();
+			commandQueue[0]->show_values = ui.getCommandShowValues();
+		}
 		else
 			if(currentEditCommandFromQueue>=0)
-				commandQueue.at(currentEditCommandFromQueue)->values = ui.getCommandValues();
+			{
+				commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
+				commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
+			}
 	}
 }
 

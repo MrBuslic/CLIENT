@@ -23,7 +23,7 @@ protected:
 	 */
 	virtual void mousePressEvent (QMouseEvent * e);
 };
-
+enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8};
 /**
  *!\class SearchBox
  * \brief Меню поиска директив
@@ -89,5 +89,36 @@ signals:
     void finishSearch(QString text);
 };
 
+class FindReplaceWidget : public QDialog
+{
+    Q_OBJECT
 
+public:
+    FindReplaceWidget(QWidget *parent = 0);
+	QString getSearchText();
+	QString getReplaceText() {return replaceLineEdit->text();}
+	QPushButton* getSearchBtn() const{return searchButton;}
+	QPushButton* getReplaceBtn() const{return replaceButton;}
+	QPushButton* getReplaceAllBtn() const{return replaceAllButton;}
+	int getFlags(){return flags;}
+private:
+	int flags;
+    QLabel *searchLabel;
+    QLineEdit *searchLineEdit;
+    QLabel *replaceLabel;
+    QLineEdit *replaceLineEdit;
+    QCheckBox *caseCheckBox;
+    QCheckBox *regExpCheckBox;
+    QCheckBox *wholeWordsCheckBox;
+    QCheckBox *fromStartCheckBox;
+    QDialogButtonBox *buttonBox;
+    QPushButton *searchButton;
+    QPushButton *replaceButton;
+    QPushButton *replaceAllButton;
+    QPushButton *moreButton;
+    QWidget *extension;
+	void updateFlags();
+public slots:
+    void changeMoreButtonText(bool toggled){moreButton->setText((toggled) ? "-" : "+");}
+};
 #endif

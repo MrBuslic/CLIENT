@@ -164,6 +164,8 @@ public:
 	Command* com;
 	///Список значений параметров
 	QVariantList values;
+	///Список отображаемых значений параметров
+	QString show_values;
 	///Время задержки
 	int time_delay;
 };

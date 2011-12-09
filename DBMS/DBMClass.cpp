@@ -102,7 +102,7 @@ QStringList DBMClass::getFilesName(const QString& query)
 	QStringList ret_list;
 	try{
 		checkFiles();
-		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::fromjson(query.toUtf8().data()));
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::fromjson(query.toStdString()));
 		while(cursor->more())
 		{
 			QString fname(tr(cursor->next().getStringField("fileName")));
@@ -124,7 +124,7 @@ void DBMClass::insertData(QString data)
 {
 	try{
 		if(!db_connect->isFailed())
-			db_connect->insert(ns.toUtf8().data(),mn::fromjson(data.toUtf8().data()));
+			db_connect->insert(ns.toStdString(),mn::fromjson(data.toStdString()));
 	}
 	catch(boost::exception& exp)
 	{
@@ -139,8 +139,8 @@ void DBMClass::checkFiles()
 {
 	try{
 		if(db_connect->isFailed())
-			throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
-		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toUtf8().data(),mn::Query());
+			return throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::Query());
 		QString fname;
 		while(cursor->more())
 		{
@@ -216,11 +216,14 @@ bool DBMClass::setCurrentCollection(const QString& col)
 {
 	try{
 		if(db_connect->isFailed())
+		{
 			throw std::exception("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
+			return false;
+		}
 		ns = db_name+"."+col;
 		cur_col = col;
-		if(!db_connect->exists(ns.toUtf8().data()))
-			db_connect->createCollection(ns.toUtf8().data());
+		if(!db_connect->exists(ns.toStdString()))
+			db_connect->createCollection(ns.toStdString());
 		return true;
 	}
 	catch(boost::exception& exp)
@@ -240,7 +243,7 @@ void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 		throw std::exception("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
 
 		QString query = "{fileName:\""+fileName+"\"}";
-		db_connect->remove(ns.toUtf8().data(),mn::fromjson(query.toUtf8().data()));
+		db_connect->remove(ns.toStdString(),mn::fromjson(query.toStdString()));
 	}
 	catch(boost::exception& exp)
 	{

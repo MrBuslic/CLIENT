@@ -7,6 +7,12 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	db->connectToDB("logs","mkpa","logs",QStringList());
 	mutex = new QMutex();
 
+	path_settings = new QSettings(QCoreApplication::applicationDirPath()+"/path_settings.ini",QSettings::IniFormat,this);
+	path_settings->setIniCodec("UTF-8");
+	path_settings->setValue("ИОК", QCoreApplication::applicationDirPath()+"/processes");
+	path_settings->setValue("ДИАЛОГ", QCoreApplication::applicationDirPath()+"/processes");
+	path_settings->sync();
+
 	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
 	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
 
@@ -20,7 +26,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	protocolType = true;
 	filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
-	filters_settings->setIniCodec("cp1251");
+	filters_settings->setIniCodec("UTF-8");
 	if(!QFile::exists(fileName))
 		makeDefaultFilterSettings(filters_settings);
 	timer = new QTimer(this);
@@ -150,4 +156,9 @@ void Logs_Model::setProtocolType(bool enable)
 bool Logs_Model::getProtocolType()
 {
 	return protocolType;
+}
+void Logs_Model::setPath(QString key, QString path)
+{
+	path_settings->setValue(key,path);
+	path_settings->sync();
 }

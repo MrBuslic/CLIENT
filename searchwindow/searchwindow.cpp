@@ -158,3 +158,96 @@ void SearchBox::setListData(const QStringList &processes)
     sfp_model->sort(0);
 }
 
+FindReplaceWidget::FindReplaceWidget(QWidget *parent)
+    : QDialog(parent)
+{
+    searchLabel = new QLabel(tr("&Образец:"));
+    searchLineEdit = new QLineEdit;
+	searchLineEdit->setFixedWidth(130);
+    searchLabel->setBuddy(searchLineEdit);
+
+    replaceLabel = new QLabel(tr("Замен&ить на:"));
+    replaceLineEdit = new QLineEdit;
+	replaceLineEdit->setFixedWidth(130);
+    replaceLabel->setBuddy(replaceLineEdit);
+
+
+    searchButton = new QPushButton(tr("Поиск"));
+	searchButton->setShortcut(QKeySequence("F3"));
+	searchButton->setDefault(true);
+
+    replaceButton = new QPushButton(tr("Заменить"));
+
+    replaceAllButton = new QPushButton(tr("Заменить все"));
+
+    moreButton = new QPushButton("+");
+    moreButton->setCheckable(true);
+
+    moreButton->setAutoDefault(false);
+    moreButton->setFixedWidth(20);
+
+    buttonBox = new QDialogButtonBox(Qt::Vertical);
+    buttonBox->addButton(searchButton, QDialogButtonBox::ActionRole);
+    buttonBox->addButton(replaceButton, QDialogButtonBox::ActionRole);
+    buttonBox->addButton(replaceAllButton, QDialogButtonBox::ActionRole);
+
+    extension = new QGroupBox("Параметры поиска");
+
+	regExpCheckBox = new QCheckBox(tr("Регул&ярное выражение"));
+    caseCheckBox = new QCheckBox(tr("С у&четом регистра"));
+	caseCheckBox->setCheckState(Qt::Checked);
+    wholeWordsCheckBox = new QCheckBox(tr("Сло&во целиком"));
+	fromStartCheckBox = new QCheckBox(tr("Поиск сн&ачала"));
+
+    connect(moreButton, SIGNAL(toggled(bool)), extension, SLOT(setVisible(bool)));
+    connect(moreButton, SIGNAL(toggled(bool)),this, SLOT(changeMoreButtonText(bool)));
+
+    QVBoxLayout *extensionLayout = new QVBoxLayout;
+    extensionLayout->setMargin(0);
+	extensionLayout->addWidget(regExpCheckBox);
+    extensionLayout->addWidget(caseCheckBox);
+    extensionLayout->addWidget(wholeWordsCheckBox);
+	extensionLayout->addWidget(fromStartCheckBox);
+
+    extension->setLayout(extensionLayout);
+
+    QHBoxLayout *topLeftLayout = new QHBoxLayout;
+    topLeftLayout->addWidget(searchLabel);
+	topLeftLayout->addWidget(searchLineEdit,0,Qt::AlignRight);
+
+    QHBoxLayout *middleLeftLayout = new QHBoxLayout;
+    middleLeftLayout->addWidget(replaceLabel);
+    middleLeftLayout->addWidget(replaceLineEdit,0,Qt::AlignRight);
+
+
+    QVBoxLayout *leftLayout = new QVBoxLayout;
+    leftLayout->addLayout(topLeftLayout);
+    leftLayout->addLayout(middleLeftLayout);
+    leftLayout->addWidget(moreButton);
+    leftLayout->addStretch(1);
+
+    QGridLayout *mainLayout = new QGridLayout;
+    mainLayout->setSizeConstraint(QLayout::SetFixedSize);
+    mainLayout->addLayout(leftLayout, 0, 0);
+    mainLayout->addWidget(buttonBox, 0, 1);
+    mainLayout->addWidget(extension, 1, 0, 1, 2);
+    setLayout(mainLayout);
+
+    setWindowTitle(tr("Поиск и замена"));
+	setFont(instruments::firstFont());
+    extension->hide();
+}
+
+QString FindReplaceWidget::getSearchText() 
+{
+	updateFlags();
+	return searchLineEdit->text();
+}
+
+void FindReplaceWidget::updateFlags()
+{
+	flags = (regExpCheckBox->isChecked() ? FR_Flags::FR_REGEXP : 0)|
+			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
+			(wholeWordsCheckBox->isChecked() ? FR_Flags::FR_WHOLEWORD : 0)|
+			(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0);
+}
