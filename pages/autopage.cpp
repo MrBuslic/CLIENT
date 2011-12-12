@@ -61,8 +61,7 @@ void AutoPage::makeProcess(QString name,QString path)
 
 void AutoPage::startExeProcess()
 {
-	emit changeCheckBtnStatus(false);
-	emit debugStatusChanged(false);
+	emit specialButtonsStatusChanged(false);
 	ui.disableProcessTimeDelay(ec_ind);
 
 	ITCObject::Instance().setFilePath("");
@@ -110,10 +109,7 @@ void AutoPage::finishComExec(bool stopped)
 	if(ITCObject::Instance().getAutoExecThread()->isDebug())
 	{
 		if(debugQueue.count()==0)
-		{
 			ITCObject::Instance().getAutoExecThread()->setDebug(false);
-			emit changeCheckBtnStatus(true);
-		}
 		else
 			exe_timer->start(0);
 	}
@@ -134,7 +130,6 @@ void AutoPage::finishComExec(bool stopped)
 			ui.enableChosenModel();
 			executed = false;
 			emit changeExeBtnStatus();
-			emit changeCheckBtnStatus(true);
 		}
 	}
 
@@ -151,7 +146,6 @@ void AutoPage::exe_btn_clicked()
 		exeTimeChanged(ec_ind);
 		ui.setProcessEnable(ec_ind);
 		emit changeExeBtnStatus();
-		emit changeCheckBtnStatus(true);
 		return;
 	}
 	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
@@ -239,11 +233,10 @@ void AutoPage::clear_btn_clicked()
 		ec_ind =0;
 		ui.clearChosenModel();
 		processQueue.clear();
-		emit debugStatusChanged(false);
+		emit specialButtonsStatusChanged(false);
 		if(executed)
 		{
 			executed = false;
-			emit changeCheckBtnStatus(true);
 			emit changeExeBtnStatus();
 		}
 	}
@@ -251,7 +244,6 @@ void AutoPage::clear_btn_clicked()
 void AutoPage::debug_btn_clicked()
 {
 	LOGSMODEL::Instance().addProtocol("Запуск исполнения под отладчиком.");
-	emit changeCheckBtnStatus(false);
 	debugQueue.clear();
 	engine->clearExceptions();
 	
@@ -288,26 +280,48 @@ void AutoPage::createDebugger(QScriptEngine* eng)
 void AutoPage::check_btn_clicked()
 {
 	QStringList filesList;
+	QVariantMap filesWithErrors;
 	int n = processQueue.count();
 	if(n>0)
 		for(int i=0;i<n;i++)
 			filesList.append(processQueue.at(i)->path);
 	else
 		filesList = ui.selectedProcessesInTree();
-	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
-	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+	foreach(QString fileName,filesList)
+	{
+		QStringList errors;
+		if(!instruments::checkFile(fileName,errors))
+			continue;
+		if(errors.count()!=0)
+			filesWithErrors.insert(fileName,errors);
+	}
+	if(filesWithErrors.count()>0)
+	{
+		QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
+		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+	}
+	else
+	{
+		QMessageBox msg(QMessageBox::Information,"Проверка на ошибки","Синтаксических ошибок не обнаружено!");
+		msg.setFont(instruments::firstFont());
+		msg.exec();
+	}
 }
 void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
 	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
-	QStringList filesList;
-	filesList.append(fileName);
-	QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QStringList,filesList));
-	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+	QVariantMap filesWithErrors;
+	QStringList errors;
+	filesWithErrors.insert(fileName,errors);
+	if(instruments::checkFile(fileName,errors))
+	{
+		QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
+		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+	}
 }
 void AutoPage::setDebugStatus()
 {
-	executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenModelCount()!=0);
+	executed ? emit specialButtonsStatusChanged(false) : emit specialButtonsStatusChanged(ui.getChosenModelCount()!=0);
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
@@ -355,7 +369,6 @@ void AutoPage::updateTree()
 void AutoPage::serverError(const QString& error)
 {
 	update_timer->stop();
-	emit changeCheckBtnStatus(false);
 	ui.serverErrorDialogInAutoMode(error);
 	update_timer->start();
 }

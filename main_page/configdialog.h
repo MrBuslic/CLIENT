@@ -41,7 +41,7 @@ signals:
 	*	\brief Сигнал принудительного перехода на страницу редактора с последующей проверкой переданных файлов на ошибки
 	*	\param files - список файлов
 	*/
-	void toEPAndCheckFiles(QStringList files);
+	void toEPAndCheckFiles(QVariantMap filesWithErrors);
 public slots:
 	/**
 	*	\brief Зажать кнопку аварийной остановки

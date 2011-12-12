@@ -66,7 +66,7 @@ signals:
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
 	*	\param status - флаг включения
 	*/
-	void debugStatusChanged(bool status);
+	void specialButtonsStatusChanged(bool status);
 	/**
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
 	*/

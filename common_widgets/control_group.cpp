@@ -96,12 +96,16 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"З
     tmp_grid_layout->addWidget(debug_btn, 1, 1);
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
-	debug_btn->setEnabled(false);
+	setSpecialButtonsEnabled(false);
 
-	connect(parent,SIGNAL(changeCheckBtnStatus(bool)),check_btn,SLOT(setEnabled(bool)));
-	connect(parent,SIGNAL(debugStatusChanged(bool)),debug_btn,SLOT(setEnabled(bool)));
+	connect(parent,SIGNAL(specialButtonsStatusChanged(bool)),this,SLOT(setSpecialButtonsEnabled(bool)));
 	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
 	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
 
 }
 
+void control_group_auto::setSpecialButtonsEnabled(bool enable)
+{
+	debug_btn->setEnabled(enable);
+	get_del_btn()->setEnabled(enable);
+}

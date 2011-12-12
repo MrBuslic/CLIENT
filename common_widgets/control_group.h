@@ -101,5 +101,7 @@ private:
 	QPushButton *debug_btn;
 	///Кнопка проверки на наличие синтаксических ошибок 
 	QPushButton *check_btn;
+public slots:
+	void setSpecialButtonsEnabled(bool enable);
 };
 

@@ -53,7 +53,7 @@ public slots:
 	*	\brief Проверка текущего списка файлов на наличие синтаксических ошибок
 	*	Последовательно открывается каждый файл в редакторе при этом для каждого формируется список ошибок
 	*/
-	void checkFiles(const QStringList& filesList);
+	void checkFiles(QVariantMap filesWithErrors);
 	/**
 	*	\brief Создать пустой файл в редакторе
 	*/
