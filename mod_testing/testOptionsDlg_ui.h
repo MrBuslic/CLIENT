@@ -4,10 +4,33 @@
 #include <QDialog>
 #include "../common_functions/instruments.h"
 
+class ModuleDevice
+{
+public:
+	ModuleDevice(){}
+	QString dev_name;
+	QStringList wanted_list;
+	QStringList still_wanted_list;
+};
+typedef QList<ModuleDevice> DEVICE_LIST;
+typedef QHash<QString, DEVICE_LIST> MODULE_LIST;
+class ModuleT
+{
+public:
+	ModuleT(){}
+	DEVICE_LIST device_list;
+	bool instr;
+	QString mod_name;
+	QStringList ini_dep_list;
+	QStringList dep_list;
+	QHash<QString, QString> assigned_modules;
+};
+
 template <class T>
 class testOptionsDlg_ui
 {
 public:
+
 	testOptionsDlg_ui(T* host) : host_widget(host){};
 	~testOptionsDlg_ui(){};
 	/**
@@ -73,39 +96,41 @@ public:
 			QVariantList& m_list = v_list.at(i).toList();
 			if(m_list.isEmpty())
 			 continue;
-
+			ModuleT tmp_module;
+			tmp_module.mod_name = m_list.at(0).toString();
 			QVariantList& devices_list = m_list.at(1).toList();
-
-			if(devices_list.isEmpty())
-			 continue;
-
-			QVariantList& deps_list = m_list.at(2).toList();
-			bool flag = (deps_list.count()!=0);
-
-			if(flag)
+			for (int i=0; i<devices_list.count(); i++)
 			{
-				host_widget->init_list[m_list.at(0).toString()] = QStringList(m_list.at(2).toStringList());
-				host_widget->cur_list[m_list.at(0).toString()] = QStringList(m_list.at(2).toStringList());
+				ModuleDevice tmp_device;
+				QVariantList& tmp_list = devices_list.at(i).toList();
+				tmp_device.dev_name = tmp_list.at(0).toString();
+				tmp_device.wanted_list = tmp_list.at(1).toStringList();
+				tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
+				tmp_module.device_list.push_back(tmp_device);
 			}
-			if(full|flag)
+			
+			tmp_module.dep_list = m_list.at(2).toStringList();
+			tmp_module.ini_dep_list = m_list.at(2).toStringList();
+			tmp_module.instr = true;//(tmp_module.dep_list.count()=0);
+
+			if(full|!tmp_module.instr)
 			{
-				if(m_list.at(3).toBool())
-					host_widget->may_be_inactive_lst.push_back(m_list.at(0).toString());
 				QTreeWidgetItem* tree_item = new QTreeWidgetItem;
-				if (full)
-					tree_item->setFlags(tree_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-				tree_item->setDisabled(m_list.at(3).toBool());
+				//tree_item->setDisabled(inactive_flag);
 				if(full)
 				{
-					tree_item->setCheckState(0,m_list.at(3).toBool()?Qt::Unchecked:Qt::Checked);
+					tree_item->setFlags(tree_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+					tree_item->setCheckState(0,Qt::Checked);
 				}
 
 				tree_item->setText(0, m_list.at(0).toString());
 				host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
+				
 				for(int j = 0; j < devices_list.count(); j++)
 				{
+					bool inactive_flag = !tmp_module.device_list.at(j).still_wanted_list.isEmpty();
 					QTreeWidgetItem* item_child = new QTreeWidgetItem(tree_item);
-					if(flag)
+					if(!tmp_module.instr)
 					{
 						item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
 						item_child->setText(1, "Не задано");
@@ -113,18 +138,19 @@ public:
 					}
 					if(full)
 					{
-						item_child->setCheckState(0,m_list.at(3).toBool()?Qt::Unchecked:Qt::Checked);
 						item_child->setFlags(item_child->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-						item_child->setDisabled(m_list.at(3).toBool());
+						item_child->setDisabled(inactive_flag);
+						item_child->setCheckState(0, inactive_flag?Qt::Unchecked:Qt::Checked);
 					}
 
-					item_child->setText(0, devices_list.at(j).toString());
-					if(!m_list.at(3).toBool())
-						host_widget->cur_opt_modules[m_list.at(0).toString()].append(devices_list.at(j).toString());
+					item_child->setText(0, tmp_module.device_list.at(j).dev_name);
+					if(!inactive_flag)
+						host_widget->cur_opt_modules[m_list.at(0).toString()].append(tmp_module.device_list.at(j).dev_name);
 				}
 
 				items.append(tree_item);
 			}
+			
 		}
 		tests_tree->insertTopLevelItems(0,items);
 		tests_tree->expandAll();
@@ -142,3 +168,4 @@ private:
 	T* host_widget;
 
 };
+
