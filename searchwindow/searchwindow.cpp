@@ -194,8 +194,8 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     extension = new QGroupBox("Параметры поиска");
 
 	regExpCheckBox = new QCheckBox(tr("Регул&ярное выражение"));
-    caseCheckBox = new QCheckBox(tr("С у&четом регистра"));
-	caseCheckBox->setCheckState(Qt::Checked);
+    //caseCheckBox = new QCheckBox(tr("С у&четом регистра"));
+	//caseCheckBox->setCheckState(Qt::Checked);
     wholeWordsCheckBox = new QCheckBox(tr("Сло&во целиком"));
 	fromStartCheckBox = new QCheckBox(tr("Поиск сн&ачала"));
 
@@ -205,7 +205,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     QVBoxLayout *extensionLayout = new QVBoxLayout;
     extensionLayout->setMargin(0);
 	extensionLayout->addWidget(regExpCheckBox);
-    extensionLayout->addWidget(caseCheckBox);
+    //extensionLayout->addWidget(caseCheckBox);
     extensionLayout->addWidget(wholeWordsCheckBox);
 	extensionLayout->addWidget(fromStartCheckBox);
 
@@ -247,7 +247,7 @@ QString FindReplaceWidget::getSearchText()
 void FindReplaceWidget::updateFlags()
 {
 	flags = (regExpCheckBox->isChecked() ? FR_Flags::FR_REGEXP : 0)|
-			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
+//			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
 			(wholeWordsCheckBox->isChecked() ? FR_Flags::FR_WHOLEWORD : 0)|
 			(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0);
 }

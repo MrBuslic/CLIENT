@@ -4,6 +4,7 @@
 #include <QScriptEngine>
 #include <QStandardItem>
 #include <QTreeWidgetItem>
+#include <QGraphicsDropShadowEffect>
 namespace instruments{
 	/**
 	*	\brief Перевод массива в строку
@@ -166,6 +167,7 @@ namespace instruments{
 	QScriptValue QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng);
 	QString getMyCurrentIP();
 	QString logsPath();
+	QGraphicsDropShadowEffect* getTextShadowEffect();
 }
 
 #endif

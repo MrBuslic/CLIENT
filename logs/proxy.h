@@ -18,7 +18,7 @@ public:
 	{
 		QString fileName = QCoreApplication::applicationDirPath()+"/chosen_filters.ini";
 		chf_settings = new QSettings(fileName,QSettings::IniFormat,this);
-		chf_settings->setIniCodec("cp1251");
+		chf_settings->setIniCodec("UTF-8");
 	}
 public slots:
 	/**

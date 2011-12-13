@@ -1,4 +1,6 @@
-﻿#include "DBMClass.h"
+
+///Работа с базой данных
+#include "DBMClass.h"
 #include "../common_functions/instruments.h"
 #include <client/gridfs.h>
 #include <boost/exception/diagnostic_information.hpp>
@@ -34,7 +36,7 @@ DBMClass::DBMClass(QObject* parent):
 	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath().replace("/","\\")))
 	
 {
-	connect(&lc_th,SIGNAL(fileDownloadFinished(QString)),this,SIGNAL(updateFilesList(QString)));
+   	connect(&lc_th,SIGNAL(fileDownloadFinished(QString)),this,SIGNAL(updateFilesList(QString)));
 	connect(&lc_th,SIGNAL(fileDownloadError(QString,QString)),this,SLOT(removeFileFromDB(QString,QString)));
 	
 }
@@ -81,17 +83,17 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 			}
 		}
 		if(available_servers_count == 0)
-			throw std::exception("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
+			emit dbError("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
 		else
 			return setCurrentCollection(col_name);
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка подключения к базе данных."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка подключения к базе данных. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка подключения к базе данных."+QString(exp.what()));
+		emit dbError("Ошибка подключения к базе данных. "+QString(exp.what()));
 	}
 	return false;
 }
@@ -112,11 +114,11 @@ QStringList DBMClass::getFilesName(const QString& query)
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка запроса списка файлов из БД."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка запроса списка файлов из БД."+QString(exp.what()));
+		emit dbError("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
 	}
 	return ret_list;
 }
@@ -139,7 +141,7 @@ void DBMClass::checkFiles()
 {
 	try{
 		if(db_connect->isFailed())
-			return throw std::exception("Ошибка проверки списка файлов. Сервер БД не доступен.");
+			return emit dbError("Ошибка проверки списка файлов. Сервер БД не доступен.");
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::Query());
 		QString fname;
 		while(cursor->more())
@@ -159,18 +161,17 @@ void DBMClass::checkFiles()
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка проверки списка файлов."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка проверки списка файлов. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка проверки списка файлов."+QString(exp.what()));
+		emit dbError("Ошибка проверки списка файлов. "+QString(exp.what()));
 	}
 }
 
 std::string DBMClass::makeConfig(int version,QStringList db_servers)
 {
 	QString cnfg = "{_id: \""+replset+"\",version:"+QString::number(++version)+",members: [";
-	char buffer [10];
 	db_servers.removeOne(my_ip);
 	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1,votes:1},";
 	for(int i =0;i<db_servers.size();i++) 
@@ -183,8 +184,6 @@ void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try{
 		mn::BSONObj info_bo;
-		/*if(db_connect->isFailed()) 
-				return throw std::exception("Ошибка обновления конфигурации БД. Сервер БД не доступен.");*/
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
 		if(cursor->more())
 		{
@@ -205,11 +204,11 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка обновления конфигурации БД."+QString(boost::diagnostic_information(exp).c_str()));
+		emit dbError("Ошибка обновления конфигурации БД. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка обновления конфигурации БД."+QString(exp.what()));
+		emit dbError("Ошибка обновления конфигурации БД. "+QString(exp.what()));
 	}
 }
 bool DBMClass::setCurrentCollection(const QString& col)
@@ -217,7 +216,7 @@ bool DBMClass::setCurrentCollection(const QString& col)
 	try{
 		if(db_connect->isFailed())
 		{
-			throw std::exception("Ошибка смены текущей коллекции(таблицы) БД.\nСервер БД не доступен.");
+			emit dbError("Ошибка смены текущей коллекции(таблицы) БД. Сервер БД не доступен.");
 			return false;
 		}
 		ns = db_name+"."+col;
@@ -228,19 +227,18 @@ bool DBMClass::setCurrentCollection(const QString& col)
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка смены текущей коллекции(таблицы) БД."+QString(boost::diagnostic_information(exp).c_str()));
-		return false;
+		emit dbError("Ошибка смены текущей коллекции(таблицы) БД. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка смены текущей коллекции(таблицы) БД."+QString(exp.what()));
-		return false;
+		emit dbError("Ошибка смены текущей коллекции(таблицы) БД. "+QString(exp.what()));
 	}
+	return false;
 }
 void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 {
 	try{
-		throw std::exception("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
+		emit dbError("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
 
 		QString query = "{fileName:\""+fileName+"\"}";
 		db_connect->remove(ns.toStdString(),mn::fromjson(query.toStdString()));
@@ -254,21 +252,3 @@ void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 		emit dbError("Ошибка копирования файла: "+QString(exp.what()));
 	}
 }
-/*BSONObj DBMClass::makeBSONObj(QVariantMap values)
-{
-	BSONObjBuilder b;
-	for(QVariantMap::iterator i = values.begin(); i!=values.end();i++)
-	{
-		if(i.value().toMap().count()>0) 
-			b.append(i.key().toStdString(),makeBSONObj(i.value().toMap()));
-		else
-		{
-			if(i.value().canConvert(QVariant::Int))
-				b.append(i.key().toUtf8().data(),i.value().toInt());
-			else
-				b.append(i.key().toUtf8().data(),i.value().toString().toUtf8().data());
-		}
-
-	}
-	return b.obj();
-}*/

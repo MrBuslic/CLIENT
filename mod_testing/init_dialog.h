@@ -60,6 +60,7 @@ public slots:
 	 *	\param Msg - сообщение с результатом тестирования устройства
 	 */
 	void test_result(QString module, QString device, QString Msg);
+	void updateStatusLabel(QString text);
 private:
 	///Диалог настройки состава тестируемых модулей
 	testOptionsDialog testDialog;

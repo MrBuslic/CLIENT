@@ -37,6 +37,7 @@ public:
 	 */
 	void NthTestFinished(int N,QString msg);
 	void deleteInitBtn();
+	void setLogLabelText(const QString& text){status_lab->setText(text);}
 private:
 	QPushButton* test_button;
 	QPushButton* test_options_button;

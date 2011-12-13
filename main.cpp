@@ -26,6 +26,7 @@ int main(int argc, char *argv[])
 			title += in.readLine(100);
 		}
 	}
+	LOGSMODEL::Instance().db->connectToDB("logs","mkpa","logs",QStringList());
 	ITCObject::Instance().startThreads();
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 	

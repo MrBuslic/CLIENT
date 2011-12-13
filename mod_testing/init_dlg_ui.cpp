@@ -12,18 +12,15 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
-	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
-	effect->setBlurRadius(10);
-	effect->setColor(Qt::white);
-	effect->setOffset(0,0);
+
 
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 
     host_widget->setFont(instruments::firstFont());
 	host_widget->setStyleSheet("QDialog {background-image: url(\":/images/splash.png\");}");
 	
-	host_widget->setFixedSize(700,450);
-
+	host_widget->setFixedSize(690,430);
+	
 	QHBoxLayout* h_layout = new QHBoxLayout;
 
 	test_button = new QPushButton(host_widget);
@@ -45,16 +42,17 @@ void init_dlg_ui::setUpDialog()
 
     status_lab = new QLabel("Тестирование МКПА...");
 	status_lab->setHidden(true);
-	status_lab->setGraphicsEffect(effect);
-	
-    progressBar = new QProgressBar;
+	status_lab->setGraphicsEffect(instruments::getTextShadowEffect());
+	status_lab->setWordWrap(true);
+
+	progressBar = new QProgressBar;
     progressBar->setHidden(true);
 
-
 	v_layout->addItem(new QSpacerItem(100,200,QSizePolicy::Minimum,QSizePolicy::Expanding));
-	v_layout->addLayout(h_layout);
 	v_layout->addWidget(progressBar);
 	v_layout->addWidget(status_lab);
+	v_layout->addLayout(h_layout);
+	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),host_widget,SLOT(updateStatusLabel(QString)));
 }
 
 void init_dlg_ui::TestStarted(int num_modules)
@@ -72,18 +70,13 @@ void init_dlg_ui::TestStarted(int num_modules)
 
 void init_dlg_ui::NthTestFinished(int N,QString msg)
 {
-	if(N < progressBar->maximum())
-	{
-		status_lab->setText(msg);
-		progressBar->setValue(N);
-	}
-	else
+	if(N >= progressBar->maximum())
 	{
 		status_lab->hide();
 		progressBar->setHidden(true);
-		progressBar->setValue(progressBar->maximum());
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
 	}
+	progressBar->setValue(N);
 }
 void init_dlg_ui::deleteInitBtn()
 {

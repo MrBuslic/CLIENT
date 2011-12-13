@@ -12,14 +12,6 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 	connect(&ITCObject::Instance(), SIGNAL(closeInit()), this, SLOT(accept()));
 }
 
-/*void init_dialog::paintEvent(QPaintEvent *)
-{
-	QPainter painter(this);
-	painter.save();
-	painter.drawPixmap(QRect(0, 0, 700, 500),pixmap);
-	painter.restore();
-}*/
-
 void init_dialog::test_options_mkpa()
 {
 	testDialog.SaveModules();
@@ -60,4 +52,10 @@ void init_dialog::test_result(QString module, QString device, QString Msg)
 		MKPASTATE::Instance().tested = true;
 	ui.NthTestFinished(++N,Msg);
 	LOGSMODEL::Instance().addLog(Msg);
+}
+
+void init_dialog::updateStatusLabel(QString text)
+{
+	ui.setLogLabelText(text);
+	QApplication::processEvents();
 }

@@ -324,3 +324,11 @@ QString instruments::getMyCurrentIP()
 		throw std::exception("resolve завершилось с ошибкой");
 	return QString(ep.address().to_string().c_str());
 }
+QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
+{
+	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
+	effect->setBlurRadius(10);
+	effect->setColor(Qt::white);
+	effect->setOffset(0,0);
+	return effect;
+}

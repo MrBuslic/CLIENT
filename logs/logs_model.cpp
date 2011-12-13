@@ -4,7 +4,6 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										addedProtocolsCount(0),limitVirtualRows(50)
 {
 	db = new DBMClass;
-	db->connectToDB("logs","mkpa","logs",QStringList());
 	mutex = new QMutex();
 
 	path_settings = new QSettings(QCoreApplication::applicationDirPath()+"/path_settings.ini",QSettings::IniFormat,this);
@@ -75,7 +74,7 @@ void Logs_Model::saveProtocolsToFile()
 void Logs_Model::addLog(const QString& value)
 {
 	addedLogsCount++;
-	log_file->write("\n"+value.toAscii());
+	log_file->write("\n"+value.toUtf8());
 	if(addedLogsCount==limitVirtualRows)
 		saveLogsToFile();
 	logs.append(value);
@@ -87,7 +86,7 @@ void Logs_Model::addLog(const QString& value)
 void Logs_Model::addProtocol(const QString& value)
 {
 	addedProtocolsCount++;
-	protocol_file->write("\n"+value.toAscii());
+	protocol_file->write("\n"+value.toUtf8());
 	if(addedProtocolsCount==limitVirtualRows)
 		saveProtocolsToFile();
 	protocols.append(value);

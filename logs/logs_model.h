@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QFile>
 #include <QCoreApplication>
+#include <QApplication>
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
