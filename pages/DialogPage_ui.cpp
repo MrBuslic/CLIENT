@@ -328,7 +328,7 @@ QString DialogPage_ui::getCommandShowValues()
 		{
 			QString tmp_str = param_model->item(i,2)->text();
 			QString type = param_model->item(i,1)->text();
-			if((type=="строка")||(type=="целое"))
+			if(type=="строка")
 				tmp_str = "\""+tmp_str+"\",";
 			else
 				tmp_str += ",";
