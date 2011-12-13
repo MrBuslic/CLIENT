@@ -44,6 +44,10 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 
 		if(root)//Если девайс
 		{
+			if (item->isDisabled())
+			{
+				item->setCheckState(0,Qt::Unchecked);
+			}
 			if(item->checkState(0) == Qt::Unchecked)
 				cur_opt_modules[root->text(0)].removeOne(item->text(0));
 			else
@@ -53,6 +57,15 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 		{
 			if(item->checkState(0) == Qt::Unchecked)
 				cur_opt_modules.remove(item->text(0));
+
+			for(int i = 0; i < item->childCount(); i++)
+			{
+				QTreeWidgetItem* child_item = item->child(i);
+				if (child_item->isDisabled())
+				{
+					child_item->setCheckState(0,Qt::Unchecked);
+				}
+			}
 		}
 	}
 }

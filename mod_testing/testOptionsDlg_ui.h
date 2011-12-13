@@ -111,7 +111,7 @@ public:
 			
 			tmp_module.dep_list = m_list.at(2).toStringList();
 			tmp_module.ini_dep_list = m_list.at(2).toStringList();
-			tmp_module.instr = true;//(tmp_module.dep_list.count()=0);
+			tmp_module.instr = (tmp_module.dep_list.count()==0);
 
 			if(full|!tmp_module.instr)
 			{
@@ -134,7 +134,7 @@ public:
 					{
 						item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
 						item_child->setText(1, "Не задано");
-						host_widget->cur_dep_modules[m_list.at(0).toString()][devices_list.at(j).toString()] = "Не задано";
+						host_widget->cur_dep_modules[m_list.at(0).toString()][tmp_module.device_list.at(j).dev_name] = "Не задано";
 					}
 					if(full)
 					{
