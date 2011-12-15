@@ -115,6 +115,7 @@ public:
 	QPushButton* getEmergencyButton();
 	///Правая панель управления
 	QGroupBox* rightPanel;
+	void setFocusToStackWidget();
 private:
 	///Окно состояний устройств
 	Status_Group* s_gr;

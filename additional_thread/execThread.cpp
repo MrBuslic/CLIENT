@@ -38,7 +38,7 @@ void mainExecThread::run()
 		flag =true;
 		::CoInitialize(0);
 		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED);
-
+		LOGSMODEL::Instance().db->connectToDB("logs","mkpa","logs",QStringList());
 		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
 		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 		while(flag)

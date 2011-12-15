@@ -155,7 +155,7 @@ void AutoPage::exe_btn_clicked()
 	}
 	if(ec_ind != 0)
 	{
-		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
+		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -226,7 +226,7 @@ void AutoPage::clear_btn_clicked()
 
 	if(ui.getChosenModelCount()==0)
 		return;
-	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
 		exe_timer->stop();
 		update_timer->stop();
@@ -354,7 +354,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	ui.addProtocolToTree(processPath,tmp_str);
 	QString str("{");
 	str+="datetime:\""+dt_str+"\",";
-	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\""+protPath+"\",";
+	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\Протоколы ИОК\",";//+protPath+"\",";
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str+="\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"\":"+"\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"\",";
 	str.chop(1);

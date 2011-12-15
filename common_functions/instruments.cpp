@@ -7,6 +7,7 @@
 #include "../xmlreader/myxmlreader.h"
 #include <boost/asio.hpp>
 #include <windows.h>
+#include <QScriptEngineDebugger>
 
 QString instruments::variantListToString(const QVariantList& list)
 {
@@ -54,7 +55,6 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 bool instruments::checkFile(const QString& fileName,QStringList& errors)
 {
 	QScriptEngine engine;
-
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
 		return false;
@@ -271,7 +271,7 @@ bool instruments::showSimpleMsg(QString title,QString text)
 	msg.setFont(instruments::firstFont());
 	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
 	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
-	return msg.exec();
+	return !msg.exec();
 }
 bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 {
@@ -319,7 +319,7 @@ QString instruments::getMyCurrentIP()
 		throw std::exception("ip:host_name завершилось с ошибкой");
 	boost::asio::io_service io;
 	boost::asio::ip::tcp::resolver r(io);
-	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(name, "http"), ec);
+	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(boost::asio::ip::tcp::v4(),name, "http"), ec);
 	if(ec)
 		throw std::exception("resolve завершилось с ошибкой");
 	return QString(ep.address().to_string().c_str());

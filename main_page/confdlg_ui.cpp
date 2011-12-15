@@ -124,3 +124,7 @@ void confdlg_ui::setAutoPageEnable(bool enabled)
 	else
 		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::NoItemFlags);
 }
+void confdlg_ui::setFocusToStackWidget()
+{
+	contentsWidget->setFocus();
+}

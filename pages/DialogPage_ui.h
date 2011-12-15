@@ -21,6 +21,8 @@ public:
 	///Конструктор класса DialogPage_ui
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
+	bool isModulesTreeFocused(){return modules_tree->hasFocus();}
+	bool isFirstColumnElementFocused();
 	/**
 	 *	\brief Сброс статуса и времени директив в таблице очереди
  	 *	\param row - номер строки в таблице очереди
@@ -178,6 +180,8 @@ public:
 	*	\param value - предыдущее значение параметра
 	*/
 	void showTable(com_param* param,QVariant value,QString control_val);
+	void setFocusToTree(){modules_tree->setFocus();}
+	void setFocusToList(){modules_list->setFocus();}
 private:
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;

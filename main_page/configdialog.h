@@ -32,6 +32,7 @@ signals:
 	* \brief Сигнал обновления списка ИОК
 	*/
 	void updateTree();
+	void focusToTree();
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Возврат к процессу"
 	*	\param status - флаг включения
@@ -43,6 +44,7 @@ signals:
 	*/
 	void toEPAndCheckFiles(QVariantMap filesWithErrors);
 public slots:
+	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
 	/**
 	*	\brief Зажать кнопку аварийной остановки
 	*/

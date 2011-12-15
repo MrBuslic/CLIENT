@@ -15,6 +15,7 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	if(appDir.exists("PV.ver"))
@@ -26,7 +27,6 @@ int main(int argc, char *argv[])
 			title += in.readLine(100);
 		}
 	}
-	LOGSMODEL::Instance().db->connectToDB("logs","mkpa","logs",QStringList());
 	ITCObject::Instance().startThreads();
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 	

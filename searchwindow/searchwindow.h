@@ -107,7 +107,7 @@ private:
     QLineEdit *searchLineEdit;
     QLabel *replaceLabel;
     QLineEdit *replaceLineEdit;
-    //QCheckBox *caseCheckBox;
+    //QCheckBox *caseCheckBox; //Здесь может быть Ваш комментарий
     QCheckBox *regExpCheckBox;
     QCheckBox *wholeWordsCheckBox;
     QCheckBox *fromStartCheckBox;

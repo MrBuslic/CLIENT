@@ -198,6 +198,7 @@ bool EditorPage_ui::maybeSave()
 		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
 		QPushButton* noButton = msg.addButton("Нет",QMessageBox::NoRole);
 		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
+		msg.setFont(instruments::firstFont());
         msg.exec();
 		if (msg.clickedButton() == acceptButton)
             return save();
@@ -212,10 +213,15 @@ void EditorPage_ui::loadFile(QFile* file)
 	if(filenames.contains(file->fileName()))
 	{
 		cur_editor = filenames.indexOf(file->fileName());
-		textEditors.erase(textEditors.begin()+cur_editor);
-		filenames.erase(filenames.begin()+cur_editor);
-		show_filenames.erase(show_filenames.begin()+cur_editor);
-		tab_widget->removeTab(cur_editor);
+		if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
+		{
+			textEditors.erase(textEditors.begin()+cur_editor);
+			filenames.erase(filenames.begin()+cur_editor);
+			show_filenames.erase(show_filenames.begin()+cur_editor);
+			tab_widget->removeTab(cur_editor);
+		}
+		else
+			return;
 	}
 	create_editor();
 

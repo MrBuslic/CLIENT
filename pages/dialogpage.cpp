@@ -4,6 +4,10 @@
 #include "../delegates/table_for_delegate.h"
 DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false)
 {
+	parentPtr = parent;
+	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
+	installEventFilter(this);
+
 	ui.setUpDialog();
 
 	w_list.push_back(WIDGETS_POS());
@@ -103,7 +107,7 @@ void DialogPage::exe_btn_clicked()
 	}
 	if(ec_ind!=0)
 	{
-		if(instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
+		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
 			for(int i=1;i<=ec_ind;i++)
@@ -196,7 +200,7 @@ void DialogPage::clear_btn_clicked()
 {
 	if(ui.getChosenModelCount()==0)
 		return;
-	if(!instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
 		exe_timer->stop();
 		update_timer->stop();
@@ -326,4 +330,26 @@ void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 void DialogPage::exeTimeChanged(int row)
 {	
 	commandQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
+}
+bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
+{
+	if(ev->type() == QEvent::KeyPress)
+	{
+		QKeyEvent* k_ev = static_cast<QKeyEvent*>(ev);
+		if(ui.isModulesTreeFocused())
+		{
+			if(k_ev->key() == Qt::Key_Right)
+				ui.setFocusToList();
+			if(k_ev->key() == Qt::Key_Left)
+				QMetaObject::invokeMethod(parentPtr,"setFocusToStackWidget");
+			return true;
+		}
+		if(ui.isFirstColumnElementFocused()&&(k_ev->key() == Qt::Key_Left))
+		{
+			ui.setFocusToTree();
+			return true;
+		}
+
+	}
+	return QWidget::eventFilter(obj, ev);
 }

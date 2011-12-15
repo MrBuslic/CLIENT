@@ -33,6 +33,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
 	connect(db,SIGNAL(dbError(QString)),this,SLOT(addProtocol(QString)));
 	timer->setInterval(30000);
+	timer->start();
 };
 
 int Logs_Model::rowCount(const QModelIndex &parent) const

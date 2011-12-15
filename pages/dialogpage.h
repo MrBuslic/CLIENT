@@ -16,7 +16,11 @@ class DialogPage : public base_page
 public:
 	///Конструктор класса DialogPage
     DialogPage(QWidget *parent = 0);
+protected:
+	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	///Указатель на главное окно
+	QObject* parentPtr;
 	///Подтверждение выполнения команды
 	bool noNotification;
 	///Флаг исполнения
@@ -55,6 +59,7 @@ signals:
 	*/
 	void changeExeBtnStatus();
 public slots:
+	void focusToTree(){ui.setFocusToTree();}
 	/**
 	*	\brief Обаботка сигнала необходимости вывода на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица

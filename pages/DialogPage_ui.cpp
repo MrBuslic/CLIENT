@@ -126,8 +126,10 @@ void DialogPage_ui::setUpDialog()
 	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_dialog();
 	QObject::connect(searchEdit,SIGNAL(finishSearch(QString)),host_widget,SLOT(finishSearh(QString)));
-	QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
-	QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
+	//QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	//QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
+	QObject::connect(modules_tree->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(modules_list->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange()));
@@ -255,6 +257,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		else
 			tmpParamValue = new QStandardItem(values[i].toString());
 		QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
+		tmpDescrValue->setToolTip(current_command->params[i]->description);
 		tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		param_model->setItem(i,0,tmpParamName);
 		param_model->setItem(i,1,tmpParamType);
@@ -496,4 +499,8 @@ void DialogPage_ui::resetCommandStatus(int row,int time)
 {
 	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
 	chosen_model->item(row,1)->setText("В очереди");
+}
+bool DialogPage_ui::isFirstColumnElementFocused()
+{
+	return (modules_list->hasFocus()&&(modules_list->currentIndex().column()==0));
 }
