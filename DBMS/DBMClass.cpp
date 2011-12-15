@@ -124,7 +124,7 @@ void DBMClass::checkFiles()
 		{
 			mn::BSONObj bo = cursor->next();
 			fname = tr(bo.getStringField("fileName"));
-			QString host = tr(bo.getStringField("host"))+ "\\" + tr(bo.getStringField("protInternalPath"));
+			QString host = tr(bo.getStringField("host")).remove(QRegExp(":.*"))+ "\\" + tr(bo.getStringField("protInternalPath"));
 
 			if(!QFile::exists(protFullPath+"\\"+fname) || download_files.contains(protFullPath+"\\"+fname))
 			{

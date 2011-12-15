@@ -196,7 +196,7 @@ bool EditorPage_ui::maybeSave()
 		QMessageBox msg(QMessageBox::Question,"Редактор",
                      "Документ "+show_filenames[cur_editor]+" был модифицирован.\n Хотите сохранить изменения?");
 		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
-		QPushButton* noButton = msg.addButton("Нет",QMessageBox::NoRole);
+		msg.addButton("Нет",QMessageBox::NoRole);
 		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
 		msg.setFont(instruments::firstFont());
         msg.exec();
@@ -468,7 +468,7 @@ bool EditorPage_ui::doFind(QString text,bool from_start)
 		start_pos = 0;
 	return getCurrentTextEditor()->findFirst(text,
 												 flags&FR_Flags::FR_REGEXP,
-												 flags&FR_Flags::FR_MATCHCASE,
+												 true,
 												 flags&FR_Flags::FR_WHOLEWORD,
 												 true,
 												 true,start_pos,start_pos);
@@ -486,8 +486,16 @@ void EditorPage_ui::replaceText()
 	QString text = find_replace_w->getSearchText();
 	if(getCurrentTextEditor()!=NULL && text!= "")
 	{
-		if(doFind(text))
+		bool flag = true;
+		if(!getCurrentTextEditor()->selectedText().contains(text))
+			flag = doFind(text);
+		if(flag)
 			getCurrentTextEditor()->replaceSelectedText(find_replace_w->getReplaceText());
+		else
+		{
+			QMessageBox msg(QMessageBox::Information,"Редактор","Не удается найти \""+text+"\"");
+			msg.exec();
+		}
 	}
 }
 void EditorPage_ui::replaceAll()
