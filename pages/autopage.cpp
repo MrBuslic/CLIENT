@@ -321,7 +321,7 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 }
 void AutoPage::setDebugStatus()
 {
-	executed ? emit specialButtonsStatusChanged(false) : emit specialButtonsStatusChanged(ui.getChosenModelCount()!=0);
+	executed ? emit specialButtonsStatusChanged(false) : emit specialButtonsStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
