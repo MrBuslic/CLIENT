@@ -23,7 +23,7 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(paren
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
 	ui.makeTree(ITCObject::Instance().getModules(), full);
-	ComboDelegate* tmp_combo_delegate = new ComboDelegate(NULL, cur_list, cur_dep_modules, this);
+	ComboDelegate* tmp_combo_delegate = new ComboDelegate(NULL, modules_list, this);
 	ui.tests_tree->setItemDelegateForColumn(1, tmp_combo_delegate);
 	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate);
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
@@ -70,9 +70,72 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 	}
 }
 
+void testOptionsDialog::depChanged(QString _module, QString _device, QString _option, bool added)
+{
+	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+	QStringList option_items = _option.split(",", QString::SkipEmptyParts);
+	for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();option_itr++)
+	{
+		int mod_n = 0;
+		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!=modules_list.end();itr++)
+		{
+			bool mod_flag = (itr.key() == *option_itr);
+
+			int dev_n = 0;
+			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+			{
+				if (mod_flag||(dev_itr->dev_name == *option_itr))
+				{
+					if (added)
+					{
+						dev_itr->still_wanted_list.removeOne(_module);
+						if(dev_itr->still_wanted_list.isEmpty())
+							root->child(mod_n)->child(dev_n)->setDisabled(false);
+
+					}
+					else
+					{
+						if(dev_itr->wanted_list.contains(_module))
+						{
+							if(dev_itr->still_wanted_list.isEmpty())
+							{
+								root->child(mod_n)->child(dev_n)->setDisabled(true);
+								if (full)
+									root->child(mod_n)->child(dev_n)->setCheckState(0, Qt::Unchecked);
+							}
+							dev_itr->still_wanted_list.push_back(_module);
+						}
+					}
+				}
+				dev_n++;
+			}
+			mod_n++;
+		}
+	}
+	modules_list[_module].assigned_modules[_device] = _option;
+}
+
 void testOptionsDialog::loadDepModules()
 {
 	QStringList keys_list = dep_settings->allKeys();
+
+	for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+	{
+		if(keys_list.contains(itr.key()))
+		{
+			QHash <QString, QString> tmp_hash;
+			QVariantListToQHash(dep_settings->value(itr.key()).toList(), tmp_hash);
+			itr.value().tmp_assigned_modules = QHash<QString, QString>();
+			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+				if(tmp_hash.keys().contains(dev_itr->dev_name)&&itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
+					itr.value().tmp_assigned_modules[dev_itr->dev_name] = tmp_hash[dev_itr->dev_name];
+
+
+			itr.value().assigned_modules = itr.value().tmp_assigned_modules;
+		}
+	}
+	setTreeStates();
+/*
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 	for(int i = 0; i < root->childCount(); i++)
 	{
@@ -101,6 +164,7 @@ void testOptionsDialog::loadDepModules()
 
 	tmp_dep_modules = cur_dep_modules;
 	tmp_list = cur_list;
+	*/
 }
 
 void testOptionsDialog::setTreeStates()
@@ -109,11 +173,20 @@ void testOptionsDialog::setTreeStates()
 	for(int i = 0; i < root->childCount(); i++)
 	{
 		QTreeWidgetItem* item = root->child(i);
-		if(cur_dep_modules.find(item->text(0)) != cur_dep_modules.end())
+		if(modules_list.find(item->text(0)) != modules_list.end())
 			for(int j = 0; j < item->childCount(); j++)
 			{
-				item->child(j)->setText(1, cur_dep_modules[item->text(0)][item->child(j)->text(0)]);
-				switchInactive(cur_dep_modules[item->text(0)][item->child(j)->text(0)], false);
+				if(modules_list[item->text(0)].assigned_modules.find(item->child(j)->text(0)) != modules_list[item->text(0)].assigned_modules.end())
+				{
+					item->child(j)->setText(1, modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
+					modules_list[item->text(0)].dep_list.removeOne(modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
+					depChanged(item->text(0), item->child(j)->text(0), modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)], true);
+				}
+				else
+					if(!modules_list[item->text(0)].ini_dep_list.isEmpty())
+					{
+						item->child(j)->setText(1, "Не задано");
+					}
 			}
 		if(full)
 			if(cur_opt_modules.find(item->text(0)) != cur_opt_modules.end())

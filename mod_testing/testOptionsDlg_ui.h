@@ -13,17 +13,17 @@ public:
 	QStringList still_wanted_list;
 };
 typedef QList<ModuleDevice> DEVICE_LIST;
-typedef QHash<QString, DEVICE_LIST> MODULE_LIST;
 class ModuleT
 {
 public:
 	ModuleT(){}
 	DEVICE_LIST device_list;
 	bool instr;
-	QString mod_name;
 	QStringList ini_dep_list;
 	QStringList dep_list;
+	QStringList tmp_dep_list;
 	QHash<QString, QString> assigned_modules;
+	QHash<QString, QString> tmp_assigned_modules;
 };
 
 template <class T>
@@ -96,22 +96,29 @@ public:
 			QVariantList& m_list = v_list.at(i).toList();
 			if(m_list.isEmpty())
 			 continue;
-			ModuleT tmp_module;
-			tmp_module.mod_name = m_list.at(0).toString();
 			QVariantList& devices_list = m_list.at(1).toList();
-			for (int i=0; i<devices_list.count(); i++)
+			ModuleT tmp_module;
+			if (full)
 			{
-				ModuleDevice tmp_device;
-				QVariantList& tmp_list = devices_list.at(i).toList();
-				tmp_device.dev_name = tmp_list.at(0).toString();
-				tmp_device.wanted_list = tmp_list.at(1).toStringList();
-				tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
-				tmp_module.device_list.push_back(tmp_device);
+				ModuleT t_module;
+				
+				for (int i=0; i<devices_list.count(); i++)
+				{
+					ModuleDevice tmp_device;
+					QVariantList& tmp_list = devices_list.at(i).toList();
+					tmp_device.dev_name = tmp_list.at(0).toString();
+					tmp_device.wanted_list = tmp_list.at(1).toStringList();
+					tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
+					t_module.device_list.push_back(tmp_device);
+				}
+				t_module.dep_list = m_list.at(2).toStringList();
+				t_module.ini_dep_list = m_list.at(2).toStringList();
+				t_module.instr = (t_module.dep_list.count()==0);
+				tmp_module = t_module;
+				host_widget->modules_list[m_list.at(0).toString()] = tmp_module;
 			}
-			
-			tmp_module.dep_list = m_list.at(2).toStringList();
-			tmp_module.ini_dep_list = m_list.at(2).toStringList();
-			tmp_module.instr = (tmp_module.dep_list.count()==0);
+			else
+				tmp_module = host_widget->modules_list[m_list.at(0).toString()];
 
 			if(full|!tmp_module.instr)
 			{
@@ -134,7 +141,6 @@ public:
 					{
 						item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
 						item_child->setText(1, "Не задано");
-						host_widget->cur_dep_modules[m_list.at(0).toString()][tmp_module.device_list.at(j).dev_name] = "Не задано";
 					}
 					if(full)
 					{

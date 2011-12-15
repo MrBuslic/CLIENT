@@ -19,11 +19,13 @@ public:
 	///Тип хранилища данных модулях и устройствах внутри модулей
 	typedef QHash<QString, QStringList> MODULES_LIST;
 	typedef QHash<QString, QHash<QString, QString> > DEP_LIST;
+	typedef QHash<QString, ModuleT> MODULE_LIST;
 	void refreshTree(int _full)
 	{
 		full = _full;
 		ui.makeTree(ITCObject::Instance().getModules(), full);
 		RestoreModules();
+		setTreeStates();
 		if(full)
 		{
 			ui.checkButton->show();
@@ -55,6 +57,20 @@ public:
 			QHashToQVariantList(itr.value(), m_list);
 
 			v_list.push_back(m_list);
+		}
+	}
+	void QHashToQVariantList(const MODULE_LIST& m_list, QVariantList& v_list)
+	{
+		v_list.clear();
+		for(MODULE_LIST::const_iterator itr = m_list.begin(); itr != m_list.end(); itr++)
+		{
+			QVariantList m_list;
+			m_list.push_back(itr.key());
+			QVariantList h_list;
+			QHashToQVariantList(itr.value().assigned_modules, h_list);
+			m_list.push_back(QVariant(h_list));
+
+			v_list.push_back(QVariant(m_list));
 		}
 	}
 	int QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)
@@ -108,49 +124,21 @@ public:
 	QVariantList GetDepModules()
 	{
 		QVariantList res;
-		QHashToQVariantList(cur_dep_modules, res); 
+		QHashToQVariantList(modules_list, res); 
 		return res;
 	}
 	void loadDepModules();
 	bool needToAssign()
 	{
 		bool flag = false;
-		for (MODULES_LIST::iterator itr = cur_list.begin(); itr!=cur_list.end();itr++)
+		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!=modules_list.end();itr++)
 		{
-			if(flag = (itr.value().count() != 0))
+			if(flag = (itr.value().dep_list.count() != 0))
 				break;
 		}
 		return flag;
 	}
-	void switchInactive(QString _module, bool de_activate)
-	{
-		if(may_be_inactive_lst.contains(_module))
-		{
-			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-			for(int i = 0; i < root->childCount(); i++)
-			{
-				QTreeWidgetItem* item = root->child(i);
-				if(!_module.compare(item->text(0)))
-				{
-					item->setDisabled(de_activate);
-					if (de_activate)
-					{
-						item->setCheckState(0, Qt::Unchecked);
-						checkItem(item, 0);
-					}
-					for(int j = 0; j < item->childCount(); j++)
-					{
-						item->child(j)->setDisabled(de_activate);
-						if (de_activate)
-						{
-							item->child(j)->setCheckState(0, Qt::Unchecked);
-							checkItem(item->child(j), 0);
-						}
-					}
-				}
-			}
-		}
-	}
+	void depChanged(QString _module, QString _device, QString _option, bool added);
 private:
 	/**
 	 *	\brief Установка соответствующих состояний элементов дерева
@@ -170,18 +158,18 @@ public slots:
 	 */
 	void SaveModules()
 	{
-		tmp_dep_modules = cur_dep_modules;
 		tmp_opt_modules = cur_opt_modules;
-		tmp_list = cur_list;
-
 		dep_settings->clear();
-		
-		for (DEP_LIST::const_iterator itr = cur_dep_modules.begin(); itr!= cur_dep_modules.end(); itr++)
+
+		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 		{
+			itr.value().tmp_dep_list = itr.value().dep_list;
+			itr.value().tmp_assigned_modules = itr.value().assigned_modules;
 			QVariantList tmp_list;
-			QHashToQVariantList(itr.value(), tmp_list);
+			QHashToQVariantList(itr.value().assigned_modules, tmp_list);
 			dep_settings->setValue(itr.key(), tmp_list);
 		}
+		
 		dep_settings->sync();
 
 		accept();
@@ -193,9 +181,27 @@ public slots:
 	{
 		if(tmp_opt_modules.count()==0)
 			return;
+		
+		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+		{
+			itr.value().dep_list = itr.value().tmp_dep_list;
+			itr.value().assigned_modules = itr.value().tmp_assigned_modules;
+			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+			{
+				dev_itr->still_wanted_list = dev_itr->wanted_list;
+			}
+		}
+		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+		for(int i = 0; i < root->childCount(); i++)
+		{
+			QTreeWidgetItem* item = root->child(i);
+			for(int j = 0; j < item->childCount(); j++)
+			{
+				if(!modules_list[item->text(0)].device_list.at(j).wanted_list.isEmpty())
+					item->child(j)->setDisabled(true);
+			}
+		}
 		cur_opt_modules = tmp_opt_modules;
-		cur_dep_modules = tmp_dep_modules;
-		cur_list = tmp_list;
 		setTreeStates();
 	}
 
@@ -221,33 +227,15 @@ public slots:
 	 */
 	void checkStates();
 
-	void addedModule(QString _module)
-	{
-		switchInactive(_module, false);
-	}
-	void removedModule(QString _module)
-	{
-		switchInactive(_module, true);
-	}
-
 private:
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
 	MODULES_LIST tmp_opt_modules;
 
-	///Изначальный список состояний модулей и устройств
-	MODULES_LIST init_list;
-	///Список состояний модулей и устройств
-	MODULES_LIST cur_list;
 
-	MODULES_LIST tmp_list;
+	MODULE_LIST modules_list;
 
-
-	///Список состояний модулей и устройств
-	DEP_LIST cur_dep_modules;
-	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
-	DEP_LIST tmp_dep_modules;
 	int full;
 	QSettings* dep_settings;
 	QStringList may_be_inactive_lst;
@@ -259,8 +247,8 @@ class ComboDelegate : public QItemDelegate
     Q_OBJECT
 
 public:
-	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULES_LIST &_cur_list, testOptionsDialog::DEP_LIST &_cur_modules, testOptionsDialog* _parent)
-	    : QItemDelegate(parent), cur_list(_cur_list), cur_modules(_cur_modules), dialog_parent(_parent)
+	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULE_LIST &_modules_list, testOptionsDialog* _parent)
+	    : QItemDelegate(parent), modules_list(_modules_list), dialog_parent(_parent)
 	{
 	}
 	/**
@@ -275,7 +263,7 @@ public:
 	{
 		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
-		QStringList &tmp_list = cur_list[index.parent().data().toString()];
+		QStringList &tmp_list = modules_list[index.parent().data().toString()].dep_list;
 		editor->insertItem(0, index.data().toString());
 		for (int i=0; i<tmp_list.count(); i++)
 			editor->insertItem(i+1,tmp_list[i]);
@@ -305,18 +293,17 @@ public:
 		QComboBox* combobox = static_cast<QComboBox*>(editor);
 		if (index.data().toString().compare("Не задано"))
 		{
-			cur_list[index.parent().data().toString()].push_back(index.data().toString());
-			dialog_parent->switchInactive(index.data().toString(), true);
+			modules_list[index.parent().data().toString()].dep_list.push_back(index.data().toString());
+			dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), index.data().toString(), false);
 		}
 
 		if (combobox->currentText().compare("Не задано"))
 		{
-			cur_list[index.parent().data().toString()].removeOne(combobox->currentText());
-			dialog_parent->switchInactive(combobox->currentText(), false);
+			modules_list[index.parent().data().toString()].dep_list.removeOne(combobox->currentText());
+			dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), combobox->currentText(), true);
 		}
 
 		model->setData(index,combobox->currentText(),Qt::EditRole);
-		cur_modules[index.parent().data().toString()][index.sibling(index.row(), 0).data().toString()] = combobox->currentText();
 
 	}
 	/**
@@ -331,8 +318,7 @@ public:
 		editor->setGeometry(option.rect);
 	}
 private:
-	testOptionsDialog::MODULES_LIST &cur_list;
-	testOptionsDialog::DEP_LIST &cur_modules;
+	testOptionsDialog::MODULE_LIST &modules_list;
 	testOptionsDialog* dialog_parent;
 };
 
