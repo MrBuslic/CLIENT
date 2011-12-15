@@ -354,7 +354,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	ui.addProtocolToTree(processPath,tmp_str);
 	QString str("{");
 	str+="datetime:\""+dt_str+"\",";
-	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\Протоколы ИОК\",";//+protPath+"\",";
+	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\"Протоколы ИОК\",";//+protPath+"\",";
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str+="\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"\":"+"\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"\",";
 	str.chop(1);
