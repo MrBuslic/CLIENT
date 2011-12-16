@@ -111,7 +111,7 @@ public slots:
 	void autoCompleteFromAll()
 	{
 		if(ui.getCurrentTextEditor()!=NULL)
-			ui.getCurrentTextEditor()->autoCompleteFromAll();
+			ui.getCurrentTextEditor()->autoCompleteFromAPIs();
 	}
 	/**
 	*	\brief Перемещение к парной скобке
