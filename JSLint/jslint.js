@@ -649,11 +649,11 @@ var JSLINT = (function () {
             use_param: "Используйте именнованный параметр.",
             used_before_a: "'{a}' используется до определения.",
             var_a_not: "Переменная {a} описана неправильно.",
-            weird_assignment: "Weird assignment.",
-            weird_condition: "Weird condition.",
-            weird_new: "Weird construction. Delete 'new'.",
-            weird_program: "Weird program.",
-            weird_relation: "Weird relation.",
+            weird_assignment: "Некорректное присваивание.",
+            weird_condition: "Некорректная условие.",
+            weird_new: "Некорректная конструкция. Delete 'new'.",
+            weird_program: "Некорректная программа.",
+            weird_relation: "Некорректная зависимость.",
             weird_ternary: "Weird ternary.",
             wrap_immediate: "Wrap an immediate function invocation in parentheses " +
                 "to assist the reader in understanding that the expression " +
@@ -3193,7 +3193,7 @@ klass:              do {
                         the_statement.id !== 'delete' &&
                         the_statement.id !== '++' &&
                         the_statement.id !== '--') {
-                    //warn('assignment_function_expression', token);
+			warn('assignment_function_expression', token);
                 }
                 semicolon();
             }
