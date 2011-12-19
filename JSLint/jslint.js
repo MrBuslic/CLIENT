@@ -3189,12 +3189,12 @@ klass:              do {
                     if (the_statement.first.id === 'new') {
                         warn('bad_new');
                     }
-                } else if (!the_statement.assign &&
+                } /*else if (!the_statement.assign &&
                         the_statement.id !== 'delete' &&
                         the_statement.id !== '++' &&
                         the_statement.id !== '--') {
 			warn('assignment_function_expression', token);
-                }
+                }*/
                 semicolon();
             }
         }
