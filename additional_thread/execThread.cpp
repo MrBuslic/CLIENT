@@ -148,7 +148,6 @@ void mainExecThread::run()
 					{
 						QString time = srv->time_stamp();
 						LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
-						
 						QVariant res = srv->dynamicCall(head.toAscii(),values);
 						instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
 						ITCObject::Instance().writeRes(res);
@@ -232,6 +231,15 @@ void AutoExecThread::run()
 	fs_map.insert("ПРОПУСТИТЬ_НПК",AutoExecThread::skipNPK);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
+
+	IndicatorsReader ind_reader;
+	if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
+		indicators = ind_reader.getIndicators();
+	/*if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
+		LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
+	else
+		indicators = ind_reader.getIndicators();*/
+
 	this_engine = new QScriptEngine() ;
 	setEngine(this_engine);
 	
@@ -329,13 +337,14 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	return res.toBool();
 }
 
-void AutoExecThread::connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header)
+void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs,const QScriptValue::PropertyFlags &flags)
 {
 	QScriptValue paramProto = eng->newObject();
 	paramProto.setProperty("name",name);
 	paramProto.setProperty("head",header);
-	eng->globalObject().setProperty(name,eng->newFunction(AutoExecThread::execFunction,paramProto),QScriptValue::ReadOnly);
+	eng->globalObject().setProperty(name,eng->newFunction(fs,paramProto),flags);
 }
+
 
 QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
@@ -409,16 +418,22 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	mutex.lock();
-
 	_engine->globalObject().setProperty("МКО_БУФЕР",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
 
+	for(QMap<QString,QStringList>::iterator i = indicators.begin(); i!=indicators.end();i++)
+	{
+		QStringList tmp_list = indicators.value(i.key());
+			connectFunctionToEngine(_engine,i.key(),tmp_list.takeFirst(),AutoExecThread::readProperty,QScriptValue::PropertyGetter);
+		if(!tmp_list.isEmpty())
+			connectFunctionToEngine(_engine,i.key(),tmp_list.takeFirst(),AutoExecThread::writeProperty,QScriptValue::PropertySetter);
+	}
 	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
 		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
 
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
 	{
 		if(!fs_map.contains(i.key()))
-			connectDirectivesToEngine(_engine,i.key(),i.value());
+			connectFunctionToEngine(_engine,i.key(),i.value(),AutoExecThread::execFunction,QScriptValue::ReadOnly);
 	}
 	engine = _engine;
 
@@ -432,6 +447,19 @@ QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes().toList(),
 			ITCObject::Instance().getAutoExecThread()->getEngine());
+
+}
+QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng)
+{
+	QScriptValue params = ctx->callee().property("prototype");
+	return eng->newVariant(instruments::exe_com(params.property("name").toString(),params.property("head").toString(),QVariantList(),QString()));
+}
+QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*eng)
+{
+	QScriptValue params = ctx->callee().property("prototype");
+	QVariantList values;
+	values.push_back(ctx->argument(0).toVariant());
+	return eng->newVariant(instruments::exe_com(params.property("name").toString(),params.property("head").toString(),values,QString()));
 
 }
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)

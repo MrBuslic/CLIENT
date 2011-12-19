@@ -74,7 +74,6 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 						Sleep(200);
 						tmp_connect.runCommand("admin",mn::fromjson("{replSetGetStatus:1}"),info_bo);
 					}
-
 					break;
 				}
 			}
@@ -170,6 +169,8 @@ void DBMClass::reconfigRS(QStringList db_servers)
 			{
 				//db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),QStringList()).c_str())),info_bo); Нужна для работы более чем с двумя клиентами базы
 				db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),db_servers).c_str())),info_bo);
+				/*if(!db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),db_servers).c_str())),info_bo))//для отладки
+					emit dbError("Ошибка обновления конфигурации БД. "+QString(info_bo.toString().c_str));*/
 			}
 		}
 	}

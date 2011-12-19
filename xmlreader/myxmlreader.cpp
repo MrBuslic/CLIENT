@@ -163,3 +163,27 @@ QMap<QString,QString> MyXMLReader::getCommands()
 {
 	return com_map;
 }
+bool IndicatorsReader::read(QString fileName)
+{
+	QFile file(fileName);
+	if (!fileName.isEmpty()&&file.open(QFile::ReadOnly | QFile::Text))
+	{
+		xml.setDevice(&file);
+		while (!xml.atEnd())
+		{
+			xml.readNext();
+			if (xml.name() == "indicator" && xml.isStartElement())
+			{
+				QStringList functions;
+				QString name = xml.attributes().value("name").toString();	
+				functions.push_back(xml.attributes().value("head").toString());
+				QString set_func_head = xml.readElementText();
+				if(set_func_head!="")
+					functions.push_back(set_func_head);
+				indicators.insert(name,functions);
+			}
+		}
+		return !xml.error();
+	}
+	return false;
+}

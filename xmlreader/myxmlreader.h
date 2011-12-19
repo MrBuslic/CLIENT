@@ -6,7 +6,6 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
-
 class MyXMLReader;
 
 typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
@@ -91,6 +90,22 @@ private:
     QXmlStreamReader xml;
 };
 
+class IndicatorsReader
+{
+public:
+	IndicatorsReader(){}
+	QMap<QString,QStringList> getIndicators(){return indicators;}
+	/**
+	*	\brief Функция чтения документа
+	*	\param device - указатель на устройство ввода-вывода(файл)
+	*	\return Реультат успешности чтения документа
+	*/
+	bool read(QString fileName);
+private:
+	QMap<QString,QStringList> indicators;
+	///Синтаксический анализатор
+    QXmlStreamReader xml;
+};
 
 
 #endif // MYXMLREADER_H

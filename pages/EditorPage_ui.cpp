@@ -332,7 +332,6 @@ void EditorPage_ui::create_editor()
     tmp_editor->setWrapMode(QsciScintilla::WrapWord);
     tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
     tmp_editor->setCaretLineVisible(true);
-
     textEditors.push_back(tmp_editor);
     filenames.push_back(QString());
     show_filenames.push_back(QString());
@@ -477,7 +476,6 @@ bool EditorPage_ui::doFind(QString text,bool from_start)
 void EditorPage_ui::findText()
 {
 	QString text = find_replace_w->getSearchText();
-	
 	if(getCurrentTextEditor()!=NULL && text!= "")
 		doFind(text);
 }

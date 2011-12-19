@@ -71,7 +71,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{devel: false, bitwise: true, regexp: true, confusion: true, undef: true, node: false, 'continue': true, unparam: true, debug: true, sloppy: true, widget: false, eqeq: true, sub: true, windows: false, es5: true, vars: true, evil: true, white: true, passfail: true, forin: true, css: true, newcap: true, cap: true, nomen: true, on: true, plusplus: true, fragment: true}";
+	QString option = "{devel: false, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
 	engine.globalObject().setProperty("my_program",in.readAll());
 	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();

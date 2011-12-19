@@ -10,7 +10,6 @@
 
 #include <QtCore>
 #include <QtGui>
-
 /**
 *!\class ParamMask
 *	\brief Маска допустимых значений параметра

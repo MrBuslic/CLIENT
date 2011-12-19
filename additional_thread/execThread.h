@@ -10,6 +10,7 @@
 #include "../main_page/configdialog.h"
 #include "../logs/logs_model.h"
 #include "../AppServer.h"
+#include "../xmlreader/myxmlreader.h"
 #include <boost/shared_ptr.hpp>
 #include <windows.h>
 #include <Objbase.h>
@@ -279,6 +280,8 @@ public:
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue writeProperty(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine*eng);
@@ -341,13 +344,14 @@ private:
 	QVariantMap last_com;
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
+	QMap<QString,QStringList> indicators;
 	/**
 	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
 	*	\param eng - МИИП
 	*	\param name - имя директивы
 	*	\param header - заголовок директивы
 	*/
-	void connectDirectivesToEngine(QScriptEngine* eng,QString name,QString header);
+	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
 	/**
 	*	\brief Исполнение командного файла МИИПом
 	*	\param fileName - имя файла
