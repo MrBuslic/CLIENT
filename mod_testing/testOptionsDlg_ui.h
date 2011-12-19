@@ -148,6 +148,8 @@ public:
 						item_child->setDisabled(inactive_flag);
 						item_child->setCheckState(0, inactive_flag?Qt::Unchecked:Qt::Checked);
 					}
+					if(inactive_flag)
+						item_child->setToolTip(0, QString("Требуется ")+tmp_module.device_list.at(j).still_wanted_list.join(", "));
 
 					item_child->setText(0, tmp_module.device_list.at(j).dev_name);
 					if(!inactive_flag)

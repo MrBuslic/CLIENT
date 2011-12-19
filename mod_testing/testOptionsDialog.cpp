@@ -214,8 +214,11 @@ void testOptionsDialog::uncheckStates()
 		for(int i = 0; i < root->childCount(); i++)
 		{
 			QTreeWidgetItem* item = root->child(i);
+			for(int j = 0; j < item->childCount(); j++)
+			{
+				item->child(j)->setCheckState(0,Qt::Unchecked);
+			}
 			cur_opt_modules.remove(item->text(0));
-			item->setCheckState(0,Qt::Unchecked);
 		}
 	}
 }
