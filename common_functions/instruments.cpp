@@ -213,8 +213,7 @@ QString instruments::readFile(const QString& fileName)
 QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,const QString& show_values) 
 {	
 	ITCObject::Instance().writeStructure(name,head,values,show_values);
-
-	mainExecThread::exe();
+	ITCObject::Instance().getMainExecThread()->exe();
 
 	return ITCObject::Instance().readRes();
 }
@@ -308,6 +307,20 @@ QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngi
 	QScriptValue result = eng->newArray(list.count());
 	for(int i=0;i<list.count();i++)
 		result.setProperty(i,list[i].toInt());
+	return result;
+}
+QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
+{
+	QScriptValue result;
+	QVariantList tmp_list = val.toList();
+	if(tmp_list.count()>0)
+	{
+		result = eng->newArray(tmp_list.count());
+		for(int i=0;i<tmp_list.count();i++)
+			result.setProperty(i,QVariantToScriptValue(tmp_list[i],eng));
+	}
+	else
+		result = eng->newVariant(val);
 	return result;
 }
 

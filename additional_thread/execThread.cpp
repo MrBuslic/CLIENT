@@ -131,12 +131,6 @@ void mainExecThread::run()
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
 				}
 				break;
-				case mth_exe_mode::BINDBUFFER:
-				{
-					ITCObject::Instance().writeRes(srv->MKO_buf());
-					SetEvent(ITCObject::Instance().mainThreadStopExe);
-				}
-				break;
 				default:
 				{
 					QString name;
@@ -147,11 +141,14 @@ void mainExecThread::run()
 					if(head!="")
 					{
 						QString time = srv->time_stamp();
-						LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
+						if(logging)
+							LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
 						QVariant res = srv->dynamicCall(head.toAscii(),values);
-						instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
+						if(logging)
+							instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
 						ITCObject::Instance().writeRes(res);
 					}
+					logging = true;
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 			}	
@@ -202,7 +199,7 @@ void DialogExecThread::run()
 
 		if(!flag) break;
 
-		mainExecThread::exe();
+		ITCObject::Instance().getMainExecThread()->exe();
 
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"execFinishDM");
 	}
@@ -215,7 +212,6 @@ void DialogExecThread::stopThread()
 
 void AutoExecThread::run()
 {
-	
 	flag =true;
 	debug = false;
 	com_map = XMLReader::Instance().getCommands();
@@ -229,6 +225,9 @@ void AutoExecThread::run()
 	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",AutoExecThread::textToFile);
 	fs_map.insert("ОЖИДАНИЕ",AutoExecThread::waitTime);
 	fs_map.insert("ПРОПУСТИТЬ_НПК",AutoExecThread::skipNPK);
+	fs_map.insert("ПРЕОБРАЗОВАТЬ",AutoExecThread::convertTime);
+	fs_map.insert("ВОССТАНОВИТЬ",AutoExecThread::restoreVars);
+	fs_map.insert("ЗАПОМНИТЬ",AutoExecThread::storeVars);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 
@@ -239,7 +238,7 @@ void AutoExecThread::run()
 		LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
 	else
 		indicators = ind_reader.getIndicators();*/
-
+	vars_settings = new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat,this);
 	this_engine = new QScriptEngine() ;
 	setEngine(this_engine);
 	
@@ -344,11 +343,20 @@ void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QSt
 	paramProto.setProperty("head",header);
 	eng->globalObject().setProperty(name,eng->newFunction(fs,paramProto),flags);
 }
+void AutoExecThread::setVarValue(const QString& name,QVariant value)
+{
+	vars_settings->setValue(name,value);
+	vars_settings->sync();
+}
+QVariant AutoExecThread::getVarValue(const QString& name)
+{
+	return vars_settings->value(name,NULL);
+}
 
 
 QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
-	int n =ctx->argumentCount();
+	short n =ctx->argumentCount();
 	if(n==0)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
@@ -359,7 +367,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	int n =ctx->argumentCount();
+	short n =ctx->argumentCount();
 	if(n!=3)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 3)");
@@ -442,29 +450,27 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 
 QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::BINDBUFFER);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
-	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
-	return instruments::QVariantListToJsIntArray(ITCObject::Instance().readRes().toList(),
-			ITCObject::Instance().getAutoExecThread()->getEngine());
-
+	ITCObject::Instance().getMainExecThread()->setLogging(false);
+	return instruments::QVariantListToJsIntArray(instruments::exe_com("МКО_БУФЕР","MKO_buf()").toList(),eng);
 }
 QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
+	ITCObject::Instance().getMainExecThread()->setLogging(false);
 	QScriptValue params = ctx->callee().property("prototype");
-	return eng->newVariant(instruments::exe_com(params.property("name").toString(),params.property("head").toString(),QVariantList(),QString()));
+	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
 }
 QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
+	ITCObject::Instance().getMainExecThread()->setLogging(false);
 	QScriptValue params = ctx->callee().property("prototype");
 	QVariantList values;
 	values.push_back(ctx->argument(0).toVariant());
-	return eng->newVariant(instruments::exe_com(params.property("name").toString(),params.property("head").toString(),values,QString()));
+	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
 
 }
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 {
-	int n =ctx->argumentCount();
+	short n =ctx->argumentCount();
 	if(n!=2)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 2)");
@@ -486,7 +492,7 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 {
-	int n =ctx->argumentCount();
+	short n =ctx->argumentCount();
 	if(n!=2)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 2)");
@@ -509,10 +515,66 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	Sleep(map.value(k_str)*t);
 	return true;
 }
+QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
+{
+	short n =ctx->argumentCount();
+	if(n!=2)
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 2)");
+	else
+	{
+		QScriptValue sv_time = ctx->thisObject().property(ctx->argument(0).toString());
+		int time;
+		if(sv_time.isNumber())
+		{
+			time = sv_time.toInt32();
+			ctx->thisObject().setProperty(ctx->argument(1).toString(),QTime(time/60,time%60).toString("hh час mm мин"));
+			return true;
+		}
+		else
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: несоответствии типа входной переменной.");
+	}
+	return false;
+}
+
+QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
+{	
+	short n = ctx->argumentCount();
+	if(n!=1)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 1)");
+		return false;
+	}
+	foreach(QString name,ctx->argument(0).toVariant().toStringList())
+	{
+		QVariant val = ITCObject::Instance().getAutoExecThread()->getVarValue(name);
+		if(val.isNull())
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: Нет переменной "+name+"");
+			return false;
+		}
+		ctx->thisObject().setProperty(name,instruments::QVariantToScriptValue(val,eng));
+	}
+	return true;
+}
+
+QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
+{
+	short n = ctx->argumentCount();
+	if(n!=1)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 1)");
+		return false;
+	}
+
+	foreach(QString name,ctx->argument(0).toVariant().toStringList())
+		ITCObject::Instance().getAutoExecThread()->setVarValue(name,ctx->thisObject().property(name).toVariant());
+	return true;
+}
 QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
 {
 		return true;
 }
+
 DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
 											mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),

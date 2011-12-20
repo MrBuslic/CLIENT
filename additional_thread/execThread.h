@@ -49,7 +49,7 @@ typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 ///Описание набора режимов работы ГПИД
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,BINDBUFFER};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP};
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
@@ -86,7 +86,7 @@ class mainExecThread: public QThread
 	Q_OBJECT
 	
 public:
-
+	void setLogging(bool _logging){logging = _logging;}
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -106,7 +106,7 @@ public:
 	 *	\brief Исполнение директив
 	 *
 	 */
-	static void exe();
+	void exe();
 	/**
 	 *	\brief Завершение потока
 	 *
@@ -123,6 +123,7 @@ public:
 		return srv->time_stamp();
 	}
 private:
+	bool logging;
 	boost::shared_ptr<comappLib::MApplication> srv;
 	/**
 	 *	\brief Флаг выполнения потока
@@ -285,6 +286,9 @@ public:
 	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
 	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue convertTime(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue restoreVars(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Вкл(выкл) режима отладки
 	*	Выставляет флаг отладки
@@ -296,6 +300,8 @@ public:
 	*	\return Флаг отладки
 	*/
 	bool isDebug(){return debug;}
+	void setVarValue(const QString& name, QVariant value);
+	QVariant getVarValue(const QString& name);
 public slots:
 	///Обработка кнопок панели альтернативных решений продолжения исполнения командного файла
 	/**
@@ -344,6 +350,7 @@ private:
 	QVariantMap last_com;
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
+	QSettings* vars_settings;
 	QMap<QString,QStringList> indicators;
 	/**
 	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
