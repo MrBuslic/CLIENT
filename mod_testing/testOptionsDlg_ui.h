@@ -12,7 +12,7 @@ public:
 	QStringList wanted_list;
 	QStringList still_wanted_list;
 };
-typedef QList<ModuleDevice> DEVICE_LIST;
+typedef QHash<QString, ModuleDevice> DEVICE_LIST;
 class ModuleT
 {
 public:
@@ -109,7 +109,7 @@ public:
 					tmp_device.dev_name = tmp_list.at(0).toString();
 					tmp_device.wanted_list = tmp_list.at(1).toStringList();
 					tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
-					t_module.device_list.push_back(tmp_device);
+					t_module.device_list[tmp_list.at(0).toString()] = tmp_device;
 				}
 				t_module.dep_list = m_list.at(2).toStringList();
 				t_module.ini_dep_list = m_list.at(2).toStringList();
@@ -133,9 +133,9 @@ public:
 				tree_item->setText(0, m_list.at(0).toString());
 				host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
 				
-				for(int j = 0; j < devices_list.count(); j++)
+				for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
 				{
-					bool inactive_flag = !tmp_module.device_list.at(j).still_wanted_list.isEmpty();
+					bool inactive_flag = !dev_itr.value().still_wanted_list.isEmpty();
 					QTreeWidgetItem* item_child = new QTreeWidgetItem(tree_item);
 					if(!tmp_module.instr)
 					{
@@ -149,11 +149,11 @@ public:
 						item_child->setCheckState(0, inactive_flag?Qt::Unchecked:Qt::Checked);
 					}
 					if(inactive_flag)
-						item_child->setToolTip(0, QString("Требуется ")+tmp_module.device_list.at(j).still_wanted_list.join(", "));
+						item_child->setToolTip(0, QString("Требуется ")+dev_itr.value().still_wanted_list.join(", "));
 
-					item_child->setText(0, tmp_module.device_list.at(j).dev_name);
+					item_child->setText(0, dev_itr.key());
 					if(!inactive_flag)
-						host_widget->cur_opt_modules[m_list.at(0).toString()].append(tmp_module.device_list.at(j).dev_name);
+						host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());
 				}
 
 				items.append(tree_item);

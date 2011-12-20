@@ -197,7 +197,7 @@ public slots:
 			QTreeWidgetItem* item = root->child(i);
 			for(int j = 0; j < item->childCount(); j++)
 			{
-				if(!modules_list[item->text(0)].device_list.at(j).wanted_list.isEmpty())
+				if(!modules_list[item->text(0)].device_list[item->child(j)->text(0)].wanted_list.isEmpty())
 					item->child(j)->setDisabled(true);
 			}
 		}

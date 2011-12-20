@@ -74,23 +74,24 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 {
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 	QStringList option_items = _option.split(",", QString::SkipEmptyParts);
-	for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();option_itr++)
+	for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();++option_itr)
 	{
-		int mod_n = 0;
-		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!=modules_list.end();itr++)
+		for(int i = 0; i < root->childCount(); i++)
 		{
-			bool mod_flag = (itr.key() == *option_itr);
+			QTreeWidgetItem* item = root->child(i);
+			bool mod_flag = (item->text(0) == *option_itr);
 
-			int dev_n = 0;
-			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+			for(int j = 0; j < item->childCount(); j++)
 			{
-				if (mod_flag||(dev_itr->dev_name == *option_itr))
+				QTreeWidgetItem* child_item = item->child(j);
+				if (mod_flag||(child_item->text(0) == *option_itr))
 				{
+					DEVICE_LIST::iterator dev_itr = modules_list[item->text(0)].device_list.find(child_item->text(0));
 					if (added)
 					{
 						dev_itr->still_wanted_list.removeOne(_module);
 						if(dev_itr->still_wanted_list.isEmpty())
-							root->child(mod_n)->child(dev_n)->setDisabled(false);
+							child_item->setDisabled(false);
 
 					}
 					else
@@ -99,17 +100,15 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 						{
 							if(dev_itr->still_wanted_list.isEmpty())
 							{
-								root->child(mod_n)->child(dev_n)->setDisabled(true);
+								child_item->setDisabled(true);
 								if (full)
-									root->child(mod_n)->child(dev_n)->setCheckState(0, Qt::Unchecked);
+									child_item->setCheckState(0, Qt::Unchecked);
 							}
 							dev_itr->still_wanted_list.push_back(_module);
 						}
 					}
 				}
-				dev_n++;
 			}
-			mod_n++;
 		}
 	}
 	modules_list[_module].assigned_modules[_device] = _option;
