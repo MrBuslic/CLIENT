@@ -245,8 +245,10 @@ void DialogPage::save_btn_clicked()
 			saves->clear();
 			for(int i=0; i<commandQueue.count();i++)
 			{
-				QVariant val = commandQueue.at(i)->values;
-				saves->setValue(QString::number(i)+commandQueue.at(i)->com->name, val);
+				QVariantMap time_and_values;
+				time_and_values.insert("time",ui.getTimeDelay(i));
+				time_and_values.insert("values",commandQueue.at(i)->values);
+				saves->setValue(QString::number(i)+commandQueue.at(i)->com->name, time_and_values);
 			}
 
 			saves->sync();
@@ -265,16 +267,19 @@ void DialogPage::load_btn_clicked()
 		QSettings* loads = new QSettings(fileName,QSettings::IniFormat,this);
 		LOGSMODEL::Instance().setPath("ДИАЛОГ",QFileInfo(fileName).absoluteDir().path());
 
-
-		foreach(QString key,loads->allKeys())
+		QStringList keys = loads->allKeys();
+		for(int i =0;i<keys.count();i++)
 		{
 			CCommand* prc = new CCommand;
-			prc->values = loads->value(key).toList();
-			key = key.remove(0,1);
-			prc->com = ui.find_command(key,ui.getModules());
-			prc->time_delay =0;
-			ui.addCommandToQueue(key);
+			QVariantMap time_and_values = loads->value(keys[i]).toMap();
+			prc->values = time_and_values.value("values").toList();
+			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
+			keys[i] = keys[i].remove(0,1);
+			prc->com = ui.find_command(keys[i],ui.getModules());
+			prc->time_delay = time;
+			ui.addCommandToQueue(keys[i]);
 			commandQueue.push_back(prc);
+			ui.resetCommandStatus(i,time);
 		}
 	}
 }
