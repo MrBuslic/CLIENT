@@ -4,7 +4,7 @@
 
 
 
-TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false)
+TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false),confirmed(false)
 {
 	setFont(instruments::firstFont());
 	//setWindowFlags(Qt::Dialog|Qt::CustomizeWindowHint|Qt::WindowTitleHint);
@@ -42,8 +42,6 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 
 	new QShortcut(QKeySequence("Ctrl+A"),addButton,SIGNAL(clicked()));
 	new QShortcut(QKeySequence("Ctrl+D"),removeButton,SIGNAL(clicked()));
-	
-	connect(this,SIGNAL(rejected()),this,SLOT(setReturnData()));
 }
 
 void TableForDelegate::setReturnData()
@@ -127,6 +125,7 @@ void TableForDelegate::setReturnData()
 	if(instruments::makeParamInputCriticalMsg(ret_values))
 	{
 		tv_model->clear();
+		confirmed = true;
 		accept();
 	}
 	setEnabled(true);

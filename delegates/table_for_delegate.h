@@ -30,7 +30,9 @@ public:
 	*/
 	void setData(com_param* param, const QVariant& value);
 	void setMaskMode(QString c_val,com_param* param,QVariant value);
+	bool isConfirmed(){return confirmed;}
 private:
+	bool confirmed;
 	bool checkValuesInMaskMode();
 	QStringList convertIntToHexString(QVariantList in_list);
 	QList<com_param*> mask_param_list;

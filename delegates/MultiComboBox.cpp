@@ -12,7 +12,7 @@
 MultiComboBox::MultiComboBox(QWidget* parent): QComboBox(parent),defaultItemsCount(0)
 {
     splitter = "|";
-    view()->viewport()->installEventFilter(this);
+//    view()->viewport()->installEventFilter(this);
     selectModel = new QItemSelectionModel(model());
     view()->setSelectionModel(selectModel);
     view()->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -98,4 +98,10 @@ QString MultiComboBox::getSplitter()
 {
 	return splitter;
 }
-
+void MultiComboBox::setSelectionMode(SelectionMode mode)
+{
+	if(mode == SelectionMode::Multi)
+		view()->viewport()->installEventFilter(this);
+	else
+		view()->viewport()->installEventFilter(this->parent());
+}

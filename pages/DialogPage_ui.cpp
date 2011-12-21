@@ -484,18 +484,19 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 	else
 		tbl->setData(param,value);
 	tbl->exec();
+
 	QVariant ret_val = tbl->returnData();
 	QModelIndex index = param_table->currentIndex();
-	if(ret_val.toList().count()==0)
+	if(ret_val.toList().count()==0 && tbl->isConfirmed())
 	{
 		multidelegate->setData(param_model,"",index);
 		param_model->setData(index,"",Qt::EditRole);
 	}
-	else
-	{
-		multidelegate->setData(param_model,ret_val,index);
-		param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
-	}
+	else if(tbl->isConfirmed())
+		{
+			multidelegate->setData(param_model,ret_val,index);
+			param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
+		}
 }
 void DialogPage_ui::setCommandEnable(int row)
 {

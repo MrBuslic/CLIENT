@@ -29,6 +29,8 @@ public:
 	*	\param _splitter - разделитель
 	*/
 	void setSplitter(QString _splitter);
+	enum SelectionMode {Single,Multi};
+	void setSelectionMode(SelectionMode mode);
 protected:
 	/**
 	 *	\brief Фильтр событий
