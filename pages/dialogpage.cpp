@@ -353,3 +353,11 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 	}
 	return QWidget::eventFilter(obj, ev);
 }
+
+void DialogPage::changeModulesListMode()
+{
+	QListView::ViewMode mode(QListView::IconMode);
+	if(ui.currentModulesListMode() == QListView::IconMode)
+		mode = QListView::ListMode;
+	ui.setModulesListMode(mode);
+}

@@ -182,6 +182,8 @@ public:
 	void showTable(com_param* param,QVariant value,QString control_val);
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
+	void setModulesListMode(QListView::ViewMode mode);
+	QListView::ViewMode currentModulesListMode(){return modules_list->viewMode();}
 private:
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
@@ -195,6 +197,7 @@ private:
 	QItemSelectionModel* modules_tree_selection_model;
 	///Имя текущей команды
 	QLabel *name_lab;
+	QPushButton* chg_listview_mode_btn;
 	///Указатель на текущую директиву
 	Command* current_command;
 	///Вектор указателей на модули
@@ -248,8 +251,10 @@ private:
 	*	\param module - указатель на модуль 
 	*/
 	void renew_list(Module* module);
+	void makeModulesListItem(QString text,QString icon_path);
 	///Список модулей
 	QListView* modules_list;
 	///Дерево модулей
     QTreeView* modules_tree;
+	bool listIconMode;
 };	

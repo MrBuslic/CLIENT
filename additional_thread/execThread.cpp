@@ -373,9 +373,15 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 3)");
 		return false;
 	}
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, ctx->argument(0).toString()),Q_ARG(QString, ctx->argument(1).toString()),Q_ARG(QString, ctx->argument(2).toString()));
+	QString text = ctx->argument(0).toString();
+	QString name = ctx->argument(1).toString();
+	QString reg_limit = ctx->argument(2).toString();
+	LOGSMODEL::Instance().addProtocol("Выполняется оператор ВВЕСТИ(\""+text+"\",\""+name+"\",\""+reg_limit+"\")");
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, text),Q_ARG(QString, name),Q_ARG(QString, reg_limit));
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
-	ctx->thisObject().setProperty(ctx->argument(1).toString(),ITCObject::Instance().readRes().toString());
+	QVariant res = ITCObject::Instance().readRes();
+	ctx->thisObject().setProperty(ctx->argument(1).toString(),eng->newVariant(res));
+	LOGSMODEL::Instance().addProtocol("Было введено "+res.toString());
 	//eng->globalObject().setProperty(ctx->argument(1).toString(),res.toString());
 	
 	return true;
