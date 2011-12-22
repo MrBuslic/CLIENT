@@ -11,7 +11,7 @@ namespace mn = mongo;
 void LogCopyThread::run()
 {
 	lastError.clear();
-	QString protFullPath = QString(QCoreApplication::applicationDirPath()+"\\"+instruments::logsPath()).replace("/","\\");
+	QString protFullPath = QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath()).replace("/","\\");
 	while(files.count()!=0)
 	{
 		MyRemoteFile tmp_f = files.takeFirst();
@@ -127,7 +127,7 @@ void DBMClass::checkFiles()
 
 			if(!QFile::exists(protFullPath+"\\"+fname) || download_files.contains(protFullPath+"\\"+fname))
 			{
-				download_files.push_back(protFullPath+"\\"+fname);
+				download_files.push_back(QString(protFullPath+"\\"+fname).replace("/","\\"));
 				lc_th.setHostLogFilePath(host,fname);
 				if(!lc_th.isRunning())
 					lc_th.start();

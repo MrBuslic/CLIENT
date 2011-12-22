@@ -1,7 +1,7 @@
 #include "logs_model.h"
 
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
-										addedProtocolsCount(0),limitVirtualRows(50)
+										addedProtocolsCount(0),limitVirtualRows(2000),paused(false)
 {
 	db = new DBMClass;
 	mutex = new QMutex();
@@ -46,14 +46,15 @@ int Logs_Model::rowCount(const QModelIndex &parent) const
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
+	QString row_index = QString::number(index.row())+":  ";
 	if(role != Qt::DisplayRole)
 		return QVariant();
 	else
 	{
 		if(protocolType)
-			return protocols.at(index.row());
+			return row_index+protocols.at(index.row());
 		else
-			return logs.at(index.row());
+			return row_index+logs.at(index.row());
 	}
 }
 
@@ -74,27 +75,32 @@ void Logs_Model::saveProtocolsToFile()
 
 void Logs_Model::addLog(const QString& value)
 {
+	emit layoutAboutToBeChanged();
 	addedLogsCount++;
 	log_file->write("\n"+value.toUtf8());
 	if(addedLogsCount==limitVirtualRows)
 		saveLogsToFile();
 	logs.append(value);
-	if(logs.count()>2000)
+	if(logs.count()>limitVirtualRows)
 		logs.removeAt(0);
-	this->reset();
-	emit logsLineAdded(value);
+	emit layoutChanged();
+		//insertRow(logs.count());
 }
 void Logs_Model::addProtocol(const QString& value)
 {
+	emit layoutAboutToBeChanged();
 	addedProtocolsCount++;
 	protocol_file->write("\n"+value.toUtf8());
 	if(addedProtocolsCount==limitVirtualRows)
 		saveProtocolsToFile();
 	protocols.append(value);
-	if(protocols.count()>2000)
+	if(protocols.count()>limitVirtualRows)
 		protocols.removeAt(0);
-	this->reset();
-	emit protocolsLineAdded(value);
+	emit layoutChanged();
+	//if(!paused&&protocolType)
+		//insertRow(protocols.count());
+		//this->reset();
+	//emit protocolsLineAdded(value);
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
@@ -162,3 +168,4 @@ void Logs_Model::setPath(QString key, QString path)
 	path_settings->setValue(key,path);
 	path_settings->sync();
 }
+

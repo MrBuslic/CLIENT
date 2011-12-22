@@ -53,9 +53,3 @@ void init_dialog::test_result(QString module, QString device, QString Msg)
 	ui.NthTestFinished(++N,Msg);
 	LOGSMODEL::Instance().addLog(Msg);
 }
-
-void init_dialog::updateStatusLabel(QString text)
-{
-	ui.setLogLabelText(text);
-	QApplication::processEvents();
-}

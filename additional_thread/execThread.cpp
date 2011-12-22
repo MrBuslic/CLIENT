@@ -214,7 +214,9 @@ void AutoExecThread::run()
 {
 	flag =true;
 	debug = false;
+
 	com_map = XMLReader::Instance().getCommands();
+
 	fs_map.insert("ДИАЛОГ",AutoExecThread::toDialog);
 	fs_map.insert("ВЫХОД",AutoExecThread::exit);
 	fs_map.insert("СТОП",AutoExecThread::stop);
@@ -229,7 +231,6 @@ void AutoExecThread::run()
 	fs_map.insert("ВОССТАНОВИТЬ",AutoExecThread::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",AutoExecThread::storeVars);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
-	com_map = XMLReader::Instance().getCommands();
 
 	IndicatorsReader ind_reader;
 	if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))

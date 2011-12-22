@@ -100,7 +100,7 @@ QString MultiComboBox::getSplitter()
 }
 void MultiComboBox::setSelectionMode(SelectionMode mode)
 {
-	if(mode == SelectionMode::Multi)
+	if(mode == Multi)
 		view()->viewport()->installEventFilter(this);
 	else
 		view()->viewport()->installEventFilter(this->parent());

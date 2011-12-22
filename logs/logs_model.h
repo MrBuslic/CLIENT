@@ -88,6 +88,7 @@ public:
 	bool getProtocolType();
 	QString getPath(QString key){return path_settings->value(key).toString();}
 	void setPath(QString key, QString path);
+	void setPause(bool _paused){paused = _paused;}
 public slots:
 		/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -117,6 +118,7 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
+	bool paused;
 	QSettings* path_settings;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex* mutex;
@@ -154,7 +156,7 @@ signals:
 	*	\brief Сигнал добавления строки в журнал
 	*	\param line - добавленная строка
 	*/
-	void logsLineAdded(QString line);
+	void logsLineAdded(const QModelIndex& index);
 	/**
 	*	\brief Сигнал добавления строки в протокол
 	*	\param line - добавленная строка

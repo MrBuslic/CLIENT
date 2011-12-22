@@ -53,6 +53,7 @@ void LogWindow::changeProtocolType(int i)
 
 void LogWindow::changeScrollMode()
 {
+	LOGSMODEL::Instance().setPause(scrolling);
 	scrolling=!scrolling;
 	if(scrolling)
 	{	
@@ -94,6 +95,8 @@ void LogWindow::saveLogs()
 LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
+	//setWrapping(true);
+	setWordWrap(true);
 	setToolTip("Окно сообщений.");
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
@@ -103,8 +106,11 @@ LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 	setModel(proxyModel);
 
 	setFlow(QListView::TopToBottom);
-	connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(scrollListToBot()));
-	connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),this,SLOT(scrollListToBot()));
+	QTimer* timer = new QTimer();
+	timer->setInterval(100);
+	connect(timer,SIGNAL(timeout()),this,SLOT(scrollListToBot()));
+	timer->start();
+	//connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QModelIndex)),this,SLOT(update(QModelIndex)));
 
 }
 void LogView::scrollListToBot()

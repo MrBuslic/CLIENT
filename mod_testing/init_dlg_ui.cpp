@@ -52,7 +52,6 @@ void init_dlg_ui::setUpDialog()
 	v_layout->addWidget(progressBar);
 	v_layout->addWidget(status_lab);
 	v_layout->addLayout(h_layout);
-	QObject::connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QString)),host_widget,SLOT(updateStatusLabel(QString)));
 }
 
 void init_dlg_ui::TestStarted(int num_modules)
@@ -77,6 +76,8 @@ void init_dlg_ui::NthTestFinished(int N,QString msg)
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
 	}
 	progressBar->setValue(N);
+	setLogLabelText(msg);
+	QApplication::processEvents();
 }
 void init_dlg_ui::deleteInitBtn()
 {
