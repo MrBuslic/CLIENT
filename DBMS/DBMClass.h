@@ -34,7 +34,7 @@ private:
 	QList<MyRemoteFile> files;
 signals:
 	void fileDownloadError(QString err_msg,QString fileName);
-	void fileDownloadFinished(QString fileName);
+	void fileDownloadFinished(QString path,QString fileName);
 };
 class DBMClass : public QObject
 {
@@ -65,7 +65,7 @@ public slots:
 	void reconfigRS(QStringList db_servers);
 signals:
 	void dbError(QString db_err);
-	void updateFilesList(QString fileName);
+	void updateFilesList(QString path,QString fileName);
 };
 
 

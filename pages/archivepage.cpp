@@ -58,22 +58,25 @@ ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 
 	ui.setUpDialog();
 	
-	connect(LOGSMODEL::Instance().db,SIGNAL(updateFilesList(QString)),this,SLOT(updateList(QString)));
-	connect(parent,SIGNAL(updateArchiveList(QString)),this,SLOT(updateList(QString)));
+	connect(LOGSMODEL::Instance().db,SIGNAL(updateFilesList(QString,QString)),this,SLOT(appendFileToList(QString,QString)));
+	connect(parent,SIGNAL(updateArchiveList()),this,SLOT(updateList()));
 	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);
 	Loki::Field<1>(w_list.back()) = 1;
 }
 
-void ArchivePage::updateList(QString fileName)
+void ArchivePage::updateList()
 {
-	if(fileName!="")
-		LOGSMODEL::Instance().db->fileDownLoaded(fileName);
 	ui.updateFilesList();
 }
 void ArchivePage::setQuery(QString query)
 {
 	ui.setQuery(query);
 	ui.updateFilesList();
+}
+void ArchivePage::appendFileToList(QString path,QString fileName)
+{
+	LOGSMODEL::Instance().db->fileDownLoaded(path+"\\"+fileName);
+	ui.appendFileToList(fileName);
 }

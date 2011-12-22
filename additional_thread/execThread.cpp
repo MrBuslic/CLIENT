@@ -137,7 +137,8 @@ void mainExecThread::run()
 					QString head;
 					QVariantList values;
 					QString show_values;
-					ITCObject::Instance().readStructure(name,head,values,show_values);
+					bool logging;
+					ITCObject::Instance().readStructure(name,head,values,show_values,logging);
 					if(head!="")
 					{
 						QString time = srv->time_stamp();
@@ -148,7 +149,6 @@ void mainExecThread::run()
 							instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
 						ITCObject::Instance().writeRes(res);
 					}
-					logging = true;
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 			}	
@@ -215,8 +215,6 @@ void AutoExecThread::run()
 	flag =true;
 	debug = false;
 
-	com_map = XMLReader::Instance().getCommands();
-
 	fs_map.insert("ДИАЛОГ",AutoExecThread::toDialog);
 	fs_map.insert("ВЫХОД",AutoExecThread::exit);
 	fs_map.insert("СТОП",AutoExecThread::stop);
@@ -231,6 +229,7 @@ void AutoExecThread::run()
 	fs_map.insert("ВОССТАНОВИТЬ",AutoExecThread::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",AutoExecThread::storeVars);
 	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
+	com_map = XMLReader::Instance().getCommands();
 
 	IndicatorsReader ind_reader;
 	if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
@@ -277,7 +276,7 @@ void AutoExecThread::resume()
 }
 void AutoExecThread::restartLC()
 {
-	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),last_com.value("show_values").toString());
+	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),last_com.value("show_values").toString(),true);
 	resume();
 }
 
@@ -332,7 +331,7 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 
 	ITCObject::Instance().getAutoExecThread()->setAutoModeLC(name,head,values,show_values);
 
-	QVariant res = instruments::exe_com(name,head,values,show_values);
+	QVariant res = instruments::exe_com(name,head,values,show_values,true);
 
 	return res.toBool();
 }
@@ -368,12 +367,12 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 }
 QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n =ctx->argumentCount();
+	/*short n =ctx->argumentCount();
 	if(n!=3)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 3)");
 		return false;
-	}
+	}*/
 	QString text = ctx->argument(0).toString();
 	QString name = ctx->argument(1).toString();
 	QString reg_limit = ctx->argument(2).toString();
@@ -443,8 +442,10 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 			connectFunctionToEngine(_engine,i.key(),tmp_list.takeFirst(),AutoExecThread::writeProperty,QScriptValue::PropertySetter);
 	}
 	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end();i++)
+	{
+		QString ff = i.key();
 		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
-
+	}
 	for(str_map::iterator i=com_map.begin();i!=com_map.end();i++)
 	{
 		if(!fs_map.contains(i.key()))
@@ -457,18 +458,15 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 
 QScriptValue AutoExecThread::getMkoBuf(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getMainExecThread()->setLogging(false);
 	return instruments::QVariantListToJsIntArray(instruments::exe_com("МКО_БУФЕР","MKO_buf()").toList(),eng);
 }
 QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getMainExecThread()->setLogging(false);
 	QScriptValue params = ctx->callee().property("prototype");
 	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
 }
 QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getMainExecThread()->setLogging(false);
 	QScriptValue params = ctx->callee().property("prototype");
 	QVariantList values;
 	values.push_back(ctx->argument(0).toVariant());
@@ -545,6 +543,9 @@ QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 {	
+	QString param_values;
+	QScriptValue sc_val;
+	QVariant val;
 	short n = ctx->argumentCount();
 	if(n!=1)
 	{
@@ -553,28 +554,39 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	foreach(QString name,ctx->argument(0).toVariant().toStringList())
 	{
-		QVariant val = ITCObject::Instance().getAutoExecThread()->getVarValue(name);
+		val = ITCObject::Instance().getAutoExecThread()->getVarValue(name);
 		if(val.isNull())
 		{
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: Нет переменной "+name+"");
 			return false;
 		}
-		ctx->thisObject().setProperty(name,instruments::QVariantToScriptValue(val,eng));
+		sc_val = instruments::QVariantToScriptValue(val,eng);
+		ctx->thisObject().setProperty(name,sc_val);
+		param_values+=name+" = "+instruments::QScriptValueToString(sc_val)+",";
 	}
+	param_values.chop(1);
+	LOGSMODEL::Instance().addProtocol("Операция восстановления значений: "+param_values);
 	return true;
 }
 
 QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 {
+	QString param_values;
+	QScriptValue sc_val;
 	short n = ctx->argumentCount();
 	if(n!=1)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 1)");
 		return false;
 	}
-
 	foreach(QString name,ctx->argument(0).toVariant().toStringList())
-		ITCObject::Instance().getAutoExecThread()->setVarValue(name,ctx->thisObject().property(name).toVariant());
+	{
+		sc_val = ctx->thisObject().property(name);
+		ITCObject::Instance().getAutoExecThread()->setVarValue(name,sc_val.toVariant());
+		param_values+=name+" = "+instruments::QScriptValueToString(sc_val)+",";
+	}
+	param_values.chop(1);
+	LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
 	return true;
 }
 QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
@@ -611,7 +623,7 @@ void DataStructure::setUserThreadMode(th_mode md)
 		LOGSMODEL::Instance().addProtocol("Текущий режим: диалоговый.");
 }
 
-void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values,QString _show_values)
+void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values,QString _show_values,bool _logging)
 {
 	mutex.lock();
 	
@@ -619,10 +631,11 @@ void DataStructure::writeStructure(QString _name, QString _head, QVariantList _v
 	head = _head; 
 	values = _values;
 	show_values = _show_values;
+	logging = _logging;
 
 	mutex.unlock();
 }
-void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values)
+void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values,bool& _logging)
 {
 	mutex.lock();
 	
@@ -630,6 +643,7 @@ void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _
 	_head = head;
 	_values = values;
 	_show_values = show_values;
+	_logging = logging;
 
 	mutex.unlock();
 }

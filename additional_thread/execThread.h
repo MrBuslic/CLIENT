@@ -86,7 +86,6 @@ class mainExecThread: public QThread
 	Q_OBJECT
 	
 public:
-	void setLogging(bool _logging){logging = _logging;}
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -123,7 +122,6 @@ public:
 		return srv->time_stamp();
 	}
 private:
-	bool logging;
 	boost::shared_ptr<comappLib::MApplication> srv;
 	/**
 	 *	\brief Флаг выполнения потока
@@ -448,14 +446,14 @@ public:
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
-	void writeStructure(QString _name, QString _head, QVariantList _values, QString _show_values);
+	void writeStructure(QString _name, QString _head, QVariantList _values, QString _show_values,bool _logging);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
 	 */
-	void readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values);
+	void readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values,bool& _logging);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -569,6 +567,7 @@ private:
 	QString show_values;
 	///Полное имя командного файла
 	QString filePath;
+	bool logging;
 	/**
 	 *	\brief Запись информации состояний устройств в файл
 	 *  Запись осуществляется смене состояния хотя бы одним устройством

@@ -111,7 +111,7 @@ namespace instruments{
 	*	\param log_str - строка с именем директивы и её значения параметров
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values=QVariantList(),const QString& show_values=QString());
+	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values=QVariantList(),const QString& show_values=QString(), bool logging=false);
 	/**
 	*	\brief Выполнение директивы в ГПИД
 	*	\param name - имя
@@ -172,6 +172,7 @@ namespace instruments{
 	*	\return Данные в формате скрипта
 	*/
 	QScriptValue QVariantToScriptValue(QVariant val,QScriptEngine* eng);
+	QString QScriptValueToString(QScriptValue val);
 	QString getMyCurrentIP();
 	QString logsPath();
 	QGraphicsDropShadowEffect* getTextShadowEffect();

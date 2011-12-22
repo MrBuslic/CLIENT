@@ -16,8 +16,8 @@ void LogCopyThread::run()
 	{
 		MyRemoteFile tmp_f = files.takeFirst();
 		QString err_msg;
-		QString in_path = "\\\\"+tmp_f.getHostDir()+"\\"+tmp_f.getFileName()+"" ;
-		QString out_path = ""+protFullPath+"\\"+tmp_f.getFileName()+"";
+		QString in_path = "\\\\"+tmp_f.getHostDir()+"\\"+tmp_f.getFileName();
+		QString out_path = protFullPath+"\\"+tmp_f.getFileName();
 		CopyFile(in_path.utf16(),out_path.utf16(),false);
 		DWORD dw = GetLastError();
 		LPVOID lpMsgBuf;
@@ -28,14 +28,14 @@ void LogCopyThread::run()
 			emit fileDownloadError(err_msg,tmp_f.getFileName());
 		}
 		else
-			emit fileDownloadFinished(protFullPath+"\\"+tmp_f.getFileName());
+			emit fileDownloadFinished(protFullPath,tmp_f.getFileName());
 	}
 }
 DBMClass::DBMClass(QObject* parent):
 	QObject(parent),
-	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath().replace("/","\\")))
+	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath()).replace("/","\\"))
 {
-   	connect(&lc_th,SIGNAL(fileDownloadFinished(QString)),this,SIGNAL(updateFilesList(QString)));
+   	connect(&lc_th,SIGNAL(fileDownloadFinished(QString,QString)),this,SIGNAL(updateFilesList(QString,QString)));
 	connect(&lc_th,SIGNAL(fileDownloadError(QString,QString)),this,SLOT(removeFileFromDB(QString,QString)));
 	
 }
@@ -125,9 +125,9 @@ void DBMClass::checkFiles()
 			fname = tr(bo.getStringField("fileName"));
 			QString host = tr(bo.getStringField("host")).remove(QRegExp(":.*"))+ "\\" + tr(bo.getStringField("protInternalPath"));
 
-			if(!QFile::exists(protFullPath+"\\"+fname) || download_files.contains(protFullPath+"\\"+fname))
+			if(!QFile::exists(protFullPath+"\\"+fname) && !download_files.contains(protFullPath+"\\"+fname))
 			{
-				download_files.push_back(QString(protFullPath+"\\"+fname).replace("/","\\"));
+				download_files.push_back(protFullPath+"\\"+fname);
 				lc_th.setHostLogFilePath(host,fname);
 				if(!lc_th.isRunning())
 					lc_th.start();

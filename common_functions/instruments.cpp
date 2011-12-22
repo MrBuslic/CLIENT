@@ -210,9 +210,9 @@ QString instruments::readFile(const QString& fileName)
 	file.close();
 	return fileText;
 }
-QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values,const QString& show_values) 
+QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values, const QString& show_values, bool logging) 
 {	
-	ITCObject::Instance().writeStructure(name,head,values,show_values);
+	ITCObject::Instance().writeStructure(name,head,values,show_values,logging);
 	ITCObject::Instance().getMainExecThread()->exe();
 
 	return ITCObject::Instance().readRes();
@@ -344,4 +344,12 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
 	effect->setColor(Qt::white);
 	effect->setOffset(0,0);
 	return effect;
+}
+
+QString instruments::QScriptValueToString(QScriptValue val)
+{
+	if(val.isArray())
+		return instruments::variantListToString(val.toVariant().toList());
+	else
+		return val.toString();
 }

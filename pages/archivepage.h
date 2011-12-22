@@ -30,8 +30,9 @@ public:
 private:
 	ArchivePage_ui ui;
 public slots:
+	void appendFileToList(QString path,QString fileName);
 	void setQuery(QString query);
-	void updateList(QString fileName);
+	void updateList();
 };
 
 #endif

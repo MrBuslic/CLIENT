@@ -51,10 +51,18 @@ void ArchivePage_ui::updateFilesList()
 	prot_list_model->clear();
 	foreach(QString fileName,LOGSMODEL::Instance().db->getFilesName("{"+query+"}"))
 	{
-		QStandardItem* tmp_item = new QStandardItem(fileName.remove(protocolpath+"/"));
+		QStandardItem* tmp_item = new QStandardItem(fileName.remove(protocolpath+"\\"));
 		
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		prot_list_model->appendRow(tmp_item);
 	}
 }
 
+void ArchivePage_ui::appendFileToList(QString fileName)
+{
+	QStandardItem* tmp_item = new QStandardItem(fileName);
+		
+	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	prot_list_model->appendRow(tmp_item);
+	prot_list_model->sort(0,Qt::SortOrder::DescendingOrder);
+}

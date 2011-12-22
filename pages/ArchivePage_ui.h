@@ -12,6 +12,7 @@ public:
 	void updateFilesList();
 	void setQuery(QString _query){query = _query;}
 	void removeFromQuery(QString remove_str){query.remove(remove_str);}
+	void appendFileToList(QString fileName);
 private:
 	QString query;
 	QString protocolpath;

@@ -30,7 +30,7 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	if(current->text()==instruments::autoPN())//||current->text()==instruments::dialPN())
 		emit updateTree();
 	if(current->text()==instruments::archPN())//||current->text()==instruments::dialPN())
-		emit updateArchiveList("");
+		emit updateArchiveList();
 }
 void ConfigDialog::toPage(QString pageName)
 {

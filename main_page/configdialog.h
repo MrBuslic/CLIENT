@@ -27,7 +27,7 @@ signals:
 	/*
 	* \brief Сигнал обновления архивов
 	*/
-	void updateArchiveList(const QString& tmp);
+	void updateArchiveList();
 	/*
 	* \brief Сигнал обновления списка ИОК
 	*/

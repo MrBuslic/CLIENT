@@ -63,7 +63,7 @@ void DialogPage::executionCommand()
 	QStringList param_type_list;
 	CCommand prc = *commandQueue.at(ec_ind);
 	ui.changeCommandstatus(ec_ind,true,prc.time_delay);
-	ITCObject::Instance().writeStructure(prc.com->name,prc.com->header,prc.values,prc.show_values);
+	ITCObject::Instance().writeStructure(prc.com->name,prc.com->header,prc.values,prc.show_values,true);
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 

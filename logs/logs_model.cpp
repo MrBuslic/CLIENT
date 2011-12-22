@@ -84,7 +84,6 @@ void Logs_Model::addLog(const QString& value)
 	if(logs.count()>limitVirtualRows)
 		logs.removeAt(0);
 	emit layoutChanged();
-		//insertRow(logs.count());
 }
 void Logs_Model::addProtocol(const QString& value)
 {
@@ -97,10 +96,7 @@ void Logs_Model::addProtocol(const QString& value)
 	if(protocols.count()>limitVirtualRows)
 		protocols.removeAt(0);
 	emit layoutChanged();
-	//if(!paused&&protocolType)
-		//insertRow(protocols.count());
-		//this->reset();
-	//emit protocolsLineAdded(value);
+	emit protocolsLineAdded(value);
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
