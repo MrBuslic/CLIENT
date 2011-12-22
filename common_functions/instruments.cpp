@@ -27,7 +27,12 @@ QString instruments::variantListToString(const QVariantList& list)
 					ret_str+=list.at(i).toMap().values().at(0).toString();
 			}
 			else
-				ret_str+=list.at(i).toString();
+			{
+				QString tmp_str;
+				if(list.at(i).type()==QVariant::String)
+					tmp_str = "\"";
+				ret_str+=(tmp_str+list.at(i).toString()+tmp_str);
+			}
 		ret_str+=",";
 	}
 	if(list.count()>0)
@@ -351,5 +356,17 @@ QString instruments::QScriptValueToString(QScriptValue val)
 	if(val.isArray())
 		return instruments::variantListToString(val.toVariant().toList());
 	else
-		return val.toString();
+	{
+		QString ret_val = val.toString();
+		if(val.isNumber())
+		{
+			bool isValid;
+			int int_val = ret_val.toInt(&isValid);
+			if(isValid)
+				return "0x"+QString::number(int_val,16).toUpper();
+		}
+		if(val.isString())
+			return "\""+ret_val+"\"";
+		return ret_val;
+	}
 }

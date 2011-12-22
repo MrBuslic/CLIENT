@@ -346,10 +346,9 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		appDir.mkdir(protPath);
 
 	QFile file(fileName);
-	file.open(QIODevice::WriteOnly);
-	QTextStream out(&file);
+	file.open(QIODevice::WriteOnly | QIODevice::Text);
 	while(dataListForProtocol.count()>0)
-		out<<dataListForProtocol.takeFirst()+"\n\r";
+		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
 	file.close();
 	ui.addProtocolToTree(processPath,tmp_str);
 	QString str("{");

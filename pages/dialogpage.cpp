@@ -227,16 +227,9 @@ void DialogPage::save_btn_clicked()
 		if(fileName.right(2)=="js")
 		{
 			QFile file(fileName);
-			file.open(QIODevice::WriteOnly);
-			QTextStream out(&file);
-			out.setCodec("UTF-8");
-			QString str;
+			file.open(QIODevice::WriteOnly | QIODevice::Text);
 			for(int i=0; i<commandQueue.count();i++)
-			{
-				str += commandQueue[i]->com->name+"("+commandQueue[i]->show_values;
-				str.push_back(");\n");
-			}
-			out<<str;
+				file.write(QString(commandQueue[i]->com->name+"("+commandQueue[i]->show_values+");\n").toUtf8());
 			file.close();
 		}
 		else

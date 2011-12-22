@@ -48,23 +48,7 @@ public slots:
 	/**
 	*	\brief Проверка введенных данных заданному шаблону
 	*/
-	bool checkText()
-	{
-		QRegExp rx("^[0][x].*");
-		int base; 
-		rx.exactMatch(text()) ? base =	16 : base = 10;
-		value = text().toInt(&isValid,base);
-		if(!isValid || value<minVal || value>maxVal)
-		{
-			setText(QString::number(minVal));
-			QMessageBox::critical(0,"Ошибка ввода данных","Ограничения: от "
-									+QString::number(minVal)+" до "+QString::number(maxVal));
-			value = minVal;
-			return false;
-		}
-		else
-			return true;
-	}
+	bool checkText();
 };
 
 /**

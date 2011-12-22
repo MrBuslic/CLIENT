@@ -3,6 +3,26 @@
 #include "../common_functions/instruments.h"
 #include <windows.h>
 
+
+bool HexLineEdit::checkText()
+{
+	QRegExp rx("^[0][x].*");
+	int base; 
+	rx.exactMatch(text()) ? base =	16 : base = 10;
+	value = text().toInt(&isValid,base);
+	if(!isValid || value<minVal || value>maxVal)
+	{
+		setText("0x"+QString::number(minVal,16));
+		QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Ограничения: от 0x"+QString::number(minVal,16)+" до 0x"+QString::number(maxVal,16));
+		msg.setFont(instruments::firstFont());
+		msg.exec();
+		value = minVal;
+		return false;
+	}
+	else
+		return true;
+}
+
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
                           const QModelIndex &index) const
 {	
