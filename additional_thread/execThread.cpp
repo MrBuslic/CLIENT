@@ -359,15 +359,19 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	/*short n =ctx->argumentCount();
-	if(n!=3)
+	short n =ctx->argumentCount();
+	if(n<2||n>4)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" вместо 3)");
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неверное количество входных параметров("+QString::number(n)+" минимальное количество 2 без условия и 3 с условием)");
 		return false;
-	}*/
+	}
 	QString text = ctx->argument(0).toString();
 	QString name = ctx->argument(1).toString();
-	QString reg_limit = ctx->argument(2).toString();
+	QString reg_limit;
+	if(n!=3)
+		reg_limit = "1;";
+	else
+		 reg_limit = ctx->argument(2).toString();
 	LOGSMODEL::Instance().addProtocol("Выполняется оператор ВВЕСТИ(\""+text+"\",\""+name+"\",\""+reg_limit+"\")");
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"inputValue",Qt::QueuedConnection,Q_ARG(QString, text),Q_ARG(QString, name),Q_ARG(QString, reg_limit));
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);

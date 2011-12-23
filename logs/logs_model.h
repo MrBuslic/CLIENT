@@ -86,11 +86,25 @@ public:
 	*	\return Тип выводимых сообщений
 	*/
 	bool getProtocolType();
+	/**
+	*	\brief Возвращает путь до директории по имени
+	*	\param key - имя пути
+	*	\return Путь до требуемой директории
+	*/
 	QString getPath(QString key){return path_settings->value(key).toString();}
+	/**
+	*	\brief Записывает путь до директории под заданным именем
+	*	\param key - имя
+	*	\param path - путь до директории
+	*/
 	void setPath(QString key, QString path);
+	/**
+	*	\brief Останавливает выдачу сообщений на экран
+	*	\param _paused - флаг паузы
+	*/
 	void setPause(bool _paused){paused = _paused;}
 public slots:
-		/**
+	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные
 	 */
@@ -118,10 +132,18 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
+	///Общее количество строк протокола
+	int protocol_global_row_count;
+	///Общее количество строк журнала
+	int log_global_row_count;
+	///Флаг паузы
 	bool paused;
+	///Настройки именных путей
 	QSettings* path_settings;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex* mutex;
+	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
+	QMutex* chng_type_mutex;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer* timer;
 	///Максимально допустимый предел несброшенных в файл строк сообщений
@@ -130,10 +152,6 @@ private:
 	int addedLogsCount;
 	///Текущее количество несброшенных строк протокола
 	int addedProtocolsCount;
-	/**
-	*	\brief Функция формирования списка, выводимого на экран
-	*/
-	void makeLogsForView();
 	///Список выводимых сообщений (Журнал)
 	QStringList logs;
 	///Список выводимых сообщений (Протокол)
@@ -147,6 +165,10 @@ private:
 	QFile* log_file;
 	///Файл для хранения сообщений протокола
 	QFile* protocol_file;
+	/**
+	*	\brief Функция формирования списка, выводимого на экран
+	*/
+	void makeLogsForView();
 signals:
 	/**
 	*	\brief Сигнал смены типа выводимых сообщений

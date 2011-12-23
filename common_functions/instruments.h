@@ -21,7 +21,8 @@ namespace instruments{
 	/**
 	*	\brief Проверка интерпретируемой программы на языке JS на ошибки
 	*	\param fileName - имя файла
-	*	\return Список ошибок
+	*	\param errors - список ошибок
+	*	\return Результат проверки
 	*/
 	bool checkFile(const QString& fileName,QStringList& errors);
 	/**
@@ -72,13 +73,6 @@ namespace instruments{
 	*/
 	QString protocolsPath();
 	/**
-	*	\brief Перевод директивы с параметрами в строку
-	*	\param name - имя директивы 
-	*	\param values - список значений параметров
-	*	\return Строка с именем директивы и её значениями параметров
-	*/
-//	QString commandToStr(QString name, QVariantList values);
-	/**
 	*	\brief Подключение обработки сигналов сервера
 	*	Обрабатываются следующие сигналы:
 	*	- добавление строки в протокол
@@ -108,17 +102,15 @@ namespace instruments{
 	*	\param name - имя
 	*	\param head - заголовок
 	*	\param values - значения параметров
-	*	\param log_str - строка с именем директивы и её значения параметров
+	*	\param show_values - отображаемые значения параметров
+ 	*	\param logging - флаг протоколирования
 	*	\return Результат выполнения директивы
 	*/
 	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values=QVariantList(),const QString& show_values=QString(), bool logging=false);
 	/**
-	*	\brief Выполнение директивы в ГПИД
-	*	\param name - имя
-	*	\param head - заголовок
-	*	\param values - значения параметров
-	*	\param log_str - строка с именем директивы и её значения параметров
-	*	\return Результат выполнения директивы
+	*	\brief Проверка параметров директивы
+	*	\param params - список параметров
+	*	\return Результат проверки
 	*/
 	bool checkCommandParams(const QVariantList& params);
 	/**
@@ -166,15 +158,33 @@ namespace instruments{
 	*/
 	QScriptValue QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng);
 	/**
-	*	\brief Перевод данных из variant в формат скрипта
-	*	\param val -данные
+	*	\brief Перевод данных из QVariant в формат скрипта
+	*	\param val - данные
 	*	\param eng - МИИП
 	*	\return Данные в формате скрипта
 	*/
 	QScriptValue QVariantToScriptValue(QVariant val,QScriptEngine* eng);
+	/**
+	*	\brief Перевод значения в формате скрипта в строку
+	*	\param val - данные
+	*	\return Переведенное в строку значение
+	*/
 	QString QScriptValueToString(QScriptValue val);
+	/**
+	*	\brief Перевод значения в формате скрипта в строку
+	*	\param val - данные
+	*	\return Переведенное в строку значение
+	*/
 	QString getMyCurrentIP();
+	/**
+	*	\brief Выдает IP адрес данного компьютера
+	*	\return IP адрес
+	*/
 	QString logsPath();
+	/**
+	*	\brief Создает графический эффект обводки текста белым цветом с тенью
+	*	\return Объект графического эффекта
+	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
 }
 

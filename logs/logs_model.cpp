@@ -1,10 +1,13 @@
 #include "logs_model.h"
 
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
-										addedProtocolsCount(0),limitVirtualRows(2000),paused(false)
+										addedProtocolsCount(0),limitVirtualRows(1000),
+										paused(false),protocol_global_row_count(0),
+										log_global_row_count(0)
 {
 	db = new DBMClass;
 	mutex = new QMutex();
+	chng_type_mutex = new QMutex();
 
 	path_settings = new QSettings(QCoreApplication::applicationDirPath()+"/path_settings.ini",QSettings::IniFormat,this);
 	path_settings->setIniCodec("UTF-8");
@@ -38,24 +41,25 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
+	chng_type_mutex->lock();
 	if(protocolType)
+	{
+		chng_type_mutex->unlock();
 		return protocols.count();
-	else
-		return logs.count();
+	}
+	chng_type_mutex->unlock();
+	return logs.count();
 }
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
-	QString row_index = QString::number(index.row())+":  ";
 	if(role != Qt::DisplayRole)
 		return QVariant();
+	if(protocolType)
+		return protocols.at(index.row());
 	else
-	{
-		if(protocolType)
-			return row_index+protocols.at(index.row());
-		else
-			return row_index+logs.at(index.row());
-	}
+		return logs.at(index.row());
+
 }
 
 void Logs_Model::saveLogsToFile()
@@ -75,28 +79,47 @@ void Logs_Model::saveProtocolsToFile()
 
 void Logs_Model::addLog(const QString& value)
 {
-	emit layoutAboutToBeChanged();
+	chng_type_mutex->lock();
+	if(!paused)
+		emit layoutAboutToBeChanged();
+	log_global_row_count++;
 	addedLogsCount++;
-	log_file->write("\n"+value.toUtf8());
+	QString tmp_str(QString::number(log_global_row_count)+":  ");
+	log_file->write("\n"+tmp_str.toUtf8()+value.toUtf8());
 	if(addedLogsCount==limitVirtualRows)
+	{
+		addedLogsCount =0;
 		saveLogsToFile();
-	logs.append(value);
+	}
+	logs.append(tmp_str+value);
 	if(logs.count()>limitVirtualRows)
 		logs.removeAt(0);
-	emit layoutChanged();
+	if(!paused)
+		emit layoutChanged();
+	chng_type_mutex->unlock();
 }
 void Logs_Model::addProtocol(const QString& value)
 {
-	emit layoutAboutToBeChanged();
+	chng_type_mutex->lock();
+	if(!paused)
+		emit layoutAboutToBeChanged();
+
+	protocol_global_row_count++;
+	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
 	addedProtocolsCount++;
-	protocol_file->write("\n"+value.toUtf8());
+	protocol_file->write("\n"+tmp_str.toUtf8()+value.toUtf8());
 	if(addedProtocolsCount==limitVirtualRows)
+	{
+		addedProtocolsCount = 0;
 		saveProtocolsToFile();
-	protocols.append(value);
+	}
+	protocols.append(tmp_str+value);
 	if(protocols.count()>limitVirtualRows)
 		protocols.removeAt(0);
-	emit layoutChanged();
+	if(!paused)
+		emit layoutChanged();
 	emit protocolsLineAdded(value);
+	chng_type_mutex->unlock();
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
@@ -136,6 +159,7 @@ void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 //Функция очистки сообщений
 void Logs_Model::clearLogs()
 {
+	emit layoutAboutToBeChanged(); 
 	if(protocolType)
 	{	
 		saveProtocolsToFile();
@@ -146,14 +170,17 @@ void Logs_Model::clearLogs()
 		saveLogsToFile();
 		logs.clear();
 	}
-	reset();
+	emit layoutChanged();
 }
 
 void Logs_Model::setProtocolType(bool enable)
 {
+	chng_type_mutex->lock();
+	emit layoutAboutToBeChanged();
 	protocolType = enable;
+	emit layoutChanged();	
 	emit typeChange();
-	reset();
+	chng_type_mutex->unlock();
 }
 bool Logs_Model::getProtocolType()
 {

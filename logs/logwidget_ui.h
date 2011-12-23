@@ -18,16 +18,14 @@ class LogView: public QListView
 public:
 	///Конструктор класса LogView
 	LogView(QWidget *_parent=0);
+	///Таймер прокрутки списка
+	QTimer* scrollTimer;
 private:
 	///Флаг прокрутки списка
 	bool scrolling;
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 public slots:
-	/**
-	*	\brief Автоматическая прокрутка вниз списка
-	*/
-	void scrollListToBot();
 	/**
 	*	\brief Выставление состояния флага прокрутки списка
 	*	\param _scroll - флаг состояния

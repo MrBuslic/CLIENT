@@ -71,7 +71,7 @@ public slots:
 	 *	\param code - результат запроса; возвращается по ссылке
 	 */
 	void askReconnect(QString msg, int& code);
-
+	///Олегу флаг в руки
 	void queryOption(QString msg, bool& flag);
 };
 
@@ -116,12 +116,8 @@ public:
 	 *
 	 */
 	void startEventLoop();
-	//жить или не жить ей вот в чем вопрос(не используется Олег сам разбереться)
-	QString get_str()
-	{
-		return srv->time_stamp();
-	}
 private:
+	///Указатель на сервер
 	boost::shared_ptr<comappLib::MApplication> srv;
 	/**
 	 *	\brief Флаг выполнения потока
@@ -174,6 +170,10 @@ class AutoExecThread: public QThread
 {
 	Q_OBJECT
 public:
+	/**
+	 *	\brief Выдает набор именных временных интервалов
+	 *	\return Набор именных временных интервалов
+	 */
 	const QMap<QString,int> getTimeMap(){return time_map;}
 	/**
 	 *	\brief Запустить поток
@@ -204,14 +204,40 @@ public:
 	 */
 	void setEngine(QScriptEngine* _engine);
 	/**
-	 *	\brief Временное хранение последней исполненной директивы
+	 *	\brief Временное хранение последней директивы посланной на исполнение
  	 *	\param name - имя директивы
  	 *	\param head - заголовок директивы
 	 *	\param values - значения параметров
+	 *	\param show_values - отображаемые значения параметров
 	 */
 	void setAutoModeLC(QString name,QString head,QVariantList values,QString show_values);
+	/**
+	 *	\brief Выдает последнюю директиву посланную на исполнение
+	 *	\return Последнюю директиву посланную на исполнение
+	 */
 	QVariantMap getAutoModeLC(){return last_com;}
-	///Функции перехвата команд из командного файла 
+	/**
+	*	\brief Вкл(выкл) режима отладки
+	*	Выставляет флаг отладки
+	*	\param _debug  - состояние флага отладки
+	*/
+	void setDebug(bool _debug){debug = _debug;}
+	/**
+	*	\brief Возврат состояния режима отладки
+	*	\return Флаг отладки
+	*/
+	bool isDebug(){return debug;}
+	/**
+	*	\brief Запись значения переменной под заданным именем в файл
+	*	\param name - имя переменной
+	*	\param value - значение переменной
+	*/
+	void setVarValue(const QString& name, QVariant value);
+	/**
+	*	\brief Выдает значение переменной по имени
+	*	\return Флаг отладки
+	*/
+	QVariant getVarValue(const QString& name);
 	/**
 	*	\brief Функция исполнение директив исполняемых сервером
 	*	\param ctx - контекст
@@ -220,15 +246,14 @@ public:
 	*/
 	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
 	/**
-	*	\brief Функция перехода в диалоговый режим
+	*	\brief Оператор инициализации режима ДИАЛОГ
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue toDialog(QScriptContext* ctx, QScriptEngine*eng);
 	/**
-	*	\brief Функция прекращения выполнения текущего процесса
-	*	и продолжение выполнения вызвавшего его процесса (для процесса верхнего уровня - закончить выполнение контроля).
+	*	\brief Оператор окончания процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
@@ -244,20 +269,22 @@ public:
 	static QScriptValue stop(QScriptContext* ctx, QScriptEngine*eng);
 	/**
 	*	\brief Функция запускает процесс с указанным именем, по окончании которого возвратить управление в текущий процесс.
+	*	Оператор инициализации процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue execScript(QScriptContext* ctx, QScriptEngine*eng);
 	/**
-	*	\brief Задание значения переменной(параметру)
+	*	\brief Задание значения переменной(параметру) с заданными условиями
+	*	Оператор ввода
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
 	/**
-	*	\brief Возврат значения переменной(параметру)
+	*	\brief Оператор вывода в протокол процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
@@ -279,29 +306,63 @@ public:
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getMkoBuf(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Функция чтения значения переменной
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Функция присвоения значения переменной
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue writeProperty(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Оператор вывода в протокол испытаний
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Функция ожидания
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Оператор пропуска НПК
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Оператор преобразования формата времени
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue convertTime(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Оператор восстановления значений переменных
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue restoreVars(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Оператор записи значений переменных на жесткий диск
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
 	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine*eng);
-	/**
-	*	\brief Вкл(выкл) режима отладки
-	*	Выставляет флаг отладки
-	*	\param _debug  - состояние флага отладки
-	*/
-	void setDebug(bool _debug){debug = _debug;}
-	/**
-	*	\brief Возврат состояния режима отладки
-	*	\return Флаг отладки
-	*/
-	bool isDebug(){return debug;}
-	void setVarValue(const QString& name, QVariant value);
-	QVariant getVarValue(const QString& name);
 public slots:
-	///Обработка кнопок панели альтернативных решений продолжения исполнения командного файла
 	/**
 	*	\brief Продолжить выполнение процесса управления
 	*/
@@ -325,6 +386,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Набор именных временных интервалов
 	QMap<QString,int> time_map;
 	///Синхронизация задания и выдачи полного имени командного файла
 	QMutex mutex;
@@ -348,13 +410,17 @@ private:
 	QVariantMap last_com;
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
+	///Настройки хранения переменных
 	QSettings* vars_settings;
+	///Набор именных индикаторов
 	QMap<QString,QStringList> indicators;
 	/**
 	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
 	*	\param eng - МИИП
 	*	\param name - имя директивы
 	*	\param header - заголовок директивы
+	*	\param fs - сигнатура функции
+	*	\param flags - флаги режима работы функции
 	*/
 	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
 	/**
@@ -390,7 +456,7 @@ public:
 	HANDLE dialogThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
-	///СОбытие завершения ввода оператором значения переменной(параметра)
+	///Событие завершения ввода оператором значения переменной(параметра)
 	HANDLE inputDataEvent;
 	///Событие "размораживания" главного потока исполнения директив
 	HANDLE mainThreadStartExe;
@@ -398,6 +464,9 @@ public:
 	HANDLE mainThreadStopExe;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
+	/**
+	*	\brief Остановка всех потоков исполнения
+	*/
 	void stopThreads()
 	{	
 		statusLogFile->close();
@@ -405,6 +474,9 @@ public:
 		d_th.stopThread();
 		main_th.stopThread();
 	}
+	/**
+	*	\brief Запуск всех потоков исполнения
+	*/
 	void startThreads()
 	{
 		a_th.start();
@@ -442,16 +514,20 @@ public:
 	void setUserThreadMode(th_mode md);
 	/**
 	 *	\brief Загрузка директивы. Необходимо для обмена данными между потоками исполнения директив
- 	 *	\param name - имя директивы
- 	 *	\param head - заголовок директивы
-	 *	\param values - значения параметров
+ 	 *	\param _name - имя директивы
+ 	 *	\param _head - заголовок директивы
+	 *	\param _values - значения параметров
+	 *	\param _show_values - отображаемые значения параметров
+ 	 *	\param _logging - флаг протоколирования
 	 */
 	void writeStructure(QString _name, QString _head, QVariantList _values, QString _show_values,bool _logging);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
- 	 *	\param name - имя директивы
- 	 *	\param head - заголовок директивы
-	 *	\param values - значения параметров
+ 	 *	\param _name - имя директивы
+ 	 *	\param _head - заголовок директивы
+	 *	\param _values - значения параметров
+	 *	\param _show_values - отображаемые значения параметров
+  	 *	\param _logging - флаг протоколирования
 	 */
 	void readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values,bool& _logging);
 	/**
@@ -467,13 +543,11 @@ public:
 	 /**
 	 *	\brief Запись результата выполнения директивы
  	 *	\param _serverResult - результат выполнения директивы
-	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
 	 */
 	void writeRes(QVariant _serverResult);
 	 /**
 	 *	\brief Возврат результата выполнения директивы
- 	 *	\param _serverResult - результат выполнения директивы
-	 *	\param _log_str - сообщение с информацией о последней выполненной директиву (имя + входные параметры)
+ 	 *	\return Результат выполнения директивы
 	 */
 	QVariant readRes();
 	 /**
@@ -567,6 +641,7 @@ private:
 	QString show_values;
 	///Полное имя командного файла
 	QString filePath;
+	///Флаг протоколирования
 	bool logging;
 	/**
 	 *	\brief Запись информации состояний устройств в файл
@@ -596,6 +671,7 @@ signals:
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
 	void askReconnect(int* ret_code, QString service_name);
+	///Олег флаг те в руку
 	void userAccept(bool* flag, QString Msg);
 	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();

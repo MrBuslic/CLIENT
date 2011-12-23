@@ -133,7 +133,7 @@ public:
 	*	\brief	Создает диалоговое окно для ввода данных
 	*	\param text - информация о вводимом параметре
 	*	\param name - имя параметра
-	*	\param reg_limit - ограничения для параметра (задается в виде мини программы понятной МИИПу)
+	*	\param reg_lim - ограничения для параметра (задается в виде мини программы понятной МИИПу)
 	*/
 	void inputValueDialog(const QString& text, const QString& name, const QString& reg_lim);
 	/**

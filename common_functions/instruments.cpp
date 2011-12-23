@@ -144,24 +144,6 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 	}
 	return NULL;
 }
-/*QString instruments::commandToStr(QString name, QVariantList values)
-{
-	QString log_str;
-	log_str = name+"(";
-	for(int i=0;i<values.count();i++)
-	{
-		if(values.at(i).canConvert<QVariantList>())
-			log_str+=variantListToString(values.at(i).toList());
-		else
-			log_str+=values.at(i).toString();
-		log_str+=",";
-	}
-	if(log_str.right(1) == ",")
-		log_str.chop(1);
-	log_str+=")";
-
-	return log_str;
-}*/
 void instruments::makeProtocolMessage(QString log_str,QVariant res)
 {
 	QString msg("%1 %2");

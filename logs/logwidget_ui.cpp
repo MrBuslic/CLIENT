@@ -57,15 +57,16 @@ void LogWindow::changeScrollMode()
 	scrolling=!scrolling;
 	if(scrolling)
 	{	
+		logview->scrollTimer->start();
 		pause_btn->setIcon(QIcon(":images/log_pause.png"));
 		pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений.");
 	}
 	else
 	{
+		logview->scrollTimer->stop();
 		pause_btn->setIcon(QIcon(":images/log_play.png"));
 		pause_btn->setToolTip("Включить автоматическую прокрутку сообщений.");
 	}
-	logview->setScroll(scrolling);
 }
 
 void LogWindow::updateTB()
@@ -95,7 +96,6 @@ void LogWindow::saveLogs()
 LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 {
 	setFont(instruments::firstFont());
-	//setWrapping(true);
 	setWordWrap(true);
 	setToolTip("Окно сообщений.");
 	proxyModel = new MSortFilterProxyModel();
@@ -104,19 +104,10 @@ LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 	proxyModel->setSourceModel(&LOGSMODEL::Instance());
 
 	setModel(proxyModel);
-
-	setFlow(QListView::TopToBottom);
-	QTimer* timer = new QTimer();
-	timer->setInterval(100);
-	connect(timer,SIGNAL(timeout()),this,SLOT(scrollListToBot()));
-	timer->start();
-	//connect(&LOGSMODEL::Instance(),SIGNAL(logsLineAdded(QModelIndex)),this,SLOT(update(QModelIndex)));
-
-}
-void LogView::scrollListToBot()
-{
-	if(scrolling)
-		scrollToBottom();
+	scrollTimer = new QTimer();
+	scrollTimer->setInterval(500);
+	connect(scrollTimer,SIGNAL(timeout()),this,SLOT(scrollToBottom()));
+	scrollTimer->start();
 }
 
 Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList)
