@@ -98,6 +98,32 @@ void Logs_Model::addLog(const QString& value)
 		emit layoutChanged();
 	chng_type_mutex->unlock();
 }
+
+void Logs_Model::addLogList(QVariantList message_list)
+{
+	chng_type_mutex->lock();
+	if(!paused)
+		emit layoutAboutToBeChanged();
+	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
+	{
+		log_global_row_count++;
+		addedLogsCount++;
+		QString tmp_str(QString::number(log_global_row_count)+":  ");
+		log_file->write("\n"+tmp_str.toUtf8()+itr->toString().toUtf8());
+		if(addedLogsCount==limitVirtualRows)
+		{
+			addedLogsCount =0;
+			saveLogsToFile();
+		}
+		logs.append(tmp_str+itr->toString());
+		if(logs.count()>limitVirtualRows)
+			logs.removeAt(0);
+	}
+	if(!paused)
+		emit layoutChanged();
+	chng_type_mutex->unlock();
+}
+
 void Logs_Model::addProtocol(const QString& value)
 {
 	chng_type_mutex->lock();

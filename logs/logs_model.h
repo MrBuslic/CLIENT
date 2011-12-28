@@ -114,6 +114,7 @@ public slots:
 	 *	\param value - ссылка на данные
 	 */
 	void addProtocol(const QString& value);
+	void addLogList(QVariantList message_list);
 	/**
 	*	\brief Функция очищает список выводимых сообщений
 	*/

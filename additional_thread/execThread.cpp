@@ -92,6 +92,7 @@ void mainExecThread::run()
 
 						connect(srv.get(),SIGNAL(toProtocols(QString)),&LOGSMODEL::Instance(),SLOT(addProtocol(QString)));
 						connect(srv.get(),SIGNAL(toLogs(QString)),&LOGSMODEL::Instance(),SLOT(addLog(QString)));
+						connect(srv.get(),SIGNAL(toLogsList(QVariantList)),&LOGSMODEL::Instance(),SLOT(addLogList(QVariantList)));
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						connect(srv.get(),SIGNAL(client_list_updated(QStringList)),LOGSMODEL::Instance().db,SLOT(reconfigRS(QStringList)));
 						srv->add_client_IP(LOGSMODEL::Instance().db->getIP());
