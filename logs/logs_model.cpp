@@ -93,7 +93,7 @@ void Logs_Model::addLog(const QString& value)
 	}
 	logs.append(tmp_str+value);
 	if(logs.count()>limitVirtualRows)
-		logs.removeAt(0);
+		logs.removeFirst();
 	if(!paused)
 		emit layoutChanged();
 	chng_type_mutex->unlock();
@@ -117,7 +117,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 		}
 		logs.append(tmp_str+itr->toString());
 		if(logs.count()>limitVirtualRows)
-			logs.removeAt(0);
+			logs.removeFirst();
 	}
 	if(!paused)
 		emit layoutChanged();

@@ -52,7 +52,7 @@ void mainExecThread::run()
 				{
 					while(event_flag)
 					{
-						Sleep(200);
+						Sleep(10);
 						QApplication::processEvents(QEventLoop::EventLoopExec);
 					}
 				}
