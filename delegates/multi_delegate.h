@@ -158,10 +158,8 @@ public:
 	*	\return Результат проверки
 	*/
 	static bool checkValuesForComboBox(const QString& type,const QStringList& values);
-	void addDepend(int ctrl_index,int dep_index);
 private:
 	static QLineEdit* createLineEditEditor(QWidget* parent,QString input_mask,QString validator,QString toolTip);
-	QMap<int,int> dep_map;
 	QList<ParamMask*>* static_mask;
 	///Массив редактируемых данных
 	QVariantList* data;
@@ -172,6 +170,8 @@ private:
 	bool maskMode;
 	///Вектор указателей параметров
 	QList<com_param*>* params;
+	QMap<int,QString> rows_mask_map;//только при работе из параметра матрицы
+	QMap<int,int> rows_dep;//только при работе из главного параметра
 signals:
 	/**
 	*	\brief Сигнал изменения данных
@@ -193,6 +193,8 @@ public slots:
 	*/
 	void setRowMask(QAbstractItemModel* model,const QModelIndex& index);
 	void setStaticMask(QList<ParamMask*>* mask_list);
+	void setControlValueOutSide(int row,QString ctrl_val);
+	void setRowsDependent(int row, int dep_row);
 };
 
 #endif

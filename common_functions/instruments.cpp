@@ -9,6 +9,18 @@
 #include <windows.h>
 #include <QScriptEngineDebugger>
 
+QString instruments::displayString(const QString& str)
+{
+    bool isValid;
+    int base;
+    QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) ? base = 16 : base = 10;
+    str.toInt(&isValid,base);
+    if(isValid||QRegExp("^\\d+\\.\\d+$").exactMatch(str))
+       return str;
+    else
+       return QRegExp("^\\[.*\\]$").exactMatch(str) ? str : ("\""+str+"\"");
+}
+
 QString instruments::variantListToString(const QVariantList& list)
 {
 	QString ret_str;
@@ -28,10 +40,17 @@ QString instruments::variantListToString(const QVariantList& list)
 			}
 			else
 			{
-				QString tmp_str;
-				if(list.at(i).type()==QVariant::String)
-					tmp_str = "\"";
-				ret_str+=(tmp_str+list.at(i).toString()+tmp_str);
+				//QString tmp_str;
+				ret_str += displayString(list[i].toString());
+				/*QVariant tmp_val = list.at(i);
+				if(tmp_val.type()==QVariant::Int)
+					ret_str+="0x"+QString::number(tmp_val.toInt(),16);
+				else
+				{
+					if((tmp_val.type()==QVariant::String)&&(tmp_val.toString().at(0)!='['))
+						tmp_str = "\"";
+					ret_str+=(tmp_str+tmp_val.toString()+tmp_str);
+				}*/
 			}
 		ret_str+=",";
 	}

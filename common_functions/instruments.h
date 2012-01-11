@@ -186,6 +186,7 @@ namespace instruments{
 	*	\return Объект графического эффекта
 	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
+	QString displayString(const QString& str); 
 }
 
 #endif

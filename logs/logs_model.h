@@ -102,7 +102,7 @@ public:
 	*	\brief Останавливает выдачу сообщений на экран
 	*	\param _paused - флаг паузы
 	*/
-	void setPause(bool _paused){paused = _paused;}
+	void setPause(bool _paused);
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -133,6 +133,7 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
+	
 	///Общее количество строк протокола
 	int protocol_global_row_count;
 	///Общее количество строк журнала
@@ -170,6 +171,8 @@ private:
 	*	\brief Функция формирования списка, выводимого на экран
 	*/
 	void makeLogsForView();
+	QStringList pause_logs;
+	QStringList pause_protocols;
 signals:
 	/**
 	*	\brief Сигнал смены типа выводимых сообщений

@@ -7,7 +7,6 @@
 TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false),confirmed(false)
 {
 	setFont(instruments::firstFont());
-	//setWindowFlags(Qt::Dialog|Qt::CustomizeWindowHint|Qt::WindowTitleHint);
 	setWindowTitle("Ввод матрицы");
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
@@ -50,7 +49,7 @@ void TableForDelegate::setReturnData()
 	{
 		if(!checkValuesInMaskMode())
 		{
-			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение в целого числа");
+			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение целого числа");
 			msg.setFont(instruments::firstFont());
 			msg.exec();
 			return;
@@ -133,7 +132,6 @@ void TableForDelegate::setReturnData()
 void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
 	QStringList header;
-	
 	int n = param->matrix_params.count();
 	tv_model->setColumnCount(param->matrix_params.count());
 	key = param->matrix_params.at(0)->key;
@@ -145,9 +143,12 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		multidelegate->setParamSingleMode(true,i);
 		multidelegate->setParam(&param->matrix_params);
 		tv->setItemDelegateForColumn(i,multidelegate);
-		/*int dep = param->matrix_params.at(i)->dependence;
+		int dep = param->matrix_params.at(i)->dependence;
 		if(dep>=0) 
-			connect(tv->itemDelegateForColumn(dep),SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));*/
+		{
+			connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),this,SLOT(showTable(com_param*,QVariant,QString)));
+			connect(tv->itemDelegateForColumn(dep),SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));
+		}
 	}
 	tv_model->setHorizontalHeaderLabels(header);
 	tv->setMinimumWidth(n*100+2);
@@ -223,7 +224,6 @@ void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 			if(key)
 			{
 				QVariantList tmplist = newMDDataList.at(0).toList();
-				QStandardItem irrr;
 				stditem_list.append(new QStandardItem(var.toList().at(0).toString()));
 				tmplist.append(var.toList().at(0));
 				newMDDataList.replace(0,tmplist);
@@ -254,7 +254,17 @@ void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 				{
 					QVariant var_list_val = tmpdeflist.at(j);  
 					QVariantList tmprowlist = newMDDataList.at(j).toList();
-					stditem_list.append(new QStandardItem(var_list_val.toString()));
+					QString tmp_str;
+					if(var_list_val.canConvert<QVariantList>())
+						tmp_str = instruments::variantListToString(var_list_val.toList());
+					else
+					{
+						QString add_str;
+						if(var_list_val.type()==QVariant::Int)
+							add_str="0x";
+						tmp_str = add_str+var_list_val.toString();
+					}
+					stditem_list.append(new QStandardItem(tmp_str));
 					tmprowlist.append(var_list_val);
 					newMDDataList.replace(j,tmprowlist);
 				}
@@ -275,10 +285,6 @@ void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 QVariantList TableForDelegate::returnData()
 {
 	return ret_values;
-}
-QVariantList TableForDelegate::returnDataForModel()
-{
-	return ret_model_values;
 }
 void TableForDelegate::removeRow()
 {
@@ -307,4 +313,32 @@ bool TableForDelegate::checkValuesInMaskMode()
 		if(tv_model->index(i,0).data().toString().contains("X"))
 			return false;
 	return true;
+}
+void TableForDelegate::showTable(com_param* param,QVariant value,QString control_val)
+{
+	TableForDelegate* tbl = new TableForDelegate(this);
+	tbl->setFont(instruments::firstFont());
+	if(control_val!="")
+		tbl->setMaskMode(control_val,param,value);
+	else
+		tbl->setData(param,value);
+	tbl->exec();
+	
+	QVariant ret_val = tbl->returnData();
+	QModelIndex index = tv->currentIndex();
+	int i = index.column();
+	if(tbl->isConfirmed())
+	{
+
+		if(ret_val.toList().count()==0)
+		{
+			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setData(tv_model,"",index);
+			tv_model->setData(index,"",Qt::EditRole);
+		}
+		else
+		{
+			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setData(tv_model,ret_val,index);
+			tv_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
+		}
+	}
 }

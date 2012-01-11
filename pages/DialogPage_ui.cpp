@@ -275,7 +275,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		if(dep>=0) 
 		{
 			QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),multidelegate,SLOT(setRowMask(QAbstractItemModel*,QModelIndex)));
-			multidelegate->addDepend(dep,i);
+			multidelegate->setRowsDependent(dep,i);
 		}
 	}
 	param_table->setItemDelegateForColumn(2,multidelegate);
@@ -487,16 +487,20 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 
 	QVariant ret_val = tbl->returnData();
 	QModelIndex index = param_table->currentIndex();
-	if(ret_val.toList().count()==0 && tbl->isConfirmed())
+
+	if(tbl->isConfirmed())
 	{
-		multidelegate->setData(param_model,"",index);
-		param_model->setData(index,"",Qt::EditRole);
-	}
-	else if(tbl->isConfirmed())
+		if(ret_val.toList().count()==0)
+		{
+			multidelegate->setData(param_model,"",index);
+			param_model->setData(index,"",Qt::EditRole);
+		}
+		else
 		{
 			multidelegate->setData(param_model,ret_val,index);
 			param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
 		}
+	}
 }
 void DialogPage_ui::setCommandEnable(int row)
 {

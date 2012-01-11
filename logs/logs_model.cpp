@@ -55,11 +55,10 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
 	if(role != Qt::DisplayRole)
 		return QVariant();
-	if(protocolType)
-		return protocols.at(index.row());
+	if(paused)
+		return protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
 	else
-		return logs.at(index.row());
-
+		return protocolType ? protocols.at(index.row()) : logs.at(index.row());
 }
 
 void Logs_Model::saveLogsToFile()
@@ -141,7 +140,7 @@ void Logs_Model::addProtocol(const QString& value)
 	}
 	protocols.append(tmp_str+value);
 	if(protocols.count()>limitVirtualRows)
-		protocols.removeAt(0);
+		protocols.removeFirst();
 	if(!paused)
 		emit layoutChanged();
 	emit protocolsLineAdded(value);
@@ -217,4 +216,11 @@ void Logs_Model::setPath(QString key, QString path)
 	path_settings->setValue(key,path);
 	path_settings->sync();
 }
-
+void Logs_Model::setPause(bool _paused)
+{
+	paused = _paused;
+	pause_logs.clear();
+	pause_protocols.clear();
+	pause_logs = logs;
+	pause_protocols = protocols;
+}

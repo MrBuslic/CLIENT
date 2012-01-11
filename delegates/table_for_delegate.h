@@ -22,7 +22,7 @@ public:
 	*	\brief Возврат отображаемых значения элементов для отображения матрицы в основной модели
 	*	\return Отображаемые значения элементов матрицы
 	*/
-	QVariantList returnDataForModel();
+	QVariantList returnDataForModel(){return ret_model_values;}
 	/**
 	*	\brief Функция установки данных для окна
 	*	\param param - параметр для которого вводится матрица
@@ -73,6 +73,7 @@ public slots:
 	*	\brief Обработка нажатия кнопки удалить строку
 	*/
 	void removeRow();
+	void showTable(com_param* param,QVariant value,QString control_val);
 };
 
 

@@ -36,18 +36,19 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	{
 		if(maskMode)
 			return createLineEditEditor(parent,static_mask->at(index.row())->getInputMask(),static_mask->at(index.row())->getValidator(),static_mask->at(index.row())->desc);
-		QString control_val = data->at(params->at(i)->dependence).toString();
-		if(!params->at(i)->mask.contains(control_val))
+		/*if(!paramSingleMode)
+			control_val = data->at(params->at(i)->dependence).toString();*/
+		if(!params->at(i)->mask.contains(rows_mask_map.value(index.row())))
 		{
 			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Выберите значение "+params->at(params->at(i)->dependence)->name);
 			msg.setFont(instruments::firstFont());
 			msg.exec();
 			return NULL;
 		}
-		QList<ParamMask*> dep_val = params->at(i)->mask[control_val];
+		QList<ParamMask*> dep_val = params->at(i)->mask[rows_mask_map.value(index.row())];
 		if(dep_val.count()>1)
 		{
-			emit needShowTable(params->at(i),data->at(i),control_val);
+			emit needShowTable(params->at(i),data->at(index.row()),rows_mask_map.value(index.row()));
 			return NULL;
 		}
 		return createLineEditEditor(parent,dep_val.at(0)->getInputMask(),dep_val.at(0)->getValidator(),dep_val.at(0)->desc);
@@ -165,8 +166,9 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 		return;
 	if(params->at(i)->mask.count()>0)
 	{
-		QString control_val = data->at(params->at(i)->dependence).toString();
-		if(params->at(i)->mask[control_val].count()>1)
+		/*if(!paramSingleMode)
+			control_val = data->at(params->at(i)->dependence).toString();*/
+		if(params->at(i)->mask[rows_mask_map.value(index.row())].count()>1)
 			return;
 		QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
 		lineedit->setText(QString::number(index.data(i).toInt(),16));
@@ -211,7 +213,8 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	if(params->at(i)->mask.count()>0)
 	{
 		QList<ParamMask*>* dep_list;
-		QString control_val = data->at(params->at(i)->dependence).toString();
+		/*if(!paramSingleMode)
+			control_val = data->at(params->at(i)->dependence).toString();*/
 		int j=0;
 		if(maskMode)
 		{
@@ -219,7 +222,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 			j=index.row();
 		}
 		else
-			dep_list = &params->at(i)->mask[control_val];
+			dep_list = &params->at(i)->mask[rows_mask_map.value(index.row())];
 		if(!maskMode&&(dep_list->count()>1))
 			return;
 
@@ -287,11 +290,13 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
 
 void MultiDelegate::setParam(QList<com_param*>* _params)
 {
-	params = _params;
 	data->clear();
 	static_mask->clear();
-	//rowsInputMask->clear();
-	//rowsValidator->clear();
+	rows_dep.clear();
+	rows_mask_map.clear();
+
+	params = _params;
+
 	if(!paramSingleMode)
 		for(int i=0;i<params->count();i++)
 			data->push_back(QVariant());
@@ -323,45 +328,71 @@ void MultiDelegate::setData(QAbstractItemModel *model,QVariant value, const QMod
 
 void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& index)
 {
-	int r = index.row();
-	if(!dep_map.contains(r))
+	if(!paramSingleMode && !rows_dep.contains(index.row()))
 		return;
-	int dep_ind = dep_map.value(r);
-	QModelIndex tmp_index = model->index(dep_ind,index.column());
-	QList<ParamMask*> tmp_mask = params->at(dep_ind)->mask.value(index.data().toString());
+	int row_ind = paramIndex;
+	int dep_row_ind;
+	int col_ind = index.row();
+	QString ctrl_val = index.data().toString();
+	if(!paramSingleMode)
+	{
+		row_ind = rows_dep.value(index.row());
+		col_ind = index.column();
+		dep_row_ind = row_ind;
+
+	}
+	setControlValueOutSide(dep_row_ind,ctrl_val);
+	QModelIndex tmp_index = model->index(dep_row_ind,col_ind);
+	QList<ParamMask*> tmp_mask = params->at(row_ind)->mask.value(ctrl_val);
 	QString value="";
 	if(tmp_mask.count()==1)
-		value = tmp_mask.at(0)->defaultValue;
-	model->setData(tmp_index,value);
-	data->replace(dep_ind,value.toInt(0,16));
-	/*if(!paramSingleMode)
-		return;
-	int r = index.row();
-	QModelIndex tmp_index = model->index(r,paramIndex);
-	ParamMask* param_mask = params->at(paramIndex)->mask.value(index.data().toString());
-	QString value = "0x"+QString::number(data->at(index.row()).toInt(),16);
-	if(!QRegExp(param_mask->getValidator()).exactMatch(value))
-		value ="";
-	model->setData(tmp_index,value);
-	data->replace(r,value.toInt(0,16));
-	rowsInputMask->replace(r,param_mask->getInputMask());
-	rowsValidator->replace(r,param_mask->getValidator());*/
+	{
+		value = "0x"+QString::number(data->at(dep_row_ind).toInt(),16);
+		if(!QRegExp(tmp_mask.at(0)->getValidator()).exactMatch(value))
+			value = tmp_mask.at(0)->defaultValue;
+		model->setData(tmp_index,value);
+		data->replace(dep_row_ind,value.toInt(0,16));
+	}
+	else
+	{
+		QVariantList tmp_list = data->at(dep_row_ind).toList();
+		if(tmp_list.count()!=tmp_mask.count())
+		{
+			model->setData(tmp_index,"");
+			data->replace(dep_row_ind,"");
+		}
+		else
+		{
+			bool flag=true;
+			for(int i=0;i<tmp_list.count();i++)
+			{
+				value = "0x"+QString::number(tmp_list[i].toInt(),16);
+				if(!QRegExp(tmp_mask.at(i)->getValidator()).exactMatch(value))
+				{
+					flag=false;
+					break;
+				}
+			}
+			if(flag)
+			{
+				model->setData(tmp_index,instruments::variantListToString(tmp_list));
+				data->replace(dep_row_ind,tmp_list);
+			}
+		}
+	}
 }
 
 void MultiDelegate::adjustDataLenght(int row)
 {
 	if(row>data->count())
 	{
+		rows_mask_map.insert(data->count(),"");
 		data->push_back(QVariant());
-		//rowsInputMask->push_back("");
-		//rowsValidator->push_back(".*");
-
 	}
 	else
 	{
 		data->removeAt(row);
-		//rowsInputMask->removeAt(row);
-		//rowsValidator->removeAt(row);
+		rows_mask_map.remove(row);
 	}
 }
 void MultiDelegate::setStaticMask(QList<ParamMask*>* mask_list)
@@ -369,9 +400,13 @@ void MultiDelegate::setStaticMask(QList<ParamMask*>* mask_list)
 	static_mask = mask_list;
 	maskMode = true;
 }
-void MultiDelegate::addDepend(int ctrl_index, int dep_index)
+void MultiDelegate::setControlValueOutSide(int row, QString ctrl_val)
 {
-	dep_map.insert(ctrl_index,dep_index);
+	rows_mask_map.insert(row,ctrl_val);
+}
+void MultiDelegate::setRowsDependent(int row, int dep_row)
+{
+	rows_dep.insert(row,dep_row);
 }
 QLineEdit* MultiDelegate::createLineEditEditor(QWidget* parent,QString input_mask, QString validator, QString toolTip)
 {
