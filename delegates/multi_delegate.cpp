@@ -331,8 +331,8 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 	if(!paramSingleMode && !rows_dep.contains(index.row()))
 		return;
 	int row_ind = paramIndex;
-	int dep_row_ind;
-	int col_ind = index.row();
+	int dep_row_ind = index.row();
+	int col_ind = paramIndex;
 	QString ctrl_val = index.data().toString();
 	if(!paramSingleMode)
 	{
