@@ -133,7 +133,7 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
-	
+	QList<QList<QMap<int,QString> > > msg_decoding_mask;
 	///Общее количество строк протокола
 	int protocol_global_row_count;
 	///Общее количество строк журнала

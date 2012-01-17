@@ -1,5 +1,5 @@
 #include "logs_model.h"
-
+#include "../xmlreader/myxmlreader.h"
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
@@ -8,6 +8,10 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	db = new DBMClass;
 	mutex = new QMutex();
 	chng_type_mutex = new QMutex();
+
+	DeviceMsgReader device_msg_reader;
+	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
+		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 
 	path_settings = new QSettings(QCoreApplication::applicationDirPath()+"/path_settings.ini",QSettings::IniFormat,this);
 	path_settings->setIniCodec("UTF-8");
@@ -108,13 +112,27 @@ void Logs_Model::addLogList(QVariantList message_list)
 		log_global_row_count++;
 		addedLogsCount++;
 		QString tmp_str(QString::number(log_global_row_count)+":  ");
-		log_file->write("\n"+tmp_str.toUtf8()+itr->toString().toUtf8());
+		if(itr->canConvert<QVariantList>())
+		{
+			QVariantList tmp_vals = itr->toList();
+			tmp_str += tmp_vals[0].toString();
+			/*for(QVariantList::iterator in_itr = message_list.begin(); in_itr != message_list.end(); itr++)
+			{
+				QString decode_str = msg_decoding_mask[tmp_vals[1].toInt()][tmp_vals[2].toInt()].value(in_itr->toInt());
+				if(decode_str.isEmpty())
+					decode_str = "Код сообщения неизвестен!";
+				tmp_str += (decode_str+"("+QString::number(tmp_vals[3].toInt(),16)+")");
+			}*/
+		}
+		else
+			tmp_str += itr->toString();
+		log_file->write("\n"+tmp_str.toUtf8());
 		if(addedLogsCount==limitVirtualRows)
 		{
 			addedLogsCount =0;
 			saveLogsToFile();
 		}
-		logs.append(tmp_str+itr->toString());
+		logs.append(tmp_str);
 		if(logs.count()>limitVirtualRows)
 			logs.removeFirst();
 	}

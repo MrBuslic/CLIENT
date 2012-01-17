@@ -187,3 +187,52 @@ bool IndicatorsReader::read(QString fileName)
 	}
 	return false;
 }
+
+bool DeviceMsgReader::read(QString fileName)
+{
+	for(int i=0;i<32;i++)
+	{
+		my_map_list empty_list;
+		for(int j=0;j<32;j++)
+			empty_list.push_back(QMap<int,QString>());
+		devices_msg.push_back(empty_list);
+	}
+	QFile file(fileName);
+	if (!fileName.isEmpty()&&file.open(QFile::ReadOnly | QFile::Text))
+	{
+		xml.setDevice(&file);
+		while (!xml.atEnd())
+		{
+			xml.readNext();
+			if (xml.name() == "device" && xml.isStartElement())//Цикл по устройствам
+			{
+				
+				int addr = xml.attributes().value("num").toString().toInt();	
+
+				while(!(xml.name() == "device" && xml.isEndElement()))//Цикл по блокам внутри устройства
+				{
+					xml.readNext();
+
+					if (xml.name() == "entity" && xml.isStartElement())
+					{
+						int sub_addr = xml.attributes().value("num").toString().toInt();	
+						QMap<int,QString> tmp_map;
+
+						while(!(xml.name() == "entity" && xml.isEndElement()))//Цикл по сообщениям внутри блока
+						{
+							xml.readNext();
+							if (xml.name() == "msg" && xml.isStartElement())
+							{
+								int code = xml.attributes().value("num").toString().toInt();	
+								tmp_map.insert(code,xml.readElementText());
+							}
+						}
+						devices_msg[addr][sub_addr] = tmp_map;
+					}
+				}
+			}
+		}
+		return !xml.error();
+	}
+	return false;
+}

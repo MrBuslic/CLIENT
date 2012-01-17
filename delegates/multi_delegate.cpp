@@ -60,7 +60,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
-		MultiComboBox *editor = new MultiComboBox(parent);
+		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
 		return editor;
 	}
@@ -176,7 +176,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
-		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
+		QComboBox *comboBox = static_cast<QComboBox*>(editor);
 		comboBox->insertItems(0,params->at(i)->fix_values);
 		
 		return;
@@ -240,13 +240,14 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
-		MultiComboBox *comboBox = static_cast<MultiComboBox*>(editor);
+		QComboBox *comboBox = static_cast<QComboBox*>(editor);
 		QString tmp_str = comboBox->currentText();
-		QStringList tmp_list = tmp_str.split(comboBox->getSplitter());
-		if(tmp_list.count()==1)
+		//QStringList tmp_list = tmp_str.split(comboBox->getSplitter()); //Для мульти-комбобокса надо
+		/*if(tmp_list.count()==1)
 			data->replace(index.row(),tmp_list.at(0));
 		else
-			data->replace(index.row(),tmp_list);
+			data->replace(index.row(),tmp_list);*/
+		data->replace(index.row(),tmp_str);
 		model->setData(index, tmp_str, Qt::EditRole);
 		return emit changeData(model,index);
 	}

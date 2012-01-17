@@ -655,6 +655,7 @@ private:
 	QVariantList dep_modules;
 	///Общий список устройств
 	QVariantList all_modules;
+	int last_device_number;
 public slots:
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств

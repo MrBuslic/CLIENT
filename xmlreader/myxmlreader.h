@@ -9,6 +9,7 @@
 class MyXMLReader;
 
 typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
+typedef QList<QMap<int,QString> > my_map_list;
 /**
  *!\class MyXMLReader
  *	\brief Синтаксический анализатор
@@ -105,6 +106,22 @@ private:
 	QMap<QString,QStringList> indicators;
 	///Синтаксический анализатор
     QXmlStreamReader xml;
+};
+
+class DeviceMsgReader
+{
+public:
+	DeviceMsgReader(){}
+	QList<my_map_list> getDevicesMsg(){return devices_msg;}
+	/**
+	*	\brief Функция чтения документа
+	*	\param device - указатель на устройство ввода-вывода(файл)
+	*	\return Реультат успешности чтения документа
+	*/
+	bool read(QString fileName);
+private:
+	QList<my_map_list> devices_msg;
+	QXmlStreamReader xml;
 };
 
 
