@@ -2,6 +2,20 @@
 
 #include <QtGui>
 
+QString BitStrVal::getStrVal(int bit_val)
+{
+	QString str = vals.value(bit_val);
+	if(str.isEmpty())
+		return "Значение не известно!";
+	return str;
+}
+void BitStrVal::setVal(int bit_val, QString str)
+{
+	int tmp_size = QString::number(bit_val,2).count();
+	if(count<tmp_size)
+		count = tmp_size;
+	vals.insert(bit_val,str);
+}
 
 
 MyXMLReader::MyXMLReader()
@@ -187,16 +201,20 @@ bool IndicatorsReader::read(QString fileName)
 	}
 	return false;
 }
+DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
+{
+	indexes = new int[indexes_count];
+	tag_names = new QString[indexes_count+2];
 
+	tag_names[0] = "addr";
+	tag_names[1] = "sub_addr";
+	tag_names[2] = "word";
+	tag_names[3] = "bit";
+	tag_names[4] = "str";
+	createEmptyDevicesMsg();
+}
 bool DeviceMsgReader::read(QString fileName)
 {
-	for(int i=0;i<32;i++)
-	{
-		my_map_list empty_list;
-		for(int j=0;j<32;j++)
-			empty_list.push_back(QMap<int,QString>());
-		devices_msg.push_back(empty_list);
-	}
 	QFile file(fileName);
 	if (!fileName.isEmpty()&&file.open(QFile::ReadOnly | QFile::Text))
 	{
@@ -204,35 +222,59 @@ bool DeviceMsgReader::read(QString fileName)
 		while (!xml.atEnd())
 		{
 			xml.readNext();
-			if (xml.name() == "device" && xml.isStartElement())//Цикл по устройствам
-			{
-				
-				int addr = xml.attributes().value("num").toString().toInt();	
-
-				while(!(xml.name() == "device" && xml.isEndElement()))//Цикл по блокам внутри устройства
-				{
-					xml.readNext();
-
-					if (xml.name() == "entity" && xml.isStartElement())
-					{
-						int sub_addr = xml.attributes().value("num").toString().toInt();	
-						QMap<int,QString> tmp_map;
-
-						while(!(xml.name() == "entity" && xml.isEndElement()))//Цикл по сообщениям внутри блока
-						{
-							xml.readNext();
-							if (xml.name() == "msg" && xml.isStartElement())
-							{
-								int code = xml.attributes().value("num").toString().toInt();	
-								tmp_map.insert(code,xml.readElementText());
-							}
-						}
-						devices_msg[addr][sub_addr] = tmp_map;
-					}
-				}
-			}
+			if (xml.name() == tag_names[0] && xml.isStartElement())//Цикл по устройствам
+				readTag(0);
 		}
 		return !xml.error();
 	}
 	return false;
+}
+
+void DeviceMsgReader::createEmptyDevicesMsg()
+{
+	for(int i=0;i<32;i++)
+	{
+		QVector<QVector<QVector<BitStrVal> > > sub_addr_vect;
+		for(int j=0;j<32;j++)
+		{
+			QVector<QVector<BitStrVal> > empty_vect;
+			for(int j=0;j<32;j++)
+			{
+				QVector<BitStrVal> bit_vect;
+				empty_vect.push_back(bit_vect);
+			}
+			sub_addr_vect.push_back(empty_vect);
+		}
+		devices_msg.push_back(sub_addr_vect);
+	}
+}
+void DeviceMsgReader::readTag(int parent_ind)
+{
+	int tmp_num = xml.attributes().value("num").toString().toInt();
+	if(parent_ind<indexes_count)
+		indexes[parent_ind] = tmp_num;
+	if(parent_ind==indexes_count)
+	{
+		BitStrVal bsv;
+		bsv.setStartBitNum(tmp_num);
+		devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(bsv);
+	}	
+	while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
+	{
+		xml.readNext();
+		if ((xml.name() == tag_names[parent_ind+1]) && xml.isStartElement())
+		{					
+			if(parent_ind==indexes_count)
+			{
+				if (xml.name() == tag_names[parent_ind+1] && xml.isStartElement())
+				{
+					int bit_num = xml.attributes().value("val").toString().toInt(0,16);
+					devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num,xml.readElementText());
+				}
+			}
+			else
+				readTag(parent_ind+1);
+		}
+
+	}
 }

@@ -6,10 +6,28 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
+
+class BitStrVal
+{
+public:
+	BitStrVal() : bit(0),count(1) {}
+	QString getStrVal(int bit_val);
+	void setVal(int bit_val, QString str);
+	int getBitsCount(){return count;}
+	int getStartBitNum(){return bit;}
+	void setStartBitNum(int start_bit){bit=start_bit;}
+private:
+	int bit;
+	int count;
+	QMap<int,QString> vals;
+};
+
+
 class MyXMLReader;
 
 typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
-typedef QList<QMap<int,QString> > my_map_list;
+typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
+
 /**
  *!\class MyXMLReader
  *	\brief Синтаксический анализатор
@@ -111,17 +129,23 @@ private:
 class DeviceMsgReader
 {
 public:
-	DeviceMsgReader(){}
-	QList<my_map_list> getDevicesMsg(){return devices_msg;}
+	DeviceMsgReader();
+	DecodeX4Vector getDevicesMsg(){return devices_msg;}
 	/**
 	*	\brief Функция чтения документа
 	*	\param device - указатель на устройство ввода-вывода(файл)
 	*	\return Реультат успешности чтения документа
 	*/
 	bool read(QString fileName);
+	
 private:
-	QList<my_map_list> devices_msg;
+	const int indexes_count;
+	QString* tag_names;
+	int* indexes;
+	DecodeX4Vector devices_msg;
 	QXmlStreamReader xml;
+	void createEmptyDevicesMsg();
+	void readTag(int parent_ind);
 };
 
 

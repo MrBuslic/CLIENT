@@ -12,6 +12,10 @@
 #include <boost/noncopyable.hpp>
 
 #include "proxy.h"
+#include "../xmlreader/myxmlreader.h"
+#include <bitset>
+
+
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
@@ -133,7 +137,8 @@ public slots:
 	*/
 	void saveProtocolsToFile();
 private:
-	QList<QList<QMap<int,QString> > > msg_decoding_mask;
+	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
+	DecodeX4Vector msg_decoding_mask;
 	///Общее количество строк протокола
 	int protocol_global_row_count;
 	///Общее количество строк журнала

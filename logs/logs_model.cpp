@@ -1,5 +1,5 @@
 #include "logs_model.h"
-#include "../xmlreader/myxmlreader.h"
+
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
@@ -8,7 +8,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	db = new DBMClass;
 	mutex = new QMutex();
 	chng_type_mutex = new QMutex();
-
+	
 	DeviceMsgReader device_msg_reader;
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
@@ -116,13 +116,22 @@ void Logs_Model::addLogList(QVariantList message_list)
 		{
 			QVariantList tmp_vals = itr->toList();
 			tmp_str += tmp_vals[0].toString();
-			/*for(QVariantList::iterator in_itr = message_list.begin(); in_itr != message_list.end(); itr++)
+			int addr = tmp_vals[1].toInt();
+			int sub_addr = tmp_vals[2].toInt();
+			if(tmp_vals[3].canConvert<QVariantList>())
 			{
-				QString decode_str = msg_decoding_mask[tmp_vals[1].toInt()][tmp_vals[2].toInt()].value(in_itr->toInt());
-				if(decode_str.isEmpty())
-					decode_str = "Код сообщения неизвестен!";
-				tmp_str += (decode_str+"("+QString::number(tmp_vals[3].toInt(),16)+")");
-			}*/
+				QVariantList tmp_words_list = tmp_vals[3].toList();
+
+				for(int i =0; i<tmp_words_list.count(); i++)
+				{
+					int word = tmp_words_list[i].toInt();
+					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
+					if(decode_str.isEmpty())
+						tmp_str+= "0x"+QString::number(word,16).toUpper()+" ";
+					else
+						tmp_str+="\n\t0x"+QString::number(word,16).toUpper()+" - "+decode_str+";";
+				}
+			}
 		}
 		else
 			tmp_str += itr->toString();
@@ -219,11 +228,15 @@ void Logs_Model::clearLogs()
 void Logs_Model::setProtocolType(bool enable)
 {
 	chng_type_mutex->lock();
-	emit layoutAboutToBeChanged();
+	if(!paused)
+		emit layoutAboutToBeChanged();
 	protocolType = enable;
-	emit layoutChanged();	
-	emit typeChange();
+	if(!paused)
+		emit layoutChanged();
+	else
+		reset();
 	chng_type_mutex->unlock();
+	emit typeChange();
 }
 bool Logs_Model::getProtocolType()
 {
@@ -241,4 +254,22 @@ void Logs_Model::setPause(bool _paused)
 	pause_protocols.clear();
 	pause_logs = logs;
 	pause_protocols = protocols;
+}
+
+QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word)
+{
+	QString ret_str;
+	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
+	std::bitset<16> bit_word(word);
+	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end();i++)
+	{
+		int key_val=0;
+		for(int j=i->getStartBitNum();j<(i->getStartBitNum() + i->getBitsCount());j++)
+		{		
+			key_val<<=1;
+			key_val |= (int)bit_word[j];
+		}
+		ret_str += (i->getStrVal(key_val)+"; ");
+	}
+	return ret_str;
 }
