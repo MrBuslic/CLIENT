@@ -100,7 +100,7 @@ private:
 	///Комбинированный управляющий элемент выбора состояния фильтра
 	QComboBox* combo;
 	///Файл настроек фильтров(список включенных пользователем фильтров)
-	QSettings* chn_filter_settings;
+	QSettings chn_filter_settings;
 	///Модель элементов списка модулей
 	QItemSelectionModel* filter_tree_selection_model;
 	///Дерево фильтров

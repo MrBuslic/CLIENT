@@ -5,6 +5,7 @@
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
+
 int main(int argc, char *argv[])
 {
 
@@ -45,6 +46,7 @@ int main(int argc, char *argv[])
 	while(!ITCObject::Instance().isConnectedToServer())
 	{
 		QApplication::processEvents();
+		Sleep(50);
 		if(ITCObject::Instance().getMainExecThread()->isFinished())
 			return 0;
 	}

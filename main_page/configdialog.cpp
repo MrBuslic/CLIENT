@@ -13,6 +13,12 @@ ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
 	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));
+	if(!QFile::exists(instruments::getPathSettingsFilePath()))
+	{
+		instruments::setPath("iok", QCoreApplication::applicationDirPath()+"/processes");
+		instruments::setPath("dialog", QCoreApplication::applicationDirPath()+"/processes");
+		instruments::setPath("protocol_log", QCoreApplication::applicationDirPath());
+	}
 	ITCObject::Instance().getModulesStatus();
 }
 ConfigDialog::~ConfigDialog()

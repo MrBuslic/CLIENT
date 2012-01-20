@@ -83,7 +83,10 @@ void LogWindow::saveLogs()
 		str = "протокола";
 	else
 		str = "журнала";
-	QFile _file(QFileDialog::getSaveFileName(0, "Сохранение "+str));
+	
+	QString fileName = QFileDialog::getSaveFileName(this, "Сохранение "+str, instruments::getPath("protocol_log"),"Текстовые файлы (*.txt);;Все(*.*)");
+	instruments::setPath("protocol_log",QFileInfo(fileName).absoluteDir().path());
+	QFile _file(fileName);
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);
 	in.setCodec("UTF-8");
@@ -110,7 +113,8 @@ LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 	scrollTimer->start();
 }
 
-Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList)
+Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList),
+																chn_filter_settings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini",QSettings::IniFormat)
 {
 	LogView* logsList = static_cast<LogView*>(_logsList);
 
@@ -156,8 +160,6 @@ Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsLi
 	v_layout->addLayout(h_layout2);
 	v_layout->addLayout(h_layout3);
 	
-	chn_filter_settings = new QSettings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini" ,QSettings::IniFormat,this);
-
 	makeFilterTree();
 
 	connect(filter_tree, SIGNAL(itemChanged(QTreeWidgetItem*, int)),this,SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
@@ -222,7 +224,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 		item = new QTreeWidgetItem;
 		item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
 		instruments::setFilterItemIcon(item,state);
-		if(chn_filter_settings->contains(text))
+		if(chn_filter_settings.contains(text))
 		{
 			item->setCheckState(0,Qt::Checked);
 			expandeFilterTree(parent);
@@ -243,12 +245,12 @@ void Log_Widget::makeFilterTree()
 	rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 	rootItem->setText(0, "Фильтры");
 
-	QStringList str_list = LOGSMODEL::Instance().getFilterSettings()->allKeys();
+	QStringList str_list = LOGSMODEL::Instance().getFilterSettings().allKeys();
 	
 	for(int i=0;i<str_list.count();i++)
 	{	
 		QStringList internal_keys = str_list.at(i).split("/");
-		QVariantList keys_values = LOGSMODEL::Instance().getFilterSettings()->value(str_list.at(i)).toList();
+		QVariantList keys_values = LOGSMODEL::Instance().getFilterSettings().value(str_list.at(i)).toList();
 		if(internal_keys.count()!=keys_values.count())
 		{
 			QMessageBox::critical(0,"Ошибка файла фильтров:\"filter_settings.ini\"","Фильтр "+str_list.at(i)+" содержит неправильный формат данных и будет удален!");
@@ -304,10 +306,10 @@ void Log_Widget::addfilter_btn_clicked()
 void Log_Widget::saveFilters()
 {
 	QVariantMap filtersPath;
-	chn_filter_settings->clear();
+	chn_filter_settings.clear();
 	makeFiltersForSettings(rootItem,"",filtersPath,QVariantList());
 	LOGSMODEL::Instance().setFilterSettings(filtersPath);
-	chn_filter_settings->sync();
+	chn_filter_settings.sync();
 }
 
 void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
@@ -349,7 +351,7 @@ void Log_Widget::makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVari
 		{
 			filtersPath.insert(path,statusList);
 			if(item->checkState(0)==Qt::Checked)
-				chn_filter_settings->setValue(item->text(0),true);
+				chn_filter_settings.setValue(item->text(0),true);
 		}
 		else
 			path+="/";

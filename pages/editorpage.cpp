@@ -28,10 +28,10 @@ void EditorPage::newFile()
 
 void EditorPage::open()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", LOGSMODEL::Instance().getPath("ИОК"), "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", instruments::getPath("iok"), "Файлы ИОК(*.js);;Все файлы(*.*)");
 	if (!fileName.isEmpty())
 	{
-		LOGSMODEL::Instance().setPath("ИОК",QFileInfo(fileName).absoluteDir().path());
+		instruments::setPath("iok",QFileInfo(fileName).absoluteDir().path());
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly)) 
 			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));

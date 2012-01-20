@@ -371,3 +371,20 @@ QString instruments::QScriptValueToString(QScriptValue val)
 		return ret_val;
 	}
 }
+QString instruments::getPath(const QString& key)
+{
+	QSettings path_settings(getPathSettingsFilePath(),QSettings::IniFormat);
+	path_settings.setIniCodec("UTF-8");
+	return path_settings.value(key).toString();
+}
+void instruments::setPath(const QString& key, const QString& path)
+{
+	QSettings path_settings(getPathSettingsFilePath(),QSettings::IniFormat);
+	path_settings.setIniCodec("UTF-8");
+	path_settings.setValue(key,path);
+	path_settings.sync();
+}
+QString instruments::getPathSettingsFilePath()
+{
+	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
+}

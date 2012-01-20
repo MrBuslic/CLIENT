@@ -58,7 +58,7 @@ public:
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
 	 *	\param settings - указатель на настройки
 	 */
-	void makeDefaultFilterSettings(QSettings* settings);
+	void makeDefaultFilterSettings(QSettings& settings);
 	/**
 	*	\brief Функция включения режима фильтрации
 	*	\param enable - флаг включения
@@ -68,7 +68,7 @@ public:
 	*	\brief Возврат текущих настроек интерфейса фильтров
 	*	\return Текущие настройки интерфейса фильтров
 	*/
-	const QSettings* getFilterSettings() const;
+	const QSettings& getFilterSettings() const;
 	/**
 	*	\brief Запись в файл настроек нового списка фильтров
 	*	\param _filters - таблица соотнешений путей фильтров и их наборов состояний
@@ -90,18 +90,6 @@ public:
 	*	\return Тип выводимых сообщений
 	*/
 	bool getProtocolType();
-	/**
-	*	\brief Возвращает путь до директории по имени
-	*	\param key - имя пути
-	*	\return Путь до требуемой директории
-	*/
-	QString getPath(QString key){return path_settings->value(key).toString();}
-	/**
-	*	\brief Записывает путь до директории под заданным именем
-	*	\param key - имя
-	*	\param path - путь до директории
-	*/
-	void setPath(QString key, QString path);
 	/**
 	*	\brief Останавливает выдачу сообщений на экран
 	*	\param _paused - флаг паузы
@@ -145,8 +133,6 @@ private:
 	int log_global_row_count;
 	///Флаг паузы
 	bool paused;
-	///Настройки именных путей
-	QSettings* path_settings;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex* mutex;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
@@ -164,7 +150,7 @@ private:
 	///Список выводимых сообщений (Протокол)
 	QStringList protocols;
 	///Настройки режима фильтрации
-	QSettings* filters_settings;
+	QSettings filters_settings;
 	///Тип выводимых сообщений (true - Протокол, false - Журнал)
 	bool protocolType;
 	///Файлы для хранения создаются при каждом запуске программы с временной меткой запуска

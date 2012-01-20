@@ -221,8 +221,8 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", LOGSMODEL::Instance().getPath("ДИАЛОГ"),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
-		LOGSMODEL::Instance().setPath("ДИАЛОГ",QFileInfo(fileName).absoluteDir().path());
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", instruments::getPath("dialog"),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		instruments::setPath("dialog",QFileInfo(fileName).absoluteDir().path());
 
 		if(fileName.right(2)=="js")
 		{
@@ -234,17 +234,17 @@ void DialogPage::save_btn_clicked()
 		}
 		else
 		{
-			QSettings* saves = new QSettings(fileName,QSettings::IniFormat,this);
-			saves->clear();
+			QSettings saves(fileName,QSettings::IniFormat,this);
+			saves.clear();
 			for(int i=0; i<commandQueue.count();i++)
 			{
 				QVariantMap time_and_values;
 				time_and_values.insert("time",ui.getTimeDelay(i));
 				time_and_values.insert("values",commandQueue.at(i)->values);
-				saves->setValue(QString::number(i)+commandQueue.at(i)->com->name, time_and_values);
+				saves.setValue(QString::number(i)+commandQueue.at(i)->com->name, time_and_values);
 			}
 
-			saves->sync();
+			saves.sync();
 		}
 	}
 }
@@ -252,19 +252,19 @@ void DialogPage::load_btn_clicked()
 {
 	commandQueue.clear();
 	ui.clearChosenModel();		
-	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",LOGSMODEL::Instance().getPath("ДИАЛОГ"),"Файлы (*.mcf)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",instruments::getPath("dialog"),"Файлы (*.mcf)");
 
 
 	if (!fileName.isEmpty())
 	{
-		QSettings* loads = new QSettings(fileName,QSettings::IniFormat,this);
-		LOGSMODEL::Instance().setPath("ДИАЛОГ",QFileInfo(fileName).absoluteDir().path());
+		QSettings loads(fileName,QSettings::IniFormat,this);
+		instruments::setPath("dialog",QFileInfo(fileName).absoluteDir().path());
 
-		QStringList keys = loads->allKeys();
+		QStringList keys = loads.allKeys();
 		for(int i =0;i<keys.count();i++)
 		{
 			CCommand* prc = new CCommand;
-			QVariantMap time_and_values = loads->value(keys[i]).toMap();
+			QVariantMap time_and_values = loads.value(keys[i]).toMap();
 			prc->values = time_and_values.value("values").toList();
 			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
 			keys[i] = keys[i].remove(0,1);

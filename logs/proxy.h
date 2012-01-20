@@ -14,11 +14,10 @@ class MSortFilterProxyModel : public QSortFilterProxyModel
 
 public:
 	///Конструктор класса MSortFilterProxyModel
-	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent)
+	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent) ,
+													chf_settings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini",QSettings::IniFormat)
 	{
-		QString fileName = QCoreApplication::applicationDirPath()+"/chosen_filters.ini";
-		chf_settings = new QSettings(fileName,QSettings::IniFormat,this);
-		chf_settings->setIniCodec("UTF-8");
+		chf_settings.setIniCodec("UTF-8");
 	}
 public slots:
 	/**
@@ -58,7 +57,7 @@ protected:
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
 	///Файл настроек фильтров(содержит текущий список фильтров)
-	QSettings* chf_settings;
+	QSettings chf_settings;
 	//Список включающих фильтров
 	QStringList inc_filters;
 	//Список исключающих фильтров

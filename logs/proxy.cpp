@@ -51,13 +51,13 @@ void MSortFilterProxyModel::addFilterToSettings(const QString& fl,bool state)
 {
 	if(!addFilter(fl,state))
 		return;
-	chf_settings->setValue(fl, state);
-	chf_settings->sync();
+	chf_settings.setValue(fl, state);
+	chf_settings.sync();
 }
 void MSortFilterProxyModel::removeFilterFromSettings(const QString& fl)
 {
 	if(!removeFilter(fl))
 		return;
-	chf_settings->remove(fl);
-	chf_settings->sync();
+	chf_settings.remove(fl);
+	chf_settings.sync();
 }

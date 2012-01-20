@@ -3,7 +3,9 @@
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
+										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
 										log_global_row_count(0)
+
 {
 	db = new DBMClass;
 	mutex = new QMutex();
@@ -13,13 +15,6 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 
-	path_settings = new QSettings(QCoreApplication::applicationDirPath()+"/path_settings.ini",QSettings::IniFormat,this);
-	path_settings->setIniCodec("UTF-8");
-	path_settings->setValue("ИОК", QCoreApplication::applicationDirPath()+"/processes");
-	path_settings->setValue("ДИАЛОГ", QCoreApplication::applicationDirPath()+"/processes");
-	path_settings->sync();
-
-	QString fileName = QCoreApplication::applicationDirPath()+"/filter_settings.ini";
 	QString cur_dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss.txt");
 
 	QDir appDir(QCoreApplication::applicationDirPath());
@@ -31,9 +26,8 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Протокол "+cur_dt_str);
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	protocolType = true;
-	filters_settings = new QSettings(fileName,QSettings::IniFormat,this);
-	filters_settings->setIniCodec("UTF-8");
-	if(!QFile::exists(fileName))
+	filters_settings.setIniCodec("UTF-8");
+	if(!QFile::exists(filters_settings.fileName()))
 		makeDefaultFilterSettings(filters_settings);
 	timer = new QTimer(this);
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
@@ -127,9 +121,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 					int word = tmp_words_list[i].toInt();
 					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
 					if(decode_str.isEmpty())
-						tmp_str+= "0x"+QString::number(word,16).toUpper()+" ";
+						tmp_str+= " 0x"+QString::number(word,16).toUpper();
 					else
-						tmp_str+="\n\t0x"+QString::number(word,16).toUpper()+" - "+decode_str+";";
+						tmp_str+="\n0x"+QString::number(word,16).toUpper()+" - "+decode_str+";";
 				}
 			}
 		}
@@ -174,38 +168,38 @@ void Logs_Model::addProtocol(const QString& value)
 	chng_type_mutex->unlock();
 }
 //Функция создания настроек фильтра по умолчанию
-void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
+void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
 {
 	QVariantList status_list;
 	status_list.push_back(true);
-	settings->setValue("СЧБИ", status_list);
-	settings->sync();
+	settings.setValue("СЧБИ", status_list);
+	settings.sync();
 }
 
 
 //Функция возвращает настройки
-const QSettings* Logs_Model::getFilterSettings() const
+const QSettings& Logs_Model::getFilterSettings() const
 {
 	return filters_settings;
 }
 void Logs_Model::setFilterValueToSettings(QString key, QVariant value)
 {
-	filters_settings->setValue(key,value);
-	filters_settings->sync();
+	filters_settings.setValue(key,value);
+	filters_settings.sync();
 }
 void Logs_Model::removeFilterFromSettings(QString key)
 {
-	filters_settings->remove(key);
-	filters_settings->sync();
+	filters_settings.remove(key);
+	filters_settings.sync();
 }
 
 //Функция задания настроек
 void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 {
-	filters_settings->clear();
+	filters_settings.clear();
 	for(QVariantMap::iterator i=_filters.begin();i!=_filters.end();i++)
-		filters_settings->setValue(i.key(),i.value());
-	filters_settings->sync();
+		filters_settings.setValue(i.key(),i.value());
+	filters_settings.sync();
 }
 
 //Функция очистки сообщений
@@ -241,11 +235,6 @@ void Logs_Model::setProtocolType(bool enable)
 bool Logs_Model::getProtocolType()
 {
 	return protocolType;
-}
-void Logs_Model::setPath(QString key, QString path)
-{
-	path_settings->setValue(key,path);
-	path_settings->sync();
 }
 void Logs_Model::setPause(bool _paused)
 {

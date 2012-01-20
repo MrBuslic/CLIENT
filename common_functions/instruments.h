@@ -187,6 +187,19 @@ namespace instruments{
 	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
 	QString displayString(const QString& str); 
+	/**
+	*	\brief Записывает путь до директории под заданным именем
+	*	\param key - имя
+	*	\param path - путь до директории
+	*/
+	void setPath(const QString& key, const QString& path);
+	/**
+	*	\brief Возвращает путь до директории по имени
+	*	\param key - имя пути
+	*	\return Путь до требуемой директории
+	*/
+	QString getPath(const QString& key);
+	QString getPathSettingsFilePath();
 }
 
 #endif

@@ -285,6 +285,7 @@ void AutoExecThread::restartLC()
 void AutoExecThread::stopThread()
 {
 	flag = false;
+	delete vars_settings;
 	SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
