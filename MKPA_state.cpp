@@ -57,12 +57,13 @@ QVariant MKPA_state::headerData(int section, Qt::Orientation orient, int role) c
 }*/
 void MKPA_state::defaultData()
 {
-	SetModuleState("БКУПИ","НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("МКО/МКО-0","НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("МКО/МКО-1","НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("АСН-Е","СОЕД. РАЗОРВАНО");
-	SetModuleState("КПРД","НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("КПРМ","НЕ ОПРЕДЕЛЕНО");
+	SetModuleState("БКУПИ"		,"НЕ ОПРЕДЕЛЕНО"	);
+	SetModuleState("МКО/МКО-0"	,"НЕ ОПРЕДЕЛЕНО"	);
+	SetModuleState("МКО/МКО-1"	,"НЕ ОПРЕДЕЛЕНО"	);
+	SetModuleState("АСН-Е"		,"СОЕД. РАЗОРВАНО"	);
+	SetModuleState("КПРД"		,"НЕ ОПРЕДЕЛЕНО"	);
+	SetModuleState("КПРМ"		,"НЕ ОПРЕДЕЛЕНО"	);
+	
 	reset();
 }
 QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)

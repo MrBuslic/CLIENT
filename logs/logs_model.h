@@ -28,6 +28,8 @@ class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
 {
 	Q_OBJECT
 public:
+	DBMClass db;
+
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
@@ -39,7 +41,16 @@ public:
 		saveProtocolsToFile();
 		protocol_file->close();
 	};
-	DBMClass* db;
+
+	/**
+	 *	\brief Инициализация подключения к БД
+	 *
+	 *	В качестве БД используется MongoDB
+	 */
+	void Init()
+	{
+		db.connectToDB("logs", "mkpa", "logs", QStringList());//todo Параметры в настроечный файл
+	}
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели
@@ -124,6 +135,20 @@ public slots:
 	*	\brief Сохранение сообщений протокола в файл
 	*/
 	void saveProtocolsToFile();
+	
+	/**
+	 *	\brief Обновление конфигурации
+	 *	\param db_servers - список серверов БД
+	 */
+	void reconfigRS(QStringList db_servers)
+	{
+		db.reconfigRS(db_servers);
+	}
+	void removeFileFromDB(QString err_msg,QString fileName)
+	{
+		db.removeFileFromDB(err_msg,fileName);
+	}
+
 private:
 	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
 	DecodeX4Vector msg_decoding_mask;

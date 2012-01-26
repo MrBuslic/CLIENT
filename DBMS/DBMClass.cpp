@@ -15,15 +15,17 @@ void LogCopyThread::run()
 	while(files.count()!=0)
 	{
 		MyRemoteFile tmp_f = files.takeFirst();
-		QString err_msg;
 		QString in_path = "\\\\"+tmp_f.getHostDir()+"\\"+tmp_f.getFileName();
 		QString out_path = protFullPath+"\\"+tmp_f.getFileName();
-		CopyFile(in_path.utf16(),out_path.utf16(),false);
+		CopyFile(in_path.utf16(), out_path.utf16(), false);
+		
 		DWORD dw = GetLastError();
-		LPVOID lpMsgBuf;
+		LPVOID lpMsgBuf = NULL;
+
+		QString err_msg = "";
 		if(dw!=0)
 		{
-			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,NULL,dw,MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL );
+			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL );
 			err_msg.fromStdWString((LPCTSTR)lpMsgBuf);
 			emit fileDownloadError(err_msg,tmp_f.getFileName());
 		}
@@ -35,8 +37,8 @@ DBMClass::DBMClass(QObject* parent):
 	QObject(parent),
 	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath()).replace("/","\\"))
 {
-   	connect(&lc_th,SIGNAL(fileDownloadFinished(QString,QString)),this,SIGNAL(updateFilesList(QString,QString)));
-	connect(&lc_th,SIGNAL(fileDownloadError(QString,QString)),this,SLOT(removeFileFromDB(QString,QString)));
+   	connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	this, SIGNAL(updateFilesList(QString,QString)));
+	connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),		this, SLOT(removeFileFromDB(QString,QString)));
 	
 }
 bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStringList db_servers)
@@ -83,8 +85,14 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStr
 		else
 			return setCurrentCollection(col_name);
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка подключения к базе данных. "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка подключения к базе данных. "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		emit dbError("Ошибка подключения к базе данных. "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		emit dbError("Ошибка подключения к базе данных. "+QString(exp.what()));
+	}
 	return false;
 }
 
@@ -102,17 +110,30 @@ QStringList DBMClass::getFilesName(const QString& query)
 				ret_list.push_front(fname);
 		}
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка запроса списка файлов из БД. "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		emit dbError("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		emit dbError("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
+	}
 	return ret_list;
 }
 void DBMClass::insertData(QString data)
 {
-	try{
+	try
+	{
 		db_connect->insert(ns.toStdString(),mn::fromjson(data.toStdString()));
 	}
-	catch(boost::exception& exp){emit dbError(boost::diagnostic_information(exp).c_str());}
-	catch(std::exception& exp){emit dbError(exp.what());}
+	catch(boost::exception& exp)
+	{
+		emit dbError(boost::diagnostic_information(exp).c_str());
+	}
+	catch(std::exception& exp)
+	{
+		emit dbError(exp.what());
+	}
 }
 void DBMClass::checkFiles()
 {
@@ -134,8 +155,14 @@ void DBMClass::checkFiles()
 			}
 		}
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка проверки списка файлов. "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка проверки списка файлов. "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		emit dbError("Ошибка проверки списка файлов. "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		emit dbError("Ошибка проверки списка файлов. "+QString(exp.what()));
+	}
 }
 
 std::string DBMClass::makeConfig(int version,QStringList db_servers)
@@ -143,16 +170,19 @@ std::string DBMClass::makeConfig(int version,QStringList db_servers)
 	QString cnfg = "{_id: \""+replset+"\",version:"+QString::number(++version)+",members: [";
 
 	db_servers.removeOne(my_ip);
+	
 	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1"+((db_servers.count()==0) ? ",votes:1" : "")+"},";
 	for(int i =0;i<db_servers.size();i++) 
 		cnfg +="{_id: "+QString::number(i+1)+", host: \""+db_servers[i]+"\",priority:1},";
 	cnfg.chop(1);
 	cnfg+="]}";
+
 	return cnfg.toStdString();
 }
 void DBMClass::reconfigRS(QStringList db_servers)
 {
-	try{
+	try
+	{
 		mn::BSONObj info_bo;
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
 		if(cursor->more())
@@ -174,8 +204,14 @@ void DBMClass::reconfigRS(QStringList db_servers)
 			}
 		}
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка обновления конфигурации БД. "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка обновления конфигурации БД. "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		emit dbError("Ошибка обновления конфигурации БД. "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		emit dbError("Ошибка обновления конфигурации БД. "+QString(exp.what()));
+	}
 }
 bool DBMClass::setCurrentCollection(const QString& col)
 {

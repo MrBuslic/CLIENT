@@ -7,28 +7,33 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	setFont(instruments::firstFont());
 	QGridLayout * g_layout = new QGridLayout(this);
 
-	from_box = new QCheckBox("с",this);
-	from_edit = new QDateTimeEdit(this);
+	from_box	= new QCheckBox("с",this);
+	from_edit	= new QDateTimeEdit(this);
+	
 	from_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 
-	until_box = new QCheckBox("по",this);
-	until_edit = new QDateTimeEdit(this);
+	until_box	= new QCheckBox("по",this);
+	until_edit	= new QDateTimeEdit(this);
+
 	until_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 	until_edit->setDate(QDate::currentDate());
 
-	include_box = new QCheckBox("содержит",this);
+	include_box	 = new QCheckBox("содержит",this);
 	search_field = new QLineEdit(this);
 	
-	g_layout->addWidget(from_box,0,0);
-	g_layout->addWidget(from_edit,0,1);
-	g_layout->addWidget(until_box,1,0);
-	g_layout->addWidget(until_edit,1,1);
-	g_layout->addWidget(include_box,2,0);
-	g_layout->addWidget(search_field,2,1);
+	g_layout->addWidget(from_box,	  0, 0);
+	g_layout->addWidget(from_edit,	  0, 1);
+	g_layout->addWidget(until_box,	  1, 0);
+	g_layout->addWidget(until_edit,	  1, 1);
+	g_layout->addWidget(include_box,  2, 0);
+	g_layout->addWidget(search_field, 2, 1);
+
 	///Обработка изменений чекбоксов
 	connect(from_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
 	connect(until_box,SIGNAL(stateChanged(int)),this,SLOT(makeRetStr()));
+	
 	//connect(include_box,SIGNAL(stateChanged(int state )),this,SLOT(makeRetStr()));
+	
 	///Обработка изменений содержимых полей
 	connect(from_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
 	connect(until_edit,SIGNAL(editingFinished()),this,SLOT(makeRetStr()));
@@ -37,29 +42,32 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 }
 void DateTimeFilterPanel::makeRetStr()
 {
-	QString ret_str;
-	if(until_box->isChecked()&&from_box->isChecked())
-		ret_str+="datetime:{$gte:\""+from_edit->text()+"\",$lte:\""+until_edit->text()+"\"}";
+	QString ret_str = "";
+
+	
+	//Формирование строки запроса фильтрации протоколов(в JSON формате) для выполнения в СУБД
+	/////////////////////////////////////////////////////////////////////////////////////////////////
+	if(until_box->isChecked() && from_box->isChecked())//Если выставлен интервал времени "с" и "до"
+		ret_str += QString("datetime:{$gte:\"%1\",$lte:\"%2\"}").arg(from_edit->text()).arg(until_edit->text());
 	else
 	{
 		if(from_box->isChecked())
-			ret_str+="datetime:{$gte:\""+from_edit->text()+"\"}";
-		else
-			if(until_box->isChecked())
-				ret_str+="datetime:{$lte:\""+until_edit->text()+"\"}";
+			ret_str+=QString("datetime:{$gte:\"%1\"}").arg(from_edit->text());
+		else if(until_box->isChecked())
+			ret_str+=QString("datetime:{$lte:\"%1\"}").arg(until_edit->text());
 	}
+	/////////////////////////////////////////////////////////////////////////////////////////////////
+
 	emit updated(ret_str);
 }	
 
 
-
 ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 {
-
 	ui.setUpDialog();
 	
-	connect(LOGSMODEL::Instance().db,SIGNAL(updateFilesList(QString,QString)),this,SLOT(appendFileToList(QString,QString)));
-	connect(parent,SIGNAL(updateArchiveList()),this,SLOT(updateList()));
+	connect(&LOGSMODEL::Instance().db, SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString)));
+	connect(parent,					   SIGNAL(updateArchiveList()),					this, SLOT(updateList()));
 	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);
@@ -77,6 +85,6 @@ void ArchivePage::setQuery(QString query)
 }
 void ArchivePage::appendFileToList(QString path,QString fileName)
 {
-	LOGSMODEL::Instance().db->fileDownLoaded(path+"\\"+fileName);
+	LOGSMODEL::Instance().db.fileDownLoaded(path+"\\"+fileName);
 	ui.appendFileToList(fileName);
 }

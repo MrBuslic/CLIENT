@@ -428,6 +428,10 @@ private:
 	*	\param fileName - имя файла
 	*/
 	static void evaluateFile(QString fileName);
+	static void errorToProtocol(int params_count)
+	{
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 вместо 2)").arg(params_count));
+	}
 };
 
 
@@ -501,7 +505,7 @@ public:
 	*	\brief функция возврата указателя на поток ИКФ
 	*	\return Указатель на поток ИКФ
 	*/
-	AutoExecThread* getAutoExecThread(){return &a_th;}
+	AutoExecThread& getAutoExecThread(){return a_th;}
 	/**
 	*	\brief функция возврата указателя на главный поток
 	*	\return Указатель на главный поток
@@ -589,8 +593,17 @@ public:
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\return Данные по устройствам
 	 */
-	QVariantList getModules(){return all_modules;}
-	 /**
+	QVariantList getModulesAsVariantList() const
+	{
+		return all_modules;
+	}
+
+	bool hasDevices() const
+	{
+		return !all_modules.isEmpty();
+	}
+	
+	/**
 	 *	\brief Получение списка устройств для тестирования
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\return Данные по устройствам

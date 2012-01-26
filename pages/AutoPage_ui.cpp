@@ -404,15 +404,15 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	v_layout->addWidget(resume_but);
 	v_layout->addLayout(h_layout);
 
-	QObject::connect(resume_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
-	QObject::connect(abort_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
-	QObject::connect(to_dm_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
-	QObject::connect(repeat_but,SIGNAL(clicked()),controlDialog,SLOT(accept()));
+	QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+	QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+	QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+	QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
 
-	QObject::connect(resume_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(resume()));
-	QObject::connect(abort_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(stopEvaluate()));
-	QObject::connect(to_dm_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(toDM()));
-	QObject::connect(repeat_but,SIGNAL(clicked()),ITCObject::Instance().getAutoExecThread(),SLOT(restartLC()));
+	QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
+	QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluate()));
+	QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
+	QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
 
 	controlDialog->exec();
 }

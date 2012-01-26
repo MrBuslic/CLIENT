@@ -130,6 +130,17 @@ public:
 	 *	\return IP адрес
 	 */
 	QString getIP(){return my_ip;}
+	/**
+	 *	\brief Обновление конфигурации
+	 *	\param db_servers - список серверов БД
+	 */
+	void reconfigRS(QStringList db_servers);
+	/**
+	 *	\brief Удаление файла из БД
+	 *	\param err_msg - сообщение об ошибке
+ 	 *	\param fileName - имя файла
+	 */
+	void removeFileFromDB(QString err_msg,QString fileName);
 private:
 	///IP адрес компьютера
 	QString my_ip;
@@ -156,18 +167,6 @@ private:
 	 *	\return Строка конфигурации
 	 */
 	std::string makeConfig(int version,QStringList db_servers);
-public slots:
-	/**
-	 *	\brief Удаление файла из БД
-	 *	\param err_msg - сообщение об ошибке
- 	 *	\param fileName - имя файла
-	 */
-	void removeFileFromDB(QString err_msg,QString fileName);
-	/**
-	 *	\brief Обновление конфигурации
-	 *	\param db_servers - список серверов БД
-	 */
-	void reconfigRS(QStringList db_servers);
 signals:
 	/**
 	*	\brief Сигнал об ошибке

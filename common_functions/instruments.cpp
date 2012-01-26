@@ -196,7 +196,7 @@ QString instruments::logsPath()
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
-	QObject::connect(signal_obj,SIGNAL(changeStatus(QString,QString,QString)),slot_obj,SLOT(changeDeviceStatus(QString,QString,QString)));
+	QObject::connect(signal_obj, SIGNAL(changeStatus(QString,QString,QString)),		slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestFailed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
 }

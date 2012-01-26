@@ -22,7 +22,7 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(paren
 {
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
-	ui.makeTree(ITCObject::Instance().getModules(), full);
+	ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
 	ComboDelegate* tmp_combo_delegate = new ComboDelegate(NULL, modules_list, this);
 	ui.tests_tree->setItemDelegateForColumn(1, tmp_combo_delegate);
 	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate);

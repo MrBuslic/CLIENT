@@ -268,7 +268,9 @@ void DialogPage::load_btn_clicked()
 			prc->values = time_and_values.value("values").toList();
 			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
 			keys[i] = keys[i].remove(0,1);
+			
 			prc->com = ui.find_command(keys[i],ui.getModules());
+			
 			prc->time_delay = time;
 			ui.addCommandToQueue(keys[i]);
 			commandQueue.push_back(prc);
@@ -280,7 +282,7 @@ void DialogPage::return_btn_clicked()
 {
 	instruments::changeModeMsg("Переход в автоматический режим");
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::autoPN()));
-	if(ITCObject::Instance().getAutoExecThread()->isDebug())
+	if(ITCObject::Instance().getAutoExecThread().isDebug())
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,false));
 	emit retBtnStatus(false);
 	SetEvent(ITCObject::Instance().serverErrorEvent);

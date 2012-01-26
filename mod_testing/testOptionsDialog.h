@@ -23,7 +23,7 @@ public:
 	void refreshTree(int _full)
 	{
 		full = _full;
-		ui.makeTree(ITCObject::Instance().getModules(), full);
+		ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
 		RestoreModules();
 		setTreeStates();
 		if(full)

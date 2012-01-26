@@ -8,31 +8,33 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	parentPtr = parent;
 	ui.setUpDialog();
 	
-	connect(parent,SIGNAL(updateTree()),this,SLOT(updateTree()));
+	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group_auto(this);
 	Loki::Field<1>(w_list.back()) = 1;
 
-	connect(ui.getChosenSelectionModel(),SIGNAL(selectionChanged(QItemSelection,QItemSelection)),this,SLOT(setDebugStatus()));
+	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
-	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionFile()));
+	connect(exe_timer, SIGNAL(timeout()), this, SLOT(executionFile()));
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
-	engine = new QScriptEngine;
+	engine	 = new QScriptEngine;
 	debugger = new QScriptEngineDebugger();
-	connect(ITCObject::Instance().getAutoExecThread(),SIGNAL(execFinishAM(bool)),this,SLOT(finishComExec(bool)));
-	connect(&ITCObject::Instance(),SIGNAL(serverError(QString)),this,SLOT(serverError(QString)));
-	connect(&ITCObject::Instance(),SIGNAL(inputValue(QString,QString,QString)),this,SLOT(inputValue(QString,QString,QString)));
-	connect(&ITCObject::Instance(),SIGNAL(setDebuggerBlock(bool)),this,SLOT(setDebuggerBlock(bool)));
+
+	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					this, SLOT(finishComExec(bool)));
+	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				this, SLOT(serverError(QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),this, SLOT(inputValue(QString,QString,QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(setDebuggerBlock(bool)),				this, SLOT(setDebuggerBlock(bool)));
 }
+
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
 	ui.tree_item_doubleclicked(index);
@@ -52,7 +54,7 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 }
 void AutoPage::makeProcess(QString name,QString path)
 {
-	CProcess* cproc = new CProcess;
+	boost::shared_ptr<CProcess> cproc(new CProcess);
 	cproc->name = name;
 	cproc->path = path;
 	cproc->time_delay = 0;
@@ -62,6 +64,7 @@ void AutoPage::makeProcess(QString name,QString path)
 void AutoPage::startExeProcess()
 {
 	emit specialButtonsStatusChanged(false);
+
 	ui.disableProcessTimeDelay(ec_ind);
 
 	ITCObject::Instance().setFilePath("");
@@ -73,29 +76,33 @@ void AutoPage::startExeProcess()
 void AutoPage::executionFile()
 {
 		exe_timer->stop();
-		connect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
+		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
 		isNormal =true;
-		if(ITCObject::Instance().getAutoExecThread()->isDebug())
+		if(ITCObject::Instance().getAutoExecThread().isDebug())
 		{
-			CProcess* proc = debugQueue.takeFirst();
+			boost::shared_ptr<CProcess> proc = debugQueue.takeFirst();
 			ITCObject::Instance().setFilePath(proc->path);
 			SetEvent(ITCObject::Instance().autoThreadExec);
+
 			return;
 		}
+
 		QString filePath = processQueue.at(ec_ind)->path;
 		if(ui.getChosenModelCount()>0)
-			ui.changeCommandstatus(ec_ind,true,processQueue.at(ec_ind)->time_delay);
+			ui.changeCommandstatus(ec_ind, true, processQueue.at(ec_ind)->time_delay);
+		
 		ITCObject::Instance().setFilePath(filePath);
 		QStringList errors;
 		instruments::checkFile(filePath,errors);
-		if(errors.count()!=0)
+		
+		if(errors.count()!= 0)
 		{
-			LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла "+filePath+"\nСинтаксические ошибки: ");
+			isNormal = false;
 
-			isNormal =false;
-			for(int j=0; j<errors.count();j++)
-				LOGSMODEL::Instance().addProtocol(filePath+" "+errors.at(j));
+			LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла " + filePath + "\nСинтаксические ошибки: ");
+			for(int j = 0; j < errors.count(); j++)
+				LOGSMODEL::Instance().addProtocol(filePath + " " + errors.at(j));
 			finishComExec(false);
 		}
 		else
@@ -104,12 +111,13 @@ void AutoPage::executionFile()
 
 void AutoPage::finishComExec(bool stopped)
 {
-	if(ITCObject::Instance().getFilePath()!="")
+	if(ITCObject::Instance().getFilePath() != "")
 		makeAutoProtocolFile(ITCObject::Instance().getFilePath());
-	if(ITCObject::Instance().getAutoExecThread()->isDebug())
+	
+	if(ITCObject::Instance().getAutoExecThread().isDebug())
 	{
 		if(debugQueue.count()==0)
-			ITCObject::Instance().getAutoExecThread()->setDebug(false);
+			ITCObject::Instance().getAutoExecThread().setDebug(false);
 		else
 			exe_timer->start(0);
 	}
@@ -117,8 +125,8 @@ void AutoPage::finishComExec(bool stopped)
 	{
 		ui.changeCommandstatus(ec_ind,false,processQueue.at(ec_ind)->time_delay);
 		int m = processQueue.count();
-		ec_ind++;
-		if(((ec_ind<m&&m>0)&&!stopped)&&!ITCObject::Instance().getAutoExecThread()->isDebug())
+		
+		if( ( (++ec_ind < m && m > 0) && !stopped) && !ITCObject::Instance().getAutoExecThread().isDebug())
 		{
 			ui.disableProcessTimeDelay(ec_ind);
 			exe_timer->start(processQueue.at(ec_ind)->time_delay);
@@ -137,8 +145,9 @@ void AutoPage::finishComExec(bool stopped)
 
 void AutoPage::exe_btn_clicked()
 {	
-	ITCObject::Instance().getAutoExecThread()->setDebug(false);
+	ITCObject::Instance().getAutoExecThread().setDebug(false);
 	executed = !executed;
+	
 	if(!executed)
 	{
 		exe_timer->stop();
@@ -148,30 +157,40 @@ void AutoPage::exe_btn_clicked()
 		emit changeExeBtnStatus();
 		return;
 	}
+
 	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
 	{
 		executed = false;
 		return;
 	}
+
 	if(ec_ind != 0)
 	{
 		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
-			for(int i=1;i<=ec_ind;i++)
+			/* Сброс статуса процесса при запуске очереди заново.
+			 * у всех процессов выполненных до последнего восстанавливается время и выставляется статус "В очереди".
+			 * Для первого процесса время и статус выставляются отдельно в процессе повторного запуска очереди.
+			 * Текущий индекс ИКФ выставляется в сбрасывается
+			 */
+			for(int i = 1; i <= ec_ind; ++i)
 			{
 				ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
 				ui.setProcessEnable(i);
 			}
-			ui.resetProcessStatus(0,processQueue.at(0)->time_delay);
+			ui.resetProcessStatus(0, processQueue.at(0)->time_delay);
 			ec_ind =0;
 		}
 		else
 			exeTimeChanged(ec_ind);
 	}
 	else
-		for(int i=0;i<ui.getChosenModelCount();i++)
-			ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
+	{
+		for(int i = 0; i < ui.getChosenModelCount(); ++i)
+			ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
+	}
+	
 	if(ui.getChosenModelCount()>0)
 	{
 		update_timer->start(1000);
@@ -202,16 +221,16 @@ void AutoPage::add_btn_clicked()
 }
 void AutoPage::del_btn_clicked()
 {
-	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
+	foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 	{
 		processQueue.removeAt(n);
 		ui.deleteProcessFromChosenModel(n);
+		
 		if((n==ec_ind) && executed)
 		{
-			ec_ind++;
 			exe_timer->stop();
 			int m = processQueue.count();
-			if(ec_ind<m&&m>0)
+			if((++ec_ind < m) && m > 0)
 				exe_timer->start(processQueue.at(ec_ind)->time_delay);
 			else
 			{
@@ -226,6 +245,7 @@ void AutoPage::clear_btn_clicked()
 
 	if(ui.getChosenModelCount()==0)
 		return;
+
 	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
 		exe_timer->stop();
@@ -248,12 +268,15 @@ void AutoPage::debug_btn_clicked()
 	engine->clearExceptions();
 	
 	createDebugger(engine);
-	ITCObject::Instance().getAutoExecThread()->setEngine(engine);
-	ITCObject::Instance().getAutoExecThread()->setDebug(true);
+
+	ITCObject::Instance().getAutoExecThread().setEngine(engine);
+	ITCObject::Instance().getAutoExecThread().setDebug(true);
+
 	QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
 	qStableSort(int_list.begin(), int_list.end());
 	foreach(int i,int_list)
 		debugQueue.push_back(processQueue[i]);
+
 	if(debugQueue.count()>0)
 		exe_timer->start(0);
 }
@@ -272,9 +295,10 @@ void AutoPage::createDebugger(QScriptEngine* eng)
 	debugger = new QScriptEngineDebugger;
 	debugger->attachTo(eng);
 	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
-	connect(debugger, SIGNAL(restart()), this, SLOT(restartDebugger()));
-	connect(debugger,SIGNAL(editor(QString)),this,SLOT(debuggerFileToEditor(QString)));
-	connect(debugger,SIGNAL(closeStdWindow(QString)),&LOGSMODEL::Instance(),SLOT(addProtocol(QString)));
+	
+	connect(debugger, SIGNAL(restart()),				this,					SLOT(restartDebugger()));
+	connect(debugger, SIGNAL(editor(QString)),			this,					SLOT(debuggerFileToEditor(QString)));
+	connect(debugger, SIGNAL(closeStdWindow(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 }
 
 void AutoPage::check_btn_clicked()
@@ -351,14 +375,21 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
 	file.close();
 	ui.addProtocolToTree(processPath,tmp_str);
-	QString str("{");
-	str+="datetime:\""+dt_str+"\",";
-	str+="fileName:\""+processName.replace("/","+")+"_"+tmp_str+"\",host:\""+LOGSMODEL::Instance().db->getIP()+"\",protInternalPath:\"Протоколы ИОК\",";//+protPath+"\",";
+	QString str = QString("{datetime:\"%1\",fileName:\"%2_%3\",host:\"%4\",protInternalPath:\"Протоколы ИОК\",")
+							.arg(dt_str)
+							.arg(processName.replace("/","+"))
+							.arg(tmp_str)
+							.arg(LOGSMODEL::Instance().db.getIP());
+	
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
-		str+="\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()+"\":"+"\""+MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString()+"\",";
+		str += QString("\"%1\":\"%2\",").
+					arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()).
+					arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString());
 	str.chop(1);
+
 	str+="}";
-	LOGSMODEL::Instance().db->insertData(str);
+	
+	LOGSMODEL::Instance().db.insertData(str);
 }
 
 void AutoPage::updateTree()

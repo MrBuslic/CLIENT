@@ -37,9 +37,9 @@ private:
 	///МИИП
 	QScriptEngine* engine;
 	///Очередь процессов требущих отладки
-	QList<CProcess*> debugQueue;
+	QList<boost::shared_ptr<CProcess> > debugQueue;
 	///Очередь процессов на исполнение
-	QList<CProcess*> processQueue;
+	QList<boost::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
 	///Таймер запуска исполнения процессов

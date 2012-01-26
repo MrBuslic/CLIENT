@@ -16,7 +16,7 @@ public:
 		setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
 		continue_btn = new QPushButton("Продолжить",this);
 		reconnect_btn = new QPushButton("Переподключиться",this);
-		cancel_btn = new QPushButton("Отмена",this);
+		cancel_btn = new QPushButton("Выход из программы",this);
 		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
 		QVBoxLayout* main_layout = new QVBoxLayout;
 		QHBoxLayout* btns_layout = new QHBoxLayout;

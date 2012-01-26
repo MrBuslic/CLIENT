@@ -7,7 +7,6 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										log_global_row_count(0)
 
 {
-	db = new DBMClass;
 	mutex = new QMutex();
 	chng_type_mutex = new QMutex();
 	
@@ -30,9 +29,12 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	if(!QFile::exists(filters_settings.fileName()))
 		makeDefaultFilterSettings(filters_settings);
 	timer = new QTimer(this);
+	
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
-	connect(db,SIGNAL(dbError(QString)),this,SLOT(addProtocol(QString)));
+
+	connect(&db, SIGNAL(dbError(QString)), this,	SLOT(addProtocol(QString)));
+	
 	timer->setInterval(30000);
 	timer->start();
 };

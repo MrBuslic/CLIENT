@@ -9,7 +9,7 @@
 int main(int argc, char *argv[])
 {
 
-	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o<
+	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
 
 	QApplication app(argc, argv);
 	
@@ -20,6 +20,9 @@ int main(int argc, char *argv[])
 	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
+
+	//Чтение версии клиента из файла
+	/////////////////////////////////////////////////////////////////
 	if(appDir.exists("PV.ver"))
 	{
 		QFile verFile(appDir.path()+"/PV.ver");
@@ -29,45 +32,51 @@ int main(int argc, char *argv[])
 			title += in.readLine(100);
 		}
 	}
+	/////////////////////////////////////////////////////////////////
+
+	/*Запускает 3 потока:
+	 * 1) поток атоматического режима
+	 * 2) поток диалогового режима
+	 * 3) поток исполнения директив
+	 */
 	ITCObject::Instance().startThreads();
 	ITCObject::Instance().writeServerConnectParam(argv[1]);
 	
+	//Отображение подключения сервера
+	/////////////////////////////////////////////////////
 	MyLoadImage img;
 	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
 	QObject::connect(&ITCObject::Instance(),SIGNAL(userAccept(bool*,QString)),&img,SLOT(slotQueryOption(bool*,QString)));
 	img.setLabelText(" Поиск сервера...");
 
 	img.show();
-	
+	/////////////////////////////////////////////////////
+
+	//Установка отображения начального состояния устройств
 	MKPASTATE::Instance().defaultData();
 
-
+	//Попытка подключения к серверу и монитору и ожидание ответа
+	//////////////////////////////////////////////////////
 	ITCObject::Instance().setConnectToServer();
 	while(!ITCObject::Instance().isConnectedToServer())
 	{
 		QApplication::processEvents();
-		Sleep(50);
+		Sleep(50);//todo В настройки
 		if(ITCObject::Instance().getMainExecThread()->isFinished())
 			return 0;
 	}
-	
-	bool no_devices = false;
-	if(!ITCObject::Instance().getServerConnectionResult())
-	{
-//		QMessageBox::critical(NULL,"Ошибка обнаружения ПУОП","Невозможно обратиться к функциям СПО МКПА на ПУОП.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.", QMessageBox::Ok);
-		no_devices = true;
-	}else
-
-		if(!ITCObject::Instance().getModules().count())
-		{
-			QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
-			no_devices = true;
-		}
-
+	//////////////////////////////////////////////////////
 
 	img.close();
-	if(!no_devices)
+
+	bool has_devices = ITCObject::Instance().hasDevices();
+
+	if( ITCObject::Instance().getServerConnectionResult() && !has_devices)
+		QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
+	
+	if(has_devices)
 	{
+		//Вызов диалога инициализации устройств МКПА
 		init_dialog init;
 		init.setWindowTitle(title);
 		if(init.exec() == QDialog::Rejected)
@@ -77,28 +86,42 @@ int main(int argc, char *argv[])
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
 
+	//Чтение и разбор списка директив из файла
+	////////////////////////////////////////////////////////////
 	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
 	QString error_str = XMLReader::Instance().openFile(fileName);
 	if(QString("SUCCESS!")!= error_str)
 		QMessageBox::critical(0,"Ошибка загрузки списка директив!",error_str,QMessageBox::Ok);
+	
 	//Поток исполнения ждет пока не будет прочтен ХМЛ файл
 	SetEvent(ITCObject::Instance().autoThreadExec);
-
+	
+	////////////////////////////////////////////////////////////
+	
 	Q_INIT_RESOURCE(configdialog);
 
-	
+	//Запуск главного окна приложения
+	////////////////////////////////////////////////////////////
 	ConfigDialog dialog;
 	dialog.showMaximized();
 	dialog.setWindowTitle(title);
+	////////////////////////////////////////////////////////////
 
+	//Создает описание функций для окна редактора
 	instruments::make_JSDescription();
 
+	//Запускаем приложение
 	int ret_exe = app.exec();
+
+	//Ожидание закрытия всех потоков приложения
+	////////////////////////////////////////////////////////////
 	ITCObject::Instance().stopThreads();
 	while(ITCObject::Instance().getMainExecThread()->isRunning())
 	{
 		Sleep(200);	
 		QApplication::processEvents();
 	}
+	////////////////////////////////////////////////////////////
+
 	return ret_exe;
 }
