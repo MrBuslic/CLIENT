@@ -376,6 +376,8 @@ void Log_Widget::updateFilters()
 
 void Log_Widget::filter_tree_item_dblClicked()
 {
+	if(filter_tree->currentItem() == rootItem)
+		return;
 	QMenu* menu = new QMenu();
 	QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Включая",menu);
 	QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Исключая",menu);

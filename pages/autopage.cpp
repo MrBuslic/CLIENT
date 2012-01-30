@@ -37,6 +37,8 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
+	if("jsfile"==index.data(Qt::UserRole).toString())
+		add_btn_clicked();
 	ui.tree_item_doubleclicked(index);
 }
 void AutoPage::tree_item_clicked(const QModelIndex &index)

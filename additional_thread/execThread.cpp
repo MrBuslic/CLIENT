@@ -182,8 +182,8 @@ void mainExecThread::run()
 						ITCObject::Instance().writeRes(res);
 					}
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
-					break;
 				}
+				break;
 				default:
 				{
 					LOGSMODEL::Instance().addProtocol("Неизвестный режим работы ГПИД");
@@ -486,13 +486,16 @@ QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 
 void AutoExecThread::evaluateFile(QString fileName)
 {
-	QString priviousPath = ITCObject::Instance().getAutoExecThread().getCurPath();
-	
+	QString previousPath = ITCObject::Instance().getAutoExecThread().getCurPath();
 	ITCObject::Instance().getAutoExecThread().setCurPath(fileName.left(fileName.lastIndexOf('/')));
+	if(!QFile::exists(fileName))
+		return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
+
 	LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+fileName);
 	ITCObject::Instance().getAutoExecThread().getEngine()->evaluate(instruments::readFile(fileName),fileName);
 	LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+fileName);
-	ITCObject::Instance().getAutoExecThread().setCurPath(priviousPath);
+
+	ITCObject::Instance().getAutoExecThread().setCurPath(previousPath);
 }
 
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)

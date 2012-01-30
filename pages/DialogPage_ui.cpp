@@ -450,16 +450,18 @@ Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>&
 
 void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {
-	QString module_name = findModuleByCommandName(com_name,modules);
-	current_tree_index = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),module_name)->index();
-	modules_tree->setExpanded(current_tree_index.parent(), true);
-	modules_tree->setCurrentIndex(current_tree_index);
-	tree_item_clicked(current_tree_index);
-	
-	QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
-	modules_list_item_clicked(listIndex);
-	modules_list->setCurrentIndex(listIndex);
-
+	if(!com_name.isEmpty())
+	{
+		QString module_name = findModuleByCommandName(com_name,modules);
+		current_tree_index = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),module_name)->index();
+		modules_tree->setExpanded(current_tree_index.parent(), true);
+		modules_tree->setCurrentIndex(current_tree_index);
+		tree_item_clicked(current_tree_index);
+		
+		QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
+		modules_list_item_clicked(listIndex);
+		modules_list->setCurrentIndex(listIndex);
+	}
 }
 
 QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QList<Module*>& modules)

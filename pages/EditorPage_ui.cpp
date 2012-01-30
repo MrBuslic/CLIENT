@@ -210,9 +210,16 @@ bool EditorPage_ui::maybeSave()
 
 void EditorPage_ui::loadFile(QFile* file)
 {
-	if(filenames.contains(file->fileName()))
+	if(filenames.contains(file->fileName(),Qt::CaseInsensitive))
 	{
-		cur_editor = filenames.indexOf(file->fileName());
+		for(int i=0; i<filenames.count(); ++i)
+		{
+			if(!file->fileName().compare(filenames[i], Qt::CaseInsensitive))
+			{
+				cur_editor = i;
+				break;
+			}
+		}
 		if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
 		{
 			textEditors.erase(textEditors.begin()+cur_editor);
@@ -239,6 +246,7 @@ void EditorPage_ui::loadFile(QFile* file)
     textEditors[cur_editor]->setModified(false);
     //setWindowModified(false);
     tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
+	tab_widget->setTabToolTip(cur_editor,file->fileName());
     tab_widget->setCurrentIndex(cur_editor);
 
     main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
