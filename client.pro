@@ -5,7 +5,6 @@ QT += script
 QT += gui
 QT += scripttools
 QT += sql
-CONFIG += qtestlib
 
 CONFIG += qaxcontainer
 
