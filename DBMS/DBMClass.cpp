@@ -1,11 +1,10 @@
 
 ///Работа с базой данных
 #include "DBMClass.h"
-#include "../common_functions/instruments.h"
 #include <client/gridfs.h>
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
-
+#include "../common_functions/instruments.h"
 namespace mn = mongo;
 
 void LogCopyThread::run()
@@ -34,89 +33,94 @@ void LogCopyThread::run()
 	}
 }
 DBMClass::DBMClass(QObject* parent):
-	QObject(parent),
-	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath()).replace("/","\\"))
+	mainObject(parent),
+	protFullPath(QString(QCoreApplication::applicationDirPath()+"\\"+instruments::protocolsPath()).replace("/","\\")),
+	db_connect(NULL)
 {
-   	connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	this, SIGNAL(updateFilesList(QString,QString)));
-	connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),		this, SLOT(removeFileFromDB(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),		parent, SIGNAL(updateFilesList(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),		parent, SLOT(removeFileFromDB(QString,QString)));
 	
 }
 bool DBMClass::connectToDB(QString _replSet, QString _db, QString col_name, QStringList db_servers)
 {
 	replset = _replSet;
 	db_name = _db;
+
 	int available_servers_count;
 	try{
-		my_ip = instruments::getMyCurrentIP()+":27017";
 		std::vector<mn::HostAndPort> servers;
 
-		if(db_servers.count()==0)
-			db_servers.push_back(my_ip);
+		srv_id_map tmp_srv_map;
+
+		db_servers.removeDuplicates();
+
 		for(int i=0;i<db_servers.size();i++)
-			servers.push_back(mn::HostAndPort(db_servers.at(i).toStdString()));
+		{
+			servers.push_back(mn::HostAndPort(db_servers[i].toStdString()));
+			tmp_srv_map.insert(i,db_servers[i]);
+		}
 		std::string errmsg;
 		available_servers_count = servers.size();
 	
-		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
+		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers); //Если параметры репликации не установлены делаем их инициализацию
 
 		if(!db_connect->connect())
 		{
-			mn::BSONObj info_bo;
 			mn::DBClientConnection tmp_connect;
-			for(std::vector<mn::HostAndPort>::iterator i = servers.begin();i!=servers.end();i++)
+
+			mn::BSONObj config_obj = mn::fromjson(makeConfig(0, tmp_srv_map));
+			mn::BSONObj info_bo;
+			for(std::vector<mn::HostAndPort>::iterator i = servers.begin(); i!=servers.end();i++)
 			{
-				if(!tmp_connect.connect(i->toString(true),errmsg))
-					available_servers_count-=1;
-				else
-				{
-					tmp_connect.runCommand("admin",BSON("replSetInitiate"<<mn::fromjson(makeConfig(0,db_servers))),mn::BSONObj());
-					
-					while(!QString(info_bo.toString().c_str()).contains("PRIMARY"))
-					{
-						Sleep(200);
-						tmp_connect.runCommand("admin",mn::fromjson("{replSetGetStatus:1}"),info_bo);
-					}
-					break;
-				}
+				bool is_connected = tmp_connect.connect(i->toString(true), errmsg);
+				bool init_rs = false;
+				if(is_connected)
+					init_rs = tmp_connect.runCommand("admin",BSON("replSetInitiate" << config_obj),info_bo);
+				QString ddd = info_bo.toString().c_str();
+
+				if(!is_connected || !init_rs)
+					available_servers_count -= 1;
 			}
 		}
-		if(available_servers_count == 0)
-			emit dbError("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
+		Sleep(10000);
+		if(available_servers_count == 0 || !db_connect->connect())//Повторная проверка на подключение
+			makeErrorMsg("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
 		else
 			return setCurrentCollection(col_name);
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка подключения к базе данных. "+QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("Ошибка подключения к базе данных. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка подключения к базе данных. "+QString(exp.what()));
+		makeErrorMsg("Ошибка подключения к базе данных. "+QString(exp.what()));
 	}
 	return false;
 }
 
 QStringList DBMClass::getFilesName(const QString& query)
 {
-
 	QStringList ret_list;
 	try{
+		if(db_connect == NULL)
+			throw std::exception("Ошибка запроса списка файлов из БД. Отсутствует подключение к БД.");
 		checkFiles();
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::fromjson(query.toStdString()));
 		while(cursor->more())
 		{
-			QString fname(tr(cursor->next().getStringField("fileName")));
+			QString fname(cursor->next().getStringField("fileName"));
 			if(!download_files.contains(protFullPath+"\\"+fname))
 				ret_list.push_front(fname);
 		}
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
+		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
 	}
 	return ret_list;
 }
@@ -124,27 +128,31 @@ void DBMClass::insertData(QString data)
 {
 	try
 	{
+		if(db_connect == NULL)
+			throw std::exception("Ошибка записи данных в БД. Отсутствует подключение к БД.");
 		db_connect->insert(ns.toStdString(),mn::fromjson(data.toStdString()));
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError(boost::diagnostic_information(exp).c_str());
+		makeErrorMsg(boost::diagnostic_information(exp).c_str());
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError(exp.what());
+		makeErrorMsg(exp.what());
 	}
 }
 void DBMClass::checkFiles()
 {
 	try{
+		if(db_connect == NULL)
+			throw std::exception("Ошибка проверки списка файлов. Отсутствует подключение к БД.");
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::Query());
 		QString fname;
 		while(cursor->more())
 		{
 			mn::BSONObj bo = cursor->next();
-			fname = tr(bo.getStringField("fileName"));
-			QString host = tr(bo.getStringField("host")).remove(QRegExp(":.*"))+ "\\" + tr(bo.getStringField("protInternalPath"));
+			fname = bo.getStringField("fileName");
+			QString host = QString("%1\\%2").arg(QString(bo.getStringField("host")).remove(QRegExp(":.*"))).arg(bo.getStringField("protInternalPath"));
 
 			if(!QFile::exists(protFullPath+"\\"+fname) && !download_files.contains(protFullPath+"\\"+fname))
 			{
@@ -157,83 +165,92 @@ void DBMClass::checkFiles()
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка проверки списка файлов. "+QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("Ошибка проверки списка файлов. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка проверки списка файлов. "+QString(exp.what()));
+		makeErrorMsg("Ошибка проверки списка файлов. "+QString(exp.what()));
 	}
 }
 
-std::string DBMClass::makeConfig(int version,QStringList db_servers)
+std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 {
-	QString cnfg = "{_id: \""+replset+"\",version:"+QString::number(++version)+",members: [";
+	QString cnfg = QString("{_id: \"%1\",version:%2,members: [").arg(replset).arg(++version);
 
-	db_servers.removeOne(my_ip);
-	
-	cnfg += "{_id: 0, host: \""+my_ip+"\",priority:1"+((db_servers.count()==0) ? ",votes:1" : "")+"},";
-	for(int i =0;i<db_servers.size();i++) 
-		cnfg +="{_id: "+QString::number(i+1)+", host: \""+db_servers[i]+"\",priority:1},";
+	for(srv_id_map::iterator itr = db_servers.begin(); itr != db_servers.end(); itr++)
+		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.key() == 0) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру сервера
+
 	cnfg.chop(1);
-	cnfg+="]}";
+	cnfg += "]}";
 
 	return cnfg.toStdString();
 }
+
 void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try
 	{
 		mn::BSONObj info_bo;
-		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset",mn::Query());
+		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset", mn::Query());
+
 		if(cursor->more())
 		{
-			QStringList old_server_list;
-			db_servers.removeDuplicates();//при отключении отладки сервер не удаляет клиента, для себя сделал, да и на крайний случай ^__^
-			db_servers.sort();
 			mn::BSONObj tmp_bo = cursor->next();
 			std::vector<mn::BSONElement> hosts_vect = tmp_bo.getField("members").Array();
+			srv_id_map servers_map;
+
 			for(int i=0; i<hosts_vect.size();i++)
-				old_server_list.push_back(hosts_vect.at(i).Obj().getStringField("host"));
-			old_server_list.sort();
-			if(!(old_server_list.join(",") == db_servers.join(",")))
-			{
-				//db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),QStringList()).c_str())),info_bo); Нужна для работы более чем с двумя клиентами базы
-				db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),db_servers).c_str())),info_bo);
-				/*if(!db_connect->runCommand("admin",BSON("replSetReconfig"<<mn::fromjson(makeConfig(tmp_bo.getIntField("version"),db_servers).c_str())),info_bo))//для отладки
-					emit dbError("Ошибка обновления конфигурации БД. "+QString(info_bo.toString().c_str));*/
-			}
+				servers_map.insert(hosts_vect[i].Obj().getIntField("id"),hosts_vect[i].Obj().getStringField("host"));
+
+			db_connect->runCommand("admin",BSON("replSetReconfig" << mn::fromjson(makeConfig(tmp_bo.getIntField("version"),servers_map).c_str())),info_bo);
 		}
 	}
 	catch(boost::exception& exp)
 	{
-		emit dbError("Ошибка обновления конфигурации БД. "+QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("Ошибка обновления конфигурации БД. "+QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		emit dbError("Ошибка обновления конфигурации БД. "+QString(exp.what()));
+		makeErrorMsg("Ошибка обновления конфигурации БД. "+QString(exp.what()));
 	}
 }
 bool DBMClass::setCurrentCollection(const QString& col)
 {
 	try{
+		if(db_connect == NULL)
+			throw std::exception("Ошибка смены текущей коллекции(таблицы) БД. Отсутствует подключение к БД.");
 		cur_col = col;
-		ns = db_name+"."+col;
+		ns = db_name + "." + col;
 		if(!db_connect->exists(ns.toStdString()))
 			db_connect->createCollection(ns.toStdString());
 		return true;
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка смены текущей коллекции(таблицы) БД. "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка смены текущей коллекции(таблицы) БД. "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		makeErrorMsg("Ошибка смены текущей коллекции(таблицы) БД. "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("Ошибка смены текущей коллекции(таблицы) БД. "+QString(exp.what()));
+	}
 	return false;
 }
 void DBMClass::removeFileFromDB(QString err_msg,QString fileName)
 {
 	try{
-		emit dbError("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
+		if(db_connect == NULL)
+			throw std::exception("Ошибка удаления данных из БД. Отсутствует подключение к БД.");
+		makeErrorMsg("Ошибка копирования файла: "+fileName.toAscii()+"\n"+err_msg.toAscii());
 
 		QString query = "{fileName:\""+fileName+"\"}";
 		db_connect->remove(ns.toStdString(),mn::fromjson(query.toStdString()));
 	}
-	catch(boost::exception& exp){emit dbError("Ошибка удаления данных из БД: "+QString(boost::diagnostic_information(exp).c_str()));}
-	catch(std::exception& exp){emit dbError("Ошибка удаления данных из БД: "+QString(exp.what()));}
+	catch(boost::exception& exp)
+	{
+		makeErrorMsg("Ошибка удаления данных из БД: "+QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("Ошибка удаления данных из БД: "+QString(exp.what()));
+	}
 }

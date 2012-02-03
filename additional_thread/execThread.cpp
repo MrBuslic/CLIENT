@@ -36,13 +36,12 @@ void MyMsg::updateText()
 void mainExecThread::run()
 {
 		::CoInitialize(0);
-		
-		LOGSMODEL::Instance().Init();
-		
-		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
 
-		QString con_str = ITCObject::Instance().readServerConnectParam() + "{b50a71db-c4a7-4551-8d14-49983566afee}";
-		
+		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
+		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
+		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
+		QString client_db_ip = instruments::getMyCurrentIP()+":27017";
+		QString server_db_ip = QString("%1:27018").arg( srv_con_par.isEmpty() ? instruments::getMyCurrentIP() : srv_con_par.remove(QRegExp("^.*@")) );
 		flag = true;
 		while(flag)
 		{
@@ -88,9 +87,8 @@ void mainExecThread::run()
 						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						
 						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-						if(flag =  (ask_code != QDialog::Rejected))
+						if(!(flag =  (ask_code != QDialog::Rejected)))
 							break;
-
 						//Продолжить работу без подключения к серверу
 						if(ask_code == 2)
 						{
@@ -117,12 +115,16 @@ void mainExecThread::run()
 					connect(srv.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 					connect(srv.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
 					connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
-					connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-					
+
 					instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 
 					//Передача IP клиента серверу для репликации БД
-					srv->add_client_IP(LOGSMODEL::Instance().db.getIP());
+					srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
+					
+					connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
+
+					LOGSMODEL::Instance().Init(QStringList() << server_db_ip << srv->get_client_IP_list());
+					
 
 					//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
 					if(flag = srv->connect_to_monitor())
@@ -174,7 +176,6 @@ void mainExecThread::run()
 						QString time = srv->time_stamp();
 						if(logging)
 							LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
-
 						QVariant res = srv->dynamicCall(head.toAscii(),values);
 						if(logging)
 							instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
@@ -197,8 +198,8 @@ void mainExecThread::run()
 
 		}//end while
 
-		disconnect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance().db, SLOT(reconfigRS(QStringList)));
-		srv->remove_client_IP(LOGSMODEL::Instance().db.getIP());
+		disconnect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
+		srv->remove_client_IP(client_db_ip);
 		
 		::CoUninitialize();
 };
@@ -294,26 +295,26 @@ void AutoExecThread::run()
 	
 	//Чтение значений сохраненных переменных
 	vars_settings	= new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat,this);
-	
-	this_engine		= new QScriptEngine() ;
-	setEngine(this_engine);
-	
+
 	time_map.insert("мс",	1);
 	time_map.insert("с",	1000);
 	time_map.insert("мин",	60000);
 	time_map.insert("час",	1440000);
-
+	
 	while(flag)
 	{
 		//Ожидание запуска скрипта
 		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
-		mutex.lock();
 		
-		if(!flag) break;
+		QScriptEngine local_engine;
 
-		if(!debug) engine = this_engine;
-		
+		if(!flag) break;
+		if(!debug) 
+			setEngine(&local_engine);
+
 		stopped = false;
+		mutex.lock();
+	
 		evaluateFile(ITCObject::Instance().getFilePath());
 
 		mutex.unlock();
@@ -386,7 +387,7 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 
 	QVariant res = instruments::exe_com(name, head, values, show_values, true);
 
-	return res.toBool();
+	return res.toInt();
 }
 
 void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs,const QScriptValue::PropertyFlags &flags)
@@ -417,8 +418,8 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
 		return false;
 	}
-
 	evaluateFile(ITCObject::Instance().getAutoExecThread().getCurPath()+"/"+ctx->argument(0).toString()+".js");
+
 	return true;
 }
 
@@ -496,6 +497,7 @@ void AutoExecThread::evaluateFile(QString fileName)
 	LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+fileName);
 
 	ITCObject::Instance().getAutoExecThread().setCurPath(previousPath);
+	ITCObject::Instance().getAutoExecThread().protocolEngineErrors();
 }
 
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
@@ -548,7 +550,7 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 		if(!fs_map.contains(i.key()))
 			connectFunctionToEngine(_engine,i.key(),i.value(),AutoExecThread::execFunction,QScriptValue::ReadOnly);
 	}
-
+ 
 	engine = _engine;
 
 	mutex.unlock();
@@ -728,7 +730,14 @@ QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
 {
 		return true;
 }
-
+void AutoExecThread::protocolEngineErrors()
+{
+	foreach(QString err, ITCObject::Instance().getAutoExecThread().getEngine()->uncaughtExceptionBacktrace())
+	{
+		QString cut_str = err.right(err.count() - err.indexOf("@") - 1);
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1").arg(cut_str.replace(cut_str.lastIndexOf(':'),1," в строке ")));
+	}
+}
 DataStructure::DataStructure(QObject*parent):QObject(parent),
 											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
 											mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
@@ -744,7 +753,7 @@ DataStructure::DataStructure(QObject*parent):QObject(parent),
 {	
 
 	QDir appDir(QCoreApplication::applicationDirPath());
-
+	
 	if(!appDir.exists("StatusLogs"))
 		appDir.mkdir("StatusLogs");
 

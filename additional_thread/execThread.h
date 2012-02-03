@@ -14,6 +14,7 @@
 #include <boost/shared_ptr.hpp>
 #include <windows.h>
 #include <Objbase.h>
+#include <QScriptValueIterator>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -386,12 +387,11 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	void protocolEngineErrors();
 	///Набор именных временных интервалов
 	QMap<QString,int> time_map;
 	///Синхронизация задания и выдачи полного имени командного файла
 	QMutex mutex;
-	///Внутрипотоковый МИИП
-	QScriptEngine* this_engine;
 	///Таблица связи имен команд с их заголовками
 	str_map com_map; 
 	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.

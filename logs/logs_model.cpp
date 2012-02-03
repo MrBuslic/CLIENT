@@ -4,13 +4,14 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
 										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
-										log_global_row_count(0)
+										log_global_row_count(0),
+										db_addr(instruments::getMyCurrentIP()+ ":27017")
 
 {
-	mutex = new QMutex();
-	chng_type_mutex = new QMutex();
-	
 	DeviceMsgReader device_msg_reader;
+	
+	db  = new DBMClass(static_cast<QObject*>(this));
+
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 
@@ -20,20 +21,17 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	QString logDirName = "Журнал и Протокол";
 	if(!appDir.exists(logDirName))
 		appDir.mkdir(logDirName);
-	log_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Журнал "+cur_dt_str);
+	log_file = new QFile(QString("%1/%2/Журнал %3").arg(appDir.path()).arg(logDirName).arg(cur_dt_str));
 	log_file->open(QIODevice::Append | QIODevice::Text);
-	protocol_file = new QFile(appDir.path()+"/"+logDirName+"/"+"Протокол "+cur_dt_str);
+	protocol_file = new QFile(QString("%1/%2/Протокол %3").arg(appDir.path()).arg(logDirName).arg(cur_dt_str));
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	protocolType = true;
 	filters_settings.setIniCodec("UTF-8");
 	if(!QFile::exists(filters_settings.fileName()))
 		makeDefaultFilterSettings(filters_settings);
 	timer = new QTimer(this);
-	
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
-
-	connect(&db, SIGNAL(dbError(QString)), this,	SLOT(addProtocol(QString)));
 	
 	timer->setInterval(30000);
 	timer->start();
@@ -41,13 +39,8 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
-	chng_type_mutex->lock();
 	if(protocolType)
-	{
-		chng_type_mutex->unlock();
 		return protocols.count();
-	}
-	chng_type_mutex->unlock();
 	return logs.count();
 }
 
@@ -55,30 +48,31 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
 	if(role != Qt::DisplayRole)
 		return QVariant();
+	QVariant ret_val;
 	if(paused)
-		return protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
+		ret_val =  protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
 	else
-		return protocolType ? protocols.at(index.row()) : logs.at(index.row());
+		ret_val =  protocolType ? protocols.at(index.row()) : logs.at(index.row());
+	return ret_val;
 }
 
 void Logs_Model::saveLogsToFile()
 {
-	mutex->lock();
+	mutex.lock();
 	log_file->close();
 	log_file->open(QIODevice::Append | QIODevice::Text);
-	mutex->unlock();
+	mutex.unlock();
 }
 void Logs_Model::saveProtocolsToFile()
 {
-	mutex->lock();
+	mutex.lock();
 	protocol_file->close();
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
-	mutex->unlock();
+	mutex.unlock();
 }
 
 void Logs_Model::addLog(const QString& value)
 {
-	chng_type_mutex->lock();
 	if(!paused)
 		emit layoutAboutToBeChanged();
 	log_global_row_count++;
@@ -95,19 +89,17 @@ void Logs_Model::addLog(const QString& value)
 		logs.removeFirst();
 	if(!paused)
 		emit layoutChanged();
-	chng_type_mutex->unlock();
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
 {
-	chng_type_mutex->lock();
 	if(!paused)
 		emit layoutAboutToBeChanged();
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
 		log_global_row_count++;
 		addedLogsCount++;
-		QString tmp_str(QString::number(log_global_row_count)+":  ");
+		QString tmp_str(QString::number(log_global_row_count) + ":  ");
 		if(itr->canConvert<QVariantList>())
 		{
 			QVariantList tmp_vals = itr->toList();
@@ -118,40 +110,37 @@ void Logs_Model::addLogList(QVariantList message_list)
 			{
 				QVariantList tmp_words_list = tmp_vals[3].toList();
 
-				for(int i =0; i<tmp_words_list.count(); i++)
+				for(int i = 0; i< tmp_words_list.count(); ++i)
 				{
 					int word = tmp_words_list[i].toInt();
 					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
 					if(decode_str.isEmpty())
-						tmp_str+= " 0x"+QString::number(word,16).toUpper();
+						tmp_str += " 0x" + QString::number(word,16).toUpper();
 					else
-						tmp_str+="\n0x"+QString::number(word,16).toUpper()+" - "+decode_str+";";
+						tmp_str += QString("\n0x%1 - %2;").arg(QString::number(word,16).toUpper()).arg(decode_str);
 				}
 			}
 		}
 		else
 			tmp_str += itr->toString();
-		log_file->write("\n"+tmp_str.toUtf8());
-		if(addedLogsCount==limitVirtualRows)
+		log_file->write("\n" + tmp_str.toUtf8());
+		if(addedLogsCount == limitVirtualRows)
 		{
-			addedLogsCount =0;
+			addedLogsCount = 0;
 			saveLogsToFile();
 		}
 		logs.append(tmp_str);
-		if(logs.count()>limitVirtualRows)
+		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
 	}
 	if(!paused)
 		emit layoutChanged();
-	chng_type_mutex->unlock();
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
-	chng_type_mutex->lock();
 	if(!paused)
 		emit layoutAboutToBeChanged();
-
 	protocol_global_row_count++;
 	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
 	addedProtocolsCount++;
@@ -167,7 +156,7 @@ void Logs_Model::addProtocol(const QString& value)
 	if(!paused)
 		emit layoutChanged();
 	emit protocolsLineAdded(value);
-	chng_type_mutex->unlock();
+
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
@@ -199,8 +188,8 @@ void Logs_Model::removeFilterFromSettings(QString key)
 void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 {
 	filters_settings.clear();
-	for(QVariantMap::iterator i=_filters.begin();i!=_filters.end();i++)
-		filters_settings.setValue(i.key(),i.value());
+	for(QVariantMap::iterator i=_filters.begin(); i!=_filters.end(); ++i)
+		filters_settings.setValue(i.key(), i.value());
 	filters_settings.sync();
 }
 
@@ -223,7 +212,7 @@ void Logs_Model::clearLogs()
 
 void Logs_Model::setProtocolType(bool enable)
 {
-	chng_type_mutex->lock();
+	chng_type_mutex.lock();
 	if(!paused)
 		emit layoutAboutToBeChanged();
 	protocolType = enable;
@@ -231,8 +220,7 @@ void Logs_Model::setProtocolType(bool enable)
 		emit layoutChanged();
 	else
 		reset();
-	chng_type_mutex->unlock();
-	emit typeChange();
+	chng_type_mutex.unlock();
 }
 bool Logs_Model::getProtocolType()
 {
@@ -252,12 +240,12 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 	QString ret_str;
 	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
 	std::bitset<16> bit_word(word);
-	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end();i++)
+	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
 	{
-		int key_val=0;
-		for(int j=i->getStartBitNum();j<(i->getStartBitNum() + i->getBitsCount());j++)
+		int key_val = 0;
+		for(int j = i->getStartBitNum(); j<(i->getStartBitNum() + i->getBitsCount()); ++j)
 		{		
-			key_val<<=1;
+			key_val <<= 1;
 			key_val |= (int)bit_word[j];
 		}
 		ret_str += (i->getStrVal(key_val)+"; ");

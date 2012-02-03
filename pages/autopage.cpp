@@ -26,8 +26,8 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
-	engine	 = new QScriptEngine;
-	debugger = new QScriptEngineDebugger();
+	debugger = NULL;
+	engine = NULL;
 
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					this, SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				this, SLOT(serverError(QString)));
@@ -98,7 +98,7 @@ void AutoPage::executionFile()
 		QStringList errors;
 		instruments::checkFile(filePath,errors);
 		
-		if(errors.count()!= 0)
+		/*if(errors.count()!= 0)
 		{
 			isNormal = false;
 
@@ -107,7 +107,7 @@ void AutoPage::executionFile()
 				LOGSMODEL::Instance().addProtocol(filePath + " " + errors.at(j));
 			finishComExec(false);
 		}
-		else
+		else*/
 			SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
@@ -265,6 +265,9 @@ void AutoPage::clear_btn_clicked()
 }
 void AutoPage::debug_btn_clicked()
 {
+	if(engine != NULL)
+		delete engine;
+	engine	 = new QScriptEngine();
 	LOGSMODEL::Instance().addProtocol("Запуск исполнения под отладчиком.");
 	debugQueue.clear();
 	engine->clearExceptions();
@@ -381,7 +384,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 							.arg(dt_str)
 							.arg(processName.replace("/","+"))
 							.arg(tmp_str)
-							.arg(LOGSMODEL::Instance().db.getIP());
+							.arg(LOGSMODEL::Instance().getDBAddress());
 	
 	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str += QString("\"%1\":\"%2\",").
@@ -391,7 +394,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 	str+="}";
 	
-	LOGSMODEL::Instance().db.insertData(str);
+	LOGSMODEL::Instance().insertDataToDB(str);
 }
 
 void AutoPage::updateTree()

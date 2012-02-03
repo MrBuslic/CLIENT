@@ -80,12 +80,11 @@ signals:
  *	\brief Управление БД
  * 
  */
-class DBMClass : public QObject
+class DBMClass
 {
-	Q_OBJECT
 public:
 	///Конструктор класса DBMClass
-	DBMClass(QObject* parent=0);
+	DBMClass(QObject* parent);
     ~DBMClass(){}
 	/**
 	 *	\brief Подключение к БД
@@ -124,12 +123,10 @@ public:
 	 *	\brief Удаление файла из списка загружаемых при его загрузке
 	 *	\param fileName - имя файла
 	 */
-	void fileDownLoaded(QString fileName){download_files.removeAll(fileName);}
-	/**
-	 *	\brief Выдает IP адрес данного компьютера
-	 *	\return IP адрес
-	 */
-	QString getIP(){return my_ip;}
+	void fileDownLoaded(QString fileName)
+	{
+		download_files.removeAll(fileName);
+	}
 	/**
 	 *	\brief Обновление конфигурации
 	 *	\param db_servers - список серверов БД
@@ -141,9 +138,9 @@ public:
  	 *	\param fileName - имя файла
 	 */
 	void removeFileFromDB(QString err_msg,QString fileName);
+	typedef QMap<int,QString> srv_id_map;
 private:
-	///IP адрес компьютера
-	QString my_ip;
+	QObject* mainObject;
 	///Путь до папки с ИОК
 	QString protFullPath;
 	///Список загружаемых файлов
@@ -166,19 +163,11 @@ private:
  	 *	\param db_servers - список серверов БД
 	 *	\return Строка конфигурации
 	 */
-	std::string makeConfig(int version,QStringList db_servers);
-signals:
-	/**
-	*	\brief Сигнал об ошибке
-	*	\param db_err - сообщение об ошибке
-	*/
-	void dbError(QString db_err);
-	/**
-	*	\brief Сигнал об обновлении списка доступных файлов
-	*	\param path - путь до файла на удаленном компьютере
-	*	\param fileName - имя файла
-	*/
-	void updateFilesList(QString path,QString fileName);
+	std::string makeConfig(int version, const srv_id_map& db_servers);
+	void makeErrorMsg(QString err_str)
+	{
+		QMetaObject::invokeMethod(mainObject,"addProtocol",Qt::DirectConnection,Q_ARG(QString,err_str));
+	}
 };
 
 

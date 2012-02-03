@@ -19,6 +19,13 @@ class AutoPage: public base_page
 public:
 	///Конструктор класса AutoPage
 	AutoPage(QWidget* parent=0);
+	~AutoPage()
+	{
+		if(debugger != NULL)
+			delete debugger;
+		if(engine != NULL)
+			delete engine;
+	}
 private:
 	///Подтверждение выполнения команды
 	bool noNotification;

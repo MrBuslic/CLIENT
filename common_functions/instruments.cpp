@@ -79,6 +79,7 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 bool instruments::checkFile(const QString& fileName,QStringList& errors)
 {
 	QScriptEngine engine;
+	
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
 		return false;
@@ -103,6 +104,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	errors.removeFirst();
 	v_file.close();
 	file.close();
+
 	return true;
 }
 
@@ -166,7 +168,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& proc
 void instruments::makeProtocolMessage(QString log_str,QVariant res)
 {
 	QString msg("%1 %2");
-	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool()==true ? "НОРМА" : "НЕ НОРМА"))));
+	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "НЕ НОРМА" : "НОРМА"))));
 	
 }
 QString instruments::autoPN()

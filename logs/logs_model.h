@@ -10,6 +10,7 @@
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
+#include "../common_functions/instruments.h"
 
 #include "proxy.h"
 #include "../xmlreader/myxmlreader.h"
@@ -24,12 +25,12 @@ typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
  *!\class Logs_Model
  *	\brief Описание модели данных сообщений
  */
-class Logs_Model : public QAbstractListModel/*, boost::noncopyable*/
+class Logs_Model : public QAbstractListModel, boost::noncopyable
 {
 	Q_OBJECT
 public:
-	DBMClass db;
-
+	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
+	QMutex chng_type_mutex;
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
@@ -41,15 +42,14 @@ public:
 		saveProtocolsToFile();
 		protocol_file->close();
 	};
-
 	/**
 	 *	\brief Инициализация подключения к БД
 	 *
 	 *	В качестве БД используется MongoDB
 	 */
-	void Init()
+	void Init(QStringList db_servers)
 	{
-		db.connectToDB("logs", "mkpa", "logs", QStringList());//todo Параметры в настроечный файл
+		db->connectToDB("logs", "mkpa", "logs", db_servers);//todo Параметры в настроечный файл
 	}
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -106,6 +106,22 @@ public:
 	*	\param _paused - флаг паузы
 	*/
 	void setPause(bool _paused);
+	const QString& getDBAddress()
+	{
+		return db_addr;
+	}
+	void insertDataToDB(QString db_data)
+	{
+		db->insertData(db_data);
+	}
+	QStringList getDBFilesName(QString query)
+	{
+		return db->getFilesName(query);
+	}
+	void logFileIsDownLoaded(QString fileName)
+	{
+		db->fileDownLoaded(fileName);
+	}
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -142,14 +158,19 @@ public slots:
 	 */
 	void reconfigRS(QStringList db_servers)
 	{
-		db.reconfigRS(db_servers);
+		db->reconfigRS(db_servers);
 	}
 	void removeFileFromDB(QString err_msg,QString fileName)
 	{
-		db.removeFileFromDB(err_msg,fileName);
+		db->removeFileFromDB(err_msg,fileName);
 	}
-
+	QString getDBAdress()
+	{
+		return db_addr;
+	}
 private:
+	QString db_addr;
+	DBMClass* db;
 	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
 	DecodeX4Vector msg_decoding_mask;
 	///Общее количество строк протокола
@@ -159,9 +180,7 @@ private:
 	///Флаг паузы
 	bool paused;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
-	QMutex* mutex;
-	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
-	QMutex* chng_type_mutex;
+	QMutex mutex;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer* timer;
 	///Максимально допустимый предел несброшенных в файл строк сообщений
@@ -191,10 +210,6 @@ private:
 	QStringList pause_protocols;
 signals:
 	/**
-	*	\brief Сигнал смены типа выводимых сообщений
-	*/
-	void typeChange();
-	/**
 	*	\brief Сигнал добавления строки в журнал
 	*	\param line - добавленная строка
 	*/
@@ -204,6 +219,12 @@ signals:
 	*	\param line - добавленная строка
 	*/
 	void protocolsLineAdded(QString line);
+	/**
+	*	\brief Сигнал об обновлении списка доступных файлов
+	*	\param path - путь до файла на удаленном компьютере
+	*	\param fileName - имя файла
+	*/
+	void updateFilesList(QString path,QString fileName);
 };
 
 

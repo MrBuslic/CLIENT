@@ -49,7 +49,7 @@ void ArchivePage_ui::setUpDialog()
 void ArchivePage_ui::updateFilesList()
 {
 	prot_list_model->clear();
-	foreach(QString fileName,LOGSMODEL::Instance().db.getFilesName("{"+query+"}"))
+	foreach(QString fileName,LOGSMODEL::Instance().getDBFilesName("{"+query+"}"))
 	{
 		QStandardItem* tmp_item = new QStandardItem(fileName.remove(protocolpath+"\\"));
 		

@@ -1,12 +1,11 @@
 #include "proxy.h"
-
+#include "../logs/logs_model.h"
 bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
 	int inc_count = inc_filters.count();
 	int exc_count = exc_filters.count();
 	if((inc_count==0) && (exc_count==0))
 		return true;
-	
 	QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
 	
 	bool inc_filter_result = false;
@@ -26,7 +25,6 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 			inc_filter_result = false;
 			break;
 		}
-	
 	return (inc_filter_result&&exc_filter_result);
 }
 bool MSortFilterProxyModel::addFilter(const QString& fl,bool state)

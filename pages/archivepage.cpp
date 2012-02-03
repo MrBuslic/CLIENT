@@ -66,7 +66,7 @@ ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
 	
-	connect(&LOGSMODEL::Instance().db, SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString)));
+	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString)));
 	connect(parent,					   SIGNAL(updateArchiveList()),					this, SLOT(updateList()));
 	
 	w_list.push_back(WIDGETS_POS());
@@ -85,6 +85,6 @@ void ArchivePage::setQuery(QString query)
 }
 void ArchivePage::appendFileToList(QString path,QString fileName)
 {
-	LOGSMODEL::Instance().db.fileDownLoaded(path+"\\"+fileName);
+	LOGSMODEL::Instance().logFileIsDownLoaded(path+"\\"+fileName);
 	ui.appendFileToList(fileName);
 }

@@ -10,10 +10,11 @@ bool HexLineEdit::checkText()
 	int base; 
 	rx.exactMatch(text()) ? base =	16 : base = 10;
 	value = text().toInt(&isValid,base);
-	if(!isValid || value<=minVal || value>=maxVal)
+	if(!isValid || (value < minVal) || (value > maxVal))
 	{
-		setText("0x"+QString::number(minVal,16));
-		QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Ограничения: от 0x"+QString::number(minVal,16)+" до 0x"+QString::number(maxVal,16));
+		QString val = QString("0x%1").arg(minVal, 0, 16);
+		setText(val);//"0x" + QString::number(minVal,16));
+		QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных",QString("Ограничения: от %1 до 0x%2").arg(val).arg(maxVal, 0, 16));//"Ограничения: от 0x"+QString::number(minVal,16)+" до 0x"+QString::number(maxVal,16));
 		msg.setFont(instruments::firstFont());
 		msg.exec();
 		value = minVal;

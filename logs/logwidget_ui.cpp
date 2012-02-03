@@ -43,12 +43,12 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 	connect(tb,SIGNAL(currentChanged(int)),this,SLOT(changeProtocolType(int)));
 	connect(save_btn,SIGNAL(clicked()),this,SLOT(saveLogs()));
 	connect(clear_btn,SIGNAL(clicked()),&LOGSMODEL::Instance(),SLOT(clearLogs()));
-	connect(&LOGSMODEL::Instance(),SIGNAL(typeChange()),this,SLOT(updateTB()));
 	tb->setCurrentIndex(1);
 }
 void LogWindow::changeProtocolType(int i)
 {
 	LOGSMODEL::Instance().setProtocolType(i);
+	updateTB();
 }
 
 void LogWindow::changeScrollMode()
