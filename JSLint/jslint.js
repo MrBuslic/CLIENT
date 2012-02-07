@@ -629,7 +629,7 @@ var JSLINT = (function () {
             unclosed_comment: "Незакрытый комментарий.",
             unclosed_regexp: "Незакрытое регулярное выражение.",
             unescaped_a: "Unescaped '{a}'.",
-            unexpected_a: "Недопустимый '{a}'.",
+            unexpected_a: "Недопустимый'{a}'.",
             unexpected_char_a_b: "Недопустимый символ '{a}' в {b}.",
             unexpected_comment: "Недопустимый комментарий.",
             unexpected_property_a: "Недопустимое свойство /*property*/ '{a}'.",
@@ -650,7 +650,7 @@ var JSLINT = (function () {
             used_before_a: "'{a}' используется до определения.",
             var_a_not: "Переменная {a} описана неправильно.",
             weird_assignment: "Некорректное присваивание.",
-            weird_condition: "Некорректная условие.",
+            weird_condition: "Некорректное условие.",
             weird_new: "Некорректная конструкция. Delete 'new'.",
             weird_program: "Некорректная программа.",
             weird_relation: "Некорректная зависимость.",
@@ -2973,13 +2973,13 @@ klass:              do {
         case '(regexp)':
         case '(string)':
         case '{':
-            warn(message || bundle.weird_condition, node);
-            break;
+            /*warn(message || bundle.weird_condition, node);
+            break;*/
         case '(':
-            if (node.first.id === '.' && numbery[node.first.second.string] === true) {
+            /*if (node.first.id === '.' && numbery[node.first.second.string] === true) {
                 warn(message || bundle.weird_condition, node);
             }
-            break;
+            break;*/
         }
         return node;
     }
@@ -3017,11 +3017,11 @@ klass:              do {
                 warn('expected_a_b', that, eqeq, that.id);
             }
             var right = expression(100);
-            if (are_similar(left, right) ||
+            /*if (are_similar(left, right)||
                     ((left.id === '(string)' || left.id === '(number)') &&
                     (right.id === '(string)' || right.id === '(number)'))) {
                 warn('weird_relation', that);
-            }
+            }*/
             that.first = left;
             that.second = check_relation(right);
             return that;
@@ -3639,13 +3639,13 @@ klass:              do {
         return this;
     });
     infix('*', 140, function (left, that) {
-        if ((left.id === '(number)' && (left.number === 0 || left.number === 1)) || left.id === '(string)') {
+	var right = expression(140);
+       /* if ((left.id === '(number)' && (left.number === 0 || left.number === 1)) || left.id === '(string)') {
             warn('unexpected_a', left);
         }
-        var right = expression(140);
         if ((right.id === '(number)' && (right.number === 0 || right.number === 1)) || right.id === '(string)') {
             warn('unexpected_a', right);
-        }
+        }*/
         if (left.id === right.id && left.id === '(number)') {
             left.number *= right.number;
             left.thru = right.thru;
@@ -3656,13 +3656,14 @@ klass:              do {
         return that;
     }, 'number');
     infix('/', 140, function (left, that) {
-        if ((left.id === '(number)' && left.number === 0) || left.id === '(string)') {
+	var right = expression(140);
+        /*if ((left.id === '(number)' && left.number === 0) || left.id === '(string)') {
             warn('unexpected_a', left);
         }
-        var right = expression(140);
+       
         if ((right.id === '(number)' && (right.number === 0 || right.number === 1)) || right.id === '(string)') {
             warn('unexpected_a', right);
-        }
+        }*/
         if (left.id === right.id && left.id === '(number)') {
             left.number /= right.number;
             left.thru = right.thru;
@@ -3673,13 +3674,13 @@ klass:              do {
         return that;
     }, 'number');
     infix('%', 140, function (left, that) {
-        if ((left.id === '(number)' && (left.number === 0 || left.number === 1)) || left.id === '(string)') {
+	var right = expression(140);
+       /* if ((left.id === '(number)' && (left.number === 0 || left.number === 1)) || left.id === '(string)') {
             warn('unexpected_a', left);
         }
-        var right = expression(140);
         if ((right.id === '(number)' && right.number === 0) || right.id === '(string)') {
             warn('unexpected_a', right);
-        }
+        }*/
         if (left.id === right.id && left.id === '(number)') {
             left.number %= right.number;
             left.thru = right.thru;
