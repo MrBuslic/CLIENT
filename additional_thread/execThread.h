@@ -448,7 +448,17 @@ class DataStructure: public QObject,public boost::noncopyable
 public:
 	friend struct Loki::CreateUsingNew<DataStructure>;
 	///Конструктор класса DataStructure
-	DataStructure(QObject* parent=0);
+	DataStructure(QObject* parent=0):QObject(parent),
+									mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
+									mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
+									autoThreadExec(CreateEventA(0,false,false,"AutoExecThread")),
+									dialogThreadExec(CreateEventA(0,false,false,"DialogExecThread")),
+									serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
+									devicesStatus(CreateEventA(0,false,false,"Status")),
+									inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
+									backToAM(CreateEventA(0,false,false,"BackToAM")),
+									connectToServer(CreateEventA(0,false,false,"connectToServer")),
+									allConnections(false){}
 	///Деструктор класса DataStructure
 	~DataStructure(){}
 	HANDLE devicesStatus;
@@ -473,7 +483,6 @@ public:
 	*/
 	void stopThreads()
 	{	
-		statusLogFile->close();
 		a_th.stopThread();
 		d_th.stopThread();
 		main_th.stopThread();
@@ -638,8 +647,6 @@ private:
 	AutoExecThread a_th;
 	///Поток исполнения директив в диалоговом режиме
 	DialogExecThread d_th;
-	//Файл содержащий информацию об изменении состояний устройств
-	QFile* statusLogFile;
 	///Синхронизация запись и выдачи результата исполнения последней директивы
 	QMutex mutex;
 	///Набор данных межпотокового взаимодействия. 
@@ -656,12 +663,6 @@ private:
 	QString filePath;
 	///Флаг протоколирования
 	bool logging;
-	/**
-	 *	\brief Запись информации состояний устройств в файл
-	 *  Запись осуществляется смене состояния хотя бы одним устройством
-	 *	\param time - временная метка
-	 */
-	void statusChangeToFile(const QString& time);
 	///Список устройств для тестирования
 	QVariantList test_modules;
 	///Список зависимых устройств

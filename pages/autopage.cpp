@@ -95,10 +95,10 @@ void AutoPage::executionFile()
 			ui.changeCommandstatus(ec_ind, true, processQueue.at(ec_ind)->time_delay);
 		
 		ITCObject::Instance().setFilePath(filePath);
-		QStringList errors;
-		instruments::checkFile(filePath,errors);
+
+		QStringList errors = instruments::checkFile(filePath);
 		
-		/*if(errors.count()!= 0)
+		if(errors.count()!= 0)
 		{
 			isNormal = false;
 
@@ -107,7 +107,7 @@ void AutoPage::executionFile()
 				LOGSMODEL::Instance().addProtocol(filePath + " " + errors.at(j));
 			finishComExec(false);
 		}
-		else*/
+		else
 			SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
@@ -314,10 +314,8 @@ void AutoPage::check_btn_clicked()
 		filesList = ui.selectedProcessesInTree();
 	foreach(QString fileName,filesList)
 	{
-		QStringList errors;
-		if(!instruments::checkFile(fileName,errors))
-			continue;
-		if(errors.count()!=0)
+		QStringList errors = instruments::checkFile(fileName);
+		if(errors.count() != 0)
 			filesWithErrors.insert(fileName,errors);
 	}
 	if(filesWithErrors.count()>0)
@@ -336,9 +334,9 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
 	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
 	QVariantMap filesWithErrors;
-	QStringList errors;
+	QStringList errors = instruments::checkFile(fileName);
 	filesWithErrors.insert(fileName,errors);
-	if(instruments::checkFile(fileName,errors))
+	if(errors.count() != 0)
 	{
 		QMetaObject::invokeMethod(parentPtr,"toEPAndCheckFiles",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
 		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
@@ -376,21 +374,6 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
 	file.close();
 	ui.addProtocolToTree(processPath,tmp_str);
-	QString str = QString("{datetime:\"%1\",fileName:\"%2_%3\",host:\"%4\",protInternalPath:\"Протоколы ИОК\",")
-							.arg(dt_str)
-							.arg(processName.replace("/","+"))
-							.arg(tmp_str)
-							.arg(LOGSMODEL::Instance().getDBAddress());
-	
-	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
-		str += QString("\"%1\":\"%2\",").
-					arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,0),0).toString()).
-					arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i,1),0).toString());
-	str.chop(1);
-
-	str+="}";
-	
-	LOGSMODEL::Instance().insertDataToDB(str);
 }
 
 void AutoPage::updateTree()

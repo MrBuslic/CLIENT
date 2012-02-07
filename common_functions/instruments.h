@@ -24,7 +24,7 @@ namespace instruments{
 	*	\param errors - список ошибок
 	*	\return Результат проверки
 	*/
-	bool checkFile(const QString& fileName,QStringList& errors);
+	QStringList checkFile(const QString& fileName);
 	/**
 	*	\brief Создание описания функций
 	*/
@@ -200,6 +200,7 @@ namespace instruments{
 	*/
 	QString getPath(const QString& key);
 	QString getPathSettingsFilePath();
+	QString getStatusLogDir();
 }
 
 #endif

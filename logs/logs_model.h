@@ -35,10 +35,18 @@ public:
 	~Logs_Model()
 	{
 		timer->stop();
+		delete timer;
+
 		saveLogsToFile();
 		log_file->close();
+		delete log_file;
+
 		saveProtocolsToFile();
 		protocol_file->close();
+		delete protocol_file;
+
+		status_file->close();
+		delete status_file;
 	};
 	/**
 	 *	\brief Инициализация подключения к БД
@@ -108,10 +116,6 @@ public:
 	{
 		return db_addr;
 	}
-	void insertDataToDB(QString db_data)
-	{
-		db->insertData(db_data);
-	}
 	QStringList getDBFilesName(QString query)
 	{
 		return db->getFilesName(query);
@@ -120,6 +124,12 @@ public:
 	{
 		db->fileDownLoaded(fileName);
 	}
+	/**
+	 *	\brief Запись информации состояний устройств в файл
+	 *  Запись осуществляется смене состояния хотя бы одним устройством
+	 *	\param time - временная метка
+	 */
+	void statusChangeToFile(const QString& time);
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -149,7 +159,10 @@ public slots:
 	*	\brief Сохранение сообщений протокола в файл
 	*/
 	void saveProtocolsToFile();
-	
+	QString getStatusFileName()
+	{
+		return status_file->fileName();
+	}
 	/**
 	 *	\brief Обновление конфигурации
 	 *	\param db_servers - список серверов БД
@@ -166,13 +179,17 @@ public slots:
 	{
 		return db_addr;
 	}
+	void makeStartDBRecords();
 private:
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex pause_mutex;
 	QString db_addr;
 	DBMClass* db;
+	QDateTime start_date_time;
 	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
 	DecodeX4Vector msg_decoding_mask;
+	//Файл содержащий информацию об изменении состояний устройств
+	QFile* status_file;
 	///Общее количество строк протокола
 	int protocol_global_row_count;
 	///Общее количество строк журнала
@@ -206,8 +223,11 @@ private:
 	*	\brief Функция формирования списка, выводимого на экран
 	*/
 	void makeLogsForView();
+	///Список выводимых сообщений (Журнал) во время паузы
 	QStringList pause_logs;
+	///Список выводимых сообщений (Протокол) во время паузы
 	QStringList pause_protocols;
+	void makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt);
 signals:
 	/**
 	*	\brief Сигнал добавления строки в журнал

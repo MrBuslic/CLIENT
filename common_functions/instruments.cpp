@@ -76,13 +76,15 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 	return v_list;
 };
 
-bool instruments::checkFile(const QString& fileName,QStringList& errors)
+QStringList instruments::checkFile(const QString& fileName)
 {
 	QScriptEngine engine;
-	
+
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
-		return false;
+	{
+		return (QStringList()<< "Ошибка: невозможно открыть файл.");
+	}
 	QTextStream in(&file);
 	in.setCodec("utf-8");
 
@@ -90,7 +92,7 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
     if(!v_file.open(QIODevice::ReadOnly))
 	{
 		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
-		return false;
+		return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 	}
     QTextStream v_in(&v_file);
 
@@ -100,12 +102,13 @@ bool instruments::checkFile(const QString& fileName,QStringList& errors)
 	engine.globalObject().setProperty("my_program",in.readAll());
 	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
+	QStringList errors;
 	errors = val.toString().split("Problem at line ");
 	errors.removeFirst();
 	v_file.close();
 	file.close();
 
-	return true;
+	return errors;
 }
 
 void instruments::make_JSDescription()
@@ -389,4 +392,8 @@ void instruments::setPath(const QString& key, const QString& path)
 QString instruments::getPathSettingsFilePath()
 {
 	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
+}
+QString instruments::getStatusLogDir()
+{
+	return "StatusLogs";
 }

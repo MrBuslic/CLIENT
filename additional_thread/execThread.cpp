@@ -4,7 +4,6 @@
 #include "../common_functions/instruments.h"
 #include "../mod_testing/init_dialog.h"
 #include "../xmlreader/myxmlreader.h"
-#include "../MKPA_state.h"
 #include <QScriptContextInfo>
 
 MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
@@ -102,7 +101,10 @@ void mainExecThread::run()
 					//////////////////////////////////////////////////////////////////
 
 					if(srv->isNull())
+					{
+						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Отмена подключения к базе данных.");
 						break;
+					}
 					/* 
 					 * Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 					 * Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
@@ -126,6 +128,8 @@ void mainExecThread::run()
 					connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 
 					LOGSMODEL::Instance().Init(QStringList() << server_db_ip << srv->get_client_IP_list());
+					
+					LOGSMODEL::Instance().makeStartDBRecords();
 					
 
 					//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
@@ -531,8 +535,11 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	mutex.lock();
-	_engine->globalObject().setProperty("МКО_БУФЕР",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
 	
+	_engine->globalObject().setProperty("НОРМА", 0, QScriptValue::ReadOnly);
+
+	_engine->globalObject().setProperty("МКО_БУФЕР",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
+
 	//Подключение всех счетчиков наработки к МИИП для отображения и использования их в скриптах
 	for(QMap<QString,QStringList>::iterator i = indicators.begin(); i!=indicators.end(); ++i)
 	{
@@ -750,28 +757,6 @@ void AutoExecThread::protocolEngineErrors()
 		LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1").arg(cut_str.replace(cut_str.lastIndexOf(':'),1," в строке ")));
 	}
 }
-DataStructure::DataStructure(QObject*parent):QObject(parent),
-											mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
-											mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
-											autoThreadExec(CreateEventA(0,false,false,"AutoExecThread")),
-											dialogThreadExec(CreateEventA(0,false,false,"DialogExecThread")),
-											serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
-											devicesStatus(CreateEventA(0,false,false,"Status")),
-											inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
-											backToAM(CreateEventA(0,false,false,"BackToAM")),
-											connectToServer(CreateEventA(0,false,false,"connectToServer")),
-											allConnections(false)
-
-{	
-
-	QDir appDir(QCoreApplication::applicationDirPath());
-	
-	if(!appDir.exists("StatusLogs"))
-		appDir.mkdir("StatusLogs");
-
-	statusLogFile = new QFile(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::currentDate().toString("dd.MM.yyyy")+"_statusLog.txt");
-	statusLogFile->open(QIODevice::Append | QIODevice::Text);
-}
 
 void DataStructure::setUserThreadMode(th_mode md)
 {
@@ -811,22 +796,7 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {
 	emit makeToastMsg(device,Msg);
 	MKPASTATE::Instance().SetModuleState(device, Msg);
-	statusChangeToFile(time);
-}
-
-void DataStructure::statusChangeToFile(const QString& time)
-{
-	QTextStream out(statusLogFile);
-	out << QString("Дата: %1; Время: %2\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time);
-	
-	QString str = "";
-	
-	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
-		str += QString("%1=%2|").arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 0), 0).toString()).
-								 arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 1), 0).toString());
-			
-	str.chop(1);
-	out << str + "\n";
+	LOGSMODEL::Instance().statusChangeToFile(time);
 }
 
 void DataStructure::writeRes(QVariant _serverResult)

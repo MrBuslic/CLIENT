@@ -57,7 +57,7 @@ private:
 	 *	\brief Создание файла протокола командного файла
 	 *	\param processPathe - полное имя командного файла
 	 */
-	void makeAutoProtocolFile(const QString& processPathe);
+	void makeAutoProtocolFile(const QString& processPath);
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки проверки на ошибки

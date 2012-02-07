@@ -97,7 +97,7 @@ ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 }
 void ProtocolDialog::makeTimeMap(QString date)
 {
-	QFile file(QCoreApplication::applicationDirPath()+"/StatusLogs/"+QDate::fromString(date,"yyyy.MM.dd").toString("dd.MM.yyyy")+"_statusLog.txt");
+	QFile file(QString("%1/%2/%3_statusLog.txt").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir()).arg(date));
 	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
 		return ;
 	QTextStream in(&file);
