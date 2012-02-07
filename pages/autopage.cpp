@@ -265,14 +265,25 @@ void AutoPage::clear_btn_clicked()
 }
 void AutoPage::debug_btn_clicked()
 {
+	if(debugger!=NULL)
+	{
+		debugger->detach();
+		delete debugger;
+	}
 	if(engine != NULL)
 		delete engine;
+
 	engine	 = new QScriptEngine();
 	LOGSMODEL::Instance().addProtocol("Запуск исполнения под отладчиком.");
 	debugQueue.clear();
-	engine->clearExceptions();
 	
-	createDebugger(engine);
+	debugger = new QScriptEngineDebugger;
+	debugger->attachTo(engine);
+	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
+	
+	connect(debugger, SIGNAL(restart()),				this,					SLOT(restartDebugger()));
+	connect(debugger, SIGNAL(editor(QString)),			this,					SLOT(debuggerFileToEditor(QString)));
+	connect(debugger, SIGNAL(closeStdWindow(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 
 	ITCObject::Instance().getAutoExecThread().setEngine(engine);
 	ITCObject::Instance().getAutoExecThread().setDebug(true);
@@ -289,21 +300,6 @@ void AutoPage::restartDebugger()
 {
 	LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 	debug_btn_clicked();
-}
-void AutoPage::createDebugger(QScriptEngine* eng)
-{
-	if(debugger!=NULL)
-	{
-		debugger->detach();
-		delete debugger;
-	}
-	debugger = new QScriptEngineDebugger;
-	debugger->attachTo(eng);
-	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
-	
-	connect(debugger, SIGNAL(restart()),				this,					SLOT(restartDebugger()));
-	connect(debugger, SIGNAL(editor(QString)),			this,					SLOT(debuggerFileToEditor(QString)));
-	connect(debugger, SIGNAL(closeStdWindow(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 }
 
 void AutoPage::check_btn_clicked()

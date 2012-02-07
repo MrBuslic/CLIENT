@@ -238,7 +238,7 @@ public:
 	*	\brief Выдает значение переменной по имени
 	*	\return Флаг отладки
 	*/
-	QVariant getVarValue(const QString& name);
+	QVariant getVarValue(const QString& name, bool* ok = 0);
 	/**
 	*	\brief Функция исполнение директив исполняемых сервером
 	*	\param ctx - контекст

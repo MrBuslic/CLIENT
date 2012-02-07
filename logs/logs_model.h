@@ -29,8 +29,6 @@ class Logs_Model : public QAbstractListModel, boost::noncopyable
 {
 	Q_OBJECT
 public:
-	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
-	QMutex chng_type_mutex;
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
@@ -169,6 +167,8 @@ public slots:
 		return db_addr;
 	}
 private:
+	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
+	QMutex pause_mutex;
 	QString db_addr;
 	DBMClass* db;
 	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);

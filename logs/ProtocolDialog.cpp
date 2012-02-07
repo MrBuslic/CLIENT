@@ -91,9 +91,9 @@ ProtocolDialog::ProtocolDialog(QWidget* parent):QDialog(parent)
 	h_layout->addLayout(v_layout);
 	setTableHeader();
 	compare_dialog = new CompareDialog();
-	connect(compare_btn,SIGNAL(clicked()),this,SLOT(makeCompareDialog()));
-	connect(list,SIGNAL(clicked(QModelIndex)),this,SLOT(changeStatus(QModelIndex)));
-	connect(search_field,SIGNAL(textChanged(QString)),this,SLOT(renewList(QString)));
+	connect(compare_btn,	SIGNAL(clicked()),				this,SLOT(makeCompareDialog()));
+	connect(list,			SIGNAL(clicked(QModelIndex)),	this,SLOT(changeStatus(QModelIndex)));
+	connect(search_field,	SIGNAL(textChanged(QString)),	this,SLOT(renewList(QString)));
 }
 void ProtocolDialog::makeTimeMap(QString date)
 {
@@ -111,7 +111,6 @@ void ProtocolDialog::makeTimeMap(QString date)
 				values.append(val.split("="));
 			m_data.insert(str.split("Время: ").at(1),values);
 		}
-		
 	}
 	file.close();
 }

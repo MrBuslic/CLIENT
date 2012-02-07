@@ -32,28 +32,27 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	timer = new QTimer(this);
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
 	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
-	
 	timer->setInterval(30000);
 	timer->start();
 };
 
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
-	if(protocolType)
-		return protocols.count();
-	return logs.count();
+	if(paused)
+		return protocolType ? pause_protocols.count() : pause_logs.count();
+	else
+		return protocolType ? protocols.count() : logs.count();
 }
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
 	if(role != Qt::DisplayRole)
 		return QVariant();
-	QVariant ret_val;
+	
 	if(paused)
-		ret_val =  protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
+		return protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
 	else
-		ret_val =  protocolType ? protocols.at(index.row()) : logs.at(index.row());
-	return ret_val;
+		return protocolType ? protocols.at(index.row()) : logs.at(index.row());
 }
 
 void Logs_Model::saveLogsToFile()
@@ -73,8 +72,11 @@ void Logs_Model::saveProtocolsToFile()
 
 void Logs_Model::addLog(const QString& value)
 {
+	pause_mutex.lock();
+
 	if(!paused)
 		emit layoutAboutToBeChanged();
+
 	log_global_row_count++;
 	addedLogsCount++;
 	QString tmp_str(QString::number(log_global_row_count)+":  ");
@@ -87,14 +89,20 @@ void Logs_Model::addLog(const QString& value)
 	logs.append(tmp_str+value);
 	if(logs.count()>limitVirtualRows)
 		logs.removeFirst();
+	
 	if(!paused)
 		emit layoutChanged();
+
+	pause_mutex.unlock();
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
 {
+	pause_mutex.lock();
+
 	if(!paused)
 		emit layoutAboutToBeChanged();
+
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
 		log_global_row_count++;
@@ -135,12 +143,17 @@ void Logs_Model::addLogList(QVariantList message_list)
 	}
 	if(!paused)
 		emit layoutChanged();
+
+	pause_mutex.unlock();
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
+	pause_mutex.lock();
+
 	if(!paused)
 		emit layoutAboutToBeChanged();
+
 	protocol_global_row_count++;
 	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
 	addedProtocolsCount++;
@@ -151,11 +164,16 @@ void Logs_Model::addProtocol(const QString& value)
 		saveProtocolsToFile();
 	}
 	protocols.append(tmp_str+value);
+
 	if(protocols.count()>limitVirtualRows)
 		protocols.removeFirst();
+	
 	if(!paused)
 		emit layoutChanged();
+
 	emit protocolsLineAdded(value);
+
+	pause_mutex.unlock();
 
 }
 //Функция создания настроек фильтра по умолчанию
@@ -188,8 +206,10 @@ void Logs_Model::removeFilterFromSettings(QString key)
 void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 {
 	filters_settings.clear();
+
 	for(QVariantMap::iterator i=_filters.begin(); i!=_filters.end(); ++i)
 		filters_settings.setValue(i.key(), i.value());
+
 	filters_settings.sync();
 }
 
@@ -197,6 +217,7 @@ void Logs_Model::setFilterSettings(const QVariantMap& _filters)
 void Logs_Model::clearLogs()
 {
 	emit layoutAboutToBeChanged(); 
+
 	if(protocolType)
 	{	
 		saveProtocolsToFile();
@@ -207,20 +228,15 @@ void Logs_Model::clearLogs()
 		saveLogsToFile();
 		logs.clear();
 	}
+
 	emit layoutChanged();
 }
 
 void Logs_Model::setProtocolType(bool enable)
 {
-	chng_type_mutex.lock();
-	if(!paused)
-		emit layoutAboutToBeChanged();
+	emit layoutAboutToBeChanged();
 	protocolType = enable;
-	if(!paused)
-		emit layoutChanged();
-	else
-		reset();
-	chng_type_mutex.unlock();
+	emit layoutChanged();
 }
 bool Logs_Model::getProtocolType()
 {
@@ -228,16 +244,23 @@ bool Logs_Model::getProtocolType()
 }
 void Logs_Model::setPause(bool _paused)
 {
+	pause_mutex.lock();
+
 	paused = _paused;
 	pause_logs.clear();
 	pause_protocols.clear();
 	pause_logs = logs;
 	pause_protocols = protocols;
+
+	pause_mutex.unlock();
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word)
 {
-	QString ret_str;
+	if(msg_decoding_mask.isEmpty())
+		return "";
+
+	QString ret_str="";
 	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
 	std::bitset<16> bit_word(word);
 	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
@@ -250,5 +273,6 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 		}
 		ret_str += (i->getStrVal(key_val)+"; ");
 	}
+
 	return ret_str;
 }

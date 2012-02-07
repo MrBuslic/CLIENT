@@ -58,11 +58,6 @@ private:
 	 *	\param processPathe - полное имя командного файла
 	 */
 	void makeAutoProtocolFile(const QString& processPathe);
-	/**
-	 *	\brief Настройка и подключение отладчика к МИИП
-	 *	\param eng - МИИП
-	 */
-	void createDebugger(QScriptEngine* eng);
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки проверки на ошибки

@@ -41,6 +41,7 @@ void mainExecThread::run()
 		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
 		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
 		QString client_db_ip = instruments::getMyCurrentIP()+":27017";
+		srv_con_par.chop(1);
 		QString server_db_ip = QString("%1:27018").arg( srv_con_par.isEmpty() ? instruments::getMyCurrentIP() : srv_con_par.remove(QRegExp("^.*@")) );
 		flag = true;
 		while(flag)
@@ -117,6 +118,7 @@ void mainExecThread::run()
 					connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
 
 					instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+					srv->createDBArbiter();
 
 					//Передача IP клиента серверу для репликации БД
 					srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
@@ -406,9 +408,10 @@ void AutoExecThread::setVarValue(const QString& name,QVariant value)
 	vars_settings->sync();
 }
 
-QVariant AutoExecThread::getVarValue(const QString& name)
+QVariant AutoExecThread::getVarValue(const QString& name,bool* ok)
 {
-	return vars_settings->value(name,NULL);
+	*ok = vars_settings->contains(name);
+	return vars_settings->value(name);
 }
 
 QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
@@ -676,11 +679,12 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 
 	//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 	foreach(QString name,ctx->argument(0).toVariant().toStringList())
 	{
-		QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name);
-
-		if(val.isNull())
+		bool ok = true;
+		QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name,&ok);
+		if(!ok)
 		{
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: Нет переменной "+name+"");
 			return false;
@@ -713,16 +717,24 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 	QString param_values = "";
 	//Перевод данных скрипта с значениями переменных в данные файла
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	foreach(QString name,ctx->argument(0).toVariant().toStringList())
+
+	foreach(QString name, ctx->argument(0).toVariant().toStringList())
 	{
 		QScriptValue sc_val = ctx->thisObject().property(name);
-		ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());
-		param_values+=name+" = "+instruments::QScriptValueToString(sc_val)+",";
+		if(!sc_val.isValid())
+			LOGSMODEL::Instance().addProtocol(QString("Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
+		else
+		{
+			ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());
+			param_values+=QString("%1 = %2,").arg(name).arg(instruments::QScriptValueToString(sc_val));
+		}
 	}
-	param_values.chop(1);
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
+	if(!param_values.isEmpty())
+	{
+		param_values.chop(1);
+		LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
+	}
 	return true;
 }
 

@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
+	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 
