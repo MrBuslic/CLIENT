@@ -75,7 +75,7 @@ void mainExecThread::run()
 					#ifdef FAST_CONNECT_SERVER
 						srv->setControl(con_str);
 					#else
-						if ((ITCObject::Instance().readServerConnectParam() != QString()) && (srv->isNull()))
+						if ((ITCObject::Instance().readServerConnectParam() != QString()))
 							srv->setControl(con_str);
 					#endif
 
@@ -133,7 +133,7 @@ void mainExecThread::run()
 					
 
 					//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
-					if(flag = srv->connect_to_monitor())
+					if(flag = (srv->connect_to_monitor()&&srv->connect_to_server()))
 					{
 						ITCObject::Instance().setModules(srv->Modules());
 						ITCObject::Instance().setOptModules(srv->Modules());
