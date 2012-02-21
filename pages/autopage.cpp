@@ -80,6 +80,8 @@ void AutoPage::executionFile()
 		exe_timer->stop();
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
+		proc_start_dt = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
+
 		isNormal =true;
 		if(ITCObject::Instance().getAutoExecThread().isDebug())
 		{
@@ -119,7 +121,10 @@ void AutoPage::finishComExec(bool stopped)
 	if(ITCObject::Instance().getAutoExecThread().isDebug())
 	{
 		if(debugQueue.count()==0)
+		{
 			ITCObject::Instance().getAutoExecThread().setDebug(false);
+			emit chgQueueOptionsButtonsStatus(true);
+		}
 		else
 			exe_timer->start(0);
 	}
@@ -160,7 +165,7 @@ void AutoPage::exe_btn_clicked()
 		return;
 	}
 
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите запустить ИОК?"))
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите запустить ИОК?"))
 	{
 		executed = false;
 		return;
@@ -218,8 +223,9 @@ void AutoPage::exe_btn_clicked()
 
 void AutoPage::add_btn_clicked()
 {
-	foreach(Process* proc,ui.addProcessToQueue())
-		makeProcess(proc->name,proc->path);
+	QStringList proc_list = ui.addProcessToQueue();
+	for(int i=0; i<proc_list.count(); i+=2)
+		makeProcess(proc_list[i],proc_list[i+1]);
 }
 void AutoPage::del_btn_clicked()
 {
@@ -265,6 +271,10 @@ void AutoPage::clear_btn_clicked()
 }
 void AutoPage::debug_btn_clicked()
 {
+	emit chgQueueOptionsButtonsStatus(false);
+	if(!MKPASTATE::Instance().isTested())
+		return (void)QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
+
 	if(debugger!=NULL)
 	{
 		debugger->detach();
@@ -275,7 +285,6 @@ void AutoPage::debug_btn_clicked()
 
 	engine	 = new QScriptEngine();
 	LOGSMODEL::Instance().addProtocol("Запуск исполнения под отладчиком.");
-	debugQueue.clear();
 	
 	debugger = new QScriptEngineDebugger;
 	debugger->attachTo(engine);
@@ -289,12 +298,14 @@ void AutoPage::debug_btn_clicked()
 	ITCObject::Instance().getAutoExecThread().setDebug(true);
 
 	QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
-	qStableSort(int_list.begin(), int_list.end());
-	foreach(int i,int_list)
-		debugQueue.push_back(processQueue[i]);
-
-	if(debugQueue.count()>0)
+	debugQueue.clear();
+	if(int_list.count()>0)
+	{
+		qStableSort(int_list.begin(), int_list.end());
+		foreach(int i,int_list)
+			debugQueue.push_back(processQueue[i]);
 		exe_timer->start(0);
+	}
 }
 void AutoPage::restartDebugger()
 {
@@ -355,27 +366,49 @@ void AutoPage::addLineToProtocolList(QString line)
 void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
+	
 	QDir appDir(QCoreApplication::applicationDirPath());
+	
+	QString protocolsPath = ui.getProtocolsDirPath();
+
+	if(!appDir.exists(protocolsPath))
+		appDir.mkdir(protocolsPath);
+
+	//Собираем имя выходного файла///////////////////////////////////////////////////////////
 	QString processName = processPath;
+
 	processName.remove(QCoreApplication::applicationDirPath()+"/processes/");
 	processName.chop(3);
-	QString protPath = ui.getProtocolsDirPath();
-	QString status_str = isNormal ? "Успешно": "Ошибка";
-	QString dt_str = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss_");
-	QString tmp_str = dt_str+status_str+".log";
-	QString fileName = protPath+"/"+processName.replace("/","+")+"_"+tmp_str;
+	QString tmp_str = QString("%1_%2.log").arg(proc_start_dt).arg(isNormal ? "Успешно": "Ошибка");
+	QString f_name = QString("%1_%2").arg(processName.replace("/","+")).arg(tmp_str);
+	/////////////////////////////////////////////////////////////////////////////////////////////////
+	//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
+	QFile file(QString("%1/%2").arg(protocolsPath).arg(f_name));
 
-	if(!appDir.exists(protPath))
-		appDir.mkdir(protPath);
-
-	QFile file(fileName);
 	file.open(QIODevice::WriteOnly | QIODevice::Text);
+
 	while(dataListForProtocol.count()>0)
 		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
-	file.close();
-	ui.addProtocolToTree(processPath,tmp_str);
-}
 
+	file.close();
+	/////////////////////////////////////////////////////////////////////////////////////////////////
+	ui.addProtocolToTree(processPath,tmp_str); 
+	
+	makeInputQueryToDB(processPath, proc_start_dt, f_name);	//Сборка строки запроса в БД для добавления данных.
+}
+void AutoPage::makeInputQueryToDB(QString processPath, QString dt, QString fname)
+{
+	QString in_path = ui.findProcessByPath(processPath)->internalPath;
+	QString query_str = QString("{datetime: \"%1\", fileName: \"%2\", host: \"%3\", in_path: \"%4\", logfile: \"%5\", dv_status: \"%6\"}")
+								.arg(dt)
+								.arg(fname)
+								.arg(LOGSMODEL::Instance().getDBAddress())
+								.arg(in_path)
+								.arg(LOGSMODEL::Instance().getLogFileName()) 
+								.arg(LOGSMODEL::Instance().getStatusFileName());
+
+	LOGSMODEL::Instance().insertDataToDB(query_str);
+}
 void AutoPage::updateTree()
 {
 	ui.load_logs_auto();
@@ -407,4 +440,11 @@ void AutoPage::setDebuggerBlock(bool block)
 {
 	debugger->standardWindow()->setDisabled(block);	
 	block ? debugger->standardWindow()->showMinimized() : debugger->standardWindow()->showMaximized();
+}
+void AutoPage::shiftCommands(int old_ind, int new_ind)
+{
+	processQueue.insert(new_ind,processQueue[old_ind]);
+	if(new_ind < old_ind)
+		++old_ind;
+	processQueue.removeAt(old_ind);
 }

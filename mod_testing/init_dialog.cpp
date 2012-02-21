@@ -49,7 +49,7 @@ void init_dialog::no_test_mkpa()
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
 	if(ITCObject::Instance().hasDevices())
-		MKPASTATE::Instance().tested = true;
+		MKPASTATE::Instance().testComplete();
 	ui.NthTestFinished(++N,Msg);
 	LOGSMODEL::Instance().addLog(Msg);
 }

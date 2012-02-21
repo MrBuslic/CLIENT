@@ -62,10 +62,10 @@ void DialogPage_ui::setUpDialog()
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(modules_list);
 	module_dock->setTitleBarWidget(cwidget);
-	module_dock->setMinimumWidth(500);
+	module_dock->setMinimumWidth(250);
 
 	QMainWindow* main = new QMainWindow;
-	modules_tree->setMinimumWidth(200);
+	modules_tree->setMinimumWidth(250);
 	main->setCentralWidget(modules_tree);
 	main->setFixedHeight(270);
 	main->addDockWidget(Qt::RightDockWidgetArea, module_dock);
@@ -81,7 +81,7 @@ void DialogPage_ui::setUpDialog()
 	set_param_header();
 	
 	chosen_model = new QStandardItemModel;
-    chosen_table = new QTableView(host_widget);
+    chosen_table = new RowDDTableView(host_widget);
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
     chosen_table->setFont(instruments::firstFont());
@@ -126,7 +126,8 @@ void DialogPage_ui::setUpDialog()
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_dialog();
-	QObject::connect(searchEdit,SIGNAL(finishSearch(QString)),host_widget,SLOT(finishSearh(QString)));
+	QObject::connect(searchEdit,   SIGNAL(finishSearch(QString)), host_widget, SLOT(finishSearh(QString)));
+	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)),    host_widget, SLOT(shiftCommands(int,int)));
 	//QObject::connect(modules_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	//QObject::connect(modules_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
 	QObject::connect(modules_tree->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));

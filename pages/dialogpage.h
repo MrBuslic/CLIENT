@@ -59,6 +59,7 @@ signals:
 	*/
 	void changeExeBtnStatus();
 public slots:
+	void shiftCommands(int old_ind, int new_ind);
 	void focusToTree(){ui.setFocusToTree();}
 	/**
 	*	\brief Обаботка сигнала необходимости вывода на экран окна для ввода матрицы

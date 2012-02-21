@@ -7,32 +7,22 @@
 #include "client/dbclient.h"
 ///Список сокращений
 ///БД - база данных
-
-
 /**
  *!\class MyRemoteFile
  *	\brief Запрашиваемый файл на удаленном компьютере
  */
-class MyRemoteFile
+struct MyRemoteFile
 {
-public:
-	///Конструктор класса MyRemoteFile
-	MyRemoteFile(QString _host_dir,QString _fname):host_dir(_host_dir),fname(_fname){}
-	/**
-	*	\brief Возвращает путь к файлу(с ip удаленного компьютера)
-	*	\return Путь к файлу
-	*/
-	QString getHostDir(){return host_dir;}
-	/**
-	*	\brief Возвращает имя запрашиваемого файла
-	*	\return Имя файла
-	*/
-	QString getFileName(){return fname;}
-private:
-	///Путь к файлу(с ip удаленного компьютера)
-	QString host_dir;
-	///Имя файла
+	///Конструктор структура MyRemoteFile
+	MyRemoteFile(QString _col_name, QString _host, QString _fname, QString _in_path)
+		:col_name(_col_name), host(_host), fname(_fname), in_path(_in_path), log_file(""), dv_file("")
+	{}
+	QString host;
 	QString fname;
+	QString in_path;
+	QString col_name;
+	QString log_file;
+	QString dv_file;
 };
 
 /**
@@ -48,16 +38,18 @@ public:
 	 *	\param protPath - Путь до файла(с ip)
 	 *  \param fname - имя файла
 	 */
-	void setHostLogFilePath(const QString& protPath,const QString& fname){
-		files.append(MyRemoteFile(protPath,fname));}
+	void setHostLogFilePath(MyRemoteFile rem_file)
+	{
+		files.append(rem_file);
+
+	}
 	/**
 	 *	\brief Запустить поток
 	 *
 	 */
 	void run();
 private:
-	///Последняя ошибка копирования
-	QString lastError;
+	bool copyFile(QString f_name, QString in_dir, QString& err_msg, QString out_dir);
 	///Список загружаемых файлов
 	QList<MyRemoteFile> files;
 signals:
@@ -66,13 +58,13 @@ signals:
 	*	\param err_msg - сообщение об ошибке
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadError(QString err_msg,QString fileName);
+	void fileDownloadError(QString col_name, QString err_msg, QString fileName);
 	/**
 	*	\brief Сигнал завершения загрузки файла
 	*	\param fileName - имя файла
 	*	\param path - путь до файла на удаленном компьютере
 	*/
-	void fileDownloadFinished(QString path,QString fileName);
+	void fileDownloadFinished(QString col_name, QString path, QString fileName);
 };
 
 /**
@@ -86,39 +78,29 @@ public:
 	///Конструктор класса DBMClass
 	DBMClass(QObject* parent);
     ~DBMClass(){}
+	typedef QMap<int,QString> srv_id_map;
 	/**
 	 *	\brief Подключение к БД
 	 *	\param _replSet - имя репликационной группы
 	 *	\param _db - имя БД
-	 *	\param col_name - имя коллекции
 	 *	\param db_servers - список серверов
 	 *	\return Результат подключения
 	 */
-	bool connectToDB(QString _replSet, QString _db, QString col_name, QStringList db_servers);
+	bool connectToDB(QString _replSet, QString _db, QStringList db_servers);
 	/**
 	 *	\brief Выдает список имен файлов при заданных параметрах
 	 *	\param query - запрашиваемые параметры
-	 *	\param _db - имя БД
 	 *	\param col_name - имя коллекции
 	 *	\return Список имен файлов
 	 */
-    QStringList getFilesName(const QString& query);
+   QStringList filesCommonName(QString col_name, const QString& query);
+   QStringList getFiles(QString col_name, const QString& query);
 	/**
 	 *	\brief Вставляет данные в БД
+ 	 *	\param col_name - имя коллекции
 	 *	\param data - данные
 	 */
-    void insertData(QString data);
-	/**
-	 *	\brief Проверка наличия файлов
-	 *	При отсутствии файла на компьютере формируется запрос его загрузки
-	 *	с удаленного компьютера, добавившего этот файл в базу
-	 */
-	void checkFiles();
-	/**
-	 *	\brief Смена текущей коллекции
-	 *	\param col - имя коллекции
-	 */
-	bool setCurrentCollection(const QString& col);
+    bool insertData(QString col_name, QString data);
 	/**
 	 *	\brief Удаление файла из списка загружаемых при его загрузке
 	 *	\param fileName - имя файла
@@ -134,15 +116,42 @@ public:
 	void reconfigRS(QStringList db_servers);
 	/**
 	 *	\brief Удаление файла из БД
+ 	 *	\param col_name - имя коллекции
 	 *	\param err_msg - сообщение об ошибке
  	 *	\param fileName - имя файла
+	 *  \return Флаг успешности выполнения операции
 	 */
-	void removeFileFromDB(QString err_msg,QString fileName);
-	typedef QMap<int,QString> srv_id_map;
+	bool removeFileFromDB(QString col_name, QString err_msg, QString fileName);
+	/**
+	 *	\brief Создание коллекции(таблицы) БД
+ 	 *	\param col_name - имя коллекции
+	 *  \return Флаг успешности выполнения операции
+	 */
+	bool createCollection(QString col_name);
+	/**
+	 *	\brief Удаление коллекции(таблицы) БД
+ 	 *	\param col_name - имя коллекции
+	 *  \return Флаг успешности выполнения операции
+	 */
+	bool removeCollection(QString col_name);
+	bool hasCollection(const QString& col_name);
 private:
+	/**
+	 *	\brief Смена текущей коллекции
+	 *	\param col_name - имя коллекции
+ 	 *  \return Флаг успешности выполнения операции
+	 */
+	bool setCurrentCollection(QString col_name);
+	/**
+	 *	\brief Проверка наличия файлов
+	 *	При отсутствии файла на компьютере формируется запрос его загрузки
+	 *	с удаленного компьютера, добавившего этот файл в базу
+	 */
+	void checkFiles(const QString& col_name);
+	///Список путей к директориям с файлами связанными с таблицами БД
+	QMap<QString,QString> path_map;
+	//Объект принимающий сообщения об ошибках
 	QObject* mainObject;
-	///Путь до папки с ИОК
-	QString protFullPath;
 	///Список загружаемых файлов
 	QStringList download_files;
 	///Поток загрузки файлов с удаленных компьютеров
@@ -151,8 +160,6 @@ private:
 	QString ns;
 	///Имя БД
 	QString db_name;
-	///Имя текущей коллекции
-	QString cur_col;
 	///Имя репликационной группы
 	QString replset;
 	///Объект подключения к БД с репликацией данных
@@ -169,6 +176,5 @@ private:
 		QMetaObject::invokeMethod(mainObject,"addProtocol",Qt::DirectConnection,Q_ARG(QString,err_str));
 	}
 };
-
 
 #endif // DBMCLASS_H

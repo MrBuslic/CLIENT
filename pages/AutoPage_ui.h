@@ -8,6 +8,7 @@
 #include "../additional_thread/execThread.h"
 #include "../logs/logwidget_ui.h"
 #include "../delegates/time_edit_delegate.h"
+#include "../rowDDTableView.h"
 
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
@@ -89,7 +90,7 @@ public:
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
 	 *	\return Список добавленных директив
 	 */
-	QList<Process*> addProcessToQueue();
+	QStringList addProcessToQueue();
 	 /**
 	 *	\brief Функция возвращает список полных имен выделенных в списке ИОК процессов 
 	 *	\return Список добавленных процессов
@@ -201,6 +202,12 @@ public:
 	 *	\param time_delay - время задержки исполнения при следующем запуске
 	 */
 	void changeCommandstatus(int row,bool executing,int time_delay);
+		/**
+	*	\brief Поиск процесса (по пути к командному файлу) в списке процессов
+	*	\param processPath - путь к командному файлу
+	*	\return Процесс
+	*/
+	boost::shared_ptr<Process> findProcessByPath(QString processPath);
 private:
 	///Обновление дерева
 	QStandardItem* updateItem;
@@ -217,11 +224,11 @@ private:
 	///Модель выделения элементов списка ИОК
 	QItemSelectionModel* process_tree_selection_model;
 	///Текущий процесс
-	Process* current_process;
+	Process current_process;
 	///Список процессов
-	QVector<Process*> processes;
+	QVector<boost::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
-    QTableView *chosen_table;
+    RowDDTableView *chosen_table;
 	///Перемещаемое окно для списка сообщений
 	QDockWidget *dock;
 	///Список сообщений
@@ -241,12 +248,6 @@ private:
 	*	\param protocolName - имя протокола
 	*/
 	void makeProtocol(QStandardItem* parentItem, Process* process,QString protocolName);
-	/**
-	*	\brief Поиск процесса (по пути к командному файлу) в списке процессов
-	*	\param processPath - путь к командному файлу
-	*	\return Процесс
-	*/
-	Process* findProcessByPath(QString processPath);
 	/**
 	*	\brief Поиск элемента процесса (по внутреннему пути) в списке ИОК
 	*	\param internalPath - внутреннй путь

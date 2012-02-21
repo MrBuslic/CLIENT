@@ -98,7 +98,7 @@ QStringList instruments::checkFile(const QString& fileName)
 
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{devel: false, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
+	QString option = "{devel: false, 'continue' true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
 	engine.globalObject().setProperty("my_program",in.readAll());
 	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
@@ -190,15 +190,30 @@ QString instruments::archPN()
 {
 	return "Архив";
 }
+QString instruments::protocolsFullPath()
+{
+	return QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::protocolsPath());
+}
 QString instruments::protocolsPath()
 {
-	return "Протоколы ИОК";
+	return "Архив/Протоколы ИОК";
 }
 QString instruments::logsPath()
 {
-	return "Журнал и Протокол";
+	return "Архив/Журнал и Протокол";
 }
-
+QString instruments::getStatusLogDir()
+{
+	return "Архив/Состояния устройств";
+}
+QString instruments::collectionName()
+{
+	return "logs";
+}
+QString instruments::getProcessDirPath()
+{
+	return QCoreApplication::applicationDirPath()+"/processes";
+}
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString,QString,QString)),		slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
@@ -331,7 +346,17 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 			result.setProperty(i,QVariantToScriptValue(tmp_list[i],eng));
 	}
 	else
-		result = eng->newVariant(val);
+	{
+		bool isValid = false;
+		QString str_val = val.toString();
+		result = str_val.toDouble(&isValid);
+		if(!isValid)
+		{
+			result = str_val.toInt(&isValid);
+			if(!isValid)
+				result = eng->newVariant(val);
+		}
+	}
 	return result;
 }
 
@@ -392,8 +417,4 @@ void instruments::setPath(const QString& key, const QString& path)
 QString instruments::getPathSettingsFilePath()
 {
 	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
-}
-QString instruments::getStatusLogDir()
-{
-	return "StatusLogs";
 }

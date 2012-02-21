@@ -27,6 +27,7 @@ public:
 			delete engine;
 	}
 private:
+	QString proc_start_dt;
 	///Подтверждение выполнения команды
 	bool noNotification;
 	///Указатель на главное окно
@@ -58,12 +59,8 @@ private:
 	 *	\param processPathe - полное имя командного файла
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
+	void makeInputQueryToDB(QString processPath, QString dt, QString fname);
 signals:
-	/**
-	*	\brief Сигнал вкл/выкл кнопки проверки на ошибки
-	*	\param status - флаг включения
-	*/
-	void changeCheckBtnStatus(bool status);
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
 	*	\param status - флаг включения
@@ -73,7 +70,9 @@ signals:
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
 	*/
 	void changeExeBtnStatus();
+	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	void shiftCommands(int old_ind, int new_ind);
 	/**
 	*	\brief Запуск отладчика занова
 	*/

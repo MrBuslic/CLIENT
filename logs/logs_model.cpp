@@ -1,5 +1,7 @@
 #include "logs_model.h"
 #include "../MKPA_state.h"
+
+
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
@@ -21,14 +23,12 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	QDir appDir(QCoreApplication::applicationDirPath());
 	QString st_log_dir = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
 	if(!appDir.exists(st_log_dir))
-		appDir.mkdir(st_log_dir);
-	
-	status_file = new QFile(QString("%1/%2/%3_statusLog.txt").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")));
-
+		appDir.mkpath(st_log_dir);
+	status_file = new QFile(QString("%1/%2_statusLog.txt").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")));
 	status_file->open(QIODevice::Append | QIODevice::Text);
 
 	if(!appDir.exists(instruments::logsPath()))
-		appDir.mkdir(instruments::logsPath());
+		appDir.mkpath(instruments::logsPath());
 	
 	log_file = new QFile(QString("%1/%2/Журнал %3").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
 	log_file->open(QIODevice::Append | QIODevice::Text);
@@ -138,9 +138,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 					int word = tmp_words_list[i].toInt();
 					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
 					if(decode_str.isEmpty())
-						tmp_str += " 0x" + QString::number(word,16).toUpper();
+						tmp_str += QString(" 0x%1").arg(word,4,16);
 					else
-						tmp_str += QString("\n0x%1 - %2;").arg(QString::number(word,16).toUpper()).arg(decode_str);
+						tmp_str += QString("\n0x%1 - %2;").arg(word,4,16).arg(decode_str);
 				}
 			}
 		}
@@ -252,6 +252,7 @@ void Logs_Model::setProtocolType(bool enable)
 	emit layoutAboutToBeChanged();
 	protocolType = enable;
 	emit layoutChanged();
+	emit typeChanged(enable);
 }
 bool Logs_Model::getProtocolType()
 {
@@ -295,14 +296,16 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 
 void Logs_Model::makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt)
 {	
-
-	db->setCurrentCollection(col);
-	db->insertData(QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
-						.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
-						.arg(fname)
-						.arg(getDBAdress())
-						.arg(in_path)
-					  );
+	
+	if(db->hasCollection(col))
+	{
+		db->insertData(col,QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
+							.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
+							.arg(fname)
+							.arg(getDBAdress())
+							.arg(in_path)
+						  );
+	}
 }
 /*
 //////////////////////////////////////////////////////////////////Структура ДБ//////////////////////////////////////////////////////////////////
@@ -318,26 +321,22 @@ void Logs_Model::makeNewDBRecord(QString col, QString fname, QString in_path, QD
 		4) protInternalPath (внутренний адрес компьютера, сделавшего запись в БД о файле) // для копирования файла на другие машины
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 */
-void Logs_Model::makeStartDBRecords()
+/*void Logs_Model::makeStartDBRecords()
 {
-	makeNewDBRecord("logs",log_file->fileName(),instruments::logsPath(),start_date_time);
-	makeNewDBRecord("protocols",protocol_file->fileName(),instruments::logsPath(),start_date_time);
-	makeNewDBRecord("device_status",status_file->fileName(),instruments::getStatusLogDir(),start_date_time);
-}
+	makeNewDBRecord(instruments::getLogColName(),log_file->fileName(),instruments::logsPath(),start_date_time);
+	makeNewDBRecord(instruments::getProtColName(),protocol_file->fileName(),instruments::logsPath(),start_date_time);
+	makeNewDBRecord(instruments::getDVSColName(),status_file->fileName(),instruments::getStatusLogDir(),start_date_time);
+}*/
 
 void Logs_Model::statusChangeToFile(const QString& time)
 {
-	QString str = "";
+	QString str = MKPASTATE::Instance().getStates();
 	
-	for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
+	/*for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
 		str += QString("%1=%2|").arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 0), 0).toString()).
 								 arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 1), 0).toString());
 			
-	str.chop(1);
-
-	status_file->write(QString("Дата: %1; Время: %2\n %3\n")
-															.arg(QDate::currentDate().toString("dd.MM.yyyy"))
-															.arg(time)
-															.arg(str)
-															.toLocal8Bit());
+	str.chop(1);*/
+	QTextStream out(status_file);
+	out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(str);
 }

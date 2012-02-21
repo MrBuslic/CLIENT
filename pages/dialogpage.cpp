@@ -100,7 +100,7 @@ void DialogPage::exe_btn_clicked()
 		emit changeButtonsStatus(true);
 		return;
 	}
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().tested,noNotification,"Вы уверены что хотите выполнить директиву?"))
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите выполнить директиву?"))
 	{
 		executed = false;
 		return;
@@ -241,6 +241,7 @@ void DialogPage::save_btn_clicked()
 				QVariantMap time_and_values;
 				time_and_values.insert("time",ui.getTimeDelay(i));
 				time_and_values.insert("values",commandQueue.at(i)->values);
+				time_and_values.insert("show_values",commandQueue.at(i)->show_values);
 				saves.setValue(QString::number(i)+commandQueue.at(i)->com->name, time_and_values);
 			}
 
@@ -250,13 +251,14 @@ void DialogPage::save_btn_clicked()
 }
 void DialogPage::load_btn_clicked()
 {
-	commandQueue.clear();
-	ui.clearChosenModel();		
 	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",instruments::getPath("dialog"),"Файлы (*.mcf)");
 
 
 	if (!fileName.isEmpty())
 	{
+		commandQueue.clear();
+		ui.clearChosenModel();		
+
 		QSettings loads(fileName,QSettings::IniFormat,this);
 		instruments::setPath("dialog",QFileInfo(fileName).absoluteDir().path());
 
@@ -266,13 +268,14 @@ void DialogPage::load_btn_clicked()
 			CCommand* prc = new CCommand;
 			QVariantMap time_and_values = loads.value(keys[i]).toMap();
 			prc->values = time_and_values.value("values").toList();
+			prc->show_values = time_and_values.value("show_values").toString();
 			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
-			keys[i] = keys[i].remove(0,1);
+			QString com_name = QString(keys[i]).remove(0,1);
 			
-			prc->com = ui.find_command(keys[i],ui.getModules());
+			prc->com = ui.find_command(com_name,ui.getModules());
 			
 			prc->time_delay = time;
-			ui.addCommandToQueue(keys[i]);
+			ui.addCommandToQueue(com_name);
 			commandQueue.push_back(prc);
 			ui.resetCommandStatus(i,time);
 		}
@@ -360,4 +363,11 @@ void DialogPage::changeModulesListMode()
 	if(ui.currentModulesListMode() == QListView::IconMode)
 		mode = QListView::ListMode;
 	ui.setModulesListMode(mode);
+}
+void DialogPage::shiftCommands(int old_ind, int new_ind)
+{
+	commandQueue.insert(new_ind,commandQueue[old_ind]);
+	if(new_ind < old_ind)
+		++old_ind;
+	commandQueue.removeAt(old_ind);
 }

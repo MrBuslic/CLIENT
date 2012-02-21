@@ -5,7 +5,6 @@
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
 #include "../xmlreader/myxmlreader.h"
-
 int main(int argc, char *argv[])
 {
 
@@ -17,7 +16,7 @@ int main(int argc, char *argv[])
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
+	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 
@@ -82,7 +81,7 @@ int main(int argc, char *argv[])
 		if(init.exec() == QDialog::Rejected)
 			return 0;
 
-		if(!MKPASTATE::Instance().tested)
+		if(!MKPASTATE::Instance().isTested())
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
 

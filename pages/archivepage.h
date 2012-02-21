@@ -33,6 +33,8 @@ public slots:
 	void appendFileToList(QString path,QString fileName);
 	void setQuery(QString query);
 	void updateList();
+	void list_item_clicked(const QModelIndex &index);
+	void tree_item_clicked(const QModelIndex &index);
 };
 
 #endif

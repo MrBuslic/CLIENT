@@ -41,14 +41,16 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 	v_layout->setSpacing(0);
 	connect(pause_btn,SIGNAL(clicked()),this,SLOT(changeScrollMode()));
 	connect(tb,SIGNAL(currentChanged(int)),this,SLOT(changeProtocolType(int)));
+	connect(&LOGSMODEL::Instance(),SIGNAL(typeChanged(int)), tb, SLOT(setCurrentIndex(int)));
 	connect(save_btn,SIGNAL(clicked()),this,SLOT(saveLogs()));
 	connect(clear_btn,SIGNAL(clicked()),&LOGSMODEL::Instance(),SLOT(clearLogs()));
 	tb->setCurrentIndex(1);
 }
-void LogWindow::changeProtocolType(int i)
-{
-	LOGSMODEL::Instance().setProtocolType(i);
-	updateTB();
+void LogWindow::changeProtocolType(int index)
+{	
+	if(index != LOGSMODEL::Instance().getProtocolType())
+		LOGSMODEL::Instance().setProtocolType(index);
+	save_btn->setToolTip("Сохранить "+tb->tabText(index).toLower());
 }
 
 void LogWindow::changeScrollMode()
@@ -69,22 +71,11 @@ void LogWindow::changeScrollMode()
 	}
 }
 
-void LogWindow::updateTB()
-{
-	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
-	save_btn->setToolTip("Сохранить "+tb->tabText(tb->currentIndex()).toLower());
-}
-
 //функция сохранения протокола
 void LogWindow::saveLogs()
 {
-	QString str;
-	if(LOGSMODEL::Instance().getProtocolType())
-		str = "протокола";
-	else
-		str = "журнала";
-	
-	QString fileName = QFileDialog::getSaveFileName(this, "Сохранение "+str, instruments::getPath("protocol_log"),"Текстовые файлы (*.txt);;Все(*.*)");
+	QString str = QString("Сохранение %1").arg(LOGSMODEL::Instance().getProtocolType() ? "протокола" : "журнала");
+	QString fileName = QFileDialog::getSaveFileName(this, str, instruments::getPath("protocol_log"),"Текстовые файлы (*.txt);;Все(*.*)");
 	instruments::setPath("protocol_log",QFileInfo(fileName).absoluteDir().path());
 	QFile _file(fileName);
 	_file.open(QIODevice::WriteOnly);

@@ -9,6 +9,7 @@
 #include "../common_functions/instruments.h"
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
+#include "../rowDDTableView.h"
 /**
  *!\class DialogPage_ui
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -211,7 +212,7 @@ private:
 	///Таблица отображения параметров директивы
     QTableView *param_table;
 	///Таблица отображения выбранных директив
-    QTableView *chosen_table;
+	RowDDTableView *chosen_table;
 	///Перемещаемое окно для списка сообщений
 	QDockWidget *dock;
 	///Список сообщений

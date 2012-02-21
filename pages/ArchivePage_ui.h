@@ -9,11 +9,18 @@ public:
 	ArchivePage_ui(QWidget* host);
 	~ArchivePage_ui();
 	void setUpDialog();
-	void updateFilesList();
+	void updateFilesList(QString generality, QString in_path);
+	void updateFilesTree();
 	void setQuery(QString _query){query = _query;}
 	void removeFromQuery(QString remove_str){query.remove(remove_str);}
 	void appendFileToList(QString fileName);
+	enum Roles {LogRole = Qt::UserRole+1, DvStatusRole, InPathRole};
+	QModelIndex getCurrentTreeMI()
+	{
+		return main_tree->currentIndex();
+	}
 private:
+	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	QString query;
 	QString protocolpath;
 	QListView* prot_list;
@@ -22,4 +29,5 @@ private:
 	QStandardItemModel* prot_list_model;
 	///Главное окно
 	QWidget* host_widget;
+	void addItemToProtocolList(QString protocolFile, QString logFile, QString dvStatusFile);
 };

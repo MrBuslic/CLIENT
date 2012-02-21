@@ -65,7 +65,6 @@ void EditorPage_ui::setUpDialog()
 	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
 	QObject::connect(saveAct, SIGNAL(triggered()), host_widget, SLOT(save()));
 	QObject::connect(saveAsAct, SIGNAL(triggered()), host_widget, SLOT(saveAs()));
-	QObject::connect(exitAct, SIGNAL(triggered()), host_widget, SLOT(close()));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)), host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
 	QObject::connect(pasteAct, SIGNAL(triggered()), host_widget, SLOT(paste()));
@@ -107,10 +106,6 @@ void EditorPage_ui::createActions()
 
     saveAsAct = new QAction("Сохранить как...", main);
     saveAsAct->setStatusTip("Сохранить файл под другим именем");
-
-    exitAct = new QAction("Выход", main);
-    exitAct->setShortcut(QString("Ctrl+Q"));
-    exitAct->setStatusTip("Выход из приложения");
 
     cutAct = new QAction(QIcon(":/images/cut.png"), "Вырезать", main);
     cutAct->setShortcut(QString("Ctrl+X"));
@@ -154,8 +149,6 @@ void EditorPage_ui::createMenus()
     fileMenu->addAction(saveAct);
     fileMenu->addAction(saveAsAct);
     fileMenu->addAction(closeAct);
-    fileMenu->addSeparator();
-    fileMenu->addAction(exitAct);
     fileMenu->setFont(instruments::firstFont());
     main->menuBar()->setFont(instruments::firstFont());
     editMenu = main->menuBar()->addMenu("Правка");

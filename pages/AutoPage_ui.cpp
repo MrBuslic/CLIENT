@@ -38,11 +38,11 @@ void InDialog::checkValue()
 		return accept();
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
 	QScriptEngine eng;
-	eng.globalObject().setProperty(name,value_field->text());
+	eng.evaluate(QString("%1 = %2;\n").arg(name).arg(value_field->text()));
 	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
 }
 
-AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(QCoreApplication::applicationDirPath()+"/"+instruments::protocolsPath()),processpath(QCoreApplication::applicationDirPath()+"/processes")
+AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(instruments::protocolsFullPath()),processpath(instruments::getProcessDirPath())
 {
 }
 
@@ -102,14 +102,14 @@ void AutoPage_ui::setUpDialog()
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(cwidget);
 	main->setFixedHeight(230);
-	main->setMinimumWidth(700);
+	main->setMinimumWidth(250);
 	QDockWidget* module_dock = new QDockWidget(main);
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	module_dock->setWidget(process_tree);
 	module_dock->setTitleBarWidget(title_lab);
 	module_dock->titleBarWidget()->setLayout(dock_title_layout);
 	main->addDockWidget(Qt::LeftDockWidgetArea, module_dock);
-	module_dock->setMinimumWidth(400);
+	module_dock->setMinimumWidth(250);
 	horizontalLayout->addWidget(main);
 
 	
@@ -117,11 +117,10 @@ void AutoPage_ui::setUpDialog()
 	QHBoxLayout* horizontalLayout_3 = new QHBoxLayout();
 
 	chosen_model = new QStandardItemModel;
-    chosen_table = new QTableView(host_widget);
+    chosen_table = new RowDDTableView(host_widget);
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
     chosen_table->setMinimumSize(QSize(300, 180));
-    chosen_table->setMaximumSize(QSize(16777215, 180));
     chosen_table->setFont(instruments::firstFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	chosen_table->setToolTip("Очередь на выполнение. \nВремя до выполнения задается в левой столбце в соотвествующем формате.");
@@ -145,14 +144,15 @@ void AutoPage_ui::setUpDialog()
 	pageLayout->addLayout(horizontalLayout);
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
-	current_process = NULL;
 	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_auto();
 	load_recent_list();
-	QObject::connect(process_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
-	QObject::connect(process_tree,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
-	QObject::connect(recent_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
-	QObject::connect(recent_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(recent_list_item_clicked(QModelIndex)));
+
+	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)), host_widget, SLOT(shiftCommands(int,int)));
+	QObject::connect(process_tree, SIGNAL(clicked(QModelIndex)), host_widget,SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(process_tree, SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,  SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(recent_list_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,  SIGNAL(clicked(QModelIndex)),host_widget,SLOT(recent_list_item_clicked(QModelIndex)));
 }
 
 void AutoPage_ui::set_chosen_header()
@@ -167,17 +167,20 @@ void AutoPage_ui::set_chosen_header()
 	chosen_table->setColumnWidth(1, 100);
 }
 
-Process* AutoPage_ui::findProcessByPath(QString processPath)
+boost::shared_ptr<Process> AutoPage_ui::findProcessByPath(QString processPath)
 {
-	for(int i=0;i<processes.count();i++)
-		if(processes.at(i)->path == processPath)
-			return processes.at(i);
-	return new Process();
+	for(int i=0; i<processes.count(); i++)
+		if(processes[i]->path == processPath)
+			return processes[i];
+
+	LOGSMODEL::Instance().addProtocol("Ошибка: директива с таким именем не найдена.");
+	return boost::shared_ptr<Process> ();
+
 }
 void AutoPage_ui::makeProtocol(QStandardItem* parentItem, Process* process,QString protocolName)
 {
 	protocolName.chop(4);
-	QString shortName = protocolName.mid(protocolName.indexOf('_')+1);
+	QString shortName = protocolName.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolName));
 	QString tmp_str;
 	if(process->internalPath!="")
 		tmp_str = process->internalPath+"+";
@@ -219,7 +222,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 	QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
 	foreach(QString fileName,fileslist)
 	{
-		Process* process = new Process;
+		boost::shared_ptr<Process> process(new Process);
 		process->path = path+"/"+fileName;
 		fileName.chop(3);
 		process->name = fileName;
@@ -240,7 +243,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 			else
 				log_filters.append(fileName+"_*.log");
 			foreach(QString logfileName,logsDir.entryList(log_filters,QDir::NoDotAndDotDot|QDir::Files))
-				makeProtocol(tmp_item,process,logfileName);
+				makeProtocol(tmp_item,process.get(),logfileName);
 		}
 		processes.push_back(process);
 	}
@@ -261,7 +264,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
 	QString internalPath = index.data().toString().split("/").at(1);
 	process_tree->setCurrentIndex(getItemByProcessInternalPath(internalPath.split("+"),process_tree_model->invisibleRootItem())->index());
-	current_process = findProcessByPath(processpath+"/"+internalPath.replace("+","/")+".js");
+	current_process = *findProcessByPath(processpath+"/"+internalPath.replace("+","/")+".js");
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
@@ -277,9 +280,9 @@ void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 	if(updateItem == process_tree_model->itemFromIndex(index))
 		load_logs_auto();
 	if("jsfile"==index.data(Qt::UserRole).toString())
-		current_process = findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
+		current_process = *findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js").get();
 	else if("log"==index.data(Qt::UserRole).toString())
-		current_process = findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index.parent())+".js");
+		current_process = *findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index.parent())+".js").get();
 }
 
 void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
@@ -289,7 +292,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 	QString tmp_str = index.data().toString();
 	process_dialog->makeTimeMap(tmp_str.left(tmp_str.indexOf('_')));
 	process_dialog->setWindowTitle(tmp_str+"/"+index.parent().data().toString());
-	process_dialog->loadData(protocolpath,current_process->protocols.at(index.row())+".log");
+	process_dialog->loadData(protocolpath,current_process.protocols.at(index.row())+".log");
 	process_dialog->exec();
 }
 
@@ -302,23 +305,24 @@ QStringList AutoPage_ui::selectedProcessesInTree()
 	return processPathList;
 }
 
-QList<Process*> AutoPage_ui::addProcessToQueue()
+QStringList AutoPage_ui::addProcessToQueue()
 {
-	QList<Process*> processList;
+	QStringList processList;
 	if(process_tree->isActiveWindow())
 	{
 		foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
 		{
 			if("jsfile"==index.data(Qt::UserRole).toString())
 			{
-				processList.push_back(findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js"));
+				boost::shared_ptr<Process> tmp_proc = findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
+				processList << tmp_proc->name << tmp_proc->path;
 			
 				QList<QStandardItem*> chosen_list;
 				chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
 				QStandardItem *tmpStatus = new QStandardItem("В очереди");
 				tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				chosen_list.push_back(tmpStatus);
-				QStandardItem *tmpProcess = new QStandardItem(processList.back()->name);
+				QStandardItem *tmpProcess = new QStandardItem(tmp_proc->name);
 				tmpProcess->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				chosen_list.push_back(tmpProcess);
 				chosen_model->invisibleRootItem()->appendRow(chosen_list);
@@ -361,10 +365,10 @@ void AutoPage_ui::disableProcessTimeDelay(int row)
 }
 void AutoPage_ui::addProtocolToTree(const QString& processPath, const QString& protocolName)
 {
-	Process* proc = findProcessByPath(processPath);
+	boost::shared_ptr<Process> proc = findProcessByPath(processPath);
 	QString i_path(proc->internalPath+"+"+proc->name);
 	QStandardItem* item = getItemByProcessInternalPath(i_path.split("+"),process_tree_model->invisibleRootItem());
-	makeProtocol(item,proc,proc->internalPath+"+"+proc->name+"_"+protocolName);
+	makeProtocol(item,proc.get(),proc->internalPath+"+"+proc->name+"_"+protocolName);
 	
 	load_recent_list();
 }

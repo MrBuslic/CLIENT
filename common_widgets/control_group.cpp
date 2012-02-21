@@ -18,7 +18,7 @@ control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): 
 	connect(add_btn, SIGNAL(clicked()),parent,SLOT(add_btn_clicked()));
 	connect(del_btn, SIGNAL(clicked()),parent,SLOT(del_btn_clicked()));
 	connect(clear_btn, SIGNAL(clicked()),parent,SLOT(clear_btn_clicked()));
-	connect(parent,SIGNAL(changeExeBtnStatus()),this,SLOT(changeExeBtnStatus()));
+	connect(parent, SIGNAL(changeExeBtnStatus()),this,SLOT(changeExeBtnStatus()));
 }
 
 void control_base::changeExeBtnStatus()
@@ -99,11 +99,16 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"З
 	setSpecialButtonsEnabled(false);
 
 	connect(parent,SIGNAL(specialButtonsStatusChanged(bool)),this,SLOT(setSpecialButtonsEnabled(bool)));
+	connect(parent,SIGNAL(chgQueueOptionsButtonsStatus(bool)),this,SLOT(setQueueOptionsButtonsStatus(bool)));
 	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
 	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
 
 }
-
+void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
+{
+	get_exe_btn()->setEnabled(enable);
+	debug_btn->setEnabled(enable);
+}
 void control_group_auto::setSpecialButtonsEnabled(bool enable)
 {
 	debug_btn->setEnabled(enable);

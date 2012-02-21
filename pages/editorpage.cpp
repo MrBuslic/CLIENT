@@ -48,7 +48,7 @@ void EditorPage::check()
 {
 	ui.maybeSave();
 	QStringList errors = instruments::checkFile(ui.getCurrentFileName());
-	if(errors.count() != 0)
+	if(errors.count() == 0)
 		return;
 	ui.setFileErrors(ui.getCurrentFileName(),errors);
 	ui.makeErrorList();

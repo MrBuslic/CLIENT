@@ -26,12 +26,22 @@ private:
 	MKPA_state(QObject* parent = NULL) : QStandardItemModel(parent){tested = false;}
 	~MKPA_state(){};
 public:
-	bool tested;
+	const bool& isTested()
+	{
+		return tested;
+	}
+	void testComplete()
+	{
+		tested = true;
+	}
 	void defaultData();
     void SetModuleState(const QString& device, const QString& state);
+	QString getStates();
 private:
+	bool tested;
     void addDevice(QStandardItem* parent,QStringList keys_list,QString status);
     QStandardItem* findChild(QStandardItem* parent,QString text);
+	QString getModuleStatesStr(QStandardItem* item,QString text);
 };
 
 //class MKPA_state : public QAbstractTableModel, public boost::noncopyable

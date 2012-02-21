@@ -71,7 +71,18 @@ namespace instruments{
 	*	\brief Возврат пути от программы до директории с протоколами
 	*	\return Путь от программы до директории с протоколами
 	*/
-	QString protocolsPath();
+	QString protocolsFullPath();
+	/**
+	*	\brief Возврат пути от программы до директории с файлами состояний устройств
+	*	\return Путь от программы до директории с файлами состояний устройств
+	*/
+	QString getStatusLogDir();
+	/**
+	*	\brief Возврат имени коллекции(таблицы) БД, содержащей информацию
+	*	\return Имени коллекции
+	*/
+	QString collectionName();
+	QString getProcessDirPath();
 	/**
 	*	\brief Подключение обработки сигналов сервера
 	*	Обрабатываются следующие сигналы:
@@ -181,6 +192,7 @@ namespace instruments{
 	*	\return IP адрес
 	*/
 	QString logsPath();
+	QString protocolsPath();
 	/**
 	*	\brief Создает графический эффект обводки текста белым цветом с тенью
 	*	\return Объект графического эффекта
@@ -200,7 +212,6 @@ namespace instruments{
 	*/
 	QString getPath(const QString& key);
 	QString getPathSettingsFilePath();
-	QString getStatusLogDir();
 }
 
 #endif

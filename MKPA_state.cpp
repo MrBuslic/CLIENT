@@ -98,6 +98,28 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
     else
        addDevice(tmp_item,keys_list,status);
 }
+QString MKPA_state::getStates()
+{
+	QString ret_str = getModuleStatesStr(invisibleRootItem(),"");
+	ret_str.chop(1);
+	return ret_str;
+}
+QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
+{
+	QString ret_str = "";
+	for(int i=0;i<item->rowCount();i++)
+    {
+		QStandardItem* tmp_item = item->child(i,0);
+
+		QString tmp_str = tmp_item->text();
+		QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
+		if(!tmp_item->hasChildren())
+			ret_str+=QString("%1=%2|").arg(child_text).arg(item->child(i,1)->text());
+		else
+			ret_str += getModuleStatesStr(tmp_item, child_text);
+    }
+	return ret_str;
+}
 void MKPA_state::SetModuleState(const QString& device, const QString& state)
 {
     addDevice(invisibleRootItem(),device.split("/"),state);

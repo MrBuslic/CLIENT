@@ -103,5 +103,6 @@ private:
 	QPushButton *check_btn;
 public slots:
 	void setSpecialButtonsEnabled(bool enable);
+	void setQueueOptionsButtonsStatus(bool enable);
 };
 

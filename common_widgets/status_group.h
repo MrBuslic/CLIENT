@@ -64,6 +64,10 @@ public:
 		tree->expandAll();
 		tree->resizeColumnToContents(1);
 	}
+	void expandAll()
+	{
+		tree->expandAll();
+	}
 private:
 	///Кнопка начала тестирования
     QPushButton *test_btn;

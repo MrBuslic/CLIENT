@@ -128,9 +128,7 @@ void mainExecThread::run()
 					connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 
 					LOGSMODEL::Instance().Init(QStringList() << server_db_ip << srv->get_client_IP_list());
-					
-					LOGSMODEL::Instance().makeStartDBRecords();
-					
+
 
 					//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
 					if(flag = (srv->connect_to_monitor()&&srv->connect_to_server()))
@@ -300,7 +298,7 @@ void AutoExecThread::run()
 	////////////////////////////////////////////////////////////////////////
 	
 	//Чтение значений сохраненных переменных
-	vars_settings	= new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat,this);
+	vars_settings	= new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
 
 	time_map.insert("мс",	1);
 	time_map.insert("с",	1000);

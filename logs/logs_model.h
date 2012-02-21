@@ -55,7 +55,9 @@ public:
 	 */
 	void Init(QStringList db_servers)
 	{
-		db->connectToDB("logs", "mkpa", "logs", db_servers);//todo Параметры в настроечный файл
+		db->connectToDB("logs", "mkpa", db_servers);//todo Параметры в настроечный файл
+		if(!db->hasCollection(instruments::collectionName()))
+			db->createCollection(instruments::collectionName());
 	}
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -116,9 +118,13 @@ public:
 	{
 		return db_addr;
 	}
-	QStringList getDBFilesName(QString query)
+	QStringList getDBFilesCommonName(QString query)
 	{
-		return db->getFilesName(query);
+		return db->filesCommonName(instruments::collectionName(),query);
+	}
+	QStringList getDBFiles(QString query)
+	{
+		return db->getFiles(instruments::collectionName(),query);
 	}
 	void logFileIsDownLoaded(QString fileName)
 	{
@@ -130,6 +136,18 @@ public:
 	 *	\param time - временная метка
 	 */
 	void statusChangeToFile(const QString& time);
+	QString getStatusFileName()
+	{
+		return QFileInfo(status_file->fileName()).fileName();
+	}
+	QString getDBAdress()
+	{
+		return db_addr;
+	}
+	QString getLogFileName()
+	{
+		return QFileInfo(log_file->fileName()).fileName();
+	}
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -159,10 +177,7 @@ public slots:
 	*	\brief Сохранение сообщений протокола в файл
 	*/
 	void saveProtocolsToFile();
-	QString getStatusFileName()
-	{
-		return status_file->fileName();
-	}
+
 	/**
 	 *	\brief Обновление конфигурации
 	 *	\param db_servers - список серверов БД
@@ -171,15 +186,14 @@ public slots:
 	{
 		db->reconfigRS(db_servers);
 	}
-	void removeFileFromDB(QString err_msg,QString fileName)
+	void removeFileFromDB(QString err_msg, QString fileName)
 	{
-		db->removeFileFromDB(err_msg,fileName);
+		db->removeFileFromDB(instruments::collectionName(), err_msg, fileName);
 	}
-	QString getDBAdress()
+	void insertDataToDB(QString query)
 	{
-		return db_addr;
+		db->insertData(instruments::collectionName(),query);
 	}
-	void makeStartDBRecords();
 private:
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex pause_mutex;
@@ -229,6 +243,7 @@ private:
 	QStringList pause_protocols;
 	void makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt);
 signals:
+	void typeChanged(int type);
 	/**
 	*	\brief Сигнал добавления строки в журнал
 	*	\param line - добавленная строка

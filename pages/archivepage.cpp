@@ -1,5 +1,5 @@
 #include "archivepage.h"
-
+#include "../logs/ProtocolDialog.h"
 DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 {
 	setTitle("Фильтрация");
@@ -76,15 +76,41 @@ ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 
 void ArchivePage::updateList()
 {
-	ui.updateFilesList();
+	//ui.updateFilesList();
+	ui.updateFilesTree();
 }
 void ArchivePage::setQuery(QString query)
 {
 	ui.setQuery(query);
-	ui.updateFilesList();
+	//ui.updateFilesList();
 }
 void ArchivePage::appendFileToList(QString path,QString fileName)
 {
 	LOGSMODEL::Instance().logFileIsDownLoaded(path+"\\"+fileName);
 	ui.appendFileToList(fileName);
+}
+void ArchivePage::list_item_clicked(const QModelIndex &index)
+{
+	if(index.data(Qt::UserRole) != "log")
+		return;
+	QModelIndex ind = ui.getCurrentTreeMI();
+
+	QString in_path = index.data(ArchivePage_ui::InPathRole).toString();
+	QString f_name = QString("%1%2\\%3_%4.log")
+										.arg(instruments::protocolsFullPath())
+										.arg(in_path.isEmpty() ? in_path : "\\"+in_path)
+										.arg(ind.data().toString())
+										.arg(index.data(Qt::DisplayRole).toString());
+
+	QString log_file = index.data(ArchivePage_ui::LogRole).toString();
+	QString dv_file = index.data(ArchivePage_ui::DvStatusRole).toString();
+
+	AdvancedProtocolDialog dial;
+ 	dial.setDataToSide(log_file, f_name, dv_file, AdvancedProtocolDialog::LEFT);
+
+	dial.exec();
+}
+void ArchivePage::tree_item_clicked(const QModelIndex &index)
+{
+	ui.updateFilesList(index.data().toString(),index.data(ArchivePage_ui::InPathRole).toString());
 }

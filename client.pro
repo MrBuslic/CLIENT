@@ -49,7 +49,8 @@ HEADERS  = 	AppServer.h \
 			js_description/js_desc_widget.h \
 			pages/archivepage.h \
 			pages/ArchivePage_ui.h \
-			DBMS/DBMClass.h
+			DBMS/DBMClass.h \
+			rowDDTableView.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
