@@ -17,9 +17,11 @@ private:
 	QDateTimeEdit *until_edit;
 	QLineEdit* search_field;
 public slots:
-	void makeRetStr();
+	void updateSearchDT();
+	void updateSearchName();
 signals: 
-	void updated(QString ret_str);
+	void dateTimeChanged(QDateTime startDT, QDateTime endDT);
+	void nameChanged(QString name);
 };
 
 class ArchivePage: public base_page
@@ -30,9 +32,10 @@ public:
 private:
 	ArchivePage_ui ui;
 public slots:
+	void renewProtListWithName(QString name);
+	void updateSearchDT(QDateTime startDT, QDateTime endDT);
 	void appendFileToList(QString path,QString fileName);
-	void setQuery(QString query);
-	void updateList();
+	void updateFilesTree();
 	void list_item_clicked(const QModelIndex &index);
 	void tree_item_clicked(const QModelIndex &index);
 };

@@ -19,6 +19,8 @@ public:
 	{
 		return main_tree->currentIndex();
 	}
+	void filterProtList(QDateTime startDT,QDateTime endDT);
+	void renewProtListWithName(QString name);
 private:
 	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	QString query;
@@ -26,6 +28,7 @@ private:
 	QListView* prot_list;
 	QTreeView* main_tree;
 	QStandardItemModel* main_tree_model;
+	ProtSortFilterProxyModel* sfp_prot_list_model;
 	QStandardItemModel* prot_list_model;
 	///Главное окно
 	QWidget* host_widget;

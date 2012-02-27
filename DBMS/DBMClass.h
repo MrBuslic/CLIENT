@@ -61,10 +61,10 @@ signals:
 	void fileDownloadError(QString col_name, QString err_msg, QString fileName);
 	/**
 	*	\brief Сигнал завершения загрузки файла
-	*	\param fileName - имя файла
 	*	\param path - путь до файла на удаленном компьютере
+	*	\param fileName - имя файла
 	*/
-	void fileDownloadFinished(QString col_name, QString path, QString fileName);
+	void fileDownloadFinished(QString path, QString fileName);
 };
 
 /**
@@ -86,7 +86,7 @@ public:
 	 *	\param db_servers - список серверов
 	 *	\return Результат подключения
 	 */
-	bool connectToDB(QString _replSet, QString _db, QStringList db_servers);
+	bool connectToDB(QString _replSet, QString _db, QString arbiter_addr, QStringList db_servers);
 	/**
 	 *	\brief Выдает список имен файлов при заданных параметрах
 	 *	\param query - запрашиваемые параметры
@@ -163,6 +163,7 @@ private:
 	///Имя репликационной группы
 	QString replset;
 	///Объект подключения к БД с репликацией данных
+	QString arbiter;
 	mongo::DBClientReplicaSet* db_connect;
 	/**
 	 *	\brief Функция создания конфигурации для репликации БД

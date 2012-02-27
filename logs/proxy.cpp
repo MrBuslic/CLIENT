@@ -1,5 +1,7 @@
 #include "proxy.h"
 #include "../logs/logs_model.h"
+
+
 bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
 	int inc_count = inc_filters.count();
@@ -58,4 +60,17 @@ void MSortFilterProxyModel::removeFilterFromSettings(const QString& fl)
 		return;
 	chf_settings.remove(fl);
 	chf_settings.sync();
+}
+
+bool ProtSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
+{
+	QVariant val = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent));
+	QDateTime itemDT = val.toDateTime();
+	return ((startDT < itemDT) && (itemDT < endDT) && filterRegExp().exactMatch(val.toString()));
+}
+void ProtSortFilterProxyModel::setDT(QDateTime startDateTime,QDateTime endDateTime)
+{
+	startDT = startDateTime;
+	endDT = endDateTime;
+	invalidateFilter();
 }

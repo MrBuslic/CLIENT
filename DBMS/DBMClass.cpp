@@ -39,7 +39,7 @@ void LogCopyThread::run()
 			res = copyFile(cur_file.fname, in_dir, err_msg, out_dir);
 
 		if(res == 0)
-			emit fileDownloadFinished(cur_file.col_name, out_dir, cur_file.fname);
+			emit fileDownloadFinished(out_dir, cur_file.fname);
 		else
 			emit fileDownloadError(cur_file.col_name, err_msg, cur_file.fname);	
 	}
@@ -67,17 +67,24 @@ DBMClass::DBMClass(QObject* parent):
 	mainObject(parent),
 	db_connect(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString,QString)),		parent, SIGNAL(updateFilesList(QString,QString,QString)));
-	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),		parent, SLOT(removeFileFromDB(QString,QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),			parent, SIGNAL(updateFilesList(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString,QString)));
 	
 }
-bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
+bool DBMClass::connectToDB(QString _replSet, QString _db, QString arbiter_addr, QStringList db_servers)
 {
 	replset = _replSet;
 	db_name = _db;
-
-	int available_servers_count;
 	try{
+		if(QRegExp("(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}").exactMatch(arbiter_addr))
+			arbiter = arbiter_addr;
+		else
+			throw std::exception("Неправильный формат адреса арбитра базы данных.");
+
+		db_servers.push_front(arbiter);
+
+		int available_servers_count;
+
 		std::vector<mn::HostAndPort> servers;
 
 		srv_id_map tmp_srv_map;
@@ -119,7 +126,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 		}
 
 		if(available_servers_count == 0 || !db_connect->connect())//Повторная проверка на подключение
-			makeErrorMsg("Ошибка подключения к базе данных. Нет доступных серверов баз данных.");
+			throw std::exception("Нет доступных серверов баз данных.");
 		else
 			return true;
 	}
@@ -271,9 +278,8 @@ QStringList DBMClass::filesCommonName(QString col_name, const QString& query)
 			{
 				mn::BSONObj ob =  cursor->next();
 				QString fname = ob.getStringField("fileName");
-				int pos = QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(fname);
-				ret_list.push_front(fname.left(pos-1));
-				ret_list.push_front(ob.getStringField("in_path"));
+				int pos = QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fname);
+				ret_list.push_front(fname.left(pos));
 			}
 		}
 	}
@@ -309,8 +315,8 @@ QStringList DBMClass::getFiles(QString col_name, const QString& query)
 				QString fullFileName = QString("%1\\%2\\%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname).replace("/","\\");
 				
 				if(!download_files.contains(fullFileName))
-					ret_list << fname << dv_file << log_file;
-					//ret_list << fname << in_path << dv_file << log_file;
+					ret_list << fname << log_file << dv_file;
+	
 			}
 		}
 	}
@@ -340,7 +346,7 @@ void DBMClass::checkFiles(const QString& col_name)
 			QString log_file = bo.getStringField("logfile");
 			QString dv_file = bo.getStringField("dv_status");
 	
-			QString fullFileName = QString("%1\\%2\\3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname).replace("/","\\");
+			QString fullFileName = QString("%1\\%2\\%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname).replace("/","\\");
 			if(!QFile::exists(fullFileName) && !download_files.contains(fullFileName))
 			{
 				download_files.push_back(fullFileName);
@@ -374,7 +380,7 @@ std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 	QString cnfg = QString("{_id: \"%1\",version:%2,members: [").arg(replset).arg(++version);
 
 	for(srv_id_map::iterator itr = db_servers.begin(); itr != db_servers.end(); itr++)
-		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg(itr.value().contains(":27018") ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру сервера
+		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.key() == 0) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру БД
 
 	cnfg.chop(1);
 	cnfg += "]}";
@@ -385,6 +391,8 @@ void DBMClass::reconfigRS(QStringList db_servers)
 {
 	try
 	{
+		db_servers.removeDuplicates();//на всяк случай
+		
 		mn::BSONObj info_bo;
 		
 		//Читаем из БД прошлый конфиг///////////////////////////////////////////////
@@ -405,43 +413,36 @@ void DBMClass::reconfigRS(QStringList db_servers)
 				old_srv_map.insert(el.Obj().getIntField("_id"),host);
 				old_servers.push_back(host);
 			}		
-			if(!old_servers.isEmpty())
-				db_servers.push_front(old_servers[0]);
+			old_servers.pop_front();
 
-			db_servers.removeDuplicates();
+
 			//////////////////////////////////////////////////////////////////////////
 			//Если список серверов не изменился, конфигурацию не обновляем
 			if(db_servers != old_servers)
 			{	
 				srv_id_map new_srv_map;
 				int cur_free_id = 0;
-				new_srv_map.insert(0, db_servers[0]);
-				if(old_servers.count() == 0)
-				{
-					for(int i =1; i < db_servers.count(); ++i)
-						new_srv_map.insert(i,db_servers[i]);
-				}
-				else
-				{
-					//Создаем список пар адресов серверов с их индексами в конфигурации
-					for(int i =1; i < db_servers.count(); ++i)
-					{
-						QString host = db_servers[i];
-						int host_id = old_srv_map.key(host,-1);
-						//Если сервер присутствовал в предыдущей конфигурации и оставляем ему тот же индекс,
-						//иначе ищем первый свободный индекс и под ним добавляем новый адрес сервера в конфигурацию
-						if(host_id != -1) 
-							new_srv_map.insert(host_id,host);
-						else
-						{
-							bool cont_flag = true;
-							while(cont_flag)//ищем первый свободный индекс
-								cont_flag = old_srv_map.contains(++cur_free_id);
+				new_srv_map.insert(0, arbiter);
 
-							new_srv_map.insert(cur_free_id,host);
-						}
+				//Создаем список пар адресов серверов с их индексами в конфигурации
+				for(int i =1; i < db_servers.count(); ++i)
+				{
+					QString host = db_servers[i];
+					int host_id = old_srv_map.key(host,-1);
+					//Если сервер присутствовал в предыдущей конфигурации и оставляем ему тот же индекс,
+					//иначе ищем первый свободный индекс и под ним добавляем новый адрес сервера в конфигурацию
+					if(host_id != -1) 
+						new_srv_map.insert(host_id,host);
+					else
+					{
+						bool cont_flag = true;
+						while(cont_flag)//ищем первый свободный индекс
+							cont_flag = old_srv_map.contains(++cur_free_id);
+
+						new_srv_map.insert(cur_free_id,host);
 					}
 				}
+
 				if(!db_connect->runCommand("admin",BSON("replSetReconfig" << mn::fromjson(makeConfig(tmp_bo.getIntField("version"),new_srv_map).c_str())),info_bo))
 					throw std::exception(info_bo.toString().c_str());
 			}

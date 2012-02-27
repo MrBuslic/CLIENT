@@ -41,7 +41,6 @@ void mainExecThread::run()
 		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
 		QString client_db_ip = instruments::getMyCurrentIP()+":27017";
 		srv_con_par.chop(1);
-		QString server_db_ip = QString("%1:27018").arg( srv_con_par.isEmpty() ? instruments::getMyCurrentIP() : srv_con_par.remove(QRegExp("^.*@")) );
 		flag = true;
 		while(flag)
 		{
@@ -99,10 +98,12 @@ void mainExecThread::run()
 						srv->setControl(con_str);
 					}
 					//////////////////////////////////////////////////////////////////
-
+					QString db_addr = LOGSMODEL::Instance().getDBAddress();
 					if(srv->isNull())
 					{
-						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Отмена подключения к базе данных.");
+						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
+						LOGSMODEL::Instance().Init(ITCObject::Instance().readArbiterAddress(), QStringList() << db_addr);
+						
 						break;
 					}
 					/* 
@@ -123,11 +124,11 @@ void mainExecThread::run()
 					srv->createDBArbiter();
 
 					//Передача IP клиента серверу для репликации БД
-					srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
+					srv->add_client_IP(db_addr);
 					
 					connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-
-					LOGSMODEL::Instance().Init(QStringList() << server_db_ip << srv->get_client_IP_list());
+	
+					LOGSMODEL::Instance().Init(ITCObject::Instance().readArbiterAddress(), srv->get_client_IP_list());
 
 
 					//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору

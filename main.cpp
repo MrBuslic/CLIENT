@@ -32,15 +32,26 @@ int main(int argc, char *argv[])
 		}
 	}
 	/////////////////////////////////////////////////////////////////
+	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
+	QString srv_addr = mon_set_rus.value("IP_srv").toString();
+	QString arbiter_addr = mon_set_rus.value("IP_arb").toString();
 
 	/*Запускает 3 потока:
 	 * 1) поток атоматического режима
 	 * 2) поток диалогового режима
 	 * 3) поток исполнения директив
 	 */
+	if(argc != 3)
+	{
+		ITCObject::Instance().writeServerConnectParam(srv_addr);//"");//Для отладки
+		ITCObject::Instance().writeArbiterAddress(arbiter_addr);
+	}
+	else
+	{
+		ITCObject::Instance().writeServerConnectParam(argv[1]);
+		ITCObject::Instance().writeArbiterAddress(argv[2]);
+	}
 	ITCObject::Instance().startThreads();
-	ITCObject::Instance().writeServerConnectParam(argv[1]);
-	
 	//Отображение подключения сервера
 	/////////////////////////////////////////////////////
 	MyLoadImage img;

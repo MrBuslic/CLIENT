@@ -20,11 +20,18 @@ void ArchivePage_ui::setUpDialog()
 	main_tree = new QTreeView(host_widget);
 	main_tree->setModel(main_tree_model);
 	main_tree->setHeaderHidden(true);
+	main_tree->setFont(instruments::firstFont());
 
 	prot_list_model = new QStandardItemModel;
+	sfp_prot_list_model = new ProtSortFilterProxyModel();
+	sfp_prot_list_model->setSourceModel(prot_list_model);
+	sfp_prot_list_model->setFilterKeyColumn(0);
+    sfp_prot_list_model->setFilterRegExp(".*");
+
 	prot_list = new QListView(host_widget);
-	prot_list->setModel(prot_list_model);
+	prot_list->setModel(sfp_prot_list_model);
 	prot_list->setFont(instruments::firstFont());
+
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(prot_list);
@@ -52,17 +59,14 @@ void ArchivePage_ui::updateFilesTree()
 	main_tree_model->clear();
 
 	QStringList files = LOGSMODEL::Instance().getDBFilesCommonName("{}");
-	for(int i = 0; i < files.count(); i+=2)
-	{
-		QStringList internal_path_list;
-		if(!files[i].isEmpty())
-			internal_path_list.append(files[i].split(QRegExp("[/\\\\]")));
-
-		internal_path_list.append(files[i+1].split("+").last());
-
-
-		createTreeProcessInternalPath(internal_path_list, main_tree_model->invisibleRootItem(), files[i]);
-	}
+	for(int i = 0; i < files.count(); ++i)
+		appendFileToList(files[i]);
+}
+void ArchivePage_ui::appendFileToList(QString fileName)
+{
+	QStringList in_path_list = fileName.split("+");
+	QString in_path = fileName.replace('+', "/");
+	createTreeProcessInternalPath(in_path_list, main_tree_model->invisibleRootItem(), in_path);
 }
 
 void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
@@ -73,14 +77,6 @@ void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 		addItemToProtocolList(files[i], files[i+1], files[i+2]);
 }
 
-void ArchivePage_ui::appendFileToList(QString fileName)
-{
-	/*QStandardItem* tmp_item = new QStandardItem(fileName);
-
-	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	prot_list_model->appendRow(tmp_item);
-	prot_list_model->sort(0,Qt::SortOrder::DescendingOrder);*/
-}
 
 QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path)
 {
@@ -114,11 +110,13 @@ QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList interna
 	}
 
 }
+void ArchivePage_ui::filterProtList(QDateTime startDT,QDateTime endDT)
+{
+	sfp_prot_list_model->setDT(startDT,endDT);
+}
 
 void ArchivePage_ui::addItemToProtocolList(QString protocolFile, QString logFile, QString dvStatusFile)
 {
-	prot_list_model->clear();
-
 	protocolFile.chop(4);
 	int pos = QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile);
 	
@@ -134,3 +132,8 @@ void ArchivePage_ui::addItemToProtocolList(QString protocolFile, QString logFile
 	prot_list_model->appendRow(tmp_item);
 }
 
+void ArchivePage_ui::renewProtListWithName(QString name)
+{
+	sfp_prot_list_model->setFilterRegExp(QString("%1.*").arg(name));
+//	sfp_prot_list_model->invalidate();
+}

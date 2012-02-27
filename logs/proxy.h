@@ -52,7 +52,7 @@ protected:
 	 *	Пустой фильтр не удаляется
 	 *	\param sourceRow - строка источник
 	 *	\param sourceParent - индекс модели
-	 *	\return Успешность резльтат фильтрации строки
+	 *	\return Успешность резльтата фильтрации строки
 	 */
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
@@ -62,4 +62,22 @@ private:
 	QStringList inc_filters;
 	//Список исключающих фильтров
 	QStringList exc_filters;
+};
+
+class ProtSortFilterProxyModel : public QSortFilterProxyModel
+{
+public:
+	ProtSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
+	void setDT(QDateTime startDateTime,QDateTime endDateTime);
+private: 
+	QDateTime startDT;
+	QDateTime endDT;
+protected:
+		/**
+	 *	\brief Фильтрация данных
+	 *	\param sourceRow - строка источник
+	 *	\param sourceParent - индекс модели
+	 *	\return Успешность резльтата фильтрации строки
+	 */
+     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 };

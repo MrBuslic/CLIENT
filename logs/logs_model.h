@@ -53,11 +53,13 @@ public:
 	 *
 	 *	В качестве БД используется MongoDB
 	 */
-	void Init(QStringList db_servers)
+	void Init(QString ard_addr, QStringList db_servers)
 	{
-		db->connectToDB("logs", "mkpa", db_servers);//todo Параметры в настроечный файл
-		if(!db->hasCollection(instruments::collectionName()))
-			db->createCollection(instruments::collectionName());
+		if(db->connectToDB("logs", "mkpa", ard_addr, db_servers))//todo Параметры в настроечный файл
+		{
+			if(!db->hasCollection(instruments::collectionName()))
+				db->createCollection(instruments::collectionName());
+		}
 	}
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию

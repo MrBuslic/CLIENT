@@ -296,7 +296,7 @@ QMap<QString,QStringList> AdvancedProtocolDialog::makeTimeMap(QString fileName, 
 	QMap<QString,QStringList> ret_map;
 
 	QFile file(fileName);
-	
+
 	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
 	{
 		QTextStream in(&file);
@@ -310,7 +310,7 @@ QMap<QString,QStringList> AdvancedProtocolDialog::makeTimeMap(QString fileName, 
 				QStringList values;
 				QString cur_time = str.remove(QRegExp("^.*Время: "));
 				
-				if((cur_time > start_time) && (cur_time < end_time))
+				if((cur_time >= start_time) && (cur_time <= end_time))
 				{
 					foreach(QString val, in.readLine().split("|"))
 						values.append(val.split("="));
@@ -341,7 +341,7 @@ QList<QStandardItem*> AdvancedProtocolDialog::loadProtocolData(QString fileName,
 		int pos = rx.lastIndexIn(fileName);
 
 		if (pos > -1) //Из имени файла протокола ИОК берем время начала
-			start_time = rx.cap(0);
+			start_time = rx.cap(0).replace('.',':');
 		
 		while(!in.atEnd())
 		{ 
@@ -349,7 +349,7 @@ QList<QStandardItem*> AdvancedProtocolDialog::loadProtocolData(QString fileName,
 			pos = time_rx.indexIn(str);
 
 			if (pos > -1) //Проверяем есть ли метка времени в строке
-				cur_time = time_rx.cap(0).replace(':','.');
+				cur_time = time_rx.cap(0);
 
 			//if((cur_time > start_time) && (cur_time > end_time))
 			if(cur_time >= start_time)
@@ -422,7 +422,7 @@ void AdvancedProtocolDialog::setDataToSide(QString log_fname, QString prot_fname
 	int prot_count = prot_data.count();
 
 	//Делаем массивы данных однаковой длинны (запуститься либо 1 цикл, если один больше другого, либо ни одного при равенстве)
-	while(logs_count > prot_count)
+	/*while(prot_data.count() < logs_count)
 	{
 		QStandardItem* item = new QStandardItem("");
 		item->setData(prot_data.last()->data(Qt::UserRole),Qt::UserRole);
@@ -430,12 +430,13 @@ void AdvancedProtocolDialog::setDataToSide(QString log_fname, QString prot_fname
 		prot_data.push_back(item);
 	}
 
-	while(logs_count < prot_count)
+	while(log_data.count() < prot_count)
 	{
 		QStandardItem* item = new QStandardItem("");
 		item->setData(prot_data.last()->data(Qt::UserRole),Qt::UserRole);
 		log_data.push_back(item);
-	}
+		
+	}*/
 
 
 	part_widget->setModelData(ComparePartWidget::LOGS, log_data);

@@ -398,7 +398,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 }
 void AutoPage::makeInputQueryToDB(QString processPath, QString dt, QString fname)
 {
-	QString in_path = ui.findProcessByPath(processPath)->internalPath;
+	QString in_path = ui.findProcessByPath(processPath)->internalPath.replace('+',"/");
 	QString query_str = QString("{datetime: \"%1\", fileName: \"%2\", host: \"%3\", in_path: \"%4\", logfile: \"%5\", dv_status: \"%6\"}")
 								.arg(dt)
 								.arg(fname)
