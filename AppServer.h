@@ -1,6 +1,7 @@
 #pragma once
 
 #include "comapp.h"
+#include "comapp2.h"
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>

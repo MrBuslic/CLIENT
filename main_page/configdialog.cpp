@@ -54,7 +54,7 @@ void ConfigDialog::toPage(QString pageName)
 
 void ConfigDialog::initTest()
 {
-	ITCObject::Instance().updateModuleList();
+	//ITCObject::Instance().updateModuleList();
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	init_dialog iniDlg;
 	iniDlg.hideInitBtn();

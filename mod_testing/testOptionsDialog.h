@@ -202,6 +202,7 @@ public slots:
 			}
 		}
 		cur_opt_modules = tmp_opt_modules;
+
 		setTreeStates();
 	}
 
@@ -232,7 +233,6 @@ private:
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
 	MODULES_LIST tmp_opt_modules;
-
 
 	MODULE_LIST modules_list;
 

@@ -94,9 +94,9 @@ public:
 		for (int i = 0; i < v_list.count(); ++i)
 		{
 			QVariantList& m_list = v_list.at(i).toList();
-			if(m_list.isEmpty())
-			 continue;
 			QVariantList& devices_list = m_list.at(1).toList();
+			if(devices_list.isEmpty())
+				continue;
 			ModuleT tmp_module;
 			if (full)
 			{

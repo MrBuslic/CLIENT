@@ -34,6 +34,7 @@ int main(int argc, char *argv[])
 	/////////////////////////////////////////////////////////////////
 	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
 	QString srv_addr = mon_set_rus.value("IP_srv").toString();
+	QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
 	QString arbiter_addr = mon_set_rus.value("IP_arb").toString();
 
 	/*Запускает 3 потока:
@@ -41,15 +42,17 @@ int main(int argc, char *argv[])
 	 * 2) поток диалогового режима
 	 * 3) поток исполнения директив
 	 */
-	if(argc != 3)
+	if(argc != 4)
 	{
 		ITCObject::Instance().writeServerConnectParam(srv_addr);//"");//Для отладки
+		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);//"");//Для отладки
 		ITCObject::Instance().writeArbiterAddress(arbiter_addr);
 	}
 	else
 	{
 		ITCObject::Instance().writeServerConnectParam(argv[1]);
-		ITCObject::Instance().writeArbiterAddress(argv[2]);
+		ITCObject::Instance().writeServer2ConnectParam(argv[2]);
+		ITCObject::Instance().writeArbiterAddress(argv[3]);
 	}
 	ITCObject::Instance().startThreads();
 	//Отображение подключения сервера
@@ -65,7 +68,7 @@ int main(int argc, char *argv[])
 	//Установка отображения начального состояния устройств
 	MKPASTATE::Instance().defaultData();
 
-	//Попытка подключения к серверу и монитору и ожидание ответа
+	//Попытка подключения к серверам и ожидание ответа
 	//////////////////////////////////////////////////////
 	ITCObject::Instance().setConnectToServer();
 	while(!ITCObject::Instance().isConnectedToServer())

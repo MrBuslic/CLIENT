@@ -120,6 +120,13 @@ public:
 private:
 	///Указатель на сервер
 	boost::shared_ptr<comappLib::MApplication> srv;
+	///Указатель на сервер 2
+	boost::shared_ptr<comapp2Lib::MApplication> srv2;
+	///Документация на сервер
+	QString srv_doc;
+	///Документация на сервер 2
+	QString srv2_doc;
+
 	/**
 	 *	\brief Флаг выполнения потока
 	 *  true - работать, false - завершить поток
@@ -569,6 +576,12 @@ public:
 	 *	\param serverParam - параметр подключения
 	 */
 	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
+	 /**
+	 *	\brief Запись параметра подключения к серверу 2. 
+	 *	Используется в ГПИД при подключении к серверу 2.
+	 *	\param serverParam - параметр подключения
+	 */
+	void writeServer2ConnectParam(QString serverParam){server2ConnectParam=serverParam;}
 	void writeArbiterAddress(QString arb_addr){arbiter_addr = arb_addr;}
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
@@ -576,6 +589,12 @@ public:
 	 * 	\return Параметр подключения
 	 */
 	QString readServerConnectParam(){return serverConnectParam;}
+	/**
+	 *	\brief Чтение параметра подключения к серверу 2. 
+	 *	Используется в ГПИД при подключении к серверу 2.
+	 * 	\return Параметр подключения
+	 */
+	QString readServer2ConnectParam(){return server2ConnectParam;}
 	QString readArbiterAddress(){return arbiter_addr;}
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
@@ -626,6 +645,7 @@ public:
 	 *	\return Данные по устройствам
 	 */
 	QVariantList getDepModules(){return dep_modules;}
+
 	///Обновление  списков устройств
 	void updateModuleList();
 	///Получение статусов устройтв
@@ -642,6 +662,8 @@ private:
 	bool scResult;
 	///Параметр подключения к серверу
 	QString serverConnectParam;
+	///Параметр подключения к серверу 2
+	QString server2ConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///ГПИД
@@ -672,6 +694,7 @@ private:
 	QVariantList dep_modules;
 	///Общий список устройств
 	QVariantList all_modules;
+
 	int last_device_number;
 public slots:
 	 /**

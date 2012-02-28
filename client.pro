@@ -8,7 +8,8 @@ QT += sql
 
 CONFIG += qaxcontainer
 
-TYPELIBS = Server/TLB/comapp.tlb
+TYPELIBS = Server/TLB/comapp.tlb \
+		   Server/TLB/comapp2.tlb
 
 DEFINES += _UNICODE
 DEFINES += _SCL_SECURE_NO_WARNINGS
