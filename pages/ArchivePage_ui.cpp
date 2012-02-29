@@ -60,18 +60,24 @@ void ArchivePage_ui::updateFilesTree()
 
 	QStringList files = LOGSMODEL::Instance().getDBFilesCommonName("{}");
 	for(int i = 0; i < files.count(); ++i)
-		appendFileToList(files[i]);
+		appendPathToTree(files[i]);
 }
-void ArchivePage_ui::appendFileToList(QString fileName)
+void ArchivePage_ui::appendPathToTree(QString cut_fname)
 {
-	QStringList in_path_list = fileName.split("+");
-	QString in_path = fileName.replace('+', "/");
-	createTreeProcessInternalPath(in_path_list, main_tree_model->invisibleRootItem(), in_path);
+	createTreeProcessInternalPath(cut_fname.split("+"), main_tree_model->invisibleRootItem(), cut_fname);
+}
+void ArchivePage_ui::appendFileToList(QString in_path, QString fileName, QString log_file,QString dv_file)
+{
+	QString tree_path = main_tree->currentIndex().data(InPathRole).toString();
+	if(tree_path != in_path)
+		return;
+	addItemToProtocolList(fileName, log_file, dv_file);
 }
 
 void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 {
 	prot_list_model->clear();
+	in_path = in_path.contains('+') ? in_path.left(in_path.lastIndexOf('+')) : "";
 	QStringList files = LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path));
 	for(int i = 0; i < files.count(); i+=3)
 		addItemToProtocolList(files[i], files[i+1], files[i+2]);

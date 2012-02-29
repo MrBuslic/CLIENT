@@ -7,13 +7,14 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										paused(false),protocol_global_row_count(0),
 										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
 										log_global_row_count(0),
-										db_addr(instruments::getMyCurrentIP()+ ":27017"),
+
 										start_date_time(QDateTime::currentDateTime())
 
 {
 	DeviceMsgReader device_msg_reader;
 	
-	db  = new DBMClass(static_cast<QObject*>(this));
+	db  = new DBMClass(dynamic_cast<QObject*>(this));
+	db_addr = db->getGlobalAddr();
 
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
@@ -302,7 +303,7 @@ void Logs_Model::makeNewDBRecord(QString col, QString fname, QString in_path, QD
 		db->insertData(col,QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
 							.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
 							.arg(fname)
-							.arg(getDBAdress())
+							.arg(getDBAddress())
 							.arg(in_path)
 						  );
 	}

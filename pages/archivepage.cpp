@@ -67,7 +67,7 @@ ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
 	
-	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString)));
+	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString,QString,QString)),	this, SLOT(appendFileToList(QString,QString,QString,QString)));
 	connect(parent,					   SIGNAL(updateArchiveList()),					this, SLOT(updateFilesTree()));
 	
 	w_list.push_back(WIDGETS_POS());
@@ -80,10 +80,12 @@ void ArchivePage::updateFilesTree()
 	ui.updateFilesTree();
 }
 
-void ArchivePage::appendFileToList(QString path,QString fileName)
+void ArchivePage::appendFileToList(QString path,QString fileName,QString log_file,QString dv_file)
 {
-	LOGSMODEL::Instance().logFileIsDownLoaded(path+"\\"+fileName);
-	ui.appendFileToList(fileName);
+	LOGSMODEL::Instance().logFileIsDownLoaded(path+"/"+fileName);
+	int pos = QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName);
+	
+	ui.appendFileToList(fileName.left(pos),fileName,log_file,dv_file);
 }
 void ArchivePage::list_item_clicked(const QModelIndex &index)
 {
@@ -93,16 +95,16 @@ void ArchivePage::list_item_clicked(const QModelIndex &index)
 	QString app_dir = QCoreApplication::applicationDirPath();
 	QString in_path = index.data(ArchivePage_ui::InPathRole).toString();
 
-	QString f_name = QString("%1%2\\%3_%4.log").arg(instruments::protocolsFullPath())
-											   .arg(in_path.isEmpty() ? in_path : "\\"+in_path)
+	QString f_name = QString("%1%2/%3_%4.log").arg(instruments::protocolsFullPath())
+											   .arg(in_path.isEmpty() ? in_path : "/"+in_path)
 											   .arg(ind.data().toString())
 											   .arg(index.data(Qt::DisplayRole).toString());
 
-	QString log_file = QString("%1\\%2\\%3").arg(app_dir)
+	QString log_file = QString("%1/%2/%3").arg(app_dir)
 											.arg(instruments::logsPath())
 											.arg(index.data(ArchivePage_ui::LogRole).toString());
 
-	QString dv_file = QString("%1\\%2\\%3").arg(app_dir)
+	QString dv_file = QString("%1/%2/%3").arg(app_dir)
 										   .arg(instruments::getStatusLogDir())
 										   .arg(index.data(ArchivePage_ui::DvStatusRole).toString());
 

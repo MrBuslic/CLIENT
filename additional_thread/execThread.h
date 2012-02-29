@@ -582,7 +582,6 @@ public:
 	 *	\param serverParam - параметр подключения
 	 */
 	void writeServer2ConnectParam(QString serverParam){server2ConnectParam=serverParam;}
-	void writeArbiterAddress(QString arb_addr){arbiter_addr = arb_addr;}
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
@@ -595,7 +594,6 @@ public:
 	 * 	\return Параметр подключения
 	 */
 	QString readServer2ConnectParam(){return server2ConnectParam;}
-	QString readArbiterAddress(){return arbiter_addr;}
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
 	 */
@@ -655,7 +653,6 @@ public:
 	///Установление соединения с сервером
 	void setConnectToServer();
 private:
-	QString arbiter_addr;
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
 	///Флаг результата подключения к серверу

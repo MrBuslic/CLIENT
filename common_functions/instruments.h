@@ -212,6 +212,8 @@ namespace instruments{
 	*/
 	QString getPath(const QString& key);
 	QString getPathSettingsFilePath();
+	QString getClientSettingsFilePath();
+	void makeDefaultClientSettings();
 }
 
 #endif

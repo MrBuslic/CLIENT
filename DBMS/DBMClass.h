@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #ifndef DBMCLASS_H
 #define DBMCLASS_H
 
@@ -58,15 +58,54 @@ signals:
 	*	\param err_msg - сообщение об ошибке
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadError(QString col_name, QString err_msg, QString fileName);
+	void fileDownloadError(QString err_msg, QString fileName);
 	/**
 	*	\brief Сигнал завершения загрузки файла
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadFinished(QString path, QString fileName);
+	void fileDownloadFinished(QString path, QString fileName, QString log_file, QString dv_file);
 };
+class DBStartProcess
+{
+public:
+        DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set=""): app_path(mongo_path),db(db_path),port(db_port),repl_set(_repl_set){}
+        ~DBStartProcess()
+        {
+                proc.close();
 
+				QDir dir(db);
+				if(dir.exists())
+				{
+					dir.remove("mongod.LOCK");
+					foreach(QString f_name, dir.entryList(QStringList() << "local.*",QDir::Files))
+					   dir.remove(f_name);
+				}
+        }
+        //Запуск процесса арбитра БД
+        bool startProcess()
+        {
+                QDir dir(db);
+				if(dir.exists())
+				{
+					dir.remove("mongod.LOCK");
+					foreach(QString f_name, dir.entryList(QStringList() << "local.*",QDir::Files))
+					   dir.remove(f_name);
+				}
+				else
+					dir.mkpath(db);
+
+                QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
+                proc.start(commandStr);
+                return proc.waitForStarted(3000);
+        }
+private:
+		QString app_path;
+        QString repl_set;
+        QProcess proc;
+        int port;
+        QString db;
+};
 /**
  *!\class DBMClass
  *	\brief Управление БД
@@ -77,7 +116,7 @@ class DBMClass
 public:
 	///Конструктор класса DBMClass
 	DBMClass(QObject* parent);
-    ~DBMClass(){}
+	~DBMClass();
 	typedef QMap<int,QString> srv_id_map;
 	/**
 	 *	\brief Подключение к БД
@@ -86,7 +125,7 @@ public:
 	 *	\param db_servers - список серверов
 	 *	\return Результат подключения
 	 */
-	bool connectToDB(QString _replSet, QString _db, QString arbiter_addr, QStringList db_servers);
+	bool connectToDB(QString _replSet, QString _db, QStringList db_servers);
 	/**
 	 *	\brief Выдает список имен файлов при заданных параметрах
 	 *	\param query - запрашиваемые параметры
@@ -105,10 +144,7 @@ public:
 	 *	\brief Удаление файла из списка загружаемых при его загрузке
 	 *	\param fileName - имя файла
 	 */
-	void fileDownLoaded(QString fileName)
-	{
-		download_files.removeAll(fileName);
-	}
+	void fileDownLoaded(QString fileName);
 	/**
 	 *	\brief Обновление конфигурации
 	 *	\param db_servers - список серверов БД
@@ -135,7 +171,19 @@ public:
 	 */
 	bool removeCollection(QString col_name);
 	bool hasCollection(const QString& col_name);
-private:
+	QString getGlobalAddr()
+	{
+		return QString("%1:%2").arg(db_global_ip).arg(mongodb_port);
+	}
+	void createArbiter(QStringList& servers);
+	int mongodb_port;
+	QString mongo_app_path;
+	QString db_path;
+	QString db_global_ip;
+	mongo::DBClientReplicaSet* db_client_rs;
+	DBStartProcess* db_proc;
+	DBStartProcess* arb_proc ;
+	bool local;
 	/**
 	 *	\brief Смена текущей коллекции
 	 *	\param col_name - имя коллекции
@@ -164,7 +212,7 @@ private:
 	QString replset;
 	///Объект подключения к БД с репликацией данных
 	QString arbiter;
-	mongo::DBClientReplicaSet* db_connect;
+	mongo::DBClientConnection* db_connect;
 	/**
 	 *	\brief Функция создания конфигурации для репликации БД
 	 *	\param version - номер новой версии конфигурации

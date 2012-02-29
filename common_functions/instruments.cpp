@@ -418,3 +418,16 @@ QString instruments::getPathSettingsFilePath()
 {
 	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
 }
+QString instruments::getClientSettingsFilePath()
+{
+	return QCoreApplication::applicationDirPath()+"/client_settings.ini";
+}
+void instruments::makeDefaultClientSettings()
+{
+		QSettings client_settings(getClientSettingsFilePath(),QSettings::IniFormat);
+		client_settings.setIniCodec("UTF-8");
+		client_settings.setValue("database/db_port",27017);
+		client_settings.setValue("database/mongo_path","C:/Program Files/MongoDB");
+		client_settings.setValue("database/db_path","C:/Program Files/MongoDB/data/db");
+		client_settings.sync();
+}

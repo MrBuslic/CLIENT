@@ -4,24 +4,25 @@
 #include "startimage.h"
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
-#include "../xmlreader/myxmlreader.h"
+#include "xmlreader/myxmlreader.h"
+
 int main(int argc, char *argv[])
 {
 
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
 
 	QApplication app(argc, argv);
-	
+
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК","\\/(^__^)\\/");
+	//	QMessageBox::warning(0,"ХРЕН ТЕ, А НЕ ПОШАГОВАЯ ОТЛАДКА!","/(___.___)\\"); //Убивает пошаговую отладку О_О -____- 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
-
 	//Чтение версии клиента из файла
 	/////////////////////////////////////////////////////////////////
+
 	if(appDir.exists("PV.ver"))
 	{
 		QFile verFile(appDir.path()+"/PV.ver");
@@ -31,6 +32,10 @@ int main(int argc, char *argv[])
 			title += in.readLine(100);
 		}
 	}
+
+	if(!QFile::exists(instruments::getClientSettingsFilePath()))
+		instruments::makeDefaultClientSettings();
+
 	/////////////////////////////////////////////////////////////////
 	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
 	QString srv_addr = mon_set_rus.value("IP_srv").toString();
@@ -46,14 +51,15 @@ int main(int argc, char *argv[])
 	{
 		ITCObject::Instance().writeServerConnectParam(srv_addr);//"");//Для отладки
 		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);//"");//Для отладки
-		ITCObject::Instance().writeArbiterAddress(arbiter_addr);
 	}
 	else
 	{
 		ITCObject::Instance().writeServerConnectParam(argv[1]);
 		ITCObject::Instance().writeServer2ConnectParam(argv[2]);
-		ITCObject::Instance().writeArbiterAddress(argv[3]);
 	}
+
+	//ITCObject::Instance().writeArbiterAddress("172.16.0.120:27017");//ТЕСТ БД
+
 	ITCObject::Instance().startThreads();
 	//Отображение подключения сервера
 	/////////////////////////////////////////////////////

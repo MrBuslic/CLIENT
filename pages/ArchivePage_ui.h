@@ -13,7 +13,8 @@ public:
 	void updateFilesTree();
 	void setQuery(QString _query){query = _query;}
 	void removeFromQuery(QString remove_str){query.remove(remove_str);}
-	void appendFileToList(QString fileName);
+	void appendPathToTree(QString fileName);
+	void appendFileToList(QString in_path, QString fileName,QString log_file,QString dv_file);
 	enum Roles {LogRole = Qt::UserRole+1, DvStatusRole, InPathRole};
 	QModelIndex getCurrentTreeMI()
 	{

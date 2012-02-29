@@ -44,7 +44,6 @@ void mainExecThread::run()
 		QString srv2_con_par = ITCObject::Instance().readServer2ConnectParam();
 		QString con_str2 = srv2_con_par + "{3158df8d-954e-407f-a6ab-ae135f387102}";	
 
-		QString client_db_ip = instruments::getMyCurrentIP()+":27017";
 		srv_con_par.chop(1);
 		flag = true;
 		while(flag)
@@ -127,16 +126,11 @@ void mainExecThread::run()
 						srv2->setControl(con_str2);
 					}
 					//////////////////////////////////////////////////////////////////
-
-
-					QString db_addr = LOGSMODEL::Instance().getDBAddress();
-					
+			
 					if(srv->isNull())
 					{
 						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
-						LOGSMODEL::Instance().Init(ITCObject::Instance().readArbiterAddress(), QStringList() << db_addr);
-						
-						break;
+						LOGSMODEL::Instance().Init(QStringList());
 					}
 					/* 
 					 * Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
@@ -158,11 +152,11 @@ void mainExecThread::run()
 
 
 						//Передача IP клиента серверу для репликации БД
-						srv->add_client_IP(db_addr);
+						srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 					
 						connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 	
-						LOGSMODEL::Instance().Init(ITCObject::Instance().readArbiterAddress(), srv->get_client_IP_list());
+						LOGSMODEL::Instance().Init(srv->get_client_IP_list());
 
 
 						srv_doc = srv->generateDocumentation();
@@ -320,7 +314,7 @@ void mainExecThread::run()
 		}//end while
 
 		disconnect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-		srv->remove_client_IP(client_db_ip);
+		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
 		
 		::CoUninitialize();
 };
@@ -714,7 +708,7 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 		return false;
 	}
 
-	QString fname = ctx->argument(0).toString().replace("/","\\");
+	QString fname = ctx->argument(0).toString();
 
 	QFile file(fname);
 	QDir file_dir = QFileInfo(file).absoluteDir();

@@ -1,5 +1,4 @@
-
-///Работа с базой данных
+﻿///Работа с базой данных
 #include "DBMClass.h"
 #include <client/gridfs.h>
 #include <boost/exception/diagnostic_information.hpp>
@@ -7,11 +6,10 @@
 #include "../common_functions/instruments.h"
 namespace mn = mongo;
 
-
 void LogCopyThread::run()
 {
-	QString logFullPath = QString("%1\\%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath());
-	QString dvFullPath = QString("%1\\%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
+	QString logFullPath = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath());
+	QString dvFullPath = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
 	
 	while(files.count()!=0)
 	{
@@ -21,34 +19,38 @@ void LogCopyThread::run()
 		bool log_res = true; //Если журнал не задан значит, его копировать ненадо
 		if(!cur_file.log_file.isEmpty())
 		{
-			QString log_in_dir = QString("%1\\%2").arg(cur_file.host).arg(instruments::logsPath());
+			QString log_in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::logsPath());
 			log_res = copyFile(cur_file.log_file, log_in_dir, err_msg, logFullPath);
 		}
 		bool dv_res = true; //Если файл состояний устройств не задан значит, его копировать ненадо
 		if(log_res && !cur_file.dv_file.isEmpty())
 		{
-			QString dv_in_dir = QString("%1\\%2").arg(cur_file.host).arg(instruments::getStatusLogDir());
+			QString dv_in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::getStatusLogDir());
 			dv_res = copyFile(cur_file.dv_file, dv_in_dir, err_msg, dvFullPath);
 		}
 		bool res = false;
 
-		QString out_dir = QString("%1\\%2").arg(instruments::protocolsFullPath()).arg(cur_file.in_path);
-		QString in_dir = QString("%1\\%2").arg(cur_file.host).arg(instruments::protocolsPath()).arg(cur_file.in_path);
-
+		QString out_dir = QString("%1/%2").arg(instruments::protocolsFullPath()).arg(cur_file.in_path);
+		QString in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::protocolsPath());
+		
 		if(log_res && dv_res)
+		{
+			QDir prot_dir(out_dir);
+			if(!prot_dir.exists())
+				prot_dir.mkpath(out_dir);
 			res = copyFile(cur_file.fname, in_dir, err_msg, out_dir);
-
-		if(res == 0)
-			emit fileDownloadFinished(out_dir, cur_file.fname);
+		}
+		if(res)
+			emit fileDownloadFinished(out_dir, cur_file.fname, cur_file.log_file, cur_file.dv_file);
 		else
-			emit fileDownloadError(cur_file.col_name, err_msg, cur_file.fname);	
+			emit fileDownloadError(err_msg, cur_file.fname);	
 	}
 }
 bool LogCopyThread::copyFile(QString f_name, QString in_dir, QString& err_msg, QString out_dir)
 {
-	QString in_path = QString("\\\\%1\\%2").arg(in_dir).arg(f_name);
-	QString out_path = QString("%1\\%2").arg(out_dir).arg(f_name);
-	
+	QString in_path = QString("\\\\%1/%2").arg(in_dir).arg(f_name);
+	QString out_path = QString("%1/%2").arg(out_dir).arg(f_name);
+
 	CopyFile(in_path.utf16(), out_path.utf16(), false);
 	DWORD dw = GetLastError();
 	
@@ -63,72 +65,117 @@ bool LogCopyThread::copyFile(QString f_name, QString in_dir, QString& err_msg, Q
 
 	return ret_val;
 }
+
+
+
 DBMClass::DBMClass(QObject* parent):
 	mainObject(parent),
-	db_connect(NULL)
+	db_connect(NULL),
+	local(false),
+	arb_proc(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),			parent, SIGNAL(updateFilesList(QString,QString)));
-	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString,QString)));
-	
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString,QString,QString)),	parent, SIGNAL(updateFilesList(QString,QString,QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString)));
+	//Из файла настроек клиента
+	QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
+	client_settings.setIniCodec("UTF-8");
+
+	mongodb_port = client_settings.value("database/db_port").toInt();
+	mongo_app_path = client_settings.value("database/mongo_path").toString();
+	db_path = client_settings.value("database/db_path").toString();
+	db_global_ip = instruments::getMyCurrentIP();
 }
-bool DBMClass::connectToDB(QString _replSet, QString _db, QString arbiter_addr, QStringList db_servers)
+DBMClass::~DBMClass()
+{
+	delete db_connect;
+	delete db_proc;
+	delete arb_proc;
+}
+
+bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
 {
 	replset = _replSet;
 	db_name = _db;
+
 	try{
-		if(QRegExp("(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}").exactMatch(arbiter_addr))
-			arbiter = arbiter_addr;
-		else
-			throw std::exception("Неправильный формат адреса арбитра базы данных.");
-
-		db_servers.push_front(arbiter);
-
-		int available_servers_count;
-
-		std::vector<mn::HostAndPort> servers;
-
-		srv_id_map tmp_srv_map;
-
-		db_servers.removeDuplicates();
-
-		for(int i=0;i<db_servers.size();i++)
+		local = (db_servers.count() == 0);
+		if(local)
 		{
-			servers.push_back(mn::HostAndPort(db_servers[i].toStdString()));
-			tmp_srv_map.insert(i,db_servers[i]);
-		}
-		std::string errmsg;
-		available_servers_count = servers.size();
-	
-		db_connect = new mn::DBClientReplicaSet(_replSet.toStdString(), servers); //Если параметры репликации не установлены делаем их инициализацию
-		mn::BSONObj info_bo;
-		if(!db_connect->connect())
-		{
-			mn::DBClientConnection tmp_connect;
+			db_proc = new DBStartProcess(mongo_app_path, db_path, mongodb_port);
 
-			mn::BSONObj config_obj = mn::fromjson(makeConfig(0, tmp_srv_map));
-			for(std::vector<mn::HostAndPort>::iterator i = servers.begin(); i!=servers.end();i++)
-			{
-				bool is_connected = tmp_connect.connect(i->toString(true), errmsg);
-				bool init_rs = false;
-				if(is_connected)
-					init_rs = tmp_connect.runCommand("admin",BSON("replSetInitiate" << config_obj),info_bo);
+			if(!db_proc->startProcess())
+				throw std::exception("Ошибка запуска процесса локальной базы данных");
 
-				if(!is_connected || !init_rs)
-					available_servers_count -= 1;
-			}
-			if(available_servers_count != 0)
-				Sleep(20000);//Даем БД время на выбор главного
-		}
-		else
-		{
-			reconfigRS(db_servers);
-			Sleep(10000);//Даем БД время на выбор главного
-		}
+			std::string err_msg;
+			db_connect = new mn::DBClientConnection(true);
 
-		if(available_servers_count == 0 || !db_connect->connect())//Повторная проверка на подключение
-			throw std::exception("Нет доступных серверов баз данных.");
-		else
+
+			if(!db_connect->connect(mn::HostAndPort(QString("127.0.0.1:%1").arg(mongodb_port).toStdString()), err_msg))
+				throw std::exception("Ошибка запуска локальной базы данных");
+
 			return true;
+		}
+		else
+		{
+			db_proc = new DBStartProcess(mongo_app_path, db_path, mongodb_port,replset);
+
+			if(db_proc->startProcess())
+				db_servers.push_back(QString("%1:%2").arg(db_global_ip).arg(mongodb_port));
+			else
+				throw std::exception("Ошибка запуска процесса базы данных с репликацией данных");
+
+			if(db_servers.count() < 3)
+				createArbiter(db_servers);
+
+			std::vector<mn::HostAndPort> servers;
+			srv_id_map tmp_srv_map;
+
+			db_servers.removeDuplicates();
+
+			for(int i=0;i<db_servers.size();++i)
+				if(QRegExp("(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}").exactMatch(db_servers[i]))
+				{
+					servers.push_back(mn::HostAndPort(db_servers[i].toStdString()));
+					tmp_srv_map.insert(i,db_servers[i]);
+				}
+
+			std::string errmsg;
+			int available_servers_count = servers.size();
+
+			db_client_rs = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
+
+			QString addr_con;
+
+			if(db_client_rs->connect())
+				db_connect = &db_client_rs->masterConn();
+			else
+			{
+				mn::BSONObj config_obj = mn::fromjson(makeConfig(0, tmp_srv_map));
+				mn::BSONObj info_bo;	
+				for(std::vector<mn::HostAndPort>::iterator itr = servers.begin(); itr!=servers.end();itr++)
+				{
+					mn::DBClientConnection tmp_connect;
+					bool is_connected = tmp_connect.connect(itr->toString(true), errmsg);
+				
+					bool init_rs = false;
+					if(is_connected)
+						init_rs = tmp_connect.runCommand("admin",BSON("replSetInitiate" << config_obj), info_bo);
+
+					if(is_connected && init_rs)
+						break;
+					else
+						available_servers_count -= 1;
+				}
+				if(available_servers_count != 0)
+				{
+					Sleep(20000);//Даем БД время на выбор главного
+					db_connect = &db_client_rs->masterConn();
+					return true;
+				}
+				else
+					throw std::exception("Нет доступных серверов баз данных.");
+			}
+		}
 	}
 	catch(boost::exception& exp)
 	{
@@ -182,7 +229,7 @@ bool DBMClass::createCollection(QString col_name)
 			return db_connect->createCollection(full_name.toStdString());
 		}
 		else
-			makeErrorMsg(QString("%1Коллекция(таблица) %2 уже создана.").arg(err_msg).arg(col_name));
+			throw std::exception(QString("Коллекция(таблица) %1 уже создана.").arg(col_name).toStdString().c_str());
 	}
 	catch(boost::exception& exp)
 	{
@@ -205,7 +252,7 @@ bool DBMClass::removeCollection(QString col_name)
 			return db_connect->dropCollection(full_name.toStdString());
 		}
 		else
-			makeErrorMsg(QString("%1Коллекция(таблица) %2 не создана.").arg(err_msg).arg(col_name));
+			throw std::exception(QString("Коллекция(таблица) %1 не создана.").arg(col_name).toStdString().c_str());
 	}
 	catch(boost::exception& exp)
 	{
@@ -253,7 +300,7 @@ bool DBMClass::insertData(QString col_name, QString data)
 			return true;
 		}
 		else
-			makeErrorMsg(err_msg);
+			throw std::exception(err_msg.toStdString().c_str());
 	}
 	catch(boost::exception& exp)
 	{
@@ -312,7 +359,7 @@ QStringList DBMClass::getFiles(QString col_name, const QString& query)
 				QString log_file = bo.getStringField("logfile");
 				QString dv_file = bo.getStringField("dv_status");
 	
-				QString fullFileName = QString("%1\\%2\\%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname).replace("/","\\");
+				QString fullFileName = QString("%1/%2/%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname);
 				
 				if(!download_files.contains(fullFileName))
 					ret_list << fname << log_file << dv_file;
@@ -346,17 +393,17 @@ void DBMClass::checkFiles(const QString& col_name)
 			QString log_file = bo.getStringField("logfile");
 			QString dv_file = bo.getStringField("dv_status");
 	
-			QString fullFileName = QString("%1\\%2\\%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname).replace("/","\\");
+			QString fullFileName = QString("%1/%2/%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname);
 			if(!QFile::exists(fullFileName) && !download_files.contains(fullFileName))
 			{
 				download_files.push_back(fullFileName);
 				
 				MyRemoteFile rem_file(col_name, host, fname,in_path);
 				
-				if(!QFile::exists(QString("%1\\%2\\%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath()).arg(log_file)))
+				if(!QFile::exists(QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath()).arg(log_file)))
 					rem_file.log_file = log_file;
 				
-				if(!QFile::exists(QString("%1\\%2\\%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir()).arg(dv_file)))
+				if(!QFile::exists(QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir()).arg(dv_file)))
 					rem_file.dv_file = dv_file;
 
 				lc_th.setHostLogFilePath(rem_file);
@@ -380,7 +427,7 @@ std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 	QString cnfg = QString("{_id: \"%1\",version:%2,members: [").arg(replset).arg(++version);
 
 	for(srv_id_map::iterator itr = db_servers.begin(); itr != db_servers.end(); itr++)
-		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.key() == 0) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру БД
+		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.value() == arbiter) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру БД
 
 	cnfg.chop(1);
 	cnfg += "]}";
@@ -389,15 +436,24 @@ std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 }
 void DBMClass::reconfigRS(QStringList db_servers)
 {
+	if(local)
+		return;
 	try
 	{
 		db_servers.removeDuplicates();//на всяк случай
 		
+		if(db_servers.count() < 3)
+			createArbiter(db_servers);
+
+		if(db_client_rs->connect())
+			db_connect = &db_client_rs->masterConn();
+		else
+			throw std::exception("Нет доступных серверов баз данных.");
+
 		mn::BSONObj info_bo;
 		
 		//Читаем из БД прошлый конфиг///////////////////////////////////////////////
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query("local.system.replset", mn::Query());
-
 
 		if(cursor->more())
 		{
@@ -414,7 +470,6 @@ void DBMClass::reconfigRS(QStringList db_servers)
 				old_servers.push_back(host);
 			}		
 			old_servers.pop_front();
-
 
 			//////////////////////////////////////////////////////////////////////////
 			//Если список серверов не изменился, конфигурацию не обновляем
@@ -456,4 +511,25 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	{
 		makeErrorMsg("Ошибка обновления конфигурации БД. "+QString(exp.what()));
 	}
+}
+
+void DBMClass::fileDownLoaded(QString fileName)
+{
+	download_files.removeAll(fileName);
+}
+
+void DBMClass::createArbiter(QStringList& servers)
+{
+	if(arb_proc != NULL)
+		return;
+	int arb_port = mongodb_port + 1;
+	QString arb_db_path = QString("%1/arbiter/db").arg(QCoreApplication::applicationDirPath());
+	arb_proc = new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset);
+	if(arb_proc->startProcess())
+	{
+		arbiter = QString("%1:%2").arg(db_global_ip).arg(arb_port);
+		servers.push_front(arbiter);
+	}
+	else
+		makeErrorMsg("Ошибка запуска процесса арбитра.");
 }

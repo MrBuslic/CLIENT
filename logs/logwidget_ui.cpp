@@ -48,7 +48,7 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scro
 }
 void LogWindow::changeProtocolType(int index)
 {	
-	if(index != LOGSMODEL::Instance().getProtocolType())
+	if(index != (int)LOGSMODEL::Instance().getProtocolType())
 		LOGSMODEL::Instance().setProtocolType(index);
 	save_btn->setToolTip("Сохранить "+tb->tabText(index).toLower());
 }

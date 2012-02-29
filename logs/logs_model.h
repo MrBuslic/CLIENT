@@ -47,15 +47,17 @@ public:
 
 		status_file->close();
 		delete status_file;
+
+		delete db;
 	};
 	/**
 	 *	\brief Инициализация подключения к БД
 	 *
 	 *	В качестве БД используется MongoDB
 	 */
-	void Init(QString ard_addr, QStringList db_servers)
+	void Init(QStringList db_servers)
 	{
-		if(db->connectToDB("logs", "mkpa", ard_addr, db_servers))//todo Параметры в настроечный файл
+		if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
 		{
 			if(!db->hasCollection(instruments::collectionName()))
 				db->createCollection(instruments::collectionName());
@@ -141,10 +143,6 @@ public:
 	QString getStatusFileName()
 	{
 		return QFileInfo(status_file->fileName()).fileName();
-	}
-	QString getDBAdress()
-	{
-		return db_addr;
 	}
 	QString getLogFileName()
 	{
@@ -261,7 +259,7 @@ signals:
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void updateFilesList(QString path,QString fileName);
+	void updateFilesList(QString path,QString fileName,QString log_file,QString dv_file);
 };
 
 
