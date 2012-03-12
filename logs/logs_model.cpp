@@ -139,9 +139,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 					int word = tmp_words_list[i].toInt();
 					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
 					if(decode_str.isEmpty())
-						tmp_str += QString(" 0x%1").arg(word,4,16);
+						tmp_str += QString(" 0x") +QString("%1").arg(word,4,16,QChar('0')).toUpper();
 					else
-						tmp_str += QString("\n0x%1 - %2;").arg(word,4,16).arg(decode_str);
+						tmp_str += QString("\n0x")+QString("%1").arg(word,4,16,QChar('0')).arg(decode_str).toUpper()+QString(" - %2;");
 				}
 			}
 		}

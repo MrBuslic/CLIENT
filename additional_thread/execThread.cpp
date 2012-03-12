@@ -100,32 +100,36 @@ void mainExecThread::run()
 					}
 					//////////////////////////////////////////////////////////////////
 
-
-
-					#ifdef FAST_CONNECT_SERVER2
-						srv2->setControl(con_str2);
-					#else
-						if ((ITCObject::Instance().readServer2ConnectParam() != QString()))
-							srv2->setControl(con_str2);
-					#endif
-
-					//Пытаемся подключиться к серверу
-					//////////////////////////////////////////////////////////////////
-					while(srv2->isNull())
+					if(ask_code == QDialog::Rejected)
+						break;
+					if(ask_code != 2)
 					{
-						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"вторым сервер"));
-						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+						ask_code = -1;
+						#ifdef FAST_CONNECT_SERVER2
+							srv2->setControl(con_str2);
+						#else
+							if ((ITCObject::Instance().readServer2ConnectParam() != QString()))
+								srv2->setControl(con_str2);
+						#endif
+
+						//Пытаемся подключиться к серверу
+						//////////////////////////////////////////////////////////////////
+						while(srv2->isNull())
+						{
+							QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"вторым сервер"));
+							WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						
-						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-						if(!(flag =  (ask_code != QDialog::Rejected)))
-							break;
-						//Продолжить работу без подключения к серверу
-						if(ask_code == 2)
-							break;
+							//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+							if(!(flag =  (ask_code != QDialog::Rejected)))
+								break;
+							//Продолжить работу без подключения к серверу
+							if(ask_code == 2)
+								break;
 				
-						srv2->setControl(con_str2);
+							srv2->setControl(con_str2);
+						}
+						//////////////////////////////////////////////////////////////////
 					}
-					//////////////////////////////////////////////////////////////////
 			
 					if(srv->isNull())
 					{
@@ -190,6 +194,7 @@ void mainExecThread::run()
 
 							QVariantList tmp_list;
 							QVariantList tmp_list2;
+							tmp_list2 << QVariant() << QVariant();
 							int k=0;
 							for (; k<first_list.count(); k++)
 								if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
@@ -198,7 +203,7 @@ void mainExecThread::run()
 									tmp_list2 = first_list.at(k).toList();
 									break;
 								}
-							
+							k--;
 							for (int j=0; j<second_devices_list.count(); j++)
 							{
 								tmp_list << QVariant(second_devices_list.at(j).toList());
@@ -206,7 +211,6 @@ void mainExecThread::run()
 							tmp_list2[1] = QVariant(tmp_list);
 							first_list[k] = tmp_list2;
 						}
-
 						ITCObject::Instance().setModules(first_list);
 						ITCObject::Instance().setOptModules(first_list);
 						ITCObject::Instance().setDepModules(first_list);
