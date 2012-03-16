@@ -185,8 +185,8 @@ void mainExecThread::run()
 						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
 						srv2_doc = srv2->generateDocumentation();
 
-						QVariantList first_list = ITCObject::Instance().getModulesAsVariantList();
-						QVariantList second_list = srv2->Modules();
+						QVariantList first_list = ITCObject::Instance().getModulesAsVariantList(); //устройства от 1-го
+						QVariantList second_list = srv2->Modules();                                //устройства от 2-го
 						for (int i = 0; i < second_list.count(); ++i)
 						{
 							QVariantList& second_m_list = second_list.at(i).toList();
@@ -203,13 +203,17 @@ void mainExecThread::run()
 									tmp_list2 = first_list.at(k).toList();
 									break;
 								}
-							k--;
 							for (int j=0; j<second_devices_list.count(); j++)
 							{
 								tmp_list << QVariant(second_devices_list.at(j).toList());
 							}
+							
 							tmp_list2[1] = QVariant(tmp_list);
-							first_list[k] = tmp_list2;
+							
+							if (k != first_list.count())
+								first_list[k] = tmp_list2;
+							else
+								first_list << tmp_list2;
 						}
 						ITCObject::Instance().setModules(first_list);
 						ITCObject::Instance().setOptModules(first_list);
