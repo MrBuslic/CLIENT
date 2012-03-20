@@ -18,7 +18,7 @@ int main(int argc, char *argv[])
 
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); //Убивает пошаговую отладку О_О -____- 
+	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); //Убивает пошаговую отладку О_О -____- 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	//Чтение версии клиента из файла
