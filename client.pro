@@ -37,6 +37,7 @@ HEADERS  = 	AppServer.h \
 			delegates/multi_delegate.h \
 			delegates/table_for_delegate.h \
 			delegates/MultiComboBox.h \
+			delegates/html_delegate.h \
 			logs/logs_model.h \
 			logs/logwidget_ui.h \
 			logs/proxy.h \
