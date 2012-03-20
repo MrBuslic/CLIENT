@@ -1,4 +1,4 @@
-﻿///Работа с базой данных
+///Работа с базой данных
 #include "DBMClass.h"
 #include <client/gridfs.h>
 #include <boost/exception/diagnostic_information.hpp>
@@ -41,7 +41,7 @@ void LogCopyThread::run()
 			res = copyFile(cur_file.fname, in_dir, err_msg, out_dir);
 		}
 		if(res)
-			emit fileDownloadFinished(out_dir, cur_file.fname, cur_file.log_file, cur_file.dv_file);
+			emit fileDownloadFinished(out_dir, cur_file.fname/*, cur_file.log_file, cur_file.dv_file*/);
 		else
 			emit fileDownloadError(err_msg, cur_file.fname);	
 	}
@@ -74,7 +74,7 @@ DBMClass::DBMClass(QObject* parent):
 	local(false),
 	arb_proc(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString,QString,QString)),	parent, SIGNAL(updateFilesList(QString,QString,QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString/*,QString,QString*/)),	parent, SIGNAL(updateFilesList(QString,QString/*,QString,QString*/)));
 	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString)));
 	//Из файла настроек клиента
 	QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
@@ -91,7 +91,30 @@ DBMClass::~DBMClass()
 	delete db_proc;
 	delete arb_proc;
 }
-
+DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
+{
+	try{
+		QString query = QString("{fileName:\"%1\"}").arg(f_name);
+		if(setCurrentCollection(col_name))
+		{
+			mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(), mn::fromjson(query.toStdString()));
+			if(cursor->more())
+			{
+				mn::BSONObj bo = cursor->next();
+				return DBFileInfo(f_name, bo.getStringField("in_path"), bo.getStringField("logfile"), bo.getStringField("dv_status"));
+			}
+		}
+	}
+	catch(boost::exception& exp)
+	{
+		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(exp.what()));
+	}
+	return DBFileInfo();
+}
 bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
 {
 	replset = _replSet;
@@ -123,14 +146,13 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 				db_servers.push_back(QString("%1:%2").arg(db_global_ip).arg(mongodb_port));
 			else
 				throw std::exception("Ошибка запуска процесса базы данных с репликацией данных");
-
+			
+			db_servers.removeDuplicates();
 			if(db_servers.count() < 3)
 				createArbiter(db_servers);
 
 			std::vector<mn::HostAndPort> servers;
 			srv_id_map tmp_srv_map;
-
-			db_servers.removeDuplicates();
 
 			for(int i=0;i<db_servers.size();++i)
 				if(QRegExp("(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}").exactMatch(db_servers[i]))
@@ -156,7 +178,6 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 				{
 					mn::DBClientConnection tmp_connect;
 					bool is_connected = tmp_connect.connect(itr->toString(true), errmsg);
-				
 					bool init_rs = false;
 					if(is_connected)
 						init_rs = tmp_connect.runCommand("admin",BSON("replSetInitiate" << config_obj), info_bo);
@@ -313,20 +334,23 @@ bool DBMClass::insertData(QString col_name, QString data)
 	return false;
 }
 
-QStringList DBMClass::filesCommonName(QString col_name, const QString& query)
+/*QStringList DBMClass::filesCommonName(QString col_name, const QString& query)
 {
 	QStringList ret_list;
 	try{
 		if(setCurrentCollection(col_name))
 		{
+			checkFiles(col_name);
+
 			mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::fromjson(query.toStdString()));
 
 			while(cursor->more())
 			{
 				mn::BSONObj ob =  cursor->next();
 				QString fname = ob.getStringField("fileName");
-				int pos = QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fname);
-				ret_list.push_front(fname.left(pos));
+				QString in_path = ob.getStringField("in_path");
+				QString tmp_str = QString("%1%2").arg(in_path.isEmpty() ? "" : in_path+"/").arg(fname.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fname)));
+				ret_list.push_front(tmp_str);
 			}
 		}
 	}
@@ -339,11 +363,11 @@ QStringList DBMClass::filesCommonName(QString col_name, const QString& query)
 		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
 	}
 	return ret_list;
-}
+}*/
 
-QStringList DBMClass::getFiles(QString col_name, const QString& query)
+QList<DBFileInfo> DBMClass::getFiles(QString col_name, const QString& query)
 {
-	QStringList ret_list;
+	QList<DBFileInfo>ret_list;
 	try{
 		if(setCurrentCollection(col_name))
 		{
@@ -354,16 +378,7 @@ QStringList DBMClass::getFiles(QString col_name, const QString& query)
 			while(cursor->more())
 			{
 				mn::BSONObj bo = cursor->next();
-				QString fname(bo.getStringField("fileName"));
-				QString in_path = bo.getStringField("in_path");
-				QString log_file = bo.getStringField("logfile");
-				QString dv_file = bo.getStringField("dv_status");
-	
-				QString fullFileName = QString("%1/%2/%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname);
-				
-				if(!download_files.contains(fullFileName))
-					ret_list << fname << log_file << dv_file;
-	
+				ret_list.push_back(DBFileInfo(bo.getStringField("fileName"), bo.getStringField("in_path"), bo.getStringField("logfile"),bo.getStringField("dv_status")));
 			}
 		}
 	}
@@ -393,12 +408,12 @@ void DBMClass::checkFiles(const QString& col_name)
 			QString log_file = bo.getStringField("logfile");
 			QString dv_file = bo.getStringField("dv_status");
 	
-			QString fullFileName = QString("%1/%2/%3").arg(instruments::protocolsFullPath()).arg(in_path).arg(fname);
+			QString fullFileName = QString("%1%2/%3").arg(instruments::protocolsFullPath()).arg(in_path.isEmpty() ? "" : "/"+in_path).arg(fname);
 			if(!QFile::exists(fullFileName) && !download_files.contains(fullFileName))
 			{
 				download_files.push_back(fullFileName);
 				
-				MyRemoteFile rem_file(col_name, host, fname,in_path);
+				MyRemoteFile rem_file(col_name, host, fname, in_path);
 				
 				if(!QFile::exists(QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath()).arg(log_file)))
 					rem_file.log_file = log_file;

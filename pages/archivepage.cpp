@@ -41,10 +41,10 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	connect(include_box,SIGNAL(stateChanged(int)),this,SLOT(updateSearchName()));
 	connect(search_field,SIGNAL(textChanged(QString)),this,SLOT(updateSearchName()));
 	
-	connect(this,SIGNAL(dateTimeChanged(QDateTime,QDateTime)),_parent,SLOT(updateSearchDT(QDateTime,QDateTime)));
+	connect(this,SIGNAL(dateTimeChanged(QDateTime,QDateTime)),_parent,SLOT(updateDT(QDateTime,QDateTime)));
+	connect(_parent,SIGNAL(needUpdateDT()),this,SLOT(updateSearchDT()));
 	connect(this,SIGNAL(nameChanged(QString)),_parent,SLOT(renewProtListWithName(QString)));
 	
-	updateSearchDT();
 }
 void DateTimeFilterPanel::updateSearchName()
 {
@@ -59,7 +59,7 @@ void DateTimeFilterPanel::updateSearchDT()
 	emit dateTimeChanged(startDT,endDT);
 }	
 
-void ArchivePage::updateSearchDT(QDateTime startDT, QDateTime endDT)
+void ArchivePage::updateDT(QDateTime startDT, QDateTime endDT)
 {
 	ui.filterProtList(startDT, endDT);
 }
@@ -67,7 +67,7 @@ ArchivePage::ArchivePage(QWidget *parent) : base_page(parent), ui(this)
 {
 	ui.setUpDialog();
 	
-	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString,QString,QString)),	this, SLOT(appendFileToList(QString,QString,QString,QString)));
+	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString/*,QString,QString*/)));
 	connect(parent,					   SIGNAL(updateArchiveList()),					this, SLOT(updateFilesTree()));
 	
 	w_list.push_back(WIDGETS_POS());
@@ -80,42 +80,28 @@ void ArchivePage::updateFilesTree()
 	ui.updateFilesTree();
 }
 
-void ArchivePage::appendFileToList(QString path,QString fileName,QString log_file,QString dv_file)
+void ArchivePage::appendFileToList(QString path,QString fileName)
 {
 	LOGSMODEL::Instance().logFileIsDownLoaded(path+"/"+fileName);
-	int pos = QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName);
-	
-	ui.appendFileToList(fileName.left(pos),fileName,log_file,dv_file);
+
+	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)),fileName);
 }
 void ArchivePage::list_item_clicked(const QModelIndex &index)
 {
-	if(index.data(Qt::UserRole) != "log")
-		return;
-	QModelIndex ind = ui.getCurrentTreeMI();
-	QString app_dir = QCoreApplication::applicationDirPath();
-	QString in_path = index.data(ArchivePage_ui::InPathRole).toString();
-
-	QString f_name = QString("%1%2/%3_%4.log").arg(instruments::protocolsFullPath())
-											   .arg(in_path.isEmpty() ? in_path : "/"+in_path)
-											   .arg(ind.data().toString())
-											   .arg(index.data(Qt::DisplayRole).toString());
-
-	QString log_file = QString("%1/%2/%3").arg(app_dir)
-											.arg(instruments::logsPath())
-											.arg(index.data(ArchivePage_ui::LogRole).toString());
-
-	QString dv_file = QString("%1/%2/%3").arg(app_dir)
-										   .arg(instruments::getStatusLogDir())
-										   .arg(index.data(ArchivePage_ui::DvStatusRole).toString());
-
-	AdvancedProtocolDialog dial;
- 	dial.setDataToSide(log_file, f_name, dv_file, AdvancedProtocolDialog::LEFT);
-
-	dial.exec();
+	QString tmp_str = index.data().toString();
+	QString prot_commnon = ui.getCurrentTreeMI().data().toString();
+	
+	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols()).exec();
 }
 void ArchivePage::tree_item_clicked(const QModelIndex &index)
 {
-	ui.updateFilesList(index.data().toString(),index.data(ArchivePage_ui::InPathRole).toString());
+	if(index.data(Qt::UserRole) != "js")
+		ui.clearProtList();
+	else
+	{
+		emit needUpdateDT();
+		ui.updateFilesList(index.data().toString(),index.data(ArchivePage_ui::InPathRole).toString());
+	}
 }
 void ArchivePage::renewProtListWithName(QString name)
 {

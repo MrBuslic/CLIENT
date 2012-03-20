@@ -15,9 +15,10 @@ int main(int argc, char *argv[])
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
-	//	QMessageBox::warning(0,"ХРЕН ТЕ, А НЕ ПОШАГОВАЯ ОТЛАДКА!","/(___.___)\\"); //Убивает пошаговую отладку О_О -____- 
+	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); //Убивает пошаговую отладку О_О -____- 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	//Чтение версии клиента из файла
@@ -47,15 +48,15 @@ int main(int argc, char *argv[])
 	 * 2) поток диалогового режима
 	 * 3) поток исполнения директив
 	 */
-	if(argc != 4)
+	if(argc != 3)
 	{
-		ITCObject::Instance().writeServerConnectParam(srv_addr);//"");//Для отладки
-		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);//"");//Для отладки
+		ITCObject::Instance().writeServerConnectParam("");//Для отладки
+		ITCObject::Instance().writeServer2ConnectParam("");//Для отладки
 	}
 	else
 	{
 		ITCObject::Instance().writeServerConnectParam(argv[1]);
-		ITCObject::Instance().writeServer2ConnectParam(argv[2]);
+		//ITCObject::Instance().writeServer2ConnectParam(argv[2]);
 	}
 
 	//ITCObject::Instance().writeArbiterAddress("172.16.0.120:27017");//ТЕСТ БД
@@ -77,6 +78,7 @@ int main(int argc, char *argv[])
 	//Попытка подключения к серверам и ожидание ответа
 	//////////////////////////////////////////////////////
 	ITCObject::Instance().setConnectToServer();
+
 	while(!ITCObject::Instance().isConnectedToServer())
 	{
 		QApplication::processEvents();

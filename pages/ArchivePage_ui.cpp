@@ -1,5 +1,6 @@
 #include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
+#include "../logs/ProtocolDialog.h"
 
 ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host),protocolpath(instruments::protocolsFullPath())
 {
@@ -58,29 +59,33 @@ void ArchivePage_ui::updateFilesTree()
 {
 	main_tree_model->clear();
 
-	QStringList files = LOGSMODEL::Instance().getDBFilesCommonName("{}");
-	for(int i = 0; i < files.count(); ++i)
-		appendPathToTree(files[i]);
+	foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles())
+	{
+		QStringList path_list;
+		if(!f_info.internalPath.isEmpty())
+			path_list = f_info.internalPath.split('/');
+		appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)));
+	}
 }
-void ArchivePage_ui::appendPathToTree(QString cut_fname)
+void ArchivePage_ui::appendPathToTree(QStringList path_list)
 {
-	createTreeProcessInternalPath(cut_fname.split("+"), main_tree_model->invisibleRootItem(), cut_fname);
+	createTreeProcessInternalPath(path_list, main_tree_model->invisibleRootItem(), path_list.join("/"));
 }
-void ArchivePage_ui::appendFileToList(QString in_path, QString fileName, QString log_file,QString dv_file)
+void ArchivePage_ui::appendFileToList(QString in_path, QString fileName)
 {
 	QString tree_path = main_tree->currentIndex().data(InPathRole).toString();
 	if(tree_path != in_path)
 		return;
-	addItemToProtocolList(fileName, log_file, dv_file);
+	addItemToProtocolList(fileName);
+	prot_list_model->sort(0, Qt::DescendingOrder);
 }
 
 void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 {
 	prot_list_model->clear();
-	in_path = in_path.contains('+') ? in_path.left(in_path.lastIndexOf('+')) : "";
-	QStringList files = LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path));
-	for(int i = 0; i < files.count(); i+=3)
-		addItemToProtocolList(files[i], files[i+1], files[i+2]);
+	foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path)))
+		addItemToProtocolList(f_info.fileName);
+	prot_list_model->sort(0, Qt::DescendingOrder);
 }
 
 
@@ -97,15 +102,21 @@ QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList interna
 			return createTreeProcessInternalPath(internalPath, item, in_path);
 		}
 	}
-
+	
 	QStandardItem* item = new QStandardItem(itemName);
 	item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-	parentItem->appendRow(item);
+	if((parentItem ==  main_tree_model->invisibleRootItem()) && in_path.contains('/'))
+		parentItem->setChild(0,item);
+	else
+		parentItem->appendRow(item);
+
+
 	if(internalPath.isEmpty())
 	{
+		
 		item->setData("js", Qt::UserRole);
 		item->setIcon(QIcon(":/images/jsfile.png"));
-		item->setData(in_path, InPathRole);
+		item->setData(in_path.contains('/') ? in_path.left(in_path.lastIndexOf('/')) : "", InPathRole);
 		return item;
 	}
 	else
@@ -121,18 +132,14 @@ void ArchivePage_ui::filterProtList(QDateTime startDT,QDateTime endDT)
 	sfp_prot_list_model->setDT(startDT,endDT);
 }
 
-void ArchivePage_ui::addItemToProtocolList(QString protocolFile, QString logFile, QString dvStatusFile)
+void ArchivePage_ui::addItemToProtocolList(QString protocolFile)
 {
-	protocolFile.chop(4);
-	int pos = QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile);
-	
 	QStandardItem* tmp_item = new QStandardItem();
-	tmp_item->setData(protocolFile.mid(pos),Qt::DisplayRole);
-	tmp_item->setData("log",Qt::UserRole);
-	tmp_item->setData(logFile, LogRole);
-	tmp_item->setData(dvStatusFile, DvStatusRole);
+
+	protocolFile.chop(4);
+
+	tmp_item->setText(protocolFile.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile)));
 	tmp_item->setIcon(QIcon(":/images/journal.gif"));
-	
 	tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 
 	prot_list_model->appendRow(tmp_item);
@@ -142,4 +149,14 @@ void ArchivePage_ui::renewProtListWithName(QString name)
 {
 	sfp_prot_list_model->setFilterRegExp(QString("%1.*").arg(name));
 //	sfp_prot_list_model->invalidate();
+}
+
+QStringList ArchivePage_ui::getCurrentProtocols()
+{
+	QStringList ret_list;
+
+	for(int i = 0; i < prot_list_model->rowCount(); ++i)
+		ret_list.push_back(prot_list_model->index(i,0).data().toString());
+	
+	return ret_list;
 }

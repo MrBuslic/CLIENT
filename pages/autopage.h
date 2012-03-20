@@ -59,7 +59,7 @@ private:
 	 *	\param processPathe - полное имя командного файла
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
-	void makeInputQueryToDB(QString processPath, QString dt, QString fname);
+	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"

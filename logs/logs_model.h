@@ -59,8 +59,10 @@ public:
 	{
 		if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
 		{
-			if(!db->hasCollection(instruments::collectionName()))
-				db->createCollection(instruments::collectionName());
+			QString col_name = instruments::collectionName();
+			if(!db->hasCollection(col_name))
+				db->createCollection(col_name);
+			db->checkFiles(col_name);
 		}
 	}
 	 /**
@@ -122,17 +124,17 @@ public:
 	{
 		return db_addr;
 	}
-	QStringList getDBFilesCommonName(QString query)
+	QList<DBFileInfo> getDBFiles(QString query="{}")
 	{
-		return db->filesCommonName(instruments::collectionName(),query);
-	}
-	QStringList getDBFiles(QString query)
-	{
-		return db->getFiles(instruments::collectionName(),query);
+		return db->getFiles(instruments::collectionName(), query);
 	}
 	void logFileIsDownLoaded(QString fileName)
 	{
 		db->fileDownLoaded(fileName);
+	}
+	DBFileInfo getFileInfo(QString fileName)
+	{
+		return db->getFileInfo(instruments::collectionName(), fileName);
 	}
 	/**
 	 *	\brief Запись информации состояний устройств в файл
@@ -259,8 +261,9 @@ signals:
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void updateFilesList(QString path,QString fileName,QString log_file,QString dv_file);
+	void updateFilesList(QString path,QString fileName/*,QString log_file,QString dv_file*/);
 };
+
 
 
 

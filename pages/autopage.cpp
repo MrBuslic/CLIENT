@@ -37,7 +37,7 @@ AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),exec
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
-	if("jsfile"==index.data(Qt::UserRole).toString())
+	if(AutoPage_ui::JSFILE == index.data(Qt::UserRole).toInt())
 		add_btn_clicked();
 	ui.tree_item_doubleclicked(index);
 }
@@ -79,7 +79,7 @@ void AutoPage::executionFile()
 {
 		exe_timer->stop();
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
-
+		
 		proc_start_dt = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
 
 		isNormal =true;
@@ -366,39 +366,46 @@ void AutoPage::addLineToProtocolList(QString line)
 void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
-	
-	QDir appDir(QCoreApplication::applicationDirPath());
-	
-	QString protocolsPath = ui.getProtocolsDirPath();
 
-	if(!appDir.exists(protocolsPath))
-		appDir.mkdir(protocolsPath);
+	Process* proc  = ui.findProcessByPath(processPath).get();
+	QString protocolsPath = QString("%1/%2%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::protocolsPath()).arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
+
+	
+	QDir proc_dir(protocolsPath);
+
+	if(!proc_dir.exists(protocolsPath))
+		proc_dir.mkpath(protocolsPath);
 
 	//Собираем имя выходного файла///////////////////////////////////////////////////////////
 	QString processName = processPath;
 
-	processName.remove(QCoreApplication::applicationDirPath()+"/processes/");
 	processName.chop(3);
-	QString tmp_str = QString("%1_%2.log").arg(proc_start_dt).arg(isNormal ? "Успешно": "Ошибка");
-	QString f_name = QString("%1_%2").arg(processName.replace("/","+")).arg(tmp_str);
+	QString prot_res = isNormal ? "Успешно": "Ошибка";
+	QString tmp_str = QString("%1_%2").arg(proc_start_dt).arg(prot_res);
 	/////////////////////////////////////////////////////////////////////////////////////////////////
+
 	//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
+	int n = proc_dir.entryList(QStringList() << QString("%1_%2*.log").arg(proc->name).arg(tmp_str), QDir::NoDotAndDotDot|QDir::Files).count();
+	if(n != 0)
+		tmp_str += QString("(%1)").arg(n);
+	
+	QString f_name = QString("%1_%2.log").arg(proc->name).arg(tmp_str);
+
 	QFile file(QString("%1/%2").arg(protocolsPath).arg(f_name));
 
 	file.open(QIODevice::WriteOnly | QIODevice::Text);
 
-	while(dataListForProtocol.count()>0)
+	while(dataListForProtocol.count() > 0)
 		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
 
 	file.close();
 	/////////////////////////////////////////////////////////////////////////////////////////////////
-	ui.addProtocolToTree(processPath,tmp_str); 
+	ui.addProtocolToTree(processPath,proc_start_dt,prot_res); 
 	
-	makeInputQueryToDB(processPath, proc_start_dt, f_name);	//Сборка строки запроса в БД для добавления данных.
+	makeInputQueryToDB(proc_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
 }
-void AutoPage::makeInputQueryToDB(QString processPath, QString dt, QString fname)
+void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 {
-	QString in_path = ui.findProcessByPath(processPath)->internalPath.replace('+',"/");
 	QString query_str = QString("{datetime: \"%1\", fileName: \"%2\", host: \"%3\", in_path: \"%4\", logfile: \"%5\", dv_status: \"%6\"}")
 								.arg(dt)
 								.arg(fname)

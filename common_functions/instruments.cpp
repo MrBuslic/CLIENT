@@ -79,7 +79,9 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 QStringList instruments::checkFile(const QString& fileName)
 {
 	QScriptEngine engine;
-
+	/*QScriptEngineDebugger deb;
+	deb.attachTo(&engine);
+	deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
 	{
@@ -98,7 +100,7 @@ QStringList instruments::checkFile(const QString& fileName)
 
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{devel: false, 'continue' true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
+	QString option = "{devel: false, \"continue\": true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
 	engine.globalObject().setProperty("my_program",in.readAll());
 	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
@@ -210,6 +212,7 @@ QString instruments::collectionName()
 {
 	return "logs";
 }
+
 QString instruments::getProcessDirPath()
 {
 	return QCoreApplication::applicationDirPath()+"/processes";

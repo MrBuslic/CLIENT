@@ -50,7 +50,7 @@ typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
 ///Описание набора режимов работы ГПИД
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP};
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,TIME_MARK};
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
@@ -117,7 +117,9 @@ public:
 	 *
 	 */
 	void startEventLoop();
+	QString getTimeMark();
 private:
+	QString srv_time;
 	///Указатель на сервер
 	boost::shared_ptr<comappLib::MApplication> srv;
 	///Указатель на сервер 2
@@ -652,6 +654,10 @@ public:
 	void sendDepModules();
 	///Установление соединения с сервером
 	void setConnectToServer();
+	QString getServerTime()
+	{
+		return main_th.getTimeMark();
+	}
 private:
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;

@@ -42,12 +42,27 @@ void InDialog::checkValue()
 	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
 }
 
-AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),protocolpath(instruments::protocolsFullPath()),processpath(instruments::getProcessDirPath())
+AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
+										protocolpath(instruments::protocolsFullPath()),
+										processpath(instruments::getProcessDirPath()),
+										tmp_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
 {
+	tmp_settings.setIniCodec("UTF-8");
 }
 
 AutoPage_ui::~AutoPage_ui(void)
 {
+	tmp_settings.clear();
+	for(int i = 0; i < recent_list_model->rowCount(); ++i)
+	{
+		QModelIndex ind = recent_list_model->index(i,0);
+		tmp_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
+		QString name = ind.data(Qt::UserRole).toString();
+		int pos = name.lastIndexOf('_');
+		tmp_settings.setValue(name.left(pos),name.mid(pos));
+		tmp_settings.endGroup();
+	}
+	tmp_settings.sync();
 }
 void AutoPage_ui::setUpDialog()
 {
@@ -59,8 +74,7 @@ void AutoPage_ui::setUpDialog()
     font2.setFamily(QString::fromUtf8("Arial"));
     host_widget->setFont(instruments::firstFont());
 	/////////////////////////////
-    
-	process_dialog = new ProtocolDialog;
+ 
 	//Главная "схема страницы"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 	
@@ -177,20 +191,13 @@ boost::shared_ptr<Process> AutoPage_ui::findProcessByPath(QString processPath)
 	return boost::shared_ptr<Process> ();
 
 }
-void AutoPage_ui::makeProtocol(QStandardItem* parentItem, Process* process,QString protocolName)
+void AutoPage_ui::makeProtocol(QStandardItem* parentItem, QString text)
 {
-	protocolName.chop(4);
-	QString shortName = protocolName.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolName));
-	QString tmp_str;
-	if(process->internalPath!="")
-		tmp_str = process->internalPath+"+";
-	rli_list.insert(QDateTime::fromString(protocolName.left(protocolName.lastIndexOf("_")),"dd.MM.yyyy_HH.mm.ss").toTime_t(),shortName+"/"+tmp_str+process->name);
-	QStandardItem* tmp_item = new QStandardItem(shortName);
-	tmp_item->setData("log",Qt::UserRole);
+	QStandardItem* tmp_item = new QStandardItem(text);
+	tmp_item->setData(LOG,Qt::UserRole);
 	tmp_item->setIcon(QIcon(":/images/journal.gif"));
 	tmp_item->setFlags(Qt::ItemIsEnabled);
 	parentItem->appendRow(tmp_item);
-	process->protocols.append(protocolName);
 }
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
@@ -203,20 +210,19 @@ void AutoPage_ui::load_logs_auto()
 	readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
 }
 
-
 void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 {
 	QDir parentDir(path);
 	QStringList dirslist = parentDir.entryList(QDir::NoDotAndDotDot|QDir::Dirs);
 	foreach(QString dirName,dirslist)
 	{
-		QStandardItem* dir_item = new QStandardItem(QIcon(":/images/archive.PNG"),dirName);
+		QStandardItem* dir_item = new QStandardItem(QIcon(":/images/archive.PNG"), dirName);
 		dir_item->setFlags(Qt::ItemIsEnabled);
-		dir_item->setData("dir",Qt::UserRole);
+		dir_item->setData(DIR, Qt::UserRole);
 		parent->appendRow(dir_item);
-		readDirWithFiles(path+"/"+dirName,dir_item);
+		readDirWithFiles(path+"/"+dirName, dir_item);
 	}
-	QDir logsDir = QDir(protocolpath);
+
 	QStringList filters;
 	filters.append("*.js");
 	QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
@@ -229,22 +235,21 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		if(path!=processpath)
 		{
 			process->internalPath = path;
-			process->internalPath.remove(processpath+"/").replace("/","+");
+			process->internalPath.remove(processpath+"/");
 		}
 		QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
-		tmp_item->setData("jsfile",Qt::UserRole);
+		tmp_item->setData(JSFILE,Qt::UserRole);
+		QString in_path = QString("%1%2").arg(process->internalPath.isEmpty() ? "" : process->internalPath + "/").arg(process->name);
+
+		tmp_item->setData(in_path, InPathRole);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		parent->appendRow(tmp_item);	
-		if(logsDir.exists())
-		{
-			QStringList log_filters;
-			if(process->internalPath!="")
-				log_filters.append(process->internalPath+"+"+fileName+"_*.log");
-			else
-				log_filters.append(fileName+"_*.log");
-			foreach(QString logfileName,logsDir.entryList(log_filters,QDir::NoDotAndDotDot|QDir::Files))
-				makeProtocol(tmp_item,process.get(),logfileName);
-		}
+
+		tmp_settings.beginGroup(in_path.replace('/','|'));
+		foreach(QString key, tmp_settings.allKeys())
+			makeProtocol(tmp_item, key + tmp_settings.value(key).toString());
+		tmp_settings.endGroup();
+
 		processes.push_back(process);
 	}
 }
@@ -252,56 +257,75 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 void AutoPage_ui::load_recent_list()
 {
 	recent_list_model->clear();
-	for(int_map::iterator i=rli_list.begin();i!=rli_list.end();i++)
+	foreach(QString group, tmp_settings.childGroups())
 	{
-		QStandardItem* tmp_item = new QStandardItem(i.value());
-		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		recent_list_model->appendRow(tmp_item);
+		tmp_settings.beginGroup(group);
+		foreach(QString key, tmp_settings.allKeys())
+		{
+			QString val = key + tmp_settings.value(key).toString();
+			group.replace('|','/');
+			QString full_name = QString("%1_%2").arg(group).arg(val);
+			if(QFile::exists(QString("%1/%2.log").arg(instruments::protocolsFullPath()).arg(full_name)))
+			{
+				QStandardItem* tmp_item = new QStandardItem(full_name);
+				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+				tmp_item->setData(val, Qt::UserRole);
+				tmp_item->setData(group, InPathRole);
+				recent_list_model->appendRow(tmp_item);
+			}
+			else
+				tmp_settings.remove(key);
+		}
+		tmp_settings.endGroup();
 	}
-	recent_list_model->sort(0,Qt::DescendingOrder);
+	recent_list_model->sort(0, Qt::DescendingOrder);
 }
+
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
-	QString internalPath = index.data().toString().split("/").at(1);
-	process_tree->setCurrentIndex(getItemByProcessInternalPath(internalPath.split("+"),process_tree_model->invisibleRootItem())->index());
-	current_process = *findProcessByPath(processpath+"/"+internalPath.replace("+","/")+".js");
+	QString internalPath = index.data(InPathRole).toString();
+	QModelIndex tree_ind= getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
+														process_tree_model->invisibleRootItem())->index();
+	process_tree->setCurrentIndex(tree_ind);
+	process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
+	current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	QStringList tmp_list = index.data().toString().split("/").at(0).split("+");
-	QStandardItem* curTreeItem = process_tree_model->itemFromIndex(process_tree->currentIndex());
-	curTreeItem = getItemByProcessInternalPath(tmp_list,curTreeItem);
-	process_tree->setCurrentIndex(curTreeItem->index());
-	tree_item_doubleclicked(curTreeItem->index());
+	tree_item_doubleclicked(process_tree->currentIndex());
 }
 
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 {	
 	if(updateItem == process_tree_model->itemFromIndex(index))
 		load_logs_auto();
-	if("jsfile"==index.data(Qt::UserRole).toString())
-		current_process = *findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js").get();
-	else if("log"==index.data(Qt::UserRole).toString())
-		current_process = *findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index.parent())+".js").get();
+	if(JSFILE==index.data(Qt::UserRole).toInt())
+		current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString())).get();
+	else if(LOG==index.data(Qt::UserRole).toInt())
+		current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.parent().data(InPathRole).toString())).get();
 }
 
 void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 {	
-	if("log"!=index.data(Qt::UserRole).toString())
+	if(LOG != index.data(Qt::UserRole).toInt())
 		return;
-	QString tmp_str = index.data().toString();
-	process_dialog->makeTimeMap(tmp_str.left(tmp_str.indexOf('_')));
-	process_dialog->setWindowTitle(tmp_str+"/"+index.parent().data().toString());
-	process_dialog->loadData(protocolpath,current_process.protocols.at(index.row())+".log");
-	process_dialog->exec();
+	QStandardItem* parent_item = process_tree_model->itemFromIndex(index.parent());
+	
+	QStringList prot_list;
+	for(int i = 0; i<parent_item->rowCount(); ++i)
+		prot_list.push_back(parent_item->child(i)->text());
+
+	QString full_name = QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString());
+	
+	ProtocolDialog(full_name, prot_list).exec();
 }
 
 QStringList AutoPage_ui::selectedProcessesInTree()
 {
 	QStringList processPathList;
 	foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
-		if("jsfile"==index.data(Qt::UserRole).toString())
-			processPathList.push_back(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
+		if(JSFILE==index.data(Qt::UserRole).toInt())
+			processPathList.push_back(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
 	return processPathList;
 }
 
@@ -312,9 +336,10 @@ QStringList AutoPage_ui::addProcessToQueue()
 	{
 		foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
 		{
-			if("jsfile"==index.data(Qt::UserRole).toString())
+			if(JSFILE==index.data(Qt::UserRole).toInt())
 			{
-				boost::shared_ptr<Process> tmp_proc = findProcessByPath(processpath+"/"+makeInternalPathByModelIndex(index)+".js");
+				QString internalPath = index.data(InPathRole).toString();
+				boost::shared_ptr<Process> tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
 				processList << tmp_proc->name << tmp_proc->path;
 			
 				QList<QStandardItem*> chosen_list;
@@ -363,21 +388,30 @@ void AutoPage_ui::disableProcessTimeDelay(int row)
 	for(int i=0;i<chosen_model->columnCount();i++)
 		chosen_model->item(row,i)->setEnabled(false);
 }
-void AutoPage_ui::addProtocolToTree(const QString& processPath, const QString& protocolName)
+void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTime, QString prot_res)
 {
 	boost::shared_ptr<Process> proc = findProcessByPath(processPath);
-	QString i_path(proc->internalPath+"+"+proc->name);
-	QStandardItem* item = getItemByProcessInternalPath(i_path.split("+"),process_tree_model->invisibleRootItem());
-	makeProtocol(item,proc.get(),proc->internalPath+"+"+proc->name+"_"+protocolName);
+	QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
 	
-	load_recent_list();
-}
-QString AutoPage_ui::makeInternalPathByModelIndex(const QModelIndex& index)
-{
-	QString text = index.data().toString();
-	if(index.parent() != process_tree->rootIndex())
-		return makeInternalPathByModelIndex(index.parent())+"/"+text;
-	return text;
+	QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"),process_tree_model->invisibleRootItem());
+	/*tmp_settings.beginGroup(in_path.replace('/','|'));
+	tmp_settings.setValue(shortTime,prot_res);
+	tmp_settings.endGroup();
+	tmp_settings.sync();*/
+
+	QString name = QString("%1_%2").arg(shortTime).arg(prot_res);
+	QString full_name = QString("%1_%2").arg(in_path).arg(name);
+
+	QStandardItem* tmp_item = new QStandardItem(full_name);
+	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	tmp_item->setData(name, Qt::UserRole);
+	tmp_item->setData(in_path, InPathRole);
+	int n = recent_list_model->rowCount();
+	if(n >= 100)
+		recent_list_model->removeRow(n-1);
+	recent_list_model->appendRow(tmp_item);
+	recent_list_model->sort(0, Qt::DescendingOrder);
+	makeProtocol(item,name);
 }
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)

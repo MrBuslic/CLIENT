@@ -33,11 +33,14 @@ private:
 	ArchivePage_ui ui;
 public slots:
 	void renewProtListWithName(QString name);
-	void updateSearchDT(QDateTime startDT, QDateTime endDT);
-	void appendFileToList(QString path,QString fileName,QString log_file,QString dv_file);
+	void updateDT(QDateTime startDT, QDateTime endDT);
+	void appendFileToList(QString path,QString fileName/*,QString log_file,QString dv_file*/);
 	void updateFilesTree();
 	void list_item_clicked(const QModelIndex &index);
 	void tree_item_clicked(const QModelIndex &index);
+	//void startCompare(QString text);
+signals:
+	void needUpdateDT();
 };
 
 #endif

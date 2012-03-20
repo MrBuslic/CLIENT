@@ -1,7 +1,6 @@
 #include "logs_model.h"
 #include "../MKPA_state.h"
 
-
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
@@ -25,7 +24,7 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	QString st_log_dir = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
 	if(!appDir.exists(st_log_dir))
 		appDir.mkpath(st_log_dir);
-	status_file = new QFile(QString("%1/%2_statusLog.txt").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")));
+	status_file = new QFile(QString("%1/%2%3").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")).arg("_statusLog.txt"));
 	status_file->open(QIODevice::Append | QIODevice::Text);
 
 	if(!appDir.exists(instruments::logsPath()))
@@ -308,36 +307,9 @@ void Logs_Model::makeNewDBRecord(QString col, QString fname, QString in_path, QD
 						  );
 	}
 }
-/*
-//////////////////////////////////////////////////////////////////Структура ДБ//////////////////////////////////////////////////////////////////
-	3 таблицы: 
-		1) logs (таблица журналов)
-		2) protocols (таблица протоколов)
-		3) device_status (таблица состояний устройств)
-	
-	Поля таблиц одинаковы:
-		1) datetime (дата/время)
-		2) fileName (имя файла)
-		3) host (сетевой адрес компьютера, сделавшего запись в БД о файле) // для копирования файла на другие машины
-		4) protInternalPath (внутренний адрес компьютера, сделавшего запись в БД о файле) // для копирования файла на другие машины
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-*/
-/*void Logs_Model::makeStartDBRecords()
-{
-	makeNewDBRecord(instruments::getLogColName(),log_file->fileName(),instruments::logsPath(),start_date_time);
-	makeNewDBRecord(instruments::getProtColName(),protocol_file->fileName(),instruments::logsPath(),start_date_time);
-	makeNewDBRecord(instruments::getDVSColName(),status_file->fileName(),instruments::getStatusLogDir(),start_date_time);
-}*/
 
 void Logs_Model::statusChangeToFile(const QString& time)
 {
-	QString str = MKPASTATE::Instance().getStates();
-	
-	/*for(int i=0;i<MKPASTATE::Instance().rowCount(QModelIndex());i++)
-		str += QString("%1=%2|").arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 0), 0).toString()).
-								 arg(MKPASTATE::Instance().data(MKPASTATE::Instance().index(i, 1), 0).toString());
-			
-	str.chop(1);*/
 	QTextStream out(status_file);
-	out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(str);
+	out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(MKPASTATE::Instance().getStates());
 }

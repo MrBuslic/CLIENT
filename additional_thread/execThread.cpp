@@ -130,20 +130,18 @@ void mainExecThread::run()
 						}
 						//////////////////////////////////////////////////////////////////
 					}
-			
-					if(srv->isNull())
-					{
-						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
-						LOGSMODEL::Instance().Init(QStringList());
-					}
 					/* 
 					 * Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 					 * Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
 					 * Он принимает сигналы от QAxObject и перенаправляет их в поток графики в ITCObject с помощью QMetaObject::invokeMethod
 					 */
 					slotObject slot_obj;
-					
-					if(!srv->isNull())
+					if(srv->isNull())
+					{
+						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
+						LOGSMODEL::Instance().Init(QStringList());
+					}
+					else
 					{
 						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,				 SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
@@ -153,7 +151,7 @@ void mainExecThread::run()
 						connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
 
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-
+						LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
 
 						//Передача IP клиента серверу для репликации БД
 						srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
@@ -161,7 +159,7 @@ void mainExecThread::run()
 						connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 	
 						LOGSMODEL::Instance().Init(srv->get_client_IP_list());
-
+						
 
 						srv_doc = srv->generateDocumentation();
 						//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
@@ -252,6 +250,12 @@ void mainExecThread::run()
 				{
 					ITCObject::Instance().setModules(srv->Modules());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
+				}
+				break;
+				case mth_exe_mode::TIME_MARK:
+				{
+					srv_time = srv->time_stamp();
+					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 				break;
 				case mth_exe_mode::NORMAL:
@@ -358,6 +362,13 @@ void mainExecThread::setMode(mth_exe_mode md)
 	mutex.unlock();
 }
 
+QString mainExecThread::getTimeMark()
+{
+	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::TIME_MARK);
+	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	return srv_time;
+}
 void DialogExecThread::run()
 {	
 	flag =true;
@@ -567,12 +578,11 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	QString reg_limit = "";
 
 	if(n!=3)
-		reg_limit = "1;";
+		reg_limit = "true;";
 	else
 		 reg_limit = ctx->argument(2).toString();
 
 	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\",\"%3\")").arg(text).arg(name).arg(reg_limit));
-
 	/* Вызов окна ввода данных и ожидание ввода данных пользователем.
 	 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
 	 */
@@ -581,13 +591,12 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	
 	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
 	////////////////////////////////////////////////////////////////////////////////////////////////////
-	
+
 	QVariant res = ITCObject::Instance().readRes();
-	ctx->thisObject().setProperty(ctx->argument(1).toString(),eng->newVariant(res));
-	
+
 	LOGSMODEL::Instance().addProtocol("Было введено " + res.toString());
 	
-	return true;
+	return instruments::QVariantToScriptValue(res, eng);
 }
 
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
@@ -615,10 +624,9 @@ void AutoExecThread::evaluateFile(QString fileName)
 	ITCObject::Instance().getAutoExecThread().setCurPath(fileName.left(fileName.lastIndexOf('/')));
 	if(!QFile::exists(fileName))
 		return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
-
-	LOGSMODEL::Instance().addProtocol("Начато выполнение файла "+fileName);
+	LOGSMODEL::Instance().addProtocol(QString("%1 Начато выполнение файла %2").arg(ITCObject::Instance().getServerTime()).arg(fileName));
 	ITCObject::Instance().getAutoExecThread().getEngine()->evaluate(instruments::readFile(fileName),fileName);
-	LOGSMODEL::Instance().addProtocol("Завершено выполнение файла "+fileName);
+	LOGSMODEL::Instance().addProtocol(QString("%1 Завершено выполнение файла %2").arg(ITCObject::Instance().getServerTime()).arg(fileName));
 
 	ITCObject::Instance().getAutoExecThread().setCurPath(previousPath);
 	ITCObject::Instance().getAutoExecThread().protocolEngineErrors();
@@ -777,13 +785,12 @@ QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 		if(sv_time.isNumber())
 		{
 			int time = sv_time.toInt32();
-			ctx->thisObject().setProperty(ctx->argument(1).toString(),QTime(time/60,time%60).toString("hh час mm мин"));
-			return true;
+			return QTime(time/60,time%60).toString("hh час mm мин");
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: несоответствии типа входной переменной.");
 	}
-	return false;
+	return "";
 }
 
 QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
@@ -814,7 +821,7 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 			return false;
 		}
 		QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
-		ctx->thisObject().setProperty(name,sc_val);
+		eng->globalObject().setProperty(name,sc_val);
 		param_values += QString("%1 = %2, ").arg(name).arg(instruments::QScriptValueToString(sc_val));
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

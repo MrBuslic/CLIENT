@@ -186,7 +186,7 @@ public:
 	QString internalPath;
 	///Описание набора директив
 	QString description;
-	QStringList protocols;
+	//QStringList protocols;
 	///Время задержки
 	int time_delay;
 };

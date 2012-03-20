@@ -25,6 +25,17 @@ struct MyRemoteFile
 	QString dv_file;
 };
 
+struct DBFileInfo
+{
+	DBFileInfo(QString _fileName="", QString _internalPath="", QString _logFile="", QString _dvFile="")
+		:fileName(_fileName), internalPath(_internalPath), logFile(_logFile), dvFile(_dvFile)
+	{}
+	QString fileName;
+	QString internalPath;
+	QString logFile;
+	QString dvFile;
+};
+
 /**
  *!\class LogCopyThread
  *	\brief Поток загрузки файлов с удаленных компьютеров
@@ -64,7 +75,7 @@ signals:
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadFinished(QString path, QString fileName, QString log_file, QString dv_file);
+	void fileDownloadFinished(QString path, QString fileName/*, QString log_file, QString dv_file*/);
 };
 class DBStartProcess
 {
@@ -126,14 +137,8 @@ public:
 	 *	\return Результат подключения
 	 */
 	bool connectToDB(QString _replSet, QString _db, QStringList db_servers);
-	/**
-	 *	\brief Выдает список имен файлов при заданных параметрах
-	 *	\param query - запрашиваемые параметры
-	 *	\param col_name - имя коллекции
-	 *	\return Список имен файлов
-	 */
-   QStringList filesCommonName(QString col_name, const QString& query);
-   QStringList getFiles(QString col_name, const QString& query);
+  // QStringList filesCommonName(QString col_name, const QString& query);
+   QList<DBFileInfo> getFiles(QString col_name, const QString& query);
 	/**
 	 *	\brief Вставляет данные в БД
  	 *	\param col_name - имя коллекции
@@ -170,11 +175,19 @@ public:
 	 *  \return Флаг успешности выполнения операции
 	 */
 	bool removeCollection(QString col_name);
+	/**
+	 *	\brief Проверка наличия файлов
+	 *	При отсутствии файла на компьютере формируется запрос его загрузки
+	 *	с удаленного компьютера, добавившего этот файл в базу
+	 */
+	void checkFiles(const QString& col_name);
 	bool hasCollection(const QString& col_name);
 	QString getGlobalAddr()
 	{
 		return QString("%1:%2").arg(db_global_ip).arg(mongodb_port);
 	}
+	DBFileInfo getFileInfo(QString col_name, QString f_name);
+private:
 	void createArbiter(QStringList& servers);
 	int mongodb_port;
 	QString mongo_app_path;
@@ -190,12 +203,6 @@ public:
  	 *  \return Флаг успешности выполнения операции
 	 */
 	bool setCurrentCollection(QString col_name);
-	/**
-	 *	\brief Проверка наличия файлов
-	 *	При отсутствии файла на компьютере формируется запрос его загрузки
-	 *	с удаленного компьютера, добавившего этот файл в базу
-	 */
-	void checkFiles(const QString& col_name);
 	///Список путей к директориям с файлами связанными с таблицами БД
 	QMap<QString,QString> path_map;
 	//Объект принимающий сообщения об ошибках

@@ -4,56 +4,10 @@
 #include <QtGui>
 #include <QtCore>
 #include "../common_widgets/status_group.h"
+#include "../logs/logs_model.h"
 
-
-class CompareDialog : public QDialog
-{
-	Q_OBJECT
-public:
-	CompareDialog(QWidget* parent=0);
-	void setDataList(QStringList protList);
-	void setFileName(QString _fileName);
-private:
-	QString common_name;
-	QPushButton* canсel_btn;
-	QPushButton* start_comp_btn;
-	QString fileName;
-	QStandardItemModel* model;
-	QListView* view;
-public slots:
-	void startCompare();
-};
-
-class ProtocolDialog: public QDialog
-{
-	Q_OBJECT
-public:
-	ProtocolDialog(QWidget* parent=0);
-	~ProtocolDialog(){}
-	void loadData(const QString& procPath,const QString& fileName);
-	void makeTimeMap(QString date);
-private:
-	QSortFilterProxyModel* sfp_model;
-	QString prot_common_name;
-	CompareDialog* compare_dialog;
-	void setTableHeader();
-	QVariantMap m_data;
-	Status_Group* status;
-	QListView* list;
-	QStandardItemModel* list_model;
-	QStandardItemModel* status_model;
-	QLineEdit* search_field;
-	void createStatusItem(QStandardItem *parent, QStringList keys_list, QString status);
-	QStandardItem* findTreeItemChild(QStandardItem *parent, QString text);
-public slots:	
-	void changeStatus(const QModelIndex& index);
-	void makeCompareDialog();
-	void renewList(QString str);
-
-};
 class ComparePartWidget : public QWidget
 {
-	Q_OBJECT
 public:
 	ComparePartWidget(QWidget* parent = 0);
 	enum log_type {PROTOCOLS,LOGS};
@@ -62,35 +16,101 @@ public:
 		status_map = st_map;
 	}
 	void setModelData(log_type l_type, QList<QStandardItem*> data_list);
-public slots:
-	void changeStatus(const QModelIndex &index);
-	void setIndex(const QModelIndex& index);
-signals:
-	void changeRow(const QModelIndex &index);
+	void setVScrollBar(log_type l_type, QScrollBar* scroll_bar, bool visible = true);
+	void setTab(int tab_num);
+	QMap<QString, QString> getStatusValues(QString cur_time);
+	void setRow(int row);
+	QModelIndex getCurrentIndex()
+	{
+		return static_cast<QListView*>(tab_w->currentWidget())->currentIndex();
+	}
+	void createDeviceStatus(QStandardItem *parent, QStringList keys_list, QString status, bool st_flag = false, bool dev_flag = false);
+	QStandardItem* getStatusRootItem()
+	{
+		return status_model->invisibleRootItem();
+	}
+
 private:
 	QTabWidget* tab_w;
 	QListView* log_view;
 	QListView* prot_view;
 	QStandardItemModel* log_model;
 	QStandardItemModel* prot_model;
-	QTableView* status_table;
+	Status_Group* status;
 	QStandardItemModel* status_model;
 	QMap<QString,QStringList> status_map;
-	QString previous_time;
+
 };
 
-class AdvancedProtocolDialog: public QDialog
+class AdvancedCompareProtDialog: public QDialog
 {
 	Q_OBJECT
 public:
-	AdvancedProtocolDialog(QWidget* parent=0);
-	enum sides {LEFT,RIGHT};
-	void setDataToSide(QString log_fname, QString prot_fname, QString status_file, sides side);
+	AdvancedCompareProtDialog(DBFileInfo l_info, DBFileInfo r_info, QWidget* parent=0);
+	static void compareData(QList<QStandardItem*>& l_data, QList<QStandardItem*>& r_data);
 private:
+	QScrollBar* v_log_sb;
+	QScrollBar* v_prot_sb;
+	QScrollBar* v_stat_sb;
 	QList<QStandardItem*> loadLogData(QString fileName, QString start_time, QString end_time);
 	ComparePartWidget* left_side;
 	ComparePartWidget* right_side;
-	QMap<QString,QStringList> makeTimeMap(QString fileName, QString start_time, QString end_time);
-	QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_time, QString& end_time);
+	static void compareStrings(QString& l_str, QString& r_str);
+	int prev_tb_num;
+	QHBoxLayout* h_layout;
+public slots:
+	void changeTab(int tab_num);
+	void changeStatus(const QModelIndex& index);
 };
+
+class CompareDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	CompareDialog(DBFileInfo f_info, QString com_name, QWidget *parent=0);
+	void setDataList(QStringList protList);
+	void setFileName(QString _fileName);
+private:
+	AdvancedCompareProtDialog* advCompDial;
+	QString common_name;
+	QPushButton* canсel_btn;
+	QPushButton* start_comp_btn;
+	QStandardItemModel* model;
+	QListView* view;
+	DBFileInfo f_info;
+public slots:
+	void startCompare();
+};
+
+class ProtocolDialog: public QDialog
+{
+	Q_OBJECT
+public:
+	ProtocolDialog(QString fileName, QStringList prot_list, QWidget* parent=0);
+	~ProtocolDialog(){}
+	static DBFileInfo makeFilePaths(QString f_name);//, QString& internalPath, QString& log, QString& dv);
+	static QMap<QString,QStringList> makeTimeMap(QString fileName, QString start_time, QString end_time);
+	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_time, QString& end_time);
+private:
+	DBFileInfo f_info;
+	QSortFilterProxyModel* sfp_model;
+	QString f_name;
+	QMap<QString,QStringList> m_data;
+	Status_Group* status;
+	QListView* list;
+	QStandardItemModel* list_model;
+	QStandardItemModel* status_model;
+	QLineEdit* search_field;
+	QString common_name;
+	CompareDialog* compare_dialog;
+	void createStatusItem(QStandardItem *parent, QStringList keys_list, QString status);
+	QStandardItem* findTreeItemChild(QStandardItem *parent, QString text);
+	void setTreeHeader();
+public slots:	
+	void changeStatus(const QModelIndex& index);
+	void renewList(QString str);
+};
+
+
+
 #endif

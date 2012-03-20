@@ -13,8 +13,7 @@ public:
 	void updateFilesTree();
 	void setQuery(QString _query){query = _query;}
 	void removeFromQuery(QString remove_str){query.remove(remove_str);}
-	void appendPathToTree(QString fileName);
-	void appendFileToList(QString in_path, QString fileName,QString log_file,QString dv_file);
+	void appendFileToList(QString in_path, QString fileName/*,QString log_file,QString dv_file*/);
 	enum Roles {LogRole = Qt::UserRole+1, DvStatusRole, InPathRole};
 	QModelIndex getCurrentTreeMI()
 	{
@@ -22,6 +21,12 @@ public:
 	}
 	void filterProtList(QDateTime startDT,QDateTime endDT);
 	void renewProtListWithName(QString name);
+	void clearProtList()
+	{
+		prot_list_model->clear();
+	}
+	//void makeAdvanceCompare(QString text);
+	QStringList getCurrentProtocols();
 private:
 	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	QString query;
@@ -33,5 +38,7 @@ private:
 	QStandardItemModel* prot_list_model;
 	///Главное окно
 	QWidget* host_widget;
-	void addItemToProtocolList(QString protocolFile, QString logFile, QString dvStatusFile);
+	void addItemToProtocolList(QString protocolFile/*, QString logFile, QString dvStatusFile*/);
+	void getFileNamesByIndex(const QModelIndex& ind, QString& prot, QString& log, QString& dv_file);
+	void appendPathToTree(QStringList path_list);
 };

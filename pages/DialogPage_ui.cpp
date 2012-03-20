@@ -37,7 +37,6 @@ void DialogPage_ui::setUpDialog()
 	modules_list_model = new QStandardItemModel;
 	modules_list = new QListView();
 	modules_list->setModel(modules_list_model);
-	setModulesListMode(QListView::IconMode);
 	modules_list->setMovement(QListView::Static);
 	//modules_list->setWordWrap(true);
     modules_list->setFont(instruments::firstFont());
@@ -47,12 +46,8 @@ void DialogPage_ui::setUpDialog()
 	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
 	searchEdit->setToolTip("Панель поиска директив.");
 
-	chg_listview_mode_btn = new QPushButton("Сменить вид");
-	chg_listview_mode_btn->setFixedWidth(110);
-
 	QWidget* cwidget = new QWidget();
 	QHBoxLayout* c_layout = new QHBoxLayout(cwidget);
-	c_layout->addWidget(chg_listview_mode_btn);
 	c_layout->addWidget(searchEdit);
 	c_layout->setMargin(0);
 	c_layout->setSpacing(0);
@@ -136,7 +131,6 @@ void DialogPage_ui::setUpDialog()
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange()));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),host_widget,SLOT(showTable(com_param*,QVariant,QString)));
-	QObject::connect(chg_listview_mode_btn,SIGNAL(clicked()),host_widget,SLOT(changeModulesListMode()));
 }
 void DialogPage_ui::set_param_header()
 {
@@ -195,18 +189,6 @@ void DialogPage_ui::makeModulesListItem(QString text,QString icon_path)
 		tmp_item->setIcon(QIcon(icon_path));
 	tmp_item->setToolTip(tmp_item->text());
 	modules_list_model->appendRow(tmp_item);
-}
-void DialogPage_ui::setModulesListMode(QListView::ViewMode mode)
-{	
-	int icon_size = -1,grid_size = -1;
-	modules_list->setViewMode(mode);
-	if(mode==QListView::IconMode)
-	{
-		icon_size = 40;
-		grid_size = 120;
-	}
-	modules_list->setIconSize(QSize(icon_size, icon_size));
-	modules_list->setGridSize(QSize(grid_size, grid_size));
 }
 
 //обновление списка

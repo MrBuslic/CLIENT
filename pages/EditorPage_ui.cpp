@@ -394,18 +394,7 @@ bool EditorPage_ui::save()
 
 bool EditorPage_ui::saveAs()
 {
-	bool flag = true;
-	QString fileName;
-	while(flag)
-	{
-		fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", QCoreApplication::applicationDirPath()+"/processes", "Файлы ИОК(*.js);;Все файлы(*.*)");
-		flag = fileName.contains("+");
-		if(flag)
-		{
-			QFile::remove(fileName);
-			QMessageBox::warning(0,"Ошибка сохранения", "Запрещен ввод символа \"+\" в имени файла.");
-		}
-	}
+	QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", instruments::getProcessDirPath(), "Файлы ИОК(*.js);;Все файлы(*.*)");
     if (fileName.isEmpty())
         return false;
     filenames[cur_editor] = strippedName(fileName);

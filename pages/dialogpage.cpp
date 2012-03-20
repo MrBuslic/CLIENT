@@ -357,13 +357,6 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 	return QWidget::eventFilter(obj, ev);
 }
 
-void DialogPage::changeModulesListMode()
-{
-	QListView::ViewMode mode(QListView::IconMode);
-	if(ui.currentModulesListMode() == QListView::IconMode)
-		mode = QListView::ListMode;
-	ui.setModulesListMode(mode);
-}
 void DialogPage::shiftCommands(int old_ind, int new_ind)
 {
 	commandQueue.insert(new_ind,commandQueue[old_ind]);

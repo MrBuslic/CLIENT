@@ -12,8 +12,6 @@
 
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
-///Тип таблица связи числового значения и строки
-typedef QMultiMap<int,QString> int_map;
 /**
  *!\class InDialog
  *	\brief Диалоговое окно ввода окно для ввода данных
@@ -76,11 +74,6 @@ public:
 	*/
 	void enableChosenModel();
 	/**
-	*	\brief Функция выдачи пути к директории с протоколами ИОК
-	*	\return Путь к директории с протоколами ИОК
-	*/
-	QString getProtocolsDirPath(){return protocolpath;}
-	/**
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
@@ -142,7 +135,7 @@ public:
 	*	\param processPath - полное имя процесса
 	*	\param protocolName - имя протокола
 	*/
-	void addProtocolToTree(const QString& processPath, const QString& protocolName);
+	void addProtocolToTree(const QString& processPath, QString shortTime, QString prot_res);
 	/**
 	*	\brief Возвращает количество строк таблицы очереди директив
 	*	\return Количество строк таблицы
@@ -208,13 +201,14 @@ public:
 	*	\return Процесс
 	*/
 	boost::shared_ptr<Process> findProcessByPath(QString processPath);
+	enum Roles {InPathRole = Qt::UserRole+1};
+	enum DataTypes {DIR = 0, JSFILE, LOG};
 private:
+	QSettings tmp_settings;
 	///Обновление дерева
 	QStandardItem* updateItem;
-	///Таблица связи времени окончания исполнения командного файла с его протоколом
-	int_map rli_list;
-	///Окно просмотра протоколов ИОК
-	ProtocolDialog* process_dialog;
+	///Таблица связи внутреннего пути с именем протокола
+	QMultiMap<QString, QString> rli_list;
     ///Модель элементов списка модулей
 	QStandardItemModel* recent_list_model;
 	///Модель элементов дерева модулей
@@ -247,7 +241,7 @@ private:
 	*	\param process - процесс
 	*	\param protocolName - имя протокола
 	*/
-	void makeProtocol(QStandardItem* parentItem, Process* process,QString protocolName);
+	void makeProtocol(QStandardItem* parentItem, QString text);
 	/**
 	*	\brief Поиск элемента процесса (по внутреннему пути) в списке ИОК
 	*	\param internalPath - внутреннй путь
@@ -255,12 +249,6 @@ private:
 	*	\return Элемент процесса в списке ИОК
 	*/
 	QStandardItem* getItemByProcessInternalPath(QStringList internalPath,QStandardItem* parentItem);
-	/**
-	*	\brief Функция выдачи внутреннего пути по индексу в модели
-	*	\param index - ссылка на индекс в модели средства отображения
-	*	\return Внутреннего путь в списке ИОК
-	*/
-	QString makeInternalPathByModelIndex(const QModelIndex& index);
 	/**
 	*	\brief Рекурсивная функция чтения командных файлов из директории и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории
