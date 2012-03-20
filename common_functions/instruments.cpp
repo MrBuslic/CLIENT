@@ -355,7 +355,10 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 		result = str_val.toDouble(&isValid);
 		if(!isValid)
 		{
-			result = str_val.toInt(&isValid);
+			QRegExp rx("^[0][x].*");
+			int base; 
+			rx.exactMatch(str_val) ? base =	16 : base = 10;
+			result = str_val.toInt(&isValid, base);
 			if(!isValid)
 				result = eng->newVariant(val);
 		}
