@@ -41,7 +41,6 @@ int main(int argc, char *argv[])
 	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
 	QString srv_addr = mon_set_rus.value("IP_srv").toString();
 	QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
-	QString arbiter_addr = mon_set_rus.value("IP_arb").toString();
 
 	/*Запускает 3 потока:
 	 * 1) поток атоматического режима
@@ -50,8 +49,8 @@ int main(int argc, char *argv[])
 	 */
 	if(argc != 3)
 	{
-		ITCObject::Instance().writeServerConnectParam("");//Для отладки
-		ITCObject::Instance().writeServer2ConnectParam("");//Для отладки
+		ITCObject::Instance().writeServerConnectParam(srv_addr);//Для отладки
+		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);//Для отладки
 	}
 	else
 	{
