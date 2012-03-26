@@ -11,9 +11,8 @@
 
 QString instruments::displayString(const QString& str)
 {
-    bool isValid;
-    int base;
-    QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) ? base = 16 : base = 10;
+    int base = QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) ? 16 : 10;
+	bool isValid = false;
     str.toInt(&isValid,base);
     if(isValid||QRegExp("^\\d+\\.\\d+$").exactMatch(str))
        return str;
@@ -433,7 +432,23 @@ void instruments::makeDefaultClientSettings()
 		QSettings client_settings(getClientSettingsFilePath(),QSettings::IniFormat);
 		client_settings.setIniCodec("UTF-8");
 		client_settings.setValue("database/db_port",27017);
-		client_settings.setValue("database/mongo_path","C:/Program Files/MongoDB");
-		client_settings.setValue("database/db_path","C:/Program Files/MongoDB/data/db");
+		client_settings.setValue("database/mongo_path","%COMMONPROGRAMFILES%/MongoDB");
+		client_settings.setValue("database/db_path","%COMMONPROGRAMFILES%/MongoDB/data/db");
 		client_settings.sync();
 }
+QString instruments::getCurDT()
+{
+	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
+}
+/*QString instruments::unicodeStrFromConsole()
+{
+	std::string str;
+	std::cin >> str;
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	return codec->toUnicode(str.c_str());
+}*/
+/*void instruments::strToConsole(QString str)
+{
+	QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	printf(codec->fromUnicode("\n"+str));
+}*/

@@ -8,6 +8,7 @@ QT += sql
 
 CONFIG += qaxcontainer
 
+
 TYPELIBS = Server/TLB/comapp.tlb \
 		   Server/TLB/comapp2.tlb
 
@@ -52,7 +53,8 @@ HEADERS  = 	AppServer.h \
 			pages/archivepage.h \
 			pages/ArchivePage_ui.h \
 			DBMS/DBMClass.h \
-			rowDDTableView.h
+			rowDDTableView.h \
+			scriptExecutor.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \

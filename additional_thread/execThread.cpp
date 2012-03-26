@@ -5,6 +5,50 @@
 #include "../mod_testing/init_dialog.h"
 #include "../xmlreader/myxmlreader.h"
 #include <QScriptContextInfo>
+#include <QScriptEngineAgent>
+
+class MyAgent : public QScriptEngineAgent
+{
+public:
+	MyAgent(QScriptEngine* eng) :QScriptEngineAgent(eng){}
+void functionEntry(qint64 scriptId ) 
+{
+	if (scriptId != -1)
+	{
+		QScriptContextInfo* ctx = new QScriptContextInfo(engine()->currentContext());
+		QString hhh = QString::number(scriptId);
+		QString hhh2 = QString::number(ctx->scriptId());
+		id_func = scriptId;
+		engine();
+	}
+
+		 //engine()->globalObject()
+}
+void contextPush()
+{
+	QString hh = engine()->currentContext()->toString();
+	cont_list.push_back(hh);
+}
+void contextPop()
+{
+	QString hh = engine()->currentContext()->toString();
+	cont_list.pop_back();
+}
+
+void functionExit(qint64 scriptId, const QScriptValue & returnValue)
+{
+	QScriptContext* ctx = engine()->currentContext();
+	QScriptContextInfo info(ctx);
+	QString h = info.fileName();
+	QString hh = info.functionName();
+	QString jj = ctx->toString();
+	QString jh = returnValue.toString();
+	QString jjf = "dsd";
+}
+private:
+	qint64 id_func;
+	QStringList cont_list;
+};
 
 MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
 {
@@ -86,6 +130,12 @@ void mainExecThread::run()
 					//////////////////////////////////////////////////////////////////
 					while(srv->isNull())
 					{
+						if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+						{
+							LOGSMODEL::Instance().strToTestFile("Первый сервер недоступен");
+							ask_code = 2;
+							break;
+						}
 						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"сервер"));
 						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						
@@ -116,6 +166,11 @@ void mainExecThread::run()
 						//////////////////////////////////////////////////////////////////
 						while(srv2->isNull())
 						{
+							if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+							{
+								LOGSMODEL::Instance().strToTestFile("Второй сервер недоступен");
+								break;
+							}
 							QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"вторым сервер"));
 							WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 						
@@ -138,31 +193,38 @@ void mainExecThread::run()
 					slotObject slot_obj;
 					if(srv->isNull())
 					{
-						LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
-						LOGSMODEL::Instance().Init(QStringList());
+						QString msg = "Сервер не доступен. Работа только с локальной базой данных.";
+						LOGSMODEL::Instance().addProtocol(msg);
+						if(!LOGSMODEL::Instance().isConsoleMode())//Если графический режим запускаем базу
+							LOGSMODEL::Instance().Init(QStringList());
 					}
 					else
 					{
-						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-						connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,				 SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
-
 						connect(srv.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 						connect(srv.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
 						connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
 
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
-
-						//Передача IP клиента серверу для репликации БД
-						srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
-					
-						connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-	
-						LOGSMODEL::Instance().Init(srv->get_client_IP_list());
 						
-
 						srv_doc = srv->generateDocumentation();
-						//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
+						
+						if(!LOGSMODEL::Instance().isConsoleMode())
+						{
+							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,	SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+							//Передача IP клиента серверу для репликации БД
+							srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
+					
+							connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
+	
+							LOGSMODEL::Instance().Init(srv->get_client_IP_list());
+
+							//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
+						}
+						else
+							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
+							
 						if(flag = srv->connect_to_monitor())
 						{
 							ITCObject::Instance().setModules(srv->Modules());
@@ -218,7 +280,7 @@ void mainExecThread::run()
 						ITCObject::Instance().setDepModules(first_list);
 					}
 
-					ITCObject::Instance().acceptConnectionToServer(srv->isNull()||srv2->isNull());
+					ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
 				}
 				break;
 				case mth_exe_mode::TEST_MODULES:
@@ -408,10 +470,11 @@ void AutoExecThread::run()
 	fs_map.insert("ПРЕОБРАЗОВАТЬ",	AutoExecThread::convertTime);
 	fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		AutoExecThread::storeVars);
+
 	
 	//Ждем окончания чтения XML с директивами и получаем список директив
 	////////////////////////////////////////////////////////////////////////
-	WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
+	//WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 	com_map = XMLReader::Instance().getCommands();
 	////////////////////////////////////////////////////////////////////////
 	//Чтение списка счетчиков наработки
@@ -441,7 +504,7 @@ void AutoExecThread::run()
 		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 		
 		QScriptEngine local_engine;
-
+		//local_engine.setAgent(new MyAgent(&local_engine));*
 		if(!flag) break;
 		if(!debug) 
 			setEngine(&local_engine);
@@ -475,7 +538,6 @@ void AutoExecThread::restartLC()
 void AutoExecThread::stopThread()
 {
 	flag = false;
-	delete vars_settings;
 	SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
@@ -553,7 +615,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
 		return false;
 	}
-	evaluateFile(ITCObject::Instance().getAutoExecThread().getCurPath()+"/"+ctx->argument(0).toString()+".js");
+	evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()));
 
 	return true;
 }
@@ -569,9 +631,8 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	if(n<2||n>3)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 минимальное количество 2 без условия и 3 с условием)").arg(n));
-		return false;
-	}
-
+		return false;  
+	}        
 	QString text = ctx->argument(0).toString();
 	QString name = ctx->argument(1).toString();
 	
@@ -583,6 +644,11 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		 reg_limit = ctx->argument(2).toString();
 
 	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\",\"%3\")").arg(text).arg(name).arg(reg_limit));
+	if(LOGSMODEL::Instance().isConsoleMode())
+	{
+		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
+		return false;
+	}
 	/* Вызов окна ввода данных и ожидание ввода данных пользователем.
 	 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
 	 */
@@ -607,6 +673,11 @@ QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 
 QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
+	if(LOGSMODEL::Instance().isConsoleMode())
+	{
+		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
+		return false;
+	}
 	QVariantMap lc_map	= ITCObject::Instance().getAutoExecThread().getAutoModeLC();
 	QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
 	
@@ -634,6 +705,11 @@ void AutoExecThread::evaluateFile(QString fileName)
 
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 {
+	if(LOGSMODEL::Instance().isConsoleMode())
+	{
+		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора перехода в диалоговый режим в консольном режиме.");
+		return false;
+	}
 	if(ITCObject::Instance().getAutoExecThread().isDebug())
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
@@ -645,9 +721,13 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
 {
-	ITCObject::Instance().getAutoExecThread().getEngine()->clearExceptions();
-	ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
-
+	if(LOGSMODEL::Instance().isConsoleMode())
+		LOGSMODEL::Instance().strToTestFile("Оператор окончания процесса (остановки исполнения очереди) в консольном режиме игнорируется.");
+	else
+	{
+		ITCObject::Instance().getAutoExecThread().getEngine()->clearExceptions();
+		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+	}
 	return true;
 }
 

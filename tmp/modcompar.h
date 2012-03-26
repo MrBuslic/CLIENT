@@ -44,12 +44,14 @@ private:
 *	\brief Параметр директивы
 */
 
-class com_param
+struct com_param
 {
 public:
 	///Конструктор класса com_param
 	com_param(){
 		key = false;
+		left_include = true;
+		right_include = true;
 		rightlimit = "";
 		leftlimit = "";
 		step = "";
@@ -74,8 +76,12 @@ public:
 	QStringList fix_values;
 	///Описание параметра
 	QString description;
+	///Флаг включения нижнего предела
+	bool left_include;
 	///Нижний предел значения параметра
 	QString leftlimit;
+	///Флаг включения верхнего предела
+	bool right_include;
 	///Верхний предел значения параметра
 	QString rightlimit;
 	///Шаг значения параметра
@@ -94,7 +100,7 @@ public:
 *!\class Command
 *	\brief Директива
 */
-class Command
+struct Command
 {
 public:
 	///Конструктор класса Command
@@ -110,7 +116,7 @@ public:
 	///Заголовок директивы
 	QString header;
 	///Список параметров
-	QList<com_param*> params;;
+	QList<com_param*> params;
 };
 
 /**
@@ -118,7 +124,7 @@ public:
 *	\brief Модуль
 *   Используется в диалоговом режиме
 */
-class Module
+struct Module
 {
 public:
 	Module(){}
@@ -154,7 +160,7 @@ public:
 *	\brief Исполнительная директива со значениями параметров и временем задержки
 *   Используется в диалоговом режиме
 */
-class CCommand
+struct CCommand
 {
 public:
 	///Конструктор класса CCommand
@@ -174,7 +180,7 @@ public:
 *	\brief Набор директив
 *   Используется в автоматическом режиме
 */
-class Process
+struct Process
 {
 public:
 	///Конструктор класса Process
@@ -196,7 +202,7 @@ public:
 *	\brief Исполнительный набор директив со значениями параметров и временем задержки
 *   Используется в автоматическом режиме
 */
-class CProcess
+struct CProcess
 {
 public:
 	///Конструктор класса CProcess

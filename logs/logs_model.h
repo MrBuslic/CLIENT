@@ -32,24 +32,7 @@ public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
-	~Logs_Model()
-	{
-		timer->stop();
-		delete timer;
-
-		saveLogsToFile();
-		log_file->close();
-		delete log_file;
-
-		saveProtocolsToFile();
-		protocol_file->close();
-		delete protocol_file;
-
-		status_file->close();
-		delete status_file;
-
-		delete db;
-	};
+	~Logs_Model();
 	/**
 	 *	\brief Инициализация подключения к БД
 	 *
@@ -114,7 +97,7 @@ public:
 	*	\brief Возвращает тип выводимых сообщений 
 	*	\return Тип выводимых сообщений
 	*/
-	bool getProtocolType();
+	int getProtocolType();
 	/**
 	*	\brief Останавливает выдачу сообщений на экран
 	*	\param _paused - флаг паузы
@@ -150,6 +133,17 @@ public:
 	{
 		return QFileInfo(log_file->fileName()).fileName();
 	}
+	bool isConsoleMode()
+	{
+		return consoleMode;
+	}
+	QString getTestPath()
+	{
+		return test_path;
+	}
+	void setConsoleMode(bool enable);
+	void strToTestFile(QString str);
+	enum protTypes{LOGS,PROTOCOLS};
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
@@ -168,9 +162,9 @@ public slots:
 	void clearLogs();
 	/**
 	*	\brief Смена типа выводимых сообщений
-	*	\param enable - флаг выставления выводимых сообщений из протокола(true - протокол,false - журнал)
+	*	\param prot_type - флаг выставления выводимых сообщений из протокола(true - протокол,false - журнал)
 	*/
-	void setProtocolType(bool enable);
+	void setProtocolType(int prot_type = LOGS);
 	/**
 	*	\brief Сохранение сообщений журнала в файл
 	*/
@@ -199,11 +193,14 @@ public slots:
 private:
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QMutex pause_mutex;
+	QString test_path;
+	bool consoleMode;
 	QString db_addr;
 	DBMClass* db;
 	QDateTime start_date_time;
 	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
 	DecodeX4Vector msg_decoding_mask;
+	QFile* test_file;
 	//Файл содержащий информацию об изменении состояний устройств
 	QFile* status_file;
 	///Общее количество строк протокола
@@ -228,8 +225,8 @@ private:
 	QStringList protocols;
 	///Настройки режима фильтрации
 	QSettings filters_settings;
-	///Тип выводимых сообщений (true - Протокол, false - Журнал)
-	bool protocolType;
+	///Тип выводимых сообщений
+	protTypes protocolType;
 	///Файлы для хранения создаются при каждом запуске программы с временной меткой запуска
 	///Файл для хранения сообщений журнала
 	QFile* log_file;

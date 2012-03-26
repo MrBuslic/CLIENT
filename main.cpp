@@ -5,20 +5,21 @@
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
 #include "xmlreader/myxmlreader.h"
+#include <boost/regex.hpp>
+#include <boost/program_options.hpp>
+#include "scriptExecutor.h"
 
 int main(int argc, char *argv[])
 {
 
 	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
-
 	QApplication app(argc, argv);
 
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-
 	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); //Убивает пошаговую отладку О_О -____- 
+
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	//Чтение версии клиента из файла
@@ -36,17 +37,82 @@ int main(int argc, char *argv[])
 
 	if(!QFile::exists(instruments::getClientSettingsFilePath()))
 		instruments::makeDefaultClientSettings();
-
 	/////////////////////////////////////////////////////////////////
+
+	//Чтение и разбор списка директив из файла
+	////////////////////////////////////////////////////////////
+	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
+	////////////////////////////////////////////////////////////
+
+	namespace po = boost::program_options;
+	po::options_description desc("Options");
+
+	desc.add_options()
+		("help,h","Помощь")
+		("run,r", po::value<std::vector<std::string>>()->multitoken(),"запуск ИОКов")
+		("local,l", "запуск");
+	po::variables_map vm;
+	po::store(po::parse_command_line(argc,argv,desc), vm);
+	po::notify(vm);
+
+	if(vm.count("help"))
+	{
+		std::cout << desc << std::endl;
+		return 0; 
+	}
+	if(vm.count("run"))
+	{
+		LOGSMODEL::Instance().setConsoleMode(true);
+
+		QString err_str = "";
+		if(!XMLReader::Instance().openFile(fileName, err_str))
+			LOGSMODEL::Instance().strToTestFile(err_str);
+		else
+		{
+			ITCObject::Instance().startThreads();
+			ITCObject::Instance().getAutoExecThread().setDebug(false);
+			std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
+			ITCObject::Instance().setConnectToServer();
+			while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
+			{
+				QApplication::processEvents();
+				Sleep(50);//todo В настройки
+			}
+			if(ITCObject::Instance().getServerConnectionResult())
+			{
+				CommandExecutor comexecutor;
+
+				foreach(std::string f_name, files_vect)
+				{
+					QTextCodec* codec = QTextCodec::codecForName("CP1251");
+					comexecutor.start(codec->toUnicode(f_name.c_str()),LOGSMODEL::Instance().getTestPath());
+					while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
+					{
+						QApplication::processEvents();
+						Sleep(50);
+					}
+				}
+			}
+			ITCObject::Instance().stopThreads();
+		}
+		return 0;
+	}
+
+
+	QString err_str = "";
+	if(!XMLReader::Instance().openFile(fileName, err_str))
+	{
+		QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив!", err_str, QMessageBox::Ok);
+		msg.setFont(instruments::firstFont());
+		msg.exec();
+		return 0;
+	}
+
 	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
 	QString srv_addr = mon_set_rus.value("IP_srv").toString();
 	QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
 
-	/*Запускает 3 потока:
-	 * 1) поток атоматического режима
-	 * 2) поток диалогового режима
-	 * 3) поток исполнения директив
-	 */
+
 	if(argc != 3)
 	{
 		ITCObject::Instance().writeServerConnectParam(srv_addr);//Для отладки
@@ -54,68 +120,71 @@ int main(int argc, char *argv[])
 	}
 	else
 	{
-		ITCObject::Instance().writeServerConnectParam(argv[1]);
-		//ITCObject::Instance().writeServer2ConnectParam(argv[2]);
+		ITCObject::Instance().writeServerConnectParam(srv_addr);
+		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
 	}
-
-	//ITCObject::Instance().writeArbiterAddress("172.16.0.120:27017");//ТЕСТ БД
-
-	ITCObject::Instance().startThreads();
-	//Отображение подключения сервера
-	/////////////////////////////////////////////////////
-	MyLoadImage img;
-	QObject::connect(&ITCObject::Instance(),SIGNAL(askReconnect(int*,QString)),&img,SLOT(slotAskReconnect(int*,QString)));
-	QObject::connect(&ITCObject::Instance(),SIGNAL(userAccept(bool*,QString)),&img,SLOT(slotQueryOption(bool*,QString)));
-	img.setLabelText(" Поиск сервера...");
-
-	img.show();
-	/////////////////////////////////////////////////////
-
+	
 	//Установка отображения начального состояния устройств
 	MKPASTATE::Instance().defaultData();
 
-	//Попытка подключения к серверам и ожидание ответа
-	//////////////////////////////////////////////////////
-	ITCObject::Instance().setConnectToServer();
-
-	while(!ITCObject::Instance().isConnectedToServer())
+	//В локальном режиме исполнение запрещено
+	if(vm.count("local") == 0)
 	{
-		QApplication::processEvents();
-		Sleep(50);//todo В настройки
-		if(ITCObject::Instance().getMainExecThread()->isFinished())
-			return 0;
-	}
-	//////////////////////////////////////////////////////
-
-	img.close();
-
-	bool has_devices = ITCObject::Instance().hasDevices();
-
-	if( ITCObject::Instance().getServerConnectionResult() && !has_devices)
-		QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
+		/*Запускает 3 потока:
+		 * 1) поток атоматического режима
+		 * 2) поток диалогового режима
+		 * 3) поток исполнения директив
+		 */
+		ITCObject::Instance().startThreads();
 	
-	if(has_devices)
+		//Отображение подключения сервера
+		/////////////////////////////////////////////////////
+		MyLoadImage img;
+		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*,QString)), &img, SLOT(slotAskReconnect(int*,QString)));
+		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(bool*,QString)),  &img, SLOT(slotQueryOption(bool*,QString)));
+		img.setLabelText(" Поиск сервера...");
+
+		img.show();
+		/////////////////////////////////////////////////////
+
+		//Попытка подключения к серверам и ожидание ответа
+		//////////////////////////////////////////////////////
+		ITCObject::Instance().setConnectToServer();
+
+		while(!ITCObject::Instance().isConnectedToServer())
+		{
+			QApplication::processEvents();
+			Sleep(50);//todo В настройки
+			if(ITCObject::Instance().getMainExecThread()->isFinished())
+				return 0;
+		}
+		//////////////////////////////////////////////////////
+
+		img.close();
+
+		bool has_devices = ITCObject::Instance().hasDevices();
+
+		if(!ITCObject::Instance().getServerConnectionResult() && !has_devices)
+			QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
+	
+		if(has_devices)
+		{
+			//Вызов диалога инициализации устройств МКПА
+			init_dialog init;
+			init.setWindowTitle(title);
+			if(init.exec() == QDialog::Rejected)
+				return 0;
+
+			if(!MKPASTATE::Instance().isTested())
+				QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+		}
+	}
+	else
 	{
-		//Вызов диалога инициализации устройств МКПА
-		init_dialog init;
-		init.setWindowTitle(title);
-		if(init.exec() == QDialog::Rejected)
-			return 0;
-
-		if(!MKPASTATE::Instance().isTested())
-			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+		LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
+		LOGSMODEL::Instance().Init(QStringList());
+		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
-
-	//Чтение и разбор списка директив из файла
-	////////////////////////////////////////////////////////////
-	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
-	QString error_str = XMLReader::Instance().openFile(fileName);
-	if(QString("SUCCESS!")!= error_str)
-		QMessageBox::critical(0,"Ошибка загрузки списка директив!",error_str,QMessageBox::Ok);
-	
-	//Поток исполнения ждет пока не будет прочтен ХМЛ файл
-	SetEvent(ITCObject::Instance().autoThreadExec);
-	
 	////////////////////////////////////////////////////////////
 	
 	Q_INIT_RESOURCE(configdialog);

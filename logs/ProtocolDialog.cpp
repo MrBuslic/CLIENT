@@ -472,6 +472,7 @@ AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileIn
 	right_side->setStatusMap(ProtocolDialog::makeTimeMap(l_info.dvFile, r_st_time, r_end_time));
 
 	v_log_sb->hide();
+	changeStatus(left_side->getCurrentIndex());
 }
 void AdvancedCompareProtDialog::changeTab(int tab_num)
 {
@@ -529,42 +530,6 @@ QList<QStandardItem*> AdvancedCompareProtDialog::loadLogData(QString fileName, Q
 	}
 	return ret_list;
 }
-
-/*void AdvancedCompareProtDialog::setData(QString l_log, QString l_prot, QString l_status, QString r_log, QString r_prot, QString r_status)
-{
-	
-	QString l_st_time = "";
-	QString l_end_time = "";
-
-	QString r_st_time = "";
-	QString r_end_time = "";
-
-
-	QList<QStandardItem*> l_prot_list = ProtocolDialog::loadProtocolData(l_prot, l_st_time, l_end_time);
-	QList<QStandardItem*> r_prot_list = ProtocolDialog::loadProtocolData(r_prot, r_st_time, r_end_time);
-	compareData(l_prot_list, r_prot_list);
-	
-	left_side->setModelData(ComparePartWidget::PROTOCOLS, l_prot_list);
-	right_side->setModelData(ComparePartWidget::PROTOCOLS, r_prot_list);
-	left_side->setVScrollBar(ComparePartWidget::PROTOCOLS, v_prot_sb, false);
-	right_side->setVScrollBar(ComparePartWidget::PROTOCOLS, v_prot_sb);
-
-	QList<QStandardItem*> l_log_list = loadLogData(l_log, l_st_time, l_end_time);
-	QList<QStandardItem*> r_log_list = loadLogData(r_log, r_st_time, r_end_time);
-	compareData(l_log_list, r_log_list);
-
-	left_side->setModelData(ComparePartWidget::LOGS, l_log_list);
-	right_side->setModelData(ComparePartWidget::LOGS, r_log_list);
-	
-	left_side->setVScrollBar(ComparePartWidget::LOGS, v_log_sb, false);
-	right_side->setVScrollBar(ComparePartWidget::LOGS, v_log_sb);
-
-	left_side->setStatusMap(ProtocolDialog::makeTimeMap(l_status, l_st_time, l_end_time));
-	right_side->setStatusMap(ProtocolDialog::makeTimeMap(r_status, r_st_time, r_end_time));
-
-	v_log_sb->hide();
-
-}*/
 
 void AdvancedCompareProtDialog::compareData(QList<QStandardItem*>& l_data, QList<QStandardItem*>& r_data)
 {

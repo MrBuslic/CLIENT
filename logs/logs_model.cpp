@@ -5,9 +5,10 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										addedProtocolsCount(0),limitVirtualRows(1000),
 										paused(false),protocol_global_row_count(0),
 										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
-										log_global_row_count(0),
-
-										start_date_time(QDateTime::currentDateTime())
+										log_global_row_count(0), 
+										protocolType(PROTOCOLS),
+										start_date_time(QDateTime::currentDateTime()),
+										consoleMode(false)
 
 {
 	DeviceMsgReader device_msg_reader;
@@ -18,25 +19,27 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 	
-	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss.txt");
+	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
 	QDir appDir(QCoreApplication::applicationDirPath());
 	QString st_log_dir = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
+	
 	if(!appDir.exists(st_log_dir))
 		appDir.mkpath(st_log_dir);
+
 	status_file = new QFile(QString("%1/%2%3").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")).arg("_statusLog.txt"));
 	status_file->open(QIODevice::Append | QIODevice::Text);
 
 	if(!appDir.exists(instruments::logsPath()))
 		appDir.mkpath(instruments::logsPath());
 	
-	log_file = new QFile(QString("%1/%2/Журнал %3").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
+	log_file = new QFile(QString("%1/%2/Журнал %3.txt").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
 	log_file->open(QIODevice::Append | QIODevice::Text);
 
-	protocol_file = new QFile(QString("%1/%2/Протокол %3").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
+	protocol_file = new QFile(QString("%1/%2/Протокол %3.txt").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
-
-	protocolType = true;
+	
+	test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
 	filters_settings.setIniCodec("UTF-8");
 	if(!QFile::exists(filters_settings.fileName()))
@@ -50,13 +53,33 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	timer->setInterval(30000);
 	timer->start();
 };
+Logs_Model::~Logs_Model()
+{
+	timer->stop();
+	delete timer;
 
+	saveLogsToFile();
+	log_file->close();
+	delete log_file;
+
+	saveProtocolsToFile();
+	protocol_file->close();
+	delete protocol_file;
+
+	status_file->close();
+	delete status_file;
+	if(consoleMode)
+	{
+		test_file->close();
+		delete test_file;
+	}
+};
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
 	if(paused)
-		return protocolType ? pause_protocols.count() : pause_logs.count();
+		return (protocolType == PROTOCOLS) ? pause_protocols.count() : pause_logs.count();
 	else
-		return protocolType ? protocols.count() : logs.count();
+		return (protocolType == PROTOCOLS) ? protocols.count() : logs.count();
 }
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
@@ -65,9 +88,9 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 		return QVariant();
 	
 	if(paused)
-		return protocolType ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
+		return (protocolType == PROTOCOLS) ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
 	else
-		return protocolType ? protocols.at(index.row()) : logs.at(index.row());
+		return (protocolType == PROTOCOLS) ? protocols.at(index.row()) : logs.at(index.row());
 }
 
 void Logs_Model::saveLogsToFile()
@@ -84,7 +107,29 @@ void Logs_Model::saveProtocolsToFile()
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	mutex.unlock();
 }
-
+void Logs_Model::setConsoleMode(bool enable)
+{
+	consoleMode = enable;
+	if(enable)
+	{
+		QDir appDir(QCoreApplication::applicationDirPath());
+		if(!appDir.exists(test_path))	
+			appDir.mkpath(test_path);
+			
+		test_file = new QFile(QString("%1/Запуск.txt").arg(test_path));
+	 	test_file->open(QIODevice::Append | QIODevice::Text);
+	}
+	else
+		test_file->close();
+}
+void Logs_Model::strToTestFile(QString str)
+{
+	if(consoleMode)
+	{
+		QTextStream out(test_file);
+		out << str+"\n";
+	}
+}
 void Logs_Model::addLog(const QString& value)
 {
 	pause_mutex.lock();
@@ -95,7 +140,7 @@ void Logs_Model::addLog(const QString& value)
 	log_global_row_count++;
 	addedLogsCount++;
 	QString tmp_str(QString::number(log_global_row_count)+":  ");
-	log_file->write(QString("\n"+tmp_str+value).toLocal8Bit());
+	log_file->write(QString(tmp_str+value+"\n").toUtf8());
 	if(addedLogsCount==limitVirtualRows)
 	{
 		addedLogsCount =0;
@@ -146,7 +191,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 		}
 		else
 			tmp_str += itr->toString();
-		log_file->write(QString("\n" + tmp_str).toLocal8Bit());
+		log_file->write(QString(tmp_str+"\n").toUtf8());
 		if(addedLogsCount == limitVirtualRows)
 		{
 			addedLogsCount = 0;
@@ -172,7 +217,10 @@ void Logs_Model::addProtocol(const QString& value)
 	protocol_global_row_count++;
 	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
 	addedProtocolsCount++;
-	protocol_file->write(QString("\n"+tmp_str+value).toLocal8Bit());
+	QString line = QString("%1%2\n").arg(tmp_str).arg(value);
+	if(consoleMode)
+		LOGSMODEL::Instance().strToTestFile(line);
+	protocol_file->write(line.toUtf8());
 	if(addedProtocolsCount==limitVirtualRows)
 	{
 		addedProtocolsCount = 0;
@@ -233,7 +281,7 @@ void Logs_Model::clearLogs()
 {
 	emit layoutAboutToBeChanged(); 
 
-	if(protocolType)
+	if(protocolType == PROTOCOLS)
 	{	
 		saveProtocolsToFile();
 		protocols.clear();
@@ -247,14 +295,14 @@ void Logs_Model::clearLogs()
 	emit layoutChanged();
 }
 
-void Logs_Model::setProtocolType(bool enable)
+void Logs_Model::setProtocolType(int prot_type)
 {
 	emit layoutAboutToBeChanged();
-	protocolType = enable;
+	protocolType = (prot_type == PROTOCOLS) ? PROTOCOLS : LOGS;
 	emit layoutChanged();
-	emit typeChanged(enable);
+	emit typeChanged(prot_type);
 }
-bool Logs_Model::getProtocolType()
+int Logs_Model::getProtocolType()
 {
 	return protocolType;
 }

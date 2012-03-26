@@ -79,40 +79,36 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		int base;
 		instruments::setKeyBoardLanguage("eng");
 		HexLineEdit* editor = new HexLineEdit(parent);
-		if(params->at(i)->leftlimit!="")
+		if(!params->at(i)->leftlimit.isEmpty())
 		{
-			rx.exactMatch(params->at(i)->leftlimit) ? base =	16 : base = 10;
-			editor->setMinValue(params->at(i)->leftlimit.toInt(0,base));
+			rx.exactMatch(params->at(i)->leftlimit) ? base = 16 : base = 10;
+			int min_val = params->at(i)->leftlimit.toInt(0,base);
+			editor->setMinValue((params->at(i)->left_include) ? min_val : min_val + 1);
 		}
-		if(params->at(i)->rightlimit!="")
+		if(!params->at(i)->rightlimit.isEmpty())
 		{
-			rx.exactMatch(params->at(i)->rightlimit) ? base =	16 : base = 10;
-			editor->setMaxValue(params->at(i)->rightlimit.toInt(0,base));
+			base = rx.exactMatch(params->at(i)->rightlimit) ?  16 : 10;
+			int max_val = params->at(i)->rightlimit.toInt(0,base);
+			editor->setMaxValue((params->at(i)->right_include) ? max_val : max_val - 1);
 		}
-		/*if(data->at(i) != "")
-		{
-		rx.exactMatch(data->at(i).toString()) ? base =	16 : base = 10;
-		editor->setText(QString::number(index.data(i).toInt(), base).toUpper());*/
-		/*}
-		else if(params->at(i)->default_value != "")
-			{
-				rx.exactMatch(params->at(i)->default_value) ? base =	16 : base = 10;
-				editor->setText(QString::number(params->at(i)->default_value.toInt(), base).toUpper());
-			}*/
 		return editor;
 	}
 	if(params->at(i)->param_type == "вещественное")
 	{
 		QDoubleSpinBox *editor = new QDoubleSpinBox(parent);
-		if(params->at(i)->leftlimit!="")
-			editor->setMinimum(params->at(i)->leftlimit.toDouble());
-		if(params->at(i)->rightlimit!="")
-			editor->setMaximum(params->at(i)->rightlimit.toDouble());
-		if(params->at(i)->step!="")
-			editor->setSingleStep(params->at(i)->step.toDouble());
-		else
-			editor->setSingleStep(0.01);
-		if(params->at(i)->description == "")
+		double step = (params->at(i)->step.isEmpty()) ? 0.01 : params->at(i)->step.toDouble();
+		editor->setSingleStep(step);
+		if(!params->at(i)->leftlimit.isEmpty())
+		{
+			double min_val = params->at(i)->leftlimit.toDouble();
+			editor->setMinimum((params->at(i)->left_include) ? min_val : min_val + step);
+		}
+		if(!params->at(i)->rightlimit.isEmpty())
+		{
+			double max_val = params->at(i)->rightlimit.toDouble();
+			editor->setMaximum((params->at(i)->right_include) ? max_val : max_val - step);
+		}
+		if(params->at(i)->description.isEmpty())
 			editor->setToolTip("Введите значение в пределах от "
 						   +params->at(i)->leftlimit+" до "
 						   +params->at(i)->rightlimit+" с точностью до "

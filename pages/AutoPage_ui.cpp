@@ -38,7 +38,12 @@ void InDialog::checkValue()
 		return accept();
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
 	QScriptEngine eng;
-	eng.evaluate(QString("%1 = %2;\n").arg(name).arg(value_field->text()));
+	QString text = value_field->text();
+
+	if(!text.contains(QRegExp("\\[|\\]")))
+		text = instruments::displayString(text);
+
+	eng.evaluate(QString("var %1 = %2;\n").arg(name).arg(text));
 	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
 }
 
@@ -267,7 +272,7 @@ void AutoPage_ui::load_recent_list()
 			QString full_name = QString("%1_%2").arg(group).arg(val);
 			if(QFile::exists(QString("%1/%2.log").arg(instruments::protocolsFullPath()).arg(full_name)))
 			{
-				QStandardItem* tmp_item = new QStandardItem(full_name);
+				QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
 				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				tmp_item->setData(val, Qt::UserRole);
 				tmp_item->setData(group, InPathRole);

@@ -65,6 +65,7 @@ class slotObject: public QObject
 	Q_OBJECT
 public:
 	slotObject(){}
+
 public slots:
 	/**
 	 *	\brief Обработка запроса на переподключение устройства
@@ -467,7 +468,9 @@ public:
 									inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
 									backToAM(CreateEventA(0,false,false,"BackToAM")),
 									connectToServer(CreateEventA(0,false,false,"connectToServer")),
-									allConnections(false){}
+									allConnections(false)
+	{
+	}
 	///Деструктор класса DataStructure
 	~DataStructure(){}
 	HANDLE devicesStatus;
@@ -709,6 +712,11 @@ public slots:
 	 *  \param time - временная метка
 	 */
 	void changeDeviceStatus(QString device, QString Msg,QString time);
+	void trap(QString msg, int& code)//Перехватывает сигнал о недоступности монитора. Только в консольном режиме.
+	{
+		code = 2;
+		LOGSMODEL::Instance().strToTestFile("Монитор не доступен.");
+	}
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту

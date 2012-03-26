@@ -214,6 +214,9 @@ namespace instruments{
 	QString getPathSettingsFilePath();
 	QString getClientSettingsFilePath();
 	void makeDefaultClientSettings();
+	//QString unicodeStrFromConsole();
+	void strToConsole(QString str);
+	QString getCurDT();
 }
 
 #endif

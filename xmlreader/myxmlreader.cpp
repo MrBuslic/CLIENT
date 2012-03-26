@@ -1,6 +1,7 @@
 #include "myxmlreader.h"
-
+#include <msxml6.h>
 #include <QtGui>
+#include <atlbase.h> // Includes CComVariant and CComBSTR.
 
 QString BitStrVal::getStrVal(int bit_val)
 {
@@ -22,20 +23,79 @@ MyXMLReader::MyXMLReader()
 {
 
 }
-QString MyXMLReader::openFile(QString fileName)
+bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
+	try
+	{
     if (fileName.isEmpty())
-        return "Имя файла незадано!";
+        throw QString("Имя файла незадано!");
+
     QFile file(fileName);
     if (!file.open(QFile::ReadOnly | QFile::Text))
-        return QString("Невозможно открыть файл %1:\n%2.")
-                .arg(fileName)
-                .arg(file.errorString());
+         throw QString("Невозможно открыть файл %1:\n%2.").arg(fileName).arg(file.errorString());
+
+	QString err_str="";
+	if(!xmlValidate(fileName, err_str))
+		 throw err_str;
+
     if (!read(&file))
-        return QString("Ошибка при чтении файла %1:\n\n%2")
-        .arg(fileName)
-        .arg(errorString());
-    return "SUCCESS!";
+         throw QString("Ошибка при чтении файла %1:\n\n%2").arg(fileName).arg(errorString());
+	}
+	catch(QString& err)
+	{
+		err_str = err;
+		return false;
+	}
+    return true;
+}
+
+bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
+{
+	try
+	{
+		err_str = "";
+		::CoInitialize(NULL);
+
+		CComPtr<IXMLDOMDocument> spXMLDom;
+		IXMLDOMParseError *spXMLErr = NULL;
+
+		HRESULT hr = spXMLDom.CoCreateInstance(__uuidof(DOMDocument));
+
+		if ( FAILED(hr) || spXMLDom.p == NULL)
+			throw std::exception("Ошибка запуска процесса проверки XML");
+
+
+		VARIANT_BOOL bSuccess = false;
+		spXMLDom->load(CComVariant(fileName.toStdString().c_str()), &bSuccess);
+
+		if (FAILED(hr) || bSuccess != VARIANT_TRUE)
+		{
+			spXMLDom->get_parseError(&spXMLErr);
+
+			long line =0, line_pos =0;
+			spXMLErr->get_line(&line);
+			spXMLErr->get_linepos(&line_pos);
+
+			BSTR bstrErr = L"", bstrSrcText = L"";
+			spXMLErr->get_srcText(&bstrSrcText);
+			spXMLErr->get_reason(&bstrErr);
+
+			QString tmp_str = QString("Ошибка синтаксического анализа XML:\n%1Адрес: %2\nСтрока: %3, символ: %4\n%5")
+									.arg(QString((QChar*)bstrErr, ::SysStringLen(bstrErr)))
+									.arg(fileName)
+									.arg(line)
+									.arg(line_pos)
+									.arg(QString((QChar*)bstrSrcText, ::SysStringLen(bstrSrcText)));
+			throw std::exception(tmp_str.toStdString().c_str());
+		}
+		::CoUninitialize();
+	}
+	catch(std::exception& exp)
+	{
+		err_str = exp.what();
+		return false;
+	}
+	return true;
 }
 
 bool MyXMLReader::read(QIODevice *device)
@@ -149,6 +209,9 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
             param->default_value=xml.readElementText();
 		if(xml.name() == "limit" && xml.isStartElement())
 		{
+			param->left_include = !xml.attributes().hasAttribute("l_except");
+			param->right_include = !xml.attributes().hasAttribute("r_except");
+			
 			param->leftlimit = xml.attributes().value("left").toString();
 			param->rightlimit = xml.attributes().value("right").toString();
 			param->step = xml.attributes().value("step").toString();
@@ -278,3 +341,5 @@ void DeviceMsgReader::readTag(int parent_ind)
 
 	}
 }
+
+

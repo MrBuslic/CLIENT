@@ -80,7 +80,7 @@ void AutoPage::executionFile()
 		exe_timer->stop();
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 		
-		proc_start_dt = QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
+		proc_start_dt = instruments::getCurDT();
 
 		isNormal =true;
 		if(ITCObject::Instance().getAutoExecThread().isDebug())
@@ -269,6 +269,30 @@ void AutoPage::clear_btn_clicked()
 		}
 	}
 }
+void AutoPage::addLogWindowToDebugger()
+{
+	if(debugger!=NULL)
+	{
+		QMainWindow* win = debugger->standardWindow();
+		QDockWidget *log_window = new QDockWidget(win);
+		log_window->setWindowTitle(tr("Журнал и протокол"));
+		QWidget* log_tab = new QWidget();
+		QVBoxLayout* v_layout = new QVBoxLayout(log_tab);
+		
+		QTabBar* tb = new QTabBar();
+		tb->setToolTip("Смена режима вывода сообщений.");
+		tb->addTab("Журнал");
+		tb->addTab("Протокол");
+		tb->setCurrentIndex(1);
+
+		v_layout->addWidget(tb, 0,Qt::AlignLeft);
+		v_layout->addWidget(new LogView());
+		log_window->setWidget(log_tab);
+		win->addDockWidget(Qt::TopDockWidgetArea, log_window);
+		connect(tb, SIGNAL(currentChanged(int)), &LOGSMODEL::Instance(), SLOT(setProtocolType(int)));
+		connect(&LOGSMODEL::Instance(), SIGNAL(typeChanged(int)), tb, SLOT(setCurrentIndex(int)));
+	}
+}
 void AutoPage::debug_btn_clicked()
 {
 	emit chgQueueOptionsButtonsStatus(false);
@@ -289,7 +313,8 @@ void AutoPage::debug_btn_clicked()
 	debugger = new QScriptEngineDebugger;
 	debugger->attachTo(engine);
 	debugger->action(QScriptEngineDebugger::InterruptAction)->trigger();
-	
+	addLogWindowToDebugger();
+
 	connect(debugger, SIGNAL(restart()),				this,					SLOT(restartDebugger()));
 	connect(debugger, SIGNAL(editor(QString)),			this,					SLOT(debuggerFileToEditor(QString)));
 	connect(debugger, SIGNAL(closeStdWindow(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
@@ -359,7 +384,7 @@ void AutoPage::setDebugStatus()
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(line.contains("НЕ НОРМА")||line.contains("Нет доступа к серверу"))
+	if(line.contains("Ошибка")||line.contains("НЕ НОРМА")||line.contains("Нет доступа к серверу"))
 		isNormal = false;
 	dataListForProtocol.append(line);
 }
@@ -368,7 +393,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
 
 	Process* proc  = ui.findProcessByPath(processPath).get();
-	QString protocolsPath = QString("%1/%2%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::protocolsPath()).arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
+	QString protocolsPath = QString("%1%2").arg(instruments::protocolsFullPath()).arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
 	
 	QDir proc_dir(protocolsPath);

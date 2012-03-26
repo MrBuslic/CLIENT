@@ -13,7 +13,6 @@ class HtmlDelegate : public QStyledItemDelegate
 protected:
     void paint ( QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index ) const
 	{
-
 		QStyleOptionViewItemV4 optionV4 = option;
 		initStyleOption(&optionV4, index);
 

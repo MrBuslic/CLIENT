@@ -51,7 +51,7 @@ public:
 	*	\param fileName - имя файла
 	*	\return Результат успешности открытия документа.Возвращает "SUCCESS" если открытие файла прошло успешно, иначе строку с информацией об ошибках. 
 	*/
-    QString openFile(QString fileName);
+	bool openFile(QString fileName, QString& err_str);
 	/**
 	*	\brief Возврат списка модулей
 	*	\return Список модулей
@@ -62,6 +62,7 @@ public:
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
 	QMap<QString,QString> getCommands();
+	bool xmlValidate(QString fileName, QString& err_str);
 private:
 	///Таблица соотвествия имен команд и их заголовков
 	QMap<QString,QString> com_map;

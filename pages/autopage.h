@@ -60,6 +60,7 @@ private:
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
+	void addLogWindowToDebugger();
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"

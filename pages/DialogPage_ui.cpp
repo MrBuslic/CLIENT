@@ -88,7 +88,7 @@ void DialogPage_ui::setUpDialog()
 	QVBoxLayout* v_layout2 = new QVBoxLayout;
 	QHBoxLayout* h_layout = new QHBoxLayout;
 
-	//Имя текщей команды
+	//Имя текущей команды
 	QLabel* ch_header = new QLabel("Очередь на выполнение");
 	name_lab = new QLabel("Текущая команда: ");
 	
