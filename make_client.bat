@@ -3,7 +3,7 @@ cd Server
 call make_tlb.bat %1 
 cd .. 
 qmake -tp vc 
-devenv /build %1 /project Client Client.vcproj 
+devenv /build %1 /project Client Client.vcxproj 
 mkdir Directives 
 copy /Y Server\TZ\WordParser\directives\directive.xml Directives\directive.xml 
 mkdir doc\Операторы 
