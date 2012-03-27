@@ -18,7 +18,7 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); //Убивает пошаговую отладку О_О -____- 
+	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
@@ -109,21 +109,17 @@ int main(int argc, char *argv[])
 	}
 
 	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
+	/*QString con_str = QString("%1:%2@").arg(mon_set_rus.value("Srv_usr").toString())
+									   .arg(mon_set_rus.value("Srv_pswd").toString());
+
+	QString srv_addr = con_str + mon_set_rus.value("IP_srv").toString();
+	QString srv2_addr = con_str + mon_set_rus.value("IP_srv2").toString();*/
 	QString srv_addr = mon_set_rus.value("IP_srv").toString();
 	QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
 
+	ITCObject::Instance().writeServerConnectParam(srv_addr);
+	ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
 
-	if(argc != 3)
-	{
-		ITCObject::Instance().writeServerConnectParam(srv_addr);//Для отладки
-		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);//Для отладки
-	}
-	else
-	{
-		ITCObject::Instance().writeServerConnectParam(srv_addr);
-		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
-	}
-	
 	//Установка отображения начального состояния устройств
 	MKPASTATE::Instance().defaultData();
 

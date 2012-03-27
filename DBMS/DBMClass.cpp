@@ -74,8 +74,9 @@ DBMClass::DBMClass(QObject* parent):
 	local(false),
 	arb_proc(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString/*,QString,QString*/)),	parent, SIGNAL(updateFilesList(QString,QString/*,QString,QString*/)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	parent, SIGNAL(updateFilesList(QString,QString)));
 	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString)));
+
 	//Из файла настроек клиента
 	QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
 	client_settings.setIniCodec("UTF-8");
@@ -162,12 +163,11 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 				}
 
 			std::string errmsg;
-			int available_servers_count = servers.size();
 
 			db_client_rs = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
 
 			QString addr_con;
-
+			QVector<std::string> available_servers;
 			if(db_client_rs->connect())
 				db_connect = &db_client_rs->masterConn();
 			else
@@ -185,11 +185,20 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 					if(is_connected && init_rs)
 						break;
 					else
-						available_servers_count -= 1;
+						available_servers.push_back(itr->toString(true));
 				}
-				if(available_servers_count != 0)
+				if(!available_servers.isEmpty())
 				{
-					Sleep(20000);//Даем БД время на выбор главного
+					mn::DBClientConnection tmp_connect;
+					tmp_connect.connect(available_servers[0]);
+					int max_wait_time = 60000;//Максимум ждем 1 минуту
+					int interval = 200;
+					while(!QString(info_bo.toString().c_str()).contains("PRIMARY") && max_wait_time > 0)
+					{
+						max_wait_time -= interval;
+						Sleep(interval);
+						tmp_connect.runCommand("admin",mn::fromjson("{replSetGetStatus:1}"), info_bo);
+					}
 					db_connect = &db_client_rs->masterConn();
 					return true;
 				}
@@ -456,10 +465,15 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	try
 	{
 		db_servers.removeDuplicates();//на всяк случай
-		
+		QString hh =  db_servers.join(" ");
 		if(db_servers.count() < 3)
-			createArbiter(db_servers);
-
+		{
+			if(arb_proc==NULL)
+				createArbiter(db_servers);
+			else
+				db_servers.push_front(arbiter);
+		}
+		QString hh2 =  db_servers.join(" ");
 		if(db_client_rs->connect())
 			db_connect = &db_client_rs->masterConn();
 		else
@@ -484,7 +498,7 @@ void DBMClass::reconfigRS(QStringList db_servers)
 				old_srv_map.insert(el.Obj().getIntField("_id"),host);
 				old_servers.push_back(host);
 			}		
-			old_servers.pop_front();
+			QString hd = old_servers.join(" ");
 
 			//////////////////////////////////////////////////////////////////////////
 			//Если список серверов не изменился, конфигурацию не обновляем

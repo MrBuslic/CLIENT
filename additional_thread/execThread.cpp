@@ -7,7 +7,7 @@
 #include <QScriptContextInfo>
 #include <QScriptEngineAgent>
 
-class MyAgent : public QScriptEngineAgent
+/*class MyAgent : public QScriptEngineAgent
 {
 public:
 	MyAgent(QScriptEngine* eng) :QScriptEngineAgent(eng){}
@@ -49,7 +49,7 @@ private:
 	qint64 id_func;
 	QStringList cont_list;
 };
-
+*/
 MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
 {
 	
