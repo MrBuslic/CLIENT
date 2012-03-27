@@ -68,6 +68,9 @@ Logs_Model::~Logs_Model()
 
 	status_file->close();
 	delete status_file;
+
+	delete db;
+
 	if(consoleMode)
 	{
 		test_file->close();
@@ -360,4 +363,16 @@ void Logs_Model::statusChangeToFile(const QString& time)
 {
 	QTextStream out(status_file);
 	out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(MKPASTATE::Instance().getStates());
+}
+
+void Logs_Model::Init(QStringList db_servers)
+{
+	emit setImageText(" Подключение к базе данных...");
+	if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
+	{
+		QString col_name = instruments::collectionName();
+		if(!db->hasCollection(col_name))
+			db->createCollection(col_name);
+		db->checkFiles(col_name);
+	}
 }

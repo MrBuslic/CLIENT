@@ -38,16 +38,7 @@ public:
 	 *
 	 *	В качестве БД используется MongoDB
 	 */
-	void Init(QStringList db_servers)
-	{
-		if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
-		{
-			QString col_name = instruments::collectionName();
-			if(!db->hasCollection(col_name))
-				db->createCollection(col_name);
-			db->checkFiles(col_name);
-		}
-	}
+	void Init(QStringList db_servers);
 	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели
@@ -242,6 +233,7 @@ private:
 	QStringList pause_protocols;
 	void makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt);
 signals:
+	void setImageText(QString imageText);
 	void typeChanged(int type);
 	/**
 	*	\brief Сигнал добавления строки в журнал

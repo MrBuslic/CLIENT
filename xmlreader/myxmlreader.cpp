@@ -64,9 +64,10 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 		if ( FAILED(hr) || spXMLDom.p == NULL)
 			throw std::exception("Ошибка запуска процесса проверки XML");
 
-
+		QTextCodec* codec = QTextCodec::codecForName("UTF-8");
+		QString tmp_str = codec->toUnicode(fileName.toUtf8());
 		VARIANT_BOOL bSuccess = false;
-		spXMLDom->load(CComVariant(fileName.toStdString().c_str()), &bSuccess);
+		spXMLDom->load(CComVariant(tmp_str.toStdWString().c_str()), &bSuccess);
 
 		if (FAILED(hr) || bSuccess != VARIANT_TRUE)
 		{

@@ -154,6 +154,7 @@ void mainExecThread::run()
 						break;
 					if(ask_code != 2)
 					{
+						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение ко второму серверу..."));
 						ask_code = -1;
 						#ifdef FAST_CONNECT_SERVER2
 							srv2->setControl(con_str2);
@@ -224,7 +225,8 @@ void mainExecThread::run()
 						}
 						else
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
-							
+
+						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору МКО..."));
 						if(flag = srv->connect_to_monitor())
 						{
 							ITCObject::Instance().setModules(srv->Modules());

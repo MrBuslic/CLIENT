@@ -56,7 +56,7 @@ public:
 	{		
 		QVBoxLayout * v_layout = new QVBoxLayout(this);
 
-		lab = new QLabel("Подключение к монитору МКО");
+		lab = new QLabel(" Подключение к первому серверу...");
 		lab->setFont(instruments::firstFont());
 		lab->setAlignment(Qt::AlignHCenter);
 
@@ -74,15 +74,18 @@ public:
 		setAttribute(Qt::WA_TranslucentBackground);
 
 	}
-	/**
-	 *	\brief Задание титульной строки
-	 *	\param newText - новый текст титульной строки
-	 */
-	void setLabelText(QString newText){lab->setText(newText);}
 private:
 	///Титульная строка главного диалогового окна
 	QLabel* lab;
 public slots:
+		/**
+	 *	\brief Задание титульной строки
+	 *	\param newText - новый текст титульной строки
+	 */
+	void setLabelText(QString newText)
+	{
+		lab->setText(newText);
+	}
 	/**
 	*	\brief Обработка запроса на переподключение
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой

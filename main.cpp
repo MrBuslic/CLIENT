@@ -18,7 +18,7 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
+	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
@@ -126,23 +126,22 @@ int main(int argc, char *argv[])
 	//В локальном режиме исполнение запрещено
 	if(vm.count("local") == 0)
 	{
+		//Отображение подключения сервера
+		/////////////////////////////////////////////////////
+		MyLoadImage img;
+		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &img, SLOT(slotAskReconnect(int* ,QString)));
+		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(bool*, QString)),  &img, SLOT(slotQueryOption(bool*, QString)));
+		QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
+		//img.setLabelText(" Поиск сервера...");
+
+		img.show();
+		/////////////////////////////////////////////////////
 		/*Запускает 3 потока:
 		 * 1) поток атоматического режима
 		 * 2) поток диалогового режима
 		 * 3) поток исполнения директив
 		 */
 		ITCObject::Instance().startThreads();
-	
-		//Отображение подключения сервера
-		/////////////////////////////////////////////////////
-		MyLoadImage img;
-		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*,QString)), &img, SLOT(slotAskReconnect(int*,QString)));
-		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(bool*,QString)),  &img, SLOT(slotQueryOption(bool*,QString)));
-		img.setLabelText(" Поиск сервера...");
-
-		img.show();
-		/////////////////////////////////////////////////////
-
 		//Попытка подключения к серверам и ожидание ответа
 		//////////////////////////////////////////////////////
 		ITCObject::Instance().setConnectToServer();
