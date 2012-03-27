@@ -465,7 +465,7 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	try
 	{
 		db_servers.removeDuplicates();//на всяк случай
-		QString hh =  db_servers.join(" ");
+
 		if(db_servers.count() < 3)
 		{
 			if(arb_proc==NULL)
@@ -473,7 +473,7 @@ void DBMClass::reconfigRS(QStringList db_servers)
 			else
 				db_servers.push_front(arbiter);
 		}
-		QString hh2 =  db_servers.join(" ");
+
 		if(db_client_rs->connect())
 			db_connect = &db_client_rs->masterConn();
 		else
@@ -498,7 +498,6 @@ void DBMClass::reconfigRS(QStringList db_servers)
 				old_srv_map.insert(el.Obj().getIntField("_id"),host);
 				old_servers.push_back(host);
 			}		
-			QString hd = old_servers.join(" ");
 
 			//////////////////////////////////////////////////////////////////////////
 			//Если список серверов не изменился, конфигурацию не обновляем
