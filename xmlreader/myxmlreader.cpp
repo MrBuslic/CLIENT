@@ -7,8 +7,8 @@ QString BitStrVal::getStrVal(int bit_val)
 {
 	QString str = vals.value(bit_val);
 	if(str.isEmpty())
-		return "Значение не известно!";
-	return str;
+		str = "Недопустимое значение";
+	return QString("%1 = %2(%3)").arg(name).arg(bit_val).arg(str);
 }
 void BitStrVal::setVal(int bit_val, QString str)
 {
@@ -267,15 +267,9 @@ bool IndicatorsReader::read(QString fileName)
 }
 DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
 {
-	indexes = new int[indexes_count];
-	tag_names = new QString[indexes_count+2];
-
-	tag_names[0] = "addr";
-	tag_names[1] = "sub_addr";
-	tag_names[2] = "word";
-	tag_names[3] = "bit";
-	tag_names[4] = "str";
-	createEmptyDevicesMsg();
+	indexes = QVector<int>(indexes_count);
+	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
+	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(),32),32),32);
 }
 bool DeviceMsgReader::read(QString fileName)
 {
@@ -294,35 +288,16 @@ bool DeviceMsgReader::read(QString fileName)
 	return false;
 }
 
-void DeviceMsgReader::createEmptyDevicesMsg()
-{
-	for(int i=0;i<32;i++)
-	{
-		QVector<QVector<QVector<BitStrVal> > > sub_addr_vect;
-		for(int j=0;j<32;j++)
-		{
-			QVector<QVector<BitStrVal> > empty_vect;
-			for(int j=0;j<32;j++)
-			{
-				QVector<BitStrVal> bit_vect;
-				empty_vect.push_back(bit_vect);
-			}
-			sub_addr_vect.push_back(empty_vect);
-		}
-		devices_msg.push_back(sub_addr_vect);
-	}
-}
+
 void DeviceMsgReader::readTag(int parent_ind)
 {
 	int tmp_num = xml.attributes().value("num").toString().toInt();
-	if(parent_ind<indexes_count)
+	if(parent_ind < indexes_count)
 		indexes[parent_ind] = tmp_num;
-	if(parent_ind==indexes_count)
-	{
-		BitStrVal bsv;
-		bsv.setStartBitNum(tmp_num);
-		devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(bsv);
-	}	
+
+	if(parent_ind == indexes_count)
+		devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString()));
+
 	while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
 	{
 		xml.readNext();

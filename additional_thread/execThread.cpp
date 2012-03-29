@@ -10,7 +10,12 @@
 /*class MyAgent : public QScriptEngineAgent
 {
 public:
-	MyAgent(QScriptEngine* eng) :QScriptEngineAgent(eng){}
+	MyAgent(QScriptEngine* eng) :QScriptEngineAgent(eng)
+	{
+		QString str = engine()->currentContext()->toString();
+		QString hhh2 = QString::number(0);
+
+	}
 void functionEntry(qint64 scriptId ) 
 {
 	if (scriptId != -1)
@@ -48,8 +53,8 @@ void functionExit(qint64 scriptId, const QScriptValue & returnValue)
 private:
 	qint64 id_func;
 	QStringList cont_list;
-};
-*/
+};*/
+
 MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
 {
 	
@@ -186,6 +191,8 @@ void mainExecThread::run()
 						}
 						//////////////////////////////////////////////////////////////////
 					}
+					if(ask_code == QDialog::Rejected)
+						break;
 					/* 
 					 * Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 					 * Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
@@ -506,7 +513,7 @@ void AutoExecThread::run()
 		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
 		
 		QScriptEngine local_engine;
-		//local_engine.setAgent(new MyAgent(&local_engine));*
+		//local_engine.setAgent(new MyAgent(&local_engine));
 		if(!flag) break;
 		if(!debug) 
 			setEngine(&local_engine);

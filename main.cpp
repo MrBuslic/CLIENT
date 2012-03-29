@@ -24,17 +24,17 @@ int main(int argc, char *argv[])
 	QDir appDir(QCoreApplication::applicationDirPath());
 	//Чтение версии клиента из файла
 	/////////////////////////////////////////////////////////////////
-
+	QString version="";
 	if(appDir.exists("PV.ver"))
 	{
 		QFile verFile(appDir.path()+"/PV.ver");
 		if(verFile.open(QIODevice::Text|QIODevice::ReadOnly))
 		{
 			QTextStream in(&verFile);
-			title += in.readLine(100);
+			version = in.readLine(100);
 		}
 	}
-
+	title += version;
 	if(!QFile::exists(instruments::getClientSettingsFilePath()))
 		instruments::makeDefaultClientSettings();
 	/////////////////////////////////////////////////////////////////
@@ -49,7 +49,8 @@ int main(int argc, char *argv[])
 
 	desc.add_options()
 		("help,h","Помощь")
-		("run,r", po::value<std::vector<std::string>>()->multitoken(),"запуск ИОКов")
+		("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
+		("noremote","Запуск с подключением к локальному серверу")
 		("local,l", "запуск");
 	po::variables_map vm;
 	po::store(po::parse_command_line(argc,argv,desc), vm);
@@ -107,24 +108,25 @@ int main(int argc, char *argv[])
 		msg.exec();
 		return 0;
 	}
+	if(!vm.count("noremote"))
+	{
+		QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
+		/*QString con_str = QString("%1:%2@").arg(mon_set_rus.value("Srv_usr").toString())
+										   .arg(mon_set_rus.value("Srv_pswd").toString());
 
-	QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
-	/*QString con_str = QString("%1:%2@").arg(mon_set_rus.value("Srv_usr").toString())
-									   .arg(mon_set_rus.value("Srv_pswd").toString());
+		QString srv_addr = con_str + mon_set_rus.value("IP_srv").toString();
+		QString srv2_addr = con_str + mon_set_rus.value("IP_srv2").toString();*/
+		QString srv_addr = mon_set_rus.value("IP_srv").toString();
+		QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
 
-	QString srv_addr = con_str + mon_set_rus.value("IP_srv").toString();
-	QString srv2_addr = con_str + mon_set_rus.value("IP_srv2").toString();*/
-	QString srv_addr = mon_set_rus.value("IP_srv").toString();
-	QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
-
-	ITCObject::Instance().writeServerConnectParam(srv_addr);
-	ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
-
+		ITCObject::Instance().writeServerConnectParam(srv_addr);
+		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
+	}
 	//Установка отображения начального состояния устройств
 	MKPASTATE::Instance().defaultData();
 
 	//В локальном режиме исполнение запрещено
-	if(vm.count("local") == 0)
+	if(!vm.count("local"))
 	{
 		//Отображение подключения сервера
 		/////////////////////////////////////////////////////

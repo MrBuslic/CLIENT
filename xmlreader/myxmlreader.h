@@ -10,13 +10,14 @@
 class BitStrVal
 {
 public:
-	BitStrVal() : bit(0),count(1) {}
+	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(1), name(bit_name) {}
 	QString getStrVal(int bit_val);
 	void setVal(int bit_val, QString str);
 	int getBitsCount(){return count;}
 	int getStartBitNum(){return bit;}
 	void setStartBitNum(int start_bit){bit=start_bit;}
 private:
+	QString name;
 	int bit;
 	int count;
 	QMap<int,QString> vals;
@@ -141,11 +142,10 @@ public:
 	
 private:
 	const int indexes_count;
-	QString* tag_names;
-	int* indexes;
+	QStringList tag_names;
+	QVector<int> indexes;
 	DecodeX4Vector devices_msg;
 	QXmlStreamReader xml;
-	void createEmptyDevicesMsg();
 	void readTag(int parent_ind);
 };
 

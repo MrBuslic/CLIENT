@@ -72,7 +72,8 @@ DBMClass::DBMClass(QObject* parent):
 	mainObject(parent),
 	db_connect(NULL),
 	local(false),
-	arb_proc(NULL)
+	arb_proc(NULL),
+	db_proc(NULL)
 {
 	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	parent, SIGNAL(updateFilesList(QString,QString)));
 	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString)));
@@ -88,9 +89,12 @@ DBMClass::DBMClass(QObject* parent):
 }
 DBMClass::~DBMClass()
 {
-	delete db_connect;
-	delete db_proc;
-	delete arb_proc;
+	if(db_connect != NULL)
+		delete db_connect;
+	if(db_proc != NULL)
+		delete db_proc;
+	if(arb_proc != NULL)
+		delete arb_proc;
 }
 DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
 {
