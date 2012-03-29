@@ -188,7 +188,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 					if(decode_str.isEmpty())
 						tmp_str += QString(" 0x") +QString("%1").arg(word,4,16,QChar('0')).toUpper();
 					else
-						tmp_str += QString("\n0x")+QString("%1 - %2").arg(word,4,16,QChar('0')).arg(decode_str).toUpper();
+						tmp_str += QString("\n0x")+QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" - %1;").arg(decode_str);
 				}
 			}
 		}
