@@ -231,7 +231,7 @@ QString instruments::readFile(const QString& fileName)
 {
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
-		return false;
+		return "";
 	QTextStream in(&file);
 	in.setCodec("UTF-8");
 	QString fileText = in.readAll();
@@ -429,12 +429,12 @@ QString instruments::getClientSettingsFilePath()
 }
 void instruments::makeDefaultClientSettings()
 {
-		QSettings client_settings(getClientSettingsFilePath(),QSettings::IniFormat);
-		client_settings.setIniCodec("UTF-8");
-		client_settings.setValue("database/db_port",27017);
-		client_settings.setValue("database/mongo_path","%COMMONPROGRAMFILES%/MongoDB");
-		client_settings.setValue("database/db_path","%COMMONPROGRAMFILES%/MongoDB/data/db");
-		client_settings.sync();
+	QSettings client_settings(getClientSettingsFilePath(),QSettings::IniFormat);
+	client_settings.setIniCodec("UTF-8");
+	client_settings.setValue("database/db_port",27017);
+	client_settings.setValue("database/mongo_path","БД/MongoDB");
+	client_settings.setValue("database/db_path","БД/MongoDB/data/db");
+	client_settings.sync();
 }
 QString instruments::getCurDT()
 {

@@ -69,7 +69,7 @@ signals:
 	*	\param err_msg - сообщение об ошибке
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadError(QString err_msg, QString fileName);
+	void fileDownloadError(QString col_name, QString err_msg, QString fileName);
 	/**
 	*	\brief Сигнал завершения загрузки файла
 	*	\param path - путь до файла на удаленном компьютере
@@ -80,7 +80,12 @@ signals:
 class DBStartProcess
 {
 public:
-        DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set=""): app_path(mongo_path),db(db_path),port(db_port),repl_set(_repl_set){}
+        DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set=""):port(db_port),repl_set(_repl_set)
+		{
+			QString tmp_str  = QCoreApplication::applicationDirPath();
+			db = db_path.contains(':') ? db_path : QString("%1/%2").arg(tmp_str).arg(db_path);
+			app_path = mongo_path.contains(':') ? mongo_path : QString("%1/%2").arg(tmp_str).arg(mongo_path);
+		}
         ~DBStartProcess()
         {
                 proc.close();

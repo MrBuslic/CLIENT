@@ -9,7 +9,7 @@ class RowDDTableView : public QTableView
 {
     Q_OBJECT
 public:
-    RowDDTableView(QWidget *parent=0)
+    RowDDTableView(QWidget *parent=0):QTableView(parent)
     {
         setDragDropMode(QAbstractItemView::DragDrop);
         viewport()->installEventFilter(this);

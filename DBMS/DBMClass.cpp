@@ -43,7 +43,14 @@ void LogCopyThread::run()
 		if(res)
 			emit fileDownloadFinished(out_dir, cur_file.fname/*, cur_file.log_file, cur_file.dv_file*/);
 		else
-			emit fileDownloadError(err_msg, cur_file.fname);	
+		{
+			QString msg = QString("Адрес: %1 Файл: %2 Ошибка: %3 %4 %5").arg(cur_file.host)
+																.arg(cur_file.fname)
+																.arg(err_msg)
+																.arg(dv_res ? "" : "Не найден файл состояний устройств: "+ cur_file.dv_file)
+																.arg(log_res ? "" : "Не найден файл журнала: "+ cur_file.log_file);
+			emit fileDownloadError(instruments::collectionName(), msg, cur_file.fname);	
+		}
 	}
 }
 bool LogCopyThread::copyFile(QString f_name, QString in_dir, QString& err_msg, QString out_dir)
@@ -75,8 +82,8 @@ DBMClass::DBMClass(QObject* parent):
 	arb_proc(NULL),
 	db_proc(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	parent, SIGNAL(updateFilesList(QString,QString)));
-	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),			parent,	SIGNAL(updateFilesList(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),	parent, SLOT(removeFileFromDB(QString, QString, QString)));
 
 	//Из файла настроек клиента
 	QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
@@ -124,7 +131,6 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 {
 	replset = _replSet;
 	db_name = _db;
-
 	try{
 		local = (db_servers.count() == 0);
 		if(local)
@@ -298,9 +304,9 @@ bool DBMClass::removeCollection(QString col_name)
 	}
 	return false;
 }
-bool DBMClass::removeFileFromDB(QString col_name, QString err_msg,QString fileName)
+bool DBMClass::removeFileFromDB(QString col_name, QString err_msg, QString fileName)
 {
-	makeErrorMsg(QString("Ошибка копирования файла: %1\n%2").arg(fileName).arg(err_msg));
+	makeErrorMsg(err_msg);
 	QString main_err_msg = "Ошибка удаления данных из БД. ";
 	try
 	{

@@ -214,6 +214,7 @@ public:
  	 *	\param engine - МИИП
 	 */
 	void setEngine(QScriptEngine* _engine);
+	void connectVarsToEngine(QScriptEngine* _engine);
 	/**
 	 *	\brief Временное хранение последней директивы посланной на исполнение
  	 *	\param name - имя директивы
@@ -373,6 +374,20 @@ public:
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine*eng);
+	/**
+	*	\brief Исполнение командного файла МИИПом
+	*	\param fileName - имя файла
+	*/
+	void evaluateFile(QString fileName, QScriptEngine* _engine);
+	void protocolEngineErrors(QScriptEngine* eng);
+	void userDialogClosed()
+	{
+		user_ready = true;
+	}
+	void toAM()
+	{
+		returnFromDialog = true;
+	}
 public slots:
 	/**
 	*	\brief Продолжить выполнение процесса управления
@@ -390,6 +405,10 @@ public slots:
 	*	\brief Повторение выполнения оператора СПО, выставившего признак ошибки
 	*/
 	void restartLC();
+	void disableExceptionMsg()
+	{
+		exception_msg = false;
+	}
 signals:
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла в автоматическом режиме
@@ -397,7 +416,10 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
-	void protocolEngineErrors();
+	bool exception_msg;
+	void waitUser(HANDLE hHandle, bool to_dialog_mode = false);
+	bool returnFromDialog;
+	bool user_ready;
 	///Набор именных временных интервалов
 	QMap<QString,int> time_map;
 	///Синхронизация задания и выдачи полного имени командного файла
@@ -433,11 +455,6 @@ private:
 	*	\param flags - флаги режима работы функции
 	*/
 	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
-	/**
-	*	\brief Исполнение командного файла МИИПом
-	*	\param fileName - имя файла
-	*/
-	static void evaluateFile(QString fileName);
 	static void errorToProtocol(int params_count)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 вместо 2)").arg(params_count));

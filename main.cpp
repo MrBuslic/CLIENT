@@ -123,6 +123,7 @@ int main(int argc, char *argv[])
 		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
 	}
 	//Установка отображения начального состояния устройств
+
 	MKPASTATE::Instance().defaultData();
 
 	//В локальном режиме исполнение запрещено

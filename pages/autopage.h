@@ -19,15 +19,9 @@ class AutoPage: public base_page
 public:
 	///Конструктор класса AutoPage
 	AutoPage(QWidget* parent=0);
-	~AutoPage()
-	{
-		if(debugger != NULL)
-			delete debugger;
-		if(engine != NULL)
-			delete engine;
-	}
+	~AutoPage(){}
 private:
-	QString proc_start_dt;
+	bool needRestart;
 	///Подтверждение выполнения команды
 	bool noNotification;
 	///Указатель на главное окно
@@ -40,12 +34,6 @@ private:
 	int ec_ind;
 	///Список сообщений протокола за время исполнения одного командного файла
 	QStringList dataListForProtocol;
-	///Отладчик МИИП
-	QScriptEngineDebugger* debugger;
-	///МИИП
-	QScriptEngine* engine;
-	///Очередь процессов требущих отладки
-	QList<boost::shared_ptr<CProcess> > debugQueue;
 	///Очередь процессов на исполнение
 	QList<boost::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
@@ -60,7 +48,8 @@ private:
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
-	void addLogWindowToDebugger();
+	void addLogWindowToDebugger(QScriptEngineDebugger* _debugger);
+	void debugFile(QString fileName);
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
@@ -78,11 +67,6 @@ public slots:
 	*	\brief Запуск отладчика занова
 	*/
 	void restartDebugger();
-	/**
-	*	\brief Блокировка/Разблокировки отлдачика
-	*	\param block - флаг блокировки
-	*/
-	void setDebuggerBlock(bool block);
 	/**
 	*	\brief Обработка изменения времени ожидания исполнения оператором
 	*	\param row - номер строки в таблице очереди

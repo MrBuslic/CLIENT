@@ -42,7 +42,7 @@ signals:
 	*	\brief Сигнал принудительного перехода на страницу редактора с последующей проверкой переданных файлов на ошибки
 	*	\param files - список файлов
 	*/
-	void toEPAndCheckFiles(QVariantMap filesWithErrors);
+	void filesToEditor(QVariantMap filesWithErrors);
 public slots:
 	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
 	/**

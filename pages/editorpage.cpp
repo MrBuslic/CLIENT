@@ -6,7 +6,7 @@
 
 EditorPage::EditorPage(QWidget *parent) : base_page(parent), ui(this)
 {
-	connect(parent,SIGNAL(toEPAndCheckFiles(QVariantMap)),this,SLOT(checkFiles(QVariantMap)));
+	connect(parent,SIGNAL(filesToEditor(QVariantMap)),this,SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));
 	ui.setUpDialog();
 	QString fileName = QCoreApplication::applicationDirPath()+"/path_settings.ini";
@@ -41,7 +41,7 @@ void EditorPage::open()
 			ui.loadFile(&file);
 			ui.setConnectsToEditor();
 		}
-	}
+	} 
 }
 
 void EditorPage::check()
@@ -49,10 +49,9 @@ void EditorPage::check()
 	ui.maybeSave();
 	ui.setFileErrors(ui.getCurrentFileName(),instruments::checkFile(ui.getCurrentFileName()));
 	ui.makeErrorList();
-
 }
 
-void EditorPage::checkFiles(QVariantMap filesWithErrors)
+void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 {
 	for(QVariantMap::iterator i = filesWithErrors.begin();i!=filesWithErrors.end();i++)
 	{

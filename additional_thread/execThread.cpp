@@ -208,6 +208,7 @@ void mainExecThread::run()
 					}
 					else
 					{
+						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
 						connect(srv.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 						connect(srv.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
 						connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
@@ -462,8 +463,11 @@ void DialogExecThread::stopThread()
 
 void AutoExecThread::run()
 {
-	flag =true;
+	flag = true;
 	debug = false;
+	user_ready = false;
+	returnFromDialog = false;
+	exception_msg = true;
 
 	//Заполнение таблицы локальных операторов
 	fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
@@ -521,9 +525,10 @@ void AutoExecThread::run()
 		stopped = false;
 		mutex.lock();
 	
-		evaluateFile(ITCObject::Instance().getFilePath());
+		evaluateFile(ITCObject::Instance().getFilePath(), engine);
 
 		mutex.unlock();
+
 		emit execFinishAM(stopped);
 	}
 }
@@ -536,7 +541,7 @@ void AutoExecThread::toDM()
 
 void AutoExecThread::resume()
 {
-	SetEvent(ITCObject::Instance().serverErrorEvent);
+	debug ? userDialogClosed() : SetEvent(ITCObject::Instance().serverErrorEvent);
 }
 void AutoExecThread::restartLC()
 {
@@ -624,7 +629,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
 		return false;
 	}
-	evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()));
+	ITCObject::Instance().getAutoExecThread().evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()),eng);
 
 	return true;
 }
@@ -663,8 +668,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	 */
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
-	
-	WaitForSingleObject(ITCObject::Instance().inputDataEvent,INFINITE);
+	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	QVariant res = ITCObject::Instance().readRes();
@@ -672,6 +676,25 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	LOGSMODEL::Instance().addProtocol("Было введено " + res.toString());
 	
 	return instruments::QVariantToScriptValue(res, eng);
+}
+
+
+void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
+{
+
+
+	if(!debug)
+		WaitForSingleObject(hHandle, INFINITE);
+	else
+	{
+		bool& flag = to_dialog_mode ? returnFromDialog : user_ready;
+		while(!flag)
+		{
+			QCoreApplication::processEvents();
+			Sleep(100);
+		}
+		flag = false;
+	}
 }
 
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
@@ -692,24 +715,29 @@ QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 	
 	//Вызов окна выбора альтернативы продолжения выполнения директивы
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
-
-	WaitForSingleObject(ITCObject::Instance().serverErrorEvent,INFINITE);
 	
+	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().serverErrorEvent);
+
 	return ITCObject::Instance().readRes().toBool();
 }
 
-void AutoExecThread::evaluateFile(QString fileName)
+void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine)
 {
-	QString previousPath = ITCObject::Instance().getAutoExecThread().getCurPath();
-	ITCObject::Instance().getAutoExecThread().setCurPath(fileName.left(fileName.lastIndexOf('/')));
+	QString previousPath = getCurPath();
+	setCurPath(fileName.left(fileName.lastIndexOf('/')));
 	if(!QFile::exists(fileName))
 		return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
-	LOGSMODEL::Instance().addProtocol(QString("%1 Начато выполнение файла %2").arg(ITCObject::Instance().getServerTime()).arg(fileName));
-	ITCObject::Instance().getAutoExecThread().getEngine()->evaluate(instruments::readFile(fileName),fileName);
-	LOGSMODEL::Instance().addProtocol(QString("%1 Завершено выполнение файла %2").arg(ITCObject::Instance().getServerTime()).arg(fileName));
 
-	ITCObject::Instance().getAutoExecThread().setCurPath(previousPath);
-	ITCObject::Instance().getAutoExecThread().protocolEngineErrors();
+	QString tmp_str = debug ? "отлаживание" : "выполнение";
+	LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
+
+	_engine->evaluate(instruments::readFile(fileName),fileName);
+	if(!exception_msg)
+		protocolEngineErrors(_engine);
+	exception_msg = true;
+	LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
+
+	setCurPath(previousPath);
 }
 
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
@@ -722,8 +750,8 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 	if(ITCObject::Instance().getAutoExecThread().isDebug())
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::dialPN()));
-	WaitForSingleObject(ITCObject::Instance().backToAM,INFINITE);
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(QString,instruments::dialPN()));
+	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM,true);
 	
 	return true;
 }
@@ -734,8 +762,8 @@ QScriptValue AutoExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().strToTestFile("Оператор окончания процесса (остановки исполнения очереди) в консольном режиме игнорируется.");
 	else
 	{
-		ITCObject::Instance().getAutoExecThread().getEngine()->clearExceptions();
-		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+		eng->clearExceptions();
+		eng->abortEvaluation();
 	}
 	return true;
 }
@@ -746,10 +774,8 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 	return true;
 }
 
-void AutoExecThread::setEngine(QScriptEngine* _engine)
+void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 {
-	mutex.lock();
-	
 	_engine->globalObject().setProperty("НОРМА", 0, QScriptValue::ReadOnly);
 
 	_engine->globalObject().setProperty("МКО_БУФЕР",_engine->newFunction(AutoExecThread::getMkoBuf),QScriptValue::PropertyGetter);
@@ -774,7 +800,13 @@ void AutoExecThread::setEngine(QScriptEngine* _engine)
 		if(!fs_map.contains(i.key()))
 			connectFunctionToEngine(_engine,i.key(),i.value(),AutoExecThread::execFunction,QScriptValue::ReadOnly);
 	}
- 
+}
+void AutoExecThread::setEngine(QScriptEngine* _engine)
+{
+	mutex.lock();
+	
+	connectVarsToEngine(_engine);
+	
 	engine = _engine;
 
 	mutex.unlock();
@@ -797,7 +829,6 @@ QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*en
 	QVariantList values;
 	values.push_back(ctx->argument(0).toVariant());
 	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
-
 }
 
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
@@ -962,12 +993,14 @@ QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
 {
 		return true;
 }
-void AutoExecThread::protocolEngineErrors()
+void AutoExecThread::protocolEngineErrors(QScriptEngine* eng)
 {
-	foreach(QString err, ITCObject::Instance().getAutoExecThread().getEngine()->uncaughtExceptionBacktrace())
+	if(eng->hasUncaughtException())
 	{
-		QString cut_str = err.right(err.count() - err.indexOf("@") - 1);
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1").arg(cut_str.replace(cut_str.lastIndexOf(':'),1," в строке ")));
+		QScriptValue exp = eng->uncaughtException();
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1 в строке %2;%3").arg(exp.property(QLatin1String("fileName")).toString())
+																					 .arg(exp.property(QLatin1String("lineNumber")).toInt32())
+																					 .arg(exp.property(QLatin1String("message")).toString()));
 	}
 }
 
@@ -1074,3 +1107,4 @@ void slotObject::queryOption(QString msg, bool &flag)
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(bool*,&flag),Q_ARG(QString,msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }
+

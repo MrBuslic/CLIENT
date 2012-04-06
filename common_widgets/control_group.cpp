@@ -112,5 +112,6 @@ void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
 void control_group_auto::setSpecialButtonsEnabled(bool enable)
 {
 	debug_btn->setEnabled(enable);
-	get_del_btn()->setEnabled(enable);
+	//get_clear_btn()->setEnabled(enable);
+//	get_del_btn()->setEnabled(enable);
 }

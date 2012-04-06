@@ -367,7 +367,6 @@ void Logs_Model::statusChangeToFile(const QString& time)
 
 void Logs_Model::Init(QStringList db_servers)
 {
-	emit setImageText(" Подключение к базе данных...");
 	if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
 	{
 		QString col_name = instruments::collectionName();

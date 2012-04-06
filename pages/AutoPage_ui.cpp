@@ -463,9 +463,11 @@ void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, con
 {
 	InDialog in_dial(text,name,reg_lim);
 	in_dial.exec();
-	
 	ITCObject::Instance().writeRes(in_dial.getValue());
-	SetEvent(ITCObject::Instance().inputDataEvent);
+	if(ITCObject::Instance().getAutoExecThread().isDebug())
+		ITCObject::Instance().getAutoExecThread().userDialogClosed();
+	else
+		SetEvent(ITCObject::Instance().inputDataEvent);
 }
 
 QTime AutoPage_ui::getTimeDelay(int row)
