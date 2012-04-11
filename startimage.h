@@ -95,7 +95,7 @@ public slots:
 		*ret_code  = ask_reconnect(0,service_name).exec();
 		SetEvent(ITCObject::Instance().connectToServer);
 	}
-	void slotQueryOption(bool* flag, QString msg)
+	void slotQueryOption(int* flag, QString msg)
 	{
 		QMessageBox msgBox;
 		msgBox.addButton("Да",QMessageBox::AcceptRole);

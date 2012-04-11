@@ -73,8 +73,12 @@ public slots:
 	 *	\param code - результат запроса; возвращается по ссылке
 	 */
 	void askReconnect(QString msg, int& code);
-	///Олегу флаг в руки
-	void queryOption(QString msg, bool& flag);
+	/**
+	 *	\brief Обработка запроса на подтверждение
+	 *	\param msg - сообщение
+	 *	\param code - результат запроса; возвращается по ссылке
+	 */
+	void queryOption(QString msg, int& flag);
 };
 
 /**
@@ -740,8 +744,11 @@ signals:
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
 	void askReconnect(int* ret_code, QString service_name);
-	///Олег флаг те в руку
-	void userAccept(bool* flag, QString Msg);
+	/**
+	*	\brief Запрос на подтверждение действий
+	*	\param Msg - сообщение
+	*/
+	void userAccept(int* flag, QString Msg);
 	///Сигнал о завершении выполнения команды в диалоговом режиме
 	void execFinishDM();
 	/**

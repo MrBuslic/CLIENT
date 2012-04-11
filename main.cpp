@@ -133,7 +133,7 @@ int main(int argc, char *argv[])
 		/////////////////////////////////////////////////////
 		MyLoadImage img;
 		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &img, SLOT(slotAskReconnect(int* ,QString)));
-		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(bool*, QString)),  &img, SLOT(slotQueryOption(bool*, QString)));
+		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &img, SLOT(slotQueryOption(int*, QString)));
 		QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 		//img.setLabelText(" Поиск сервера...");
 

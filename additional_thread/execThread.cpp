@@ -221,7 +221,7 @@ void mainExecThread::run()
 						if(!LOGSMODEL::Instance().isConsoleMode())
 						{
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-							connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,	SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 							//Передача IP клиента серверу для репликации БД
 							srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 					
@@ -246,7 +246,7 @@ void mainExecThread::run()
 					if(!srv2->isNull())
 					{
 						connect(srv2.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-						connect(srv2.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,				 SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 
 						connect(srv2.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 						connect(srv2.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
@@ -344,9 +344,13 @@ void mainExecThread::run()
 					{
 						bool found1 = false;
 						bool found2 = false;
+						QString tmp_head = head;
+						if (tmp_head.endsWith("()"))
+							tmp_head.chop(2);
+
 						QString time = srv->time_stamp();
-						found1 = !srv->isNull()&&srv_doc.contains(head);
-						found2 = !srv2->isNull()&&srv2_doc.contains(head);
+						found1 = !srv->isNull()&&srv_doc.contains(tmp_head);
+						found2 = !srv2->isNull()&&srv2_doc.contains(tmp_head);
 						////////////////////////////////////////////////
 						//if (found1)
 						//{
@@ -1102,9 +1106,10 @@ void slotObject::askReconnect(QString msg, int& code)
 	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }
 
-void slotObject::queryOption(QString msg, bool &flag)
+void slotObject::queryOption(QString msg, int &flag)
 {
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(bool*,&flag),Q_ARG(QString,msg));
+	flag = 0;
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(int*,&flag),Q_ARG(QString,msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }
 
