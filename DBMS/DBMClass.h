@@ -5,6 +5,7 @@
 #include <QtCore>
 #include <QMessageBox>
 #include "client/dbclient.h"
+#include "../common_functions/instruments.h"
 ///Список сокращений
 ///БД - база данных
 /**
@@ -44,6 +45,7 @@ class LogCopyThread : public QThread
 {
 	Q_OBJECT
 public:
+	void setOutPaths(QString _prot_path, QString _log_path, QString _dv_path);
 	/**
 	 *	\brief Добавление файла в список загрузки
 	 *	\param protPath - Путь до файла(с ip)
@@ -59,7 +61,22 @@ public:
 	 *
 	 */
 	void run();
+	QString protPath() const
+	{
+		return prot_path;
+	}
+	QString logPath() const
+	{
+		return log_path;
+	}
+	QString dvPath() const
+	{
+		return dv_path;
+	}
 private:
+	QString prot_path;
+	QString log_path;
+	QString dv_path;
 	bool copyFile(QString f_name, QString in_dir, QString& err_msg, QString out_dir);
 	///Список загружаемых файлов
 	QList<MyRemoteFile> files;
@@ -80,12 +97,12 @@ signals:
 class DBStartProcess
 {
 public:
-        DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set=""):port(db_port),repl_set(_repl_set)
-		{
-			QString tmp_str  = QCoreApplication::applicationDirPath();
-			db = db_path.contains(':') ? db_path : QString("%1/%2").arg(tmp_str).arg(db_path);
-			app_path = mongo_path.contains(':') ? mongo_path : QString("%1/%2").arg(tmp_str).arg(mongo_path);
-		}
+        DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set="")
+			:port(db_port),
+				repl_set(_repl_set),
+				db(instruments::fullPath(db_path)),
+				app_path(instruments::fullPath(mongo_path))
+		{}
         ~DBStartProcess()
         {
                 proc.close();
@@ -134,6 +151,7 @@ public:
 	DBMClass(QObject* parent);
 	~DBMClass();
 	typedef QMap<int,QString> srv_id_map;
+	void setOptions(QString _db_path, QString mongo_app, int port, QString protocolPath, QString log_path, QString dv_path);
 	/**
 	 *	\brief Подключение к БД
 	 *	\param _replSet - имя репликационной группы
@@ -193,6 +211,7 @@ public:
 	}
 	DBFileInfo getFileInfo(QString col_name, QString f_name);
 private:
+	QString protocol_path;
 	void createArbiter(QStringList& servers);
 	int mongodb_port;
 	QString mongo_app_path;

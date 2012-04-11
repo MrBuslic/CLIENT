@@ -8,8 +8,8 @@ namespace mn = mongo;
 
 void LogCopyThread::run()
 {
-	QString logFullPath = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath());
-	QString dvFullPath = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
+	QString logFullPath = instruments::fullPath(log_path);
+	QString dvFullPath = instruments::fullPath(dv_path);
 	
 	while(files.count()!=0)
 	{
@@ -19,19 +19,19 @@ void LogCopyThread::run()
 		bool log_res = true; //Если журнал не задан значит, его копировать ненадо
 		if(!cur_file.log_file.isEmpty())
 		{
-			QString log_in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::logsPath());
+			QString log_in_dir = QString("%1/%2").arg(cur_file.host).arg(log_path);
 			log_res = copyFile(cur_file.log_file, log_in_dir, err_msg, logFullPath);
 		}
 		bool dv_res = true; //Если файл состояний устройств не задан значит, его копировать ненадо
 		if(log_res && !cur_file.dv_file.isEmpty())
 		{
-			QString dv_in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::getStatusLogDir());
+			QString dv_in_dir = QString("%1/%2").arg(cur_file.host).arg(dv_path);
 			dv_res = copyFile(cur_file.dv_file, dv_in_dir, err_msg, dvFullPath);
 		}
 		bool res = false;
 
-		QString out_dir = QString("%1/%2").arg(instruments::protocolsFullPath()).arg(cur_file.in_path);
-		QString in_dir = QString("%1/%2").arg(cur_file.host).arg(instruments::protocolsPath());
+		QString out_dir = QString("%1/%2").arg(prot_path).arg(cur_file.in_path);
+		QString in_dir = QString("%1/%2").arg(cur_file.host).arg(prot_path);
 		
 		if(log_res && dv_res)
 		{
@@ -72,7 +72,12 @@ bool LogCopyThread::copyFile(QString f_name, QString in_dir, QString& err_msg, Q
 
 	return ret_val;
 }
-
+void LogCopyThread::setOutPaths(QString _prot_path, QString _log_path, QString _dv_path)
+{
+	prot_path = _prot_path;
+	log_path = _log_path;
+	dv_path = _dv_path;
+}
 
 
 DBMClass::DBMClass(QObject* parent):
@@ -86,12 +91,12 @@ DBMClass::DBMClass(QObject* parent):
 	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),	parent, SLOT(removeFileFromDB(QString, QString, QString)));
 
 	//Из файла настроек клиента
-	QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
+	/*QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
 	client_settings.setIniCodec("UTF-8");
 
 	mongodb_port = client_settings.value("database/db_port").toInt();
 	mongo_app_path = client_settings.value("database/mongo_path").toString();
-	db_path = client_settings.value("database/db_path").toString();
+	db_path = client_settings.value("database/db_path").toString();*/
 	db_global_ip = instruments::getMyCurrentIP();
 }
 DBMClass::~DBMClass()
@@ -127,8 +132,20 @@ DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
 	}
 	return DBFileInfo();
 }
+
+void DBMClass::setOptions(QString path, QString mongo_app, int port, QString protocolPath, QString log_path, QString dv_path)
+{
+	db_path = path;
+	mongo_app_path = mongo_app;
+	mongodb_port = port;
+	lc_th.setOutPaths(protocolPath, log_path, dv_path);
+}
+
 bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
 {
+	/*mongodb_port = client_settings.value("database/db_port").toInt();
+	mongo_app_path = client_settings.value("database/mongo_path").toString();
+	db_path = client_settings.value("database/db_path").toString();*/
 	replset = _replSet;
 	db_name = _db;
 	try{
@@ -193,8 +210,6 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 						init_rs = tmp_connect.runCommand("admin",BSON("replSetInitiate" << config_obj), info_bo);
 
 					if(is_connected && init_rs)
-						break;
-					else
 						available_servers.push_back(itr->toString(true));
 				}
 				if(!available_servers.isEmpty())
@@ -427,20 +442,23 @@ void DBMClass::checkFiles(const QString& col_name)
 			QString log_file = bo.getStringField("logfile");
 			QString dv_file = bo.getStringField("dv_status");
 	
-			QString fullFileName = QString("%1%2/%3").arg(instruments::protocolsFullPath()).arg(in_path.isEmpty() ? "" : "/"+in_path).arg(fname);
+			QString fullFileName = QString("%1%2/%3").arg(instruments::fullPath(lc_th.protPath())).arg(in_path.isEmpty() ? "" : "/"+in_path).arg(fname);
 			if(!QFile::exists(fullFileName) && !download_files.contains(fullFileName))
 			{
 				download_files.push_back(fullFileName);
 				
 				MyRemoteFile rem_file(col_name, host, fname, in_path);
-				
-				if(!QFile::exists(QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::logsPath()).arg(log_file)))
+
+				QString app_dir = QCoreApplication::applicationDirPath();
+
+				if(!QFile::exists(QString("%1/%2").arg(instruments::fullPath(lc_th.logPath())).arg(log_file)))
 					rem_file.log_file = log_file;
 				
-				if(!QFile::exists(QString("%1/%2/%3").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir()).arg(dv_file)))
+				if(!QFile::exists(QString("%1/%2").arg(instruments::fullPath(lc_th.dvPath())).arg(dv_file)))
 					rem_file.dv_file = dv_file;
 
 				lc_th.setHostLogFilePath(rem_file);
+
 				if(!lc_th.isRunning())
 					lc_th.start();
 			}
@@ -561,7 +579,7 @@ void DBMClass::createArbiter(QStringList& servers)
 	if(arb_proc != NULL)
 		return;
 	int arb_port = mongodb_port + 1;
-	QString arb_db_path = QString("%1/arbiter/db").arg(QCoreApplication::applicationDirPath());
+	QString arb_db_path = QString("%1/arbiter/db").arg(mongo_app_path);
 	arb_proc = new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset);
 	if(arb_proc->startProcess())
 	{

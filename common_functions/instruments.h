@@ -5,6 +5,24 @@
 #include <QStandardItem>
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
+
+
+
+#include <QSettings>
+class ClientOptions
+{
+public:
+	ClientOptions(QSettings* _settings);
+	enum db_op_names {DB_PORT = 200, DB_COL_NAME, DB_APP_PATH, DB_PATH};
+	enum main_op_names {PROTOCOL_PATH = 0, LOG_PATH, DV_STATUS_PATH};
+	QVariant get(int ind) const;
+	void set(int ind, QVariant val);
+	void makeDefaultConfig();
+private:
+	QMap<int, QString> names_map;
+	QSettings* settings;
+};
+
 namespace instruments{
 	/**
 	*	\brief Перевод массива в строку
@@ -67,16 +85,6 @@ namespace instruments{
 	*	\return Название страницы режима архива
 	*/
 	QString archPN();
-	/**
-	*	\brief Возврат пути от программы до директории с протоколами
-	*	\return Путь от программы до директории с протоколами
-	*/
-	QString protocolsFullPath();
-	/**
-	*	\brief Возврат пути от программы до директории с файлами состояний устройств
-	*	\return Путь от программы до директории с файлами состояний устройств
-	*/
-	QString getStatusLogDir();
 	/**
 	*	\brief Возврат имени коллекции(таблицы) БД, содержащей информацию
 	*	\return Имени коллекции
@@ -162,13 +170,6 @@ namespace instruments{
 	*/
 	bool showAdvanceMsg(bool tested, bool& noNotification,QString text);
 	/**
-	*	\brief Перевод массива в объект скрипта
-	*	\param list - массив данных
-	*	\param eng - МИИП
-	*	\return Строка с данными массива
-	*/
-	QScriptValue QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng);
-	/**
 	*	\brief Перевод данных из QVariant в формат скрипта
 	*	\param val - данные
 	*	\param eng - МИИП
@@ -188,12 +189,6 @@ namespace instruments{
 	*/
 	QString getMyCurrentIP();
 	/**
-	*	\brief Выдает IP адрес данного компьютера
-	*	\return IP адрес
-	*/
-	QString logsPath();
-	QString protocolsPath();
-	/**
 	*	\brief Создает графический эффект обводки текста белым цветом с тенью
 	*	\return Объект графического эффекта
 	*/
@@ -212,11 +207,12 @@ namespace instruments{
 	*/
 	QString getPath(const QString& key);
 	QString getPathSettingsFilePath();
-	QString getClientSettingsFilePath();
-	void makeDefaultClientSettings();
+	//QString getClientSettingsFilePath();
+	//void makeDefaultClientSettings();
 	//QString unicodeStrFromConsole();
 	void strToConsole(QString str);
 	QString getCurDT();
+	QString fullPath(QString path);
 }
 
 #endif

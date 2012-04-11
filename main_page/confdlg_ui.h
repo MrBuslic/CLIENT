@@ -3,7 +3,6 @@
 #include <QDialog>
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
-
 /**
  *!\class confdlg_ui
  *	\brief Реализация интерфейса пользователя главного окна
@@ -17,7 +16,7 @@ class confdlg_ui
 {
 public:
 	///Конструктор класса confdlg_ui
-	confdlg_ui(QWidget* host);
+	confdlg_ui(ClientOptions* options, QWidget* host);
 	~confdlg_ui();
 	/**
 	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
@@ -131,9 +130,9 @@ private:
 	 *	\param icon - строчный идентификатор ресурса (qrc) содержащего соответствующую пиктограмму
 	 */
 	template <class T>
-	void AddPage(const QString& name, const QString& icon)
+	void AddPage(const QString& name, const QString& icon, ClientOptions* options)
 	{
-		T* page = new T(host_widget);
+		T* page = new T(options, host_widget);
 
 		pagesWidget->addWidget(page);
 		QListWidgetItem *configButton = new QListWidgetItem(contentsWidget);
@@ -144,6 +143,7 @@ private:
 
 	}
 private:
+	ClientOptions* op;
 	///Кнопа аварийной остановки
 	QPushButton* emergency_btn;
 	///Указатель на главное окно приложения

@@ -78,7 +78,7 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog();
+	void setUpDialog(ClientOptions* options);
 	 /**
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
 	 *	\return Список добавленных директив
@@ -204,6 +204,7 @@ public:
 	enum Roles {InPathRole = Qt::UserRole+1};
 	enum DataTypes {DIR = 0, JSFILE, LOG};
 private:
+	const ClientOptions* op;
 	QSettings tmp_settings;
 	///Обновление дерева
 	QStandardItem* updateItem;

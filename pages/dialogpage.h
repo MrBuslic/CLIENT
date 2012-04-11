@@ -15,10 +15,11 @@ class DialogPage : public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса DialogPage
-    DialogPage(QWidget *parent = 0);
+    DialogPage(ClientOptions* options, QWidget *parent = 0);
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	const ClientOptions* op;
 	///Указатель на главное окно
 	QObject* parentPtr;
 	///Подтверждение выполнения команды

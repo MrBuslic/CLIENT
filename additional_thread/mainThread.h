@@ -1,0 +1,106 @@
+#ifndef MAINTHREAD_H
+#define MAINTHREAD_H
+#include <QtCore>
+#include <boost/shared_ptr.hpp>
+#include "../AppServer.h"
+///Список сокращений
+///МИИП - мехнизм исполнения интерпретируемой программы
+///ГПИД - главный поток исполнения директив
+///ИКФ - исполняющийся командный файл
+///МКПА - многоцелевая контрольно-проверочная аппаратуры 
+
+enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,TIME_MARK};
+
+/**
+ *!\class mainExecThread
+ *	\brief Главный поток исполнения директив (ГПИД)
+ *	
+ *	поток работает с сервером
+ */
+class mainExecThread: public QThread
+{
+	Q_OBJECT
+	
+public:
+	/**
+	 *	\brief Установка режима работы потока
+	 *	\param md - режим работы
+	 */
+	void setMode(mth_exe_mode md);
+	/**
+	 *	\brief Возврат режима работы потока
+	 *	\return Режим работы
+	 */
+	int getMode(){return mode;}
+	/**
+	 *	\brief Запуск поток
+	 *
+	 */
+	void run();
+	/**
+	 *	\brief Исполнение директив
+	 *
+	 */
+	void exe();
+	/**
+	 *	\brief Завершение потока
+	 *
+	 */
+	void stopThread();
+	/**
+	 *	\brief Преревод потока в режим ожидания событий
+	 *
+	 */
+	void startEventLoop();
+	QString getTimeMark();
+private:
+	QString srv_time;
+	///Указатель на сервер
+	boost::shared_ptr<comappLib::MApplication> srv;
+	///Указатель на сервер 2
+	boost::shared_ptr<comapp2Lib::MApplication> srv2;
+	///Документация на сервер
+	QString srv_doc;
+	///Документация на сервер 2
+	QString srv2_doc;
+
+	/**
+	 *	\brief Флаг выполнения потока
+	 *  true - работать, false - завершить поток
+	 */
+	bool flag;
+	///Синхронизация загрузки и выгрузки директив
+	QMutex mutex;
+	///Режим работы главного поток исполнения директив
+	mth_exe_mode mode;
+	///Флаг перехода в режим ожидания
+	bool event_flag;
+};
+
+/**
+ *!\class DialogExecThread
+ *	\brief Поток исполнения директив в диалоговом режиме
+ *	Является промежуточным звеном между ГПИД и графическим интерфейсом пользователя. 
+ *	Сформированный заголовок директивы с данными передается в ГПИД
+ * 
+ */
+
+class DialogExecThread: public QThread
+{
+	Q_OBJECT
+public:
+	/**
+	 *	\brief Запустить поток
+	 *
+	 */
+	void run();
+	/**
+	 *	\brief Остановить поток
+	 *
+	 */
+	void stopThread();
+private:
+		///Флаг прекращения работы потока
+	bool flag;
+};
+#endif

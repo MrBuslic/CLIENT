@@ -18,40 +18,12 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
-	
-	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
-
-	QDir appDir(QCoreApplication::applicationDirPath());
-	QString st_log_dir = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::getStatusLogDir());
-	
-	if(!appDir.exists(st_log_dir))
-		appDir.mkpath(st_log_dir);
-
-	status_file = new QFile(QString("%1/%2%3").arg(st_log_dir).arg(start_date_time.date().toString("yyyy.MM.dd")).arg("_statusLog.txt"));
-	status_file->open(QIODevice::Append | QIODevice::Text);
-
-	if(!appDir.exists(instruments::logsPath()))
-		appDir.mkpath(instruments::logsPath());
-	
-	log_file = new QFile(QString("%1/%2/Журнал %3.txt").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
-	log_file->open(QIODevice::Append | QIODevice::Text);
-
-	protocol_file = new QFile(QString("%1/%2/Протокол %3.txt").arg(appDir.path()).arg(instruments::logsPath()).arg(cur_dt_str));
-	protocol_file->open(QIODevice::Append | QIODevice::Text);
-	
-	test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
 	filters_settings.setIniCodec("UTF-8");
 	if(!QFile::exists(filters_settings.fileName()))
 		makeDefaultFilterSettings(filters_settings);
 
 	timer = new QTimer(this);
-
-	connect(timer,SIGNAL(timeout()),this,SLOT(saveLogsToFile()));
-	connect(timer,SIGNAL(timeout()),this,SLOT(saveProtocolsToFile()));
-
-	timer->setInterval(30000);
-	timer->start();
 };
 Logs_Model::~Logs_Model()
 {
@@ -77,6 +49,41 @@ Logs_Model::~Logs_Model()
 		delete test_file;
 	}
 };
+void Logs_Model::makeOutPutFiles(ClientOptions* options)
+{
+	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
+
+	QDir appDir(QCoreApplication::applicationDirPath());
+	QString dv_dir = instruments::fullPath(options->get(ClientOptions::DV_STATUS_PATH).toString());
+	
+	if(!appDir.exists(dv_dir))
+		appDir.mkpath(dv_dir);
+
+	status_file = new QFile(QString("%1/%2%3").arg(dv_dir).arg(start_date_time.date().toString("yyyy.MM.dd"))
+														  .arg("_statusLog.txt"));
+
+	status_file->open(QIODevice::Append | QIODevice::Text);
+
+	QString log_path = instruments::fullPath(options->get(ClientOptions::LOG_PATH).toString());
+	if(!appDir.exists(log_path))
+		appDir.mkpath(log_path);
+	
+	log_file = new QFile(QString("%1/Журнал %3.txt").arg(log_path).arg(cur_dt_str));
+
+	log_file->open(QIODevice::Append | QIODevice::Text);
+
+	protocol_file = new QFile(QString("%1/%2/Протокол %3.txt").arg(log_path).arg(cur_dt_str));
+
+	protocol_file->open(QIODevice::Append | QIODevice::Text);
+	
+	test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
+
+	connect(timer, SIGNAL(timeout()), this, SLOT(saveLogsToFile()));
+	connect(timer, SIGNAL(timeout()), this, SLOT(saveProtocolsToFile()));
+	
+	timer->setInterval(30000);
+	timer->start();
+}
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
 	if(paused)
@@ -375,3 +382,16 @@ void Logs_Model::Init(QStringList db_servers)
 		db->checkFiles(col_name);
 	}
 }
+
+void Logs_Model::setDBSettings(ClientOptions* options)
+{
+	col_name = options->get(ClientOptions::DB_COL_NAME).toString();
+	db->setOptions(options->get(ClientOptions::DB_PATH).toString(), 
+				   options->get(ClientOptions::DB_APP_PATH).toString(), 
+				   options->get(ClientOptions::DB_PORT).toInt(),
+				   options->get(ClientOptions::PROTOCOL_PATH).toString(),
+				   options->get(ClientOptions::LOG_PATH).toString(),
+				   options->get(ClientOptions::DV_STATUS_PATH).toString());
+}
+
+

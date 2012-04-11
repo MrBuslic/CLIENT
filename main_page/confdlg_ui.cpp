@@ -4,10 +4,11 @@
 #include "../pages/base_page.h"
 #include "../pages/editorpage.h"
 #include "../pages/archivepage.h"
+#include "../pages/optionspage.h"
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
-confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
+confdlg_ui::confdlg_ui(ClientOptions* options, QWidget* host) : host_widget(host), op(options), verticalLayout(NULL)
 {
 }
 
@@ -43,11 +44,11 @@ void confdlg_ui::setUpDialog()
 
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	
-	AddPage<AutoPage>(instruments::autoPN(),":/images/auto.PNG");
-	AddPage<DialogPage>(instruments::dialPN(),":/images/dialog.PNG");
-	AddPage<ArchivePage>(instruments::archPN(),":/images/archive.PNG");
-	AddPage<EditorPage>(instruments::editPN(),":/images/editor.PNG" );
-//	AddPage<DialogPage>("Настройки", ":/images/archive.PNG");
+	AddPage<AutoPage>	(instruments::autoPN(),	":/images/auto.PNG",	op);
+	AddPage<DialogPage>	(instruments::dialPN(),	":/images/dialog.PNG",	op);
+	AddPage<ArchivePage>(instruments::archPN(), ":/images/archive.PNG", op);
+	AddPage<EditorPage>	(instruments::editPN(),	":/images/editor.PNG",	op);
+	AddPage<OptionsPage>("Настройки",			":/images/options.png", op);
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);

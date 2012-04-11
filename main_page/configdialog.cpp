@@ -5,7 +5,7 @@
 #include <QScriptEngine>
 #include "../additional_thread/execThread.h"
 
-ConfigDialog::ConfigDialog(QWidget* parent) : QWidget(parent), ui(this)
+ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(options, this)
 {
 	ui.setUpDialog();
 	
@@ -64,6 +64,13 @@ void ConfigDialog::initTest()
 void ConfigDialog::emergency_btn_pressed()
 {
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
+	QApplication::processEvents();
+	bool noNotification = false;
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите продолжить аварийный останов?"))
+		return;
+
+	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),"",true);
+	ITCObject::Instance().getMainExecThread()->exe();
 }
 void ConfigDialog::emergency_btn_released()
 {

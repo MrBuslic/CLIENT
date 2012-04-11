@@ -16,7 +16,7 @@ class ConfigDialog : public QWidget
 
 public:
 	///Конструктор класса ConfigDialog
-    ConfigDialog(QWidget* parent = 0);
+    ConfigDialog(ClientOptions* options, QWidget* parent = 0);
 	~ConfigDialog();
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;

@@ -16,7 +16,6 @@
 #include "../xmlreader/myxmlreader.h"
 #include <bitset>
 
-
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
@@ -32,6 +31,7 @@ public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
+	void makeOutPutFiles(ClientOptions* options);
 	~Logs_Model();
 	/**
 	 *	\brief Инициализация подключения к БД
@@ -132,6 +132,7 @@ public:
 	{
 		return test_path;
 	}
+	void setDBSettings(ClientOptions* options);
 	void setConsoleMode(bool enable);
 	void strToTestFile(QString str);
 	enum protTypes{LOGS,PROTOCOLS};
@@ -183,6 +184,7 @@ public slots:
 	}
 private:
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
+	QString col_name;
 	QMutex pause_mutex;
 	QString test_path;
 	bool consoleMode;

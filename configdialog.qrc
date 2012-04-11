@@ -27,5 +27,6 @@
 	  <file>images/refresh.jpeg</file> 
 	  <file>images/include.jpeg</file> 
 	  <file>images/exclude.png</file>
+	  <file>images/options.png</file>
     </qresource>
 </RCC>

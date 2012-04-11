@@ -20,6 +20,31 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
 
+	////Чтение настроек клиента
+	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
+
+	bool need_make_config = false;
+
+	if(!QFile::exists(settings->fileName()))
+	{
+		need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
+		if(!need_make_config)
+		{
+			delete settings;
+			settings = new QSettings("Cometa", "СПО МКПА для БКУПИ");
+		}
+	}
+
+	settings->setIniCodec("UTF-8");
+
+	ClientOptions options = ClientOptions(settings);
+	if(need_make_config)
+		options.makeDefaultConfig();
+
+	LOGSMODEL::Instance().makeOutPutFiles(&options);
+	LOGSMODEL::Instance().setDBSettings(&options);
+
+
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
 	//Чтение версии клиента из файла
@@ -35,13 +60,11 @@ int main(int argc, char *argv[])
 		}
 	}
 	title += version;
-	if(!QFile::exists(instruments::getClientSettingsFilePath()))
-		instruments::makeDefaultClientSettings();
 	/////////////////////////////////////////////////////////////////
 
 	//Чтение и разбор списка директив из файла
 	////////////////////////////////////////////////////////////
-	QString fileName = QCoreApplication::applicationDirPath()+"/Directives/directive.xml";
+	QString fileName = appDir.path()+"/Directives/directive.xml";
 	////////////////////////////////////////////////////////////
 
 	namespace po = boost::program_options;
@@ -189,7 +212,7 @@ int main(int argc, char *argv[])
 
 	//Запуск главного окна приложения
 	////////////////////////////////////////////////////////////
-	ConfigDialog dialog;
+	ConfigDialog dialog(&options);
 	dialog.showMaximized();
 	dialog.setWindowTitle(title);
 	////////////////////////////////////////////////////////////

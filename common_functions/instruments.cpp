@@ -9,6 +9,44 @@
 #include <windows.h>
 #include <QScriptEngineDebugger>
 
+
+ClientOptions::ClientOptions(QSettings* _settings): settings(_settings)
+{
+	names_map.insert(DB_PORT, "database/db_port");
+	names_map.insert(DB_COL_NAME, "database/col_name");
+	names_map.insert(DB_APP_PATH, "database/mongo_path");
+	names_map.insert(DB_PATH, "database/db_path");
+
+	names_map.insert(PROTOCOL_PATH, "main/protocols_path");
+	names_map.insert(LOG_PATH, "main/logs_path");
+	names_map.insert(DV_STATUS_PATH, "main/device_status_path");
+}
+
+QVariant ClientOptions::get(int ind) const
+{
+	return settings->value(names_map[ind]);
+}
+
+void ClientOptions::set(int ind, QVariant val)
+{
+	settings->setValue(names_map[ind],val);
+	settings->sync();
+}
+
+void ClientOptions::makeDefaultConfig()
+{
+	set(DB_PORT, 27018);
+	set(DB_COL_NAME, "logs");
+	set(DB_APP_PATH,"MongoDB");
+	set(DB_PATH,"MongoDB/data/db");
+	
+	set(PROTOCOL_PATH, "Архив/Протоколы ИОК");
+	set(LOG_PATH, "Архив/Журнал и Протокол");
+	set(DV_STATUS_PATH, "Архив/Состояния устройств");
+	//set(FIRST_SERVER, "172.16.0.130");
+}
+
+
 QString instruments::displayString(const QString& str)
 {
     int base = QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) ? 16 : 10;
@@ -191,22 +229,6 @@ QString instruments::archPN()
 {
 	return "Архив";
 }
-QString instruments::protocolsFullPath()
-{
-	return QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(instruments::protocolsPath());
-}
-QString instruments::protocolsPath()
-{
-	return "Архив/Протоколы ИОК";
-}
-QString instruments::logsPath()
-{
-	return "Архив/Журнал и Протокол";
-}
-QString instruments::getStatusLogDir()
-{
-	return "Архив/Состояния устройств";
-}
 QString instruments::collectionName()
 {
 	return "logs";
@@ -330,13 +352,6 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	return dialog_state==QDialog::Accepted;
 }
 
-QScriptValue instruments::QVariantListToJsIntArray(QVariantList list,QScriptEngine* eng)
-{
-	QScriptValue result = eng->newArray(list.count());
-	for(int i=0;i<list.count();i++)
-		result.setProperty(i,list[i].toInt());
-	return result;
-}
 QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 {
 	QScriptValue result;
@@ -423,7 +438,7 @@ QString instruments::getPathSettingsFilePath()
 {
 	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
 }
-QString instruments::getClientSettingsFilePath()
+/*QString instruments::getClientSettingsFilePath()
 {
 	return QCoreApplication::applicationDirPath()+"/client_settings.ini";
 }
@@ -435,10 +450,14 @@ void instruments::makeDefaultClientSettings()
 	client_settings.setValue("database/mongo_path","БД/MongoDB");
 	client_settings.setValue("database/db_path","БД/MongoDB/data/db");
 	client_settings.sync();
-}
+}*/
 QString instruments::getCurDT()
 {
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
+}
+QString instruments::fullPath(QString path)
+{
+	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
 /*QString instruments::unicodeStrFromConsole()
 {

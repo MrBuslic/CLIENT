@@ -2,7 +2,7 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage::DialogPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false)
+DialogPage::DialogPage(ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options), ec_ind(0),executed(false),noNotification(false)
 {
 	parentPtr = parent;
 	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
@@ -91,7 +91,7 @@ void DialogPage::finishComExec()
 void DialogPage::exe_btn_clicked()
 {	
 	executed = !executed;
-	if(!executed)
+	if(!executed && (ui.getChosenModelCount() > 0))
 	{
 		exe_timer->stop();
 		update_timer->stop();
@@ -136,7 +136,10 @@ void DialogPage::exe_btn_clicked()
 	{
 		QVariantList tmp_list = ui.getCommandValues();
 		if(!instruments::makeParamInputCriticalMsg(tmp_list))
+		{
+			executed = false;
 			return;
+		}
 		if(makeEmptyCommand())
 		{
 			ec_ind =0;

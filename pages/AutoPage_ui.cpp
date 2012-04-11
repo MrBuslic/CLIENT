@@ -48,7 +48,6 @@ void InDialog::checkValue()
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
-										protocolpath(instruments::protocolsFullPath()),
 										processpath(instruments::getProcessDirPath()),
 										tmp_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
 {
@@ -69,9 +68,9 @@ AutoPage_ui::~AutoPage_ui(void)
 	}
 	tmp_settings.sync();
 }
-void AutoPage_ui::setUpDialog()
+void AutoPage_ui::setUpDialog(ClientOptions* options)
 {
-	//Настройка шрифтов
+	op = options;
 
 	QFont font2;
     font2.setPointSize(12);
@@ -270,7 +269,7 @@ void AutoPage_ui::load_recent_list()
 			QString val = key + tmp_settings.value(key).toString();
 			group.replace('|','/');
 			QString full_name = QString("%1_%2").arg(group).arg(val);
-			if(QFile::exists(QString("%1/%2.log").arg(instruments::protocolsFullPath()).arg(full_name)))
+			if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOL_PATH).toString())).arg(full_name)))
 			{
 				QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
 				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
@@ -322,7 +321,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 
 	QString full_name = QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString());
 	
-	ProtocolDialog(full_name, prot_list).exec();
+	ProtocolDialog(full_name, prot_list, op).exec();
 }
 
 QStringList AutoPage_ui::selectedProcessesInTree()

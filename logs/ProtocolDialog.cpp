@@ -3,9 +3,14 @@
 #include "../delegates/html_delegate.h"
 #include "logs_model.h"
 	
-CompareDialog::CompareDialog(DBFileInfo fileInfo, QString com_name, QWidget *parent)
-							: QDialog(parent), f_info(fileInfo), common_name(com_name), advCompDial(NULL)
+CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent)
+							: QDialog(parent), common_name(com_name), advCompDial(NULL)
 {
+	prot_path = instruments::fullPath(options->get(ClientOptions::PROTOCOL_PATH).toString());
+	log_path = instruments::fullPath(options->get(ClientOptions::LOG_PATH).toString());
+	dv_path = instruments::fullPath(options->get(ClientOptions::DV_STATUS_PATH).toString());
+
+	f_info = makeFilePaths(fileName);
 	setFont(instruments::firstFont());
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	model = new QStandardItemModel();
@@ -45,7 +50,7 @@ void CompareDialog::startCompare()
 		QMessageBox::critical(0,"Ошибка", "Файл не выбран");
 	else
 	{
-		DBFileInfo r_info  = ProtocolDialog::makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
+		DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
 		
 		if(advCompDial != NULL)
 			delete advCompDial;
@@ -54,8 +59,21 @@ void CompareDialog::startCompare()
 		advCompDial->showMaximized();
 	}
 }
+DBFileInfo CompareDialog::makeFilePaths(QString f_name)
+{
+	QString app_dir = QCoreApplication::applicationDirPath(); 
 
-ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, QWidget* parent):QDialog(parent),f_name(fileName)
+	DBFileInfo fileInfo = LOGSMODEL::Instance().getFileInfo(f_name);
+	
+	QString in_path = fileInfo.internalPath;
+	QString log = QString("%1/%2").arg(log_path).arg(fileInfo.logFile);
+	QString dv = QString("%1/%2").arg(dv_path).arg(fileInfo.dvFile);
+	QString name = QString("%1/%2%3").arg(prot_path).arg(in_path.isEmpty() ? "" : in_path + "/").arg(fileInfo.fileName);
+
+	return DBFileInfo(name, in_path, log, dv);
+}
+
+ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent):QDialog(parent),f_name(fileName)
 {
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
 
@@ -97,7 +115,10 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, QWidget*
 	setTreeHeader();
 
 	QString internalPath="";
-	f_info = makeFilePaths(fileName);
+
+	QString com_name = fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+\\_").lastIndexIn(fileName));
+	compare_dialog = new CompareDialog(fileName, com_name, options);
+	f_info = compare_dialog->makeFilePaths(fileName);
 
 	QString startTime = "", endTime = "";
 	
@@ -108,8 +129,7 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, QWidget*
 	m_data  = makeTimeMap(f_info.dvFile,startTime,endTime);
 
 	setWindowTitle(fileName);
-	QString com_name = fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+\\_").lastIndexIn(fileName));
-	compare_dialog = new CompareDialog(f_info, com_name);
+	
 	compare_dialog->setDataList(prot_list);
 
 	connect(compare_btn,	SIGNAL(clicked()),				compare_dialog,SLOT(exec()));
@@ -117,19 +137,6 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, QWidget*
 	connect(search_field,	SIGNAL(textChanged(QString)),	this,SLOT(renewList(QString)));
 }
 
-DBFileInfo ProtocolDialog::makeFilePaths(QString f_name)
-{
-	QString app_dir = QCoreApplication::applicationDirPath(); 
-
-	DBFileInfo fileInfo = LOGSMODEL::Instance().getFileInfo(f_name);
-	
-	QString in_path = fileInfo.internalPath;
-	QString log = QString("%1/%2/%3").arg(app_dir).arg(instruments::logsPath()).arg(fileInfo.logFile);
-	QString dv = QString("%1/%2/%3").arg(app_dir).arg(instruments::getStatusLogDir()).arg(fileInfo.dvFile);
-	QString name = QString("%1/%2%3").arg(instruments::protocolsFullPath()).arg(in_path.isEmpty() ? "" : in_path + "/").arg(fileInfo.fileName);
-
-	return DBFileInfo(name, in_path, log, dv);
-}
 QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString start_time, QString end_time)
 {
 	QMap<QString,QStringList> ret_map;

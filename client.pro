@@ -19,6 +19,8 @@ DEFINES += _CRT_SECURE_NO_WARNINGS
 HEADERS  = 	AppServer.h \
 			MKPA_state.h \
 			additional_thread/execThread.h \
+			additional_thread/autoThread.h \
+			additional_thread/mainThread.h \
 			startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
@@ -31,6 +33,7 @@ HEADERS  = 	AppServer.h \
 			pages/dialogpage.h \
 			pages/DialogPage_ui.h \
 			pages/base_page.h \
+			pages/optionspage.h \
 			xmlreader/myxmlreader.h \
 			tmp/modcompar.h \
 			common_functions/instruments.h \
@@ -58,6 +61,8 @@ HEADERS  = 	AppServer.h \
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
+			additional_thread/autoThread.cpp \
+			additional_thread/mainThread.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \
@@ -68,6 +73,7 @@ SOURCES  = 	main.cpp \
 			pages/dialogpage.cpp \
 			pages/DialogPage_ui.cpp \
 			pages/base_page.cpp \
+			pages/optionspage.cpp \
 			xmlreader/myxmlreader.cpp \
 			common_functions/instruments.cpp \
 			delegates/time_edit_delegate.cpp \

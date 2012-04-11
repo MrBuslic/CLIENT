@@ -3,10 +3,11 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-AutoPage::AutoPage(QWidget *parent) : base_page(parent), ui(this),ec_ind(0),executed(false),noNotification(false),needRestart(false)
+AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : base_page(parent), 
+	ui(this), op(options), ec_ind(0), executed(false), noNotification(false), needRestart(false)
 {
 	parentPtr = parent;
-	ui.setUpDialog();
+	ui.setUpDialog(options);
 	
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
 
@@ -334,7 +335,7 @@ void AutoPage::debugFile(QString fileName)
 	connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 	QString time_str = instruments::getCurDT();
 
-	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng);
+	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
 			
 	deb.detach();
 
@@ -406,7 +407,8 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	QString proc_start_dt = instruments::getCurDT();
 
 	Process* proc  = ui.findProcessByPath(processPath).get();
-	QString protocolsPath = QString("%1%2").arg(instruments::protocolsFullPath()).arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
+	QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOL_PATH).toString()))
+										   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
 	
 	QDir proc_dir(protocolsPath);

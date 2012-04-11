@@ -67,10 +67,14 @@ class CompareDialog : public QDialog
 {
 	Q_OBJECT
 public:
-	CompareDialog(DBFileInfo f_info, QString com_name, QWidget *parent=0);
+	CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent=0);
 	void setDataList(QStringList protList);
 	void setFileName(QString _fileName);
+	DBFileInfo makeFilePaths(QString f_name);
 private:
+	QString dv_path;
+	QString log_path;
+	QString prot_path;
 	AdvancedCompareProtDialog* advCompDial;
 	QString common_name;
 	QPushButton* canсel_btn;
@@ -86,9 +90,8 @@ class ProtocolDialog: public QDialog
 {
 	Q_OBJECT
 public:
-	ProtocolDialog(QString fileName, QStringList prot_list, QWidget* parent=0);
+	ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent=0);
 	~ProtocolDialog(){}
-	static DBFileInfo makeFilePaths(QString f_name);//, QString& internalPath, QString& log, QString& dv);
 	static QMap<QString,QStringList> makeTimeMap(QString fileName, QString start_time, QString end_time);
 	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_time, QString& end_time);
 private:

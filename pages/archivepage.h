@@ -28,9 +28,10 @@ class ArchivePage: public base_page
 {
 	Q_OBJECT
 public:
-	ArchivePage(QWidget* parent=0);
+	ArchivePage(ClientOptions* options, QWidget* parent=0);
 private:
 	ArchivePage_ui ui;
+	const ClientOptions* op;
 public slots:
 	void renewProtListWithName(QString name);
 	void updateDT(QDateTime startDT, QDateTime endDT);

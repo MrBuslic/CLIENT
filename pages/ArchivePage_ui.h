@@ -30,7 +30,6 @@ public:
 private:
 	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	QString query;
-	QString protocolpath;
 	QListView* prot_list;
 	QTreeView* main_tree;
 	QStandardItemModel* main_tree_model;

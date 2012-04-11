@@ -15,8 +15,9 @@ class EditorPage: public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса EditorPage
-	EditorPage(QWidget *parent = 0);
+	EditorPage(ClientOptions* options, QWidget *parent = 0);
 private:
+	const ClientOptions* op;
 	///Настройка графического интерфейса страницы
 	EditorPage_ui ui;
 	///Текст поля поиска

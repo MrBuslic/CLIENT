@@ -18,9 +18,10 @@ class AutoPage: public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса AutoPage
-	AutoPage(QWidget* parent=0);
+	AutoPage(ClientOptions* options, QWidget* parent=0);
 	~AutoPage(){}
 private:
+	const ClientOptions* op;
 	bool needRestart;
 	///Подтверждение выполнения команды
 	bool noNotification;
