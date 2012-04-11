@@ -31,7 +31,6 @@ public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
 	///Конструктор класса Logs_Model
 	Logs_Model(QObject* parent = NULL); 
-	void makeOutPutFiles(ClientOptions* options);
 	~Logs_Model();
 	/**
 	 *	\brief Инициализация подключения к БД
@@ -100,7 +99,7 @@ public:
 	}
 	QList<DBFileInfo> getDBFiles(QString query="{}")
 	{
-		return db->getFiles(instruments::collectionName(), query);
+		return db->getFiles(col_name, query);
 	}
 	void logFileIsDownLoaded(QString fileName)
 	{
@@ -108,7 +107,7 @@ public:
 	}
 	DBFileInfo getFileInfo(QString fileName)
 	{
-		return db->getFileInfo(instruments::collectionName(), fileName);
+		return db->getFileInfo(col_name, fileName);
 	}
 	/**
 	 *	\brief Запись информации состояний устройств в файл
@@ -132,7 +131,11 @@ public:
 	{
 		return test_path;
 	}
-	void setDBSettings(ClientOptions* options);
+	void setOptions(ClientOptions* options)
+	{
+		op = options;
+		makeOutPutFiles();
+	}
 	void setConsoleMode(bool enable);
 	void strToTestFile(QString str);
 	enum protTypes{LOGS,PROTOCOLS};
@@ -176,13 +179,18 @@ public slots:
 	}
 	void removeFileFromDB(QString err_msg, QString fileName)
 	{
-		db->removeFileFromDB(instruments::collectionName(), err_msg, fileName);
+		db->removeFile(col_name, err_msg, fileName);
 	}
 	void insertDataToDB(QString query)
 	{
-		db->insertData(instruments::collectionName(),query);
+		db->insertData(col_name, query);
+	}
+	QString getDBColName()
+	{
+		return col_name;
 	}
 private:
+	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QString col_name;
 	QMutex pause_mutex;
@@ -191,7 +199,8 @@ private:
 	QString db_addr;
 	DBMClass* db;
 	QDateTime start_date_time;
-	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word);
+	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word, bool word_wrap);
+	void makeOutPutFiles();
 	DecodeX4Vector msg_decoding_mask;
 	QFile* test_file;
 	//Файл содержащий информацию об изменении состояний устройств

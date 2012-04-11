@@ -4,6 +4,7 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
 #include "../common_functions/instruments.h"
+
 namespace mn = mongo;
 
 void LogCopyThread::run()
@@ -49,7 +50,7 @@ void LogCopyThread::run()
 																.arg(err_msg)
 																.arg(dv_res ? "" : "Не найден файл состояний устройств: "+ cur_file.dv_file)
 																.arg(log_res ? "" : "Не найден файл журнала: "+ cur_file.log_file);
-			emit fileDownloadError(instruments::collectionName(), msg, cur_file.fname);	
+			emit fileDownloadError(msg, cur_file.fname);	
 		}
 	}
 }
@@ -87,16 +88,9 @@ DBMClass::DBMClass(QObject* parent):
 	arb_proc(NULL),
 	db_proc(NULL)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),			parent,	SIGNAL(updateFilesList(QString,QString)));
-	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString,QString)),	parent, SLOT(removeFileFromDB(QString, QString, QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	parent,	SIGNAL(updateFilesList(QString,QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString, QString)));
 
-	//Из файла настроек клиента
-	/*QSettings client_settings(instruments::getClientSettingsFilePath(),QSettings::IniFormat);
-	client_settings.setIniCodec("UTF-8");
-
-	mongodb_port = client_settings.value("database/db_port").toInt();
-	mongo_app_path = client_settings.value("database/mongo_path").toString();
-	db_path = client_settings.value("database/db_path").toString();*/
 	db_global_ip = instruments::getMyCurrentIP();
 }
 DBMClass::~DBMClass()
@@ -319,7 +313,7 @@ bool DBMClass::removeCollection(QString col_name)
 	}
 	return false;
 }
-bool DBMClass::removeFileFromDB(QString col_name, QString err_msg, QString fileName)
+bool DBMClass::removeFile(QString col_name, QString err_msg, QString fileName)
 {
 	makeErrorMsg(err_msg);
 	QString main_err_msg = "Ошибка удаления данных из БД. ";

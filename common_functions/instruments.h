@@ -5,19 +5,33 @@
 #include <QStandardItem>
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
-
-
-
 #include <QSettings>
+
 class ClientOptions
 {
 public:
 	ClientOptions(QSettings* _settings);
-	enum db_op_names {DB_PORT = 200, DB_COL_NAME, DB_APP_PATH, DB_PATH};
-	enum main_op_names {PROTOCOL_PATH = 0, LOG_PATH, DV_STATUS_PATH};
+	enum db_op_names {DB_PORT = 300, DB_COL_NAME, DB_APP_PATH, DB_PATH};
+	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP};
+	enum path_op_names {CUR_IOK_PATH = 100, CUR_PROT_PATH, CUR_DIALOG_PATH};
+	enum graphics_op_names {GR_OK_WORD_WRAP = 200};
 	QVariant get(int ind) const;
 	void set(int ind, QVariant val);
+	/**
+	*	\brief Записывает путь до директории под заданным именем
+	*	\param ind - имя
+	*	\param path - путь до директории
+	*/
+	void setPath(int ind, QString val) const;
+	/**
+	*	\brief Возвращает путь до директории по имени
+	*	\param key - имя пути
+	*	\return Путь до требуемой директории
+	*/
+	QString getPath(int ind) const;
 	void makeDefaultConfig();
+	void sync();
+	const QString path_settings_fname;
 private:
 	QMap<int, QString> names_map;
 	QSettings* settings;
@@ -85,12 +99,6 @@ namespace instruments{
 	*	\return Название страницы режима архива
 	*/
 	QString archPN();
-	/**
-	*	\brief Возврат имени коллекции(таблицы) БД, содержащей информацию
-	*	\return Имени коллекции
-	*/
-	QString collectionName();
-	QString getProcessDirPath();
 	/**
 	*	\brief Подключение обработки сигналов сервера
 	*	Обрабатываются следующие сигналы:
@@ -194,21 +202,6 @@ namespace instruments{
 	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
 	QString displayString(const QString& str); 
-	/**
-	*	\brief Записывает путь до директории под заданным именем
-	*	\param key - имя
-	*	\param path - путь до директории
-	*/
-	void setPath(const QString& key, const QString& path);
-	/**
-	*	\brief Возвращает путь до директории по имени
-	*	\param key - имя пути
-	*	\return Путь до требуемой директории
-	*/
-	QString getPath(const QString& key);
-	QString getPathSettingsFilePath();
-	//QString getClientSettingsFilePath();
-	//void makeDefaultClientSettings();
 	//QString unicodeStrFromConsole();
 	void strToConsole(QString str);
 	QString getCurDT();

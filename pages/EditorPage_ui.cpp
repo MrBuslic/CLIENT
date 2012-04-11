@@ -1,13 +1,11 @@
 #include "EditorPage_ui.h"
 
-
-
-
 EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 {
 }
-void EditorPage_ui::setUpDialog()
+void EditorPage_ui::setUpDialog(ClientOptions* options)
 {
+	op = options;
     host_widget->setFont(instruments::firstFont());
 	
 	find_replace_w = new FindReplaceWidget(host_widget);
@@ -394,9 +392,13 @@ bool EditorPage_ui::save()
 
 bool EditorPage_ui::saveAs()
 {
-	QString fileName = QFileDialog::getSaveFileName(host_widget, "Сохранение файла", instruments::getProcessDirPath(), "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getSaveFileName(host_widget, 
+													"Сохранение файла", 
+													instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()), 
+													"Файлы ИОК(*.js);;Все файлы(*.*)");
     if (fileName.isEmpty())
         return false;
+
     filenames[cur_editor] = strippedName(fileName);
     show_filenames[cur_editor] = strippedName(fileName);
     return saveFile(fileName);

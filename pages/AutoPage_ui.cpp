@@ -48,7 +48,6 @@ void InDialog::checkValue()
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
-										processpath(instruments::getProcessDirPath()),
 										tmp_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
 {
 	tmp_settings.setIniCodec("UTF-8");
@@ -71,7 +70,7 @@ AutoPage_ui::~AutoPage_ui(void)
 void AutoPage_ui::setUpDialog(ClientOptions* options)
 {
 	op = options;
-
+	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
 	QFont font2;
     font2.setPointSize(12);
     font2.setBold(true);
@@ -153,7 +152,7 @@ void AutoPage_ui::setUpDialog(ClientOptions* options)
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	log_view = new LogView();
-	log_w = new LogWindow(log_view);
+	log_w = new LogWindow(options, log_view);
 	dock->setWidget(log_w);
 	
 	horizontalLayout_4->addWidget(dock);
@@ -269,7 +268,7 @@ void AutoPage_ui::load_recent_list()
 			QString val = key + tmp_settings.value(key).toString();
 			group.replace('|','/');
 			QString full_name = QString("%1_%2").arg(group).arg(val);
-			if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOL_PATH).toString())).arg(full_name)))
+			if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
 			{
 				QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
 				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);

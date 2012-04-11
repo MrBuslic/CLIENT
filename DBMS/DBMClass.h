@@ -86,13 +86,13 @@ signals:
 	*	\param err_msg - сообщение об ошибке
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadError(QString col_name, QString err_msg, QString fileName);
+	void fileDownloadError(QString err_msg, QString fileName);
 	/**
 	*	\brief Сигнал завершения загрузки файла
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void fileDownloadFinished(QString path, QString fileName/*, QString log_file, QString dv_file*/);
+	void fileDownloadFinished(QString path, QString fileName);
 };
 class DBStartProcess
 {
@@ -185,7 +185,7 @@ public:
  	 *	\param fileName - имя файла
 	 *  \return Флаг успешности выполнения операции
 	 */
-	bool removeFileFromDB(QString col_name, QString err_msg, QString fileName);
+	bool removeFile(QString col_name, QString err_msg, QString fileName);
 	/**
 	 *	\brief Создание коллекции(таблицы) БД
  	 *	\param col_name - имя коллекции

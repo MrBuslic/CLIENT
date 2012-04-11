@@ -41,9 +41,7 @@ int main(int argc, char *argv[])
 	if(need_make_config)
 		options.makeDefaultConfig();
 
-	LOGSMODEL::Instance().makeOutPutFiles(&options);
-	LOGSMODEL::Instance().setDBSettings(&options);
-
+	LOGSMODEL::Instance().setOptions(&options);
 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());

@@ -9,19 +9,40 @@
 #include <windows.h>
 #include <QScriptEngineDebugger>
 
-
-ClientOptions::ClientOptions(QSettings* _settings): settings(_settings)
+ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_settings_fname(QCoreApplication::applicationDirPath()+"/path_settings.ini")
 {
 	names_map.insert(DB_PORT, "database/db_port");
 	names_map.insert(DB_COL_NAME, "database/col_name");
 	names_map.insert(DB_APP_PATH, "database/mongo_path");
 	names_map.insert(DB_PATH, "database/db_path");
 
-	names_map.insert(PROTOCOL_PATH, "main/protocols_path");
-	names_map.insert(LOG_PATH, "main/logs_path");
-	names_map.insert(DV_STATUS_PATH, "main/device_status_path");
+	names_map.insert(PROTOCOLS, "main/protocols");
+	names_map.insert(LOGS, "main/logsh");
+	names_map.insert(DV_STATUS, "main/device_status");
+	names_map.insert(PROCESSES, "main/processes");
+	names_map.insert(FIRST_SERVER_IP, "main/first_srv_ip");
+	names_map.insert(SECOND_SERVER_IP, "main/second_srv_ip");
+
+	names_map.insert(CUR_IOK_PATH, "path/iok");
+	names_map.insert(CUR_PROT_PATH, "path/prot");
+	names_map.insert(CUR_DIALOG_PATH, "path/dialog");
+
+	names_map.insert(GR_OK_WORD_WRAP, "graphics/ok_word_wrap");
 }
 
+void ClientOptions::setPath(int ind, QString val) const
+{
+	QSettings path_settings(path_settings_fname, QSettings::IniFormat);
+	path_settings.setIniCodec("UTF-8");
+	path_settings.setValue(names_map[ind],val);
+	path_settings.sync();
+}
+QString ClientOptions::getPath(int ind) const
+{
+	QSettings path_settings(path_settings_fname, QSettings::IniFormat);
+	path_settings.setIniCodec("UTF-8");
+	return path_settings.value(names_map[ind]).toString();
+}
 QVariant ClientOptions::get(int ind) const
 {
 	return settings->value(names_map[ind]);
@@ -30,20 +51,29 @@ QVariant ClientOptions::get(int ind) const
 void ClientOptions::set(int ind, QVariant val)
 {
 	settings->setValue(names_map[ind],val);
+}
+void ClientOptions::sync()
+{
 	settings->sync();
 }
 
 void ClientOptions::makeDefaultConfig()
 {
+	QString app_path = QCoreApplication::applicationDirPath();
 	set(DB_PORT, 27018);
 	set(DB_COL_NAME, "logs");
 	set(DB_APP_PATH,"MongoDB");
 	set(DB_PATH,"MongoDB/data/db");
 	
-	set(PROTOCOL_PATH, "Архив/Протоколы ИОК");
-	set(LOG_PATH, "Архив/Журнал и Протокол");
-	set(DV_STATUS_PATH, "Архив/Состояния устройств");
-	//set(FIRST_SERVER, "172.16.0.130");
+	set(PROTOCOLS, "Архив/Протоколы ИОК");
+	set(LOGS, "Архив/Журнал и Протокол");
+	set(DV_STATUS, "Архив/Состояния устройств");
+	set(PROCESSES, "processes");
+	set(FIRST_SERVER_IP, "192.168.0.101");
+	set(SECOND_SERVER_IP, "192.168.0.201");
+	set(GR_OK_WORD_WRAP, true);
+
+	sync();
 }
 
 
@@ -155,12 +185,13 @@ void instruments::make_JSDescription()
 	QApplication::processEvents();
 
 	QScriptEngine engine;
-	QString path = QCoreApplication::applicationDirPath()+"/jsdoc/";
+	QString app_path = QCoreApplication::applicationDirPath();
+	QString path = app_path + "/jsdoc/";
 	QScriptValue arr = engine.newArray(4);
 	arr.setProperty(0,"-a");
 	arr.setProperty(1,"-t="+path+"templates/jsdoc");
-	arr.setProperty(2,"-d="+QCoreApplication::applicationDirPath()+"/doc/out");
-	arr.setProperty(3,QCoreApplication::applicationDirPath()+"/doc/Операторы");
+	arr.setProperty(2,"-d="+app_path+"/doc/out");
+	arr.setProperty(3,app_path + "/doc/Операторы");
 
 	QObject* io = new IO();
 	QScriptValue objectValue = engine.newQObject(io);
@@ -229,15 +260,7 @@ QString instruments::archPN()
 {
 	return "Архив";
 }
-QString instruments::collectionName()
-{
-	return "logs";
-}
 
-QString instruments::getProcessDirPath()
-{
-	return QCoreApplication::applicationDirPath()+"/processes";
-}
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString,QString,QString)),		slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
@@ -421,36 +444,7 @@ QString instruments::QScriptValueToString(QScriptValue val)
 		return ret_val;
 	}
 }
-QString instruments::getPath(const QString& key)
-{
-	QSettings path_settings(getPathSettingsFilePath(),QSettings::IniFormat);
-	path_settings.setIniCodec("UTF-8");
-	return path_settings.value(key).toString();
-}
-void instruments::setPath(const QString& key, const QString& path)
-{
-	QSettings path_settings(getPathSettingsFilePath(),QSettings::IniFormat);
-	path_settings.setIniCodec("UTF-8");
-	path_settings.setValue(key,path);
-	path_settings.sync();
-}
-QString instruments::getPathSettingsFilePath()
-{
-	return QCoreApplication::applicationDirPath()+"/path_settings.ini";
-}
-/*QString instruments::getClientSettingsFilePath()
-{
-	return QCoreApplication::applicationDirPath()+"/client_settings.ini";
-}
-void instruments::makeDefaultClientSettings()
-{
-	QSettings client_settings(getClientSettingsFilePath(),QSettings::IniFormat);
-	client_settings.setIniCodec("UTF-8");
-	client_settings.setValue("database/db_port",27017);
-	client_settings.setValue("database/mongo_path","БД/MongoDB");
-	client_settings.setValue("database/db_path","БД/MongoDB/data/db");
-	client_settings.sync();
-}*/
+
 QString instruments::getCurDT()
 {
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");

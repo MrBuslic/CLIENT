@@ -39,7 +39,6 @@ private slots:
     }
 };
 
-
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
@@ -59,12 +58,6 @@ public:
 private:
 	ClientOptions* op;
 	QTabWidget* tab_w;
-	QGroupBox* mainOptions;
-	QGroupBox* netOptions;
-	QGroupBox* DBOptions;
-	void makeDBOptions();
-	void makeMainOptions();
-	void makeNetOptions();
 };
 
 

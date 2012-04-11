@@ -46,7 +46,7 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog();
+	void setUpDialog(ClientOptions* options);
 	 /**
 	 *	\brief Возврат текущей директивы
 	 *	\return Текущую директиву
@@ -184,6 +184,7 @@ public:
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
 private:
+	const ClientOptions* op;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
 	///Модель элементов дерева модулей

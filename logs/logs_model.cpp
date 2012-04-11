@@ -49,12 +49,12 @@ Logs_Model::~Logs_Model()
 		delete test_file;
 	}
 };
-void Logs_Model::makeOutPutFiles(ClientOptions* options)
+void Logs_Model::makeOutPutFiles()
 {
 	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
 	QDir appDir(QCoreApplication::applicationDirPath());
-	QString dv_dir = instruments::fullPath(options->get(ClientOptions::DV_STATUS_PATH).toString());
+	QString dv_dir = instruments::fullPath(op->get(ClientOptions::DV_STATUS).toString());
 	
 	if(!appDir.exists(dv_dir))
 		appDir.mkpath(dv_dir);
@@ -64,7 +64,7 @@ void Logs_Model::makeOutPutFiles(ClientOptions* options)
 
 	status_file->open(QIODevice::Append | QIODevice::Text);
 
-	QString log_path = instruments::fullPath(options->get(ClientOptions::LOG_PATH).toString());
+	QString log_path = instruments::fullPath(op->get(ClientOptions::LOGS).toString());
 	if(!appDir.exists(log_path))
 		appDir.mkpath(log_path);
 	
@@ -172,9 +172,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 
 	if(!paused)
 		emit layoutAboutToBeChanged();
-
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
+		bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
 		log_global_row_count++;
 		addedLogsCount++;
 		QString tmp_str(QString::number(log_global_row_count) + ":  ");
@@ -191,7 +191,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 				for(int i = 0; i< tmp_words_list.count(); ++i)
 				{
 					int word = tmp_words_list[i].toInt();
-					QString decode_str = decodeSrvWord(addr,sub_addr,i,word);
+					QString decode_str = decodeSrvWord(addr,sub_addr,i,word,ok_word_wrap);
 					if(decode_str.isEmpty())
 						tmp_str += QString(" 0x") +QString("%1").arg(word,4,16,QChar('0')).toUpper();
 					else
@@ -329,7 +329,7 @@ void Logs_Model::setPause(bool _paused)
 	pause_mutex.unlock();
 }
 
-QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word)
+QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
 {
 	if(msg_decoding_mask.isEmpty())
 		return "";
@@ -345,8 +345,9 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			key_val <<= 1;
 			key_val |= (int)bit_word[j];
 		}
-		ret_str += (i->getStrVal(key_val)+"; ");
+		ret_str += QString("%1%2;").arg(word_wrap ? "\n" : "").arg(i->getStrVal(key_val));
 	}
+	ret_str.chop(1);
 
 	return ret_str;
 }
@@ -374,24 +375,20 @@ void Logs_Model::statusChangeToFile(const QString& time)
 
 void Logs_Model::Init(QStringList db_servers)
 {
+	col_name = op->get(ClientOptions::DB_COL_NAME).toString();
+	db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
+				   op->get(ClientOptions::DB_APP_PATH).toString(), 
+				   op->get(ClientOptions::DB_PORT).toInt(),
+				   op->get(ClientOptions::PROTOCOLS).toString(),
+				   op->get(ClientOptions::LOGS).toString(),
+				   op->get(ClientOptions::DV_STATUS).toString());
+
 	if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
 	{
-		QString col_name = instruments::collectionName();
 		if(!db->hasCollection(col_name))
 			db->createCollection(col_name);
 		db->checkFiles(col_name);
 	}
-}
-
-void Logs_Model::setDBSettings(ClientOptions* options)
-{
-	col_name = options->get(ClientOptions::DB_COL_NAME).toString();
-	db->setOptions(options->get(ClientOptions::DB_PATH).toString(), 
-				   options->get(ClientOptions::DB_APP_PATH).toString(), 
-				   options->get(ClientOptions::DB_PORT).toInt(),
-				   options->get(ClientOptions::PROTOCOL_PATH).toString(),
-				   options->get(ClientOptions::LOG_PATH).toString(),
-				   options->get(ClientOptions::DV_STATUS_PATH).toString());
 }
 
 

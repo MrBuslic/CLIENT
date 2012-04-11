@@ -8,8 +8,8 @@ EditorPage::EditorPage(ClientOptions* options, QWidget *parent) : base_page(pare
 {
 	connect(parent,SIGNAL(filesToEditor(QVariantMap)),this,SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));
-	ui.setUpDialog();
-	QString fileName = QCoreApplication::applicationDirPath()+"/path_settings.ini";
+	ui.setUpDialog(options);
+
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 1;
@@ -28,10 +28,10 @@ void EditorPage::newFile()
 
 void EditorPage::open()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", instruments::getPath("iok"), "Файлы ИОК(*.js);;Все файлы(*.*)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
 	if (!fileName.isEmpty())
 	{
-		instruments::setPath("iok",QFileInfo(fileName).absoluteDir().path());
+		op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly)) 
 			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));

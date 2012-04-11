@@ -12,8 +12,9 @@ DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host),listIconMode(tru
 DialogPage_ui::~DialogPage_ui(void)
 {
 }
-void DialogPage_ui::setUpDialog()
+void DialogPage_ui::setUpDialog(ClientOptions* options)
 {
+	op = options;
 	//Настройка шрифтов
 	QFont font2;
     font2.setPointSize(12);
@@ -103,7 +104,7 @@ void DialogPage_ui::setUpDialog()
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
 	log_view = new LogView();
-	log_w = new LogWindow(log_view);
+	log_w = new LogWindow(options, log_view);
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);

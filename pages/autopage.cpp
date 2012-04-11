@@ -407,7 +407,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	QString proc_start_dt = instruments::getCurDT();
 
 	Process* proc  = ui.findProcessByPath(processPath).get();
-	QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOL_PATH).toString()))
+	QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
 										   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
 	

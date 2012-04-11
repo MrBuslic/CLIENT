@@ -6,9 +6,9 @@
 CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent)
 							: QDialog(parent), common_name(com_name), advCompDial(NULL)
 {
-	prot_path = instruments::fullPath(options->get(ClientOptions::PROTOCOL_PATH).toString());
-	log_path = instruments::fullPath(options->get(ClientOptions::LOG_PATH).toString());
-	dv_path = instruments::fullPath(options->get(ClientOptions::DV_STATUS_PATH).toString());
+	prot_path = instruments::fullPath(options->get(ClientOptions::PROTOCOLS).toString());
+	log_path = instruments::fullPath(options->get(ClientOptions::LOGS).toString());
+	dv_path = instruments::fullPath(options->get(ClientOptions::DV_STATUS).toString());
 
 	f_info = makeFilePaths(fileName);
 	setFont(instruments::firstFont());

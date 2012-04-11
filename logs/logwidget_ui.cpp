@@ -4,8 +4,9 @@
 #include "../delegates/time_edit_delegate.h"
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
+LogWindow::LogWindow(ClientOptions* options, LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
+	op = options;
 	setToolTip("Панель управления списком сообщений.");
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
@@ -74,8 +75,8 @@ void LogWindow::changeScrollMode()
 void LogWindow::saveLogs()
 {
 	QString str = QString("Сохранение %1").arg((LOGSMODEL::Instance().getProtocolType() == Logs_Model::PROTOCOLS)? "протокола" : "журнала");
-	QString fileName = QFileDialog::getSaveFileName(this, str, instruments::getPath("protocol_log"),"Текстовые файлы (*.txt);;Все(*.*)");
-	instruments::setPath("protocol_log",QFileInfo(fileName).absoluteDir().path());
+	QString fileName = QFileDialog::getSaveFileName(this, str, op->getPath(ClientOptions::CUR_PROT_PATH),"Текстовые файлы (*.txt);;Все(*.*)");
+	op->setPath(ClientOptions::CUR_PROT_PATH,QFileInfo(fileName).absoluteDir().path());
 	QFile _file(fileName);
 	_file.open(QIODevice::WriteOnly);
 	QTextStream in(&_file);

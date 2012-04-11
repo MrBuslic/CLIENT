@@ -8,7 +8,7 @@ DialogPage::DialogPage(ClientOptions* options, QWidget *parent) : base_page(pare
 	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
 	installEventFilter(this);
 
-	ui.setUpDialog();
+	ui.setUpDialog(options);
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new control_group(this);
@@ -224,8 +224,8 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", instruments::getPath("dialog"),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
-		instruments::setPath("dialog",QFileInfo(fileName).absoluteDir().path());
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", op->getPath(ClientOptions::CUR_DIALOG_PATH),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		op->setPath(ClientOptions::CUR_DIALOG_PATH, QFileInfo(fileName).absoluteDir().path());
 
 		if(fileName.right(2)=="js")
 		{
@@ -254,7 +254,7 @@ void DialogPage::save_btn_clicked()
 }
 void DialogPage::load_btn_clicked()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",instruments::getPath("dialog"),"Файлы (*.mcf)");
+	QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",op->getPath(ClientOptions::CUR_DIALOG_PATH),"Файлы (*.mcf)");
 
 
 	if (!fileName.isEmpty())
@@ -263,7 +263,7 @@ void DialogPage::load_btn_clicked()
 		ui.clearChosenModel();		
 
 		QSettings loads(fileName,QSettings::IniFormat,this);
-		instruments::setPath("dialog",QFileInfo(fileName).absoluteDir().path());
+		op->setPath(ClientOptions::CUR_DIALOG_PATH,QFileInfo(fileName).absoluteDir().path());
 
 		QStringList keys = loads.allKeys();
 		for(int i =0;i<keys.count();i++)

@@ -27,8 +27,9 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog();
+	void setUpDialog(ClientOptions* options);
 private:
+	ClientOptions* op;
 	///Главное окно
 	QWidget* host_widget;
 	///Тип таблица связи имен файлов и с ошибками
