@@ -17,6 +17,42 @@
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
 
+
+class ask_reconnect : public QDialog
+{
+	Q_OBJECT
+
+public:
+	ask_reconnect(QWidget* parent = 0, QString msg = ""): QDialog(parent)
+	{	
+		setFont(instruments::firstFont());
+		setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
+		continue_btn = new QPushButton("Продолжить",this);
+		reconnect_btn = new QPushButton("Переподключиться",this);
+		cancel_btn = new QPushButton("Выход из программы",this);
+		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
+		QVBoxLayout* main_layout = new QVBoxLayout;
+		QHBoxLayout* btns_layout = new QHBoxLayout;
+		btns_layout->addWidget(reconnect_btn);
+		btns_layout->addWidget(continue_btn);
+		btns_layout->addWidget(cancel_btn);
+		main_layout->addWidget(msg_label);
+		main_layout->addLayout(btns_layout);
+		setLayout(main_layout);
+		connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
+		connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
+		connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
+	}
+public slots:
+	void continue_btn_clicked(){done(2);}
+private:
+	QPushButton* continue_btn;
+	QPushButton* reconnect_btn;
+	QPushButton* cancel_btn;
+	QLabel* msg_label;
+};
+
+
 /**
  *!\class MyMsg
  * \brief Диалоговое окно с информацией о текущей смене режима
@@ -340,6 +376,28 @@ public slots:
 		code = 2;
 		LOGSMODEL::Instance().strToTestFile("Монитор не доступен.");
 	}
+
+	/**
+	*	\brief Обработка запроса на переподключение
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void slotAskReconnect(int* ret_code, QString service_name)
+	{
+		*ret_code  = ask_reconnect(0,service_name).exec();
+		SetEvent(ITCObject::Instance().connectToServer);
+	}
+	void slotQueryOption(int* flag, QString msg)
+	{
+		QMessageBox msgBox;
+		msgBox.addButton("Да",QMessageBox::AcceptRole);
+		msgBox.addButton("Нет",QMessageBox::RejectRole);
+		msgBox.setText(msg);
+		msgBox.setFont(instruments::firstFont());
+		*flag = msgBox.exec();
+		SetEvent(ITCObject::Instance().connectToServer);
+	}
+
+
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту

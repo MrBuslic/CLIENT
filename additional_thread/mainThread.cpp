@@ -5,7 +5,7 @@
 void mainExecThread::run()
 {
 		::CoInitialize(0);
-
+		slotObject slot_obj;
 		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
 		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
 		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
@@ -119,7 +119,7 @@ void mainExecThread::run()
 					 * Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
 					 * Он принимает сигналы от QAxObject и перенаправляет их в поток графики в ITCObject с помощью QMetaObject::invokeMethod
 					 */
-					slotObject slot_obj;
+					
 					if(srv->isNull())
 					{
 						QString msg = "Сервер не доступен. Работа только с локальной базой данных.";
@@ -142,7 +142,7 @@ void mainExecThread::run()
 						if(!LOGSMODEL::Instance().isConsoleMode())
 						{
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-							connect(srv.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,	SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 							//Передача IP клиента серверу для репликации БД
 							srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 					
@@ -167,7 +167,7 @@ void mainExecThread::run()
 					if(!srv2->isNull())
 					{
 						connect(srv2.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-						connect(srv2.get(), SIGNAL(QueryOption(QString, bool&)),		&slot_obj,				 SLOT(queryOption(QString, bool&)), Qt::DirectConnection);
+						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 
 						connect(srv2.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 						connect(srv2.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
