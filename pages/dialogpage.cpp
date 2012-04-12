@@ -138,6 +138,7 @@ void DialogPage::exe_btn_clicked()
 		if(!instruments::makeParamInputCriticalMsg(tmp_list))
 		{
 			executed = false;
+			ec_ind = 0;
 			return;
 		}
 		if(makeEmptyCommand())
@@ -287,7 +288,7 @@ void DialogPage::load_btn_clicked()
 void DialogPage::return_btn_clicked()
 {
 	instruments::changeModeMsg("Переход в автоматический режим");
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(QString,instruments::autoPN()));
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::QueuedConnection,Q_ARG(bool,true));
 	if(ITCObject::Instance().getAutoExecThread().isDebug())
 	{
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,false));

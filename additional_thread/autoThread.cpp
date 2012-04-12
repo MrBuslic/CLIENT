@@ -350,7 +350,7 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 	if(ITCObject::Instance().getAutoExecThread().isDebug())
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(QString,instruments::dialPN()));
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(bool,false));
 	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM,true);
 	
 	return true;

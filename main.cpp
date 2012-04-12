@@ -31,12 +31,10 @@ int main(int argc, char *argv[])
 		if(!need_make_config)
 		{
 			delete settings;
-			settings = new QSettings("Cometa", "СПО МКПА для БКУПИ");
+			settings = new QSettings("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ", QSettings::NativeFormat);
 		}
 	}
-
 	settings->setIniCodec("UTF-8");
-
 	ClientOptions options = ClientOptions(settings);
 	if(need_make_config)
 		options.makeDefaultConfig();
@@ -62,7 +60,7 @@ int main(int argc, char *argv[])
 
 	//Чтение и разбор списка директив из файла
 	////////////////////////////////////////////////////////////
-	QString fileName = appDir.path()+"/Directives/directive.xml";
+	QString fileName = options.get(ClientOptions::DIRECTIVES).toString();
 	////////////////////////////////////////////////////////////
 
 	namespace po = boost::program_options;
@@ -81,6 +79,17 @@ int main(int argc, char *argv[])
 	{
 		std::cout << desc << std::endl;
 		return 0; 
+	}
+	if(!vm.count("noremote") || vm.count("run"))
+	{
+		QString srv_addr = options.get(ClientOptions::FIRST_SERVER_IP).toString();
+		QString srv2_addr = options.get(ClientOptions::SECOND_SERVER_IP).toString();
+		
+		QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(srv_addr);
+		QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(srv2_addr);
+
+		ITCObject::Instance().writeServerConnectParam(con_str_srv1);
+		ITCObject::Instance().writeServer2ConnectParam(con_str_srv2);
 	}
 	if(vm.count("run"))
 	{
@@ -128,20 +137,6 @@ int main(int argc, char *argv[])
 		msg.setFont(instruments::firstFont());
 		msg.exec();
 		return 0;
-	}
-	if(!vm.count("noremote"))
-	{
-		QSettings mon_set_rus("Cometa", "СПО МКПА для БКУПИ");
-		/*QString con_str = QString("%1:%2@").arg(mon_set_rus.value("Srv_usr").toString())
-										   .arg(mon_set_rus.value("Srv_pswd").toString());
-
-		QString srv_addr = con_str + mon_set_rus.value("IP_srv").toString();
-		QString srv2_addr = con_str + mon_set_rus.value("IP_srv2").toString();*/
-		QString srv_addr = mon_set_rus.value("IP_srv").toString();
-		QString srv2_addr = mon_set_rus.value("IP_srv2").toString();
-
-		ITCObject::Instance().writeServerConnectParam(srv_addr);
-		ITCObject::Instance().writeServer2ConnectParam(srv2_addr);
 	}
 	//Установка отображения начального состояния устройств
 

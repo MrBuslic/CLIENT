@@ -22,6 +22,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(PROCESSES, "main/processes");
 	names_map.insert(FIRST_SERVER_IP, "main/first_srv_ip");
 	names_map.insert(SECOND_SERVER_IP, "main/second_srv_ip");
+	names_map.insert(DIRECTIVES, "main/directives");
 
 	names_map.insert(CUR_IOK_PATH, "path/iok");
 	names_map.insert(CUR_PROT_PATH, "path/prot");
@@ -62,20 +63,21 @@ void ClientOptions::makeDefaultConfig()
 	QString app_path = QCoreApplication::applicationDirPath();
 	set(DB_PORT, 27018);
 	set(DB_COL_NAME, "logs");
-	set(DB_APP_PATH,"MongoDB");
-	set(DB_PATH,"MongoDB/data/db");
+	set(DB_APP_PATH,app_path+"/MongoDB");
+	set(DB_PATH, app_path+"/MongoDB/data/db");
 	
-	set(PROTOCOLS, "Архив/Протоколы ИОК");
-	set(LOGS, "Архив/Журнал и Протокол");
-	set(DV_STATUS, "Архив/Состояния устройств");
-	set(PROCESSES, "processes");
+	set(PROTOCOLS, app_path+"/Архив/Протоколы ИОК");
+	set(LOGS, app_path+"/Архив/Журнал и Протокол");
+	set(DV_STATUS, app_path+"/Архив/Состояния устройств");
+	set(PROCESSES, app_path+"/processes");
 	set(FIRST_SERVER_IP, "192.168.0.101");
 	set(SECOND_SERVER_IP, "192.168.0.201");
+	set(DIRECTIVES, app_path+"/Directives/directive.xml");
+
 	set(GR_OK_WORD_WRAP, true);
 
 	sync();
 }
-
 
 QString instruments::displayString(const QString& str)
 {
@@ -243,22 +245,6 @@ void instruments::makeProtocolMessage(QString log_str,QVariant res)
 	QString msg("%1 %2");
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "НЕ НОРМА" : "НОРМА"))));
 	
-}
-QString instruments::autoPN()
-{
-	return "Автомат";
-}
-QString instruments::dialPN()
-{
-	return "Диалог";
-}
-QString instruments::editPN()
-{
-	return "Редактор";
-}
-QString instruments::archPN()
-{
-	return "Архив";
 }
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)

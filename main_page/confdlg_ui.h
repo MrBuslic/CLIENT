@@ -16,8 +16,9 @@ class confdlg_ui
 {
 public:
 	///Конструктор класса confdlg_ui
-	confdlg_ui(ClientOptions* options, QWidget* host);
+	confdlg_ui(QWidget* host);
 	~confdlg_ui();
+	enum pages {AUTO_PAGE=0, DIALOG_PAGE, ARCHIVE_PAGE, EDITOR_PAGE, OPTIONS_PAGE};
 	/**
 	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
 	*	\param enabled - флаг доступа
@@ -25,9 +26,9 @@ public:
 	void setAutoPageEnable(bool enabled);
 	/**
 	*	\brief Переход на страницу пользовательского интерфейса
-	*	\param name - имя страницы пользовательского интерфейса
+	*	\param page_ind - индекс страницы
 	*/
-	void goToPage(QString name);
+	void goToPage(pages page_ind);
 	/**
 	 *	\brief Поиск индекса страницы по имени
 	 *	\param text - имя страницы пользовательского интерфейса
@@ -39,7 +40,7 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog();
+	void setUpDialog(ClientOptions* options);
 	/**
 	 *	\brief Установка страницы текущей страницей 
 	 *	
@@ -115,7 +116,9 @@ public:
 	///Правая панель управления
 	QGroupBox* rightPanel;
 	void setFocusToStackWidget();
+	QString getPageName(pages page_ind) const; 
 private:
+	QMap<int, QString> pages_names;
 	///Окно состояний устройств
 	Status_Group* s_gr;
 	/**

@@ -430,7 +430,7 @@ signals:
 	*	\brief Сигнал смены режима работы
 	*	\param modeName - режим работы
 	*/
-	void changemode(QString modeName);
+	void changemode(bool toAM);
 	/**
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке

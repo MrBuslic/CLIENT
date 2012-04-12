@@ -5,6 +5,21 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
+///Список сокращений
+///МИИП - мехнизм исполнения интерпретируемой программы
+///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
+
+class MyOptions: public QGroupBox
+{
+public:
+	MyOptions(ClientOptions* options, QWidget* parent=0): QGroupBox(parent), op(options)
+	{};
+	virtual void save() = 0;
+	virtual void load() = 0;
+protected:
+	ClientOptions* op;
+};
+
 class MyPathEditor : public QGroupBox
 {
     Q_OBJECT
@@ -19,8 +34,13 @@ public:
         h_layout->addWidget(label);
         h_layout->addWidget(line_edit);
         h_layout->addWidget(browse_btn);
+		line_edit->setReadOnly(true);
         connect(browse_btn, SIGNAL(clicked()), this, SLOT(browse()));
     }
+	void setPath(QString path)
+	{
+		line_edit->setText(instruments::fullPath(path));
+	}
     QString getPath()
     {
         return line_edit->text();
@@ -33,15 +53,11 @@ private:
 private slots:
   void browse()
     {
-        QString directory = QFileDialog::getExistingDirectory(this,dial_msg, instruments::fullPath(line_edit->text()));
+        QString directory = QFileDialog::getExistingDirectory(this,dial_msg, line_edit->text());
         if (!directory.isEmpty())
           line_edit->setText(directory);
     }
 };
-
-///Список сокращений
-///МИИП - мехнизм исполнения интерпретируемой программы
-///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
 /**
  *!\class AutoPage
@@ -58,6 +74,9 @@ public:
 private:
 	ClientOptions* op;
 	QTabWidget* tab_w;
+public slots:
+	void saveAllOptions();
+	void updateAllOptions();
 };
 
 

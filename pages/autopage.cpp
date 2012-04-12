@@ -372,7 +372,7 @@ void AutoPage::check_btn_clicked()
 	if(filesWithErrors.count()>0)
 	{
 		QMetaObject::invokeMethod(parentPtr,"filesToEditor",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
-		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(int,confdlg_ui::EDITOR_PAGE));
 	}
 	else
 	{
@@ -388,7 +388,7 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 	//QStringList errors = instruments::checkFile(fileName);
 	filesWithErrors.insert(fileName,QStringList()/*errors*/);
 	QMetaObject::invokeMethod(parentPtr,"filesToEditor",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
-	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(QString,instruments::editPN()));
+	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(int,confdlg_ui::EDITOR_PAGE));
 }
 void AutoPage::setDebugStatus()
 {

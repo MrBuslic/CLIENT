@@ -5,11 +5,11 @@
 #include <QScriptEngine>
 #include "../additional_thread/execThread.h"
 
-ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(options, this)
+ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(this)
 {
-	ui.setUpDialog();
+	ui.setUpDialog(options);
 	
-	connect(&ITCObject::Instance(),SIGNAL(changemode(QString)),this,SLOT(toPage(QString)));
+	connect(&ITCObject::Instance(),SIGNAL(changemode(bool)),this,SLOT(changeMode(bool)));
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
 	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));
@@ -34,25 +34,31 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
         current = previous;
 	
 	ui.SetPage(current);
-	if(current->text()==instruments::dialPN())
+	if(current->text()==ui.getPageName(confdlg_ui::DIALOG_PAGE))
 		emit focusToTree();
-	if(current->text()==instruments::autoPN())//||current->text()==instruments::dialPN())
+	if(current->text()==ui.getPageName(confdlg_ui::AUTO_PAGE))
 		emit updateTree();
-	if(current->text()==instruments::archPN())//||current->text()==instruments::dialPN())
+	if(current->text()==ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
 		emit updateArchiveList();
+	if(current->text()==ui.getPageName(confdlg_ui::OPTIONS_PAGE))
+		emit updateOptions();
 }
-void ConfigDialog::toPage(QString pageName)
+
+void ConfigDialog::changeMode(bool isAM)
 {
 	QString text;
-	bool enabled = true;
-	if(pageName == instruments::dialPN())
+	if(!isAM)
 	{
-		enabled = false;
 		emit retBtnStatus(true);
 		instruments::changeModeMsg("Переход в диалоговый режим");
 	}
-	ui.setAutoPageEnable(enabled);
-	ui.goToPage(pageName);
+	ui.setAutoPageEnable(isAM);
+	ui.goToPage(isAM ? confdlg_ui::AUTO_PAGE :confdlg_ui::DIALOG_PAGE);
+}
+
+void ConfigDialog::toPage(int page_ind)
+{
+	ui.goToPage(static_cast<confdlg_ui::pages>(page_ind));
 }
 
 void ConfigDialog::initTest()
@@ -64,6 +70,7 @@ void ConfigDialog::initTest()
 	iniDlg.exec();
 	ITCObject::Instance().getModulesStatus();
 }
+
 void ConfigDialog::emergency_btn_pressed()
 {
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
@@ -75,6 +82,7 @@ void ConfigDialog::emergency_btn_pressed()
 	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),"",true);
 	ITCObject::Instance().getMainExecThread()->exe();
 }
+
 void ConfigDialog::emergency_btn_released()
 {
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_pop.png"));

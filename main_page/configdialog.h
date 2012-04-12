@@ -29,6 +29,10 @@ signals:
 	*/
 	void updateArchiveList();
 	/*
+	* \brief Сигнал обновления настроек
+	*/
+	void updateOptions();
+	/*
 	* \brief Сигнал обновления списка ИОК
 	*/
 	void updateTree();
@@ -54,10 +58,15 @@ public slots:
 	*/
 	void emergency_btn_released();
 	/**
-	*	\brief Смена режима(страницы пользовательского интерфейса)
-	*	\param name - имя страницы пользовательского интерфейса
+	*	\brief Смена страницы пользовательского интерфейса
+	*	\param page_ind - индекс страницы
 	*/
-	void toPage(QString pageName);
+	void toPage(int page_ind);
+	/**
+	*	\brief Смена режима "Автомат"/"Диалог"
+	*	\param isAM - флаг текущего режима "Автомат"
+	*/
+	void changeMode(bool isAM);
 	 /**
 	 *	\brief Тестирование МКПА после запуска
 	 *

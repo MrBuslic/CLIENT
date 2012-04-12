@@ -3,44 +3,67 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-class MainOptions: public QGroupBox
+class MainOptions: public MyOptions
 {
 public: 
-	MainOptions(ClientOptions* op, QWidget* parent=0): QGroupBox(parent)
+	MainOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-		MyPathEditor* prot_path_dial = new MyPathEditor("Протоколы ИОК", op->get(ClientOptions::PROTOCOLS).toString());
-		MyPathEditor* logs_path_dial = new MyPathEditor("Журнал и Протокол", op->get(ClientOptions::LOGS).toString());
-		MyPathEditor* db_path_dial = new MyPathEditor("Состояния устройств", op->get(ClientOptions::DV_STATUS).toString());
+		prot_path_dial = new MyPathEditor("Протоколы ИОК");
+		logs_path_dial = new MyPathEditor("Журнал и Протокол");
+		db_path_dial = new MyPathEditor("Состояния устройств");
+		directives_path_dial = new MyPathEditor("Директивы");
 
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(db_path_dial);
+		v_layout->addWidget(directives_path_dial);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+		load();
 	}
+	void save()
+	{
+		op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
+		op->set(ClientOptions::LOGS, logs_path_dial->getPath());
+		op->set(ClientOptions::DV_STATUS, db_path_dial->getPath());
+		op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+	}
+	void load()
+	{
+		prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
+		logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
+		db_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
+		directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+	}
+private:
+	MyPathEditor* directives_path_dial;
+	MyPathEditor* prot_path_dial;
+	MyPathEditor* logs_path_dial;
+	MyPathEditor* db_path_dial;
 };
 
-class DataBaseOptions: public QGroupBox
+class DataBaseOptions: public MyOptions
 {
 public: 
-	DataBaseOptions(ClientOptions* op, QWidget* parent=0): QGroupBox(parent)
+	DataBaseOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-		MyPathEditor* app_path_dial = new MyPathEditor("Путь к приложению БД", op->get(ClientOptions::DB_APP_PATH).toString());
-		MyPathEditor* db_path_dial = new MyPathEditor("Путь к БД", op->get(ClientOptions::DB_PATH).toString());
+		app_path_dial = new MyPathEditor("Путь к приложению БД");
+		db_path_dial = new MyPathEditor("Путь к БД");
 	
 		//////////////////////////////порт + имя коллекции//////////////////////////////
 		QHBoxLayout* h_layout = new QHBoxLayout;
 
-		QSpinBox* port_spinbox = new QSpinBox;
-		port_spinbox->setMinimum(20000);
+		port_spinbox = new QSpinBox;
+		port_spinbox->setMinimum(1);
 		port_spinbox->setMaximum(65535);
-		port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
 
-		QLineEdit* col_name_edit = new QLineEdit(op->get(ClientOptions::DB_COL_NAME).toString());//имя коллекции
+		col_name_edit = new QLineEdit();//имя коллекции
+		col_name_edit->setValidator(new QRegExpValidator(QRegExp("(\\w+)")));
 
 		h_layout->addWidget(new QLabel("порт:"));
 		h_layout->addWidget(port_spinbox);
@@ -54,65 +77,111 @@ public:
 		v_layout->addWidget(app_path_dial);
 		v_layout->addWidget(db_path_dial);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+		load();
 	}
+	void save()
+	{
+		op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
+		op->set(ClientOptions::DB_PATH, db_path_dial->getPath());
+		op->set(ClientOptions::DB_PORT, port_spinbox->value());
+		op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
+	}
+	void load()
+	{
+		col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
+		port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
+		db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
+		app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());
+	}
+private:
+	QLineEdit* col_name_edit;
+	QSpinBox* port_spinbox;
+	MyPathEditor* app_path_dial;
+	MyPathEditor* db_path_dial;
 };
 
-class NetOptions: public QGroupBox
+class NetOptions: public MyOptions
 {
 public: 
-	NetOptions(ClientOptions* op, QWidget* parent=0): QGroupBox(parent)
+	NetOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
 
 		h_layout->addWidget(new QLabel("Адрес сервера №1"));
-		h_layout->addWidget(createIPLineEdit(op->get(ClientOptions::FIRST_SERVER_IP).toString()));
+		first_srv_le = createIPLineEdit();
+		h_layout->addWidget(first_srv_le);
 		h_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding,QSizePolicy::Minimum));
 
 		QHBoxLayout* h_layout2 = new QHBoxLayout;
 
 		h_layout2->addWidget(new QLabel("Адрес сервера №2"));
-		h_layout2->addWidget(createIPLineEdit(op->get(ClientOptions::SECOND_SERVER_IP).toString()));
+		second_srv_le = createIPLineEdit();
+		h_layout2->addWidget(second_srv_le);
 		h_layout2->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding,QSizePolicy::Minimum));
 
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+		load();
+	}
+	void save()
+	{
+		op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
+		op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+	}
+	void load()
+	{
+		first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
+		second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
 	}
 private:
-	QLineEdit* NetOptions::createIPLineEdit(QString ip)
+	QLineEdit* first_srv_le;
+	QLineEdit* second_srv_le;
+	QLineEdit* NetOptions::createIPLineEdit(QString ip = "127.0.0.1")
 	{
 		QLineEdit* line_edit = new QLineEdit();
-		//line_edit->setInputMask("000.000.000.000;_");
-		QRegExp rx = QRegExp("^[0-2]?[0-9]?[0-9]\\.{3}[0-2]?[0-9]?[0-9]$");
-		line_edit->setValidator(new QRegExpValidator(QRegExp(rx)));
+		//line_edit->setInputMask("000.000.000.000;");
+	    QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
+		line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
 		line_edit->setText(ip);
 		return line_edit;
 	}
 };
 
-
-class GraphicsOptions: public QGroupBox
+class GraphicsOptions: public MyOptions
 {
 public: 
-	GraphicsOptions(ClientOptions* op, QWidget* parent=0): QGroupBox(parent)
+	GraphicsOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 		
-		QCheckBox* ch_box = new QCheckBox("Перенос ОК");
-		ch_box->setCheckState(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool() ? Qt::Checked : Qt::Unchecked);
+		ch_box = new QCheckBox("Перенос ОК");
 
-		v_layout->addWidget(new QLabel("Настройки окна сообщений"),0,Qt::AlignHCenter);
+		v_layout->addWidget(new QLabel("Настройки окна сообщений"),0,Qt::AlignLeft);
 		v_layout->addWidget(ch_box,0,Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+		load();
+	}	
+	void save()
+	{
+		op->set(ClientOptions::GR_OK_WORD_WRAP, ch_box->isChecked());
 	}
+	void load()
+	{
+		ch_box->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
+	}
+private:
+	QCheckBox* ch_box;
 };
-
-
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)
 {
+	connect(parent, SIGNAL(updateOptions()), this, SLOT(updateAllOptions()));
+
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 
 	tab_w = new QTabWidget();
@@ -120,6 +189,25 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	tab_w->addTab(new DataBaseOptions(options),"БД");
 	tab_w->addTab(new NetOptions(options), "Сетевые");
 	tab_w->addTab(new GraphicsOptions(options), "Графика");
+	
+	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 
 	pageLayout->addWidget(tab_w);
+	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
+	pageLayout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+
+	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
+}
+
+void OptionsPage::saveAllOptions()
+{
+	for(int i=0; i<tab_w->count(); ++i)
+		static_cast<MyOptions*>(tab_w->widget(i))->save();
+}
+
+void OptionsPage::updateAllOptions()
+{
+	for(int i=0; i<tab_w->count(); ++i)
+		static_cast<MyOptions*>(tab_w->widget(i))->load();
 }

@@ -12,7 +12,7 @@ class ClientOptions
 public:
 	ClientOptions(QSettings* _settings);
 	enum db_op_names {DB_PORT = 300, DB_COL_NAME, DB_APP_PATH, DB_PATH};
-	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP};
+	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP, DIRECTIVES};
 	enum path_op_names {CUR_IOK_PATH = 100, CUR_PROT_PATH, CUR_DIALOG_PATH};
 	enum graphics_op_names {GR_OK_WORD_WRAP = 200};
 	QVariant get(int ind) const;
@@ -79,26 +79,6 @@ namespace instruments{
 	*	\param res - результат выполнения
 	*/
 	void makeProtocolMessage(QString log_str, QVariant res);
-	/**
-	*	\brief Возврат имени названия страницы автоматического режима
-	*	\return Название страницы автоматического режима
-	*/
-	QString autoPN();
-	/**
-	*	\brief Возврат имени названия страницы диалогового режима
-	*	\return Название страницы диалогового режима
-	*/
-	QString dialPN();
-	/**
-	*	\brief Возврат имени названия страницы режима редактора
-	*	\return Название страницы режима редактора
-	*/
-	QString editPN();
-	/**
-	*	\brief Возврат имени названия страницы режима архива
-	*	\return Название страницы режима архива
-	*/
-	QString archPN();
 	/**
 	*	\brief Подключение обработки сигналов сервера
 	*	Обрабатываются следующие сигналы:

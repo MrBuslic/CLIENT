@@ -8,15 +8,27 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
-confdlg_ui::confdlg_ui(ClientOptions* options, QWidget* host) : host_widget(host), op(options), verticalLayout(NULL)
+confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
+	pages_names.insert(AUTO_PAGE, "Автомат");
+	pages_names.insert(DIALOG_PAGE, "Диалог");
+	pages_names.insert(ARCHIVE_PAGE, "Архив");
+	pages_names.insert(EDITOR_PAGE, "Редактор");
+	pages_names.insert(OPTIONS_PAGE, "Настройки");
 }
 
 confdlg_ui::~confdlg_ui()
 {
 }
-void confdlg_ui::setUpDialog()
+
+QString confdlg_ui::getPageName(pages page_ind) const
 {
+	return pages_names[page_ind];
+}
+
+void confdlg_ui::setUpDialog(ClientOptions* options)
+{
+	op = options;
     host_widget->setFont(instruments::firstFont());
 
 	contentsWidget = new QListWidget(host_widget);
@@ -44,11 +56,11 @@ void confdlg_ui::setUpDialog()
 
 	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
 	
-	AddPage<AutoPage>	(instruments::autoPN(),	":/images/auto.PNG",	op);
-	AddPage<DialogPage>	(instruments::dialPN(),	":/images/dialog.PNG",	op);
-	AddPage<ArchivePage>(instruments::archPN(), ":/images/archive.PNG", op);
-	AddPage<EditorPage>	(instruments::editPN(),	":/images/editor.PNG",	op);
-	AddPage<OptionsPage>("Настройки",			":/images/options.png", op);
+	AddPage<AutoPage>	(getPageName(confdlg_ui::AUTO_PAGE),	":/images/auto.PNG",	op);
+	AddPage<DialogPage>	(getPageName(confdlg_ui::DIALOG_PAGE),	":/images/dialog.PNG",	op);
+	AddPage<ArchivePage>(getPageName(confdlg_ui::ARCHIVE_PAGE), ":/images/archive.PNG", op);
+	AddPage<EditorPage>	(getPageName(confdlg_ui::EDITOR_PAGE),	":/images/editor.PNG",	op);
+	AddPage<OptionsPage>(getPageName(confdlg_ui::OPTIONS_PAGE),	":/images/options.png", op);
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);
@@ -89,7 +101,6 @@ void confdlg_ui::setUpDialog()
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
 
-
 void confdlg_ui::SetPage(QListWidgetItem *current)
 {
 	base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
@@ -114,16 +125,16 @@ int confdlg_ui::findPageIndex(const QString& text)
 			return i;
 	return 0;
 }
-void confdlg_ui::goToPage(QString name)
+void confdlg_ui::goToPage(pages page_ind)
 {	
-	contentsWidget->setCurrentRow(findPageIndex(name));
+	contentsWidget->setCurrentRow(findPageIndex(getPageName(page_ind)));
 }
 void confdlg_ui::setAutoPageEnable(bool enabled)
 {
 	if(enabled)
-		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 	else
-		contentsWidget->item(findPageIndex(instruments::autoPN()))->setFlags(Qt::NoItemFlags);
+		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(Qt::NoItemFlags);
 }
 void confdlg_ui::setFocusToStackWidget()
 {
