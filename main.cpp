@@ -8,6 +8,7 @@
 #include <boost/regex.hpp>
 #include <boost/program_options.hpp>
 #include "scriptExecutor.h"
+#include "client_options.h"
 
 int main(int argc, char *argv[])
 {
@@ -31,7 +32,7 @@ int main(int argc, char *argv[])
 		if(!need_make_config)
 		{
 			delete settings;
-			settings = new QSettings("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ", QSettings::NativeFormat);
+			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
 		}
 	}
 	settings->setIniCodec("UTF-8");
@@ -40,6 +41,7 @@ int main(int argc, char *argv[])
 		options.makeDefaultConfig();
 
 	LOGSMODEL::Instance().setOptions(&options);
+	ITCObject::Instance().setOptions(&options);
 
 	QString title = "Клиентское приложение. ";
 	QDir appDir(QCoreApplication::applicationDirPath());
@@ -107,7 +109,7 @@ int main(int argc, char *argv[])
 			while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
 			{
 				QApplication::processEvents();
-				Sleep(50);//todo В настройки
+				Sleep(options.get(ClientOptions::SYS_MON_DEL).toInt());//todo В настройки
 			}
 			if(ITCObject::Instance().getServerConnectionResult())
 			{
@@ -120,7 +122,7 @@ int main(int argc, char *argv[])
 					while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
 					{
 						QApplication::processEvents();
-						Sleep(50);
+						Sleep(options.get(ClientOptions::SYS_IOK_DEL).toInt());
 					}
 				}
 			}
@@ -168,7 +170,7 @@ int main(int argc, char *argv[])
 		while(!ITCObject::Instance().isConnectedToServer())
 		{
 			QApplication::processEvents();
-			Sleep(50);//todo В настройки
+			Sleep(options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt());//todo В настройки
 			if(ITCObject::Instance().getMainExecThread()->isFinished())
 				return 0;
 		}

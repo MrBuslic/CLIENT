@@ -56,7 +56,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->matrix_params.count()>0)
 	{
-		emit needShowTable(params->at(i),data->at(i),"");
+		emit needShowTable(params->at(i), data->at(i),"");
 		return NULL;
 	}
 	if(params->at(i)->fix_values.count()!=0)

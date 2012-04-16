@@ -63,7 +63,7 @@ void ArchivePage::updateDT(QDateTime startDT, QDateTime endDT)
 {
 	ui.filterProtList(startDT, endDT);
 }
-ArchivePage::ArchivePage(ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
+ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
 {
 	ui.setUpDialog();
 	

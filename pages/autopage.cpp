@@ -3,7 +3,7 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : base_page(parent), 
+AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), noNotification(false), needRestart(false)
 {
 	parentPtr = parent;
@@ -22,7 +22,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : base_page(parent),
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
-	connect(exe_timer, SIGNAL(timeout()), this, SLOT(executionFile()));
+	connect(exe_timer,	SIGNAL(timeout()), this, SLOT(executionFile()));
 
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
@@ -36,8 +36,10 @@ void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
 	if(AutoPage_ui::JSFILE == index.data(Qt::UserRole).toInt())
 		add_btn_clicked();
+
 	ui.tree_item_doubleclicked(index);
 }
+
 void AutoPage::tree_item_clicked(const QModelIndex &index)
 {
 	ui.tree_item_clicked(index);
@@ -47,10 +49,12 @@ void AutoPage::recent_list_item_doubleclicked(const QModelIndex &index)
 {
 	ui.recent_list_item_doubleclicked(index);
 }
+
 void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	ui.recent_list_item_clicked(index);
 }
+
 void AutoPage::makeProcess(QString name,QString path)
 {
 	boost::shared_ptr<CProcess> cproc(new CProcess);
@@ -80,20 +84,21 @@ void AutoPage::executionFile()
 	isNormal =true;
 
 	QString filePath = processQueue.at(ec_ind)->path;
-	if(ui.getChosenModelCount()>0)
+	if(ui.getChosenModelCount() > 0)
 		ui.changeCommandstatus(ec_ind, true, processQueue.at(ec_ind)->time_delay);
 		
 	ITCObject::Instance().setFilePath(filePath);
 
 	QStringList errors = instruments::checkFile(filePath);
 		
-	if(errors.count()!= 0)
+	if(!errors.isEmpty())
 	{
 		isNormal = false;
 
 		LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла " + filePath + "\nСинтаксические ошибки: ");
-		for(int j = 0; j < errors.count(); j++)
-			LOGSMODEL::Instance().addProtocol(filePath + " " + errors.at(j));
+		foreach(QString err, errors)
+			LOGSMODEL::Instance().addProtocol(filePath + " " + err);
+
 		finishComExec(false);
 	}
 	else
@@ -123,8 +128,8 @@ void AutoPage::finishComExec(bool stopped)
 	else
 	{
 		update_timer->stop();
+		ui.enableChosenModel(ec_ind + 1);
 		ec_ind = 0;
-		ui.enableChosenModel();
 		executed = false;
 		emit changeExeBtnStatus();
 	}
@@ -164,7 +169,7 @@ void AutoPage::exe_btn_clicked()
 			 */
 			for(int i = 1; i <= ec_ind; ++i)
 			{
-				ui.resetProcessStatus(i,processQueue.at(i)->time_delay);
+				ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
 				ui.setProcessEnable(i);
 			}
 			ui.resetProcessStatus(0, processQueue.at(0)->time_delay);
@@ -208,6 +213,7 @@ void AutoPage::add_btn_clicked()
 	for(int i=0; i<proc_list.count(); i+=2)
 		makeProcess(proc_list[i],proc_list[i+1]);
 }
+
 void AutoPage::del_btn_clicked()
 {
 	foreach(int n, ui.getIndexFocusCommandFromChosenModel())
@@ -229,10 +235,10 @@ void AutoPage::del_btn_clicked()
 		}
 	}
 }
+
 void AutoPage::clear_btn_clicked()
 {
-
-	if(ui.getChosenModelCount()==0)
+	if(ui.getChosenModelCount() == 0)
 		return;
 
 	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
@@ -258,21 +264,8 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger)
 		QMainWindow* win = _debugger->standardWindow();
 		QDockWidget *log_window = new QDockWidget(win);
 		log_window->setWindowTitle(tr("Журнал и протокол"));
-		QWidget* log_tab = new QWidget();
-		QVBoxLayout* v_layout = new QVBoxLayout(log_tab);
-		
-		QTabBar* tb = new QTabBar();
-		tb->setToolTip("Смена режима вывода сообщений.");
-		tb->addTab("Журнал");
-		tb->addTab("Протокол");
-		tb->setCurrentIndex(1);
-
-		v_layout->addWidget(tb, 0,Qt::AlignLeft);
-		v_layout->addWidget(new LogView());
-		log_window->setWidget(log_tab);
+		log_window->setWidget(new LogWindow(op, new LogView()));
 		win->addDockWidget(Qt::TopDockWidgetArea, log_window);
-		connect(tb,						SIGNAL(currentChanged(int)), &LOGSMODEL::Instance(), SLOT(setProtocolType(int)));
-		connect(&LOGSMODEL::Instance(), SIGNAL(typeChanged(int)),	 tb,					 SLOT(setCurrentIndex(int)));
 	}
 }
 void AutoPage::debug_btn_clicked()
@@ -406,7 +399,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 	QString proc_start_dt = instruments::getCurDT();
 
-	Process* proc  = ui.findProcessByPath(processPath).get();
+	Process* proc  = ui.findProcessByPath(processPath);
 	QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
 										   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 

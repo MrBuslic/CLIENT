@@ -3,6 +3,32 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
+MyPathEditor::MyPathEditor(QString msg, QWidget* parent) :	QGroupBox(parent)
+{	
+    QHBoxLayout* h_layout = new QHBoxLayout(this);
+    label = new QLabel(msg);
+
+    line_edit = new QLineEdit();
+    browse_btn = new QPushButton("Обзор");
+    h_layout->addWidget(label);
+    h_layout->addWidget(line_edit);
+    h_layout->addWidget(browse_btn);
+    connect(browse_btn, SIGNAL(clicked()), this, SLOT(browse()));
+	connect(line_edit, SIGNAL(editingFinished()), this, SLOT(validate()));
+}
+
+void MyPathEditor::validate()
+{
+	if(!QDir(line_edit->text()).exists())
+	{
+		QMessageBox msg(QMessageBox::Warning, label->text(),"Директория не существует");
+		msg.setFont(instruments::firstFont());
+		msg.exec();
+		if(!browse())
+			line_edit->clear();
+	}
+}
+
 class MainOptions: public MyOptions
 {
 public: 
@@ -15,11 +41,11 @@ public:
 		db_path_dial = new MyPathEditor("Состояния устройств");
 		directives_path_dial = new MyPathEditor("Директивы");
 
+		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(db_path_dial);
-		v_layout->addWidget(directives_path_dial);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
@@ -160,21 +186,32 @@ public:
 		
 		ch_box = new QCheckBox("Перенос ОК");
 
-		v_layout->addWidget(new QLabel("Настройки окна сообщений"),0,Qt::AlignLeft);
-		v_layout->addWidget(ch_box,0,Qt::AlignLeft);
-		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+		QHBoxLayout* h_layout = new QHBoxLayout;
+		recent_list_sp = new QSpinBox();
+		recent_list_sp->setMaximum(1000);
+		h_layout->addWidget(new QLabel("Длина списка результатов выполнения режима \"Автомат\""));
+		h_layout->addWidget(recent_list_sp);
+		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
+		v_layout->addWidget(ch_box, 0, Qt::AlignLeft);
+		v_layout->addLayout(h_layout);
+		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
 	}	
 	void save()
 	{
 		op->set(ClientOptions::GR_OK_WORD_WRAP, ch_box->isChecked());
+		op->set(ClientOptions::GR_RECENT_LIST_MAX, recent_list_sp->value());
 	}
 	void load()
 	{
 		ch_box->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
+		recent_list_sp->setValue(op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt());
 	}
 private:
+	QSpinBox* recent_list_sp;
 	QCheckBox* ch_box;
 };
 

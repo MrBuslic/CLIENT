@@ -3,6 +3,8 @@
 #include <QtCore>
 #include <QtGui>
 #include "../logs/logs_model.h"
+#include "../client_options.h"
+
 class ArchivePage_ui
 {
 public:

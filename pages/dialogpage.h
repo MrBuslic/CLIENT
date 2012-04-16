@@ -3,8 +3,7 @@
 
 #include "base_page.h"
 #include "DialogPage_ui.h"
-
-
+#include "../client_options.h"
 
 /**
  *!\class DialogPage
@@ -15,7 +14,7 @@ class DialogPage : public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса DialogPage
-    DialogPage(ClientOptions* options, QWidget *parent = 0);
+    DialogPage(const ClientOptions* options, QWidget *parent = 0);
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:

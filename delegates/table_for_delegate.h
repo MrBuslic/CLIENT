@@ -32,6 +32,7 @@ public:
 	void setMaskMode(QString c_val,com_param* param,QVariant value);
 	bool isConfirmed(){return confirmed;}
 private:
+	void addDataToItem(QVariant var, QVariantList& newMDDataList, QList<QStandardItem*>& stditem_list, int ind = 0);
 	bool confirmed;
 	bool checkValuesInMaskMode();
 	QStringList convertIntToHexString(QVariantList in_list);

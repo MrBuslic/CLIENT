@@ -2,7 +2,8 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage::DialogPage(ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options), ec_ind(0),executed(false),noNotification(false)
+
+DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options), ec_ind(0),executed(false),noNotification(false)
 {
 	parentPtr = parent;
 	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
@@ -72,7 +73,7 @@ void DialogPage::finishComExec()
 	ui.changeCommandstatus(ec_ind,false,commandQueue.at(ec_ind)->time_delay);
 	int m = commandQueue.count();
 	ec_ind++;
-	if(ec_ind<m&&m>0)
+	if(ec_ind < m && m > 0)
 	{	
 		ui.disableCommandTimeDelay(ec_ind);
 		exe_timer->start(commandQueue.at(ec_ind)->time_delay);
@@ -81,7 +82,7 @@ void DialogPage::finishComExec()
 	{
 		update_timer->stop();
 		ec_ind =0;
-		ui.enableChosenModel();
+		ui.enableChosenModel(ec_ind + 1);
 		executed = false;
 		emit changeExeBtnStatus();
 		emit changeButtonsStatus(true);

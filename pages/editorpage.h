@@ -3,7 +3,7 @@
 #include "base_page.h"
 #include "EditorPage_ui.h"
 #include <QScriptEngine>
-
+#include "../client_options.h"
 
 /**
  *!\class EditorPage
@@ -15,7 +15,7 @@ class EditorPage: public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса EditorPage
-	EditorPage(ClientOptions* options, QWidget *parent = 0);
+	EditorPage(const ClientOptions* options, QWidget *parent = 0);
 private:
 	const ClientOptions* op;
 	///Настройка графического интерфейса страницы

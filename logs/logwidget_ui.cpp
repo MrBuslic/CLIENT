@@ -4,7 +4,7 @@
 #include "../delegates/time_edit_delegate.h"
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(ClientOptions* options, LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
+LogWindow::LogWindow(const ClientOptions* options, LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
 	op = options;
 	setToolTip("Панель управления списком сообщений.");

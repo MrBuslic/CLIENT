@@ -2,7 +2,7 @@
 #include "../MKPA_state.h"
 
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
-										addedProtocolsCount(0),limitVirtualRows(1000),
+										addedProtocolsCount(0),
 										paused(false),protocol_global_row_count(0),
 										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
 										log_global_row_count(0), 
@@ -78,10 +78,12 @@ void Logs_Model::makeOutPutFiles()
 	
 	test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
+	limitVirtualRows = op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt();
+
 	connect(timer, SIGNAL(timeout()), this, SLOT(saveLogsToFile()));
 	connect(timer, SIGNAL(timeout()), this, SLOT(saveProtocolsToFile()));
 	
-	timer->setInterval(30000);
+	timer->setInterval(op->get(ClientOptions::SYS_WRITE_LOG_DEL).toInt());
 	timer->start();
 }
 int Logs_Model::rowCount(const QModelIndex &parent) const
@@ -382,8 +384,8 @@ void Logs_Model::Init(QStringList db_servers)
 				   op->get(ClientOptions::PROTOCOLS).toString(),
 				   op->get(ClientOptions::LOGS).toString(),
 				   op->get(ClientOptions::DV_STATUS).toString());
-
-	if(db->connectToDB("logs", "mkpa", db_servers))//todo Параметры в настроечный файл
+	
+	if(db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers))//todo Параметры в настроечный файл
 	{
 		if(!db->hasCollection(col_name))
 			db->createCollection(col_name);

@@ -47,7 +47,7 @@ class LogWindow: public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса LogWindow
-	LogWindow(ClientOptions* options, LogView* _logview, QWidget *_parent=0);
+	LogWindow(const ClientOptions* options, LogView* _logview, QWidget *_parent=0);
 private:
 	const ClientOptions* op;
 	///Закладки режимов вывода сообщений

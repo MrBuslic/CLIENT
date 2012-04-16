@@ -3,6 +3,7 @@
 #include "ArchivePage_ui.h"
 #include "base_page.h"
 #include "../delegates/time_edit_delegate.h"
+#include "../client_options.h"
 
 class DateTimeFilterPanel: public QGroupBox
 {
@@ -28,7 +29,7 @@ class ArchivePage: public base_page
 {
 	Q_OBJECT
 public:
-	ArchivePage(ClientOptions* options, QWidget* parent=0);
+	ArchivePage(const ClientOptions* options, QWidget* parent=0);
 private:
 	ArchivePage_ui ui;
 	const ClientOptions* op;

@@ -19,7 +19,7 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 		QString proc_path = instruments::fullPath(options->get(ClientOptions::PROCESSES).toString());
 		options->setPath(ClientOptions::CUR_IOK_PATH, proc_path);
 		options->setPath(ClientOptions::CUR_DIALOG_PATH, proc_path);
-		options->setPath(ClientOptions::CUR_IOK_PATH, QCoreApplication::applicationDirPath());
+		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
 	}
 	
 	ITCObject::Instance().getModulesStatus();

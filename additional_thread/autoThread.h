@@ -5,6 +5,7 @@
 #include <QScriptEngineDebugger>
 #include "../logs/logs_model.h"
 #include "../xmlreader/myxmlreader.h"
+#include "../client_options.h"
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -240,6 +241,10 @@ public:
 	{
 		return nesting_lvl;
 	}
+	void setOptions(const ClientOptions* options)
+	{
+		op = options;
+	}
 public slots:
 	/**
 	*	\brief Продолжить выполнение процесса управления
@@ -268,6 +273,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
 	bool exception_msg;
 	///Ожидание оператора

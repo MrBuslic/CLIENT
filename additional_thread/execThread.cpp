@@ -10,7 +10,7 @@ MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена р�
 {
 	
 	updateTimer = new QTimer();
-	setText(text+"\n будет выполнен через "+QString::number(i)+" секунды");
+	setText(QString("%1 \n будет выполнен через %2 секунды").arg(text).arg(i));
 	setWindowFlags(Qt::SubWindow);
 	setFont(instruments::firstFont());
 	connect(updateTimer,SIGNAL(timeout()),this,SLOT(updateText()));
@@ -27,17 +27,14 @@ void MyMsg::updateText()
 	}
 	else 
 	{
-		setText(text+"\n будет выполнен через "+QString::number(i)+" секунды");
+		setText(QString("%1 \n будет выполнен через %2 секунды").arg(text).arg(i));
 		update();
 	}
 }
 
 void DataStructure::setUserThreadMode(th_mode md)
 {
-	if(md==th_mode::AM)
-		LOGSMODEL::Instance().addProtocol("Текущий режим: автоматический.");
-	else
-		LOGSMODEL::Instance().addProtocol("Текущий режим: диалоговый.");
+	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == th_mode::AM) ? "автоматический" : "диалоговый" ));
 }
 
 void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values,QString _show_values,bool _logging)
@@ -121,6 +118,20 @@ void DataStructure::acceptConnectionToServer(bool _result)
 {
 	allConnections	= true;
 	scResult		= _result;
+}
+
+void DataStructure::stopThreads()
+{	
+	a_th.stopThread();
+	d_th.stopThread();
+	main_th.stopThread();
+}
+
+void DataStructure::startThreads()
+{
+	a_th.start();
+	d_th.start();
+	main_th.start();
 }
 
 void slotObject::askReconnect(QString msg, int& code)

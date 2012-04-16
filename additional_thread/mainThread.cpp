@@ -37,7 +37,7 @@ void mainExecThread::run()
 				{
 					while(event_flag)
 					{
-						Sleep(10);
+						Sleep(op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt());
 						QApplication::processEvents(QEventLoop::EventLoopExec);
 					}
 				}

@@ -4,7 +4,7 @@
 #include "../tmp/modcompar.h"
 #include "../js_description/js_desc_widget.h"
 
-EditorPage::EditorPage(ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
+EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
 {
 	connect(parent,SIGNAL(filesToEditor(QVariantMap)),this,SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));

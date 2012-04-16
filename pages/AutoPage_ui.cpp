@@ -67,7 +67,7 @@ AutoPage_ui::~AutoPage_ui(void)
 	}
 	tmp_settings.sync();
 }
-void AutoPage_ui::setUpDialog(ClientOptions* options)
+void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
@@ -184,14 +184,14 @@ void AutoPage_ui::set_chosen_header()
 	chosen_table->setColumnWidth(1, 100);
 }
 
-boost::shared_ptr<Process> AutoPage_ui::findProcessByPath(QString processPath)
+Process* AutoPage_ui::findProcessByPath(QString processPath)
 {
 	for(int i=0; i<processes.count(); i++)
 		if(processes[i]->path == processPath)
-			return processes[i];
+			return processes[i].get();
 
-	LOGSMODEL::Instance().addProtocol("Ошибка: директива с таким именем не найдена.");
-	return boost::shared_ptr<Process> ();
+	LOGSMODEL::Instance().addProtocol(QString("Ошибка: директива %1 не найдена.").arg(processPath));
+	return NULL;
 
 }
 void AutoPage_ui::makeProtocol(QStandardItem* parentItem, QString text)
@@ -287,11 +287,12 @@ void AutoPage_ui::load_recent_list()
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
 	QString internalPath = index.data(InPathRole).toString();
-	QModelIndex tree_ind= getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
+	QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
 														process_tree_model->invisibleRootItem())->index();
+
 	process_tree->setCurrentIndex(tree_ind);
 	process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
-	current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
+	current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
@@ -303,9 +304,9 @@ void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 	if(updateItem == process_tree_model->itemFromIndex(index))
 		load_logs_auto();
 	if(JSFILE==index.data(Qt::UserRole).toInt())
-		current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString())).get();
+		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
 	else if(LOG==index.data(Qt::UserRole).toInt())
-		current_process = *findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.parent().data(InPathRole).toString())).get();
+		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.parent().data(InPathRole).toString()));
 }
 
 void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
@@ -342,7 +343,7 @@ QStringList AutoPage_ui::addProcessToQueue()
 			if(JSFILE==index.data(Qt::UserRole).toInt())
 			{
 				QString internalPath = index.data(InPathRole).toString();
-				boost::shared_ptr<Process> tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
+				Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
 				processList << tmp_proc->name << tmp_proc->path;
 			
 				QList<QStandardItem*> chosen_list;
@@ -372,11 +373,11 @@ void AutoPage_ui::clearChosenModel()
 	set_chosen_header();
 }
 
-void AutoPage_ui::enableChosenModel()
+void AutoPage_ui::enableChosenModel(int rows)
 {
-	for(int j=0;j<chosen_model->rowCount();j++)
-		for(int i=0;i<chosen_model->columnCount();i++)
-			chosen_model->item(j,i)->setEnabled(true);
+	for(int i = 0; i < rows; ++i)
+		for(int j = 0; j < chosen_model->columnCount(); ++j)
+			chosen_model->item(i,j)->setEnabled(true);
 }
 void AutoPage_ui::updateTime(int row)
 {
@@ -393,14 +394,10 @@ void AutoPage_ui::disableProcessTimeDelay(int row)
 }
 void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTime, QString prot_res)
 {
-	boost::shared_ptr<Process> proc = findProcessByPath(processPath);
+	Process* proc = findProcessByPath(processPath);
 	QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
 	
 	QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"),process_tree_model->invisibleRootItem());
-	/*tmp_settings.beginGroup(in_path.replace('/','|'));
-	tmp_settings.setValue(shortTime,prot_res);
-	tmp_settings.endGroup();
-	tmp_settings.sync();*/
 
 	QString name = QString("%1_%2").arg(shortTime).arg(prot_res);
 	QString full_name = QString("%1_%2").arg(in_path).arg(name);
@@ -410,11 +407,11 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTi
 	tmp_item->setData(name, Qt::UserRole);
 	tmp_item->setData(in_path, InPathRole);
 	int n = recent_list_model->rowCount();
-	if(n >= 100)
+	if(n >= op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt())
 		recent_list_model->removeRow(n-1);
 	recent_list_model->appendRow(tmp_item);
 	recent_list_model->sort(0, Qt::DescendingOrder);
-	makeProtocol(item,name);
+	makeProtocol(item, name);
 }
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)

@@ -56,8 +56,9 @@ HEADERS  = 	AppServer.h \
 			pages/archivepage.h \
 			pages/ArchivePage_ui.h \
 			DBMS/DBMClass.h \
-			rowDDTableView.h \
-			scriptExecutor.h
+			common_widgets/rowDDTableView.h \
+			scriptExecutor.h \
+			client_options.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -93,7 +94,8 @@ SOURCES  = 	main.cpp \
 			pages/archivepage.cpp \
 			pages/ArchivePage_ui.cpp \
 			DBMS/DBMClass.cpp \
-			../mongodb/client/mongo_client_lib.cpp
+			../mongodb/client/mongo_client_lib.cpp \
+			client_options.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

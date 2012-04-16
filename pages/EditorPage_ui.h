@@ -6,6 +6,7 @@
 #include <Qsci/qsciapis.h>
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
+#include "../client_options.h"
 
 ///Список сокращений:
 ///ИПП - интерфейс прикладного программирования
@@ -27,9 +28,9 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog(ClientOptions* options);
+	void setUpDialog(const ClientOptions* options);
 private:
-	ClientOptions* op;
+	const ClientOptions* op;
 	///Главное окно
 	QWidget* host_widget;
 	///Тип таблица связи имен файлов и с ошибками

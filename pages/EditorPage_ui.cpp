@@ -3,7 +3,7 @@
 EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 {
 }
-void EditorPage_ui::setUpDialog(ClientOptions* options)
+void EditorPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
     host_widget->setFont(instruments::firstFont());

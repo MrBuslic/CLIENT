@@ -12,7 +12,7 @@ DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host),listIconMode(tru
 DialogPage_ui::~DialogPage_ui(void)
 {
 }
-void DialogPage_ui::setUpDialog(ClientOptions* options)
+void DialogPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 	//Настройка шрифтов
@@ -236,7 +236,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 	set_param_header();
 	name_lab->setText("Текущая команда: " + current_command->name);
 	multidelegate->setParam(&current_command->params);
-	for (int i = 0;i<current_command->params.count();i++)
+	for (int i = 0; i < current_command->params.count(); ++i)
 	{
 		QStandardItem *tmpParamType = new QStandardItem;
 		tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
@@ -282,53 +282,33 @@ void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 
 void DialogPage_ui::tree_item_clicked(const QModelIndex &index)
 {
-	QModelIndex tmp_ind;
-	Module* tmp_module = find_module(index);
 	current_tree_index = index;
-	renew_list(tmp_module);
+	renew_list(find_module(index));
 }
 
 Module* DialogPage_ui::find_module(const QModelIndex &index)
 {
-	QModelIndex tmp_index;
-	if (index.parent()==tmp_index)
-		return modules[index.row()];
-	else
-		return find_module(index.parent())->children[index.row()];
+	return (index.parent() == QModelIndex()) ? modules[index.row()] : find_module(index.parent())->children[index.row()];
 }
-
 
 Command* DialogPage_ui::getCommand()
 {
-	if(current_command==NULL)
-		return NULL;
-	else
-		return current_command;
+	return current_command;
 }
 QVariantList DialogPage_ui::getCommandValues()
 {
 	param_table->update();
-	if(current_command==NULL)
-		return QVariantList();
-	else
-		return multidelegate->returnData();
+	return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
 }
 QString DialogPage_ui::getCommandShowValues()
 {
 	QString show_values_str;
 	//param_table->update();
-	if(current_command!=NULL)
+	if(current_command != NULL)
 	{
-		for(int i=0; i<param_model->rowCount();i++)
-		{
-			QString tmp_str = param_model->item(i,2)->text();
-			QString type = param_model->item(i,1)->text();
-			if(type=="строка")
-				tmp_str = "\""+tmp_str+"\",";
-			else
-				tmp_str += ",";
-			show_values_str += tmp_str;
-		}
+		for(int i = 0; i < param_model->rowCount(); ++i)
+			show_values_str += QString( (param_model->item(i,1)->text() == "строка") ? "\"%1\"," : "%1,")
+									  .arg(param_model->item(i,2)->text());
 		show_values_str.chop(1);
 	}
 	return show_values_str;
@@ -337,20 +317,20 @@ QString DialogPage_ui::getCommandShowValues()
 
 void DialogPage_ui::addCommandToQueue(QString name)
 {
-		set_chosen_header();
+	set_chosen_header();
 
-		QList<QStandardItem*> chosen_list;
-		chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
+	QList<QStandardItem*> chosen_list;
+	chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
 
-		QStandardItem *tmpStatus = new QStandardItem("В очереди");
-		tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		chosen_list.push_back(tmpStatus);
+	QStandardItem *tmpStatus = new QStandardItem("В очереди");
+	tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	chosen_list.push_back(tmpStatus);
 
-		QStandardItem *tmpCommand = new QStandardItem(name);
-		tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		chosen_list.push_back(tmpCommand);
+	QStandardItem *tmpCommand = new QStandardItem(name);
+	tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	chosen_list.push_back(tmpCommand);
 
-		chosen_model->invisibleRootItem()->appendRow(chosen_list);
+	chosen_model->invisibleRootItem()->appendRow(chosen_list);
 }
 
 void DialogPage_ui::deleteCommandFromChosenModel(int row)
@@ -361,55 +341,52 @@ void DialogPage_ui::deleteCommandFromChosenModel(int row)
 void DialogPage_ui::clearChosenModel()
 {
 	chosen_model->clear();
-	if(current_command!=NULL)
-		name_lab->setText("Текущая команда: " + current_command->name);
-	else
-		name_lab->setText("Текущая команда: ");
+	name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
 	set_chosen_header();
 }
 
 QList<int> DialogPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	QList<int> list;
-	foreach(QModelIndex index,chosen_table->selectionModel()->selectedIndexes())
+	foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
 		if(!list.contains(index.row()))
-			list <<index.row();
+			list << index.row();
 	qStableSort(list.begin(), list.end(), qGreater<int>());
 	return list;
 }
 
 QTime DialogPage_ui::getTimeDelay(int row)
 {
-	return chosen_model->data(chosen_model->index(row,0),Qt::DisplayRole).toTime();
+	return chosen_model->data(chosen_model->index(row,0), Qt::DisplayRole).toTime();
 }
 
 void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 {
-	if(row>=chosen_model->rowCount())
+	if(row >= chosen_model->rowCount())
 		return;
-	QString str_status;
-	executing  ? str_status = "Выполняется" : str_status = "Завершено";
-	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-	chosen_model->setData(chosen_model->index(row,1),str_status);
+
+	QString str_status = executing ? "Выполняется" : "Завершено";
+	chosen_model->setData(chosen_model->index(row, 0), QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row, 1), str_status);
 }
-void DialogPage_ui::enableChosenModel()
+void DialogPage_ui::enableChosenModel(int rows)
 {
-	for(int j=0;j<chosen_model->rowCount();j++)
-		for(int i=0;i<chosen_model->columnCount();i++)
-			chosen_model->item(j,i)->setEnabled(true);
+	for(int i = 0; i < rows; ++i)
+		for(int j = 0; j < chosen_model->columnCount(); ++j)
+			chosen_model->item(i,j)->setEnabled(true);
 }
 void DialogPage_ui::updateTime(int index)
 {
-	QTime time = chosen_model->data(chosen_model->index(index,0),Qt::DisplayRole).toTime();
-	if(QTime(0,0,0,0).secsTo(time)>0)
+	QTime time = chosen_model->data(chosen_model->index(index, 0), Qt::DisplayRole).toTime();
+	if(QTime(0,0,0,0).secsTo(time) > 0)
 		time = time.addSecs(-1);
-	chosen_model->setData(chosen_model->index(index,0),time.toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(index, 0), time.toString("hh:mm:ss:zzz"));
 }
 
 void DialogPage_ui::disableCommandTimeDelay(int row)
 {	
-	for(int i=0;i<chosen_model->columnCount();i++)
-		chosen_model->item(row,i)->setEnabled(false);
+	for(int i = 0; i < chosen_model->columnCount(); ++i)
+		chosen_model->item(row, i)->setEnabled(false);
 }
 
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
@@ -419,18 +396,22 @@ void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {
-	for(int i=0; i<modules.count();i++)
+	for(int i=0; i< modules.count(); ++i)
 	{
-		for(int j=0;j<modules.at(i)->commands.count();j++)
-			if(modules.at(i)->commands.at(j)->name == command_name)
-				return modules.at(i)->commands.at(j);
-		Command* tmp_com = find_command(command_name,modules.at(i)->children);
-		if(tmp_com!=NULL)
-			return tmp_com;
+		auto objlist = modules[i]->commands;
+		auto it = std::find_if(objlist.begin(),objlist.end(),[command_name] (Command* cmd)->bool {return cmd->name == command_name;});
+		if(it != modules[i]->commands.end())
+			return *it;
+
+		if(!modules[i]->children.isEmpty())
+		{
+			Command* tmp_com = find_command(command_name, modules.at(i)->children);
+			if(tmp_com != NULL)
+				return tmp_com;
+		}
 	}
 	return NULL;
 }
-
 
 void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {
@@ -450,13 +431,15 @@ void DialogPage_ui::searchListItemClicked(const QString &com_name)
 
 QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QList<Module*>& modules)
 {
-	for(int i=0; i<modules.count();i++)
+	for(int i = 0; i < modules.count(); ++i)
 	{
-		for(int j=0;j<modules.at(i)->commands.count();j++)
-			if(modules.at(i)->commands.at(j)->name == com_name)
-				return modules.at(i)->name;
-		QString tmp_module_name = findModuleByCommandName(com_name,modules.at(i)->children);
-		if(tmp_module_name!="")
+		if(std::find_if(modules[i]->commands.begin(), modules[i]->commands.end(), 
+						[com_name](Command* com){return com->name == com_name;}
+			) != modules[i]->commands.end())
+			return modules.at(i)->name;
+
+		QString tmp_module_name = findModuleByCommandName(com_name, modules.at(i)->children);
+		if(tmp_module_name != "")
 			return tmp_module_name;
 	}
 	return "";
@@ -465,7 +448,7 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 {
 	TableForDelegate* tbl = new TableForDelegate(host_widget);
 	tbl->setFont(instruments::firstFont());
-	if(control_val!="")
+	if(control_val != "")
 		tbl->setMaskMode(control_val,param,value);
 	else
 		tbl->setData(param,value);
@@ -476,7 +459,7 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 
 	if(tbl->isConfirmed())
 	{
-		if(ret_val.toList().count()==0)
+		if(ret_val.toList().count() == 0)
 		{
 			multidelegate->setData(param_model,"",index);
 			param_model->setData(index,"",Qt::EditRole);
@@ -490,16 +473,16 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 }
 void DialogPage_ui::setCommandEnable(int row)
 {
-	if(chosen_model->item(row,1)->text()=="В очереди")
-		for(int i=0;i<chosen_model->columnCount();i++)
-			chosen_model->item(row,i)->setEnabled(true);
+	if(chosen_model->item(row, 1)->text()=="В очереди")
+		for(int i = 0; i < chosen_model->columnCount(); ++i)
+			chosen_model->item(row, i)->setEnabled(true);
 }
 void DialogPage_ui::resetCommandStatus(int row,int time)
 {
-	chosen_model->setData(chosen_model->index(row,0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
-	chosen_model->item(row,1)->setText("В очереди");
+	chosen_model->setData(chosen_model->index(row, 0),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
+	chosen_model->item(row, 1)->setText("В очереди");
 }
 bool DialogPage_ui::isFirstColumnElementFocused()
 {
-	return (modules_list->hasFocus()&&(modules_list->currentIndex().column()==0));
+	return (modules_list->hasFocus() && (modules_list->currentIndex().column() == 0));
 }

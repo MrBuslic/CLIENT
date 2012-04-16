@@ -9,6 +9,7 @@
 #include <boost/noncopyable.hpp>
 #include <windows.h>
 #include <Objbase.h>
+#include "../client_options.h"
 
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
@@ -152,21 +153,11 @@ public:
 	/**
 	*	\brief Остановка всех потоков исполнения
 	*/
-	void stopThreads()
-	{	
-		a_th.stopThread();
-		d_th.stopThread();
-		main_th.stopThread();
-	}
+	void stopThreads();
 	/**
 	*	\brief Запуск всех потоков исполнения
 	*/
-	void startThreads()
-	{
-		a_th.start();
-		d_th.start();
-		main_th.start();
-	}
+	void startThreads();
 	/**
 	*	\brief Функция выдачи результата о подключении к серверу.
 	*	\return Результат подключения к серверу
@@ -320,7 +311,14 @@ public:
 	{
 		return main_th.getTimeMark();
 	}
+	void setOptions(const ClientOptions* options)
+	{
+		op = options;
+		a_th.setOptions(options);
+		main_th.setOptions(options);
+	}
 private:
+	const ClientOptions* op;
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
 	///Флаг результата подключения к серверу
@@ -388,12 +386,15 @@ public slots:
 	}
 	void slotQueryOption(int* flag, QString msg)
 	{
-		QMessageBox msgBox;
-		msgBox.addButton("Да",QMessageBox::AcceptRole);
-		msgBox.addButton("Нет",QMessageBox::RejectRole);
-		msgBox.setText(msg);
-		msgBox.setFont(instruments::firstFont());
-		*flag = msgBox.exec();
+		if(!a_th.getEngine()->isEvaluating())
+		{
+			QMessageBox msgBox;
+			msgBox.addButton("Да",QMessageBox::AcceptRole);
+			msgBox.addButton("Нет",QMessageBox::RejectRole);
+			msgBox.setText(msg);
+			msgBox.setFont(instruments::firstFont());
+			*flag = msgBox.exec();
+		}
 		SetEvent(ITCObject::Instance().connectToServer);
 	}
 

@@ -8,7 +8,8 @@
 #include "../additional_thread/execThread.h"
 #include "../logs/logwidget_ui.h"
 #include "../delegates/time_edit_delegate.h"
-#include "../rowDDTableView.h"
+#include "../common_widgets/rowDDTableView.h"
+#include "../client_options.h"
 
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
@@ -71,14 +72,15 @@ public:
 	void resetProcessStatus(int row,int time);
 	/**
 	*	\brief Разблокирование всех элементов таблицы очереди
+	*	\param rows - количество заблокированных строк в таблице очереди
 	*/
-	void enableChosenModel();
+	void enableChosenModel(int rows);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog(ClientOptions* options);
+	void setUpDialog(const ClientOptions* options);
 	 /**
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
 	 *	\return Список добавленных директив
@@ -200,7 +202,7 @@ public:
 	*	\param processPath - путь к командному файлу
 	*	\return Процесс
 	*/
-	boost::shared_ptr<Process> findProcessByPath(QString processPath);
+	Process* findProcessByPath(QString processPath);
 	enum Roles {InPathRole = Qt::UserRole+1};
 	enum DataTypes {DIR = 0, JSFILE, LOG};
 private:
@@ -219,7 +221,7 @@ private:
 	///Модель выделения элементов списка ИОК
 	QItemSelectionModel* process_tree_selection_model;
 	///Текущий процесс
-	Process current_process;
+	Process* current_process;
 	///Список процессов
 	QVector<boost::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов

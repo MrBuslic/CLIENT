@@ -4,6 +4,8 @@
 #include "base_page.h"
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
+#include "../client_options.h"
+
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
@@ -18,7 +20,7 @@ class AutoPage: public base_page
 	Q_OBJECT
 public:
 	///Конструктор класса AutoPage
-	AutoPage(ClientOptions* options, QWidget* parent=0);
+	AutoPage(const ClientOptions* options, QWidget* parent=0);
 	~AutoPage(){}
 private:
 	const ClientOptions* op;

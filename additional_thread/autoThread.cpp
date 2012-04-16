@@ -61,7 +61,7 @@ void AutoExecThread::run()
 	user_ready = false;
 	returnFromDialog = false;
 	exception_msg = true;
-	engine = new QScriptEngine();
+	engine =  new QScriptEngine();
 
 	//Заполнение таблицы локальных операторов
 	fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
@@ -78,7 +78,6 @@ void AutoExecThread::run()
 	fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		AutoExecThread::storeVars);
 
-	
 	//Ждем окончания чтения XML с директивами и получаем список директив
 	////////////////////////////////////////////////////////////////////////
 	//WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
@@ -98,7 +97,7 @@ void AutoExecThread::run()
 	////////////////////////////////////////////////////////////////////////
 	
 	//Чтение значений сохраненных переменных
-	vars_settings	= new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
+	vars_settings = new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
 
 	time_map.insert("мс",	1);
 	time_map.insert("с",	1000);
@@ -131,7 +130,7 @@ void AutoExecThread::run()
 void AutoExecThread::toDM()
 {
 	SetEvent(ITCObject::Instance().backToAM);
-	toDialog(NULL,0);
+	toDialog(NULL, 0);
 }
 
 void AutoExecThread::resume()
@@ -140,7 +139,7 @@ void AutoExecThread::resume()
 }
 void AutoExecThread::restartLC()
 {
-	instruments::exe_com(last_com.value("name").toString(),last_com.value("head").toString(),last_com.value("values").toList(),last_com.value("show_values").toString(),true);
+	instruments::exe_com(last_com.value("name").toString(), last_com.value("head").toString(), last_com.value("values").toList(), last_com.value("show_values").toString(), true);
 	resume();
 }
 
@@ -179,7 +178,7 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	
 	//Чтение аргументов функции
 	////////////////////////////////////////////////////////////////////////
-	for(int i=0;i<ctx->argumentCount();i++)
+	for(int i = 0; i < ctx->argumentCount(); ++i)
 	{
 		values.append(ctx->argument(i).toVariant());
 		show_values += (instruments::QScriptValueToString(ctx->argument(i))+",");
@@ -199,15 +198,15 @@ void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QSt
 {
 	QScriptValue paramProto = eng->newObject();
 	
-	paramProto.setProperty("name",name);
-	paramProto.setProperty("head",header);
+	paramProto.setProperty("name", name);
+	paramProto.setProperty("head", header);
 	
 	eng->globalObject().setProperty(name,eng->newFunction(fs,paramProto),flags);
 }
 
 void AutoExecThread::setVarValue(const QString& name,QVariant value)
 {
-	vars_settings->setValue(name,value);
+	vars_settings->setValue(name, value);
 	vars_settings->sync();
 }
 
@@ -237,20 +236,15 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	 * 2)введенное значение переменной
 	 * 3)алгоритм проверки правильности введенного значения (может отсутствовать, при отсутствии все введенные значения считаются допустимыми)
 	 */
-	if(n<2||n>3)
+	if((n < 2) || (n > 3))
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 минимальное количество 2 без условия и 3 с условием)").arg(n));
 		return false;  
 	}        
 	QString text = ctx->argument(0).toString();
 	QString name = ctx->argument(1).toString();
-	
-	QString reg_limit = "";
 
-	if(n!=3)
-		reg_limit = "true;";
-	else
-		 reg_limit = ctx->argument(2).toString();
+	QString reg_limit =	(n != 3) ? "true" : ctx->argument(2).toString();
 
 	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\",\"%3\")").arg(text).arg(name).arg(reg_limit));
 	if(LOGSMODEL::Instance().isConsoleMode())
@@ -276,8 +270,6 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 
 void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 {
-
-
 	if(!debug)
 		WaitForSingleObject(hHandle, INFINITE);
 	else
@@ -286,7 +278,7 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 		while(!flag)
 		{
 			QCoreApplication::processEvents();
-			Sleep(100);
+			Sleep(op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt());
 		}
 		flag = false;
 	}
@@ -437,12 +429,12 @@ QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*en
 
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n =ctx->argumentCount();
+	short n = ctx->argumentCount();
 	/* Ожидается что будет введено:
 	 * 1)имя файла протокола
 	 * 2)текст протокола
 	 */
-	if(n!=2)
+	if(n != 2)
 	{
 		errorToProtocol(n);
 		return false;
@@ -466,12 +458,12 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n =ctx->argumentCount();
+	short n = ctx->argumentCount();
 	 /* Ожидается что будет введено:
 	 * 1)время ожидания
 	 * 2)размерность
 	 */
-	if(n!=2)
+	if(n != 2)
 	{
 		errorToProtocol(n);
 		return false;
@@ -485,7 +477,7 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 		return false;
 	}
 	int t = ctx->argument(0).toInt32();
-	if(t<=0)
+	if(t <= 0)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: время не может быть отрицательным");
 		return false;
@@ -496,12 +488,12 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n =ctx->argumentCount();
+	short n = ctx->argumentCount();
 	/* Ожидается что будет введено:
 	 * 1)имя входной переменной или минутного счетчика
 	 * 2)имя выходной переменной 
 	 */
-	if(n!=2)
+	if(n != 2)
 		errorToProtocol(n);
 	else
 	{
@@ -595,7 +587,7 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
 {
-		return true;
+	return true;
 }
 
 void AutoExecThread::protocolEngineErrors(QScriptEngine* eng)

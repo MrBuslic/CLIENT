@@ -3,6 +3,8 @@
 #include <QDialog>
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
+#include "../client_options.h"
+
 /**
  *!\class confdlg_ui
  *	\brief Реализация интерфейса пользователя главного окна

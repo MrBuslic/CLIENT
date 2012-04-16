@@ -9,7 +9,7 @@
 #include "../common_functions/instruments.h"
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
-#include "../rowDDTableView.h"
+#include "../common_widgets/rowDDTableView.h"
 /**
  *!\class DialogPage_ui
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -46,7 +46,7 @@ public:
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
-	void setUpDialog(ClientOptions* options);
+	void setUpDialog(const ClientOptions* options);
 	 /**
 	 *	\brief Возврат текущей директивы
 	 *	\return Текущую директиву
@@ -102,8 +102,9 @@ public:
 	void disableCommandTimeDelay(int row);
 	/**
 	*	\brief Разблокирование всех элементов таблицы очереди
+	*	\param rows - количество заблокированных строк в таблице очереди
 	*/
-	void enableChosenModel();
+	void enableChosenModel(int rows);
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
 	*	\param state - флаг состояния подтверждений

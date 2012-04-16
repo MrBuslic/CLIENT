@@ -4,6 +4,7 @@
 #include "base_page.h"
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
+#include "../client_options.h"
 
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
@@ -24,22 +25,10 @@ class MyPathEditor : public QGroupBox
 {
     Q_OBJECT
 public:
-    MyPathEditor(QString msg, QString default_path = "", QWidget* parent =0) :QGroupBox(parent), dial_msg(msg)
-    {
-        QHBoxLayout* h_layout = new QHBoxLayout(this);
-        label = new QLabel(msg);
-        line_edit = new QLineEdit(default_path);
-        browse_btn = new QPushButton("Обзор");
-        line_edit->setText(default_path.isEmpty() ? QDir::currentPath() : default_path);
-        h_layout->addWidget(label);
-        h_layout->addWidget(line_edit);
-        h_layout->addWidget(browse_btn);
-		line_edit->setReadOnly(true);
-        connect(browse_btn, SIGNAL(clicked()), this, SLOT(browse()));
-    }
+    MyPathEditor(QString msg, QWidget* parent =0);
 	void setPath(QString path)
 	{
-		line_edit->setText(instruments::fullPath(path));
+		line_edit->setText(path);
 	}
     QString getPath()
     {
@@ -49,14 +38,18 @@ private:
     QLabel* label;
     QLineEdit* line_edit;
     QPushButton* browse_btn;
-    QString dial_msg;
 private slots:
-  void browse()
-    {
-        QString directory = QFileDialog::getExistingDirectory(this,dial_msg, line_edit->text());
-        if (!directory.isEmpty())
-          line_edit->setText(directory);
-    }
+	bool browse()
+	{
+		bool set_dir = false;
+		QString directory = QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()));
+		set_dir = !directory.isEmpty();
+		if (set_dir)
+			line_edit->setText(directory);
+
+		return set_dir;
+	}
+	void validate();
 };
 
 /**

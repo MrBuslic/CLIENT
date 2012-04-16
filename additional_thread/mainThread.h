@@ -3,6 +3,8 @@
 #include <QtCore>
 #include <boost/shared_ptr.hpp>
 #include "../AppServer.h"
+#include "../common_functions/instruments.h"
+#include "../client_options.h"
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -53,7 +55,12 @@ public:
 	 */
 	void startEventLoop();
 	QString getTimeMark();
+	void setOptions(const ClientOptions* options)
+	{
+		op = options;
+	}
 private:
+	const ClientOptions* op;
 	QString srv_time;
 	///Указатель на сервер
 	boost::shared_ptr<comappLib::MApplication> srv;
