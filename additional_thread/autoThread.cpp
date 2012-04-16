@@ -61,6 +61,7 @@ void AutoExecThread::run()
 	user_ready = false;
 	returnFromDialog = false;
 	exception_msg = true;
+	engine = new QScriptEngine();
 
 	//Заполнение таблицы локальных операторов
 	fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);

@@ -293,7 +293,7 @@ void mainExecThread::run()
 						}
 						if(!found1&&!found2)
 						{
-							LOGSMODEL::Instance().addProtocol(time + " Директива не найдена. Проверьте конфигурацию серверов");
+							LOGSMODEL::Instance().addProtocol(time + QString(" Директива %1 не найдена. Проверьте конфигурацию серверов").arg(name));
 							SetEvent(ITCObject::Instance().mainThreadStopExe);
 							break;
 						}

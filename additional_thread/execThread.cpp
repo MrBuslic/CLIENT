@@ -132,7 +132,9 @@ void slotObject::askReconnect(QString msg, int& code)
 
 void slotObject::queryOption(QString msg, int &flag)
 {
-	flag = 0;
+	AutoExecThread& a_th = ITCObject::Instance().getAutoExecThread();
+	if(a_th.getEngine()->isEvaluating() || a_th.isDebug())
+		return;	
 	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(int*,&flag),Q_ARG(QString,msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
 }
