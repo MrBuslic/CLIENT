@@ -369,9 +369,9 @@ void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 	chosen_model->setData(chosen_model->index(row, 0), QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
 	chosen_model->setData(chosen_model->index(row, 1), str_status);
 }
-void DialogPage_ui::enableChosenModel(int rows)
+void DialogPage_ui::enableChosenModel()
 {
-	for(int i = 0; i < rows; ++i)
+	for(int i = 0; i < chosen_model->rowCount(); ++i)
 		for(int j = 0; j < chosen_model->columnCount(); ++j)
 			chosen_model->item(i,j)->setEnabled(true);
 }

@@ -325,8 +325,8 @@ ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 	prot_view->setModel(prot_model);
 	prot_view->setItemDelegate(new HtmlDelegate);
 
-	tab_w->addTab(log_view,"Журнал");
-	tab_w->addTab(prot_view,"Протокол");
+	tab_w->insertTab(LOGS, log_view, "Журнал");
+	tab_w->insertTab(PROTOCOLS, prot_view, "Протокол");
 
 	tab_w->setCurrentIndex(1);
 
@@ -431,7 +431,19 @@ void ComparePartWidget::setRow(int row)
 	QListView* lw = static_cast<QListView*>(tab_w->currentWidget());
 	if(lw->currentIndex().row() != row)
 		lw->setCurrentIndex(lw->model()->index(row,0));
+
+	QListView* tmp_view = (tab_w->currentIndex() == PROTOCOLS) ? log_view : prot_view;
+	QAbstractItemModel* tmp_model = tmp_view->model();
+	QString cur_time = lw->model()->index(row,0).data(Qt::UserRole).toString();
+
+	int i = 0;
+	for(i = 0; i < tmp_model->rowCount(); ++i)
+		if(cur_time <= tmp_model->index(i, 0).data(Qt::UserRole).toString())
+			break;
+
+	tmp_view->setCurrentIndex(tmp_model->index((i > 0) ? --i : i, 0));
 }
+
 void ComparePartWidget::setTab(int tab_num)
 {
 	if(tab_num != tab_w->currentIndex())

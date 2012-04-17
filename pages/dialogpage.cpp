@@ -81,8 +81,8 @@ void DialogPage::finishComExec()
 	else
 	{
 		update_timer->stop();
-		ec_ind =0;
-		ui.enableChosenModel(ec_ind + 1);
+		ec_ind = 0;
+		ui.enableChosenModel();
 		executed = false;
 		emit changeExeBtnStatus();
 		emit changeButtonsStatus(true);

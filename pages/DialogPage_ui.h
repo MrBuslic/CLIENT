@@ -102,9 +102,8 @@ public:
 	void disableCommandTimeDelay(int row);
 	/**
 	*	\brief Разблокирование всех элементов таблицы очереди
-	*	\param rows - количество заблокированных строк в таблице очереди
 	*/
-	void enableChosenModel(int rows);
+	void enableChosenModel();
 	/**
 	*	\brief Функция отключения подтверждения выполнения команд
 	*	\param state - флаг состояния подтверждений

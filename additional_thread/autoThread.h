@@ -273,6 +273,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	int user_wait_time;
 	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
 	bool exception_msg;

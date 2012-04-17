@@ -61,6 +61,7 @@ void AutoExecThread::run()
 	user_ready = false;
 	returnFromDialog = false;
 	exception_msg = true;
+	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
 	engine =  new QScriptEngine();
 
 	//Заполнение таблицы локальных операторов
@@ -220,7 +221,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
 	if(ctx->argumentCount()== 0)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: незадано имя файла.");
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
 		return false;
 	}
 	ITCObject::Instance().getAutoExecThread().evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()),eng);
@@ -238,7 +239,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	 */
 	if((n < 2) || (n > 3))
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 минимальное количество 2 без условия и 3 с условием)").arg(n));
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВВЕСТИ: неверное количество входных параметров(%1 минимальное количество 2 без условия и 3 с условием)").arg(n));
 		return false;  
 	}        
 	QString text = ctx->argument(0).toString();
@@ -278,7 +279,7 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 		while(!flag)
 		{
 			QCoreApplication::processEvents();
-			Sleep(op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt());
+			Sleep(user_wait_time);
 		}
 		flag = false;
 	}
@@ -473,13 +474,13 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	QString k_str = ctx->argument(1).toString();
 	if(!map.contains(k_str))
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: неправильно задан тип времени");
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: неправильно задан тип времени");
 		return false;
 	}
 	int t = ctx->argument(0).toInt32();
 	if(t <= 0)
 	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: время не может быть отрицательным");
+		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
 		return false;
 	}
 	Sleep(map.value(k_str)*t);
@@ -504,7 +505,7 @@ QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 			return QTime(time/60,time%60).toString("hh час mm мин");
 		}
 		else
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: несоответствии типа входной переменной.");
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ПРЕОБРАЗОВАТЬ: несоответствии типа входной переменной.");
 	}
 	return "";
 }
@@ -526,26 +527,29 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 
 	//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+	bool res_val = true;
 	foreach(QString name,ctx->argument(0).toVariant().toStringList())
 	{
 		bool ok = true;
 		QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name,&ok);
 		if(!ok)
 		{
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы: Нет переменной "+name+"");
-			return false;
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВОССТАНОВИТЬ: Нет переменной "+name+"");
+			res_val = false;
 		}
-		QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
-		eng->globalObject().setProperty(name,sc_val);
-		param_values += QString("%1 = %2, ").arg(name).arg(instruments::QScriptValueToString(sc_val));
+		else
+		{
+			QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
+			eng->globalObject().setProperty(name,sc_val);
+			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QScriptValueToString(sc_val));
+		}
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	param_values.chop(1);
 
 	LOGSMODEL::Instance().addProtocol("Операция восстановления значений: "+param_values);
-	return true;
+	return res_val;
 }
 
 QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)

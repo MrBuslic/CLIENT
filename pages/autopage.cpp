@@ -128,7 +128,7 @@ void AutoPage::finishComExec(bool stopped)
 	else
 	{
 		update_timer->stop();
-		ui.enableChosenModel(ec_ind + 1);
+		ui.enableChosenModel();
 		ec_ind = 0;
 		executed = false;
 		emit changeExeBtnStatus();
@@ -243,7 +243,6 @@ void AutoPage::clear_btn_clicked()
 
 	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
-		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 		exe_timer->stop();
 		update_timer->stop();
 		ec_ind =0;
@@ -252,6 +251,7 @@ void AutoPage::clear_btn_clicked()
 		emit specialButtonsStatusChanged(false);
 		if(executed)
 		{
+			ITCObject::Instance().getAutoExecThread().stopEvaluate();
 			executed = false;
 			emit changeExeBtnStatus();
 		}

@@ -10,7 +10,7 @@ class ComparePartWidget : public QWidget
 {
 public:
 	ComparePartWidget(QWidget* parent = 0);
-	enum log_type {PROTOCOLS,LOGS};
+	enum log_type {LOGS, PROTOCOLS};
 	void setStatusMap(QMap<QString,QStringList> st_map)
 	{
 		status_map = st_map;

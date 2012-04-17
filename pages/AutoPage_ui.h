@@ -72,9 +72,8 @@ public:
 	void resetProcessStatus(int row,int time);
 	/**
 	*	\brief Разблокирование всех элементов таблицы очереди
-	*	\param rows - количество заблокированных строк в таблице очереди
 	*/
-	void enableChosenModel(int rows);
+	void enableChosenModel();
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *

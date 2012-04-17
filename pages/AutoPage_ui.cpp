@@ -373,9 +373,9 @@ void AutoPage_ui::clearChosenModel()
 	set_chosen_header();
 }
 
-void AutoPage_ui::enableChosenModel(int rows)
+void AutoPage_ui::enableChosenModel()
 {
-	for(int i = 0; i < rows; ++i)
+	for(int i = 0; i < chosen_model->rowCount(); ++i)
 		for(int j = 0; j < chosen_model->columnCount(); ++j)
 			chosen_model->item(i,j)->setEnabled(true);
 }

@@ -5,6 +5,7 @@
 void mainExecThread::run()
 {
 		::CoInitialize(0);
+		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 		slotObject slot_obj;
 		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
 		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
@@ -37,7 +38,7 @@ void mainExecThread::run()
 				{
 					while(event_flag)
 					{
-						Sleep(op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt());
+						Sleep(event_loop_time_delay);
 						QApplication::processEvents(QEventLoop::EventLoopExec);
 					}
 				}
