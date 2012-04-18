@@ -320,9 +320,9 @@ private:
 	*	\param flags - флаги режима работы функции
 	*/
 	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
-	static void errorToProtocol(int params_count)
+	static void errorToProtocol(int params_count, int need_params, QString name)
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы: неверное количество входных параметров(%1 вместо 2)").arg(params_count));
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы %1: неверное количество входных параметров(%2 вместо %3)").arg(name).arg(params_count).arg(need_params));
 	}
 };
 

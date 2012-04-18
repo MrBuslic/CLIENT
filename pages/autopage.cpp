@@ -4,11 +4,11 @@
 #include "../common_functions/instruments.h"
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
-	ui(this), op(options), ec_ind(0), executed(false), noNotification(false), needRestart(false)
+	ui(this), op(options), ec_ind(0), executed(false), noNotification(false), needRestart(false), isNormal(true)
 {
 	parentPtr = parent;
 	ui.setUpDialog(options);
-	
+
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
@@ -112,12 +112,13 @@ void AutoPage::finishComExec(bool stopped)
 	
 	if(processQueue.isEmpty())
 		return;
-
+	
 	ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
-	++ec_ind;
 
 	if(!executed)
 		return;
+
+	++ec_ind;
 
 	int m = processQueue.count();
 	if((ec_ind < m && m > 0) && !stopped)
@@ -139,7 +140,6 @@ void AutoPage::exe_btn_clicked()
 {	
 	ITCObject::Instance().getAutoExecThread().setDebug(false);
 	executed = !executed;
-	
 	if(!executed)
 	{
 		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
@@ -156,7 +156,6 @@ void AutoPage::exe_btn_clicked()
 		executed = false;
 		return;
 	}
-
 	if(ec_ind != 0)
 	{
 		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
@@ -264,7 +263,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger)
 		QMainWindow* win = _debugger->standardWindow();
 		QDockWidget *log_window = new QDockWidget(win);
 		log_window->setWindowTitle(tr("Журнал и протокол"));
-		log_window->setWidget(new LogWindow(op, new LogView()));
+		log_window->setWidget(new LogWindow(new LogView(op)));
 		win->addDockWidget(Qt::TopDockWidgetArea, log_window);
 	}
 }

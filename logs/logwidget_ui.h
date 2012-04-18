@@ -17,9 +17,10 @@ class LogView: public QListView
 	Q_OBJECT
 public:
 	///Конструктор класса LogView
-	LogView(QWidget *_parent=0);
+	LogView(const ClientOptions* options, QWidget *_parent=0);
 	///Таймер прокрутки списка
 	QTimer* scrollTimer;
+	const ClientOptions* op;
 private:
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
@@ -42,7 +43,7 @@ class LogWindow: public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса LogWindow
-	LogWindow(const ClientOptions* options, LogView* _logview, QWidget *_parent=0);
+	LogWindow(LogView* _logview, QWidget *_parent=0);
 private:
 	const ClientOptions* op;
 	///Закладки режимов вывода сообщений

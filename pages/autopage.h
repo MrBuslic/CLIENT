@@ -22,6 +22,14 @@ public:
 	///Конструктор класса AutoPage
 	AutoPage(const ClientOptions* options, QWidget* parent=0);
 	~AutoPage(){}
+	void my_assert()
+	{
+		assert(ec_ind == 0);
+		assert(executed == false);
+		assert(noNotification == false); 
+		assert(needRestart == false);
+		assert(isNormal == true);
+	}
 private:
 	const ClientOptions* op;
 	bool needRestart;

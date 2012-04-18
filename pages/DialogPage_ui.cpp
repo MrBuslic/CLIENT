@@ -103,8 +103,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	log_view = new LogView();
-	log_w = new LogWindow(options, log_view);
+	log_view = new LogView(options);
+	log_w = new LogWindow(log_view);
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);

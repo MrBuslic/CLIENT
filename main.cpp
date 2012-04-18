@@ -106,14 +106,16 @@ int main(int argc, char *argv[])
 			ITCObject::Instance().getAutoExecThread().setDebug(false);
 			std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
 			ITCObject::Instance().setConnectToServer();
+			int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
 			while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
 			{
 				QApplication::processEvents();
-				Sleep(options.get(ClientOptions::SYS_MON_DEL).toInt());//todo В настройки
+				Sleep(sys_mon_delay);//todo В настройки
 			}
 			if(ITCObject::Instance().getServerConnectionResult())
 			{
 				CommandExecutor comexecutor;
+				int sys_iok_delay = options.get(ClientOptions::SYS_IOK_DEL).toInt();
 
 				foreach(std::string f_name, files_vect)
 				{
@@ -122,7 +124,7 @@ int main(int argc, char *argv[])
 					while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
 					{
 						QApplication::processEvents();
-						Sleep(options.get(ClientOptions::SYS_IOK_DEL).toInt());
+						Sleep(sys_iok_delay);
 					}
 				}
 			}
@@ -166,11 +168,11 @@ int main(int argc, char *argv[])
 		//Попытка подключения к серверам и ожидание ответа
 		//////////////////////////////////////////////////////
 		ITCObject::Instance().setConnectToServer();
-
+		int start_image_delay = options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt();
 		while(!ITCObject::Instance().isConnectedToServer())
 		{
 			QApplication::processEvents();
-			Sleep(options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt());//todo В настройки
+			Sleep(start_image_delay);//todo В настройки
 			if(ITCObject::Instance().getMainExecThread()->isFinished())
 				return 0;
 		}

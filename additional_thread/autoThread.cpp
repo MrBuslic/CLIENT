@@ -437,7 +437,7 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 	 */
 	if(n != 2)
 	{
-		errorToProtocol(n);
+		errorToProtocol(n, 2, "ВЫВЕСТИ_В_ФАЙЛ");
 		return false;
 	}
 
@@ -466,7 +466,7 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 	 */
 	if(n != 2)
 	{
-		errorToProtocol(n);
+		errorToProtocol(n, 2, "ОЖИДАНИЕ");
 		return false;
 	}
 
@@ -495,7 +495,7 @@ QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 	 * 2)имя выходной переменной 
 	 */
 	if(n != 2)
-		errorToProtocol(n);
+		errorToProtocol(n, 2, "ПРЕОБРАЗОВАТЬ");
 	else
 	{
 		QScriptValue sv_time = ctx->thisObject().property(ctx->argument(0).toString());
@@ -519,9 +519,9 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 	/* Ожидается что будет введено:
 	 * 1)массив имен перевенных, значения которых подлежат загрузки из файла
 	 */
-	if(n!=1)
+	if(n != 1)
 	{
-		errorToProtocol(n);
+		errorToProtocol(n, 1, "ВОССТАНОВИТЬ");
 		return false;
 	}
 
@@ -561,7 +561,7 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 	*/
 	if(n!=1)
 	{
-		errorToProtocol(n);
+		errorToProtocol(n, 1, "ЗАПОМНИТЬ");
 		return false;
 	}
 
@@ -573,7 +573,7 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 	{
 		QScriptValue sc_val = ctx->thisObject().property(name);
 		if(!sc_val.isValid())
-			LOGSMODEL::Instance().addProtocol(QString("Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 		else
 		{
 			ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());

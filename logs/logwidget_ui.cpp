@@ -4,9 +4,9 @@
 #include "../delegates/time_edit_delegate.h"
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(const ClientOptions* options, LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
+LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
 {
-	op = options;
+	op = _logview->op;
 	setToolTip("Панель управления списком сообщений.");
 	logview = _logview;
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
@@ -56,7 +56,7 @@ void LogWindow::changeProtocolType(int index)
 void LogWindow::changePauseMode()
 {
 	LOGSMODEL::Instance().setPause(scrolling);
-
+	scrolling  = !scrolling;
 	if(scrolling)
 	{	
 		logview->scrollTimer->start();
@@ -88,8 +88,9 @@ void LogWindow::saveLogs()
 	connect(logview, SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
 }
 
-LogView::LogView(QWidget *_parent):QListView(_parent)
+LogView::LogView(const ClientOptions* options, QWidget *_parent):QListView(_parent)
 {
+	op = options;
 	setFont(instruments::firstFont());
 	setWordWrap(true);
 	setToolTip("Окно сообщений.");
@@ -101,7 +102,7 @@ LogView::LogView(QWidget *_parent):QListView(_parent)
 
 	setModel(proxyModel);
 	scrollTimer = new QTimer();
-	scrollTimer->setInterval(500);
+	scrollTimer->setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
 	connect(scrollTimer, SIGNAL(timeout()),			this, SLOT(scrollToBottom()));
 	//connect(this,		 SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
 	scrollTimer->start();

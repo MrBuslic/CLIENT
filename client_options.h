@@ -53,9 +53,10 @@ public:
 	*	SYS_WRITE_LOG_DEL - интервал (в мсек) таймера сброса "виртуальных строк в файл
 	*	SYS_WAIT_USER_DEL - интервал опроса (в мсек) подтверждения окончания ввода данных оператором (Автоматический режим)
 	*	SYS_EVENT_LOOP_DELL - интервал ожидания событий на сервере
+	*	SYS_SCROLL_DEL - интервал прокрутки(в мсек) списка сообщений
 	*/
 	enum system_op_names {SYS_START_IMAGE_DEL = 500, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
-						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL};
+						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 

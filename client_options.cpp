@@ -31,6 +31,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(SYS_WRITE_LOG_DEL, "system/write_log_delay");
 	names_map.insert(SYS_WAIT_USER_DEL, "system/wait_user_delay");
 	names_map.insert(SYS_EVENT_LOOP_DEL, "system/event_loop_delay");
+	names_map.insert(SYS_SCROLL_DEL, "system/scroll_delay");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -87,6 +88,6 @@ void ClientOptions::makeDefaultConfig()
 	set(SYS_WRITE_LOG_DEL, 30000);
 	set(SYS_WAIT_USER_DEL, 100);
 	set(SYS_EVENT_LOOP_DEL, 10);
-
+	set(SYS_SCROLL_DEL, 500);
 	sync();
 }

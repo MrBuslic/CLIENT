@@ -36,7 +36,7 @@ bool DialogPage::makeEmptyCommand()
 	
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
-			///Если директива успешна создалась добавить её в очередь, иначе очистить выделенную память
+	///Если директива успешна создалась добавить её в очередь, иначе очистить выделенную память
 	if(prc->com!=NULL && ui.getChosenModelCount()==0)
 	{
  		commandQueue.clear();
@@ -72,7 +72,12 @@ void DialogPage::finishComExec()
 {
 	ui.changeCommandstatus(ec_ind,false,commandQueue.at(ec_ind)->time_delay);
 	int m = commandQueue.count();
-	ec_ind++;
+	
+	if(!executed)
+		return;
+
+	++ec_ind;
+
 	if(ec_ind < m && m > 0)
 	{	
 		ui.disableCommandTimeDelay(ec_ind);
@@ -111,13 +116,13 @@ void DialogPage::exe_btn_clicked()
 		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
-			for(int i=1;i<=ec_ind;i++)
+			for(int i = 1;i<=ec_ind;i++)
 			{
 				ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
 				ui.setCommandEnable(i);
 			}
 			ui.resetCommandStatus(0,commandQueue.at(0)->time_delay);
-			ec_ind =0;
+			ec_ind = 0;
 		}
 		else
 			exeTimeChanged(ec_ind);

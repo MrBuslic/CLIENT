@@ -151,8 +151,8 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	dock = new QDockWidget("Окно сообщений");
 	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-	log_view = new LogView();
-	log_w = new LogWindow(options, log_view);
+	log_view = new LogView(options);
+	log_w = new LogWindow(log_view);
 	dock->setWidget(log_w);
 	
 	horizontalLayout_4->addWidget(dock);
@@ -504,7 +504,7 @@ QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPat
 }
 void AutoPage_ui::setProcessEnable(int row)
 {
-	if(chosen_model->item(row,1)->text()=="В очереди")
+	if(chosen_model->item(row,1)->text() != "Завершено")
 		for(int i=0;i<chosen_model->columnCount();i++)
 			chosen_model->item(row,i)->setEnabled(true);
 }
