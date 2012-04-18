@@ -21,16 +21,11 @@ public:
 	///Таймер прокрутки списка
 	QTimer* scrollTimer;
 private:
-	///Флаг прокрутки списка
-	bool scrolling;
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
-public slots:
-	/**
-	*	\brief Выставление состояния флага прокрутки списка
-	*	\param _scroll - флаг состояния
-	*/
-	void setScroll(bool _scroll){scrolling = _scroll;}
+protected:
+	void wheelEvent(QWheelEvent * ev);
+	void focusOutEvent(QFocusEvent * ev);
 };
 
 /**
@@ -66,7 +61,7 @@ public slots:
 	/**
 	*	\brief Смена режима автоматической прокрутки сообщений
 	*/
-	void changeScrollMode();
+	void changePauseMode();
 	/**
 	*	\brief Смена режима вывода сообщений
 	*	\param i - номер закладки

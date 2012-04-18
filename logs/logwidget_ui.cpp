@@ -40,7 +40,7 @@ LogWindow::LogWindow(const ClientOptions* options, LogView* _logview,QWidget* _p
 	v_layout->addWidget(tb,0,Qt::AlignLeft);
 	v_layout->addWidget(grb);
 	v_layout->setSpacing(0);
-	connect(pause_btn,SIGNAL(clicked()),this,SLOT(changeScrollMode()));
+	connect(pause_btn,SIGNAL(clicked()),this,SLOT(changePauseMode()));
 	connect(tb,SIGNAL(currentChanged(int)),this,SLOT(changeProtocolType(int)));
 	connect(&LOGSMODEL::Instance(),SIGNAL(typeChanged(int)), tb, SLOT(setCurrentIndex(int)));
 	connect(save_btn,SIGNAL(clicked()),this,SLOT(saveLogs()));
@@ -53,21 +53,21 @@ void LogWindow::changeProtocolType(int index)
 	save_btn->setToolTip("Сохранить "+tb->tabText(index).toLower());
 }
 
-void LogWindow::changeScrollMode()
+void LogWindow::changePauseMode()
 {
 	LOGSMODEL::Instance().setPause(scrolling);
-	scrolling=!scrolling;
+
 	if(scrolling)
 	{	
 		logview->scrollTimer->start();
 		pause_btn->setIcon(QIcon(":images/log_pause.png"));
-		pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений.");
+		pause_btn->setToolTip("Отключить отображение новых сообщений.");
 	}
 	else
 	{
 		logview->scrollTimer->stop();
 		pause_btn->setIcon(QIcon(":images/log_play.png"));
-		pause_btn->setToolTip("Включить автоматическую прокрутку сообщений.");
+		pause_btn->setToolTip("Включить отображение новых сообщений.");
 	}
 }
 
@@ -85,9 +85,10 @@ void LogWindow::saveLogs()
 	for (int i = 0; i< model->rowCount(); i++)
 		in << model->data(model->index(i,0)).toString() << endl;
 	_file.close();
+	connect(logview, SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
 }
 
-LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
+LogView::LogView(QWidget *_parent):QListView(_parent)
 {
 	setFont(instruments::firstFont());
 	setWordWrap(true);
@@ -101,8 +102,20 @@ LogView::LogView(QWidget *_parent):QListView(_parent),scrolling(true)
 	setModel(proxyModel);
 	scrollTimer = new QTimer();
 	scrollTimer->setInterval(500);
-	connect(scrollTimer,SIGNAL(timeout()),this,SLOT(scrollToBottom()));
+	connect(scrollTimer, SIGNAL(timeout()),			this, SLOT(scrollToBottom()));
+	//connect(this,		 SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
 	scrollTimer->start();
+}
+void LogView::focusOutEvent(QFocusEvent * ev)
+{
+	scrollTimer->start();
+	QListView::focusOutEvent(ev);
+}
+
+void LogView::wheelEvent(QWheelEvent * ev)
+{
+	scrollTimer->stop();
+	QListView::wheelEvent(ev);
 }
 
 Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList),
