@@ -85,7 +85,7 @@ private:
 public slots:
 	void KontrolAI(int nom, bool& flag)
 	{
-		flag = srv2->KONTROL_AI(QVariantList() << nom);
+		flag = (srv2->KONTROL_AI(QVariantList() << nom)) == 0;
 	}
 };
 
