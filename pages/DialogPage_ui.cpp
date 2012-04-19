@@ -392,16 +392,16 @@ void DialogPage_ui::disableCommandTimeDelay(int row)
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	current_command = pc->com;
+	QString hh = pc->com->name;
 	fillParamTable(pc->values);
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {
 	for(int i=0; i< modules.count(); ++i)
 	{
-		auto objlist = modules[i]->commands;
-		auto it = std::find_if(objlist.begin(),objlist.end(),[command_name] (Command* cmd)->bool {return cmd->name == command_name;});
-		if(it != modules[i]->commands.end())
-			return *it;
+		for(int j=0;j<modules.at(i)->commands.count();++j)
+			if(modules.at(i)->commands.at(j)->name == command_name)
+				return modules.at(i)->commands.at(j);
 
 		if(!modules[i]->children.isEmpty())
 		{
@@ -433,10 +433,9 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 {
 	for(int i = 0; i < modules.count(); ++i)
 	{
-		if(std::find_if(modules[i]->commands.begin(), modules[i]->commands.end(), 
-						[com_name](Command* com){return com->name == com_name;}
-			) != modules[i]->commands.end())
-			return modules.at(i)->name;
+		for(int j=0;j<modules.at(i)->commands.count(); ++j)
+			if(modules.at(i)->commands.at(j)->name == com_name)
+				return modules.at(i)->name;
 
 		QString tmp_module_name = findModuleByCommandName(com_name, modules.at(i)->children);
 		if(tmp_module_name != "")
