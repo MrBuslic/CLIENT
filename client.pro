@@ -108,7 +108,5 @@ RC_FILE = icon.rc
 
 INCLUDEPATH += $$(OMNIBUS_HOME)/INCLUDE
 LIBS += -lqscintilla2
-LIBS += -l$$(OMNIBUS_HOME)/LIB/BTI1553
-LIBS += -l$$(OMNIBUS_HOME)/LIB/BTICARD
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
 LIBS += -lws2_32
