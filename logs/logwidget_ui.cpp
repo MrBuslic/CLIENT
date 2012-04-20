@@ -3,12 +3,41 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 
-//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(LogView* _logview,QWidget* _parent):QGroupBox(_parent),scrolling(true)
+LogView::LogView(const ClientOptions* options, QWidget *_parent): QListView(_parent), op(options), pausing(false)
 {
-	op = _logview->op;
+	setFont(instruments::firstFont());
+	setWordWrap(true);
+	setToolTip("Окно сообщений.");
+	setMinimumSize(400,100);
+	proxyModel = new MSortFilterProxyModel();
+	proxyModel->setDynamicSortFilter(true);
+	proxyModel->setFilterKeyColumn(0);
+	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+
+	setModel(proxyModel);
+	scrollTimer = new QTimer();
+	scrollTimer->setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
+	connect(scrollTimer, SIGNAL(timeout()),	this, SLOT(scrollToBottom()));
+	scrollTimer->start();
+}
+void LogView::focusOutEvent(QFocusEvent * ev)
+{
+	if(!pausing)
+		scrollTimer->start();
+	QListView::focusOutEvent(ev);
+}
+
+void LogView::wheelEvent(QWheelEvent * ev)
+{
+	scrollTimer->stop();
+	QListView::wheelEvent(ev);
+}
+
+//WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
+LogWindow::LogWindow(LogView* _logview,QWidget* _parent): QGroupBox(_parent), logview(_logview), op(_logview->op)
+{
 	setToolTip("Панель управления списком сообщений.");
-	logview = _logview;
+
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
 	pause_btn->setIconSize(QSize(40,40));
@@ -55,19 +84,19 @@ void LogWindow::changeProtocolType(int index)
 
 void LogWindow::changePauseMode()
 {
-	LOGSMODEL::Instance().setPause(scrolling);
-	scrolling  = !scrolling;
-	if(scrolling)
+	logview->playPause();
+	LOGSMODEL::Instance().setPause(logview->isPaused());
+	if(logview->isPaused())
 	{	
-		logview->scrollTimer->start();
-		pause_btn->setIcon(QIcon(":images/log_pause.png"));
-		pause_btn->setToolTip("Отключить отображение новых сообщений.");
-	}
-	else
-	{
 		logview->scrollTimer->stop();
 		pause_btn->setIcon(QIcon(":images/log_play.png"));
 		pause_btn->setToolTip("Включить отображение новых сообщений.");
+	}
+	else
+	{
+		logview->scrollTimer->start();
+		pause_btn->setIcon(QIcon(":images/log_pause.png"));
+		pause_btn->setToolTip("Отключить отображение новых сообщений.");
 	}
 }
 
@@ -82,41 +111,10 @@ void LogWindow::saveLogs()
 	QTextStream in(&_file);
 	in.setCodec("UTF-8");
 	QAbstractItemModel* model = logview->model();
-	for (int i = 0; i< model->rowCount(); i++)
+	for (int i = 0; i< model->rowCount(); ++i)
 		in << model->data(model->index(i,0)).toString() << endl;
 	_file.close();
 	connect(logview, SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
-}
-
-LogView::LogView(const ClientOptions* options, QWidget *_parent):QListView(_parent)
-{
-	op = options;
-	setFont(instruments::firstFont());
-	setWordWrap(true);
-	setToolTip("Окно сообщений.");
-	setMinimumSize(400,100);
-	proxyModel = new MSortFilterProxyModel();
-	proxyModel->setDynamicSortFilter(true);
-	proxyModel->setFilterKeyColumn(0);
-	proxyModel->setSourceModel(&LOGSMODEL::Instance());
-
-	setModel(proxyModel);
-	scrollTimer = new QTimer();
-	scrollTimer->setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
-	connect(scrollTimer, SIGNAL(timeout()),			this, SLOT(scrollToBottom()));
-	//connect(this,		 SIGNAL(viewportEntered()), this, SLOT(stopAutoScroll()));
-	scrollTimer->start();
-}
-void LogView::focusOutEvent(QFocusEvent * ev)
-{
-	scrollTimer->start();
-	QListView::focusOutEvent(ev);
-}
-
-void LogView::wheelEvent(QWheelEvent * ev)
-{
-	scrollTimer->stop();
-	QListView::wheelEvent(ev);
 }
 
 Log_Widget::Log_Widget(QWidget *_parent,QListView *_logsList): QGroupBox(_logsList),
@@ -184,8 +182,8 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 		emit removeFilterFromSettings(tmp_str);
 	else
 	{
-		if(item->data(0,Qt::UserRole).isNull())
-			item->setData(0,Qt::UserRole,true);
+		if(item->data(0, Qt::UserRole).isNull())
+			item->setData(0, Qt::UserRole, true);
 		emit addFilterToSettings(tmp_str,item->data(0,Qt::UserRole).toBool());
 	}
 } 
@@ -193,14 +191,14 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 //Функция поиска элемента в дереве фильтров
 QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 {
-	if(item->text(0)==text)
+	if(item->text(0) == text)
 		return item;
-	if(item->childCount()>0)
+	if(item->childCount() > 0)
 	{
-		for(int i=0;i<item->childCount();i++)
+		for(int i = 0; i < item->childCount(); ++i)
 		{
 			QTreeWidgetItem* tmp_item = findItem(item->child(i),text);
-			if(tmp_item->text(0)!="")
+			if(!tmp_item->text(0).isEmpty())
 				return tmp_item;
 		}
 	}
@@ -210,14 +208,14 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 }
 
 //Рекурсивная функция создания "ветки" дерева фильтров, по строке из настроек
-void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVariantList status_list)
+void Log_Widget::makelistbranch(QTreeWidgetItem* parent, QStringList str_list, QVariantList status_list)
 {
 	QString tmp_str = str_list.takeFirst();
 	bool state = status_list.takeFirst().toBool();
 	QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
-	if(tmp_item->text(0)=="")
+	if(tmp_item->text(0).isEmpty())
 		tmp_item = makeFilterTreeBranch(parent,tmp_str,state);
-	if(str_list.count()!=0)
+	if(str_list.count())
 		makelistbranch(tmp_item,str_list,status_list);
 }
 
@@ -225,7 +223,7 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVa
 QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state)
 {
 	QTreeWidgetItem* item = findItem(rootItem,text);
-	if(item->text(0)=="")
+	if(item->text(0).isEmpty())
 	{
 		item = new QTreeWidgetItem;
 		item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
@@ -271,17 +269,17 @@ void Log_Widget::makeFilterTree()
 //Функция добавления фильтра
 void Log_Widget::addUserFilter(QString text)
 {	
-	bool state = (combo->currentIndex()==0);
-	if(previousText!="")
+	bool state = (combo->currentIndex() == 0);
+	if(!previousText.isEmpty())
 	{
 		QTreeWidgetItem* item = findItem(rootItem,previousText);
-		if(item->text(0)!="")
+		if(!item->text(0).isEmpty())
 			emit addFilter(previousText,item->data(0,Qt::UserRole).toBool());
 		else
 			emit removeFilter(previousText);
 	}
 	previousText = text;
-	if(text!="")
+	if(!text.isEmpty())
 		emit addFilter(text,state);
 }
 
@@ -291,12 +289,12 @@ void Log_Widget::addfilter_btn_clicked()
 	QTreeWidgetItem* item = rootItem;
 	QStringList internal_keys;
 	QString text = filter_edit->text();
-	if(text=="")
+	if(text.isEmpty())
 		return;
 	if(filter_tree->currentIndex() != QModelIndex())
 		item = filter_tree->currentItem();	
 	QTreeWidgetItem* new_item = findItem(rootItem,text);
-	if(new_item->text(0)=="")
+	if(new_item->text(0).isEmpty())
 	{
 		new_item = new QTreeWidgetItem;
 		new_item->setText(0,text);
@@ -313,7 +311,7 @@ void Log_Widget::saveFilters()
 {
 	QVariantMap filtersPath;
 	chn_filter_settings.clear();
-	makeFiltersForSettings(rootItem,"",filtersPath,QVariantList());
+	makeFiltersForSettings(rootItem, "", filtersPath, QVariantList());
 	LOGSMODEL::Instance().setFilterSettings(filtersPath);
 	chn_filter_settings.sync();
 }
@@ -322,7 +320,7 @@ void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
 {
 	item->setExpanded(true);
 
-	if(item== rootItem)
+	if(item == rootItem)
 		return;
 
 	QTreeWidgetItem* parent = item->parent();
@@ -330,7 +328,7 @@ void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
 }
 void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem)
 {
-	for(int i=0;i<parentItem->childCount();i++)
+	for(int i = 0; i < parentItem->childCount(); ++i)
 		removeFilterWithChildren(parentItem->child(i));
 	emit removeFilter(parentItem->text(0));
 }
@@ -353,16 +351,16 @@ void Log_Widget::makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVari
 	if(!path.isEmpty())
 	{
 		statusList.push_back(item->data(0,Qt::UserRole));
-		if(item->childCount()==0)
+		if(!item->childCount())
 		{
 			filtersPath.insert(path,statusList);
-			if(item->checkState(0)==Qt::Checked)
-				chn_filter_settings.setValue(item->text(0),true);
+			if(item->checkState(0) == Qt::Checked)
+				chn_filter_settings.setValue(item->text(0), true);
 		}
 		else
 			path+="/";
 	}
-	for(int i=0;i<item->childCount();i++)
+	for(int i = 0; i < item->childCount(); ++i)
 		makeFiltersForSettings(item->child(i),path+item->child(i)->text(0),filtersPath,statusList);	
 	if(statusList.count()>0)
 		statusList.removeLast();
@@ -387,8 +385,8 @@ void Log_Widget::filter_tree_item_dblClicked()
 	QMenu* menu = new QMenu();
 	QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Включая",menu);
 	QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Исключая",menu);
-	connect(inc_act,SIGNAL(triggered(bool)),this,SLOT(includeItem()));
-	connect(exc_act,SIGNAL(triggered(bool)),this,SLOT(excludeItem()));
+	connect(inc_act, SIGNAL(triggered(bool)), this, SLOT(includeItem()));
+	connect(exc_act, SIGNAL(triggered(bool)), this, SLOT(excludeItem()));
 	menu->addAction(inc_act);
 	menu->addAction(exc_act);
 	menu->move(QCursor::pos());
@@ -414,6 +412,6 @@ void Log_Widget::excludeItem()
 void Log_Widget::updateUserFilter(int index)
 {
 	QString text = filter_edit->text();
-	if(text!="")
-		emit addFilter(text,(index==0));
+	if(!text.isEmpty())
+		emit addFilter(text, (index == 0));
 }

@@ -3,9 +3,8 @@
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
 
-DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options), ec_ind(0),executed(false),noNotification(false)
+DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options), ec_ind(0),executed(false), confirm_msg(true)
 {
-	parentPtr = parent;
 	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
 	installEventFilter(this);
 
@@ -37,7 +36,7 @@ bool DialogPage::makeEmptyCommand()
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	///Если директива успешна создалась добавить её в очередь, иначе очистить выделенную память
-	if(prc->com!=NULL && ui.getChosenModelCount()==0)
+	if(( prc->com != NULL) && !ui.getChosenModelCount())
 	{
  		commandQueue.clear();
 		commandQueue.push_back(prc);
@@ -63,8 +62,8 @@ void DialogPage::executionCommand()
 	exe_timer->stop();
 	QStringList param_type_list;
 	CCommand prc = *commandQueue.at(ec_ind);
-	ui.changeCommandstatus(ec_ind,true,prc.time_delay);
-	ITCObject::Instance().writeStructure(prc.com->name,prc.com->header,prc.values,prc.show_values,true);
+	ui.changeCommandstatus(ec_ind, true, prc.time_delay);
+	ITCObject::Instance().writeStructure(prc.com->name, prc.com->header, prc.values, prc.show_values, true);
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 
@@ -78,7 +77,7 @@ void DialogPage::finishComExec()
 
 	++ec_ind;
 
-	if(ec_ind < m && m > 0)
+	if((ec_ind < m) && (m > 0))
 	{	
 		ui.disableCommandTimeDelay(ec_ind);
 		exe_timer->start(commandQueue.at(ec_ind)->time_delay);
@@ -89,34 +88,36 @@ void DialogPage::finishComExec()
 		ec_ind = 0;
 		ui.enableChosenModel();
 		executed = false;
-		emit changeExeBtnStatus();
+		emit changeExeBtnStatus(false);
 		emit changeButtonsStatus(true);
 	}
 }
 
 void DialogPage::exe_btn_clicked()
 {	
+	
 	executed = !executed;
 	if(!executed && (ui.getChosenModelCount() > 0))
 	{
 		exe_timer->stop();
 		update_timer->stop();
+		LOGSMODEL::Instance().addProtocol("Выполнение директивы было прервано.");
 		ui.setCommandEnable(ec_ind);
-		emit changeExeBtnStatus();
+		emit changeExeBtnStatus(false);
 		emit changeButtonsStatus(true);
 		return;
 	}
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите выполнить директиву?"))
+	if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
 	{
 		executed = false;
 		return;
 	}
-	if(ec_ind!=0)
+	if(ec_ind)
 	{
-		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
+		if(!instruments::showSimpleMsg("Выполнение директивы", "Не все директивы были выполнены.\nВы хотите продолжить?"))
 		{
 			update_timer->stop();
-			for(int i = 1;i<=ec_ind;i++)
+			for(int i = 1; i <= ec_ind; ++i)
 			{
 				ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
 				ui.setCommandEnable(i);
@@ -128,11 +129,11 @@ void DialogPage::exe_btn_clicked()
 			exeTimeChanged(ec_ind);
 	}
 	else
-		for(int i=0;i<ui.getChosenModelCount();i++)
-			ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
+		for(int i = 0; i < ui.getChosenModelCount(); ++i)
+			ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
 
 	
-	if(ui.getChosenModelCount()>0)
+	if(ui.getChosenModelCount() > 0)
 	{
 		emit changeButtonsStatus(false);
 		ui.disableCommandTimeDelay(ec_ind);
@@ -149,7 +150,7 @@ void DialogPage::exe_btn_clicked()
 		}
 		if(makeEmptyCommand())
 		{
-			ec_ind =0;
+			ec_ind = 0;
 			emit changeButtonsStatus(false);
 			commandQueue[ec_ind]->values = tmp_list;
 			commandQueue[ec_ind]->show_values = ui.getCommandShowValues();
@@ -158,10 +159,11 @@ void DialogPage::exe_btn_clicked()
 		else
 		{
 			executed = false;
-			return (void)QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+			QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+			return;
 		}
 	}
-	emit changeExeBtnStatus();
+	emit changeExeBtnStatus(true);
 	exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 }
 void DialogPage::add_btn_clicked()
@@ -170,10 +172,10 @@ void DialogPage::add_btn_clicked()
 		commandQueue.clear();
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
-	if(prc->com!=NULL)
+	if(prc->com != NULL)
 	{
 		QVariantList tmp_list = ui.getCommandValues();
-		if(instruments::makeParamInputCriticalMsg(tmp_list)||ui.getParamModelCount()==0)
+		if(instruments::makeParamInputCriticalMsg(tmp_list) || !ui.getParamModelCount())
 		{
 			prc->values = tmp_list;
 			prc->show_values = ui.getCommandShowValues();
@@ -187,16 +189,16 @@ void DialogPage::add_btn_clicked()
 }
 void DialogPage::del_btn_clicked()
 {
-	foreach(int n,ui.getIndexFocusCommandFromChosenModel())
+	foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 	{
 		commandQueue.removeAt(n);
 		ui.deleteCommandFromChosenModel(n);
-		if(n==ec_ind && executed)
+		if((n == ec_ind) && executed)
 		{
-			ec_ind++;
+			++ec_ind;
 			exe_timer->stop();
 			int m = commandQueue.count();
-			if(ec_ind<m&&m>0)
+			if((ec_ind < m) && (m > 0))
 				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			else
 			{
@@ -210,6 +212,7 @@ void DialogPage::clear_btn_clicked()
 {
 	if(ui.getChosenModelCount()==0)
 		return;
+
 	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
 		exe_timer->stop();
@@ -221,38 +224,40 @@ void DialogPage::clear_btn_clicked()
 		{
 			executed = false;
 			emit changeButtonsStatus(true);
-			emit changeExeBtnStatus();
+			emit changeExeBtnStatus(false);
 		}
 	}
 }
 void DialogPage::save_btn_clicked()
 {
-	if(commandQueue.count()==0)
-		QMessageBox::critical(0,"Ошибка","Невозможно выполнить сохранение: отсутствуют директивы в очереди!",QMessageBox::Ok);
+	if(!commandQueue.count())
+		QMessageBox::critical(0, "Ошибка", "Невозможно выполнить сохранение: отсутствуют директивы в очереди!", QMessageBox::Ok);
 	else
 	{
 		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", op->getPath(ClientOptions::CUR_DIALOG_PATH),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
 		op->setPath(ClientOptions::CUR_DIALOG_PATH, QFileInfo(fileName).absoluteDir().path());
 
-		if(fileName.right(2)=="js")
+		if(fileName.right(2) == "js")
 		{
 			QFile file(fileName);
 			file.open(QIODevice::WriteOnly | QIODevice::Text);
-			for(int i=0; i<commandQueue.count();i++)
-				file.write(QString(commandQueue[i]->com->name+"("+commandQueue[i]->show_values+");\n").toUtf8());
+
+			for(int i = 0; i < commandQueue.count(); ++i)
+				file.write(QString("%1(%2);\n").arg(commandQueue[i]->com->name).arg(commandQueue[i]->show_values).toUtf8());
+
 			file.close();
 		}
 		else
 		{
 			QSettings saves(fileName,QSettings::IniFormat,this);
 			saves.clear();
-			for(int i=0; i<commandQueue.count();i++)
+			for(int i = 0; i < commandQueue.count(); ++i)
 			{
 				QVariantMap time_and_values;
-				time_and_values.insert("time",ui.getTimeDelay(i));
-				time_and_values.insert("values",commandQueue.at(i)->values);
+				time_and_values.insert("time", ui.getTimeDelay(i));
+				time_and_values.insert("values", commandQueue.at(i)->values);
 				time_and_values.insert("show_values",commandQueue.at(i)->show_values);
-				saves.setValue(QString::number(i)+commandQueue.at(i)->com->name, time_and_values);
+				saves.setValue(QString("%1%2").arg(i).arg(commandQueue.at(i)->com->name), time_and_values);
 			}
 
 			saves.sync();
@@ -273,21 +278,21 @@ void DialogPage::load_btn_clicked()
 		op->setPath(ClientOptions::CUR_DIALOG_PATH,QFileInfo(fileName).absoluteDir().path());
 
 		QStringList keys = loads.allKeys();
-		for(int i =0;i<keys.count();i++)
+		for(int i = 0; i < keys.count(); ++i)
 		{
 			CCommand* prc = new CCommand;
 			QVariantMap time_and_values = loads.value(keys[i]).toMap();
 			prc->values = time_and_values.value("values").toList();
 			prc->show_values = time_and_values.value("show_values").toString();
 			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
-			QString com_name = QString(keys[i]).remove(0,1);
+			QString com_name = QString(keys[i]).remove(0, 1);
 			
 			prc->com = ui.find_command(com_name,ui.getModules());
 			
 			prc->time_delay = time;
 			ui.addCommandToQueue(com_name);
 			commandQueue.push_back(prc);
-			ui.resetCommandStatus(i,time);
+			ui.resetCommandStatus(i, time);
 		}
 	}
 }
@@ -311,10 +316,7 @@ void DialogPage::return_btn_clicked()
 void DialogPage::updateCommandDelayTime()
 {
 	int m = commandQueue.count();
-	if(m>0&&ec_ind<m)
-		ui.updateTime(ec_ind);
-	else
-		update_timer->stop();
+	((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
@@ -330,12 +332,11 @@ void DialogPage::commandDataChange()
 			commandQueue[0]->values = ui.getCommandValues();
 			commandQueue[0]->show_values = ui.getCommandShowValues();
 		}
-		else
-			if(currentEditCommandFromQueue>=0)
-			{
-				commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
-				commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
-			}
+		else if(currentEditCommandFromQueue>=0)
+				{
+					commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
+					commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
+				}
 	}
 }
 
@@ -356,14 +357,18 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 	if(ev->type() == QEvent::KeyPress)
 	{
 		QKeyEvent* k_ev = static_cast<QKeyEvent*>(ev);
+
 		if(ui.isModulesTreeFocused())
 		{
 			if(k_ev->key() == Qt::Key_Right)
 				ui.setFocusToList();
+
 			if(k_ev->key() == Qt::Key_Left)
-				QMetaObject::invokeMethod(parentPtr,"setFocusToStackWidget");
+				QMetaObject::invokeMethod(parent(), "setFocusToStackWidget");
+
 			return true;
 		}
+
 		if(ui.isFirstColumnElementFocused()&&(k_ev->key() == Qt::Key_Left))
 		{
 			ui.setFocusToTree();
@@ -377,7 +382,9 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 void DialogPage::shiftCommands(int old_ind, int new_ind)
 {
 	commandQueue.insert(new_ind,commandQueue[old_ind]);
+
 	if(new_ind < old_ind)
 		++old_ind;
+
 	commandQueue.removeAt(old_ind);
 }

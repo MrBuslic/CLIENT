@@ -157,7 +157,7 @@ public:
 	*	\param values - данные
 	*	\return Результат проверки
 	*/
-	static bool checkValuesForComboBox(const QString& type,const QStringList& values);
+	//static bool checkValuesForComboBox(const QString& type,const QStringList& values);
 private:
 	static QLineEdit* createLineEditEditor(QWidget* parent,QString input_mask,QString validator,QString toolTip);
 	QList<ParamMask*>* static_mask;

@@ -68,11 +68,11 @@ void Logs_Model::makeOutPutFiles()
 	if(!appDir.exists(log_path))
 		appDir.mkpath(log_path);
 	
-	log_file = new QFile(QString("%1/Журнал %3.txt").arg(log_path).arg(cur_dt_str));
+	log_file = new QFile(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
 
 	log_file->open(QIODevice::Append | QIODevice::Text);
 
-	protocol_file = new QFile(QString("%1/%2/Протокол %3.txt").arg(log_path).arg(cur_dt_str));
+	protocol_file = new QFile(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
 
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
 	

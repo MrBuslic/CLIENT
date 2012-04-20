@@ -4,9 +4,8 @@
 #include "../common_functions/instruments.h"
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
-	ui(this), op(options), ec_ind(0), executed(false), noNotification(false), needRestart(false), isNormal(true)
+	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), confirm_msg(true)
 {
-	parentPtr = parent;
 	ui.setUpDialog(options);
 
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
@@ -72,7 +71,7 @@ void AutoPage::startExeProcess()
 
 	ITCObject::Instance().setFilePath("");
 	
-	emit changeExeBtnStatus();
+	emit changeExeBtnStatus(true);
 	exe_timer->start(processQueue.at(0)->time_delay);
 }
 
@@ -132,7 +131,7 @@ void AutoPage::finishComExec(bool stopped)
 		ui.enableChosenModel();
 		ec_ind = 0;
 		executed = false;
-		emit changeExeBtnStatus();
+		emit changeExeBtnStatus(false);
 	}
 }
 
@@ -145,13 +144,14 @@ void AutoPage::exe_btn_clicked()
 		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 		exe_timer->stop();
 		update_timer->stop();
+		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		exeTimeChanged(ec_ind);
 		ui.setProcessEnable(ec_ind);
-		emit changeExeBtnStatus();
+		emit changeExeBtnStatus(false);
 		return;
 	}
 
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите запустить ИОК?"))
+	if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
 	{
 		executed = false;
 		return;
@@ -190,7 +190,7 @@ void AutoPage::exe_btn_clicked()
 	}
 	else
 	{
-		if(ui.selectedProcessesInTree().count()>0)
+		if(ui.selectedProcessesInTree().count() > 0)
 		{
 			add_btn_clicked();
 			update_timer->start(1000);
@@ -252,7 +252,7 @@ void AutoPage::clear_btn_clicked()
 		{
 			ITCObject::Instance().getAutoExecThread().stopEvaluate();
 			executed = false;
-			emit changeExeBtnStatus();
+			emit changeExeBtnStatus(false);
 		}
 	}
 }
@@ -363,8 +363,8 @@ void AutoPage::check_btn_clicked()
 	}
 	if(filesWithErrors.count()>0)
 	{
-		QMetaObject::invokeMethod(parentPtr,"filesToEditor",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
-		QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(int,confdlg_ui::EDITOR_PAGE));
+		QMetaObject::invokeMethod(parent(), "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+		QMetaObject::invokeMethod(parent(), "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
 	}
 	else
 	{
@@ -378,9 +378,9 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
 	QVariantMap filesWithErrors;
 	//QStringList errors = instruments::checkFile(fileName);
-	filesWithErrors.insert(fileName,QStringList()/*errors*/);
-	QMetaObject::invokeMethod(parentPtr,"filesToEditor",Qt::QueuedConnection,Q_ARG(QVariantMap,filesWithErrors));
-	QMetaObject::invokeMethod(parentPtr,"toPage",Qt::QueuedConnection,Q_ARG(int,confdlg_ui::EDITOR_PAGE));
+	filesWithErrors.insert(fileName, QStringList()/*errors*/);
+	QMetaObject::invokeMethod(parent(), "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+	QMetaObject::invokeMethod(parent(), "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
 }
 void AutoPage::setDebugStatus()
 {
@@ -466,7 +466,7 @@ void AutoPage::inputValue(const QString& text, const QString& name, const QStrin
 void AutoPage::updateCommandDelayTime()
 {
 	int m = processQueue.count();
-	if(m>0&&ec_ind<m)
+	if((m > 0) && (ec_ind < m))
 		ui.updateTime(ec_ind);
 	else
 		update_timer->stop();

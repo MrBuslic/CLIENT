@@ -25,7 +25,8 @@ class MyPathEditor : public QGroupBox
 {
     Q_OBJECT
 public:
-    MyPathEditor(QString msg, QWidget* parent =0);
+	enum pathType {DIR_PATH = 0, FILE_PATH};
+    MyPathEditor(QString msg, pathType _type = DIR_PATH, QWidget* parent =0);
 	void setPath(QString path)
 	{
 		line_edit->setText(path);
@@ -34,21 +35,15 @@ public:
     {
         return line_edit->text();
     }
+	void setFilesFilter(QString filter);
 private:
+	QString files_filter;
+	pathType path_type;
     QLabel* label;
     QLineEdit* line_edit;
     QPushButton* browse_btn;
 private slots:
-	bool browse()
-	{
-		bool set_dir = false;
-		QString directory = QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()));
-		set_dir = !directory.isEmpty();
-		if (set_dir)
-			line_edit->setText(directory);
-
-		return set_dir;
-	}
+	bool browse();
 	void validate();
 };
 

@@ -251,11 +251,13 @@ bool instruments::showSimpleMsg(QString title,QString text)
 	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
 	return !msg.exec();
 }
-bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
+bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, bool checkBox)
 {
-	if(noNotification)
+	if(!confirm_msg)
 		return true;
 	QCheckBox* check = new QCheckBox("Отключить это уведомление");
+	if(!checkBox)
+		check->hide();
 	QPushButton* acceptButton = new QPushButton("Да");
 	QPushButton* rejectButton = new QPushButton("Нет");
 	QDialog* msgBox = new QDialog;
@@ -268,17 +270,17 @@ bool instruments::showAdvanceMsg(bool tested, bool& noNotification,QString text)
 	v_layout->addWidget(label);
 	v_layout->addLayout(h_layout);
 	v_layout->addWidget(check);
-	QObject::connect(acceptButton,SIGNAL(clicked()),msgBox,SLOT(accept()));
-	QObject::connect(rejectButton,SIGNAL(clicked()),msgBox,SLOT(reject()));
+	QObject::connect(acceptButton, SIGNAL(clicked()), msgBox, SLOT(accept()));
+	QObject::connect(rejectButton, SIGNAL(clicked()), msgBox, SLOT(reject()));
 	if(!tested)
 	{
-		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
+		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
 		return false;
 	}
 	msgBox->setFont(instruments::firstFont());
 	int dialog_state = msgBox->exec();
-	noNotification = (check->checkState() == Qt::Checked);
-	return dialog_state==QDialog::Accepted;
+	confirm_msg = (check->checkState() == Qt::Unchecked);
+	return (dialog_state == QDialog::Accepted);
 }
 
 QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)

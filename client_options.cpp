@@ -23,6 +23,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 
 	names_map.insert(GR_OK_WORD_WRAP, "graphics/ok_word_wrap");
 	names_map.insert(GR_RECENT_LIST_MAX, "graphics/rec_list_max");
+	names_map.insert(GR_CONFIRM_MSG, "graphics/confirm_msg");
 
 	names_map.insert(SYS_START_IMAGE_DEL, "system/start_image_delay");
 	names_map.insert(SYS_IOK_DEL, "system/run_iok_delay");
@@ -80,6 +81,7 @@ void ClientOptions::makeDefaultConfig()
 
 	set(GR_OK_WORD_WRAP, true);
 	set(GR_RECENT_LIST_MAX, 100);
+	set(GR_CONFIRM_MSG, true);
 
 	set(SYS_START_IMAGE_DEL, 50);
 	set(SYS_IOK_DEL, 50);

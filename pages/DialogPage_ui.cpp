@@ -141,12 +141,8 @@ void DialogPage_ui::set_param_header()
 	headers.push_back("Значение");
 	headers.push_back("Описание");
 	param_model->setHorizontalHeaderLabels(headers);
-    param_table->horizontalHeader()->setStretchLastSection(true);
-	param_table->setColumnWidth(0, 100);
-	param_table->setColumnWidth(1, 100);
-	param_table->setColumnWidth(2, 100);
+	param_table->horizontalHeader()->setStretchLastSection(true);
 	param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
-
 }
 
 void DialogPage_ui::set_chosen_header()
@@ -166,8 +162,8 @@ void DialogPage_ui::load_logs_dialog()
 {
 	modules = XMLReader::Instance().getModules();
 
-    for (int i=0;i<modules.count();i++)
-    	build_tree(modules[i], modules_tree_model->invisibleRootItem());
+	for (auto itr = modules.begin(); itr != modules.end(); ++itr)
+		build_tree(*itr, modules_tree_model->invisibleRootItem());
 }
 
 

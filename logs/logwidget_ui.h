@@ -21,7 +21,17 @@ public:
 	///Таймер прокрутки списка
 	QTimer* scrollTimer;
 	const ClientOptions* op;
+	bool isPaused()
+	{
+		return pausing;
+	}
+	void playPause()
+	{
+		pausing = !pausing;
+	}
 private:
+	///Флаг текущего состояния отображдения сообщений
+	bool pausing;
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 protected:
@@ -48,8 +58,6 @@ private:
 	const ClientOptions* op;
 	///Закладки режимов вывода сообщений
 	QTabBar* tb;
-	///Флаг автоматической прокрутки сообщений
-	bool scrolling;
 	///Кнопка отключения/включение автоматической прокрутки сообщений
 	QPushButton* pause_btn;
 	///Кнопка сохранения сообщений в файл

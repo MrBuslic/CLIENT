@@ -125,7 +125,7 @@ namespace instruments{
 	*	\param text - текст сообщения
 	*	\return Результат выбора
 	*/
-	bool showAdvanceMsg(bool tested, bool& noNotification,QString text);
+	bool showAdvanceMsg(bool tested, bool& confirm_msg, QString text, bool checkBox = true);
 	/**
 	*	\brief Перевод данных из QVariant в формат скрипта
 	*	\param val - данные

@@ -22,21 +22,11 @@ public:
 	///Конструктор класса AutoPage
 	AutoPage(const ClientOptions* options, QWidget* parent=0);
 	~AutoPage(){}
-	void my_assert()
-	{
-		assert(ec_ind == 0);
-		assert(executed == false);
-		assert(noNotification == false); 
-		assert(needRestart == false);
-		assert(isNormal == true);
-	}
 private:
 	const ClientOptions* op;
 	bool needRestart;
 	///Подтверждение выполнения команды
-	bool noNotification;
-	///Указатель на главное окно
-	QObject* parentPtr;
+	bool confirm_msg;
 	///Флаг исполнения
 	bool executed;
 	///Флаг ошибок при исполнении
@@ -70,7 +60,7 @@ signals:
 	/**
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
 	*/
-	void changeExeBtnStatus();
+	void changeExeBtnStatus(bool status);
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
 	void shiftCommands(int old_ind, int new_ind);

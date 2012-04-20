@@ -19,10 +19,8 @@ protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
 	const ClientOptions* op;
-	///Указатель на главное окно
-	QObject* parentPtr;
 	///Подтверждение выполнения команды
-	bool noNotification;
+	bool confirm_msg;
 	///Флаг исполнения
 	bool executed;
 	///Текущий индекс исполняемой директивы
@@ -57,7 +55,7 @@ signals:
 	/**
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
 	*/
-	void changeExeBtnStatus();
+	void changeExeBtnStatus(bool status);
 public slots:
 	void shiftCommands(int old_ind, int new_ind);
 	void focusToTree(){ui.setFocusToTree();}

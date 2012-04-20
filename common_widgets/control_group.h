@@ -51,7 +51,7 @@ private:
 	///Название кнопки остановки
 	QString stop_str;
 public slots:
-	void changeExeBtnStatus();
+	void changeExeBtnStatus(bool status);
 };
 
 /**

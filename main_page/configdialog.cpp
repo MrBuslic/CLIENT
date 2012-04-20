@@ -75,8 +75,9 @@ void ConfigDialog::emergency_btn_pressed()
 {
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
 	QApplication::processEvents();
-	bool noNotification = false;
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(),noNotification,"Вы уверены что хотите продолжить аварийный останов?"))
+
+	bool confirm_msg = true;
+	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
 		return;
 
 	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),"",true);

@@ -406,7 +406,7 @@ bool EditorPage_ui::saveAs()
 void EditorPage_ui::makeErrorList()
 {
 	error_model->clear();
-	if(cur_editor <0 || strMap.count() == 0)
+	if(cur_editor < 0 || strMap.count() == 0)
 	{
 		strMap.clear();
 		return;
@@ -414,12 +414,18 @@ void EditorPage_ui::makeErrorList()
 
 	if(!strMap.contains(filenames[cur_editor]))
 		return;
-	foreach(QString error,strMap.value(filenames[cur_editor]))
+	QStringList errors = strMap.value(filenames[cur_editor]);
+	if(errors.count())
 	{
-		QStandardItem* stdItem = new QStandardItem(error);
-		stdItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		error_model->appendRow(stdItem);
+		foreach(QString error, errors)
+		{
+			QStandardItem* stdItem = new QStandardItem(error);
+			stdItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			error_model->appendRow(stdItem);
+		}
 	}
+	else
+		error_model->appendRow(new QStandardItem("Синтаксических ошибок не обнаружено!"));
 }
 void EditorPage_ui::tabChanged(int index)
 {

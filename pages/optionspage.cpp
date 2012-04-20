@@ -3,7 +3,7 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-MyPathEditor::MyPathEditor(QString msg, QWidget* parent) :	QGroupBox(parent)
+MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
     QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
@@ -15,6 +15,23 @@ MyPathEditor::MyPathEditor(QString msg, QWidget* parent) :	QGroupBox(parent)
     h_layout->addWidget(browse_btn);
     connect(browse_btn, SIGNAL(clicked()), this, SLOT(browse()));
 	connect(line_edit, SIGNAL(editingFinished()), this, SLOT(validate()));
+}
+void MyPathEditor::setFilesFilter(QString filter)
+{
+	if(path_type == FILE_PATH)
+		files_filter = filter;
+}
+
+bool MyPathEditor::browse()
+{
+	QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
+										   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
+	bool set_path = !path.isEmpty();
+
+	if (set_path)
+		line_edit->setText(path);
+
+	return set_path;
 }
 
 void MyPathEditor::validate()
@@ -39,7 +56,8 @@ public:
 		prot_path_dial = new MyPathEditor("Протоколы ИОК");
 		logs_path_dial = new MyPathEditor("Журнал и Протокол");
 		db_path_dial = new MyPathEditor("Состояния устройств");
-		directives_path_dial = new MyPathEditor("Директивы");
+		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
+		directives_path_dial->setFilesFilter("*.xml");
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
@@ -169,7 +187,6 @@ private:
 	QLineEdit* NetOptions::createIPLineEdit(QString ip = "127.0.0.1")
 	{
 		QLineEdit* line_edit = new QLineEdit();
-		//line_edit->setInputMask("000.000.000.000;");
 	    QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
 		line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
 		line_edit->setText(ip);
@@ -183,8 +200,9 @@ public:
 	GraphicsOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
-		
-		ch_box = new QCheckBox("Перенос ОК");
+
+		word_wrap_chb = new QCheckBox("Перенос ОК");
+		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
 		recent_list_sp = new QSpinBox();
@@ -194,25 +212,29 @@ public:
 		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
-		v_layout->addWidget(ch_box, 0, Qt::AlignLeft);
+		v_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
+		v_layout->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
 	}	
 	void save()
 	{
-		op->set(ClientOptions::GR_OK_WORD_WRAP, ch_box->isChecked());
+		op->set(ClientOptions::GR_OK_WORD_WRAP, word_wrap_chb->isChecked());
+		op->set(ClientOptions::GR_CONFIRM_MSG, confirm_msg_chb->isChecked());
 		op->set(ClientOptions::GR_RECENT_LIST_MAX, recent_list_sp->value());
 	}
 	void load()
 	{
-		ch_box->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
+		word_wrap_chb->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
+		confirm_msg_chb->setChecked(op->get(ClientOptions::GR_CONFIRM_MSG).toBool());
 		recent_list_sp->setValue(op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt());
 	}
 private:
 	QSpinBox* recent_list_sp;
-	QCheckBox* ch_box;
+	QCheckBox* word_wrap_chb;
+	QCheckBox* confirm_msg_chb;
 };
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)

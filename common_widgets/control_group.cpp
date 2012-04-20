@@ -18,12 +18,12 @@ control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): 
 	connect(add_btn, SIGNAL(clicked()),parent,SLOT(add_btn_clicked()));
 	connect(del_btn, SIGNAL(clicked()),parent,SLOT(del_btn_clicked()));
 	connect(clear_btn, SIGNAL(clicked()),parent,SLOT(clear_btn_clicked()));
-	connect(parent, SIGNAL(changeExeBtnStatus()),this,SLOT(changeExeBtnStatus()));
+	connect(parent, SIGNAL(changeExeBtnStatus(bool)),this,SLOT(changeExeBtnStatus(bool)));
 }
 
-void control_base::changeExeBtnStatus()
+void control_base::changeExeBtnStatus(bool status)
 {
-	if(exe_btn->text()==exe_str)
+	if(status)
 	{
 		exe_btn->setText(stop_str);
 		exe_btn->setToolTip("Остановка выполнения директив/ИОК из очереди.");

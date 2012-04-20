@@ -59,18 +59,11 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		emit needShowTable(params->at(i), data->at(i),"");
 		return NULL;
 	}
-	if(params->at(i)->fix_values.count()!=0)
+	if(params->at(i)->fix_values.count() || (params->at(i)->param_type == "булево"))
 	{
 		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
-		return editor;
-	}
-	if(params->at(i)->param_type == "булево")
-	{
-		QComboBox *editor = new QComboBox(parent);
-		editor->setToolTip("Выберите значение из списка");
-		editor->insertItem(0,"Ложь");
-		editor->insertItem(1,"Истина");
+		editor->setSizeAdjustPolicy(QComboBox::AdjustToContents);
 		return editor;
 	}
 	if(params->at(i)->param_type == "целое")
@@ -108,24 +101,24 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 			double max_val = params->at(i)->rightlimit.toDouble();
 			editor->setMaximum((params->at(i)->right_include) ? max_val : max_val - step);
 		}
-		if(params->at(i)->description.isEmpty())
-			editor->setToolTip("Введите значение в пределах от "
-						   +params->at(i)->leftlimit+" до "
-						   +params->at(i)->rightlimit+" с точностью до "
-						   +params->at(i)->step);
-		else
-			editor->setToolTip(params->at(i)->description);
-		if(data->at(i) != "")
+		editor->setToolTip( params->at(i)->description.isEmpty() ? QString("Введите значение в пределах от %1 до %2 с точностью до %3")
+																	.arg(params->at(i)->leftlimit)
+																	.arg(params->at(i)->rightlimit)
+																	.arg(params->at(i)->step) 
+																 : params->at(i)->description
+						  );
+
+		if(data->at(i) != QVariant())
 			editor->setValue(data->at(i).toInt());
-		else
-			if(params->at(i)->default_value != "")
+		else if(params->at(i)->default_value != QVariant())
 				editor->setValue(params->at(i)->default_value.toDouble());
+
 		return editor;
 	}
 	return new QLineEdit(parent);
 }
-
-bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList& values)
+//Закомментировал т.к. сейчас не использую, а для чего я её писал хм....
+/*bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList& values)
 {
 	if(values.count()==0)
 		return false;
@@ -154,65 +147,55 @@ bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList
 		}
 	}
 	return isValid;
-}
+}*/
 
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
-	if(params->at(i)->matrix_params.count()>0)
+
+	if(params->at(i)->matrix_params.count() > 0)
 		return;
-	if(params->at(i)->mask.count()>0)
+
+	if(params->at(i)->mask.count() > 0)
 	{
-		/*if(!paramSingleMode)
-			control_val = data->at(params->at(i)->dependence).toString();*/
 		if(params->at(i)->mask[rows_mask_map.value(index.row())].count()>1)
 			return;
-		QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-		lineedit->setText(QString::number(index.data(i).toInt(),16));
-		return ;
+
+		return static_cast<QLineEdit*>(editor)->setText(QString::number(index.data(i).toInt(),16));
 	}
-	if(params->at(i)->fix_values.count()!=0)
+	if(params->at(i)->fix_values.count())
 	{
-		QComboBox *comboBox = static_cast<QComboBox*>(editor);
-		comboBox->insertItems(0,params->at(i)->fix_values);
-		
+		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		combobox->insertItems(0,params->at(i)->fix_values);
+		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));
 		return;
 	}
 	if(params->at(i)->param_type == "булево")
 	{
 		QComboBox *combobox = static_cast<QComboBox*>(editor);
-		combobox->setCurrentIndex(combobox->findText(index.data().toString()));
-		return;
+		combobox->insertItem(0, "Ложь");
+		combobox->insertItem(1, "Истина");
+		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));
 	}
 	if(params->at(i)->param_type == "целое")
-	{
-		HexLineEdit *lineedit = static_cast<HexLineEdit*>(editor);
-		lineedit->setText(index.data().toString());
-		return;
-	}
-	if(params->at(i)->param_type == "вещественное")
-	{
-		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-		spinbox->setValue(index.data().toDouble());
-		return;
-	}
-	QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
-	lineedit->setText(index.data().toString());
+		return static_cast<HexLineEdit*>(editor)->setText(index.data().toString());
 
+	if(params->at(i)->param_type == "вещественное")
+		return static_cast<QDoubleSpinBox*>(editor)->setValue(index.data().toDouble());
+
+	static_cast<QLineEdit*>(editor)->setText(index.data().toString());
 }
 
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
                   const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
-	if(params->at(i)->matrix_params.count()>0)
+	if(params->at(i)->matrix_params.count() > 0)
 		return; 
-	if(params->at(i)->mask.count()>0)
+	if(params->at(i)->mask.count() > 0)
 	{
 		QList<ParamMask*>* dep_list;
-		/*if(!paramSingleMode)
-			control_val = data->at(params->at(i)->dependence).toString();*/
-		int j=0;
+		int j = 0;
 		if(maskMode)
 		{
 			dep_list = static_mask;
@@ -266,8 +249,8 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	if(params->at(i)->param_type == "вещественное")
 	{
 		QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
-		data->replace(index.row(),spinbox->value());
-		model->setData(index,data->at(i), Qt::EditRole);
+		data->replace(index.row(), spinbox->value());
+		model->setData(index, data->at(i), Qt::EditRole);
 		return emit changeData(model,index);
 	}
 	QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
@@ -280,9 +263,8 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
     const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
-	if(params->at(i)->matrix_params.count()>0)
-		return;
-	else
+
+	if(!params->at(i)->matrix_params.count())
 		editor->setGeometry(option.rect);
 }
 
@@ -296,20 +278,21 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 	params = _params;
 
 	if(!paramSingleMode)
-		for(int i=0;i<params->count();i++)
+		for(int i = 0; i < params->count();++i)
 			data->push_back(QVariant());
 }
 
 void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList& values)
 {
 	if(paramSingleMode)
-		for(int i=data->count(); i<values.count();i++)
+		for(int i = data->count(); i < values.count(); ++i)
 			adjustDataLenght(i+1);
-	for(int i=0;i<values.count();i++)
+
+	for(int i = 0; i < values.count(); ++i)
 	{
-		data->replace(i,values.at(i));
+		data->replace(i, values.at(i));
 		if(paramSingleMode)
-			emit changeData(model,model->index(i,paramIndex));
+			emit changeData(model, model->index(i, paramIndex));
 	}
 }
 
@@ -320,14 +303,15 @@ QVariantList MultiDelegate::returnData() const
 
 void MultiDelegate::setData(QAbstractItemModel *model,QVariant value, const QModelIndex& index)
 {
-	data->replace(index.row(),value);
-	return emit changeData(model,index);
+	data->replace(index.row(), value);
+	return emit changeData(model, index);
 }
 
 void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& index)
 {
 	if(!paramSingleMode && !rows_dep.contains(index.row()))
 		return;
+
 	int row_ind = paramIndex;
 	int dep_row_ind = index.row();
 	int col_ind = paramIndex;
@@ -342,10 +326,10 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 	setControlValueOutSide(dep_row_ind,ctrl_val);
 	QModelIndex tmp_index = model->index(dep_row_ind,col_ind);
 	QList<ParamMask*> tmp_mask = params->at(row_ind)->mask.value(ctrl_val);
-	QString value="";
-	if(tmp_mask.count()==1)
+	QString value = "";
+	if(tmp_mask.count() == 1)
 	{
-		value = "0x"+QString::number(data->at(dep_row_ind).toInt(),16);
+		value = QString("0x%1").arg(data->at(dep_row_ind).toInt(), 0, 16);
 		if(!QRegExp(tmp_mask.at(0)->getValidator()).exactMatch(value))
 			value = tmp_mask.at(0)->defaultValue;
 		model->setData(tmp_index,value);
@@ -356,15 +340,15 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 		QVariantList tmp_list = data->at(dep_row_ind).toList();
 		if(tmp_list.count()!=tmp_mask.count())
 		{
-			model->setData(tmp_index,"");
-			data->replace(dep_row_ind,"");
+			model->setData(tmp_index, "");
+			data->replace(dep_row_ind, "");
 		}
 		else
 		{
-			bool flag=true;
-			for(int i=0;i<tmp_list.count();i++)
+			bool flag = true;
+			for(int i = 0; i < tmp_list.count(); ++i)
 			{
-				value = "0x"+QString::number(tmp_list[i].toInt(),16);
+				value = QString("0x%1").arg(tmp_list[i].toInt(), 0, 16);
 				if(!QRegExp(tmp_mask.at(i)->getValidator()).exactMatch(value))
 				{
 					flag=false;
@@ -409,11 +393,15 @@ void MultiDelegate::setRowsDependent(int row, int dep_row)
 QLineEdit* MultiDelegate::createLineEditEditor(QWidget* parent,QString input_mask, QString validator, QString toolTip)
 {
 	QLineEdit* editor = new QLineEdit(parent);
-	if(input_mask!="")
+
+	if(!input_mask.isEmpty())
 		editor->setInputMask(input_mask);
-	if(validator!="")
+
+	if(!validator.isEmpty())
 		editor->setValidator(new QRegExpValidator(QRegExp(validator),parent));
-	if(toolTip!="")
+
+	if(!toolTip.isEmpty())
 		editor->setToolTip(toolTip);
+
 	return editor;
 }
