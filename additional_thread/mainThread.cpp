@@ -302,6 +302,7 @@ void mainExecThread::run()
 						if(logging)
 							LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
 						QVariant res = found1 ? srv->dynamicCall(head.toAscii(),values) : srv2->dynamicCall(head.toAscii(),values);
+						time = srv->time_stamp();
 						if(logging)
 							instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
 
