@@ -63,7 +63,6 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	{
 		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
-		editor->setSizeAdjustPolicy(QComboBox::AdjustToContents);
 		return editor;
 	}
 	if(params->at(i)->param_type == "целое")
@@ -263,9 +262,13 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
     const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
 	int i = paramSingleMode ? paramIndex : index.row();
-
-	if(!params->at(i)->matrix_params.count())
-		editor->setGeometry(option.rect);
+	if(params->at(i)->fix_values.count())
+	{			
+		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+		combobox->setMinimumWidth(option.rect.width());
+	}
+	editor->setGeometry(option.rect);
 }
 
 void MultiDelegate::setParam(QList<com_param*>* _params)
