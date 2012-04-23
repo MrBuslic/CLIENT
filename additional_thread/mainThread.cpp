@@ -1,6 +1,7 @@
 
 #include "mainThread.h"
 #include "execThread.h"
+#include "../xmlreader/myxmlreader.h"
 
 void mainExecThread::run()
 {
@@ -134,7 +135,7 @@ void mainExecThread::run()
 						connect(srv.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
-						connect(srv.get(), SIGNAL(emitKontrolAi(int, bool&)),		 this, SLOT(KontrolAI(int, bool&)), Qt::DirectConnection);
+						connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
@@ -174,6 +175,8 @@ void mainExecThread::run()
 						connect(srv2.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 						connect(srv2.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
 						connect(srv2.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
+						connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+
 
 						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
 						srv2_doc = srv2->generateDocumentation();
@@ -287,6 +290,7 @@ void mainExecThread::run()
 						//	break;
 						//}
 						////////////////////////////////////////////////
+						
 						if(found1 && found2)
 						{
 							LOGSMODEL::Instance().addProtocol(time + " Директива обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
@@ -367,6 +371,26 @@ QString mainExecThread::getTimeMark()
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	return srv_time;
+}
+
+void mainExecThread::RemoteCallsrv2(QString name, QVariantList args, int& res)
+{
+	QString time = srv2->time_stamp();
+	QString show_values = instruments::variantListToString(args);
+	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+	res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+	time = srv2->time_stamp();
+	instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+
+}
+void mainExecThread::RemoteCallsrv(QString name, QVariantList args, int& res)
+{
+	QString time = srv->time_stamp();
+	QString show_values = instruments::variantListToString(args);
+	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+	res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+	time = srv->time_stamp();
+	instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 }
 
 void DialogExecThread::run()

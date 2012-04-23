@@ -83,10 +83,8 @@ private:
 	///Флаг перехода в режим ожидания
 	bool event_flag;
 public slots:
-	void KontrolAI(int nom, bool& flag)
-	{
-		flag = (srv2->KONTROL_AI(QVariantList() << nom)) == 0;
-	}
+	void RemoteCallsrv2(QString name, QVariantList args, int& res);
+	void RemoteCallsrv(QString name, QVariantList args, int& res);
 };
 
 /**
