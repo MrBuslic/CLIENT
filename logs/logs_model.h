@@ -132,11 +132,7 @@ public:
 	{
 		return test_path;
 	}
-	void setOptions(ClientOptions* options)
-	{
-		op = options;
-		makeOutPutFiles();
-	}
+	void setOptions(ClientOptions* options);
 	void setConsoleMode(bool enable);
 	void strToTestFile(QString str);
 	enum protTypes{LOGS,PROTOCOLS};

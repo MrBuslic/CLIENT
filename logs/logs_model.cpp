@@ -14,16 +14,6 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 	DeviceMsgReader device_msg_reader;
 	
 	db  = new DBMClass(dynamic_cast<QObject*>(this));
-	col_name = op->get(ClientOptions::DB_COL_NAME).toString();
-	db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
-				   op->get(ClientOptions::DB_APP_PATH).toString(), 
-				   op->get(ClientOptions::DB_PORT).toInt(),
-				   op->get(ClientOptions::PROTOCOLS).toString(),
-				   op->get(ClientOptions::LOGS).toString(),
-				   op->get(ClientOptions::DV_STATUS).toString());
-
-
-	db_addr = db->getGlobalAddr();
 
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
@@ -394,4 +384,17 @@ void Logs_Model::Init(QStringList db_servers)
 	}
 }
 
+void Logs_Model::setOptions(ClientOptions* options)
+{
+	op = options;
+	makeOutPutFiles();
+	col_name = op->get(ClientOptions::DB_COL_NAME).toString();
+	db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
+					op->get(ClientOptions::DB_APP_PATH).toString(), 
+					op->get(ClientOptions::DB_PORT).toInt(),
+					op->get(ClientOptions::PROTOCOLS).toString(),
+					op->get(ClientOptions::LOGS).toString(),
+					op->get(ClientOptions::DV_STATUS).toString());
+	db_addr = db->getGlobalAddr();
+}
 
