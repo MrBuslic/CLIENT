@@ -137,9 +137,6 @@ void DBMClass::setOptions(QString path, QString mongo_app, int port, QString pro
 
 bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
 {
-	/*mongodb_port = client_settings.value("database/db_port").toInt();
-	mongo_app_path = client_settings.value("database/mongo_path").toString();
-	db_path = client_settings.value("database/db_path").toString();*/
 	replset = _replSet;
 	db_name = _db;
 	try{
