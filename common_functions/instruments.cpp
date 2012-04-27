@@ -148,14 +148,14 @@ QFont instruments::firstFont()
     font.setFamily(QString::fromUtf8("Arial"));
 	return font;
 }
-QStandardItem* instruments::findTreeItem(QStandardItem* item,const QString& processName)
+QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& text, int role)
 {
-	if(item->text()==processName)
+	if(item->data(role).toString() == text)
 		return item;
-	for(int i=0;i<item->rowCount();i++)
+	for(int i = 0; i < item->rowCount(); ++i)
 	{
-		QStandardItem* tmp_item = findTreeItem(item->child(i,0),processName);
-		if(tmp_item!=NULL)
+		QStandardItem* tmp_item = findTreeItem(item->child(i,0), text, role);
+		if(tmp_item != NULL)
 			return tmp_item;
 	}
 	return NULL;

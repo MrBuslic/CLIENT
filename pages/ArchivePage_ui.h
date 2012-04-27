@@ -30,6 +30,7 @@ public:
 	//void makeAdvanceCompare(QString text);
 	QStringList getCurrentProtocols();
 private:
+	QStandardItem* findProtocolInTree(QStandardItem* item, QString in_path, QString name);
 	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	QString query;
 	QListView* prot_list;

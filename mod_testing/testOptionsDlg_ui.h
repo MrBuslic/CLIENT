@@ -120,7 +120,7 @@ public:
 			else
 				tmp_module = host_widget->modules_list[m_list.at(0).toString()];
 
-			if(full|!tmp_module.instr)
+			if(full || !tmp_module.instr)
 			{
 				QTreeWidgetItem* tree_item = new QTreeWidgetItem;
 				//tree_item->setDisabled(inactive_flag);
@@ -131,8 +131,8 @@ public:
 				}
 
 				tree_item->setText(0, m_list.at(0).toString());
-				host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
-				
+				//host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
+				int active_items = tmp_module.device_list.count();
 				for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
 				{
 					bool inactive_flag = !dev_itr.value().still_wanted_list.isEmpty();
@@ -146,16 +146,19 @@ public:
 					{
 						item_child->setFlags(item_child->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
 						item_child->setDisabled(inactive_flag);
-						item_child->setCheckState(0, inactive_flag?Qt::Unchecked:Qt::Checked);
+						item_child->setCheckState(0, inactive_flag ? Qt::Unchecked : Qt::Checked);
 					}
 					if(inactive_flag)
+					{
+						--active_items;
 						item_child->setToolTip(0, QString("Требуется ")+dev_itr.value().still_wanted_list.join(", "));
-
+					}
 					item_child->setText(0, dev_itr.key());
-					if(!inactive_flag)
-						host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());
+					/*if(!inactive_flag)
+						host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());*/
 				}
-
+				if(!active_items)
+					tree_item->setDisabled(true);
 				items.append(tree_item);
 			}
 			

@@ -23,6 +23,7 @@ public:
 	void refreshTree(int _full)
 	{
 		full = _full;
+
 		ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
 		RestoreModules();
 		setTreeStates();
@@ -111,6 +112,7 @@ public:
 	QVariantList GetModulesForTest(int& count)
 	{
 		QVariantList res;
+
 		count = QHashToQVariantList(cur_opt_modules, res);
 
 		return res;
@@ -195,11 +197,17 @@ public slots:
 		for(int i = 0; i < root->childCount(); i++)
 		{
 			QTreeWidgetItem* item = root->child(i);
+			int active_items = item->childCount();
 			for(int j = 0; j < item->childCount(); j++)
 			{
 				if(!modules_list[item->text(0)].device_list[item->child(j)->text(0)].wanted_list.isEmpty())
+				{
 					item->child(j)->setDisabled(true);
+					--active_items;
+				}
 			}
+			if(!active_items)
+				item->setDisabled(true);
 		}
 		cur_opt_modules = tmp_opt_modules;
 
@@ -263,12 +271,6 @@ public:
 	{
 		QComboBox *editor = new QComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
-		QStringList &tmp_list = modules_list[index.parent().data().toString()].dep_list;
-		editor->insertItem(0, index.data().toString());
-		for (int i=0; i<tmp_list.count(); i++)
-			editor->insertItem(i+1,tmp_list[i]);
-		if (index.data().toString().compare("Не задано"))
-			editor->insertItem(tmp_list.count()+1,"Не задано");
 		return editor;
 	}
 	/**
@@ -279,6 +281,12 @@ public:
     void setEditorData(QWidget *editor, const QModelIndex &index) const
 	{	
 		QComboBox *combobox = static_cast<QComboBox*>(editor);
+			
+		QStringList &tmp_list = modules_list[index.parent().data().toString()].dep_list;
+		combobox->insertItem(0, index.data().toString());
+		combobox->insertItems(0,tmp_list);
+		if (index.data().toString().compare("Не задано"))
+			combobox->insertItem(tmp_list.count()+1,"Не задано");
 		combobox->setCurrentIndex(combobox->findText(index.data().toString()));
 	}
 	/**
@@ -315,6 +323,9 @@ public:
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const
 	{
+		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+		combobox->setMinimumWidth(option.rect.width());
 		editor->setGeometry(option.rect);
 	}
 private:

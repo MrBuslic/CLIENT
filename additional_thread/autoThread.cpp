@@ -87,13 +87,13 @@ void AutoExecThread::run()
 	//Чтение списка счетчиков наработки
 	////////////////////////////////////////////////////////////////////////
 	IndicatorsReader ind_reader;
-	if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
-		indicators = ind_reader.getIndicators();
+	/*if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
+		indicators = ind_reader.getIndicators();*/
 
-	/*if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
+	if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
 		LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
 	else
-		indicators = ind_reader.getIndicators();*/
+		indicators = ind_reader.getIndicators();
 
 	////////////////////////////////////////////////////////////////////////
 	
@@ -287,7 +287,7 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
-	LOGSMODEL::Instance().addProtocol(ctx->argument(0).toString());
+	LOGSMODEL::Instance().addProtocol(instruments::QScriptValueToString(ctx->argument(0)));
 	return QScriptValue();
 }
 
@@ -372,8 +372,6 @@ void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 {
 	_engine->globalObject().setProperty("НОРМА", 0, QScriptValue::ReadOnly);
 
-	connectFunctionToEngine(_engine,"МКО_БУФЕР", "MKO_buf()", AutoExecThread::readProperty, QScriptValue::PropertyGetter);
-
 	_engine->globalObject().setProperty("УРОВЕНЬ_ПУ",_engine->newFunction(AutoExecThread::readNestingLvl),QScriptValue::PropertyGetter);
 
 	//Подключение всех счетчиков наработки к МИИП для отображения и использования их в скриптах
@@ -417,6 +415,8 @@ QScriptValue AutoExecThread::readNestingLvl(QScriptContext* ctx, QScriptEngine*e
 QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
 	QScriptValue params = ctx->callee().property("prototype");
+	QString name = params.property("name").toString();
+	QString head = params.property("head").toString();
 	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
 }
 

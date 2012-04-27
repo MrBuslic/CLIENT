@@ -80,8 +80,8 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 		{
 			QTreeWidgetItem* item = root->child(i);
 			bool mod_flag = (item->text(0) == *option_itr);
-
-			for(int j = 0; j < item->childCount(); j++)
+			int active_items = item->childCount();
+			for(int j = 0; j < item->childCount(); ++j)
 			{
 				QTreeWidgetItem* child_item = item->child(j);
 				if (mod_flag||(child_item->text(0) == *option_itr))
@@ -91,7 +91,10 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 					{
 						dev_itr->still_wanted_list.removeOne(_module);
 						if(dev_itr->still_wanted_list.isEmpty())
+						{
+							item->setDisabled(false);
 							child_item->setDisabled(false);
+						}
 
 					}
 					else
@@ -101,6 +104,7 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 							if(dev_itr->still_wanted_list.isEmpty())
 							{
 								child_item->setDisabled(true);
+								--active_items;
 								if (full)
 									child_item->setCheckState(0, Qt::Unchecked);
 							}
@@ -108,7 +112,12 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 						}
 					}
 				}
+				else
+					if(item->child(j)->isDisabled())
+						--active_items;
 			}
+			if(!active_items)
+				item->setDisabled(true);
 		}
 	}
 	modules_list[_module].assigned_modules[_device] = _option;
@@ -188,6 +197,7 @@ void testOptionsDialog::setTreeStates()
 					}
 			}
 		if(full)
+		{
 			if(cur_opt_modules.find(item->text(0)) != cur_opt_modules.end())
 			{
 				for(int j = 0; j < item->childCount(); j++)
@@ -200,6 +210,7 @@ void testOptionsDialog::setTreeStates()
 			}
 			else 
 				item->setCheckState(0, Qt::Unchecked);
+		}
 	}
 }
 
@@ -208,16 +219,15 @@ void testOptionsDialog::uncheckStates()
 	if (full)
 	{
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		if(cur_opt_modules.count()==0)
-			return;
-		for(int i = 0; i < root->childCount(); i++)
+		if(cur_opt_modules.count())
 		{
-			QTreeWidgetItem* item = root->child(i);
-			for(int j = 0; j < item->childCount(); j++)
+			cur_opt_modules.clear();
+			for(int i = 0; i < root->childCount(); ++i)
 			{
-				item->child(j)->setCheckState(0,Qt::Unchecked);
+				QTreeWidgetItem* item = root->child(i);
+				for(int j = 0; j < item->childCount(); ++j)
+					item->setCheckState(0, Qt::Unchecked);
 			}
-			cur_opt_modules.remove(item->text(0));
 		}
 	}
 }
@@ -225,17 +235,17 @@ void testOptionsDialog::checkStates()
 {
 	if (full)
 	{
+		cur_opt_modules.clear();
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		//if(cur_opt_modules.count()==0)
-		//	return;
-		for(int i = 0; i < root->childCount(); i++)
+		for(int i = 0; i < root->childCount(); ++i)
 		{
 			QTreeWidgetItem* item = root->child(i);
 			if (!item->isDisabled())
 			{
-				//for(int j = 0; j < item->childCount(); j++)
-				//	item->child(j)->setCheckState(0,Qt::Checked);
-				item->setCheckState(0,Qt::Checked);
+				for(int j = 0; j < item->childCount(); ++j)
+					cur_opt_modules[item->text(0)].push_back(item->child(j)->text(0));
+
+				item->setCheckState(0, Qt::Checked);
 			}
 		}
 	}

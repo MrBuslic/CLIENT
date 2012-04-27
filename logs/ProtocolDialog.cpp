@@ -73,26 +73,11 @@ DBFileInfo CompareDialog::makeFilePaths(QString f_name)
 	return DBFileInfo(name, in_path, log, dv);
 }
 
-ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent):QDialog(parent),f_name(fileName)
+ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent):QDialog(parent)
 {
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
 
 	setFont(instruments::firstFont());
-	status = new Status_Group(this);
-	status->getTestButton()->hide();
-	status_model = new QStandardItemModel();
-	status->setDefaultModel(status_model);
-	
-	list_model = new QStandardItemModel;
-
-	sfp_model = new QSortFilterProxyModel();
-    sfp_model->setFilterRegExp(".*");
-    sfp_model->setSourceModel(list_model);
-
-	list = new QListView;
-	list->setModel(sfp_model);
-	list->setMinimumSize(500,300);
-	list->setFont(instruments::firstFont());
 
 	QGroupBox* grb = new QGroupBox("Управление протоколом");
 	QGridLayout* grid_layout = new QGridLayout(grb);
@@ -105,35 +90,31 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 	grid_layout->addWidget(new QLabel("Содержит"),1,0);
 	grid_layout->addWidget(search_field,1,1);
 
-	QVBoxLayout* v_layout = new QVBoxLayout;
-
-	v_layout->addWidget(status);
-	v_layout->addWidget(grb);
-
-	h_layout->addWidget(list);
-	h_layout->addLayout(v_layout);
-	setTreeHeader();
-
-	QString internalPath="";
-
 	QString com_name = fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+\\_").lastIndexIn(fileName));
 	compare_dialog = new CompareDialog(fileName, com_name, options);
 	f_info = compare_dialog->makeFilePaths(fileName);
 
 	QString startTime = "", endTime = "";
-	
-	QList<QStandardItem*> tmp_list = loadProtocolData(f_info.fileName,startTime,endTime);
-	foreach(QStandardItem* item, tmp_list)
-		list_model->appendRow(item);
 
-	m_data  = makeTimeMap(f_info.dvFile,startTime,endTime);
+	main_widg = new ComparePartWidget(this);
+
+	main_widg->setModelData(ComparePartWidget::PROTOCOLS, loadProtocolData(f_info.fileName, startTime, endTime));
+	main_widg->setModelData(ComparePartWidget::LOGS, loadLogData(f_info.logFile, startTime, endTime));
+	main_widg->setStatusMap(ProtocolDialog::makeTimeMap(f_info.dvFile, startTime, endTime));
+	
+	QVBoxLayout* v_layout = new QVBoxLayout(this);
+	v_layout->addWidget(main_widg->getStatusWidg());
+	v_layout->addWidget(grb);
+
+	h_layout->addWidget(main_widg->getMainWidg());
+	h_layout->addLayout(v_layout);
+	
 
 	setWindowTitle(fileName);
 	
 	compare_dialog->setDataList(prot_list);
 
 	connect(compare_btn,	SIGNAL(clicked()),				compare_dialog,SLOT(exec()));
-	connect(list,			SIGNAL(clicked(QModelIndex)),	this,SLOT(changeStatus(QModelIndex)));
 	connect(search_field,	SIGNAL(textChanged(QString)),	this,SLOT(renewList(QString)));
 }
 
@@ -242,89 +223,81 @@ QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString
 	return ret_list;
 }
 
-void ProtocolDialog::setTreeHeader()
+QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString start_time, QString end_time)
 {
-	QStringList header;
-	header.append("Устройство");
-	header.append("Состояние");
-	status_model->setHorizontalHeaderLabels(header);
+
+	QList<QStandardItem*>  ret_list;
+
+	QFile file(fileName);
+
+	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+	{
+		QTextStream in(&file);
+
+		QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени//Регулярное выражение метки времени
+		QString cur_time = "";
+
+		while(!in.atEnd())
+		{
+			QString str = in.readLine(); 
+			int pos = time_rx.indexIn(str);
+
+			if (pos > -1) //Проверяем есть ли метка времени в строке
+				cur_time = time_rx.cap(0).remove('_');
+
+			if((cur_time >= start_time) && (cur_time <= end_time))
+			{
+				QStandardItem* item = new QStandardItem(str);
+				item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+				item->setData(cur_time,Qt::UserRole);
+				
+				ret_list.push_back(item);
+			}
+
+		}
+		file.close();
+	}
+	return ret_list;
 }
+
 void ProtocolDialog::changeStatus(const QModelIndex &index)
 {
-	if(m_data.isEmpty())
-		return;
-
-	QRegExp rx("^\\d+\\:\\d+\\:\\d+\\.\\d+");
-	status_model->clear();
-	setTreeHeader();
-	
-	QStringList keys = m_data.keys();
-	int i=1;
-	while(i<keys.count() && QString::compare(rx.cap(),keys.at(i))>=0)
-	{i++;}
-	QStringList values = m_data.value(keys.at(i-1));
-	QString h = QString::number(values.count());
-	for(int j=2; j<values.count(); j+=2)
-		createStatusItem(status_model->invisibleRootItem(), values[j-2].split("/") ,values[j-1]);
-
-	status->expandAll();
-
-}
-QStandardItem* ProtocolDialog::findTreeItemChild(QStandardItem *parent, QString text)
-{
-    for(int i=0;i<parent->rowCount();i++)
-    {
-        if(parent->child(i,0)->text() == text)
-            return parent->child(i,0);
-    }
-    return NULL;
-}
-void ProtocolDialog::createStatusItem(QStandardItem *parent, QStringList keys_list, QString status)
-{
-    QString tmp_str = keys_list.takeFirst();
-    QStandardItem* tmp_item = findTreeItemChild(parent,tmp_str);
-    int rows = parent->rowCount();
-	if((keys_list.count() == 0) && (tmp_item != NULL))
-		return parent->child(tmp_item->row(),1)->setText(status);
-    if(tmp_item == NULL)
-    {
-        tmp_item = new QStandardItem(tmp_str);
-        tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-        parent->setChild(rows,0,tmp_item);
-    }
-    if(keys_list.count() == 0)
-    {
-        QStandardItem* status_item = new QStandardItem(status);
-        status_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-        parent->setChild(rows,1,status_item);
-    }
-    else
-       createStatusItem(tmp_item,keys_list,status);
+	main_widg->setRow(index.row());
+	QMap<QString, QString> tmp_map = main_widg->getStatusValues(index.data(Qt::UserRole).toString());
+	for(auto itr = tmp_map.begin(); itr != tmp_map.end(); ++itr)
+		main_widg->createDeviceStatus(main_widg->getStatusRootItem(),itr.key().split("/"),itr.value());
 }
 
 void ProtocolDialog::renewList(QString str)
 {
-	sfp_model->setFilterRegExp(QString("%1.*").arg(str));
-	//sfp_model->sort(0);
+	main_widg->setFilter(str);
 }
 
 ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 {
 	setFont(instruments::firstFont());
 
-	QVBoxLayout* v_layout = new QVBoxLayout(this);
-	tab_w = new QTabWidget();
-
 	log_model = new QStandardItemModel();
+	log_sfp_model = new QSortFilterProxyModel();
+    log_sfp_model->setFilterKeyColumn(0);
+    log_sfp_model->setFilterRegExp(".*");
+    log_sfp_model->setSourceModel(log_model);
+
 	log_view = new QListView(this);
-	log_view->setModel(log_model);
+	log_view->setModel(log_sfp_model);
 	log_view->setItemDelegate(new HtmlDelegate);
 
 	prot_model = new QStandardItemModel();
+	prot_sfp_model = new QSortFilterProxyModel();
+    prot_sfp_model->setFilterKeyColumn(0);
+    prot_sfp_model->setFilterRegExp(".*");
+    prot_sfp_model->setSourceModel(prot_model);
+	
 	prot_view = new QListView(this);
-	prot_view->setModel(prot_model);
+	prot_view->setModel(prot_sfp_model);
 	prot_view->setItemDelegate(new HtmlDelegate);
 
+	tab_w = new QTabWidget(this);
 	tab_w->insertTab(LOGS, log_view, "Журнал");
 	tab_w->insertTab(PROTOCOLS, prot_view, "Протокол");
 
@@ -335,14 +308,10 @@ ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 	status_model = new QStandardItemModel();
 	status->setDefaultModel(status_model);
 
-	
-	v_layout->addWidget(status);
-	v_layout->addWidget(tab_w);
-
 	QObject::connect(log_view,  SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
 	QObject::connect(prot_view, SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
-	QObject::connect(tab_w, SIGNAL(currentChanged(int)), parent, SLOT(changeTab(int)));
 }
+
 
 QMap<QString, QString> ComparePartWidget::getStatusValues(QString cur_time)
 {
@@ -450,6 +419,12 @@ void ComparePartWidget::setTab(int tab_num)
 		tab_w->setCurrentIndex(tab_num);
 }
 
+void ComparePartWidget::setFilter(QString str)
+{
+	prot_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
+	log_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
+}
+
 AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileInfo r_info, QWidget* parent): QDialog(parent),prev_tb_num(-1)
 {
 	h_layout = new QHBoxLayout(this);
@@ -460,8 +435,16 @@ AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileIn
 	v_log_sb = new QScrollBar(Qt::Vertical);
 	v_prot_sb = new QScrollBar(Qt::Vertical);
 
-	h_layout->addWidget(left_side);
-	h_layout->addWidget(right_side);
+	QVBoxLayout* l_v_layout = new QVBoxLayout;
+	l_v_layout->addWidget(left_side->getStatusWidg());
+	l_v_layout->addWidget(left_side->getMainWidg());
+
+	QVBoxLayout* r_v_layout = new QVBoxLayout;
+	r_v_layout->addWidget(right_side->getStatusWidg());
+	r_v_layout->addWidget(right_side->getMainWidg());
+
+	h_layout->addLayout(l_v_layout);
+	h_layout->addLayout(r_v_layout);
 	QString l_st_time = "";
 	QString l_end_time = "";
 
@@ -477,8 +460,8 @@ AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileIn
 	left_side->setVScrollBar(ComparePartWidget::PROTOCOLS, v_prot_sb, false);
 	right_side->setVScrollBar(ComparePartWidget::PROTOCOLS, v_prot_sb);
 
-	QList<QStandardItem*> l_log_list = loadLogData(l_info.logFile, l_st_time, l_end_time);
-	QList<QStandardItem*> r_log_list = loadLogData(r_info.logFile, r_st_time, r_end_time);
+	QList<QStandardItem*> l_log_list = ProtocolDialog::loadLogData(l_info.logFile, l_st_time, l_end_time);
+	QList<QStandardItem*> r_log_list = ProtocolDialog::loadLogData(r_info.logFile, r_st_time, r_end_time);
 	compareData(l_log_list, r_log_list);
 
 	left_side->setModelData(ComparePartWidget::LOGS, l_log_list);
@@ -511,43 +494,6 @@ void AdvancedCompareProtDialog::changeTab(int tab_num)
 		}
 		prev_tb_num = tab_num;
 	}
-}
-
-QList<QStandardItem*> AdvancedCompareProtDialog::loadLogData(QString fileName, QString start_time, QString end_time)
-{
-
-	QList<QStandardItem*>  ret_list;
-
-	QFile file(fileName);
-
-	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-	{
-		QTextStream in(&file);
-
-		QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени//Регулярное выражение метки времени
-		QString cur_time = "";
-
-		while(!in.atEnd())
-		{
-			QString str = in.readLine(); 
-			int pos = time_rx.indexIn(str);
-
-			if (pos > -1) //Проверяем есть ли метка времени в строке
-				cur_time = time_rx.cap(0).remove('_');
-
-			if((cur_time >= start_time) && (cur_time <= end_time))
-			{
-				QStandardItem* item = new QStandardItem(str);
-				item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				item->setData(cur_time,Qt::UserRole);
-				
-				ret_list.push_back(item);
-			}
-
-		}
-		file.close();
-	}
-	return ret_list;
 }
 
 void AdvancedCompareProtDialog::compareData(QList<QStandardItem*>& l_data, QList<QStandardItem*>& r_data)

@@ -400,7 +400,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTi
 	QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"),process_tree_model->invisibleRootItem());
 
 	QString name = QString("%1_%2").arg(shortTime).arg(prot_res);
-	QString full_name = QString("%1_%2").arg(in_path).arg(name);
+	QString full_name = QString("%1/%2").arg(name).arg(in_path);
 
 	QStandardItem* tmp_item = new QStandardItem(full_name);
 	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);

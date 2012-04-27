@@ -176,9 +176,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
 		bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
-		log_global_row_count++;
+		//log_global_row_count++;
 		addedLogsCount++;
-		QString tmp_str(QString::number(log_global_row_count) + ":  ");
+		QString tmp_str = "";
 		if(itr->canConvert<QVariantList>())
 		{
 			QVariantList tmp_vals = itr->toList();
@@ -208,7 +208,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 			addedLogsCount = 0;
 			saveLogsToFile();
 		}
-		logs.append(tmp_str);
+		QStringList need_add_list = tmp_str.split("\n");
+		for(int i = 0; i < need_add_list.count(); ++i)
+			need_add_list[i] = QString("%1: %2").arg(++log_global_row_count).arg(need_add_list[i]);
+
+		logs.append(need_add_list);
 		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
 	}
@@ -294,13 +298,23 @@ void Logs_Model::clearLogs()
 
 	if(protocolType == PROTOCOLS)
 	{	
-		saveProtocolsToFile();
-		protocols.clear();
+		if(paused)
+			 pause_protocols.clear();
+		else
+		{
+			saveProtocolsToFile();
+			protocols.clear();
+		}
 	}
 	else
 	{
-		saveLogsToFile();
-		logs.clear();
+		if(paused)
+			 pause_logs.clear();
+		else
+		{
+			saveLogsToFile();
+			logs.clear();
+		}
 	}
 
 	emit layoutChanged();
@@ -341,7 +355,11 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
 	{
 		int key_val = 0;
-		for(int j = i->getStartBitNum(); j<(i->getStartBitNum() + i->getBitsCount()); ++j)
+		int max_val = (i->getStartBitNum() + i->getBitsCount());
+		if(max_val > 16)
+			return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
+
+		for(int j = i->getStartBitNum(); j < max_val; ++j)
 		{		
 			key_val <<= 1;
 			key_val |= (int)bit_word[j];

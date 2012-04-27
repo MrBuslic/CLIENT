@@ -24,6 +24,7 @@ void init_dialog::test_mkpa()
 {
 	N = 0;
 	int count = 0;
+
 	if(testDialog.needToAssign())
 	{
 		testDialog.refreshTree(0);

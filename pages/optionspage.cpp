@@ -7,7 +7,7 @@ MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGrou
 {	
     QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
-
+	setFont(instruments::firstFont());
     line_edit = new QLineEdit();
     browse_btn = new QPushButton("Обзор");
     h_layout->addWidget(label);
@@ -36,11 +36,9 @@ bool MyPathEditor::browse()
 
 void MyPathEditor::validate()
 {
-	if(!QDir(line_edit->text()).exists())
+	if(((path_type == DIR_PATH) && !QDir(line_edit->text()).exists()) || ((path_type == FILE_PATH) && !QFile(line_edit->text()).exists()))
 	{
-		QMessageBox msg(QMessageBox::Warning, label->text(),"Директория не существует");
-		msg.setFont(instruments::firstFont());
-		msg.exec();
+		QMessageBox::warning(this, label->text(),QString("%1 не существует").arg((path_type == DIR_PATH) ? "Директория" : "Файл"));
 		if(!browse())
 			line_edit->clear();
 	}

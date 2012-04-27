@@ -167,7 +167,6 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 		QComboBox *combobox = static_cast<QComboBox*>(editor);
 		combobox->insertItems(0,params->at(i)->fix_values);
 		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));
-		return;
 	}
 	if(params->at(i)->param_type == "булево")
 	{

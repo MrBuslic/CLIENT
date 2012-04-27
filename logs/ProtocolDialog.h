@@ -29,11 +29,21 @@ public:
 	{
 		return status_model->invisibleRootItem();
 	}
-
+	QWidget* getStatusWidg()
+	{
+		return static_cast<QWidget*>(status);
+	}
+	QWidget* getMainWidg()
+	{
+		return static_cast<QWidget*>(tab_w);
+	}
+	void setFilter(QString str);
 private:
 	QTabWidget* tab_w;
 	QListView* log_view;
 	QListView* prot_view;
+	QSortFilterProxyModel* log_sfp_model;
+	QSortFilterProxyModel* prot_sfp_model;
 	QStandardItemModel* log_model;
 	QStandardItemModel* prot_model;
 	Status_Group* status;
@@ -52,7 +62,6 @@ private:
 	QScrollBar* v_log_sb;
 	QScrollBar* v_prot_sb;
 	QScrollBar* v_stat_sb;
-	QList<QStandardItem*> loadLogData(QString fileName, QString start_time, QString end_time);
 	ComparePartWidget* left_side;
 	ComparePartWidget* right_side;
 	static void compareStrings(QString& l_str, QString& r_str);
@@ -94,21 +103,13 @@ public:
 	~ProtocolDialog(){}
 	static QMap<QString,QStringList> makeTimeMap(QString fileName, QString start_time, QString end_time);
 	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_time, QString& end_time);
+	static QList<QStandardItem*> loadLogData(QString fileName, QString start_time, QString end_time);
 private:
+	ComparePartWidget* main_widg;
 	DBFileInfo f_info;
-	QSortFilterProxyModel* sfp_model;
-	QString f_name;
-	QMap<QString,QStringList> m_data;
 	Status_Group* status;
-	QListView* list;
-	QStandardItemModel* list_model;
-	QStandardItemModel* status_model;
 	QLineEdit* search_field;
-	QString common_name;
 	CompareDialog* compare_dialog;
-	void createStatusItem(QStandardItem *parent, QStringList keys_list, QString status);
-	QStandardItem* findTreeItemChild(QStandardItem *parent, QString text);
-	void setTreeHeader();
 public slots:	
 	void changeStatus(const QModelIndex& index);
 	void renewList(QString str);

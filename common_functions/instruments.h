@@ -41,7 +41,7 @@ namespace instruments{
 	*	\param processName - имя элемента
 	*	\return Указатель на элемент
 	*/
-	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName);
+	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName, int role = Qt::DisplayRole);
 	/**
 	*	\brief Создание сообщения протокола об успешности выполнения директивы и добавление его в протокол
 	*	\param log_str - строка с именем директивы и её значения параметров

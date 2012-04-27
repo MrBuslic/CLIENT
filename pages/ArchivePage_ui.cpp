@@ -56,14 +56,27 @@ void ArchivePage_ui::setUpDialog()
 }
 void ArchivePage_ui::updateFilesTree()
 {
-	main_tree_model->clear();
+	QString in_path = main_tree->currentIndex().data(InPathRole).toString();
+	QString name = main_tree->currentIndex().data(Qt::DisplayRole).toString();
 
+	main_tree_model->clear();
 	foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles())
 	{
 		QStringList path_list;
 		if(!f_info.internalPath.isEmpty())
 			path_list = f_info.internalPath.split('/');
 		appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)));
+	}
+	if(!name.isEmpty())
+	{
+		QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), in_path, name);
+		if(item == NULL)
+			prot_list_model->clear();
+		else
+		{
+			main_tree->setCurrentIndex(item->index());
+			updateFilesList(item->text(), in_path);
+		}
 	}
 }
 void ArchivePage_ui::appendPathToTree(QStringList path_list)
@@ -91,12 +104,12 @@ void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path)
 {
 	QString itemName = internalPath.takeFirst();
-	for(int i=0;i<parentItem->rowCount();i++)
+	for(int i = 0; i < parentItem->rowCount(); ++i)
 	{
 		QStandardItem* item = parentItem->child(i,0);
 		if(item->text() == itemName)
 		{
-			if(internalPath.count()==0)
+			if(internalPath.count() == 0)
 				return item;
 			return createTreeProcessInternalPath(internalPath, item, in_path);
 		}
@@ -158,4 +171,17 @@ QStringList ArchivePage_ui::getCurrentProtocols()
 		ret_list.push_back(prot_list_model->index(i,0).data().toString());
 	
 	return ret_list;
+}
+
+QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString in_path, QString name)
+{
+	if(item->data(InPathRole).toString() == in_path && item->text() == name)
+		return item;
+	for(int i = 0; i < item->rowCount(); ++i)
+	{
+		QStandardItem* tmp_item = findProtocolInTree(item->child(i,0), in_path, name);
+		if(tmp_item != NULL)
+			return tmp_item;
+	}
+	return NULL;
 }
