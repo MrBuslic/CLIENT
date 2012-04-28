@@ -104,7 +104,10 @@ void LogWindow::changePauseMode()
 void LogWindow::saveLogs()
 {
 	QString str = QString("Сохранение %1").arg((LOGSMODEL::Instance().getProtocolType() == Logs_Model::PROTOCOLS)? "протокола" : "журнала");
-	QString fileName = QFileDialog::getSaveFileName(this, str, op->getPath(ClientOptions::CUR_PROT_PATH),"Текстовые файлы (*.txt);;Все(*.*)");
+	QString cur_path = op->getPath(ClientOptions::CUR_PROT_PATH);
+	QString fileName = QFileDialog::getSaveFileName(this, str, cur_path,"Текстовые файлы (*.txt);;Все(*.*)");
+	if(fileName.isEmpty())
+		fileName = cur_path;
 	op->setPath(ClientOptions::CUR_PROT_PATH,QFileInfo(fileName).absoluteDir().path());
 	QFile _file(fileName);
 	_file.open(QIODevice::WriteOnly);

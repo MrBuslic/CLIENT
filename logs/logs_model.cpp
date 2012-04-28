@@ -342,6 +342,8 @@ void Logs_Model::setPause(bool _paused)
 	pause_protocols = protocols;
 
 	pause_mutex.unlock();
+	if(!paused)
+		emit layoutChanged();
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
