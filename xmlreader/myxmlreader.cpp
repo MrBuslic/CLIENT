@@ -5,10 +5,12 @@
 
 QString BitStrVal::getStrVal(int bit_val)
 {
+	if(!count)
+		return "";
 	QString str = vals.value(bit_val);
 	if(str.isEmpty())
 		str = "Недопустимое значение";
-	return QString("%1 = %2(%3)").arg(name).arg(bit_val).arg(str);
+	return QString("%1 = %2(%3)").arg(name.isEmpty() ? "отсутствует название ОК" : name).arg(bit_val).arg(str);
 }
 void BitStrVal::setVal(int bit_val, QString str)
 {

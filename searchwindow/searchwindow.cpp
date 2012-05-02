@@ -58,6 +58,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 
     connect(timer, SIGNAL(timeout()), SLOT(renewSearchList()));
     connect(editor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
+	connect(editor, SIGNAL(returnPressed()), this, SLOT(agreeWithOutList()));
     connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
 }
 QMenu* SearchBox::makeMenu()
@@ -127,6 +128,31 @@ void SearchBox::doneCompletion()
     emit finishSearch(editor->text());
 }
 
+void SearchBox::agreeWithOutList()
+{
+	renewSearchList();
+	int rows = popup->model()->rowCount();
+	switch(rows)
+	{
+		case 0 :
+		{
+			popup->hide();
+			editor->clear();
+			editor->setFocus();
+		}
+		break;
+		case 1 :
+		{
+			popup->setCurrentIndex(sfp_model->index(0,0));
+			doneCompletion();
+		}
+		break;
+		default :
+			renewSearchList();
+		break;
+	}
+}
+
 void SearchBox::renewSearchList()
 {
     QString str = editor->text();
@@ -143,8 +169,7 @@ void SearchBox::renewSearchList()
 
     popup->move(editor->mapToGlobal(QPoint(0, editor->height())));
     popup->setFocus();
-
-    popup->show();
+	popup->show();
 }
 void SearchBox::setListData(const QStringList &processes)
 {

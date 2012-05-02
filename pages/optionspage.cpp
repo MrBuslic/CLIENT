@@ -44,6 +44,28 @@ void MyPathEditor::validate()
 	}
 }
 
+class GrabLineEdit : public QLineEdit
+{
+public:
+	GrabLineEdit(QWidget *parent) :	QLineEdit(parent) {}
+protected :
+	void keyPressEvent(QKeyEvent *ev)
+	{
+		QString grab;
+		int modifiers = ev->modifiers();
+
+		if(modifiers & Qt::ControlModifier)
+			grab.append("Ctrl+");
+		if(modifiers & Qt::ShiftModifier)
+			grab.append("Shift+");
+		if(modifiers & Qt::AltModifier)
+			grab.append("Alt+");
+
+		grab.append(ev->key());
+		setText(grab);
+	}
+};
+
 class MainOptions: public MyOptions
 {
 public: 
@@ -235,10 +257,81 @@ private:
 	QCheckBox* confirm_msg_chb;
 };
 
+class HotkeysOptions: public MyOptions
+{
+public: 
+	HotkeysOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	{
+		grid_layout = new QGridLayout(this);
+		exe_btn_hk = new GrabLineEdit(this);
+		addHK(exe_btn_hk, 0, "Выполнить/Остановить");
+		add_btn_hk = new GrabLineEdit(this);
+		addHK(add_btn_hk, 1, "Добавить");
+		del_btn_hk = new GrabLineEdit(this);
+		addHK(del_btn_hk, 2, "Удалить");
+		save_btn_hk = new GrabLineEdit(this);
+		addHK(save_btn_hk, 3,"Сохранить");
+		load_btn_hk = new GrabLineEdit(this);
+		addHK(load_btn_hk, 4, "Загрузить");
+		clear_btn_hk = new GrabLineEdit(this);
+		addHK(clear_btn_hk, 5, "Очистить очередь");
+		debug_btn_hk = new GrabLineEdit(this);
+		addHK(debug_btn_hk, 6, "Отладить");
+		check_btn_hk = new GrabLineEdit(this);
+		addHK(check_btn_hk, 7, "Проверка");
+		play_pause_btn_hk = new GrabLineEdit(this);
+		addHK(play_pause_btn_hk, 8, "Запуск/Пауза");
+
+		load();
+	}	
+	void save()
+	{
+		op->set(ClientOptions::HK_EXE, exe_btn_hk->text());
+		op->set(ClientOptions::HK_ADD, add_btn_hk->text());
+		op->set(ClientOptions::HK_DEL, del_btn_hk->text());
+		op->set(ClientOptions::HK_SAVE, save_btn_hk->text());
+		op->set(ClientOptions::HK_LOAD, load_btn_hk->text());
+		op->set(ClientOptions::HK_CLEAR, clear_btn_hk->text());
+		op->set(ClientOptions::HK_DEBUG, debug_btn_hk->text());
+		op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
+		op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
+	}
+	void load()
+	{
+		exe_btn_hk->setText(op->get(ClientOptions::HK_EXE).toString());
+		add_btn_hk->setText(op->get(ClientOptions::HK_ADD).toString());
+		del_btn_hk->setText(op->get(ClientOptions::HK_DEL).toString());
+		save_btn_hk->setText(op->get(ClientOptions::HK_SAVE).toString());
+		load_btn_hk->setText(op->get(ClientOptions::HK_LOAD).toString());
+		clear_btn_hk->setText(op->get(ClientOptions::HK_CLEAR).toString());
+		debug_btn_hk->setText(op->get(ClientOptions::HK_DEBUG).toString());
+		check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
+		play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
+	}
+private:
+	QGridLayout* grid_layout;
+	void addHK(GrabLineEdit* btn_hk, int row, QString text="")
+	{
+		grid_layout->addWidget(new QLabel(text), row, 0);
+		grid_layout->addWidget(btn_hk, row, 1);
+		grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 2);
+		grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 3);
+	}
+	GrabLineEdit* exe_btn_hk;
+	GrabLineEdit* add_btn_hk;
+	GrabLineEdit* del_btn_hk;
+	GrabLineEdit* save_btn_hk;
+	GrabLineEdit* load_btn_hk;
+	GrabLineEdit* clear_btn_hk;
+	GrabLineEdit* debug_btn_hk;
+	GrabLineEdit* check_btn_hk;
+	GrabLineEdit* play_pause_btn_hk;
+};
+
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)
 {
 	connect(parent, SIGNAL(updateOptions()), this, SLOT(updateAllOptions()));
-
+	connect(this, SIGNAL(hotkeysChanged()), parent, SIGNAL(hotkeysChanged()));
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 
 	tab_w = new QTabWidget();
@@ -246,12 +339,13 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	tab_w->addTab(new DataBaseOptions(options),"БД");
 	tab_w->addTab(new NetOptions(options), "Сетевые");
 	tab_w->addTab(new GraphicsOptions(options), "Графика");
-	
+	tab_w->addTab(new HotkeysOptions(options), "\"Горячие\" клавиши");
+
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 
 	pageLayout->addWidget(tab_w);
 	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
-	pageLayout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+	pageLayout->addItem(new QSpacerItem(1,80,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
@@ -261,6 +355,8 @@ void OptionsPage::saveAllOptions()
 {
 	for(int i=0; i<tab_w->count(); ++i)
 		static_cast<MyOptions*>(tab_w->widget(i))->save();
+
+	emit hotkeysChanged();
 }
 
 void OptionsPage::updateAllOptions()

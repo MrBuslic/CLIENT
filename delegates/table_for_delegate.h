@@ -61,6 +61,8 @@ private:
 	*/
 	void addRowsWithDefaultData(const QVariant& defaultData);
 	void addDataToSingleColumn(const QStringList& column_data);
+protected:
+	void TableForDelegate::keyPressEvent(QKeyEvent * ev);
 public slots:
 	/**
 	*	\brief Обработка нажатия кнопки добавить строку

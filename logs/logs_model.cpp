@@ -176,9 +176,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
 		bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
-		//log_global_row_count++;
+		log_global_row_count++;
 		addedLogsCount++;
-		QString tmp_str = "";
+		QString tmp_str(QString::number(log_global_row_count) + ":  ");
 		if(itr->canConvert<QVariantList>())
 		{
 			QVariantList tmp_vals = itr->toList();
@@ -208,11 +208,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 			addedLogsCount = 0;
 			saveLogsToFile();
 		}
-		QStringList need_add_list = tmp_str.split("\n");
+		/*QStringList need_add_list = tmp_str.split("\n");
 		for(int i = 0; i < need_add_list.count(); ++i)
 			need_add_list[i] = QString("%1: %2").arg(++log_global_row_count).arg(need_add_list[i]);
-
-		logs.append(need_add_list);
+		logs.append(need_add_list);*/
+		logs.append(tmp_str);
 		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
 	}
@@ -366,7 +366,9 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			key_val <<= 1;
 			key_val |= (int)bit_word[j];
 		}
-		ret_str += QString("%1%2;").arg(word_wrap ? "\n" : "").arg(i->getStrVal(key_val));
+		QString str_val = i->getStrVal(key_val);
+		if(!str_val.isEmpty())
+			ret_str += QString("%1%2;").arg(str_val).arg(word_wrap ? "\n" : "");
 	}
 	ret_str.chop(1);
 

@@ -65,6 +65,8 @@ private:
 public slots:
 	void saveAllOptions();
 	void updateAllOptions();
+signals:
+	void hotkeysChanged();
 };
 
 

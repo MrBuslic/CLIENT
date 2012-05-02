@@ -47,6 +47,7 @@ signals:
 	*	\param files - список файлов
 	*/
 	void filesToEditor(QVariantMap filesWithErrors);
+	void hotkeysChanged();
 public slots:
 	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
 	/**

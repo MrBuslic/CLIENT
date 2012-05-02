@@ -35,6 +35,9 @@ private:
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 protected:
+	void mouseDoubleClickEvent(QMouseEvent * ev);
+	void mousePressEvent(QMouseEvent * ev);
+	void keyPressEvent(QKeyEvent * ev); 
 	void wheelEvent(QWheelEvent * ev);
 	void focusOutEvent(QFocusEvent * ev);
 };

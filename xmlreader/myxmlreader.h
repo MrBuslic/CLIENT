@@ -10,7 +10,7 @@
 class BitStrVal
 {
 public:
-	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(1), name(bit_name) {}
+	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(0), name(bit_name) {}
 	QString getStrVal(int bit_val);
 	void setVal(int bit_val, QString str);
 	int getBitsCount(){return count;}

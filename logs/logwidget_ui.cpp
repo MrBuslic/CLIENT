@@ -5,6 +5,7 @@
 
 LogView::LogView(const ClientOptions* options, QWidget *_parent): QListView(_parent), op(options), pausing(false)
 {
+	installEventFilter(this);
 	setFont(instruments::firstFont());
 	setWordWrap(true);
 	setToolTip("Окно сообщений.");
@@ -20,6 +21,26 @@ LogView::LogView(const ClientOptions* options, QWidget *_parent): QListView(_par
 	connect(scrollTimer, SIGNAL(timeout()),	this, SLOT(scrollToBottom()));
 	scrollTimer->start();
 }
+
+void LogView::mouseDoubleClickEvent( QMouseEvent * ev) 
+{
+	if(ev->button() == Qt::MouseButton::LeftButton)
+		scrollTimer->stop();
+	QListView::mouseDoubleClickEvent(ev);
+}
+void LogView::mousePressEvent(QMouseEvent * ev)
+{
+	if(ev->button() == Qt::MouseButton::LeftButton)
+		scrollTimer->start();
+	QListView::mousePressEvent(ev);
+}
+
+void LogView::keyPressEvent(QKeyEvent * ev)
+{
+	if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
+		scrollTimer->stop();
+	QListView::keyPressEvent(ev);
+}
 void LogView::focusOutEvent(QFocusEvent * ev)
 {
 	if(!pausing)
@@ -32,7 +53,6 @@ void LogView::wheelEvent(QWheelEvent * ev)
 	scrollTimer->stop();
 	QListView::wheelEvent(ev);
 }
-
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(LogView* _logview,QWidget* _parent): QGroupBox(_parent), logview(_logview), op(_logview->op)
 {

@@ -57,6 +57,8 @@ public slots:
 	*	\brief Обновление модели элементов списка
 	*/
     void renewSearchList();
+private slots:
+	void agreeWithOutList();
 private:
 	/*
 	*	\brief Создание меню настройки поиска

@@ -34,13 +34,19 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 	v_layout->addWidget(acceptButton,0,Qt::AlignHCenter);
 	
 	setMinimumSize(300,400);
-
 	connect(addButton,SIGNAL(clicked()),this,SLOT(addEmptyRow()));
 	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
 	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
+}
 
-	new QShortcut(QKeySequence("Ctrl+A"),addButton,SIGNAL(clicked()));
-	new QShortcut(QKeySequence("Ctrl+D"),removeButton,SIGNAL(clicked()));
+void TableForDelegate::keyPressEvent(QKeyEvent * ev)
+{
+	int modifiers = ev->modifiers();
+	if((ev->key() == Qt::Key_Enter-1) && (modifiers & Qt::ControlModifier)) 
+		setReturnData();
+	if((ev->key() == Qt::Key_D) && (modifiers & Qt::ControlModifier))
+		removeRow();
+	QDialog::keyPressEvent(ev);
 }
 
 void TableForDelegate::setReturnData()
@@ -202,6 +208,7 @@ void TableForDelegate::addEmptyRow()
         stditem_list.append(new QStandardItem(""));
 	}
 	tv_model->appendRow(stditem_list);
+	tv->setCurrentIndex(tv_model->index(tv_model->rowCount()-1,0));
 }
 void TableForDelegate::addDataToSingleColumn(const QStringList& column_data)
 {

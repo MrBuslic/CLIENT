@@ -10,8 +10,11 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 
 	ui.setUpDialog(options);
 
+	control_group* cg = new control_group(this, options);
+	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
+
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new control_group(this);
+	Loki::Field<0>(w_list.back()) = cg;
 	Loki::Field<1>(w_list.back()) = 1;
 
 	w_list.push_back(WIDGETS_POS());

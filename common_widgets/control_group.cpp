@@ -1,5 +1,6 @@
 #include "control_group.h"
-control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): QGroupBox(parent),exe_str(_exe_str),stop_str(_stop_str)
+
+control_base::control_base(QWidget *parent, const ClientOptions* options, QString _exe_str, QString _stop_str): QGroupBox(parent), op(options), exe_str(_exe_str), stop_str(_stop_str)
 {
 	setTitle("Управление");
 	exe_btn = new QPushButton(exe_str);
@@ -21,20 +22,22 @@ control_base::control_base(QWidget *parent,QString _exe_str,QString _stop_str): 
 	connect(parent, SIGNAL(changeExeBtnStatus(bool)),this,SLOT(changeExeBtnStatus(bool)));
 }
 
+void control_base::updateBaseHotKeys()
+{
+	exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
+	clear_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CLEAR).toString()));
+	add_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_ADD).toString()));
+	del_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEL).toString()));
+}
+
 void control_base::changeExeBtnStatus(bool status)
 {
-	if(status)
-	{
-		exe_btn->setText(stop_str);
-		exe_btn->setToolTip("Остановка выполнения директив/ИОК из очереди.");
-	}
-	else
-	{
-		exe_btn->setText(exe_str);
-		exe_btn->setToolTip("Выполнение директив/ИОК из очереди.");
-	}
+	exe_btn->setText(status ? stop_str : exe_str);
+	exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
+							   : "Выполнение директив/ИОК из очереди.");
+	exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
 }
-control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ")
+control_group::control_group(QWidget *parent, const ClientOptions* options): control_base(parent,options,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ"), op(options)
 {
 	setObjectName(QString::fromUtf8("control_group"));
 	setFixedHeight(170);
@@ -57,6 +60,8 @@ control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛН
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	tmp_grid_layout->addWidget(return_btn,3,0,1,2);
+	
+	updateHotKeys();
  
 	connect(save_btn,SIGNAL(clicked()),parent,SLOT(save_btn_clicked()));
 	connect(load_btn,SIGNAL(clicked()),parent,SLOT(load_btn_clicked()));
@@ -65,6 +70,12 @@ control_group::control_group(QWidget *parent): control_base(parent,"ВЫПОЛН
 	connect(parent,SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
 	connect(parent->parent(),SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
 }	
+void control_group::updateHotKeys()
+{
+	updateBaseHotKeys();
+	save_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_SAVE).toString()));
+	load_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_LOAD).toString()));
+}
 
 void control_group::changeButtonsStatus(bool status)
 {
@@ -72,7 +83,7 @@ void control_group::changeButtonsStatus(bool status)
 	load_btn->setEnabled(status);
 }
 
-control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"ЗАПУСК","СТОП")
+control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* options): control_base(parent, options, "ЗАПУСК","СТОП"), op(options)
 {
 	setObjectName(QString::fromUtf8("control_group"));
 	setFixedHeight(180);
@@ -98,11 +109,12 @@ control_group_auto::control_group_auto(QWidget *parent): control_base(parent,"З
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
 	setSpecialButtonsEnabled(false);
 
+	updateHotKeys();
+
 	connect(parent,SIGNAL(specialButtonsStatusChanged(bool)),this,SLOT(setSpecialButtonsEnabled(bool)));
 	connect(parent,SIGNAL(chgQueueOptionsButtonsStatus(bool)),this,SLOT(setQueueOptionsButtonsStatus(bool)));
 	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
 	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
-
 }
 void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
 {
@@ -114,4 +126,11 @@ void control_group_auto::setSpecialButtonsEnabled(bool enable)
 	debug_btn->setEnabled(enable);
 	//get_clear_btn()->setEnabled(enable);
 //	get_del_btn()->setEnabled(enable);
+}
+
+void control_group_auto::updateHotKeys()
+{
+	updateBaseHotKeys();
+	debug_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEBUG).toString()));
+	check_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CHECK).toString()));
 }

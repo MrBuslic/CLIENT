@@ -2,7 +2,7 @@
 
 #include <QtCore>
 #include <QtGui>
-
+#include "../client_options.h"
 /**
  *!\class control_base
  * \brief Панель управления
@@ -14,7 +14,7 @@ class control_base : public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса control_base
-	control_base(QWidget *parent=0,QString _exe_str="",QString _stop_str="");
+	control_base(QWidget *parent,const ClientOptions* options, QString _exe_str="",QString _stop_str="");
 	~control_base(){};
 protected:
 	/**
@@ -37,7 +37,9 @@ protected:
 	*	\return Указатель на кнопку очистки очереди
 	*/
 	QPushButton* get_clear_btn() const{return clear_btn;}
+	void updateBaseHotKeys();
 private:
+	const ClientOptions* op;
 	///Кнопка запуска/остановки исполнения
 	QPushButton *exe_btn;
 	///Кнопка добавления выделенных элементов в очередь
@@ -50,6 +52,7 @@ private:
 	QString exe_str;
 	///Название кнопки остановки
 	QString stop_str;
+
 public slots:
 	void changeExeBtnStatus(bool status);
 };
@@ -65,9 +68,10 @@ class control_group : public control_base
 	Q_OBJECT
 public:
 	///Конструктор класса control_group
-	control_group(QWidget *parent=0);
+	control_group(QWidget *parent, const ClientOptions* options);
 	~control_group(){};
 private:
+	const ClientOptions* op;
 	///Кнопка возрата к процессу автоматического режима
     QPushButton *return_btn;
 	///Кнопка сохранения таблицы очереди директив в файл
@@ -80,6 +84,7 @@ public slots:
 	*	\param status - флаг включения
 	*/
 	void changeButtonsStatus(bool status);
+	void updateHotKeys();
 };
 
 /**
@@ -93,10 +98,11 @@ class control_group_auto : public control_base
 	Q_OBJECT
 public:
 	///Конструктор класса control_group_auto
-	control_group_auto(QWidget *parent=0);
+	control_group_auto(QWidget *parent, const ClientOptions* options);
 	~control_group_auto(){};
 
 private:
+	const ClientOptions* op;
 	///Кнопка отладки выделенных процессов
 	QPushButton *debug_btn;
 	///Кнопка проверки на наличие синтаксических ошибок 
@@ -104,5 +110,6 @@ private:
 public slots:
 	void setSpecialButtonsEnabled(bool enable);
 	void setQueueOptionsButtonsStatus(bool enable);
+	void updateHotKeys();
 };
 

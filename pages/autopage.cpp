@@ -11,7 +11,10 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(pa
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new control_group_auto(this);
+	control_group_auto* cga = new control_group_auto(this, options);
+	connect(parent, SIGNAL(hotkeysChanged()), cga, SLOT(updateHotKeys()));
+
+	Loki::Field<0>(w_list.back()) = cga;
 	Loki::Field<1>(w_list.back()) = 1;
 
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
