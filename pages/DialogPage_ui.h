@@ -40,7 +40,7 @@ public:
 	*	Создается заголовок талиы а также для каждого параметра заполняются следующие поля: имя параметра, тип, описание.
 	*	Поле значение для параметра автоматически заполняется при нажатии на директиву из очереди
 	*/
-	void fillParamTable(const QVariantList& values);
+	void fillParamTable(const QVariantList& values, const QStringList& show_values);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -57,7 +57,7 @@ public:
 	 *	\return Отредактированные значения текущей директивы 
 	 */
 	QVariantList getCommandValues();
-	QString getCommandShowValues();
+	QStringList getCommandShowValues();
 	 /**
 	 *	\brief Добавление директивы в таблицу очереди
 	 *	\param name - имя директивы

@@ -80,7 +80,7 @@ void ConfigDialog::emergency_btn_pressed()
 	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
 		return;
 
-	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),"",true);
+	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),QStringList(),true);
 	ITCObject::Instance().getMainExecThread()->exe();
 }
 

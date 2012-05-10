@@ -164,7 +164,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
 	load_logs_auto();
 	load_recent_list();
-
+	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w, SLOT(updateHotKeys()));
 	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)), host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(process_tree, SIGNAL(clicked(QModelIndex)), host_widget,SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(process_tree, SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(tree_item_doubleclicked(QModelIndex)));

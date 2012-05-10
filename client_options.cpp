@@ -33,6 +33,16 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(SYS_WAIT_USER_DEL, "system/wait_user_delay");
 	names_map.insert(SYS_EVENT_LOOP_DEL, "system/event_loop_delay");
 	names_map.insert(SYS_SCROLL_DEL, "system/scroll_delay");
+
+	names_map.insert(HK_EXE, "hotkeys/execute");
+	names_map.insert(HK_ADD, "hotkeys/add");
+	names_map.insert(HK_DEL, "hotkeys/delete");
+	names_map.insert(HK_SAVE, "hotkeys/save");
+	names_map.insert(HK_LOAD, "hotkeys/load");
+	names_map.insert(HK_CLEAR, "hotkeys/clear");
+	names_map.insert(HK_PLAY_PAUSE, "hotkeys/play_pause");
+	names_map.insert(HK_DEBUG, "hotkeys/debug");
+	names_map.insert(HK_CHECK, "hotkeys/check");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -91,5 +101,15 @@ void ClientOptions::makeDefaultConfig()
 	set(SYS_WAIT_USER_DEL, 100);
 	set(SYS_EVENT_LOOP_DEL, 10);
 	set(SYS_SCROLL_DEL, 500);
+
+	set(HK_EXE, "Ctrl+E");
+	set(HK_DEL, "Ctrl+D");
+	set(HK_ADD, "Ctrl+A");
+	set(HK_SAVE, "Ctrl+S");
+	set(HK_LOAD, "Ctrl+L");
+	set(HK_CLEAR, "Ctrl+R");
+	set(HK_PLAY_PAUSE, "Ctrl+P");
+	set(HK_DEBUG, "Shift+F5");
+	set(HK_CHECK, "Ctrl+H");
 	sync();
 }

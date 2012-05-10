@@ -12,7 +12,7 @@ namespace instruments{
 	*	\param list - массив данных
 	*	\return Строка с данными массива
 	*/
-	QString variantListToString(const QVariantList& list);
+	QString variantListToString(const QVariantList& list, bool hexformat =false);
 	/**
 	*	\brief Перевод таблицы соответствия в список
 	*	\param m_map - таблица соответствия
@@ -82,7 +82,7 @@ namespace instruments{
  	*	\param logging - флаг протоколирования
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values=QVariantList(),const QString& show_values=QString(), bool logging=false);
+	QVariant exe_com(const QString& name, const QString& head, const QVariantList& values=QVariantList(),const QStringList& show_values=QStringList(), bool logging=false);
 	/**
 	*	\brief Проверка параметров директивы
 	*	\param params - список параметров
@@ -150,7 +150,7 @@ namespace instruments{
 	*	\return Объект графического эффекта
 	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
-	QString displayString(const QString& str); 
+	QString displayString(const QString& str, bool hexformat = false); 
 	//QString unicodeStrFromConsole();
 	void strToConsole(QString str);
 	QString getCurDT();

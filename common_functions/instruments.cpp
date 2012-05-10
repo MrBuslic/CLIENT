@@ -9,18 +9,16 @@
 #include <windows.h>
 #include <QScriptEngineDebugger>
 
-QString instruments::displayString(const QString& str)
-{
-    int base = QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) ? 16 : 10;
+QString instruments::displayString(const QString& str, bool hexformat)
+{	
+	if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) || QRegExp("^\\[.*\\]$").exactMatch(str))
+		return str;
 	bool isValid = false;
-    str.toInt(&isValid,base);
-    if(isValid||QRegExp("^\\d+\\.\\d+$").exactMatch(str))
-       return str;
-    else
-       return QRegExp("^\\[.*\\]$").exactMatch(str) ? str : ("\""+str+"\"");
+	int int_val = str.toInt(&isValid);
+	return (isValid) ? (hexformat ? "0x"+QString::number(int_val,16).toUpper() : str) : ("\""+str+"\"");
 }
 
-QString instruments::variantListToString(const QVariantList& list)
+QString instruments::variantListToString(const QVariantList& list, bool hexformat)
 {
 	QString ret_str;
 	ret_str="[";
@@ -39,7 +37,7 @@ QString instruments::variantListToString(const QVariantList& list)
 					ret_str+=list.at(i).toMap().values().at(0).toString();
 			}
 			else
-				ret_str += displayString(list[i].toString());
+				ret_str += displayString(list[i].toString(), hexformat);
 		}
 		ret_str+=",";
 	}
@@ -189,7 +187,7 @@ QString instruments::readFile(const QString& fileName)
 	file.close();
 	return fileText;
 }
-QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values, const QString& show_values, bool logging) 
+QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values, const QStringList& show_values, bool logging) 
 {	
 	ITCObject::Instance().writeStructure(name,head,values,show_values,logging);
 	ITCObject::Instance().getMainExecThread()->exe();
@@ -336,7 +334,7 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
 QString instruments::QScriptValueToString(QScriptValue val)
 {
 	if(val.isArray())
-		return instruments::variantListToString(val.toVariant().toList());
+		return instruments::variantListToString(val.toVariant().toList(), true);
 	else
 	{
 		QString ret_val = val.toString();

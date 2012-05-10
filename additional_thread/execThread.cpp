@@ -37,7 +37,7 @@ void DataStructure::setUserThreadMode(th_mode md)
 	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == th_mode::AM) ? "автоматический" : "диалоговый" ));
 }
 
-void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values,QString _show_values,bool _logging)
+void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values,bool _logging)
 {
 	mutex.lock();
 	
@@ -50,7 +50,7 @@ void DataStructure::writeStructure(QString _name, QString _head, QVariantList _v
 	mutex.unlock();
 }
 
-void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values,bool& _logging)
+void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QStringList& _show_values,bool& _logging)
 {
 	mutex.lock();
 	

@@ -83,6 +83,7 @@ public slots:
 	*	\brief Сохранение сообщений в файл
 	*/
 	void saveLogs();
+	void updateHotKeys();
 };
 
 

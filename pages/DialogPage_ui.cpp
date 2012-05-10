@@ -213,9 +213,14 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		{
 			current_command = current_list_module->commands[tmp_ind];
 			QVariantList values;
-			for(int i=0;i<current_command->params.count();i++)
-				values.append(current_command->params.at(i)->default_value);
-			fillParamTable(values);
+			QStringList show_values;
+			foreach(com_param* cur_par, current_command->params)
+			{
+				values << cur_par->default_value;
+				show_values << cur_par->default_value;
+			}
+
+			fillParamTable(values,show_values);
 		}
 	}
 	else
@@ -226,7 +231,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 		name_lab->setText("Текущая команда: ");
 	}
 }
-void DialogPage_ui::fillParamTable(const QVariantList& values)
+void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList& show_values)
 {
 	param_model->clear();
 	set_param_header();
@@ -239,17 +244,12 @@ void DialogPage_ui::fillParamTable(const QVariantList& values)
 		QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
 		tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		tmpParamType->setText(current_command->params[i]->param_type);
-		QStandardItem *tmpParamValue;
-		if(values.at(i).canConvert<QVariantList>())
-			tmpParamValue= new QStandardItem(instruments::variantListToString(values[i].toList()));
-		else
-			tmpParamValue = new QStandardItem(values[i].toString());
 		QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
 		tmpDescrValue->setToolTip(current_command->params[i]->description);
 		tmpDescrValue->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		param_model->setItem(i,0,tmpParamName);
 		param_model->setItem(i,1,tmpParamType);
-		param_model->setItem(i,2,tmpParamValue);
+		param_model->setItem(i,2,new QStandardItem(show_values[i]));
 		param_model->setItem(i,3,tmpDescrValue);
 		int dep = current_command->params.at(i)->dependence;
 		if(dep>=0) 
@@ -296,18 +296,18 @@ QVariantList DialogPage_ui::getCommandValues()
 	param_table->update();
 	return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
 }
-QString DialogPage_ui::getCommandShowValues()
+QStringList DialogPage_ui::getCommandShowValues()
 {
-	QString show_values_str;
+	QStringList show_values;
 	//param_table->update();
 	if(current_command != NULL)
 	{
 		for(int i = 0; i < param_model->rowCount(); ++i)
-			show_values_str += QString( (param_model->item(i,1)->text() == "строка") ? "\"%1\"," : "%1,")
-									  .arg(param_model->item(i,2)->text());
-		show_values_str.chop(1);
+			show_values.push_back(QString("%1%2%1")
+									.arg(param_model->item(i,1)->text() == "строка" ? "\"" : "")
+									.arg(param_model->item(i,2)->text()));
 	}
-	return show_values_str;
+	return show_values;
 }
 
 
@@ -389,7 +389,7 @@ void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	current_command = pc->com;
 	QString hh = pc->com->name;
-	fillParamTable(pc->values);
+	fillParamTable(pc->values, pc->show_values);
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {

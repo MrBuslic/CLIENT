@@ -56,8 +56,9 @@ public:
 	*	SYS_EVENT_LOOP_DELL - интервал ожидания событий на сервере
 	*	SYS_SCROLL_DEL - интервал прокрутки(в мсек) списка сообщений
 	*/
-	enum system_op_names {SYS_START_IMAGE_DEL = 500, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
+	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
 						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL};
+	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, HK_PLAY_PAUSE};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 

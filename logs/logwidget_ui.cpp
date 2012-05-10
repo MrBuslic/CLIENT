@@ -94,12 +94,17 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent): QGroupBox(_parent), lo
 	connect(&LOGSMODEL::Instance(),SIGNAL(typeChanged(int)), tb, SLOT(setCurrentIndex(int)));
 	connect(save_btn,SIGNAL(clicked()),this,SLOT(saveLogs()));
 	connect(clear_btn,SIGNAL(clicked()),&LOGSMODEL::Instance(),SLOT(clearLogs()));
+	updateHotKeys();
 }
 void LogWindow::changeProtocolType(int index)
 {	
 	if(index != LOGSMODEL::Instance().getProtocolType())
 		LOGSMODEL::Instance().setProtocolType(index);
 	save_btn->setToolTip("Сохранить "+tb->tabText(index).toLower());
+}
+void LogWindow::updateHotKeys()
+{
+	pause_btn->setShortcut(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
 }
 
 void LogWindow::changePauseMode()

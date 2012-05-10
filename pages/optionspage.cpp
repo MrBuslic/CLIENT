@@ -47,21 +47,59 @@ void MyPathEditor::validate()
 class GrabLineEdit : public QLineEdit
 {
 public:
-	GrabLineEdit(QWidget *parent) :	QLineEdit(parent) {}
+	GrabLineEdit(QWidget *parent) :	QLineEdit(parent) {	}
 protected :
 	void keyPressEvent(QKeyEvent *ev)
 	{
 		QString grab;
 		int modifiers = ev->modifiers();
-
 		if(modifiers & Qt::ControlModifier)
 			grab.append("Ctrl+");
 		if(modifiers & Qt::ShiftModifier)
 			grab.append("Shift+");
 		if(modifiers & Qt::AltModifier)
 			grab.append("Alt+");
-
-		grab.append(ev->key());
+		switch (ev->key())
+		{
+			case Qt::Key_F1 :
+				grab.append("F1");
+			break;
+			case Qt::Key_F2 :
+				grab.append("F2");
+			break;
+			case Qt::Key_F3 :
+				grab.append("F3");
+			break;
+			case Qt::Key_F4 :
+				grab.append("F4");
+			break;
+			case Qt::Key_F5 :
+				grab.append("F5");
+			break;
+			case Qt::Key_F6 :
+				grab.append("F6");
+			break;
+			case Qt::Key_F7 :
+				grab.append("F7");
+			break;
+			case Qt::Key_F8 :
+				grab.append("F8");
+			break;
+			case Qt::Key_F9 :
+				grab.append("F9");
+			break;
+			case Qt::Key_F10 :
+				grab.append("F10");
+			break;
+			case Qt::Key_F11 :
+				grab.append("F11");
+			break;
+			case Qt::Key_F12 :
+				grab.append("F12");
+			break;
+			default:
+				grab.append(ev->key());
+		}
 		setText(grab);
 	}
 };

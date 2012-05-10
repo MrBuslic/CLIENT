@@ -261,7 +261,7 @@ void mainExecThread::run()
 					QString name = "";
 					QString head = "";
 					QVariantList values;
-					QString show_values = "";
+					QStringList show_values;
 
 					bool logging = false;
 					ITCObject::Instance().readStructure(name, head, values, show_values, logging);
@@ -304,11 +304,11 @@ void mainExecThread::run()
 							break;
 						}
 						if(logging)
-							LOGSMODEL::Instance().addProtocol(time + " Выполняется директива "+name+"("+show_values+")");
+							LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(show_values.join(",")));
 						QVariant res = found1 ? srv->dynamicCall(head.toAscii(),values) : srv2->dynamicCall(head.toAscii(),values);
 						time = srv->time_stamp();
 						if(logging)
-							instruments::makeProtocolMessage(time+" "+name+"("+show_values+")",res);
+							instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
 
 						ITCObject::Instance().writeRes(res);
 					}

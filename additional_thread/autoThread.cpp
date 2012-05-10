@@ -140,7 +140,7 @@ void AutoExecThread::resume()
 }
 void AutoExecThread::restartLC()
 {
-	instruments::exe_com(last_com.value("name").toString(), last_com.value("head").toString(), last_com.value("values").toList(), last_com.value("show_values").toString(), true);
+	instruments::exe_com(last_com.value("name").toString(), last_com.value("head").toString(), last_com.value("values").toList(), last_com.value("show_values").toStringList(), true);
 	resume();
 }
 
@@ -151,7 +151,7 @@ void AutoExecThread::stopThread()
 }
 
 
-void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values,QString show_values)
+void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values,QStringList show_values)
 {
 	last_com.insert("name",			name);
 	last_com.insert("head",			head);
@@ -175,16 +175,15 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	QString head = params.property("head").toString();
 	
 	QVariantList values;
-	QString show_values = "";
+	QStringList show_values;
 	
 	//Чтение аргументов функции
 	////////////////////////////////////////////////////////////////////////
 	for(int i = 0; i < ctx->argumentCount(); ++i)
 	{
-		values.append(ctx->argument(i).toVariant());
-		show_values += (instruments::QScriptValueToString(ctx->argument(i))+",");
+		values << ctx->argument(i).toVariant();
+		show_values << instruments::QScriptValueToString(ctx->argument(i));
 	}
-	show_values.chop(1);
 	////////////////////////////////////////////////////////////////////////
 
 	//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)

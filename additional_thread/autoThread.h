@@ -72,7 +72,7 @@ public:
 	 *	\param values - значения параметров
 	 *	\param show_values - отображаемые значения параметров
 	 */
-	void setAutoModeLC(QString name,QString head,QVariantList values,QString show_values);
+	void setAutoModeLC(QString name,QString head,QVariantList values,QStringList show_values);
 	/**
 	 *	\brief Выдает последнюю директиву посланную на исполнение
 	 *	\return Последнюю директиву посланную на исполнение

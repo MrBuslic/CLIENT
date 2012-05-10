@@ -195,7 +195,7 @@ public:
 	 *	\param _show_values - отображаемые значения параметров
  	 *	\param _logging - флаг протоколирования
 	 */
-	void writeStructure(QString _name, QString _head, QVariantList _values, QString _show_values,bool _logging);
+	void writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values,bool _logging);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param _name - имя директивы
@@ -204,7 +204,7 @@ public:
 	 *	\param _show_values - отображаемые значения параметров
   	 *	\param _logging - флаг протоколирования
 	 */
-	void readStructure(QString& _name,QString& _head, QVariantList& _values,QString& _show_values,bool& _logging);
+	void readStructure(QString& _name,QString& _head, QVariantList& _values,QStringList& _show_values,bool& _logging);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -346,7 +346,7 @@ private:
 	///Список параметров директивы
 	QVariantList values;
 	///Отображаемые параметры команды
-	QString show_values;
+	QStringList show_values;
 	///Полное имя командного файла
 	QString filePath;
 	///Флаг протоколирования

@@ -245,9 +245,12 @@ void DialogPage::save_btn_clicked()
 			QFile file(fileName);
 			file.open(QIODevice::WriteOnly | QIODevice::Text);
 
-			for(int i = 0; i < commandQueue.count(); ++i)
-				file.write(QString("%1(%2);\n").arg(commandQueue[i]->com->name).arg(commandQueue[i]->show_values).toUtf8());
-
+			foreach(CCommand* cur_com, commandQueue)
+			{
+				if(cur_com->time_delay > 0)
+					file.write(QString("ОЖИДАНИЕ(%1,\"мс\");\n").arg(cur_com->time_delay).toUtf8());
+				file.write(QString("%1(%2);\n").arg(cur_com->com->name).arg(cur_com->show_values.join(",")).toUtf8());
+			}
 			file.close();
 		}
 		else
@@ -286,7 +289,7 @@ void DialogPage::load_btn_clicked()
 			CCommand* prc = new CCommand;
 			QVariantMap time_and_values = loads.value(keys[i]).toMap();
 			prc->values = time_and_values.value("values").toList();
-			prc->show_values = time_and_values.value("show_values").toString();
+			prc->show_values = time_and_values.value("show_values").toStringList();
 			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
 			QString com_name = QString(keys[i]).remove(0, 1);
 			
