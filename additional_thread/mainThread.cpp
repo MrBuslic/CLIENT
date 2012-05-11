@@ -8,7 +8,7 @@ void mainExecThread::run()
 		::CoInitialize(0);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 		slotObject slot_obj;
-		srv = boost::shared_ptr<comappLib::MApplication>(new comappLib::MApplication);
+		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
 		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
 

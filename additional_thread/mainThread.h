@@ -63,7 +63,7 @@ private:
 	const ClientOptions* op;
 	QString srv_time;
 	///Указатель на сервер
-	boost::shared_ptr<comappLib::MApplication> srv;
+	boost::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2
 	boost::shared_ptr<comapp2Lib::MApplication> srv2;
 	///Документация на сервер

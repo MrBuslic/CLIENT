@@ -1,6 +1,6 @@
 #pragma once
 
-#include "comapp.h"
+#include "comapp1.h"
 #include "comapp2.h"
 
 #include <loki/Singleton.h>
@@ -19,7 +19,7 @@ typedef Loki::SingletonHolder<AppServer, Loki::CreateUsingNew, Loki::NoDestroy> 
  *  - вызова операторов и директив сервера
  *  - получения сообщений об обменах по МКО
  */
-class AppServer : public comappLib::MApplication, public boost::noncopyable
+class AppServer : public comapp1Lib::MApplication, public boost::noncopyable
 {
 	friend struct Loki::CreateUsingNew<AppServer>;
 	AppServer(){};
