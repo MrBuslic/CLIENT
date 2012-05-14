@@ -293,29 +293,19 @@ bool TableForDelegate::checkValuesInMaskMode()
 }
 void TableForDelegate::showTable(com_param* param, QVariant value, QString control_val)
 {
-	TableForDelegate* tbl = new TableForDelegate(this);
-	tbl->setFont(instruments::firstFont());
-	if(control_val != "")
-		tbl->setMaskMode(control_val, param, value);
-	else
-		tbl->setData(param,value);
-	tbl->exec();
-	
-	QVariant ret_val = tbl->returnData();
-	QModelIndex index = tv->currentIndex();
-	int i = index.column();
-	if(tbl->isConfirmed())
-	{
+	makeNewTable(param, value, control_val, tv, static_cast<MultiDelegate*>(tv->itemDelegateForColumn(tv->currentIndex().column())));
+}
 
-		if(ret_val.toList().count() == 0)
-		{
-			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setData(tv_model, "", index);
-			tv_model->setData(index, "", Qt::EditRole);
-		}
-		else
-		{
-			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setData(tv_model, ret_val, index);
-			tv_model->setData(index, instruments::variantListToString(tbl->returnDataForModel()), Qt::EditRole);
-		}
-	}
+void TableForDelegate::makeNewTable(com_param* param, QVariant value, QString control_val, QTableView* table_view, MultiDelegate* multidelegate)
+{
+	TableForDelegate* tbl = new TableForDelegate();
+	tbl->setFont(instruments::firstFont());
+	control_val.isEmpty() ? tbl->setData(param,value) : tbl->setMaskMode(control_val, param, value);
+	tbl->exec();
+
+	QVariant ret_val = tbl->returnData();
+	QModelIndex index = table_view->currentIndex();
+	if(tbl->isConfirmed())
+		(!ret_val.toList().count()) ? multidelegate->setData(table_view->model(), index) 
+									: multidelegate->setData(table_view->model(), index, ret_val, tbl->returnDataForModel());
 }

@@ -64,26 +64,34 @@ public:
 	*/
 	void enable_filters(bool enable);
 	/**
-	*	\brief Возврат текущих настроек интерфейса фильтров
-	*	\return Текущие настройки интерфейса фильтров
+	*	\brief Возврат списка типов ветви фильтров
+	*	\param name - имя фильтра
+	*	\return Список типов ветви фильтров
 	*/
-	const QSettings& getFilterSettings() const;
+	QVariantList getFilterValue(QString name) const;
 	/**
-	*	\brief Запись в файл настроек нового списка фильтров
-	*	\param _filters - таблица соотнешений путей фильтров и их наборов состояний
+	*	\brief Возврат списка имен фильтров
+	*	\return Список имен фильтров
 	*/
-	void setFilterSettings(const QVariantMap& _filters);
+	QStringList getFiltersNames() const;
+	/**
+	*	\brief Возврат списка имен включенных(выбранных) фильтров
+	*	\return Список имен включенных(выбранных) фильтров
+	*/
+	QStringList getChosenFiltersNames() const;
+	void addChosenFilter(QString name);
+	void removeChosenFilter(QString name);
 	/**
 	*	\brief Записть изменение набора состояний фильтра в файл настроек
 	*	\param key - имя фильтра
 	*	\param value - набор состояний фильтра
 	*/
-	void setFilterValueToSettings(QString key, QVariant value);
+	void setFilterValueToSettings(QString cut_name, QString full_name, QVariant value);
 	/**
 	*	\brief Удаление фильтра из файла настроек
 	*	\param key - имя фильтра
 	*/
-	void removeFilterFromSettings(QString key);
+	void removeFilterFromSettings(QString cut_name, QString key);
 	/**
 	*	\brief Возвращает тип выводимых сообщений 
 	*	\return Тип выводимых сообщений
@@ -187,6 +195,7 @@ public slots:
 		return col_name;
 	}
 private:
+	const QString ch_filter_name;
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QString col_name;
@@ -241,6 +250,10 @@ private:
 	QStringList pause_protocols;
 	void makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt);
 signals:
+	void makeNewFilter(QString name, QString parent_name, Qt::CheckState _checkState, bool state);
+	void filterChosenChanged(QString name, Qt::CheckState checkState);
+	void filterStateChanged(QString name, bool state);
+	void filterRemoved(QString name);
 	void setImageText(QString imageText);
 	void typeChanged(int type);
 	/**
@@ -258,7 +271,7 @@ signals:
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void updateFilesList(QString path,QString fileName/*,QString log_file,QString dv_file*/);
+	void updateFilesList(QString path,QString fileName);
 };
 
 

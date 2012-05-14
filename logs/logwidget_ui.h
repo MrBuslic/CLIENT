@@ -35,7 +35,6 @@ private:
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 protected:
-	void mouseDoubleClickEvent(QMouseEvent * ev);
 	void mousePressEvent(QMouseEvent * ev);
 	void keyPressEvent(QKeyEvent * ev); 
 	void wheelEvent(QWheelEvent * ev);
@@ -69,6 +68,7 @@ private:
 	QPushButton* clear_btn;
 	///Средство отображения списка сообщений
 	LogView* logview;
+	QShortcut* sc_change_log_type;
 public slots:
 	/**
 	*	\brief Смена режима автоматической прокрутки сообщений
@@ -79,6 +79,7 @@ public slots:
 	*	\param i - номер закладки
 	*/
 	void changeProtocolType(int index);
+	void changeTab();
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
@@ -98,12 +99,11 @@ class Log_Widget : public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса Log_Widget
-	Log_Widget(QWidget *_parent,QListView *_logsList);
+	Log_Widget(LogView* logsList);
 private:
+	enum filter_properties {IncludeRole = Qt::UserRole, PrevCheckStateRole}; 
 	///Комбинированный управляющий элемент выбора состояния фильтра
 	QComboBox* combo;
-	///Файл настроек фильтров(список включенных пользователем фильтров)
-	QSettings chn_filter_settings;
 	///Модель элементов списка модулей
 	QItemSelectionModel* filter_tree_selection_model;
 	///Дерево фильтров
@@ -147,14 +147,6 @@ private:
 	*/
 	QTreeWidgetItem* findItem(QTreeWidgetItem* item, QString text);
 	/**
-	*	\brief Сбор данных по фильтрам из дерева для записи в файл настроек
-	*	\param item - начальный элемент сбора данных
-	*	\param path - текущий внутренний путь фильтра в дереве
-	*	\param filtersPath - таблица соотношений путей фильтров и их наборов состояний
-	*	\param statusList - текущий набор состояний фильтра и всех вложенных фильтров
-	*/
-	void makeFiltersForSettings(QTreeWidgetItem* item,QString path,QVariantMap& filtersPath,QVariantList statusList);
-	/**
 	*	\brief Создание внутреннего пути фильтра в дереве и его набора состояний по индексу
 	*	\param item - элемент в дереве
 	*	\param statusList - текущий набор состояний фильтра и всех вложенных фильтров
@@ -171,12 +163,8 @@ private:
 	*	 Фильтр удаляется из дерева, а следовательно из файла настроек
 	*	\param parentItem - элемент в дереве
 	*/
-	void removeFilterWithChildren(QTreeWidgetItem* parentItem);
-	/**
-	*	\brief Синхронизация дерева фильтров и файла настроек
-	*	 Файл настроек очищается и заполняется новыми данными из дерева
-	*/
-	void saveFilters();
+	void removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeFromSettings = true);
+	void addFilterWithChildren(QTreeWidgetItem* parentItem);
 signals:
 	/**
 	*	\brief Сигнал добавления фильтра
@@ -189,7 +177,7 @@ signals:
 	*	\param new_filter - имя фильтра
 	*	\param state - состояние фильтра
 	*/
-	void addFilterToSettings(QString new_filter,bool state);
+	//void addFilterToSettings(QString new_filter,bool state);
 	/**
 	*	\brief Сигнал удаления фильтра
 	*	\param del_filter - имя фильтра
@@ -199,7 +187,7 @@ signals:
 	*	\brief Сигнал удаления фильтра из файла настроек
 	*	\param del_filter - имя фильтра
 	*/
-	void removeFilterFromSettings(QString del_filter);
+	//void removeFilterFromSettings(QString del_filter);
 	/**
 	*	\brief Высталения режима автоматической прокрутки сообщений
 	*	\param _scroll - флаг состояния
@@ -214,11 +202,10 @@ public slots:
 	*	\brief Изменение состогяния текущего фильтра на исключающий
 	*/
 	void excludeItem();
-	/**
-	*	\brief Обновление дерева фильтров
-	*	Вызывается при переключении режимов работы программы(авт.,диал.).
-	*/
-	void updateFilters();
+	void changeCheckState(QString name, Qt::CheckState checkState);
+	void changeFilterState(QString name, bool state); 
+	void makeNewFilter(QString name, QString parent_name, Qt::CheckState check_state, bool state);
+	void removeFilterItem(QString name);
 	/**
 	*	\brief Функция добавления введенного в поле фильтра напрямую
 	*	Вызывается по изменению введенных данных и не добавляется в дерево и файл настроек

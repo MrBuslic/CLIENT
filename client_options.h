@@ -58,7 +58,8 @@ public:
 	*/
 	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
 						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL};
-	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, HK_PLAY_PAUSE};
+	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, \
+				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 
@@ -84,9 +85,10 @@ public:
 	*/
 	QString getPath(int ind) const;
 	/**
-	*	\brief Создание настроек по умолчанию
+	*	\brief Обновление списка настроек
+	*	\param defaultValues - флаг cоздания настроек по умолчанию
 	*/
-	void makeDefaultConfig();
+	void updateConfig(bool defaultValues = false);
 	/*
 	*  \brief Синхронизация изменений с файлом(или веткой реестра) изменений в настройках
 	*/
@@ -94,6 +96,19 @@ public:
 	///Имя файла хранящего текущие пути для диалоговых окон
 	const QString path_settings_fname;
 private:
+	/**
+	*	\brief Создание параметра 
+	*
+	*	Если параметр уже существует в файле настроек то, изменяет его значение только 
+	*	при наличие флага принудительного сброса к настройкам по уполчанию, 
+	*	иначе ничиго не делает.
+	*
+	*	\param ind - индекс параметра из именного списка 
+	*	\param val - новое значение параметра
+	*/
+	void make(int ind, QVariant val);
+	///Флаг сброса к настройкам по уполчанию
+	bool default_values;
 	///Таблица соотношения индексов параметра из именного списка с реальным именем
 	QMap<int, QString> names_map;
 	///Объект управления настройками

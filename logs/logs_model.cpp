@@ -8,7 +8,8 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										log_global_row_count(0), 
 										protocolType(PROTOCOLS),
 										start_date_time(QDateTime::currentDateTime()),
-										consoleMode(false)
+										consoleMode(false),
+										ch_filter_name("chosen_filters")
 
 {
 	DeviceMsgReader device_msg_reader;
@@ -97,7 +98,7 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
 	if(role != Qt::DisplayRole)
 		return QVariant();
-	
+
 	if(paused)
 		return (protocolType == PROTOCOLS) ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
 	else
@@ -208,10 +209,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 			addedLogsCount = 0;
 			saveLogsToFile();
 		}
-		/*QStringList need_add_list = tmp_str.split("\n");
-		for(int i = 0; i < need_add_list.count(); ++i)
-			need_add_list[i] = QString("%1: %2").arg(++log_global_row_count).arg(need_add_list[i]);
-		logs.append(need_add_list);*/
+
 		logs.append(tmp_str);
 		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
@@ -252,7 +250,6 @@ void Logs_Model::addProtocol(const QString& value)
 	emit protocolsLineAdded(value);
 
 	pause_mutex.unlock();
-
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
@@ -263,31 +260,59 @@ void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
 	settings.sync();
 }
 
+QStringList Logs_Model::getFiltersNames() const
+{
+	QStringList ret_list = filters_settings.allKeys();
+	ret_list.removeOne(ch_filter_name);
+	return ret_list;
+}
 
-//Функция возвращает настройки
-const QSettings& Logs_Model::getFilterSettings() const
+QStringList Logs_Model::getChosenFiltersNames() const
 {
-	return filters_settings;
+	return filters_settings.value(ch_filter_name).toStringList();
 }
-void Logs_Model::setFilterValueToSettings(QString key, QVariant value)
+
+QVariantList Logs_Model::getFilterValue(QString name) const
 {
-	filters_settings.setValue(key,value);
+	return (ch_filter_name != name) ? filters_settings.value(name).toList() : QVariantList();
+}
+
+void Logs_Model::addChosenFilter(QString name)
+{
+	QStringList vals = filters_settings.value(ch_filter_name).toStringList();
+	if(name.isEmpty() || (ch_filter_name == name) || vals.contains(name))
+		return;
+	filters_settings.setValue(ch_filter_name, vals << name);
 	filters_settings.sync();
+	emit filterChosenChanged(name, Qt::Checked);
 }
-void Logs_Model::removeFilterFromSettings(QString key)
+
+void Logs_Model::removeChosenFilter(QString name)
 {
+	QStringList vals = filters_settings.value(ch_filter_name).toStringList();
+	vals.removeOne(name);
+	filters_settings.setValue(ch_filter_name, vals);
+	filters_settings.sync();
+	emit filterChosenChanged(name, Qt::Unchecked);
+}
+
+void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, QVariant value)
+{
+	if(ch_filter_name == full_name)
+		return;
+	filters_settings.setValue(full_name,value);
+	filters_settings.sync();
+	emit filterStateChanged(cut_name,value.toList().last().toBool());
+}
+
+void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
+{
+	if(ch_filter_name == key)
+		return;
+	QStringList tmp_list = getChosenFiltersNames();
+	if(tmp_list.contains(key))
+		removeChosenFilter(key);
 	filters_settings.remove(key);
-	filters_settings.sync();
-}
-
-//Функция задания настроек
-void Logs_Model::setFilterSettings(const QVariantMap& _filters)
-{
-	filters_settings.clear();
-
-	for(QVariantMap::iterator i=_filters.begin(); i!=_filters.end(); ++i)
-		filters_settings.setValue(i.key(), i.value());
-
 	filters_settings.sync();
 }
 
@@ -334,16 +359,15 @@ int Logs_Model::getProtocolType()
 void Logs_Model::setPause(bool _paused)
 {
 	pause_mutex.lock();
-
 	paused = _paused;
 	pause_logs.clear();
 	pause_protocols.clear();
 	pause_logs = logs;
 	pause_protocols = protocols;
 
-	pause_mutex.unlock();
 	if(!paused)
-		emit layoutChanged();
+		reset();
+	pause_mutex.unlock();
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)

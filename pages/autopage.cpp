@@ -20,7 +20,7 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(pa
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
+	Loki::Field<0>(w_list.back()) = new Log_Widget(ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
@@ -264,9 +264,18 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger)
 	if(_debugger)
 	{
 		QMainWindow* win = _debugger->standardWindow();
+		win->setFont(instruments::firstFont());
+		QWidget* main_widg = new QWidget();
+		QHBoxLayout* h_layout = new QHBoxLayout(main_widg);
+
 		QDockWidget *log_window = new QDockWidget(win);
 		log_window->setWindowTitle(tr("Журнал и протокол"));
-		log_window->setWidget(new LogWindow(new LogView(op)));
+		LogView* log_w = new LogView(op);
+		h_layout->addWidget(new LogWindow(log_w));
+		Log_Widget* log_widg = new Log_Widget(log_w);
+		log_widg->setFixedWidth(300);
+		h_layout->addWidget(log_widg);
+		log_window->setWidget(main_widg);
 		win->addDockWidget(Qt::TopDockWidgetArea, log_window);
 	}
 }

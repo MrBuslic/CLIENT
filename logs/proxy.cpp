@@ -6,13 +6,12 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 {
 	int inc_count = inc_filters.count();
 	int exc_count = exc_filters.count();
-	if((inc_count==0) && (exc_count==0))
+	if(!inc_count && !exc_count)
 		return true;
 	QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
 	
-	bool inc_filter_result = false;
-	if(inc_count ==0)
-		inc_filter_result = true;
+	bool inc_filter_result = !inc_count;
+
 	foreach(QString filter, inc_filters)
 		if(text.contains(filter))
 		{
@@ -27,9 +26,9 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 			inc_filter_result = false;
 			break;
 		}
-	return (inc_filter_result&&exc_filter_result);
+	return (inc_filter_result && exc_filter_result);
 }
-bool MSortFilterProxyModel::addFilter(const QString& fl,bool state)
+bool MSortFilterProxyModel::addFilter(const QString& fl, bool state)
 {
 	if(!removeFilter(fl))
 		return false;
@@ -40,26 +39,12 @@ bool MSortFilterProxyModel::addFilter(const QString& fl,bool state)
 
 bool MSortFilterProxyModel::removeFilter(const QString& fl)
 {
-	if(fl=="")
+	if(fl.isEmpty())
 		return false;
 	inc_filters.removeAll(fl);
 	exc_filters.removeAll(fl);
 	invalidateFilter();
 	return true;
-}
-void MSortFilterProxyModel::addFilterToSettings(const QString& fl,bool state)
-{
-	if(!addFilter(fl,state))
-		return;
-	chf_settings.setValue(fl, state);
-	chf_settings.sync();
-}
-void MSortFilterProxyModel::removeFilterFromSettings(const QString& fl)
-{
-	if(!removeFilter(fl))
-		return;
-	chf_settings.remove(fl);
-	chf_settings.sync();
 }
 
 bool ProtSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const

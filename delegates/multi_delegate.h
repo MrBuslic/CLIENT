@@ -15,8 +15,7 @@ class HexLineEdit : public QLineEdit
 	Q_OBJECT;
 public: 
 	///Конструктор класса HexLineEdit
-	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF),isValid(true){
-		connect(this,SIGNAL(editingFinished()),this,SLOT(checkText()));}
+	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF),isValid(true){}
 	/**
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение
@@ -144,7 +143,7 @@ public:
 	*	\param value - значение
 	*	\param index - индекс в модели средства отображения
 	*/
-	void setData(QAbstractItemModel *model,QVariant value,const QModelIndex& index);
+	void setData(QAbstractItemModel *model,const QModelIndex& index, QVariant value = "", QVariantList dataToModel = QVariantList());
 	/**
 	*	\brief Изменение размера внутреннего массива данных 
 	*	исходя из количества строк в модели средства отображения

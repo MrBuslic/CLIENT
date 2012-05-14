@@ -130,7 +130,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(modules_list->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(modules_list_item_clicked(QModelIndex)));
 	QObject::connect(modules_list,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(modules_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
-	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange()));
+	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange(QAbstractItemModel*,QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),host_widget,SLOT(showTable(com_param*,QVariant,QString)));
 }
 void DialogPage_ui::set_param_header()
@@ -174,7 +174,7 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 	_parent->appendRow(tmp_item);
 	tmp_item->setIcon(QIcon(":/images/archive.PNG"));
-	for (int i=0; i<module->children.count(); i++)
+	for (int i=0; i<module->children.count(); ++i)
 		build_tree(module->children[i],tmp_item);
 
 }
@@ -193,15 +193,14 @@ void DialogPage_ui::renew_list(Module* module)
 {
 	current_list_module = module;
 	modules_list_model->clear();
-	//name_lab->setText("");
 	param_model->clear();
 	current_command = NULL;
 	name_lab->setText("Текущая команда: ");
 	set_param_header();
-	for (int i=0; i<module->children.count(); i++)
-		makeModulesListItem(module->children[i]->name,":/images/archive.PNG");
-	for (int i=0; i<module->commands.count(); i++)
-		makeModulesListItem(module->commands[i]->name,":/images/file.PNG");
+	foreach(Module* cur_mod,module->children)
+		makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
+	foreach(Command* cur_com,module->commands)
+		makeModulesListItem(cur_com->name, ":/images/file.PNG");
 }
 
 void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
@@ -216,10 +215,23 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 			QStringList show_values;
 			foreach(com_param* cur_par, current_command->params)
 			{
-				values << cur_par->default_value;
-				show_values << cur_par->default_value;
+				if(cur_par->param_type == "массив")
+				{
+					QStringList str_values =  cur_par->default_value.split(",");
+					values << QVariant(str_values);
+	
+					QString str_value = "";
+					foreach(QString str, str_values)
+						str_value += QString("%1,").arg(instruments::displayString(cur_par->default_value));
+					str_value.chop(1);
+					show_values << (str_values.count() ? QString("[%1]").arg(str_value)  : "");
+				}
+				else
+				{
+					values << cur_par->default_value;
+					show_values << cur_par->default_value;
+				}
 			}
-
 			fillParamTable(values,show_values);
 		}
 	}
@@ -299,7 +311,7 @@ QVariantList DialogPage_ui::getCommandValues()
 QStringList DialogPage_ui::getCommandShowValues()
 {
 	QStringList show_values;
-	//param_table->update();
+	param_table->update();
 	if(current_command != NULL)
 	{
 		for(int i = 0; i < param_model->rowCount(); ++i)
@@ -385,10 +397,24 @@ void DialogPage_ui::disableCommandTimeDelay(int row)
 		chosen_model->item(row, i)->setEnabled(false);
 }
 
+void DialogPage_ui::colorForChosenEditingCommand(int row, bool editing)
+{
+	QBrush brush = chosen_table->palette().base();
+
+	if(editing)
+	{
+		name_lab->setText(name_lab->text() + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
+		brush.setColor(QColor(248,34,18));
+	}
+
+	for(int i = 0; i < chosen_model->columnCount(); ++i)
+		chosen_model->item(row, i)->setBackground(brush);
+
+}
+
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	current_command = pc->com;
-	QString hh = pc->com->name;
 	fillParamTable(pc->values, pc->show_values);
 }
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
@@ -434,37 +460,14 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 				return modules.at(i)->name;
 
 		QString tmp_module_name = findModuleByCommandName(com_name, modules.at(i)->children);
-		if(tmp_module_name != "")
+		if(!tmp_module_name.isEmpty())
 			return tmp_module_name;
 	}
 	return "";
 }
 void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_val)
 {
-	TableForDelegate* tbl = new TableForDelegate(host_widget);
-	tbl->setFont(instruments::firstFont());
-	if(control_val != "")
-		tbl->setMaskMode(control_val,param,value);
-	else
-		tbl->setData(param,value);
-	tbl->exec();
-
-	QVariant ret_val = tbl->returnData();
-	QModelIndex index = param_table->currentIndex();
-
-	if(tbl->isConfirmed())
-	{
-		if(ret_val.toList().count() == 0)
-		{
-			multidelegate->setData(param_model,"",index);
-			param_model->setData(index,"",Qt::EditRole);
-		}
-		else
-		{
-			multidelegate->setData(param_model,ret_val,index);
-			param_model->setData(index,instruments::variantListToString(tbl->returnDataForModel()),Qt::EditRole);
-		}
-	}
+	TableForDelegate::makeNewTable(param, value, control_val, param_table, multidelegate); 
 }
 void DialogPage_ui::setCommandEnable(int row)
 {

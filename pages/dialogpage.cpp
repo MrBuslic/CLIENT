@@ -18,7 +18,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 	Loki::Field<1>(w_list.back()) = 1;
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(parent,ui.getLogsList());
+	Loki::Field<0>(w_list.back()) = new Log_Widget(ui.getLogsList());
 	Loki::Field<1>(w_list.back()) = 2;
 	
 	exe_timer = new QTimer(this);
@@ -51,12 +51,16 @@ bool DialogPage::makeEmptyCommand()
 void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
 	ui.modules_list_item_clicked(index);
+	if(currentEditCommandFromQueue >= 0)
+		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
 	currentEditCommandFromQueue = -1;
 }
 
 void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	ui.modules_list_item_doubleclicked(index);
+	if(currentEditCommandFromQueue >= 0)
+		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
 	currentEditCommandFromQueue = -1;
 }
 
@@ -98,7 +102,7 @@ void DialogPage::finishComExec()
 
 void DialogPage::exe_btn_clicked()
 {	
-	
+	setFocus();
 	executed = !executed;
 	if(!executed && (ui.getChosenModelCount() > 0))
 	{
@@ -326,14 +330,18 @@ void DialogPage::updateCommandDelayTime()
 }
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
-	currentEditCommandFromQueue = index.row();
+	int row = index.row();
+	if(currentEditCommandFromQueue >= 0)
+		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
+	currentEditCommandFromQueue = row;
 	ui.chosen_table_item_doubleclicked(commandQueue.at(index.row()));
+	ui.colorForChosenEditingCommand(row, true);
 }
-void DialogPage::commandDataChange()
+void DialogPage::commandDataChange(QAbstractItemModel* model,const QModelIndex& index)
 {
 	if(commandQueue.count()>0)
 	{
-		if(ui.getChosenModelCount()==0)
+		if(!ui.getChosenModelCount())
 		{
 			commandQueue[0]->values = ui.getCommandValues();
 			commandQueue[0]->show_values = ui.getCommandShowValues();

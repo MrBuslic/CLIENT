@@ -31,6 +31,7 @@ public:
 	void setData(com_param* param, const QVariant& value);
 	void setMaskMode(QString c_val,com_param* param,QVariant value);
 	bool isConfirmed(){return confirmed;}
+	static void makeNewTable(com_param* param, QVariant value, QString control_val, QTableView* table_view, MultiDelegate* multidelegate);
 private:
 	void addDataToItem(QVariant var, QVariantList& newMDDataList, QList<QStandardItem*>& stditem_list, int ind = 0);
 	bool confirmed;

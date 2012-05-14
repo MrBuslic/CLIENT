@@ -134,7 +134,7 @@ public slots:
 	/*
 	*	\brief Функция обработки изменений таблицы редактирования параметров
 	*/
-	void commandDataChange();
+	void commandDataChange(QAbstractItemModel* model,const QModelIndex& index);
 	/*
 	*	\brief Обработка выбора директивы из меню поиска
 	*	\param com_name - имя выбранной директиы

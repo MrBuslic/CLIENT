@@ -108,7 +108,7 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 
 	h_layout->addWidget(main_widg->getMainWidg());
 	h_layout->addLayout(v_layout);
-	
+	h_layout->setStretchFactor(main_widg->getMainWidg(), 1);
 
 	setWindowTitle(fileName);
 	

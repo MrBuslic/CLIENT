@@ -303,9 +303,10 @@ QVariantList MultiDelegate::returnData() const
 	return *data;
 }
 
-void MultiDelegate::setData(QAbstractItemModel *model,QVariant value, const QModelIndex& index)
+void MultiDelegate::setData(QAbstractItemModel *model, const QModelIndex& index, QVariant value, QVariantList dataToModel)
 {
 	data->replace(index.row(), value);
+	model->setData(index, (dataToModel.count() ? instruments::variantListToString(dataToModel) : ""), Qt::EditRole);
 	return emit changeData(model, index);
 }
 

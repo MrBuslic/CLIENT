@@ -174,7 +174,7 @@ public:
 	*	\brief Возвращает указатель на список сообщений
 	*	\return Указатель на список сообщений
 	*/
-	QListView* getLogsList(){return log_view;}
+	LogView* getLogsList(){return log_view;}
 	/**
 	*   \brief Вывод на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
@@ -183,6 +183,7 @@ public:
 	void showTable(com_param* param,QVariant value,QString control_val);
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
+	void colorForChosenEditingCommand(int row, bool editing = false);
 private:
 	const ClientOptions* op;
     ///Модель элементов списка модулей

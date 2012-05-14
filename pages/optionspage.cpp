@@ -62,31 +62,18 @@ protected :
 		switch (ev->key())
 		{
 			case Qt::Key_F1 :
-				grab.append("F1");
-			break;
 			case Qt::Key_F2 :
-				grab.append("F2");
-			break;
 			case Qt::Key_F3 :
-				grab.append("F3");
-			break;
 			case Qt::Key_F4 :
-				grab.append("F4");
-			break;
 			case Qt::Key_F5 :
-				grab.append("F5");
-			break;
 			case Qt::Key_F6 :
-				grab.append("F6");
-			break;
 			case Qt::Key_F7 :
-				grab.append("F7");
-			break;
 			case Qt::Key_F8 :
-				grab.append("F8");
-			break;
 			case Qt::Key_F9 :
-				grab.append("F9");
+			{
+				grab.append("F");
+				grab.append(ev->key()+1);
+			}
 			break;
 			case Qt::Key_F10 :
 				grab.append("F10");
@@ -319,6 +306,8 @@ public:
 		addHK(check_btn_hk, 7, "Проверка");
 		play_pause_btn_hk = new GrabLineEdit(this);
 		addHK(play_pause_btn_hk, 8, "Запуск/Пауза");
+		change_log_type_btn_hk = new GrabLineEdit(this);
+		addHK(change_log_type_btn_hk, 9, "Смена типа сообщений");
 
 		load();
 	}	
@@ -333,6 +322,7 @@ public:
 		op->set(ClientOptions::HK_DEBUG, debug_btn_hk->text());
 		op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
 		op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
+		op->set(ClientOptions::HK_CHANGE_LOG_TYPE, change_log_type_btn_hk->text());
 	}
 	void load()
 	{
@@ -345,10 +335,11 @@ public:
 		debug_btn_hk->setText(op->get(ClientOptions::HK_DEBUG).toString());
 		check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
 		play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
+		change_log_type_btn_hk->setText(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
 	}
 private:
 	QGridLayout* grid_layout;
-	void addHK(GrabLineEdit* btn_hk, int row, QString text="")
+	void addHK(GrabLineEdit* btn_hk, int row, QString text = "")
 	{
 		grid_layout->addWidget(new QLabel(text), row, 0);
 		grid_layout->addWidget(btn_hk, row, 1);
@@ -364,6 +355,7 @@ private:
 	GrabLineEdit* debug_btn_hk;
 	GrabLineEdit* check_btn_hk;
 	GrabLineEdit* play_pause_btn_hk;
+	GrabLineEdit* change_log_type_btn_hk;
 };
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)

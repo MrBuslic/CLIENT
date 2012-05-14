@@ -43,6 +43,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(HK_PLAY_PAUSE, "hotkeys/play_pause");
 	names_map.insert(HK_DEBUG, "hotkeys/debug");
 	names_map.insert(HK_CHECK, "hotkeys/check");
+	names_map.insert(HK_CHANGE_LOG_TYPE, "hotkeys/change_log_type");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -67,49 +68,59 @@ void ClientOptions::set(int ind, QVariant val)
 {
 	settings->setValue(names_map[ind],val);
 }
+
 void ClientOptions::sync()
 {
 	settings->sync();
 }
 
-void ClientOptions::makeDefaultConfig()
+void ClientOptions::make(int ind, QVariant val)
 {
+	QString key = names_map[ind];
+	if(!settings->contains(key) || default_values)
+		settings->setValue(key,val);
+}
+
+void ClientOptions::updateConfig(bool defaultValues)
+{
+	default_values = defaultValues;
 	QString app_path = QCoreApplication::applicationDirPath();
-	set(DB_PORT, 27018);
-	set(DB_COL_NAME, "logs");
-	set(DB_APP_PATH, app_path+"/MongoDB");
-	set(DB_PATH, app_path+"/MongoDB/data/db");
-	set(DB_NAME, "mkpa");
+	make(DB_PORT, 27018);
+	make(DB_COL_NAME, "logs");
+	make(DB_APP_PATH, app_path+"/MongoDB");
+	make(DB_PATH, app_path+"/MongoDB/data/db");
+	make(DB_NAME, "mkpa");
 
-	set(PROTOCOLS, app_path+"/Архив/Протоколы ИОК");
-	set(LOGS, app_path+"/Архив/Журнал и Протокол");
-	set(DV_STATUS, app_path+"/Архив/Состояния устройств");
-	set(PROCESSES, app_path+"/processes");
-	set(FIRST_SERVER_IP, "192.168.0.101");
-	set(SECOND_SERVER_IP, "192.168.0.201");
-	set(DIRECTIVES, app_path+"/Directives/directive.xml");
+	make(PROTOCOLS, app_path+"/Архив/Протоколы ИОК");
+	make(LOGS, app_path+"/Архив/Журнал и Протокол");
+	make(DV_STATUS, app_path+"/Архив/Состояния устройств");
+	make(PROCESSES, app_path+"/processes");
+	make(FIRST_SERVER_IP, "192.168.0.101");
+	make(SECOND_SERVER_IP, "192.168.0.201");
+	make(DIRECTIVES, app_path+"/Directives/directive.xml");
 
-	set(GR_OK_WORD_WRAP, true);
-	set(GR_RECENT_LIST_MAX, 100);
-	set(GR_CONFIRM_MSG, true);
+	make(GR_OK_WORD_WRAP, true);
+	make(GR_RECENT_LIST_MAX, 100);
+	make(GR_CONFIRM_MSG, true);
 
-	set(SYS_START_IMAGE_DEL, 50);
-	set(SYS_IOK_DEL, 50);
-	set(SYS_MON_DEL, 50);
-	set(SYS_LIMIT_VIRTUAL_ROWS, 1000);
-	set(SYS_WRITE_LOG_DEL, 30000);
-	set(SYS_WAIT_USER_DEL, 100);
-	set(SYS_EVENT_LOOP_DEL, 10);
-	set(SYS_SCROLL_DEL, 500);
+	make(SYS_START_IMAGE_DEL, 50);
+	make(SYS_IOK_DEL, 50);
+	make(SYS_MON_DEL, 50);
+	make(SYS_LIMIT_VIRTUAL_ROWS, 1000);
+	make(SYS_WRITE_LOG_DEL, 30000);
+	make(SYS_WAIT_USER_DEL, 100);
+	make(SYS_EVENT_LOOP_DEL, 10);
+	make(SYS_SCROLL_DEL, 500);
 
-	set(HK_EXE, "Ctrl+E");
-	set(HK_DEL, "Ctrl+D");
-	set(HK_ADD, "Ctrl+A");
-	set(HK_SAVE, "Ctrl+S");
-	set(HK_LOAD, "Ctrl+L");
-	set(HK_CLEAR, "Ctrl+R");
-	set(HK_PLAY_PAUSE, "Ctrl+P");
-	set(HK_DEBUG, "Shift+F5");
-	set(HK_CHECK, "Ctrl+H");
+	make(HK_EXE, "Ctrl+E");
+	make(HK_DEL, "Ctrl+D");
+	make(HK_ADD, "Ctrl+A");
+	make(HK_SAVE, "Ctrl+S");
+	make(HK_LOAD, "Ctrl+L");
+	make(HK_CLEAR, "Ctrl+R");
+	make(HK_PLAY_PAUSE, "Ctrl+P");
+	make(HK_DEBUG, "Shift+F5");
+	make(HK_CHECK, "Ctrl+H");
+	make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
 	sync();
 }

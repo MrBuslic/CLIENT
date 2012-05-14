@@ -182,7 +182,7 @@ public:
 	*	\brief Возвращает указатель на список сообщений
 	*	\return Указатель на список сообщений
 	*/
-	QListView* getLogsList(){return log_view;}
+	LogView* getLogsList(){return log_view;}
 	/**
 	 *	\brief Возвращает время задержки директивы
 	 *	\param row - номер строки в таблице очереди

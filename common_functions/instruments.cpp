@@ -359,6 +359,7 @@ QString instruments::fullPath(QString path)
 {
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
+
 /*QString instruments::unicodeStrFromConsole()
 {
 	std::string str;

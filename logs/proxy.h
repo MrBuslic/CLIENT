@@ -14,11 +14,7 @@ class MSortFilterProxyModel : public QSortFilterProxyModel
 
 public:
 	///Конструктор класса MSortFilterProxyModel
-	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent) ,
-													chf_settings(QCoreApplication::applicationDirPath()+"/chosen_filters.ini",QSettings::IniFormat)
-	{
-		chf_settings.setIniCodec("UTF-8");
-	}
+	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
 public slots:
 	/**
 	 * \brief Добавление нового фильтра
@@ -35,17 +31,6 @@ public slots:
 	 *	\return Успешность операции удаления фильтра
 	 */
 	bool removeFilter(const QString& fl);
-	/**
-	 * \brief Добавление нового фильтра в файл настроек
-	 *	\param fl - фильтр
-	 *	\param state - состояние фильтра(включающий/исключающий)
-	 */
-	void addFilterToSettings(const QString& fl,bool state);
-	/**
-	 *	\brief Удаление фильтра из файла настроек
-	 *	\param fl - фильтр
-	 */
-	void removeFilterFromSettings(const QString& fl);
 protected:
 	/**
 	 *	\brief Фильтрация данных
@@ -56,8 +41,6 @@ protected:
 	 */
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
-	///Файл настроек фильтров(содержит текущий список фильтров)
-	QSettings chf_settings;
 	//Список включающих фильтров
 	QStringList inc_filters;
 	//Список исключающих фильтров
