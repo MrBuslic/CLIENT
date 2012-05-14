@@ -47,7 +47,6 @@ void functionExit(qint64 scriptId, const QScriptValue & returnValue)
 	QString hh = info.functionName();
 	QString jj = ctx->toString();
 	QString jh = returnValue.toString();
-	QString jjf = "dsd";
 }
 private:
 	qint64 id_func;
