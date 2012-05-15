@@ -105,7 +105,7 @@ void DialogPage::finishComExec()
 
 void DialogPage::exe_btn_clicked()
 {	
-	setFocus();
+	setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 	executed = !executed;
 	if(!executed && (ui.getChosenModelCount() > 0))
 	{
@@ -178,6 +178,7 @@ void DialogPage::exe_btn_clicked()
 }
 void DialogPage::add_btn_clicked()
 {
+	setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 	if(!ui.getChosenModelCount())
 		commandQueue.clear();
 	CCommand* prc = new CCommand;

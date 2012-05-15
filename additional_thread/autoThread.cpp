@@ -175,7 +175,6 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	
 	QVariantList values;
 	QStringList show_values;
-	
 	//Чтение аргументов функции
 	////////////////////////////////////////////////////////////////////////
 	for(int i = 0; i < ctx->argumentCount(); ++i)

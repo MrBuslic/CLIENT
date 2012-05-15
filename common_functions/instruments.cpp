@@ -25,7 +25,7 @@ QString instruments::variantListToString(const QVariantList& list, bool hexforma
 	for(int i = 0; i < list.count(); ++i)
 	{
 		if(list.at(i).toList().count() > 0)
-			ret_str+=variantListToString(list.at(i).toList());
+			ret_str+=variantListToString(list.at(i).toList(), hexformat);
 		else
 		{
 			if(list.at(i).toMap().count() > 0)
