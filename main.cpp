@@ -37,8 +37,7 @@ int main(int argc, char *argv[])
 	}
 	settings->setIniCodec("UTF-8");
 	ClientOptions options = ClientOptions(settings);
-	if(need_make_config)
-		options.makeDefaultConfig();
+	options.updateConfig(need_make_config);
 
 	LOGSMODEL::Instance().setOptions(&options);
 	ITCObject::Instance().setOptions(&options);
@@ -203,10 +202,11 @@ int main(int argc, char *argv[])
 		LOGSMODEL::Instance().Init(QStringList());
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
+	//Создает описание функций для окна редактора
+	instruments::make_JSDescription();
 	////////////////////////////////////////////////////////////
 	
 	Q_INIT_RESOURCE(configdialog);
-
 	//Запуск главного окна приложения
 	////////////////////////////////////////////////////////////
 	ConfigDialog dialog(&options);
@@ -214,8 +214,7 @@ int main(int argc, char *argv[])
 	dialog.setWindowTitle(title);
 	////////////////////////////////////////////////////////////
 
-	//Создает описание функций для окна редактора
-	instruments::make_JSDescription();
+
 
 	//Запускаем приложение
 	int ret_exe = app.exec();

@@ -115,14 +115,15 @@ void AutoPage::finishComExec(bool stopped)
 	if(processQueue.isEmpty())
 		return;
 	
-	ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
+	int m = processQueue.count();
+	if(ec_ind < m)
+		ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
 
 	if(!executed)
 		return;
 
 	++ec_ind;
 
-	int m = processQueue.count();
 	if((ec_ind < m && m > 0) && !stopped)
 	{
 		ui.disableProcessTimeDelay(ec_ind);
@@ -175,7 +176,7 @@ void AutoPage::exe_btn_clicked()
 				ui.setProcessEnable(i);
 			}
 			ui.resetProcessStatus(0, processQueue.at(0)->time_delay);
-			ec_ind =0;
+			ec_ind = 0;
 		}
 		else
 			exeTimeChanged(ec_ind);
@@ -186,7 +187,7 @@ void AutoPage::exe_btn_clicked()
 			ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
 	}
 	
-	if(ui.getChosenModelCount()>0)
+	if(ui.getChosenModelCount() > 0)
 	{
 		update_timer->start(1000);
 		startExeProcess();
@@ -212,7 +213,7 @@ void AutoPage::exe_btn_clicked()
 void AutoPage::add_btn_clicked()
 {
 	QStringList proc_list = ui.addProcessToQueue();
-	for(int i=0; i<proc_list.count(); i+=2)
+	for(int i = 0; i<proc_list.count(); i+=2)
 		makeProcess(proc_list[i],proc_list[i+1]);
 }
 
@@ -223,7 +224,7 @@ void AutoPage::del_btn_clicked()
 		processQueue.removeAt(n);
 		ui.deleteProcessFromChosenModel(n);
 		
-		if((n==ec_ind) && executed)
+		if((n == ec_ind) && executed)
 		{
 			exe_timer->stop();
 			int m = processQueue.count();
@@ -231,7 +232,7 @@ void AutoPage::del_btn_clicked()
 				exe_timer->start(processQueue.at(ec_ind)->time_delay);
 			else
 			{
-				ec_ind =0;
+				ec_ind = 0;
 				ui.clearChosenModel();
 			}
 		}
@@ -247,7 +248,7 @@ void AutoPage::clear_btn_clicked()
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		ec_ind =0;
+		ec_ind = 0;
 		ui.clearChosenModel();
 		processQueue.clear();
 		emit specialButtonsStatusChanged(false);
@@ -311,11 +312,11 @@ void AutoPage::debugFile(QString fileName)
 	if(!errors.isEmpty())
 	{
 		QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(errors.join("\n"));
-		if(!instruments::showSimpleMsg("Предупреждение",msg))
+		if(!instruments::showSimpleMsg("Предупреждение", msg))
 		{
-			LOGSMODEL::Instance().addProtocol("Невозможна отладка файла " + fileName + "\nСинтаксические ошибки: ");
-			for(int j = 0; j < errors.count(); j++)
-				LOGSMODEL::Instance().addProtocol(fileName + " " + errors.at(j));
+			LOGSMODEL::Instance().addProtocol(QString("Невозможна отладка файла %1\nСинтаксические ошибки: ").arg(fileName));
+			foreach(QString err, errors)
+				LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(fileName).arg(err));
 			return;
 		}
 	}
@@ -362,18 +363,19 @@ void AutoPage::check_btn_clicked()
 	QStringList filesList;
 	QVariantMap filesWithErrors;
 	int n = processQueue.count();
-	if(n>0)
-		for(int i=0;i<n;i++)
+	if(n > 0)
+		for(int i = 0; i < n; ++i)
 			filesList.append(processQueue.at(i)->path);
 	else
 		filesList = ui.selectedProcessesInTree();
+
 	foreach(QString fileName,filesList)
 	{
 		QStringList errors = instruments::checkFile(fileName);
-		if(errors.count() != 0)
+		if(errors.count())
 			filesWithErrors.insert(fileName,errors);
 	}
-	if(filesWithErrors.count()>0)
+	if(filesWithErrors.count())
 	{
 		QMetaObject::invokeMethod(parent(), "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
 		QMetaObject::invokeMethod(parent(), "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
@@ -400,13 +402,13 @@ void AutoPage::setDebugStatus()
 }
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(line.contains("Ошибка")||line.contains("НЕ НОРМА")||line.contains("Нет доступа к серверу"))
+	if(line.contains("Ошибка") || line.contains("НЕ НОРМА") || line.contains("Нет доступа к серверу"))
 		isNormal = false;
 	dataListForProtocol.append(line);
 }
 void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
-	disconnect(&LOGSMODEL::Instance(),SIGNAL(protocolsLineAdded(QString)),this,SLOT(addLineToProtocolList(QString)));
+	disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
 	QString proc_start_dt = instruments::getCurDT();
 
@@ -440,7 +442,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	file.open(QIODevice::WriteOnly | QIODevice::Text);
 
 	while(dataListForProtocol.count() > 0)
-		file.write("\n"+dataListForProtocol.takeFirst().toUtf8());
+		file.write("\n" + dataListForProtocol.takeFirst().toUtf8());
 
 	file.close();
 	/////////////////////////////////////////////////////////////////////////////////////////////////

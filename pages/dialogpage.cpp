@@ -22,11 +22,10 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 	Loki::Field<1>(w_list.back()) = 2;
 	
 	exe_timer = new QTimer(this);
-	connect(exe_timer,SIGNAL(timeout()),this,SLOT(executionCommand()));
-
 	update_timer = new QTimer(this);
-	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
-	connect(&ITCObject::Instance(),SIGNAL(execFinishDM()),this,SLOT(finishComExec()));
+	connect(exe_timer,				SIGNAL(timeout()),		this, SLOT(executionCommand()));
+	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
+	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -39,7 +38,7 @@ bool DialogPage::makeEmptyCommand()
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	///Если директива успешна создалась добавить её в очередь, иначе очистить выделенную память
-	if(( prc->com != NULL) && !ui.getChosenModelCount())
+	if((prc->com != NULL) && !ui.getChosenModelCount())
 	{
  		commandQueue.clear();
 		commandQueue.push_back(prc);
@@ -76,9 +75,13 @@ void DialogPage::executionCommand()
 
 void DialogPage::finishComExec()
 {
-	ui.changeCommandstatus(ec_ind,false,commandQueue.at(ec_ind)->time_delay);
-	int m = commandQueue.count();
+	if(commandQueue.isEmpty())
+		return;
 	
+	int m = commandQueue.count();
+	if(ec_ind < m)
+		ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
+
 	if(!executed)
 		return;
 
@@ -166,7 +169,7 @@ void DialogPage::exe_btn_clicked()
 		else
 		{
 			executed = false;
-			QMessageBox::critical(0,"Ошибка исполнения директивы!","Директива не задана!",QMessageBox::Ok);
+			QMessageBox::critical(0, "Ошибка исполнения директивы!","Директива не задана!", QMessageBox::Ok);
 			return;
 		}
 	}
@@ -175,7 +178,7 @@ void DialogPage::exe_btn_clicked()
 }
 void DialogPage::add_btn_clicked()
 {
-	if(ui.getChosenModelCount()==0)
+	if(!ui.getChosenModelCount())
 		commandQueue.clear();
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
@@ -187,7 +190,7 @@ void DialogPage::add_btn_clicked()
 			prc->values = tmp_list;
 			prc->show_values = ui.getCommandShowValues();
 			ui.addCommandToQueue(ui.getCommand()->name);
-			prc->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(commandQueue.count()));
+			prc->time_delay = QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(commandQueue.count()));
 			commandQueue.push_back(prc);
 			return;
 		}
@@ -209,7 +212,7 @@ void DialogPage::del_btn_clicked()
 				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			else
 			{
-				ec_ind =0;
+				ec_ind = 0;
 				ui.clearChosenModel();
 			}
 		}
@@ -217,16 +220,17 @@ void DialogPage::del_btn_clicked()
 }
 void DialogPage::clear_btn_clicked()
 {
-	if(ui.getChosenModelCount()==0)
+	if(!ui.getChosenModelCount())
 		return;
 
 	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		ec_ind =0;
+		ec_ind = 0;
 		ui.clearChosenModel();
 		commandQueue.clear();
+
 		if(executed)
 		{
 			executed = false;
@@ -241,7 +245,7 @@ void DialogPage::save_btn_clicked()
 		QMessageBox::critical(0, "Ошибка", "Невозможно выполнить сохранение: отсутствуют директивы в очереди!", QMessageBox::Ok);
 	else
 	{
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", op->getPath(ClientOptions::CUR_DIALOG_PATH),"Командные файлы (*.mcf);;Файлы ИОК(*.js)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение командного файла", op->getPath(ClientOptions::CUR_DIALOG_PATH), "Командные файлы (*.mcf);;Файлы ИОК(*.js)");
 		op->setPath(ClientOptions::CUR_DIALOG_PATH, QFileInfo(fileName).absoluteDir().path());
 
 		if(fileName.right(2) == "js")
@@ -285,7 +289,7 @@ void DialogPage::load_btn_clicked()
 		ui.clearChosenModel();		
 
 		QSettings loads(fileName,QSettings::IniFormat,this);
-		op->setPath(ClientOptions::CUR_DIALOG_PATH,QFileInfo(fileName).absoluteDir().path());
+		op->setPath(ClientOptions::CUR_DIALOG_PATH, QFileInfo(fileName).absoluteDir().path());
 
 		QStringList keys = loads.allKeys();
 		for(int i = 0; i < keys.count(); ++i)
@@ -294,7 +298,7 @@ void DialogPage::load_btn_clicked()
 			QVariantMap time_and_values = loads.value(keys[i]).toMap();
 			prc->values = time_and_values.value("values").toList();
 			prc->show_values = time_and_values.value("show_values").toStringList();
-			int time = QTime(0,0,0,0).msecsTo(time_and_values.value("time").toTime());
+			int time = QTime(0, 0, 0, 0).msecsTo(time_and_values.value("time").toTime());
 			QString com_name = QString(keys[i]).remove(0, 1);
 			
 			prc->com = ui.find_command(com_name,ui.getModules());
@@ -339,14 +343,14 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 }
 void DialogPage::commandDataChange(QAbstractItemModel* model,const QModelIndex& index)
 {
-	if(commandQueue.count()>0)
+	if(commandQueue.count() > 0)
 	{
 		if(!ui.getChosenModelCount())
 		{
 			commandQueue[0]->values = ui.getCommandValues();
 			commandQueue[0]->show_values = ui.getCommandShowValues();
 		}
-		else if(currentEditCommandFromQueue>=0)
+		else if(currentEditCommandFromQueue >= 0)
 				{
 					commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
 					commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
@@ -364,7 +368,7 @@ void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 }
 void DialogPage::exeTimeChanged(int row)
 {	
-	commandQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
+	commandQueue[row]->time_delay = QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(row));
 }
 bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 {
@@ -383,7 +387,7 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 			return true;
 		}
 
-		if(ui.isFirstColumnElementFocused()&&(k_ev->key() == Qt::Key_Left))
+		if(ui.isFirstColumnElementFocused() && (k_ev->key() == Qt::Key_Left))
 		{
 			ui.setFocusToTree();
 			return true;
