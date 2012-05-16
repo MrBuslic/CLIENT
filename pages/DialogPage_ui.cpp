@@ -344,6 +344,8 @@ void DialogPage_ui::addCommandToQueue(QString name)
 void DialogPage_ui::deleteCommandFromChosenModel(int row)
 {
 	chosen_model->removeRow(row);
+	if(!chosen_model->rowCount())
+		name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
 }
 
 void DialogPage_ui::clearChosenModel()
@@ -406,7 +408,11 @@ void DialogPage_ui::colorForChosenEditingCommand(int row, bool editing)
 		name_lab->setText(name_lab->text() + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
 		brush.setColor(QColor(248,34,18));
 	}
-
+	else
+	{
+		name_lab->clear();
+		param_model->clear();
+	}
 	for(int i = 0; i < chosen_model->columnCount(); ++i)
 		chosen_model->item(row, i)->setBackground(brush);
 

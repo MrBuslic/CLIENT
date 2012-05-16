@@ -26,6 +26,13 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 	connect(exe_timer,				SIGNAL(timeout()),		this, SLOT(executionCommand()));
 	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
+	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
+}
+void DialogPage::clearCommandHighlighting()
+{
+	if(currentEditCommandFromQueue >= 0)
+		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
+	currentEditCommandFromQueue = -1;
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
@@ -50,22 +57,19 @@ bool DialogPage::makeEmptyCommand()
 void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
 	ui.modules_list_item_clicked(index);
-	if(currentEditCommandFromQueue >= 0)
-		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
-	currentEditCommandFromQueue = -1;
+	clearCommandHighlighting();
 }
 
 void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	ui.modules_list_item_doubleclicked(index);
-	if(currentEditCommandFromQueue >= 0)
-		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
-	currentEditCommandFromQueue = -1;
+	clearCommandHighlighting();
 }
 
 void DialogPage::executionCommand()
 {
 	exe_timer->stop();
+	update_timer->stop();
 	QStringList param_type_list;
 	CCommand prc = *commandQueue.at(ec_ind);
 	ui.changeCommandstatus(ec_ind, true, prc.time_delay);
@@ -77,24 +81,24 @@ void DialogPage::finishComExec()
 {
 	if(commandQueue.isEmpty())
 		return;
-	
+
 	int m = commandQueue.count();
 	if(ec_ind < m)
 		ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
-
+	
 	if(!executed)
 		return;
 
 	++ec_ind;
 
-	if((ec_ind < m) && (m > 0))
+	if((ec_ind < m) && (m > 0) && (currentEditCommandFromQueue != (ec_ind - 1)))
 	{	
 		ui.disableCommandTimeDelay(ec_ind);
+		update_timer->start();
 		exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 	}		
 	else
 	{
-		update_timer->stop();
 		ec_ind = 0;
 		ui.enableChosenModel();
 		executed = false;
@@ -145,6 +149,9 @@ void DialogPage::exe_btn_clicked()
 	
 	if(ui.getChosenModelCount() > 0)
 	{
+		if(currentEditCommandFromQueue > 0)
+			ec_ind = currentEditCommandFromQueue;
+
 		emit changeButtonsStatus(false);
 		ui.disableCommandTimeDelay(ec_ind);
 		update_timer->start(1000);
@@ -218,6 +225,8 @@ void DialogPage::del_btn_clicked()
 			}
 		}
 	}
+	if(!ui.getChosenModelCount())
+		currentEditCommandFromQueue = -1;
 }
 void DialogPage::clear_btn_clicked()
 {
@@ -231,6 +240,7 @@ void DialogPage::clear_btn_clicked()
 		ec_ind = 0;
 		ui.clearChosenModel();
 		commandQueue.clear();
+		currentEditCommandFromQueue = -1;
 
 		if(executed)
 		{

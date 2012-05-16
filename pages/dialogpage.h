@@ -57,6 +57,7 @@ signals:
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
+	void clearCommandHighlighting();
 	void shiftCommands(int old_ind, int new_ind);
 	void focusToTree(){ui.setFocusToTree();}
 	/**

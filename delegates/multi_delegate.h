@@ -5,6 +5,39 @@
 #include <QtGui>
 #include "../tmp/modcompar.h"
 
+
+class MyComboBox : public QComboBox
+{
+public:
+    MyComboBox(QWidget* parent = 0) : QComboBox(parent), search(""){}
+protected:
+    void keyPressEvent (QKeyEvent* e)
+    {
+        const QString text = e->text();
+		if (text.isEmpty() || (e->key() == Qt::Key_Enter-1))
+            QComboBox::keyPressEvent(e);
+        else
+        {
+            if(time.elapsed() > 3000)
+                search.clear();
+            search.append(text);
+            time.restart();
+            int cur_ind = findText(search, Qt::MatchStartsWith);
+            setCurrentIndex(cur_ind);
+            if(cur_ind == -1)
+                search.clear();
+        }
+    }
+    void focusOutEvent (QFocusEvent* e)
+    {
+        search.clear();
+        QComboBox::focusOutEvent(e);
+    }
+private:
+    QTime time;
+    QString search;
+};
+
 /**
  *!\class HexLineEdit
  *	\brief Реализация редактора целых чисел

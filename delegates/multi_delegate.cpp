@@ -61,7 +61,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->fix_values.count() || (params->at(i)->param_type == "булево"))
 	{
-		QComboBox *editor = new QComboBox(parent);
+		MyComboBox *editor = new MyComboBox(parent);
 		editor->setToolTip("Выберите значение из списка");
 		return editor;
 	}
@@ -164,13 +164,13 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->fix_values.count())
 	{
-		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		MyComboBox *combobox = static_cast<MyComboBox*>(editor);
 		combobox->insertItems(0,params->at(i)->fix_values);
 		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));
 	}
 	if(params->at(i)->param_type == "булево")
 	{
-		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		MyComboBox *combobox = static_cast<MyComboBox*>(editor);
 		combobox->insertItem(0, "Ложь");
 		combobox->insertItem(1, "Истина");
 		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));
@@ -218,7 +218,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	if(params->at(i)->fix_values.count()!=0)
 	{
-		QComboBox *comboBox = static_cast<QComboBox*>(editor);
+		MyComboBox *comboBox = static_cast<MyComboBox*>(editor);
 		QString tmp_str = comboBox->currentText();
 		//QStringList tmp_list = tmp_str.split(comboBox->getSplitter()); //Для мульти-комбобокса надо
 		/*if(tmp_list.count()==1)
@@ -231,7 +231,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	if(params->at(i)->param_type == "булево")
 	{
-		QComboBox* combobox = static_cast<QComboBox*>(editor);
+		MyComboBox* combobox = static_cast<MyComboBox*>(editor);
 		data->replace(index.row(),combobox->currentIndex()==1);
 		model->setData(index,combobox->currentText(),Qt::EditRole);
 		return emit changeData(model,index);
@@ -263,8 +263,8 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
 	int i = paramSingleMode ? paramIndex : index.row();
 	if(params->at(i)->fix_values.count())
 	{			
-		QComboBox *combobox = static_cast<QComboBox*>(editor);
-		combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+		MyComboBox *combobox = static_cast<MyComboBox*>(editor);
+		combobox->setSizeAdjustPolicy(MyComboBox::AdjustToContents);
 		combobox->setMinimumWidth(option.rect.width());
 	}
 	editor->setGeometry(option.rect);
