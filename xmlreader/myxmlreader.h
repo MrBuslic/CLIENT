@@ -16,6 +16,7 @@ public:
 	int getBitsCount(){return count;}
 	int getStartBitNum(){return bit;}
 	void setStartBitNum(int start_bit){bit=start_bit;}
+	QString getName(){return name;}
 private:
 	QString name;
 	int bit;

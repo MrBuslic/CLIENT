@@ -107,17 +107,13 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 
 void Logs_Model::saveLogsToFile()
 {
-	mutex.lock();
 	log_file->close();
 	log_file->open(QIODevice::Append | QIODevice::Text);
-	mutex.unlock();
 }
 void Logs_Model::saveProtocolsToFile()
 {
-	mutex.lock();
 	protocol_file->close();
 	protocol_file->open(QIODevice::Append | QIODevice::Text);
-	mutex.unlock();
 }
 void Logs_Model::setConsoleMode(bool enable)
 {
@@ -144,7 +140,7 @@ void Logs_Model::strToTestFile(QString str)
 }
 void Logs_Model::addLog(const QString& value)
 {
-	pause_mutex.lock();
+	//pause_mutex.lock();
 
 	if(!paused)
 		emit layoutAboutToBeChanged();
@@ -165,12 +161,12 @@ void Logs_Model::addLog(const QString& value)
 	if(!paused)
 		emit layoutChanged();
 
-	pause_mutex.unlock();
+	//pause_mutex.unlock();
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
 {
-	pause_mutex.lock();
+	//pause_mutex.lock();
 
 	if(!paused)
 		emit layoutAboutToBeChanged();
@@ -190,14 +186,12 @@ void Logs_Model::addLogList(QVariantList message_list)
 			{
 				QVariantList tmp_words_list = tmp_vals[3].toList();
 
-				for(int i = 0; i< tmp_words_list.count(); ++i)
+				for(int i = 0; i < tmp_words_list.count(); ++i)
 				{
 					int word = tmp_words_list[i].toInt();
-					QString decode_str = decodeSrvWord(addr,sub_addr,i,word,ok_word_wrap);
-					if(decode_str.isEmpty())
-						tmp_str += QString(" 0x") +QString("%1").arg(word,4,16,QChar('0')).toUpper();
-					else
-						tmp_str += QString("\n0x")+QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" - %1;").arg(decode_str);
+					QString decode_str = decodeSrvWord(addr, sub_addr, i + 1, word, ok_word_wrap);
+					tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
+								: QString("0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
 				}
 			}
 		}
@@ -217,12 +211,12 @@ void Logs_Model::addLogList(QVariantList message_list)
 	if(!paused)
 		emit layoutChanged();
 
-	pause_mutex.unlock();
+	//pause_mutex.unlock();
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
-	pause_mutex.lock();
+	//pause_mutex.lock();
 
 	if(!paused)
 		emit layoutAboutToBeChanged();
@@ -249,7 +243,7 @@ void Logs_Model::addProtocol(const QString& value)
 
 	emit protocolsLineAdded(value);
 
-	pause_mutex.unlock();
+	//pause_mutex.unlock();
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
@@ -358,7 +352,7 @@ int Logs_Model::getProtocolType()
 }
 void Logs_Model::setPause(bool _paused)
 {
-	pause_mutex.lock();
+	//pause_mutex.lock();
 	paused = _paused;
 	pause_logs.clear();
 	pause_protocols.clear();
@@ -367,7 +361,7 @@ void Logs_Model::setPause(bool _paused)
 
 	if(!paused)
 		reset();
-	pause_mutex.unlock();
+	//pause_mutex.unlock();
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
@@ -377,22 +371,22 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 
 	QString ret_str="";
 	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
-	std::bitset<16> bit_word(word);
+	//std::bitset<16> bit_word(word);
 	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
 	{
-		int key_val = 0;
-		int max_val = (i->getStartBitNum() + i->getBitsCount());
+		unsigned short key_val = word;
+		unsigned short max_val = (i->getStartBitNum() + i->getBitsCount());
 		if(max_val > 16)
 			return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
 
-		for(int j = i->getStartBitNum(); j < max_val; ++j)
-		{		
-			key_val <<= 1;
-			key_val |= (int)bit_word[j];
-		}
+		key_val = key_val <<  (15 - max_val);
+		key_val = key_val >> (15 - max_val + i->getStartBitNum());
+
 		QString str_val = i->getStrVal(key_val);
 		if(!str_val.isEmpty())
-			ret_str += QString("%1%2;").arg(str_val).arg(word_wrap ? "\n" : "");
+			ret_str += QString("%1;%2").arg(str_val).arg(word_wrap ? "\n\t" : " ");
+		else
+			ret_str += QString("%1 = %2;%3").arg(i->getName()).arg(key_val).arg(word_wrap ? "\n\t" : " ");
 	}
 	ret_str.chop(1);
 
