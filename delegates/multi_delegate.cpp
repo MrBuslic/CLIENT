@@ -6,14 +6,11 @@
 
 bool HexLineEdit::checkText()
 {
-	QRegExp rx("^[0][x].*");
-	int base; 
-	rx.exactMatch(text()) ? base =	16 : base = 10;
-	value = text().toInt(&isValid,base);
+	value = text().toInt(&isValid,0);
 	if(!isValid || (value < minVal) || (value > maxVal))
 	{
 		QString val = QString("0x%1").arg(minVal, 0, 16);
-		setText(val);//"0x" + QString::number(minVal,16));
+		setText(val);
 		QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных",QString("Ограничения: от %1 до 0x%2").arg(val).arg(maxVal, 0, 16));//"Ограничения: от 0x"+QString::number(minVal,16)+" до 0x"+QString::number(maxVal,16));
 		msg.setFont(instruments::firstFont());
 		msg.exec();
@@ -67,20 +64,16 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		QRegExp rx("^[0][x].*");
-		int base;
 		instruments::setKeyBoardLanguage("eng");
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(!params->at(i)->leftlimit.isEmpty())
 		{
-			rx.exactMatch(params->at(i)->leftlimit) ? base = 16 : base = 10;
-			int min_val = params->at(i)->leftlimit.toInt(0,base);
+			int min_val = params->at(i)->leftlimit.toInt(0, 0);
 			editor->setMinValue((params->at(i)->left_include) ? min_val : min_val + 1);
 		}
 		if(!params->at(i)->rightlimit.isEmpty())
 		{
-			base = rx.exactMatch(params->at(i)->rightlimit) ?  16 : 10;
-			int max_val = params->at(i)->rightlimit.toInt(0,base);
+			int max_val = params->at(i)->rightlimit.toInt(0, 0);
 			editor->setMaxValue((params->at(i)->right_include) ? max_val : max_val - 1);
 		}
 		return editor;
@@ -126,12 +119,9 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		return true;
 	if(type == "целое")
 	{
-		QRegExp rx("^[0][x].*");
 		foreach(QString val,values)
 		{
-			int base; 
-			rx.exactMatch(val) ? base =	16 : base = 10;
-			val.toInt(&isValid,base);
+			val.toInt(&isValid, 0);
 			if(!isValid)
 				break;
 		}

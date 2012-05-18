@@ -189,7 +189,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 				for(int i = 0; i < tmp_words_list.count(); ++i)
 				{
 					int word = tmp_words_list[i].toInt();
-					QString decode_str = decodeSrvWord(addr, sub_addr, i + 1, word, ok_word_wrap);
+					QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
 					tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
 								: QString("0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
 				}
@@ -371,7 +371,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 
 	QString ret_str="";
 	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
-	//std::bitset<16> bit_word(word);
+
 	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
 	{
 		unsigned short key_val = word;
