@@ -244,7 +244,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 
 	QString reg_limit =	(n != 3) ? "true" : ctx->argument(2).toString();
 
-	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\",\"%3\")").arg(text).arg(name).arg(reg_limit));
+	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\"%3)").arg(text).arg(name).arg((n != 3) ? "" : QString(",\"%1\"").arg(reg_limit)));
 	if(LOGSMODEL::Instance().isConsoleMode())
 	{
 		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
