@@ -87,7 +87,7 @@ QStringList instruments::checkFile(const QString& fileName)
 
     v_in.setCodec("utf-8");
 	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{devel: false, \"continue\": true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
+	QString option = "{devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
 	engine.globalObject().setProperty("my_program",in.readAll());
 	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 	QScriptValue val = engine.evaluate(program).toString();
@@ -205,13 +205,13 @@ bool instruments::checkCommandParams(const QVariantList& params)
 			break;
 		if(val.canConvert<QVariantList>())
 		{
-			if(val.toList().count()>0)
+			if(val.toList().count() > 0)
 				checkResult = checkCommandParams(val.toList());
 			else
 				return false;
 		}
 		else
-			checkResult = (val.toString()!="");
+			checkResult = (!val.toString().isEmpty());
 	}		
 	return checkResult;
 }
@@ -285,10 +285,10 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 {
 	QScriptValue result;
 	QVariantList tmp_list = val.toList();
-	if(tmp_list.count()>0)
+	if(tmp_list.count() > 0)
 	{
 		result = eng->newArray(tmp_list.count());
-		for(int i=0;i<tmp_list.count();i++)
+		for(int i = 0; i < tmp_list.count(); ++i)
 			result.setProperty(i,QVariantToScriptValue(tmp_list[i],eng));
 	}
 	else
