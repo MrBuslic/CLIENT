@@ -42,7 +42,7 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 void TableForDelegate::keyPressEvent(QKeyEvent * ev)
 {
 	int modifiers = ev->modifiers();
-	if((ev->key() == Qt::Key_Enter-1) && (modifiers & Qt::ControlModifier)) 
+	if(((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter)) && (modifiers & Qt::ControlModifier)) 
 		setReturnData();
 	if((ev->key() == Qt::Key_D) && (modifiers & Qt::ControlModifier))
 		removeRow();
