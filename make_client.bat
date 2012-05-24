@@ -1,10 +1,11 @@
 chcp 1251
-cd Server
-call make_tlb.bat %1 
+cd ServerSide\Build
+call build.bat %1 
 cd .. 
 qmake -tp vc 
 devenv /build %1 /project Client Client.vcxproj 
 mkdir Directives 
-copy /Y Server\TZ\WordParser\directives\directive.xml Directives\directive.xml 
+copy /Y ServerSide\Generator\result\xml\directive.xml Directives\directive.xml 
+copy /Y ServerSide\Generator\result\xml\devices_map.xml devices_msg.xml 
 mkdir doc\Операторы 
-xcopy /Y /I Server\TZ\WordParser\Операторы doc\Операторы
+xcopy /Y /I ServerSide\Generator\result\js\Операторы doc\Операторы

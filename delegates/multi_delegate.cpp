@@ -6,7 +6,7 @@
 
 bool HexLineEdit::checkText()
 {
-	value = text().toInt(&isValid,0);
+	value = text().toLongLong(&isValid,0);
 	if(!isValid || (value < minVal) || (value > maxVal))
 	{
 		QString val = QString("0x%1").arg(minVal, 0, 16);
@@ -68,12 +68,12 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(!params->at(i)->leftlimit.isEmpty())
 		{
-			int min_val = params->at(i)->leftlimit.toInt(0, 0);
+			long long min_val = params->at(i)->leftlimit.toLongLong(0, 0);
 			editor->setMinValue((params->at(i)->left_include) ? min_val : min_val + 1);
 		}
 		if(!params->at(i)->rightlimit.isEmpty())
 		{
-			int max_val = params->at(i)->rightlimit.toInt(0, 0);
+			long long max_val = params->at(i)->rightlimit.toLongLong(0, 0);
 			editor->setMaxValue((params->at(i)->right_include) ? max_val : max_val - 1);
 		}
 		return editor;

@@ -54,17 +54,17 @@ public:
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение
 	*/
-	void setMaxValue(int val){maxVal = val;}
+	void setMaxValue(long long val){maxVal = val;}
 	/**
 	*	\brief Установление минимального допустимого значения
 	*	\param val - минимально допустимое значение
 	*/
-	void setMinValue(int val){minVal = val;}
+	void setMinValue(long long val){minVal = val;}
 	/**
 	*	\brief Возврат текущего значения
 	*	\return Текущее значение
 	*/
-	int getValue()
+	long long getValue()
 	{
 		return value;
 	}
@@ -72,11 +72,11 @@ private:
 	///Флаг валидности введенных данных
 	bool isValid;
 	///Текущее значение
-	int value;
+	long long value;
 	///Максимально допустимое значение
-	int maxVal;
+	long long maxVal;
 	///Минимально допустимое значение
-	int minVal;
+	long long minVal;
 public slots:
 	/**
 	*	\brief Проверка введенных данных заданному шаблону
