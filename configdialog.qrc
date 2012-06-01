@@ -12,21 +12,21 @@
         <file>images/save.png</file>
         <file>images/editor.PNG</file>
         <file>images/splash.png</file>
-	  <file>images/check.png</file>	
-	  <file>images/find.png</file>
-	  <file>images/loading.gif</file>	
-	  <file>images/search.png</file>	
-	  <file>images/log_play.png</file>	
-	  <file>images/log_clear.png</file>	
-	  <file>images/log_pause.png</file>
-	  <file>images/log_save.png</file>
-	  <file>images/emergency_pop.png</file> 
-	  <file>images/emergency_push.png</file> 
-	  <file>images/journal.gif</file> 
-	  <file>images/jsfile.png</file> 
-	  <file>images/refresh.jpeg</file> 
-	  <file>images/include.jpeg</file> 
-	  <file>images/exclude.png</file>
-	  <file>images/options.png</file>
+        <file>images/check.png</file>
+        <file>images/find.png</file>
+        <file>images/search.png</file>
+        <file>images/log_play.png</file>
+        <file>images/log_clear.png</file>
+        <file>images/log_pause.png</file>
+        <file>images/log_save.png</file>
+        <file>images/emergency_pop.png</file>
+        <file>images/emergency_push.png</file>
+        <file>images/journal.gif</file>
+        <file>images/jsfile.png</file>
+        <file>images/refresh.png</file>
+        <file>images/include.png</file>
+        <file>images/exclude.png</file>
+        <file>images/options.png</file>
+        <file>images/loading.gif</file>
     </qresource>
 </RCC>
