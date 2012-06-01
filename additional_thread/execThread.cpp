@@ -34,7 +34,7 @@ void MyMsg::updateText()
 
 void DataStructure::setUserThreadMode(th_mode md)
 {
-	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == th_mode::AM) ? "автоматический" : "диалоговый" ));
+	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == AM) ? "автоматический" : "диалоговый" ));
 }
 
 void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values,bool _logging)
@@ -86,31 +86,31 @@ QVariant DataStructure::readRes()
 
 void DataStructure::updateModuleList()
 {
-	main_th.setMode(mth_exe_mode::UPDATE_MODULES_LIST);
+	main_th.setMode(UPDATE_MODULES_LIST);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
 void DataStructure::testModules()
 {
-	main_th.setMode(mth_exe_mode::TEST_MODULES);
+	main_th.setMode(TEST_MODULES);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
 void DataStructure::getModulesStatus()
 {
-	main_th.setMode(mth_exe_mode::QUERY_MODULES_STATUS);
+	main_th.setMode(QUERY_MODULES_STATUS);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
 void DataStructure::sendDepModules()
 {
-	main_th.setMode(mth_exe_mode::SET_DEP_MODULES);
+	main_th.setMode(SET_DEP_MODULES);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 
 void DataStructure::setConnectToServer()
 {
-	main_th.setMode(mth_exe_mode::CONNECT_SERVER);
+	main_th.setMode(CONNECT_SERVER);
 	SetEvent(ITCObject::Instance().mainThreadStartExe);
 }
 

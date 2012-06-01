@@ -159,12 +159,9 @@ void mainExecThread::run()
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору МКО..."));
-						if(flag = srv->connect_to_monitor())
-						{
-							ITCObject::Instance().setModules(srv->Modules());
-							ITCObject::Instance().setOptModules(srv->Modules());
-							ITCObject::Instance().setDepModules(srv->Modules());
-						}
+						ITCObject::Instance().setModules(srv->Modules());
+						ITCObject::Instance().setOptModules(srv->Modules());
+						ITCObject::Instance().setDepModules(srv->Modules());
 					}
 
 					if(!srv2->isNull())

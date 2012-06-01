@@ -102,10 +102,10 @@ public:
 			{
 				ModuleT t_module;
 				
-				for (int i=0; i<devices_list.count(); i++)
+				for (int j = 0; j < devices_list.count(); ++j)
 				{
 					ModuleDevice tmp_device;
-					QVariantList& tmp_list = devices_list.at(i).toList();
+					QVariantList& tmp_list = devices_list.at(j).toList();
 					tmp_device.dev_name = tmp_list.at(0).toString();
 					tmp_device.wanted_list = tmp_list.at(1).toStringList();
 					tmp_device.still_wanted_list = tmp_list.at(1).toStringList();

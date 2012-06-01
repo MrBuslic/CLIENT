@@ -8,11 +8,11 @@ MyLineEdit::MyLineEdit(QWidget *parent)
 MyLineEdit::~MyLineEdit()
 {}
 
-void MyLineEdit::mousePressEvent(QMouseEvent * e)
+/*void MyLineEdit::mousePressEvent(QMouseEvent * e)
 {
 	QLineEdit::mousePressEvent(e);
 	instruments::setKeyBoardLanguage("rus");
-}
+}*/
 
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {

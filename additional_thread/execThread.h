@@ -28,8 +28,8 @@ public:
 	{	
 		setFont(instruments::firstFont());
 		setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
-		continue_btn = new QPushButton("Продолжить",this);
 		reconnect_btn = new QPushButton("Переподключиться",this);
+		continue_btn = new QPushButton("Продолжить",this);
 		cancel_btn = new QPushButton("Выход из программы",this);
 		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
 		QVBoxLayout* main_layout = new QVBoxLayout;
@@ -43,12 +43,13 @@ public:
 		connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
 		connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
+		continue_btn->setFocus();
 	}
 public slots:
 	void continue_btn_clicked(){done(2);}
 private:
-	QPushButton* continue_btn;
 	QPushButton* reconnect_btn;
+	QPushButton* continue_btn;
 	QPushButton* cancel_btn;
 	QLabel* msg_label;
 };

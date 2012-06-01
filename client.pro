@@ -5,6 +5,7 @@ QT += script
 QT += gui
 QT += scripttools
 QT += sql
+QT += phonon
 
 CONFIG += qaxcontainer
 

@@ -19,11 +19,11 @@ void functionEntry(qint64 scriptId )
 {
 	if (scriptId != -1)
 	{
-		QScriptContextInfo* ctx = new QScriptContextInfo(engine()->currentContext());
-		QString hhh = QString::number(scriptId);
-		QString hhh2 = QString::number(ctx->scriptId());
-		id_func = scriptId;
-		engine();
+		QScriptContext* ctx = engine()->currentContext();
+		QScriptContextInfo info(ctx);
+		QString h = info.fileName();
+		QString hh = info.functionName();
+		QString jj = ctx->toString();
 	}
 
 		 //engine()->globalObject()
@@ -86,8 +86,6 @@ void AutoExecThread::run()
 	//Чтение списка счетчиков наработки
 	////////////////////////////////////////////////////////////////////////
 	IndicatorsReader ind_reader;
-	/*if(ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
-		indicators = ind_reader.getIndicators();*/
 
 	if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
 		LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
@@ -117,11 +115,9 @@ void AutoExecThread::run()
 			setEngine(&local_engine);
 
 		stopped = false;
-		mutex.lock();
 	
 		evaluateFile(ITCObject::Instance().getFilePath(), engine, true);
 
-		mutex.unlock();
 
 		emit execFinishAM(stopped);
 	}
@@ -236,7 +232,7 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	 */
 	if((n < 2) || (n > 3))
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВВЕСТИ: неверное количество входных параметров(%1 минимальное количество 2 без условия и 3 с условием)").arg(n));
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВВЕСТИ: неверное количество входных параметров(введено - %1, минимальное количество - 2 без условия и 3 с условием)").arg(n));
 		return false;  
 	}        
 	QString text = ctx->argument(0).toString();
@@ -284,7 +280,8 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
-	LOGSMODEL::Instance().addProtocol(instruments::QScriptValueToString(ctx->argument(0)));
+	//QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "addProtocol", Qt::DirectConnection, Q_ARG(QString,ctx->argument(0).toString()));
+	LOGSMODEL::Instance().addProtocol(instruments::QScriptValueToString(ctx->argument(0).toString()));
 	return QScriptValue();
 }
 
@@ -395,13 +392,9 @@ void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
-	mutex.lock();
-	
 	connectVarsToEngine(_engine);
-	
-	engine = _engine;
 
-	mutex.unlock();
+	engine = _engine;
 }
 
 QScriptValue AutoExecThread::readNestingLvl(QScriptContext* ctx, QScriptEngine*eng)

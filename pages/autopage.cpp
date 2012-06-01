@@ -4,7 +4,8 @@
 #include "../common_functions/instruments.h"
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
-	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), confirm_msg(true)
+	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
+	confirm_msg(true), parentForToastMsg(this)
 {
 	ui.setUpDialog(options);
 
@@ -29,9 +30,10 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(pa
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
-	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					 this, SLOT(finishComExec(bool)));
-	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				 this, SLOT(serverError(QString)));
-	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)), this, SLOT(inputValue(QString,QString,QString)));
+	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					 this,			   SLOT(finishComExec(bool)));
+	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				 this,			   SLOT(serverError(QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)), ui.inputDialog(), SLOT(start(QString,QString,QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(makeToastMsg(QString, QString)),		 this,			   SLOT(makeToastMsg(QString, QString)));
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -146,6 +148,9 @@ void AutoPage::exe_btn_clicked()
 	if(!executed)
 	{
 		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+		if(ui.inputDialog()->isVisible())
+			ui.interruptInputDialog();
+
 		exe_timer->stop();
 		update_timer->stop();
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
@@ -155,11 +160,11 @@ void AutoPage::exe_btn_clicked()
 		return;
 	}
 
-	if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
+	/*if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
 	{
 		executed = false;
 		return;
-	}
+	}*/
 	if(ec_ind != 0)
 	{
 		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
@@ -327,6 +332,8 @@ void AutoPage::debugFile(QString fileName)
 	deb.attachTo(&eng);
 	deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
 	addLogWindowToDebugger(&deb);
+	
+	parentForToastMsg = deb.standardWindow();
 
 	connect(&deb,					SIGNAL(restart()),				 this,										 SLOT(restartDebugger()));
 	connect(&deb,					SIGNAL(editor(QString)),		 this,										 SLOT(debuggerFileToEditor(QString)));
@@ -343,6 +350,7 @@ void AutoPage::debugFile(QString fileName)
 	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
 			
 	deb.detach();
+	parentForToastMsg = this;
 
 	makeAutoProtocolFile(fileName);
 	if(needRestart)
@@ -462,19 +470,17 @@ void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 
 	LOGSMODEL::Instance().insertDataToDB(query_str);
 }
+
 void AutoPage::updateTree()
 {
 	ui.load_logs_auto();
 }
+
 void AutoPage::serverError(const QString& error)
 {
 	update_timer->stop();
 	ui.serverErrorDialogInAutoMode(error);
 	update_timer->start();
-}
-void AutoPage::inputValue(const QString& text, const QString& name, const QString& reg_lim)
-{
-	ui.inputValueDialog(text,name,reg_lim);
 }
 
 void AutoPage::updateCommandDelayTime()
@@ -485,6 +491,7 @@ void AutoPage::updateCommandDelayTime()
 	else
 		update_timer->stop();
 }
+
 void AutoPage::exeTimeChanged(int row)
 {	
 	processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
@@ -493,7 +500,15 @@ void AutoPage::exeTimeChanged(int row)
 void AutoPage::shiftCommands(int old_ind, int new_ind)
 {
 	processQueue.insert(new_ind,processQueue[old_ind]);
+	
 	if(new_ind < old_ind)
 		++old_ind;
+
 	processQueue.removeAt(old_ind);
+}
+
+void AutoPage::makeToastMsg(QString device, QString state)
+{
+	MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
+	mtm->startShow(device, state);
 }

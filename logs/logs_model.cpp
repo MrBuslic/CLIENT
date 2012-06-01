@@ -140,36 +140,30 @@ void Logs_Model::strToTestFile(QString str)
 }
 void Logs_Model::addLog(const QString& value)
 {
-	//pause_mutex.lock();
-
-	if(!paused)
-		emit layoutAboutToBeChanged();
-
 	log_global_row_count++;
 	addedLogsCount++;
 	QString tmp_str(QString::number(log_global_row_count)+":  ");
+
+	if(!paused && protocolType == LOGS)
+		emit layoutAboutToBeChanged();
+
+	logs.append(tmp_str+value);
+	if(logs.count()>limitVirtualRows)
+		logs.removeFirst();
+	
+	if(!paused && protocolType == LOGS)
+		emit layoutChanged();
+	
 	log_file->write(QString(tmp_str+value+"\n").toUtf8());
 	if(addedLogsCount==limitVirtualRows)
 	{
 		addedLogsCount =0;
 		saveLogsToFile();
 	}
-	logs.append(tmp_str+value);
-	if(logs.count()>limitVirtualRows)
-		logs.removeFirst();
-	
-	if(!paused)
-		emit layoutChanged();
-
-	//pause_mutex.unlock();
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
 {
-	//pause_mutex.lock();
-
-	if(!paused)
-		emit layoutAboutToBeChanged();
 	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 	{
 		bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
@@ -197,53 +191,54 @@ void Logs_Model::addLogList(QVariantList message_list)
 		}
 		else
 			tmp_str += itr->toString();
+
 		log_file->write(QString(tmp_str+"\n").toUtf8());
 		if(addedLogsCount == limitVirtualRows)
 		{
 			addedLogsCount = 0;
 			saveLogsToFile();
 		}
+		
+		if(!paused && protocolType == LOGS)
+			emit layoutAboutToBeChanged();
 
 		logs.append(tmp_str);
 		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
+		
+		if(!paused && protocolType == LOGS)
+			emit layoutChanged();
 	}
-	if(!paused)
-		emit layoutChanged();
-
-	//pause_mutex.unlock();
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
-	//pause_mutex.lock();
-
-	if(!paused)
-		emit layoutAboutToBeChanged();
-
 	protocol_global_row_count++;
 	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
 	addedProtocolsCount++;
 	QString line = QString("%1%2\n").arg(tmp_str).arg(value);
 	if(consoleMode)
 		LOGSMODEL::Instance().strToTestFile(line);
+
+	if(!paused && protocolType == PROTOCOLS)
+		emit layoutAboutToBeChanged();
+
+	protocols.append(tmp_str+value);
+
+	if(protocols.count() > limitVirtualRows)
+		protocols.removeFirst();
+	
+	if(!paused && protocolType == PROTOCOLS)
+		emit layoutChanged();
+
 	protocol_file->write(line.toUtf8());
 	if(addedProtocolsCount==limitVirtualRows)
 	{
 		addedProtocolsCount = 0;
 		saveProtocolsToFile();
 	}
-	protocols.append(tmp_str+value);
-
-	if(protocols.count()>limitVirtualRows)
-		protocols.removeFirst();
-	
-	if(!paused)
-		emit layoutChanged();
 
 	emit protocolsLineAdded(value);
-
-	//pause_mutex.unlock();
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
@@ -352,7 +347,6 @@ int Logs_Model::getProtocolType()
 }
 void Logs_Model::setPause(bool _paused)
 {
-	//pause_mutex.lock();
 	paused = _paused;
 	pause_logs.clear();
 	pause_protocols.clear();
@@ -361,7 +355,6 @@ void Logs_Model::setPause(bool _paused)
 
 	if(!paused)
 		reset();
-	//pause_mutex.unlock();
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
@@ -379,8 +372,8 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 		if(max_val > 16)
 			return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
 
-		key_val = key_val <<  (15 - max_val);
-		key_val = key_val >> (15 - max_val + i->getStartBitNum());
+		key_val = key_val <<  (16 - max_val);
+		key_val = key_val >> (16 - max_val + i->getStartBitNum());
 
 		QString str_val = i->getStrVal(key_val);
 		if(!str_val.isEmpty())

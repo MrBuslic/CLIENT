@@ -4,7 +4,7 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
-InDialog::InDialog(QString text, QString _name, QString _reg_limit, QWidget *parent):QDialog(parent),name(_name),reg_limit(_reg_limit)
+InDialog::InDialog(QWidget *parent): QWidget(parent)
 {
 	setWindowTitle("Ввод значения переменной");
 	setWindowFlags(Qt::SubWindow);
@@ -13,29 +13,54 @@ InDialog::InDialog(QString text, QString _name, QString _reg_limit, QWidget *par
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 	confirm_btn = new QPushButton("Подтвердить");
+	
 	value_field = new QLineEdit(this);
-
-	v_layout->addWidget(new QLabel(text,this));
+	discr_lab = new QLabel();
+	v_layout->addWidget(discr_lab);
 	v_layout->addWidget(value_field);
 	v_layout->addWidget(confirm_btn);
 
 	connect(value_field,SIGNAL(textChanged(QString)),this,SLOT(returnTextColor()));
 	connect(confirm_btn,SIGNAL(clicked()),this,SLOT(checkValue()));
+	
+	confirm_btn->grabShortcut(QKeySequence("Ctrl + M"));
 }
+void InDialog::finish() 
+{
+	ITCObject::Instance().writeRes(value_field->text());
+
+	(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
+	close();
+}
+
+void InDialog::keyPressEvent(QKeyEvent * ev)
+{
+	if((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter)) 
+		checkValue();
+
+	QWidget::keyPressEvent(ev);
+}
+
+void InDialog::start(QString text, QString _name, QString _reg_limit)
+{
+	value_field->clear();
+	discr_lab->setText(text);
+	name = _name;
+	reg_limit = _reg_limit;
+	show();
+}
+
 void InDialog::returnTextColor()
 {
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::black);
 	value_field->setPalette(pal);
 }
-QString InDialog::getValue()
-{
-	return value_field->text();
-}
 
 void InDialog::checkValue()
 {
-	if(reg_limit=="0")
-		return accept();
+	if(reg_limit == "0")
+		finish();
+
 	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
 	QScriptEngine eng;
 	QString text = value_field->text();
@@ -44,7 +69,7 @@ void InDialog::checkValue()
 		text = instruments::displayString(text);
 
 	eng.evaluate(QString("var %1 = %2;\n").arg(name).arg(text));
-	eng.evaluate(reg_limit).toBool() ? accept() : value_field->setPalette(pal);
+	eng.evaluate(reg_limit).toBool() ? finish() : value_field->setPalette(pal);
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
@@ -161,9 +186,14 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	pageLayout->addLayout(horizontalLayout);
 	pageLayout->addLayout(horizontalLayout_3);
 	pageLayout->addLayout(horizontalLayout_4);
+	
 	chosen_table->setItemDelegateForColumn(0,new TimeEditDelegate(host_widget));
+
 	load_logs_auto();
 	load_recent_list();
+
+	in_dial = new InDialog();
+
 	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w, SLOT(updateHotKeys()));
 	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)), host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(process_tree, SIGNAL(clicked(QModelIndex)), host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -453,16 +483,6 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
 
 	controlDialog->exec();
-}
-void AutoPage_ui::inputValueDialog(const QString& text, const QString& name, const QString& reg_lim)
-{
-	InDialog in_dial(text,name,reg_lim);
-	in_dial.exec();
-	ITCObject::Instance().writeRes(in_dial.getValue());
-	if(ITCObject::Instance().getAutoExecThread().isDebug())
-		ITCObject::Instance().getAutoExecThread().userDialogClosed();
-	else
-		SetEvent(ITCObject::Instance().inputDataEvent);
 }
 
 QTime AutoPage_ui::getTimeDelay(int row)

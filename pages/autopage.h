@@ -51,6 +51,7 @@ private:
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 	void addLogWindowToDebugger(QScriptEngineDebugger* _debugger);
 	void debugFile(QString fileName);
+	QWidget* parentForToastMsg;
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
@@ -63,6 +64,7 @@ signals:
 	void changeExeBtnStatus(bool status);
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	void makeToastMsg(QString device, QString state);
 	void shiftCommands(int old_ind, int new_ind);
 	/**
 	*	\brief Запуск отладчика занова
@@ -90,14 +92,6 @@ public slots:
 	*	\param error - сообщение об ошибке
 	*/
 	void serverError(const QString& error);
-	/**
-	*	\brief Обработка сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим)
-	*	Выдает диалоговое окно для ввода данных
-	*	\param text - информация о вводимом параметре
-	*	\param name - имя параметра
-	*	\param reg_limit - ограничения для параметра (задается в виде мини программы понятной МИИПу)
-	*/
-	void inputValue(const QString& text, const QString& name, const QString& reg_lim);
 	/**
 	*	\brief Создает объект процесса и добавляет его в очередь процессов
 	*	\param name - сокращенное имя командного файла(без расширения)

@@ -19,7 +19,6 @@ typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
-
 /**
  *!\class AutoExecThread
  *	\brief Поток ИКФ

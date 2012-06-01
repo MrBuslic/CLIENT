@@ -199,7 +199,7 @@ private:
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QString col_name;
-	QMutex pause_mutex;
+	QMutex mutex;
 	QString test_path;
 	bool consoleMode;
 	QString db_addr;

@@ -209,6 +209,8 @@ void DialogPage::del_btn_clicked()
 {
 	foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 	{
+		if(n == currentEditCommandFromQueue)
+			clearCommandHighlighting();
 		commandQueue.removeAt(n);
 		ui.deleteCommandFromChosenModel(n);
 		if((n == ec_ind) && executed)

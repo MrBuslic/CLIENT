@@ -44,7 +44,8 @@ protected:
 			int row = rowAt(ev->pos().y());
 			int old_row = ev->mimeData()->text().toInt();
 			int prev_row = old_row;
-
+			if(row == -1)
+				row = model()->rowCount() - 2;
 			if(prev_row > row)
 				++prev_row;
 			else
@@ -72,14 +73,16 @@ protected:
         if((ev->type() == QEvent::MouseButtonPress) && (m_ev->button() == Qt::RightButton))
         {
             int row = rowAt(m_ev->pos().y());
+			if(row != -1)
+			{
+				QMimeData *mimeData = new QMimeData;
+				mimeData->setText(QString::number(row));
 
-            QMimeData *mimeData = new QMimeData;
-            mimeData->setText(QString::number(row));
+				QDrag *drag = new QDrag(this);
 
-            QDrag *drag = new QDrag(this);
-
-            drag->setMimeData(mimeData);
-            drag->exec(Qt::CopyAction | Qt::MoveAction, Qt::CopyAction);
+				drag->setMimeData(mimeData);
+				drag->exec(Qt::CopyAction | Qt::MoveAction, Qt::CopyAction);
+			}
             return false;
         }
         return QTableView::eventFilter(obj, ev);

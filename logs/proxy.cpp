@@ -8,6 +8,8 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 	int exc_count = exc_filters.count();
 	if(!inc_count && !exc_count)
 		return true;
+	if(sourceModel()->rowCount() < sourceRow + 1)
+		return false;
 	QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
 	
 	bool inc_filter_result = !inc_count;

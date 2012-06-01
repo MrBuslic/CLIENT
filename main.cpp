@@ -9,7 +9,6 @@
 #include <boost/program_options.hpp>
 #include "scriptExecutor.h"
 #include "client_options.h"
-
 int main(int argc, char *argv[])
 {
 
@@ -134,19 +133,20 @@ int main(int argc, char *argv[])
 
 
 	QString err_str = "";
+	bool directives_err = false;
 	if(!XMLReader::Instance().openFile(fileName, err_str))
 	{
-		QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив!", err_str, QMessageBox::Ok);
+		QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив! \nВозможно задан неправильный путь к файлу.", err_str, QMessageBox::Ok);
 		msg.setFont(instruments::firstFont());
 		msg.exec();
-		return 0;
+		directives_err = true;
 	}
 	//Установка отображения начального состояния устройств
 
 	MKPASTATE::Instance().defaultData();
 
 	//В локальном режиме исполнение запрещено
-	if(!vm.count("local"))
+	if(!vm.count("local") && !directives_err)
 	{
 		//Отображение подключения сервера
 		/////////////////////////////////////////////////////
@@ -167,6 +167,7 @@ int main(int argc, char *argv[])
 		//Попытка подключения к серверам и ожидание ответа
 		//////////////////////////////////////////////////////
 		ITCObject::Instance().setConnectToServer();
+
 		int start_image_delay = options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt();
 		while(!ITCObject::Instance().isConnectedToServer())
 		{
@@ -176,7 +177,7 @@ int main(int argc, char *argv[])
 				return 0;
 		}
 		//////////////////////////////////////////////////////
-
+		img.stopSound();
 		img.close();
 
 		bool has_devices = ITCObject::Instance().hasDevices();
@@ -212,6 +213,8 @@ int main(int argc, char *argv[])
 	ConfigDialog dialog(&options);
 	dialog.showMaximized();
 	dialog.setWindowTitle(title);
+	if(directives_err)
+		dialog.toPage(confdlg_ui::OPTIONS_PAGE);
 	////////////////////////////////////////////////////////////
 
 

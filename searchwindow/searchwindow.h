@@ -21,7 +21,7 @@ protected:
 	 *	\brief Переключаение раскладки клавиатуры на русский язык по любому событию мышки
 	 *	\param e - событие мышки
 	 */
-	virtual void mousePressEvent (QMouseEvent * e);
+	//virtual void mousePressEvent (QMouseEvent * e);
 };
 enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8};
 /**

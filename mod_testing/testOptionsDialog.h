@@ -65,13 +65,13 @@ public:
 		v_list.clear();
 		for(MODULE_LIST::const_iterator itr = m_list.begin(); itr != m_list.end(); itr++)
 		{
-			QVariantList m_list;
-			m_list.push_back(itr.key());
+			QVariantList tmp_list;
+			tmp_list.push_back(itr.key());
 			QVariantList h_list;
 			QHashToQVariantList(itr.value().assigned_modules, h_list);
-			m_list.push_back(QVariant(h_list));
+			tmp_list.push_back(QVariant(h_list));
 
-			v_list.push_back(QVariant(m_list));
+			v_list.push_back(QVariant(tmp_list));
 		}
 	}
 	int QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)

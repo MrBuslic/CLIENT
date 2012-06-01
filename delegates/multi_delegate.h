@@ -14,7 +14,6 @@ protected:
     void keyPressEvent (QKeyEvent* e)
     {
         const QString text = e->text();
-		int ff = e->key();
 		if (text.isEmpty() || (e->key() == Qt::Key_Return) || (e->key() == Qt::Key_Enter))
             QComboBox::keyPressEvent(e);
         else

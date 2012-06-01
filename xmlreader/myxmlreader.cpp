@@ -15,7 +15,7 @@ QString BitStrVal::getStrVal(int bit_val)
 void BitStrVal::setVal(int bit_val, QString str)
 {
 	int tmp_size = QString::number(bit_val,2).count();
-	if(count<tmp_size)
+	if(count < tmp_size)
 		count = tmp_size;
 	vals.insert(bit_val,str);
 }
@@ -263,8 +263,10 @@ bool IndicatorsReader::read(QString fileName)
 				indicators.insert(name,functions);
 			}
 		}
+		file.close();
 		return !xml.error();
 	}
+	file.close();
 	return false;
 }
 DeviceMsgReader::DeviceMsgReader() : indexes_count(3)

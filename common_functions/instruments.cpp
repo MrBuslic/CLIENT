@@ -228,13 +228,13 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 	return !(msg.exec());
 }
 
-void instruments::setKeyBoardLanguage(QString lng)
+/*void instruments::setKeyBoardLanguage(QString lng)
 {
 	if(lng.toUpper()=="RUS")
 		ActivateKeyboardLayout(LoadKeyboardLayoutA("00000419", KLF_ACTIVATE),0);
 	else
 		ActivateKeyboardLayout(LoadKeyboardLayoutA("00000409", KLF_ACTIVATE),0);
-}
+}*/
 
 void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 {

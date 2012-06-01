@@ -99,7 +99,7 @@ namespace instruments{
 	*	\brief Смена раскладки клавиатуры
 	*	\param lng - язык раскладки ("RUS" - русский, остальное - английский)
 	*/
-	void setKeyBoardLanguage(QString lng);
+	//void setKeyBoardLanguage(QString lng);
 	/**
 	*	\brief Задание картинки элемента дерева фильтров
 	*	Выставляется картинка отвечающая новому состоянию

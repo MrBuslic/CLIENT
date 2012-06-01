@@ -17,16 +17,13 @@
  *!\class InDialog
  *	\brief Диалоговое окно ввода окно для ввода данных
  */
-class InDialog : public QDialog
+class InDialog : public QWidget
 {
 	Q_OBJECT
 public:
 	///Конструктор класса InDialog
-	InDialog(QString text,QString _val_name,QString _reg_limit,QWidget* parent=0);
-	/**
-	*	\brief Возврат данных введенным пользователем
-	*/
-	QString getValue();
+	InDialog(QWidget* parent=0);
+	void finish();
 private:
 	///Настройка палитры поля ввода
 	QPalette pal;
@@ -38,7 +35,17 @@ private:
 	QString name;
 	///Строка ограничения допустимых значений для переменной(параметра),задается в виде мини программы понятной МИИПу
 	QString reg_limit;
+	QLabel* discr_lab;
+protected:
+	void keyPressEvent(QKeyEvent * ev);
 public slots:
+	/**
+	*	\brief Отображение ввода переменной окна
+	*	\param text- описание
+	*	\param _name - имя переменной
+	*	\param _reg_limit - алгоритм проверки валидности введенной перменной
+	*/
+	void start(QString text, QString _name, QString _reg_limit);
 	/**
 	*	\brief Проверка данных введенным пользователем
 	*/
@@ -125,13 +132,6 @@ public:
 	*/
 	void serverErrorDialogInAutoMode(QString error);
 	/**
-	*	\brief	Создает диалоговое окно для ввода данных
-	*	\param text - информация о вводимом параметре
-	*	\param name - имя параметра
-	*	\param reg_lim - ограничения для параметра (задается в виде мини программы понятной МИИПу)
-	*/
-	void inputValueDialog(const QString& text, const QString& name, const QString& reg_lim);
-	/**
 	*	\brief Добавление протокола,последнего выполненого процесса, в список ИОК 
 	*	\param processPath - полное имя процесса
 	*	\param protocolName - имя протокола
@@ -204,7 +204,16 @@ public:
 	Process* findProcessByPath(QString processPath);
 	enum Roles {InPathRole = Qt::UserRole+1};
 	enum DataTypes {DIR = 0, JSFILE, LOG};
+	const QWidget* inputDialog()
+	{
+		return static_cast<QWidget*>(in_dial);
+	}
+	void interruptInputDialog()
+	{
+		in_dial->finish();
+	}
 private:
+	InDialog* in_dial;
 	const ClientOptions* op;
 	QSettings tmp_settings;
 	///Обновление дерева

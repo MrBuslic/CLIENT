@@ -64,7 +64,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	if(params->at(i)->param_type == "целое")
 	{
-		instruments::setKeyBoardLanguage("eng");
+		//instruments::setKeyBoardLanguage("eng");
 		HexLineEdit* editor = new HexLineEdit(parent);
 		if(!params->at(i)->leftlimit.isEmpty())
 		{
@@ -154,6 +154,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	if(params->at(i)->fix_values.count())
 	{
+		//instruments::setKeyBoardLanguage("rus");
 		MyComboBox *combobox = static_cast<MyComboBox*>(editor);
 		combobox->insertItems(0,params->at(i)->fix_values);
 		return combobox->setCurrentIndex(combobox->findText(index.data().toString()));

@@ -17,26 +17,31 @@ MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
 	label->setFont(font);
 	setWindowOpacity(1);
 	updateTimer = new QTimer();
-	connect(updateTimer,SIGNAL(timeout()),this,SLOT(updateOpacity()));
+	connect(updateTimer, SIGNAL(timeout()), this, SLOT(updateOpacity()));
 	h_layout->addWidget(grb);
 	h_layout->setMargin(0);
 	h_layout2->addWidget(label);
+	setAttribute(Qt::WA_DeleteOnClose);
 }
 void MyToastMsg::startShow(QString device,QString state)
 {
-	updateTimer->stop();
-	close();
 	opacity = 1.0;
 	label->setText("Устройство: "+device+"\nCостояние: "+state);
-	int x = QApplication::desktop()->width()/2-label->width()/2;
-	move(QPoint(x,0));
+	int x = QApplication::desktop()->width()/2 - label->width()/2;
+	move(QPoint(x, 0));
 	show();
 	updateTimer->start(50);
 }
 void MyToastMsg::updateOpacity()
 {
-	opacity-=0.025;
-	(opacity<=0) ? close() :	setWindowOpacity(opacity);
+	opacity -= 0.025;
+	if(opacity <= 0)
+	{
+		updateTimer->stop();
+		close();
+	}
+	else
+		setWindowOpacity(opacity);
 }
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
@@ -59,6 +64,4 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     test_btn = new QPushButton("Протестировать МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна тестирования устройств МКПА.");
     verticalLayout->addWidget(test_btn);
-	MyToastMsg* mtm = new MyToastMsg(this);
-	connect(&ITCObject::Instance(),SIGNAL(makeToastMsg(QString,QString)),mtm,SLOT(startShow(QString,QString)));
 }

@@ -73,7 +73,7 @@ LogWindow::LogWindow(LogView* _logview,QWidget* _parent): QGroupBox(_parent), lo
 	tb->setToolTip("Смена режима вывода сообщений.");
 	tb->insertTab(Logs_Model::LOGS, "Журнал");
 	tb->insertTab(Logs_Model::PROTOCOLS, "Протокол");
-	tb->setCurrentIndex(1);
+	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
 	QGroupBox* grb = new QGroupBox();
 
 	QHBoxLayout* h_layout2 = new QHBoxLayout(grb);
@@ -171,7 +171,7 @@ Log_Widget::Log_Widget(LogView* logsList): QGroupBox(logsList)
 	filter_tree->setToolTip("Список фильтров. При двойном нажатии на элемент списка\nвыпадает меню с дополнительной настройкой фильтра.");
 
 	combo = new QComboBox();
-	combo->addItem(QIcon(":images/include.jpeg"),"Включая");
+	combo->addItem(QIcon(":images/include.png"),"Включая");
 	combo->addItem(QIcon(":images/exclude.png"),"Исключая");
 	combo->setToolTip("Меню дополнительной настройки текущего выбранного фильтра.");
 

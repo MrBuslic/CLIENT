@@ -475,9 +475,9 @@ bool EditorPage_ui::doFind(QString text,bool from_start)
 	if(from_start||(flags&FR_FROMSTART))
 		start_pos = 0;
 	return getCurrentTextEditor()->findFirst(text,
-												 flags&FR_Flags::FR_REGEXP,
+												 flags&FR_REGEXP,
 												 true,
-												 flags&FR_Flags::FR_WHOLEWORD,
+												 flags&FR_WHOLEWORD,
 												 true,
 												 true,start_pos,start_pos);
 }

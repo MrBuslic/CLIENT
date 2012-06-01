@@ -120,7 +120,7 @@ QPushButton* confdlg_ui::getEmergencyButton()
 }
 int confdlg_ui::findPageIndex(const QString& text)
 {
-	for(int i=0;i<contentsWidget->count();i++)
+	for(int i = 0; i < contentsWidget->count(); ++i)
 		if(contentsWidget->item(i)->text() == text)
 			return i;
 	return 0;
