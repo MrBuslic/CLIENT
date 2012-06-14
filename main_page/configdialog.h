@@ -17,7 +17,7 @@ class ConfigDialog : public QWidget
 public:
 	///Конструктор класса ConfigDialog
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
-	~ConfigDialog();
+	//~ConfigDialog(); //вызывает heap coruption .. да что за бред-то
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 protected:

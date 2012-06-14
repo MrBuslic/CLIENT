@@ -7,6 +7,7 @@
 #include <QGraphicsDropShadowEffect>
 
 namespace instruments{
+	QString QVariantToString(const QVariant& val, bool hexformat);
 	/**
 	*	\brief Перевод массива в строку
 	*	\param list - массив данных
@@ -133,12 +134,6 @@ namespace instruments{
 	*	\return Данные в формате скрипта
 	*/
 	QScriptValue QVariantToScriptValue(QVariant val,QScriptEngine* eng);
-	/**
-	*	\brief Перевод значения в формате скрипта в строку
-	*	\param val - данные
-	*	\return Переведенное в строку значение
-	*/
-	QString QScriptValueToString(QScriptValue val);
 	/**
 	*	\brief Перевод значения в формате скрипта в строку
 	*	\param val - данные

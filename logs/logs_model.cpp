@@ -1,7 +1,8 @@
 #include "logs_model.h"
 #include "../MKPA_state.h"
 
-Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCount(0),
+Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),
+										addedLogsCount(0),
 										addedProtocolsCount(0),
 										paused(false),protocol_global_row_count(0),
 										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
@@ -9,7 +10,8 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),addedLogsCo
 										protocolType(PROTOCOLS),
 										start_date_time(QDateTime::currentDateTime()),
 										consoleMode(false),
-										ch_filter_name("chosen_filters")
+										ch_filter_name("chosen_filters"),
+										db_is_connected(false)
 
 {
 	DeviceMsgReader device_msg_reader;
@@ -409,7 +411,8 @@ void Logs_Model::statusChangeToFile(const QString& time)
 
 void Logs_Model::Init(QStringList db_servers)
 {	
-	if(db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers))//todo Параметры в настроечный файл
+	db_is_connected = db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers);
+	if(db_is_connected)//todo Параметры в настроечный файл
 	{
 		if(!db->hasCollection(col_name))
 			db->createCollection(col_name);

@@ -11,18 +11,42 @@
 
 QString instruments::displayString(const QString& str, bool hexformat)
 {	
-	if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) || QRegExp("^\\[.*\\]$").exactMatch(str))
+	if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
+	   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
 		return str;
 	bool isValid = false;
 	int int_val = str.toInt(&isValid);
-	return (isValid) ? (hexformat ? "0x"+QString::number(int_val,16).toUpper() : str) : ("\""+str+"\"");
+	return (isValid) ? (hexformat ? "0x"+QString::number(int_val, 16).toUpper() : str) : ("\""+str+"\"");
 }
+
+QString instruments::QVariantToString(const QVariant& val, bool hexformat)
+{
+	QVariantList list = val.toList();
+	if(list.count() > 0)
+		return instruments::variantListToString(list, hexformat);
+	else
+	{
+		if(val.toMap().count() > 0)
+		{
+			return QString("[%1,%2]").arg(val.toMap().keys().at(0))
+									 .arg((list.count() > 0) 
+										? variantListToString(list, hexformat) 
+										: val.toMap().values().at(0).toString()
+										);
+		}
+		else
+			return displayString(val.toString(), hexformat);
+	}
+};
 
 QString instruments::variantListToString(const QVariantList& list, bool hexformat)
 {
 	QString ret_str;
 	ret_str="[";
-	for(int i = 0; i < list.count(); ++i)
+	for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
+		ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat));
+
+	/*for(int i = 0; i < list.count(); ++i)
 	{
 		if(list.at(i).toList().count() > 0)
 			ret_str+=variantListToString(list.at(i).toList(), hexformat);
@@ -40,11 +64,11 @@ QString instruments::variantListToString(const QVariantList& list, bool hexforma
 				ret_str += displayString(list[i].toString(), hexformat);
 		}
 		ret_str+=",";
-	}
+	}*/
 	if(list.count() > 0)
 		ret_str.chop(1);
-	ret_str += "]";
-	return ret_str;
+
+	return (ret_str + "]");
 };
 
 QVariantList instruments::MapToList(const QVariantMap& m_map)
@@ -326,26 +350,6 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
 	effect->setColor(Qt::white);
 	effect->setOffset(0,0);
 	return effect;
-}
-
-QString instruments::QScriptValueToString(QScriptValue val)
-{
-	if(val.isArray())
-		return instruments::variantListToString(val.toVariant().toList(), true);
-	else
-	{
-		QString ret_val = val.toString();
-		if(val.isNumber())
-		{
-			bool isValid;
-			int int_val = ret_val.toInt(&isValid);
-			if(isValid)
-				return "0x"+QString::number(int_val,16).toUpper();
-		}
-		if(val.isString())
-			return "\""+ret_val+"\"";
-		return ret_val;
-	}
 }
 
 QString instruments::getCurDT()

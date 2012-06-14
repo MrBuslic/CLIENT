@@ -21,8 +21,9 @@ class AutoPage: public base_page
 public:
 	///Конструктор класса AutoPage
 	AutoPage(const ClientOptions* options, QWidget* parent=0);
-	~AutoPage(){}
+	//~AutoPage(){}
 private:
+	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 	const ClientOptions* op;
 	bool needRestart;
 	///Подтверждение выполнения команды
@@ -33,10 +34,12 @@ private:
 	bool isNormal;
 	///Текущий индекс ИКФ
 	int ec_ind;
+	int increment;
 	///Список сообщений протокола за время исполнения одного командного файла
 	QStringList dataListForProtocol;
 	///Очередь процессов на исполнение
 	QList<boost::shared_ptr<CProcess> > processQueue;
+	//QList<boost::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
 	///Таймер запуска исполнения процессов
@@ -64,6 +67,7 @@ signals:
 	void changeExeBtnStatus(bool status);
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	void makeChoiceDlg(QString text, QStringList vals);
 	void makeToastMsg(QString device, QString state);
 	void shiftCommands(int old_ind, int new_ind);
 	/**

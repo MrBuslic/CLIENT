@@ -452,6 +452,7 @@ signals:
 	*	\param Msg - сообщение о результатах тестирования
 	*/
 	void testRes(QString module, QString device, QString Msg);
+	void chooseValue(const QString& text,const QStringList& vals);
 };
 
 

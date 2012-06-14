@@ -47,6 +47,17 @@ private slots:
 	void validate();
 };
 
+class ROMCBKLoader : public QPushButton
+{
+	Q_OBJECT
+public:
+	ROMCBKLoader(QString out_path, QWidget* parent=0);
+private slots:
+	void load();
+private:
+	QString path;
+};
+
 /**
  *!\class AutoPage
  *	\brief Механизм управления страницей автоматического режима

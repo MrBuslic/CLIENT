@@ -3,7 +3,6 @@
 
 #include "base_page.h"
 #include "DialogPage_ui.h"
-#include "../client_options.h"
 
 /**
  *!\class DialogPage
@@ -18,13 +17,16 @@ public:
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 	const ClientOptions* op;
+	bool alone_command;
 	///Подтверждение выполнения команды
 	bool confirm_msg;
 	///Флаг исполнения
 	bool executed;
 	///Текущий индекс исполняемой директивы
 	int ec_ind;
+	int increment;
 	///Текущий индекс редактируемой комманды(из очереди)
 	int currentEditCommandFromQueue;
 	///Очередь директив на исполнение
@@ -38,9 +40,8 @@ private:
 	/**
 	*	\brief Функция создания пустой директивы
 	*	Параметры директивы доступны для редактирования в таблице.
-	*	Если очередь пуста, директива добавляется в очередь(но не в таблицу очереди)
 	*/
-	bool makeEmptyCommand();
+	bool makeEmptyCommand(CCommand& command);
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопок "Сохранить", "Загрузить"
@@ -57,6 +58,7 @@ signals:
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
+	//void chosenTableCheckStateChanged();
 	void clearCommandHighlighting();
 	void shiftCommands(int old_ind, int new_ind);
 	void focusToTree(){ui.setFocusToTree();}
@@ -99,7 +101,7 @@ public slots:
 	/**
 	*	\brief Функция исполнения директивы
 	*/
-	void executionCommand();
+	void executionCommand(CCommand* command = NULL);
 	/**
 	*	\brief Функция сохранения очереди директив
 	*/
@@ -127,6 +129,7 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_clicked(const QModelIndex &index);
+	//void table_item_clicked(const QModelIndex& index);
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент дерева модулей
 	*	\param index - ссылка на индекс в модели средства отображения

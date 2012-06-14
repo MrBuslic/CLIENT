@@ -223,6 +223,13 @@ public:
 	*/
 	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine*eng);
 	/**
+	*	\brief Оператор множественного выбора
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue chooseVal(QScriptContext* ctx, QScriptEngine*eng);
+	/**
 	*	\brief Исполнение командного файла МИИПом
 	*	\param fileName - имя файла
 	*/

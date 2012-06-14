@@ -5,7 +5,6 @@ QT += script
 QT += gui
 QT += scripttools
 QT += sql
-QT += phonon
 
 CONFIG += qaxcontainer
 
@@ -22,7 +21,7 @@ HEADERS  = 	AppServer.h \
 			additional_thread/execThread.h \
 			additional_thread/autoThread.h \
 			additional_thread/mainThread.h \
-			startimage.h \
+			start_image/startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
 			mod_testing/init_dialog.h \
@@ -59,7 +58,9 @@ HEADERS  = 	AppServer.h \
 			DBMS/DBMClass.h \
 			common_widgets/rowDDTableView.h \
 			scriptExecutor.h \
-			client_options.h
+			client_options.h \
+			common_widgets/QtCheckHeaderView.h \
+			start_image/QProgressIndicator.h
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -96,7 +97,10 @@ SOURCES  = 	main.cpp \
 			pages/ArchivePage_ui.cpp \
 			DBMS/DBMClass.cpp \
 			../mongodb/client/mongo_client_lib.cpp \
-			client_options.cpp
+			client_options.cpp \
+			common_widgets/QtCheckHeaderView.cpp \
+			start_image/QProgressIndicator.cpp \
+			common_widgets/rowDDTableView.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

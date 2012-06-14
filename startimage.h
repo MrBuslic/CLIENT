@@ -6,6 +6,7 @@
 #include "additional_thread/execThread.h"
 #include <phonon\audiooutput.h>
 #include <phonon\mediaobject.h>
+#include "QProgressIndicator.h"
 /**
  *!\class MyLoadImage
  *	\brief Стартовое окно ожидая подключения к серверу

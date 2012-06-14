@@ -3,6 +3,26 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
+ROMCBKLoader::ROMCBKLoader(QString out_path, QWidget* parent) : QPushButton(parent), path(out_path)
+{
+	setText("Запись файла образа СПО ЦБК");
+	connect(this, SIGNAL(clicked()), this, SLOT(load()));
+}
+void ROMCBKLoader::load()
+{
+	QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", QCoreApplication::applicationDirPath(), "Образы (*.rom)");
+	CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
+	DWORD dw = GetLastError();
+	if(dw != 0)
+	{
+		LPVOID lpMsgBuf = NULL;
+		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL);
+		QString err_msg = QString("Ошибка копирования файла образа: %1").arg(QString().fromStdWString((LPCTSTR)lpMsgBuf));
+		QMessageBox::critical(0,"Операция копирования прервана", err_msg);
+		LOGSMODEL::Instance().addProtocol(err_msg);
+	}
+}
+
 MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
     QHBoxLayout* h_layout = new QHBoxLayout(this);
@@ -103,12 +123,14 @@ public:
 		db_path_dial = new MyPathEditor("Состояния устройств");
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
+		load_rom_btn = new ROMCBKLoader(QString("\\\\%1/rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), this);
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(db_path_dial);
+		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
@@ -132,6 +154,7 @@ private:
 	MyPathEditor* prot_path_dial;
 	MyPathEditor* logs_path_dial;
 	MyPathEditor* db_path_dial;
+	ROMCBKLoader* load_rom_btn;
 };
 
 class DataBaseOptions: public MyOptions
@@ -375,7 +398,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 
 	pageLayout->addWidget(tab_w);
 	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
-	pageLayout->addItem(new QSpacerItem(1,80,QSizePolicy::Minimum,QSizePolicy::Expanding));
+	pageLayout->addItem(new QSpacerItem(1, 80, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
@@ -383,7 +406,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 
 void OptionsPage::saveAllOptions()
 {
-	for(int i=0; i<tab_w->count(); ++i)
+	for(int i = 0, end = tab_w->count(); i < end; ++i)
 		static_cast<MyOptions*>(tab_w->widget(i))->save();
 
 	emit hotkeysChanged();
@@ -391,6 +414,7 @@ void OptionsPage::saveAllOptions()
 
 void OptionsPage::updateAllOptions()
 {
-	for(int i=0; i<tab_w->count(); ++i)
+	for(int i = 0, end = tab_w->count(); i < end; ++i)
 		static_cast<MyOptions*>(tab_w->widget(i))->load();
 }
+

@@ -66,6 +66,9 @@ public:
 	///Конструктор класса AutoPage_ui
 	AutoPage_ui(QWidget* host);
 	~AutoPage_ui();
+	void saveRecentList();
+	void commandIsMissed(int row);
+	QList<int> getCheckedRows();
 	/**
 	*	\brief Разблокирование текущего процесса, если его выполнение еще не началось
 	*	\param row - номер строки в таблице очереди

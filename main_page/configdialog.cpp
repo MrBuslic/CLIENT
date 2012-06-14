@@ -24,9 +24,9 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 	
 	ITCObject::Instance().getModulesStatus();
 }
-ConfigDialog::~ConfigDialog()
+/*ConfigDialog::~ConfigDialog()
 {
-}
+}*/
 
 void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previous)
 {

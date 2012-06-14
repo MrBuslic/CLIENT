@@ -77,6 +77,7 @@ void AutoExecThread::run()
 	fs_map.insert("ПРЕОБРАЗОВАТЬ",	AutoExecThread::convertTime);
 	fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		AutoExecThread::storeVars);
+	fs_map.insert("ВЫБРАТЬ",		AutoExecThread::chooseVal);
 
 	//Ждем окончания чтения XML с директивами и получаем список директив
 	////////////////////////////////////////////////////////////////////////
@@ -173,10 +174,11 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 	QStringList show_values;
 	//Чтение аргументов функции
 	////////////////////////////////////////////////////////////////////////
-	for(int i = 0; i < ctx->argumentCount(); ++i)
+	for(int i = 0, end = ctx->argumentCount(); i < end; ++i)
 	{
-		values << ctx->argument(i).toVariant();
-		show_values << instruments::QScriptValueToString(ctx->argument(i));
+		QVariant val = ctx->argument(i).toVariant();
+		values << val;
+		show_values << instruments::QVariantToString(val, true);
 	}
 	////////////////////////////////////////////////////////////////////////
 
@@ -281,7 +283,7 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
 	//QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "addProtocol", Qt::DirectConnection, Q_ARG(QString,ctx->argument(0).toString()));
-	LOGSMODEL::Instance().addProtocol(instruments::QScriptValueToString(ctx->argument(0).toString()));
+	LOGSMODEL::Instance().addProtocol(instruments::QVariantToString(ctx->argument(0).toVariant(), true));
 	return QScriptValue();
 }
 
@@ -531,7 +533,7 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		{
 			QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
 			eng->globalObject().setProperty(name,sc_val);
-			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QScriptValueToString(sc_val));
+			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -567,7 +569,7 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 		else
 		{
 			ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());
-			param_values+=QString("%1 = %2,").arg(name).arg(instruments::QScriptValueToString(sc_val));
+			param_values+=QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -577,6 +579,43 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
 	}
 	return true;
+}
+
+QScriptValue AutoExecThread::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
+{
+	short n = ctx->argumentCount();
+
+	if(n != 2)
+	{
+		errorToProtocol(n, 2, "ВЫБРАТЬ");
+		return false;  
+	}        
+	QString text = ctx->argument(0).toString();
+	QVariantList vals = ctx->argument(1).toVariant().toList();
+	QStringList str_vals;
+
+	for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+		str_vals.push_back(instruments::QVariantToString(*itr,true));
+
+
+	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВЫБРАТЬ(\"%1\",%2)").arg(text).arg(instruments::variantListToString(vals,true)));
+	if(LOGSMODEL::Instance().isConsoleMode())
+	{
+		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора множественного выбора в консольном режиме");
+		return false;
+	}
+	/* Вызов окна ввода данных и ожидание ввода данных пользователем.
+	 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
+	 */
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals));
+	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	int ind = ITCObject::Instance().readRes().toInt();
+
+	LOGSMODEL::Instance().addProtocol("Было выбрано " + str_vals[ind]);
+	
+	return instruments::QVariantToScriptValue(vals[ind], eng);
 }
 
 QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)

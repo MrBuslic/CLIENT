@@ -1,7 +1,7 @@
 #include <QApplication>
 #include "main_page/configdialog.h"
 #include "mod_testing/init_dialog.h"
-#include "startimage.h"
+#include "start_image/startimage.h"
 #include "tmp/modcompar.h"
 #include "additional_thread/execThread.h"
 #include "xmlreader/myxmlreader.h"
@@ -177,7 +177,6 @@ int main(int argc, char *argv[])
 				return 0;
 		}
 		//////////////////////////////////////////////////////
-		img.stopSound();
 		img.close();
 
 		bool has_devices = ITCObject::Instance().hasDevices();
@@ -231,6 +230,5 @@ int main(int argc, char *argv[])
 		QApplication::processEvents();
 	}
 	////////////////////////////////////////////////////////////
-
 	return ret_exe;
 }

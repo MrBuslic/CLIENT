@@ -108,11 +108,18 @@ public:
 	}
 	QList<DBFileInfo> getDBFiles(QString query="{}")
 	{
-		return db->getFiles(col_name, query);
+		if(db_is_connected)
+			return db->getFiles(col_name, query);
+		else
+		{
+			addProtocol("Отсутствует подключение к базе данных");
+			return QList<DBFileInfo>();
+		}
 	}
 	void logFileIsDownLoaded(QString fileName)
 	{
-		db->fileDownLoaded(fileName);
+		if(db_is_connected)
+			db->fileDownLoaded(fileName);
 	}
 	DBFileInfo getFileInfo(QString fileName)
 	{
@@ -188,13 +195,15 @@ public slots:
 	}
 	void insertDataToDB(QString query)
 	{
-		db->insertData(col_name, query);
+		if(db_is_connected)
+			db->insertData(col_name, query);
 	}
 	QString getDBColName()
 	{
 		return col_name;
 	}
 private:
+	bool db_is_connected;
 	const QString ch_filter_name;
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 

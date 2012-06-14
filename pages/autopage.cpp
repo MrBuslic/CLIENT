@@ -5,7 +5,7 @@
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), parentForToastMsg(this)
+	confirm_msg(true), parentForToastMsg(this), increment(0)
 {
 	ui.setUpDialog(options);
 
@@ -30,10 +30,11 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(pa
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
-	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					 this,			   SLOT(finishComExec(bool)));
-	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				 this,			   SLOT(serverError(QString)));
-	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)), ui.inputDialog(), SLOT(start(QString,QString,QString)));
-	connect(&ITCObject::Instance(),						SIGNAL(makeToastMsg(QString, QString)),		 this,			   SLOT(makeToastMsg(QString, QString)));
+	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					  this,				SLOT(finishComExec(bool)));
+	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				  this,				SLOT(serverError(QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(makeToastMsg(QString, QString)),		  this,				SLOT(makeToastMsg(QString, QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList)),	  this,				SLOT(makeChoiceDlg(QString, QStringList)));
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -59,7 +60,7 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 	ui.recent_list_item_clicked(index);
 }
 
-void AutoPage::makeProcess(QString name,QString path)
+void AutoPage::makeProcess(QString name, QString path)
 {
 	boost::shared_ptr<CProcess> cproc(new CProcess);
 	cproc->name = name;
@@ -77,19 +78,21 @@ void AutoPage::startExeProcess()
 	ITCObject::Instance().setFilePath("");
 	
 	emit changeExeBtnStatus(true);
+	update_timer->start(1000);
 	exe_timer->start(processQueue.at(0)->time_delay);
 }
 
 void AutoPage::executionFile()
 {
 	exe_timer->stop();
+	update_timer->stop();
 	connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
-	isNormal =true;
-
-	QString filePath = processQueue.at(ec_ind)->path;
+	isNormal = true;
+	CProcess prc = *processQueue.at(ec_ind).get();
+	QString filePath = prc.path;
 	if(ui.getChosenModelCount() > 0)
-		ui.changeCommandstatus(ec_ind, true, processQueue.at(ec_ind)->time_delay);
+		ui.changeCommandstatus(ec_ind, true, prc.time_delay);
 		
 	ITCObject::Instance().setFilePath(filePath);
 
@@ -115,29 +118,39 @@ void AutoPage::finishComExec(bool stopped)
 		makeAutoProtocolFile(ITCObject::Instance().getFilePath());
 	
 	if(processQueue.isEmpty())
-		return;
+		return ui.saveRecentList();
 	
 	int m = processQueue.count();
 	if(ec_ind < m)
 		ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
 
 	if(!executed)
-		return;
+		return ui.saveRecentList();
 
-	++ec_ind;
+	int prev_ind = ec_ind;
+	++increment;
+	ec_ind = getCurrentCommandIndex();
 
-	if((ec_ind < m && m > 0) && !stopped)
+	if((ec_ind > 0) && (ec_ind < m) && (m > 0) && !stopped)
 	{
+		for(int i = prev_ind + 1; i < ec_ind; ++i)
+		{
+			ui.commandIsMissed(i);
+			ui.disableProcessTimeDelay(i);
+		}
 		ui.disableProcessTimeDelay(ec_ind);
-		exe_timer->start(processQueue.at(ec_ind)->time_delay);
+
+		update_timer->start(1000);
+		exe_timer->start(processQueue.at(prev_ind)->time_delay);
 	}
 	else
 	{
-		update_timer->stop();
+		//update_timer->stop();
+		increment = 0;
 		ui.enableChosenModel();
-		ec_ind = 0;
 		executed = false;
 		emit changeExeBtnStatus(false);
+		ui.saveRecentList();
 	}
 }
 
@@ -145,6 +158,9 @@ void AutoPage::exe_btn_clicked()
 {	
 	ITCObject::Instance().getAutoExecThread().setDebug(false);
 	executed = !executed;
+	QList<int> checked_rows;
+	ec_ind = getCurrentCommandIndex(checked_rows);
+
 	if(!executed)
 	{
 		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
@@ -160,40 +176,46 @@ void AutoPage::exe_btn_clicked()
 		return;
 	}
 
-	/*if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
+	if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
 	{
 		executed = false;
 		return;
-	}*/
-	if(ec_ind != 0)
+	}
+	if(checked_rows.count())
 	{
-		if(!instruments::showSimpleMsg("Выполнение директивы","Не все директивы были выполнены.\nВы хотите продолжить?"))
+		if(increment > 0)
 		{
-			update_timer->stop();
-			/* Сброс статуса процесса при запуске очереди заново.
-			 * у всех процессов выполненных до последнего восстанавливается время и выставляется статус "В очереди".
-			 * Для первого процесса время и статус выставляются отдельно в процессе повторного запуска очереди.
-			 * Текущий индекс ИКФ выставляется в сбрасывается
-			 */
-			for(int i = 1; i <= ec_ind; ++i)
+			if(!instruments::showSimpleMsg("Выполнение ИОК","Не все ИОКи были выполнены.\nВы хотите продолжить?"))
 			{
-				ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
-				ui.setProcessEnable(i);
+				update_timer->stop();
+				/* Сброс статуса процесса при запуске очереди заново.
+				 * у всех процессов выполненных до последнего восстанавливается время и выставляется статус "В очереди".
+				 * Для первого процесса время и статус выставляются отдельно в процессе повторного запуска очереди.
+				 * Текущий индекс ИКФ выставляется в сбрасывается
+				 */
+				for(int i = 1; i <= ec_ind; ++i)
+				{
+					ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
+					ui.setProcessEnable(i);
+				}
+				ui.resetProcessStatus(0, processQueue.at(0)->time_delay);
+				ec_ind = 0;
 			}
-			ui.resetProcessStatus(0, processQueue.at(0)->time_delay);
-			ec_ind = 0;
+			else
+				exeTimeChanged(ec_ind);
 		}
 		else
-			exeTimeChanged(ec_ind);
-	}
-	else
-	{
-		for(int i = 0; i < ui.getChosenModelCount(); ++i)
-			ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
-	}
-	
-	if(ui.getChosenModelCount() > 0)
-	{
+		{
+			for(int i = 0; i < ui.getChosenModelCount(); ++i)
+				ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
+
+			for(int i = 0; i < ec_ind;++i)
+			{
+				ui.commandIsMissed(i);
+				ui.disableProcessTimeDelay(i);
+			}
+		}
+
 		update_timer->start(1000);
 		startExeProcess();
 	}
@@ -201,24 +223,26 @@ void AutoPage::exe_btn_clicked()
 	{
 		if(ui.selectedProcessesInTree().count() > 0)
 		{
+			ec_ind = 0;
+			increment = 0;
 			add_btn_clicked();
 			update_timer->start(1000);
 			startExeProcess();
 		}
 		else
 		{
-			QMessageBox::critical(0,"Ошибка исполнения!","ИОК не задано!");
 			executed = false;
+			QMessageBox msg(QMessageBox::Critical,"Ошибка исполнения!","ИОК не задано!");
+			msg.setFont(instruments::firstFont());
+			msg.exec();
 		}
 	}
 }
 
-
-
 void AutoPage::add_btn_clicked()
 {
 	QStringList proc_list = ui.addProcessToQueue();
-	for(int i = 0; i<proc_list.count(); i+=2)
+	for(int i = 0, end = proc_list.count(); i < end; i+=2)
 		makeProcess(proc_list[i],proc_list[i+1]);
 }
 
@@ -231,13 +255,15 @@ void AutoPage::del_btn_clicked()
 		
 		if((n == ec_ind) && executed)
 		{
+			++increment;
+			ec_ind = getCurrentCommandIndex();
 			exe_timer->stop();
 			int m = processQueue.count();
 			if((++ec_ind < m) && m > 0)
 				exe_timer->start(processQueue.at(ec_ind)->time_delay);
 			else
 			{
-				ec_ind = 0;
+				increment = 0;
 				ui.clearChosenModel();
 			}
 		}
@@ -253,10 +279,11 @@ void AutoPage::clear_btn_clicked()
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		ec_ind = 0;
+		increment = 0;
 		ui.clearChosenModel();
 		processQueue.clear();
 		emit specialButtonsStatusChanged(false);
+
 		if(executed)
 		{
 			ITCObject::Instance().getAutoExecThread().stopEvaluate();
@@ -486,10 +513,7 @@ void AutoPage::serverError(const QString& error)
 void AutoPage::updateCommandDelayTime()
 {
 	int m = processQueue.count();
-	if((m > 0) && (ec_ind < m))
-		ui.updateTime(ec_ind);
-	else
-		update_timer->stop();
+	((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
 }
 
 void AutoPage::exeTimeChanged(int row)
@@ -511,4 +535,25 @@ void AutoPage::makeToastMsg(QString device, QString state)
 {
 	MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
 	mtm->startShow(device, state);
+}
+
+int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
+{
+	ind_list = ui.getCheckedRows();
+	return (ind_list.count() > increment) ? ind_list[increment] : -1;
+}
+
+void AutoPage::makeChoiceDlg(QString text, QStringList vals)
+{
+	QMessageBox msg(QMessageBox::Information,"Выберите значение",text);
+	msg.setFont(instruments::firstFont());
+	for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+	{
+		QPushButton* btn = new QPushButton(*itr);
+		btn->setProperty("my_btn_role", itr - begin);
+		msg.addButton(btn,QMessageBox::AcceptRole);
+	}
+	msg.exec();
+	ITCObject::Instance().writeRes(msg.clickedButton()->property("my_btn_role").toInt());
+	(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
 }

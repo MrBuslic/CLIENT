@@ -62,7 +62,7 @@ public:
 	 *	\brief Добавление директивы в таблицу очереди
 	 *	\param name - имя директивы
 	 */
-	void addCommandToQueue(QString name);
+	void addCommandToQueue(QString name, Qt::CheckState checked = Qt::Checked);
 	 /**
 	 *	\brief Удаление команды из таблицы очереди
 	 *	\param row - номер строки в таблице очереди
@@ -83,6 +83,7 @@ public:
 	 *	\param row - номер строки в таблице очереди
 	 */
 	QTime getTimeDelay(int row);
+	void commandIsMissed(int row);
 	 /**
 	 *	\brief Изменение статуса директивы
  	 *	\param row - номер строки в таблице очереди
@@ -184,7 +185,10 @@ public:
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
 	void colorForChosenEditingCommand(int row, bool editing = false);
+	QList<int> getCheckedRows();
 private:
+	QStandardItem* main_checkbox;
+	int rowsChecked;
 	const ClientOptions* op;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
