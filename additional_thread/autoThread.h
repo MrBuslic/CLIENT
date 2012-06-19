@@ -60,9 +60,13 @@ public:
 	QScriptEngine* getEngine(){return engine;}
 	/**
 	 *	\brief Подключение МИИП
- 	 *	\param engine - МИИП
+ 	 *	\param _engine - МИИП
 	 */
 	void setEngine(QScriptEngine* _engine);
+	/**
+	 *	\brief Подключение всех индикаторов к ИМИП и переопределение функций
+ 	 *	\param _engine - МИИП
+	 */
 	void connectVarsToEngine(QScriptEngine* _engine);
 	/**
 	 *	\brief Временное хранение последней директивы посланной на исполнение
@@ -232,21 +236,42 @@ public:
 	/**
 	*	\brief Исполнение командного файла МИИПом
 	*	\param fileName - имя файла
+	*	\param reset_nesting_level - флаг сброса текущего уровня вложенности
 	*/
-	void evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level=false);
+	void evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
+	/**
+	*	\brief Обработка ошибок, возникших при выполнении ИОКов
+	*	\param eng - МИИП
+	*/
 	void protocolEngineErrors(QScriptEngine* eng);
+	/**
+	*	\brief Выставление флага завершение ввода пользователем данным
+	*/
 	void userDialogClosed()
 	{
 		user_ready = true;
 	}
+	/**
+	*	\brief Выставление флага возвращения из диалогового режима
+	*/
 	void toAM()
 	{
 		returnFromDialog = true;
 	}
+	/**
+	*	\brief Возвращает текущей уровень вложенности исполнения ИОКов
+	*	\param fileName - имя файла
+	*	\return Текущей уровень вложенности исполнения ИОКов
+	*/
 	int getNestingLvl()
 	{
 		return nesting_lvl;
 	}
+	/**
+	*	\brief Задание настроек
+	*	Задание интервала опроса (в мсек) подтверждения окончания ввода данных оператором
+	*	\param options - настройки программы
+	*/
 	void setOptions(const ClientOptions* options)
 	{
 		op = options;
@@ -268,6 +293,10 @@ public slots:
 	*	\brief Повторение выполнения оператора СПО, выставившего признак ошибки
 	*/
 	void restartLC();
+	/**
+	*	\brief Выставление флага игнорирования исключения
+	*	Используется для пропуска исключений, специально генерируемых для корректного завершения работы МИИП
+	*/
 	void disableExceptionMsg()
 	{
 		exception_msg = false;
@@ -279,7 +308,9 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	//Интервал опроса (в мсек) подтверждения окончания ввода данных оператором
 	int user_wait_time;
+	///Настройки программы
 	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
 	bool exception_msg;
@@ -293,8 +324,6 @@ private:
 	int nesting_lvl;
 	///Набор именных временных интервалов
 	QMap<QString,int> time_map;
-	///Синхронизация задания и выдачи полного имени командного файла
-	QMutex mutex;
 	///Таблица связи имен команд с их заголовками
 	str_map com_map; 
 	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.
@@ -326,6 +355,12 @@ private:
 	*	\param flags - флаги режима работы функции
 	*/
 	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
+	/**
+	*	\brief Формирование и выдача сообщения о неверном количестве параметров оператора
+	*	\param params_count - текущее количество параметров
+	*	\param need_params - требуемое количество параметров
+	*	\param name - имя директивы
+	*/
 	static void errorToProtocol(int params_count, int need_params, QString name)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы %1: неверное количество входных параметров(%2 вместо %3)").arg(name).arg(params_count).arg(need_params));

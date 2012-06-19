@@ -12,9 +12,9 @@
 class init_dlg_ui
 {
 public:
+	///Конструктор класса init_dlg_ui
 	init_dlg_ui(QDialog* host);
 	~init_dlg_ui();
-
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -34,17 +34,30 @@ public:
 	 *
 	 *	Элементы управления формы, отвечающие за отображение процесса тестирования уведомляются, что Nое устройство протестировано
 	 *	\param N - индекс протестированного устройства
+	 *	\param msg - сообщение с результатом теста
 	 */
-	void NthTestFinished(int N,QString msg);
+	void NthTestFinished(int N, QString msg);
+	/**
+	 *	\brief Убирает функцию настройки при повторном вызове(с панель управления) диалога 
+	 */
 	void deleteInitBtn();
+	/**
+	 *	\brief Отображает результат последнего теста устройства
+	 */
 	void setLogLabelText(const QString& text){status_lab->setText(text);}
 private:
+	///Кнопка начала тестирования
 	QPushButton* test_button;
+	///Кнопка выбора устройств для тестирования
 	QPushButton* test_options_button;
+	///Кнопка пропуска тестов
 	QPushButton* init_button;
+	///Поле отображения результатов тестов
 	QLabel *status_lab;
+	///Индикатор процесса выполнения тестов
 	QProgressBar *progressBar;
 private:
+	///Родительское окно
 	QDialog* host_widget;
 
 };

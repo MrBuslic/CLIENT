@@ -89,13 +89,13 @@ void ArchivePage::appendFileToList(QString path,QString fileName)
 void ArchivePage::list_item_clicked(const QModelIndex &index)
 {
 	QString tmp_str = index.data().toString();
-	QString prot_commnon = ui.getCurrentTreeMI().data().toString();
+	QString prot_commnon = ui.getMainTreeCurrentIndex().data().toString();
 	
 	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(),op).exec();
 }
 void ArchivePage::tree_item_clicked(const QModelIndex &index)
 {
-	if(index.data(Qt::UserRole) != "js")
+	if(index.data(Qt::UserRole).toInt() !=  ArchivePage_ui::JSFILE)
 		ui.clearProtList();
 	else
 	{

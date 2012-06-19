@@ -8,7 +8,7 @@
  *!\class MyLineEdit
  * \brief Поле ввода данных с автоматическим выставление русской раскладки при фокусе мышкой
  */
-class MyLineEdit : public QLineEdit
+/*class MyLineEdit : public QLineEdit
 {
   Q_OBJECT
 
@@ -22,7 +22,7 @@ protected:
 	 *	\param e - событие мышки
 	 */
 	//virtual void mousePressEvent (QMouseEvent * e);
-};
+//};
 enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8};
 /**
  *!\class SearchBox
@@ -58,6 +58,12 @@ public slots:
 	*/
     void renewSearchList();
 private slots:
+	/*
+	*	\brief Подтверждение выбора при нажатии клавишы Enter в поле ввода
+	*	При отсутствии вариантов очищает поле вводаи скрывает список.
+	*	При наличие одниночного варианта- выбрает его.
+	*	При наличии от 2-х и более вариантов выводит список
+	*/
 	void agreeWithOutList();
 private:
 	/*
@@ -78,7 +84,7 @@ private:
 	///Модель фильтрации элементов списка
     QSortFilterProxyModel* sfp_model;
 	///Поле ввода
-    MyLineEdit *editor;
+    QLineEdit *editor;
 	///Список доступных директив
     QListView *popup;
 	///Кнопка вызова меню настройки поиска
@@ -90,37 +96,78 @@ signals:
 	*/
     void finishSearch(QString text);
 };
-
+/**
+ *!\class FindReplaceWidget
+ * \brief Меню поиска и замены в тексте
+ */
 class FindReplaceWidget : public QDialog
 {
     Q_OBJECT
 
 public:
+	///Конструктор класса SearchBox
     FindReplaceWidget(QWidget *parent = 0);
+	/**
+	 * \brief Выдает искомый текст
+	 * \return Искомый текст
+	 */
 	QString getSearchText();
+	/**
+	 * \brief Выдает текст замены
+	 * \return Текст замены
+	 */
 	QString getReplaceText() {return replaceLineEdit->text();}
+	/**
+	 * \brief Выдает указатель на кнопку поиска
+	 * \return Указатель на кнопку поиска
+	 */
 	QPushButton* getSearchBtn() const{return searchButton;}
+	/**
+	 * \brief Выдает указатель на кнопку замены
+	 * \return Указатель на кнопку замены
+	 */
 	QPushButton* getReplaceBtn() const{return replaceButton;}
+	/**
+	 * \brief Выдает указатель на кнопку "заменить все"
+	 * \return Указатель на кнопку "заменить все"
+	 */
 	QPushButton* getReplaceAllBtn() const{return replaceAllButton;}
+	/**
+	 * \brief Выдает текущие установленные флаги
+	 * \return Битовыми флаги
+	 */
 	int getFlags(){return flags;}
 private:
+	///Битовыми флаги
 	int flags;
-    QLabel *searchLabel;
+	///Поле ввода искомого текста
     QLineEdit *searchLineEdit;
-    QLabel *replaceLabel;
+	///Поле ввода текста замены
     QLineEdit *replaceLineEdit;
-    //QCheckBox *caseCheckBox; //Здесь может быть Ваш комментарий
+    //QCheckBox *caseCheckBox;
+	///Флаг поиска регулярного выражения
     QCheckBox *regExpCheckBox;
+	///Флаг поиска слова целиком
     QCheckBox *wholeWordsCheckBox;
+	///Флаг поиска слова целиком
     QCheckBox *fromStartCheckBox;
-    QDialogButtonBox *buttonBox;
+	///Кнопка поиска
     QPushButton *searchButton;
+	///Кнопка одиночной замены
     QPushButton *replaceButton;
+	///Кнопка "заменить все"
     QPushButton *replaceAllButton;
-    QPushButton *moreButton;
-    QWidget *extension;
+	///Кнопка расширения настроек поиска
+	QPushButton* moreButton;
+	/**
+	 * \brief Обновление флагов
+	 */
 	void updateFlags();
 public slots:
+	/**
+	 * \brief Изменение текста кнопки расширения настроек поиска
+	 * \param toggled - флаг раскрытия меню дополнительных настроек
+	 */
     void changeMoreButtonText(bool toggled){moreButton->setText((toggled) ? "-" : "+");}
 };
 #endif

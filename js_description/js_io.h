@@ -11,6 +11,7 @@ class IO: public QObject
 {
 	Q_OBJECT
 public:
+	///Конструктор класса IO
 	IO(QObject* parent =0){};
 public slots:
 	/**

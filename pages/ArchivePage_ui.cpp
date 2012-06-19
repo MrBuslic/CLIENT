@@ -101,18 +101,14 @@ void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 }
 
 
-QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path)
+void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path)
 {
 	QString itemName = internalPath.takeFirst();
 	for(int i = 0; i < parentItem->rowCount(); ++i)
 	{
 		QStandardItem* item = parentItem->child(i,0);
-		if(item->text() == itemName)
-		{
-			if(internalPath.count() == 0)
-				return item;
-			return createTreeProcessInternalPath(internalPath, item, in_path);
-		}
+		if((item->text() == itemName) && !internalPath.count())
+			createTreeProcessInternalPath(internalPath, item, in_path);
 	}
 	
 	QStandardItem* item = new QStandardItem(itemName);
@@ -126,16 +122,15 @@ QStandardItem* ArchivePage_ui::createTreeProcessInternalPath(QStringList interna
 	if(internalPath.isEmpty())
 	{
 		
-		item->setData("js", Qt::UserRole);
+		item->setData(JSFILE, Qt::UserRole);
 		item->setIcon(QIcon(":/images/jsfile.png"));
 		item->setData(in_path.contains('/') ? in_path.left(in_path.lastIndexOf('/')) : "", InPathRole);
-		return item;
 	}
 	else
 	{
-		item->setData("dir", Qt::UserRole);
+		item->setData(DIR, Qt::UserRole);
 		item->setIcon(QIcon(":/images/archive.PNG"));
-		return createTreeProcessInternalPath(internalPath, item, in_path);
+		createTreeProcessInternalPath(internalPath, item, in_path);
 	}
 
 }

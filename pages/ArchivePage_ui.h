@@ -5,42 +5,109 @@
 #include "../logs/logs_model.h"
 #include "../client_options.h"
 
+/**
+ *!\class ArchivePage_ui
+ *	\brief Реализация интерфейса пользователя страницы архива
+ *	
+ */
 class ArchivePage_ui
 {
 public:
+	/**
+	 *	\brief Конструктор класса ArchivePage_ui
+	 *	\param host - родительский графический элемент
+	 */
 	ArchivePage_ui(QWidget* host);
 	~ArchivePage_ui();
+	/**
+	 *	\brief Настройка графического интерфейса
+	 *
+	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 */
 	void setUpDialog();
+	/**
+	 *	\brief Обновления списка файлов
+	 *	\param generality - имя текущей группы(общее имя) ИОКов
+	 *	\param in_path - внутренний путь
+	 */
 	void updateFilesList(QString generality, QString in_path);
+	/**
+	 *	\brief Обновления дерева групп ИОКов
+	 */
 	void updateFilesTree();
-	void setQuery(QString _query){query = _query;}
-	void removeFromQuery(QString remove_str){query.remove(remove_str);}
-	void appendFileToList(QString in_path, QString fileName/*,QString log_file,QString dv_file*/);
-	enum Roles {LogRole = Qt::UserRole+1, DvStatusRole, InPathRole};
-	QModelIndex getCurrentTreeMI()
+	/**
+	 *	\brief Добавление файла к списку
+	 *	\param in_path - внутренний путь
+	 *	\param fileName - имя файла
+	 */
+	void appendFileToList(QString in_path, QString fileName);
+	/**
+	 *	\brief Возвращает текущий элемент дерева групп ИОКов
+	 *	\return Текущий элемент дерева групп ИОКов
+	 */
+	QModelIndex getMainTreeCurrentIndex()
 	{
 		return main_tree->currentIndex();
 	}
-	void filterProtList(QDateTime startDT,QDateTime endDT);
+	/**
+	*	\brief Фильтрация списка файлов протоколов ИОК по дате и времени
+	*	\param startDT - дата и время нижней границы поиска
+	*	\param endDT - дата и время верхней границы поиска
+	*/
+	void filterProtList(QDateTime startDT, QDateTime endDT);
+	/**
+	*	\brief Фильтрация списка файлов протоколов ИОК по содержание строки в имени
+	*	\param name - искомая в имени строка
+	*/
 	void renewProtListWithName(QString name);
+	/**
+	*	\brief Очистка списка файлов протоколов ИОК
+	*/
 	void clearProtList()
 	{
 		prot_list_model->clear();
 	}
-	//void makeAdvanceCompare(QString text);
 	QStringList getCurrentProtocols();
+	///Свойство элемента списка ИОКов - внутренний путь
+	enum roles{InPathRole = Qt::UserRole+1};
+	///Свойство элемента дерева групп - тип элемента
+	enum DataTypes {DIR = 0, JSFILE};
 private:
+	/**
+	*	\brief Поиск в дереве групп элемента по внутреннему пути и имени
+	*	\param item - родительский элемент
+	*	\param in_path - внутренний путь
+	*	\param name - имя группы
+	*	\return Элемент дерева групп ИОКов
+	*/
 	QStandardItem* findProtocolInTree(QStandardItem* item, QString in_path, QString name);
-	QStandardItem* createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
-	QString query;
+	/**
+	*	\brief Создание списка групп дерева и задания свойства внутреннего пути для каждого нового элемента
+	*	\param parentItem - родительский элемент
+	*	\param internalPath - внутренний путь
+	*	\param name - имя группы
+	*/
+	void createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
+	///Список протоколов ИОК текущей группы
 	QListView* prot_list;
+	///Дерево групп ИОКов
 	QTreeView* main_tree;
+	///Модель элементов дерева групп ИОКов
 	QStandardItemModel* main_tree_model;
-	ProtSortFilterProxyModel* sfp_prot_list_model;
+	///Модель элементов списка протоколов ИОК 
 	QStandardItemModel* prot_list_model;
+	//Модель сортировки и фильтрации элементов списка протоколов ИОК 
+	ProtSortFilterProxyModel* sfp_prot_list_model;
+	/**
+	*	\brief Добавление элемента в список протоколов ИОК
+	*	\param protocolFile - имя файла
+	*/
+	void addItemToProtocolList(QString protocolFile);
+	/**
+	*	\brief Добавление списка групп дерева
+	*	\param path_list - список групп
+	*/
+	void appendPathToTree(QStringList path_list);
 	///Главное окно
 	QWidget* host_widget;
-	void addItemToProtocolList(QString protocolFile/*, QString logFile, QString dvStatusFile*/);
-	void getFileNamesByIndex(const QModelIndex& ind, QString& prot, QString& log, QString& dv_file);
-	void appendPathToTree(QStringList path_list);
 };

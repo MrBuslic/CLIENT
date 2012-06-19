@@ -2,21 +2,21 @@
 
 void MKPA_state::defaultData()
 {
-	SetModuleState("БКУПИ"		,"НЕ ОПРЕДЕЛЕНО"	);
-	SetModuleState("МКО/МКО-0"	,"НЕ ОПРЕДЕЛЕНО"	);
-	SetModuleState("МКО/МКО-1"	,"НЕ ОПРЕДЕЛЕНО"	);
-	SetModuleState("АСН-Е"		,"СОЕД. РАЗОРВАНО"	);
-	SetModuleState("КПРД"		,"НЕ ОПРЕДЕЛЕНО"	);
-	SetModuleState("КПРМ"		,"НЕ ОПРЕДЕЛЕНО"	);
+	SetModuleState("БКУПИ"	  , "НЕ ОПРЕДЕЛЕНО");
+	SetModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
+	SetModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
+	SetModuleState("АСН-Е"	  , "СОЕД. РАЗОРВАНО");
+	SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
+	SetModuleState("КПРМ"	  , "НЕ ОПРЕДЕЛЕНО");
 	
 	reset();
 }
 QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
 {
-    for(int i=0;i<parent->rowCount();i++)
+    for(int i = 0, end = parent->rowCount(); i < end; ++i)
     {
-        if(parent->child(i,0)->text() == text)
-            return parent->child(i,0);
+        if(parent->child(i, 0)->text() == text)
+            return parent->child(i, 0);
     }
     return NULL;
 }
@@ -26,47 +26,48 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
     QString tmp_str = keys_list.takeFirst();
     QStandardItem* tmp_item = findChild(parent,tmp_str);
     int rows = parent->rowCount();
+
 	if((keys_list.count() == 0) && (tmp_item != NULL))
-		return parent->child(tmp_item->row(),1)->setText(status);
+		return parent->child(tmp_item->row(), 1)->setText(status);
+
     if(tmp_item == NULL)
     {
         tmp_item = new QStandardItem(tmp_str);
-        tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-        parent->setChild(rows,0,tmp_item);
+        tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+        parent->setChild(rows, 0, tmp_item);
     }
-    if(keys_list.count() == 0)
+
+    if(!keys_list.count())
     {
         QStandardItem* status_item = new QStandardItem(status);
-        status_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-        parent->setChild(rows,1,status_item);
+        status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+        parent->setChild(rows, 1, status_item);
     }
     else
-       addDevice(tmp_item,keys_list,status);
+       addDevice(tmp_item, keys_list, status);
 }
 QString MKPA_state::getStates()
 {
-	QString ret_str = getModuleStatesStr(invisibleRootItem(),"");
+	QString ret_str = getModuleStatesStr(invisibleRootItem(), "");
 	ret_str.chop(1);
 	return ret_str;
 }
 QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
 {
 	QString ret_str = "";
-	for(int i=0;i<item->rowCount();i++)
+	for(int i = 0, end = item->rowCount(); i < end; ++i)
     {
-		QStandardItem* tmp_item = item->child(i,0);
+		QStandardItem* tmp_item = item->child(i, 0);
 
 		QString tmp_str = tmp_item->text();
 		QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
-		if(!tmp_item->hasChildren())
-			ret_str+=QString("%1=%2|").arg(child_text).arg(item->child(i,1)->text());
-		else
-			ret_str += getModuleStatesStr(tmp_item, child_text);
+		ret_str+= (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
+											 : getModuleStatesStr(tmp_item, child_text);
     }
 	return ret_str;
 }
 void MKPA_state::SetModuleState(const QString& device, const QString& state)
 {
-    addDevice(invisibleRootItem(),device.split("/"),state);
+    addDevice(invisibleRootItem(), device.split("/"), state);
 	reset();
 }

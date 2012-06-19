@@ -71,7 +71,7 @@ void AutoPage::makeProcess(QString name, QString path)
 
 void AutoPage::startExeProcess()
 {
-	emit specialButtonsStatusChanged(false);
+	emit debugStatusChanged(false);
 
 	ui.disableProcessTimeDelay(ec_ind);
 
@@ -135,7 +135,7 @@ void AutoPage::finishComExec(bool stopped)
 	{
 		for(int i = prev_ind + 1; i < ec_ind; ++i)
 		{
-			ui.commandIsMissed(i);
+			ui.processIsMissed(i);
 			ui.disableProcessTimeDelay(i);
 		}
 		ui.disableProcessTimeDelay(ec_ind);
@@ -211,7 +211,7 @@ void AutoPage::exe_btn_clicked()
 
 			for(int i = 0; i < ec_ind;++i)
 			{
-				ui.commandIsMissed(i);
+				ui.processIsMissed(i);
 				ui.disableProcessTimeDelay(i);
 			}
 		}
@@ -282,7 +282,7 @@ void AutoPage::clear_btn_clicked()
 		increment = 0;
 		ui.clearChosenModel();
 		processQueue.clear();
-		emit specialButtonsStatusChanged(false);
+		emit debugStatusChanged(false);
 
 		if(executed)
 		{
@@ -433,7 +433,7 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 }
 void AutoPage::setDebugStatus()
 {
-	executed ? emit specialButtonsStatusChanged(false) : emit specialButtonsStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
+	executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
 }
 void AutoPage::addLineToProtocolList(QString line)
 {

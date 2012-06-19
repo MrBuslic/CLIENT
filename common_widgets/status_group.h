@@ -43,6 +43,10 @@ class Status_Group : public QGroupBox
 {
 	Q_OBJECT
 public:
+	/**
+	 *	\brief Конструктор класса Status_Group
+	 *	\param host - родительский графический элемент
+	 */
 	Status_Group(QWidget *_parent);
 	/**
 	 *	\brief Установка режима доступа к кнопке "Протестировать МКПА"

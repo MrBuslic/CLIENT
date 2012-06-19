@@ -69,7 +69,7 @@ void QProgressIndicator::setColor(const QColor & color)
 
 QSize QProgressIndicator::sizeHint() const
 {
-    return QSize(20,20);
+    return QSize(20, 20);
 }
 
 int QProgressIndicator::heightForWidth(int w) const
@@ -77,14 +77,14 @@ int QProgressIndicator::heightForWidth(int w) const
     return w;
 }
 
-void QProgressIndicator::timerEvent(QTimerEvent * /*event*/)
+void QProgressIndicator::timerEvent(QTimerEvent * /*ev*/)
 {
-    m_angle = (m_angle+30)%360;
+    m_angle = (m_angle + 30) % 360;
 
     update();
 }
 
-void QProgressIndicator::paintEvent(QPaintEvent * /*event*/)
+void QProgressIndicator::paintEvent(QPaintEvent * /*ev*/)
 {
     if (!m_displayedWhenStopped && !isAnimated())
         return;
@@ -94,14 +94,14 @@ void QProgressIndicator::paintEvent(QPaintEvent * /*event*/)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     
-    int outerRadius = (width-1)*0.5;
-    int innerRadius = (width-1)*0.5*0.38;
+    int outerRadius = (width - 1) * 0.5;
+    int innerRadius = (width - 1) * 0.5 * 0.38;
 
     int capsuleHeight = outerRadius - innerRadius;
     int capsuleWidth  = (width > 32 ) ? capsuleHeight *.23 : capsuleHeight *.35;
     int capsuleRadius = capsuleWidth/2;
 
-    for (int i=0; i<12; i++)
+    for (int i = 0; i < 12; ++i)
     {
         QColor color = m_color;
         color.setAlphaF(1.0f - (i/12.0f));
@@ -109,8 +109,8 @@ void QProgressIndicator::paintEvent(QPaintEvent * /*event*/)
         p.setBrush(color);       
         p.save();
         p.translate(rect().center());
-        p.rotate(m_angle - i*30.0f);
-        p.drawRoundedRect(-capsuleWidth*0.5, -(innerRadius+capsuleHeight), capsuleWidth, capsuleHeight, capsuleRadius, capsuleRadius);
+        p.rotate(m_angle - i * 30.0f);
+        p.drawRoundedRect(-capsuleWidth * 0.5, -(innerRadius+capsuleHeight), capsuleWidth, capsuleHeight, capsuleRadius, capsuleRadius);
         p.restore();
     }
 }

@@ -8,9 +8,20 @@
 #include <QApplication>
 #include "../common_functions/instruments.h"
 
+/**
+ *!\class HtmlDelegate
+ *	\brief Элемент отображения html тегов в таблице
+ *	
+ */
 class HtmlDelegate : public QStyledItemDelegate
 {
 protected:
+	/**
+	*	\brief Функция стилевого изображения текста
+	*	\param painter - рисовальщик
+	*	\param option - стилевые настройки отображения
+	*	\param index - индекс модели данных
+	*/
     void paint ( QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index ) const
 	{
 		QStyleOptionViewItemV4 optionV4 = option;
@@ -39,6 +50,12 @@ protected:
 		doc.documentLayout()->draw(painter, ctx);
 		painter->restore();
 	}
+	/**
+	*	\brief Задание области применения стилей
+	*	\param option - стилевые настройки отображения
+	*	\param index - индекс модели данных
+	*	\return Размер области
+	*/
 	QSize sizeHint ( const QStyleOptionViewItem & option, const QModelIndex & index ) const
 	{
 		QStyleOptionViewItemV4 optionV4 = option;

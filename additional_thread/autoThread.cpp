@@ -61,7 +61,7 @@ void AutoExecThread::run()
 	returnFromDialog = false;
 	exception_msg = true;
 	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
-	engine =  new QScriptEngine();
+	engine = new QScriptEngine();
 
 	//Заполнение таблицы локальных операторов
 	fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);

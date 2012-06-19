@@ -22,7 +22,13 @@ public:
 	///Конструктор класса DialogPage_ui
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
+	/**
+	 *	\brief Возвращает флаг активного состояния дерева модулей
+	 */
 	bool isModulesTreeFocused(){return modules_tree->hasFocus();}
+	/**
+	 *	\brief Возвращает флаг активного состояния первого элементе списка модулей
+	 */
 	bool isFirstColumnElementFocused();
 	/**
 	 *	\brief Сброс статуса и времени директив в таблице очереди
@@ -57,6 +63,10 @@ public:
 	 *	\return Отредактированные значения текущей директивы 
 	 */
 	QVariantList getCommandValues();
+	/**
+	 *	\brief Возвращает отображаемые значения текущей директивы 
+	 *	\return Отображаемые значения текущей директивы 
+	 */
 	QStringList getCommandShowValues();
 	 /**
 	 *	\brief Добавление директивы в таблицу очереди
@@ -83,6 +93,10 @@ public:
 	 *	\param row - номер строки в таблице очереди
 	 */
 	QTime getTimeDelay(int row);
+	/**
+	*	\brief Смена статуса для пропущенных директив на "пропущена"
+	*	\param row - номер процессовы в очереди
+	*/
 	void commandIsMissed(int row);
 	 /**
 	 *	\brief Изменение статуса директивы
@@ -90,7 +104,7 @@ public:
 	 *	\param executing - флаг исполнения текущей директивы 
 	 *	\param time_delay - время задержки выполнения при следующем запуске
 	 */
-	void changeCommandstatus(int row,bool executing,int time_delay);
+	void changeCommandstatus(int row, bool executing, int time_delay);
 	 /**
 	 *	\brief Функция обновления времени задержки
 	 *	\param row - номер строки в таблице очереди
@@ -184,11 +198,21 @@ public:
 	void showTable(com_param* param,QVariant value,QString control_val);
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
-	void colorForChosenEditingCommand(int row, bool editing = false);
+	/**
+	*   \brief Подсветка редактируемой команды из очереди
+	*	При редактировании из очереди подсвечивается текущее имя команды.
+	*	При подтверждении окончания редактирования имя сбрасывается и выделение в очереди снимается.
+	*	\param row - номер в очереди
+	*	\param editing - флаг редактирования
+	*/
+	void highlightChosenEditingCommand(int row, bool editing = false);
+	/**
+	*	\brief Возвращает список выбранных директив
+	*	\return Список выбранных директив
+	*/
 	QList<int> getCheckedRows();
 private:
-	QStandardItem* main_checkbox;
-	int rowsChecked;
+	///Настройки программы
 	const ClientOptions* op;
     ///Модель элементов списка модулей
 	QStandardItemModel* modules_list_model;
@@ -255,10 +279,14 @@ private:
 	*	\param module - указатель на модуль 
 	*/
 	void renew_list(Module* module);
+	/**
+	*	\brief Создает элемент списка модулей
+	*	\param text - отображаемы текст элемента
+	*	\param icon_path - путь к иконке
+	*/
 	void makeModulesListItem(QString text,QString icon_path);
 	///Список модулей
 	QListView* modules_list;
 	///Дерево модулей
     QTreeView* modules_tree;
-	bool listIconMode;
 };	

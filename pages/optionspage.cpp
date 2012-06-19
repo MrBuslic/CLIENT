@@ -216,7 +216,7 @@ private:
 class NetOptions: public MyOptions
 {
 public: 
-	NetOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	NetOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
@@ -225,18 +225,18 @@ public:
 		h_layout->addWidget(new QLabel("Адрес сервера №1"));
 		first_srv_le = createIPLineEdit();
 		h_layout->addWidget(first_srv_le);
-		h_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding,QSizePolicy::Minimum));
+		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		QHBoxLayout* h_layout2 = new QHBoxLayout;
 
 		h_layout2->addWidget(new QLabel("Адрес сервера №2"));
 		second_srv_le = createIPLineEdit();
 		h_layout2->addWidget(second_srv_le);
-		h_layout2->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding,QSizePolicy::Minimum));
+		h_layout2->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
-		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
 	}
 	void save()
@@ -392,7 +392,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	tab_w->addTab(new DataBaseOptions(options),"БД");
 	tab_w->addTab(new NetOptions(options), "Сетевые");
 	tab_w->addTab(new GraphicsOptions(options), "Графика");
-	tab_w->addTab(new HotkeysOptions(options), "\"Горячие\" клавиши");
+	tab_w->addTab(new HotkeysOptions(options), "Клавишы быстрого вызова");
 
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 

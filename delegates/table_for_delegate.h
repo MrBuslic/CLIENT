@@ -11,7 +11,10 @@ class TableForDelegate: public QDialog
 {
 	Q_OBJECT
 public:
-	///Конструктор класса TableForDelegate
+	/**
+	 *	\brief Конструктор класса TableForDelegate
+	 *	\param host - родительский графический элемент
+	 */
 	TableForDelegate(QWidget *_parent=0);
 	/**
 	*	\brief Возврат реальных значений элементов матрицы
@@ -29,15 +32,50 @@ public:
 	*	\param value - список значений элементов матрицы по умолчанию
 	*/
 	void setData(com_param* param, const QVariant& value);
-	void setMaskMode(QString c_val,com_param* param,QVariant value);
+	/**
+	*	\brief Функция установки маски ввода
+	*	\param c_val - управляющее значение
+	*	\param param - параметр для которого вводится матрица
+	*	\param value - список значений элементов матрицы по умолчанию
+	*/
+	void setMaskMode(QString c_val, com_param* param, QVariant value);
+	/**
+	*	\brief Выдает флаг подтверждения завершения ввода
+	*	\return Флаг подтверждения завершения ввода
+	*/
 	bool isConfirmed(){return confirmed;}
+	/**
+	*	\brief Создание новой таблицы ввода данных матрицы
+	*	\param param - параметр для которого создается новая таблица
+	*	\param value - список значений элементов матрицы по умолчанию для новой таблицы
+	*	\param control_val - управляющее значение
+	*	\param table_view - указатель на таблицу родителя
+	*	\param multidelegate - указатель на мультитиповой редактор параметров команд
+	*/
 	static void makeNewTable(com_param* param, QVariant value, QString control_val, QTableView* table_view, MultiDelegate* multidelegate);
 private:
+	/**
+	*	\brief Добавление элемента с данными в массив
+	*	\param var - параметр для которого создается новая таблица
+	*	\param newMDDataList - список значений элементов матрицы по умолчанию для новой таблицы
+	*	\param stditem_list - управляющее значение
+	*/
 	void addDataToItem(QVariant var, QVariantList& newMDDataList, QList<QStandardItem*>& stditem_list, int ind = 0);
+	///Флаг подтверждения завершения ввода
 	bool confirmed;
+	/**
+	*	\brief Проверка на заполнение всех полей
+	*	\return Флаг заполнения всех полей
+	*/
 	bool checkValuesInMaskMode();
+	/**
+	*	\brief Перевод массива челых чисел в массив строк с числами в шестнадцатиричном виде
+	*	\return Массив строк с числами в шестнадцатиричном виде
+	*/
 	QStringList convertIntToHexString(QVariantList in_list);
+	///Список параметров матрицы
 	QList<com_param*> mask_param_list;
+	///Флаг режима ввода данных с маской
 	bool maskMode;
 	///Таблица ввода данных матрицы
 	QTableView* tv;
@@ -61,8 +99,16 @@ private:
 	*	\param defaultData - данные
 	*/
 	void addRowsWithDefaultData(const QVariant& defaultData);
+	/**
+	*	\brief Добавление данных в одиночную колонку таблицы
+	*	\param column_data - данные(список строк)
+	*/
 	void addDataToSingleColumn(const QStringList& column_data);
 protected:
+	/**
+	*	\brief Обработчик событий нажатия клавиш
+	*	\param ev - событие нажатия клавиши
+	*/
 	void TableForDelegate::keyPressEvent(QKeyEvent * ev);
 public slots:
 	/**
@@ -77,7 +123,13 @@ public slots:
 	*	\brief Обработка нажатия кнопки удалить строку
 	*/
 	void removeRow();
-	void showTable(com_param* param,QVariant value,QString control_val);
+	/**
+	*	\brief Создание таблицы ввода данных
+	*	\param param - параметр для которого создается новая таблица
+	*	\param value - список значений элементов матрицы по умолчанию для новой таблицы
+	*	\param control_val - управляющее значение
+	*/
+	void showTable(com_param* param, QVariant value, QString control_val);
 };
 
 

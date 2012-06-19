@@ -33,7 +33,8 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 void DialogPage::clearCommandHighlighting()
 {
 	if(currentEditCommandFromQueue >= 0)
-		ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
+		ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
+
 	currentEditCommandFromQueue = -1;
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
@@ -68,23 +69,21 @@ void DialogPage::executionCommand(CCommand* command)
 	CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
 	if(!alone_command)
 		ui.changeCommandstatus(ec_ind, true, prc.time_delay);
+
 	ITCObject::Instance().writeStructure(prc.com->name, prc.com->header, prc.values, prc.show_values, true);
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 
 void DialogPage::finishComExec()
 {
-	if(commandQueue.isEmpty())
-		return;
-
 	if(!alone_command)
 	{
 		int m = commandQueue.count();
 		if(ec_ind < m)
 			ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
 	
-		if(!executed)
-			return;
+		/*if(!executed)
+			return;*/
 
 		int prev_ind = ec_ind ;
 		++increment;
@@ -105,7 +104,9 @@ void DialogPage::finishComExec()
 		}	
 	}
 	increment = 0;
-	ui.enableChosenModel();
+	if(!commandQueue.isEmpty())
+		ui.enableChosenModel();
+
 	executed = false;
 	emit changeExeBtnStatus(false);
 	emit changeButtonsStatus(true);
@@ -145,10 +146,10 @@ void DialogPage::exe_btn_clicked()
 					update_timer->stop();
 					for(int i = 1; i <= ec_ind; ++i)
 					{
-						ui.resetCommandStatus(i,commandQueue.at(i)->time_delay);
+						ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
 						ui.setCommandEnable(i);
 					}
-					ui.resetCommandStatus(0,commandQueue.at(0)->time_delay);
+					ui.resetCommandStatus(0, commandQueue.at(0)->time_delay);
 					increment = 0;
 					ec_ind = checked_rows[0];
 				}
@@ -157,7 +158,7 @@ void DialogPage::exe_btn_clicked()
 			}
 			else
 			{
-				for(int i = 0; i < ui.getChosenModelCount(); ++i)
+				for(int i = 0, end = ui.getChosenModelCount(); i < end; ++i)
 					ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
 
 				for(int i = 0; i < ec_ind;++i)
@@ -213,8 +214,6 @@ void DialogPage::exe_btn_clicked()
 void DialogPage::add_btn_clicked()
 {
 	setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
-	/*if(!ui.getChosenModelCount())
-		commandQueue.clear();*/
 	CCommand* prc = new CCommand;
 	prc->com = ui.getCommand();
 	if(prc->com != NULL)
@@ -310,7 +309,7 @@ void DialogPage::save_btn_clicked()
 			QList<int> checked_list = ui.getCheckedRows();
 			QSettings saves(fileName,QSettings::IniFormat,this);
 			saves.clear();
-			for(int i = 0; i < commandQueue.count(); ++i)
+			for(int i = 0, end = commandQueue.count(); i < end; ++i)
 			{
 				QVariantMap time_and_values;
 				time_and_values.insert("time", ui.getTimeDelay(i));
@@ -379,12 +378,6 @@ void DialogPage::updateCommandDelayTime()
 	((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
 }
 
-/*void DialogPage::table_item_clicked(const QModelIndex& index)
-{
-	if(!index.column())
-		ui.changeMainCheckState(index);
-}*/
-
 void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
 	if(!index.column())
@@ -396,10 +389,11 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 	else
 	{
 		if(currentEditCommandFromQueue >= 0)
-			ui.colorForChosenEditingCommand(currentEditCommandFromQueue);
+			ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
+
 		currentEditCommandFromQueue = row;
 		ui.chosen_table_item_doubleclicked(commandQueue.at(index.row()));
-		ui.colorForChosenEditingCommand(row, true);
+		ui.highlightChosenEditingCommand(row, true);
 	}
 }
 void DialogPage::commandDataChange(QAbstractItemModel* model,const QModelIndex& index)
@@ -412,10 +406,10 @@ void DialogPage::commandDataChange(QAbstractItemModel* model,const QModelIndex& 
 			commandQueue[0]->show_values = ui.getCommandShowValues();
 		}
 		else if(currentEditCommandFromQueue >= 0)
-				{
-					commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
-					commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
-				}
+			 {
+				commandQueue[currentEditCommandFromQueue]->values = ui.getCommandValues();
+				commandQueue[currentEditCommandFromQueue]->show_values = ui.getCommandShowValues(); 
+			 }
 	}
 }
 
@@ -453,7 +447,6 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 			ui.setFocusToTree();
 			return true;
 		}
-
 	}
 	return QWidget::eventFilter(obj, ev);
 }

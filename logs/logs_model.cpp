@@ -98,13 +98,27 @@ int Logs_Model::rowCount(const QModelIndex &parent) const
 
 QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
-	if(role != Qt::DisplayRole)
-		return QVariant();
+	try
+	{
+		if(role != Qt::DisplayRole)
+			return QVariant();
 
-	if(paused)
-		return (protocolType == PROTOCOLS) ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
-	else
-		return (protocolType == PROTOCOLS) ? protocols.at(index.row()) : logs.at(index.row());
+		if(paused)
+			return (protocolType == PROTOCOLS) ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
+		else
+			return (protocolType == PROTOCOLS) ? protocols.at(index.row()) : logs.at(index.row());
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION data", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+
+		return QVariant();
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! data", "КРАБ СДОХ Х__Х\\/\nRIP");
+		return QVariant();
+	}
 }
 
 void Logs_Model::saveLogsToFile()
@@ -142,105 +156,138 @@ void Logs_Model::strToTestFile(QString str)
 }
 void Logs_Model::addLog(const QString& value)
 {
-	log_global_row_count++;
-	addedLogsCount++;
-	QString tmp_str(QString::number(log_global_row_count)+":  ");
-
-	if(!paused && protocolType == LOGS)
-		emit layoutAboutToBeChanged();
-
-	logs.append(tmp_str+value);
-	if(logs.count()>limitVirtualRows)
-		logs.removeFirst();
-	
-	if(!paused && protocolType == LOGS)
-		emit layoutChanged();
-	
-	log_file->write(QString(tmp_str+value+"\n").toUtf8());
-	if(addedLogsCount==limitVirtualRows)
+	try
 	{
-		addedLogsCount =0;
-		saveLogsToFile();
+		log_global_row_count++;
+		addedLogsCount++;
+		QString tmp_str(QString::number(log_global_row_count)+":  ");
+
+		if(!paused && protocolType == LOGS)
+			emit layoutAboutToBeChanged();
+
+		logs.append(tmp_str+value);
+		if(logs.count()>limitVirtualRows)
+			logs.removeFirst();
+	
+		if(!paused && protocolType == LOGS)
+			emit layoutChanged();
+	
+		log_file->write(QString(tmp_str+value+"\n").toUtf8());
+		if(addedLogsCount==limitVirtualRows)
+		{
+			addedLogsCount =0;
+			saveLogsToFile();
+		}
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION addLog", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addLog", "КРАБ СДОХ Х__Х\\/\nRIP");
 	}
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
 {
-	for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
+	try
 	{
-		bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
-		log_global_row_count++;
-		addedLogsCount++;
-		QString tmp_str(QString::number(log_global_row_count) + ":  ");
-		if(itr->canConvert<QVariantList>())
+		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 		{
-			QVariantList tmp_vals = itr->toList();
-			tmp_str += tmp_vals[0].toString();
-			int addr = tmp_vals[1].toInt();
-			int sub_addr = tmp_vals[2].toInt();
-			if(tmp_vals[3].canConvert<QVariantList>())
+			bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
+			log_global_row_count++;
+			addedLogsCount++;
+			QString tmp_str(QString::number(log_global_row_count) + ":  ");
+			if(itr->canConvert<QVariantList>())
 			{
-				QVariantList tmp_words_list = tmp_vals[3].toList();
-
-				for(int i = 0; i < tmp_words_list.count(); ++i)
+				QVariantList tmp_vals = itr->toList();
+				tmp_str += tmp_vals[0].toString();
+				int addr = tmp_vals[1].toInt();
+				int sub_addr = tmp_vals[2].toInt();
+				if(tmp_vals[3].canConvert<QVariantList>())
 				{
-					int word = tmp_words_list[i].toInt();
-					QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
-					tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
-								: QString("0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+					QVariantList tmp_words_list = tmp_vals[3].toList();
+
+					for(int i = 0; i < tmp_words_list.count(); ++i)
+					{
+						int word = tmp_words_list[i].toInt();
+						QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
+						tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
+									: QString("0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+					}
 				}
 			}
-		}
-		else
-			tmp_str += itr->toString();
+			else
+				tmp_str += itr->toString();
 
-		log_file->write(QString(tmp_str+"\n").toUtf8());
-		if(addedLogsCount == limitVirtualRows)
-		{
-			addedLogsCount = 0;
-			saveLogsToFile();
-		}
+			log_file->write(QString(tmp_str+"\n").toUtf8());
+			if(addedLogsCount == limitVirtualRows)
+			{
+				addedLogsCount = 0;
+				saveLogsToFile();
+			}
 		
-		if(!paused && protocolType == LOGS)
-			emit layoutAboutToBeChanged();
+			if(!paused && protocolType == LOGS)
+				emit layoutAboutToBeChanged();
 
-		logs.append(tmp_str);
-		if(logs.count() > limitVirtualRows)
-			logs.removeFirst();
+			logs.append(tmp_str);
+			if(logs.count() > limitVirtualRows)
+				logs.removeFirst();
 		
-		if(!paused && protocolType == LOGS)
-			emit layoutChanged();
+			if(!paused && protocolType == LOGS)
+				emit layoutChanged();
+		}
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION addLogList", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addLogList", "КРАБ СДОХ Х__Х\\/\nRIP");
 	}
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
-	protocol_global_row_count++;
-	QString tmp_str(QString::number(protocol_global_row_count)+":  ");
-	addedProtocolsCount++;
-	QString line = QString("%1%2\n").arg(tmp_str).arg(value);
-	if(consoleMode)
-		LOGSMODEL::Instance().strToTestFile(line);
-
-	if(!paused && protocolType == PROTOCOLS)
-		emit layoutAboutToBeChanged();
-
-	protocols.append(tmp_str+value);
-
-	if(protocols.count() > limitVirtualRows)
-		protocols.removeFirst();
-	
-	if(!paused && protocolType == PROTOCOLS)
-		emit layoutChanged();
-
-	protocol_file->write(line.toUtf8());
-	if(addedProtocolsCount==limitVirtualRows)
+	try
 	{
-		addedProtocolsCount = 0;
-		saveProtocolsToFile();
-	}
+		protocol_global_row_count++;
+		QString tmp_str(QString::number(protocol_global_row_count)+":  ");
+		addedProtocolsCount++;
+		QString line = QString("%1%2\n").arg(tmp_str).arg(value);
+		if(consoleMode)
+			LOGSMODEL::Instance().strToTestFile(line);
 
-	emit protocolsLineAdded(value);
+		if(!paused && protocolType == PROTOCOLS)
+			emit layoutAboutToBeChanged();
+
+		protocols.append(tmp_str+value);
+
+		if(protocols.count() > limitVirtualRows)
+			protocols.removeFirst();
+	
+		if(!paused && protocolType == PROTOCOLS)
+			emit layoutChanged();
+
+		protocol_file->write(line.toUtf8());
+		if(addedProtocolsCount==limitVirtualRows)
+		{
+			addedProtocolsCount = 0;
+			saveProtocolsToFile();
+		}
+
+		emit protocolsLineAdded(value);
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION addProtocol", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addProtocol", "КРАБ СДОХ Х__Х\\/\nRIP");
+	}
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
@@ -310,38 +357,60 @@ void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
 //Функция очистки сообщений
 void Logs_Model::clearLogs()
 {
-	emit layoutAboutToBeChanged(); 
-
-	if(protocolType == PROTOCOLS)
-	{	
-		if(paused)
-			 pause_protocols.clear();
-		else
-		{
-			saveProtocolsToFile();
-			protocols.clear();
-		}
-	}
-	else
+	try
 	{
-		if(paused)
-			 pause_logs.clear();
+		emit layoutAboutToBeChanged(); 
+
+		if(protocolType == PROTOCOLS)
+		{	
+			if(paused)
+				 pause_protocols.clear();
+			else
+			{
+				saveProtocolsToFile();
+				protocols.clear();
+			}
+		}
 		else
 		{
-			saveLogsToFile();
-			logs.clear();
+			if(paused)
+				 pause_logs.clear();
+			else
+			{
+				saveLogsToFile();
+				logs.clear();
+			}
 		}
-	}
 
-	emit layoutChanged();
+		emit layoutChanged();
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION clearLogs", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! clearLogs", "КРАБ СДОХ Х__Х\\/\nRIP");
+	}
 }
 
 void Logs_Model::setProtocolType(int prot_type)
 {
-	emit layoutAboutToBeChanged();
-	protocolType = (prot_type == PROTOCOLS) ? PROTOCOLS : LOGS;
-	emit layoutChanged();
-	emit typeChanged(prot_type);
+	try
+	{
+		emit layoutAboutToBeChanged();
+		protocolType = (prot_type == PROTOCOLS) ? PROTOCOLS : LOGS;
+		emit layoutChanged();
+		emit typeChanged(prot_type);
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION setProtocolType", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setProtocolType", "КРАБ СДОХ Х__Х\\/\nRIP");
+	}
 }
 int Logs_Model::getProtocolType()
 {
@@ -349,59 +418,83 @@ int Logs_Model::getProtocolType()
 }
 void Logs_Model::setPause(bool _paused)
 {
-	paused = _paused;
-	pause_logs.clear();
-	pause_protocols.clear();
-	pause_logs = logs;
-	pause_protocols = protocols;
+	try
+	{
+		paused = _paused;
+		pause_logs.clear();
+		pause_protocols.clear();
+		pause_logs = logs;
+		pause_protocols = protocols;
 
-	if(!paused)
-		reset();
+		if(!paused)
+			reset();
+	}
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION setPause", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setPause", "КРАБ СДОХ Х__Х\\/\nRIP");
+	}
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
 {
-	if(msg_decoding_mask.isEmpty())
-		return "";
-
-	QString ret_str="";
-	QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
-
-	for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
+	try
 	{
-		unsigned short key_val = word;
-		unsigned short max_val = (i->getStartBitNum() + i->getBitsCount());
-		if(max_val > 16)
-			return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
+		if(msg_decoding_mask.isEmpty())
+			return "";
 
-		key_val = key_val <<  (16 - max_val);
-		key_val = key_val >> (16 - max_val + i->getStartBitNum());
+		QString ret_str="";
+		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
 
-		QString str_val = i->getStrVal(key_val);
-		if(!str_val.isEmpty())
-			ret_str += QString("%1;%2").arg(str_val).arg(word_wrap ? "\n\t" : " ");
-		else
-			ret_str += QString("%1 = %2;%3").arg(i->getName()).arg(key_val).arg(word_wrap ? "\n\t" : " ");
+		for(QVector<BitStrVal>::iterator i = bit_str_vals_map.begin(); i != bit_str_vals_map.end(); ++i)
+		{
+			unsigned short key_val = word;
+			unsigned short max_val = (i->getStartBitNum() + i->getBitsCount());
+			if(max_val > 16)
+				return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
+
+			key_val = key_val <<  (16 - max_val);
+			key_val = key_val >> (16 - max_val + i->getStartBitNum());
+
+			QString str_val = i->getStrVal(key_val);
+			if(!str_val.isEmpty())
+				ret_str += QString("%1;%2").arg(str_val).arg(word_wrap ? "\n\t" : " ");
+			else
+				ret_str += QString("%1 = %2;%3").arg(i->getName()).arg(key_val).arg(word_wrap ? "\n\t" : " ");
+		}
+		ret_str.chop(1);
+
+		return ret_str;
 	}
-	ret_str.chop(1);
-
-	return ret_str;
+	catch(std::exception exp)
+	{
+		QMessageBox::critical(0, "STD EXCEPTION setPause", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		return "";
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setPause", "КРАБ СДОХ Х__Х\\/\nRIP");
+		return "";
+	}
 }
 
 
-void Logs_Model::makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt)
+/*void Logs_Model::makeNewDBRecord(QString fname, QString in_path, QDateTime dt)
 {	
 	
-	if(db->hasCollection(col))
+	if(db->hasCollection(col_name))
 	{
-		db->insertData(col,QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
-							.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
-							.arg(fname)
-							.arg(getDBAddress())
-							.arg(in_path)
-						  );
+		db->insertData(col_name, QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
+								.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
+								.arg(fname)
+								.arg(getDBAddress())
+								.arg(in_path)
+					  );
 	}
-}
+}*/
 
 void Logs_Model::statusChangeToFile(const QString& time)
 {

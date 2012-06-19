@@ -27,8 +27,8 @@ CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOpt
 	v_layout->addWidget(view);
 	v_layout->addLayout(h_layout);
 
-	connect(canсel_btn, SIGNAL(clicked()), this, SLOT(accept()));
-	connect(start_comp_btn,SIGNAL(clicked()), this, SLOT(startCompare()));
+	connect(canсel_btn,		SIGNAL(clicked()), this, SLOT(accept()));
+	connect(start_comp_btn, SIGNAL(clicked()), this, SLOT(startCompare()));
 }
 void CompareDialog::setDataList(QStringList protList)
 {	
@@ -47,7 +47,7 @@ void CompareDialog::startCompare()
 {
 	QString text = view->currentIndex().data().toString();
 	if(text.isEmpty())
-		QMessageBox::critical(0,"Ошибка", "Файл не выбран");
+		QMessageBox::critical(0, "Ошибка", "Файл не выбран");
 	else
 	{
 		DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
@@ -114,8 +114,8 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 	
 	compare_dialog->setDataList(prot_list);
 
-	connect(compare_btn,	SIGNAL(clicked()),				compare_dialog,SLOT(exec()));
-	connect(search_field,	SIGNAL(textChanged(QString)),	this,SLOT(renewList(QString)));
+	connect(compare_btn,	SIGNAL(clicked()),				compare_dialog, SLOT(exec()));
+	connect(search_field,	SIGNAL(textChanged(QString)),	this,			SLOT(renewList(QString)));
 }
 
 QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString start_time, QString end_time)
@@ -406,7 +406,7 @@ void ComparePartWidget::setRow(int row)
 	QString cur_time = lw->model()->index(row,0).data(Qt::UserRole).toString();
 
 	int i = 0;
-	for(i = 0; i < tmp_model->rowCount(); ++i)
+	for(int end = tmp_model->rowCount(); i < end; ++i)
 		if(cur_time <= tmp_model->index(i, 0).data(Qt::UserRole).toString())
 			break;
 
@@ -427,7 +427,7 @@ void ComparePartWidget::setFilter(QString str)
 
 AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileInfo r_info, QWidget* parent): QDialog(parent),prev_tb_num(-1)
 {
-	h_layout = new QHBoxLayout(this);
+	QHBoxLayout* h_layout = new QHBoxLayout(this);
 	
 	left_side = new ComparePartWidget(this);
 	right_side = new ComparePartWidget(this);
@@ -517,7 +517,7 @@ void AdvancedCompareProtDialog::compareData(QList<QStandardItem*>& l_data, QList
 	QString l_str;
 	QString r_str;
 
-	for(int i=0; i< l_data.count(); ++i)
+	for(int i = 0, end = l_data.count(); i < end; ++i)
 	{
 		l_str = l_data[i]->text();
 		r_str = r_data[i]->text();
@@ -539,12 +539,12 @@ void AdvancedCompareProtDialog::compareStrings(QString& l_str, QString& r_str)
 
    if(l_len < r_len)
    {
-       r_str.insert(l_len,st_tag);
+       r_str.insert(l_len, st_tag);
        r_str += end_tag;
    }
    if(l_len > r_len)
    {
-       l_str.insert(r_len,st_tag);
+       l_str.insert(r_len, st_tag);
        l_str += end_tag;
        ind = r_len;
    }
@@ -555,14 +555,14 @@ void AdvancedCompareProtDialog::compareStrings(QString& l_str, QString& r_str)
 
        if(l_str[ind] != r_str[ind])
        {
-           l_str.insert(ind+1, end_tag);
-           r_str.insert(ind+1, end_tag);
+           l_str.insert(ind + 1, end_tag);
+           r_str.insert(ind + 1, end_tag);
 
            while( (ind >= 0) && (l_str[ind] != r_str[ind]) )
                --ind;
 
-           l_str.insert(ind+1, st_tag);
-           r_str.insert(ind+1, st_tag);
+           l_str.insert(ind + 1, st_tag);
+           r_str.insert(ind + 1, st_tag);
        }
    }
 }
@@ -593,15 +593,15 @@ void AdvancedCompareProtDialog::changeStatus(const QModelIndex& index)
 		if(l_has && r_has)
 		{
 			bool comp_res = (l_val != r_val);
-			left_side->createDeviceStatus(left_side->getStatusRootItem(),dev.split("/"), l_val, comp_res);
-			right_side->createDeviceStatus(right_side->getStatusRootItem(),dev.split("/"), r_val, comp_res);
+			left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, comp_res);
+			right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, comp_res);
 		}
 		else
 		{
 			if(l_has && !r_has)
-				left_side->createDeviceStatus(left_side->getStatusRootItem(),dev.split("/"), l_val, true, true);
+				left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, true, true);
 			else
-				right_side->createDeviceStatus(right_side->getStatusRootItem(),dev.split("/"), r_val, true, true);
+				right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, true, true);
 		}
 	}
 }

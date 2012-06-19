@@ -18,39 +18,54 @@
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
 
-
+/**
+ *!\class ask_reconnect
+ * \brief Диалоговое окно с альтернативами выбора при отсутствии подключения к серверу
+ */
 class ask_reconnect : public QDialog
 {
 	Q_OBJECT
-
 public:
+	///Конструктор класса ask_reconnect
 	ask_reconnect(QWidget* parent = 0, QString msg = ""): QDialog(parent)
 	{	
+		QVBoxLayout* main_layout = new QVBoxLayout(this);
+
 		setFont(instruments::firstFont());
-		setWindowTitle(QString("Нет соединения с ")+msg+QString("ом"));
+		setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
+
 		reconnect_btn = new QPushButton("Переподключиться",this);
 		continue_btn = new QPushButton("Продолжить",this);
 		cancel_btn = new QPushButton("Выход из программы",this);
 		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
-		QVBoxLayout* main_layout = new QVBoxLayout;
+		
 		QHBoxLayout* btns_layout = new QHBoxLayout;
 		btns_layout->addWidget(reconnect_btn);
 		btns_layout->addWidget(continue_btn);
 		btns_layout->addWidget(cancel_btn);
+
 		main_layout->addWidget(msg_label);
 		main_layout->addLayout(btns_layout);
-		setLayout(main_layout);
+
 		connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
 		connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
+
 		continue_btn->setFocus();
 	}
 public slots:
+	/**
+	*	\brief Обработка нажатия кнопки "пропустить". Закрывает диалоговое окно с результатом завершения, кодом 2.
+	*/
 	void continue_btn_clicked(){done(2);}
 private:
+	///Кнопка переподключения
 	QPushButton* reconnect_btn;
+	///Кнопка пропустить
 	QPushButton* continue_btn;
+	///Кнопка отмены
 	QPushButton* cancel_btn;
+	///Поле отображения текста
 	QLabel* msg_label;
 };
 
@@ -89,8 +104,8 @@ class slotObject: public QObject
 {
 	Q_OBJECT
 public:
+	///Конструктор класса slotObject
 	slotObject(){}
-
 public slots:
 	/**
 	 *	\brief Обработка запроса на переподключение устройства
@@ -134,6 +149,7 @@ public:
 	}
 	///Деструктор класса DataStructure
 	~DataStructure(){}
+	///Событие "размораживания" потока ИКФ
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока ИКФ
 	HANDLE autoThreadExec;
@@ -281,12 +297,14 @@ public:
 	{
 		return all_modules;
 	}
-
+	 /**
+	 *	\brief Проверка на наличие модулей
+	 *	\return Флаг наличия модулей
+	 */
 	bool hasDevices() const
 	{
 		return !all_modules.isEmpty();
 	}
-	
 	/**
 	 *	\brief Получение списка устройств для тестирования
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
@@ -299,7 +317,6 @@ public:
 	 *	\return Данные по устройствам
 	 */
 	QVariantList getDepModules(){return dep_modules;}
-
 	///Обновление  списков устройств
 	void updateModuleList();
 	///Получение статусов устройтв
@@ -308,10 +325,18 @@ public:
 	void sendDepModules();
 	///Установление соединения с сервером
 	void setConnectToServer();
+	 /**
+	 *	\brief Выдает серверную метку времени на сервере
+	 *	\return Серверную метку времени на сервере
+	 */
 	QString getServerTime()
 	{
 		return main_th.getTimeMark();
 	}
+	/**
+	 *	\brief Выставляет настройки потоков
+	 *	\param options - настройки программы
+	 */
 	void setOptions(const ClientOptions* options)
 	{
 		op = options;
@@ -319,6 +344,7 @@ public:
 		main_th.setOptions(options);
 	}
 private:
+	///Настройки программы
 	const ClientOptions* op;
 	/// Флаг завершения всех попыток подключений к серверу
 	bool allConnections;
@@ -358,8 +384,6 @@ private:
 	QVariantList dep_modules;
 	///Общий список устройств
 	QVariantList all_modules;
-
-	int last_device_number;
 public slots:
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
@@ -370,12 +394,18 @@ public slots:
 	 *  \param time - временная метка
 	 */
 	void changeDeviceStatus(QString device, QString Msg,QString time);
-	void trap(QString msg, int& code)//Перехватывает сигнал о недоступности монитора. Только в консольном режиме.
+		/**
+	 *	\brief Перехватывает сигнал о недоступности монитора. 
+	 *
+	 *	Только в консольном режиме.
+	 *	\param code - код состояния
+	 *	\param msg - сообщение
+	 */
+	void trap(QString msg, int& code)
 	{
 		code = 2;
 		LOGSMODEL::Instance().strToTestFile("Монитор не доступен.");
 	}
-
 	/**
 	*	\brief Обработка запроса на переподключение
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
@@ -398,8 +428,6 @@ public slots:
 		}
 		SetEvent(ITCObject::Instance().connectToServer);
 	}
-
-
 signals:
 	/**
 	*	\brief Запрос на переподключение к COM объекту
@@ -411,7 +439,9 @@ signals:
 	*	\param Msg - сообщение
 	*/
 	void userAccept(int* flag, QString Msg);
-	///Сигнал о завершении выполнения команды в диалоговом режиме
+	/**
+	*	\brief Сигнал о завершении выполнения команды в диалоговом режиме
+	*/
 	void execFinishDM();
 	/**
 	*	\brief Сигнал блокировки/разблокировки отладчика при переходе в диалоговый режим
@@ -452,6 +482,11 @@ signals:
 	*	\param Msg - сообщение о результатах тестирования
 	*/
 	void testRes(QString module, QString device, QString Msg);
+	/**
+	*	\brief Сигнал необходимости выбора значения из списка
+	*	\param text - описание
+	*	\param vals - список значений
+	*/
 	void chooseValue(const QString& text,const QStringList& vals);
 };
 

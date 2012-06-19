@@ -17,8 +17,15 @@ public:
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	/**
+	*	\brief Выдает текущий индекс директивы, подлежащей выполнению(выделенной в очереди)
+	*	\param ind_list - список всех подлежащих выполнению джиректив
+	*	\return Текущей номер директивы в очереди
+	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
+	///Настройки программы
 	const ClientOptions* op;
+	///Флаг выполнения одиночной директивы
 	bool alone_command;
 	///Подтверждение выполнения команды
 	bool confirm_msg;
@@ -26,6 +33,7 @@ private:
 	bool executed;
 	///Текущий индекс исполняемой директивы
 	int ec_ind;
+	///Индекс инкрементирования директив, подлежащих выполению 
 	int increment;
 	///Текущий индекс редактируемой комманды(из очереди)
 	int currentEditCommandFromQueue;
@@ -58,16 +66,26 @@ signals:
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
-	//void chosenTableCheckStateChanged();
+	/**
+	*	\brief Снятие подсветки команды из очереди
+	*/
 	void clearCommandHighlighting();
+	/**
+	*	\brief Смена позиций директив в очереди
+	*	\param old_ind - индекс предыдущей позиции
+	*	\param new_ind - индекс новой позиции
+	*/
 	void shiftCommands(int old_ind, int new_ind);
+	/**
+	*	\brief Изменения активного состояния дерева модулей
+	*/
 	void focusToTree(){ui.setFocusToTree();}
 	/**
 	*	\brief Обаботка сигнала необходимости вывода на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
 	*/
-	void showTable(com_param* param,QVariant value,QString control_val);
+	void showTable(com_param* param, QVariant value, QString control_val);
 	/**
 	*	\brief Обработка редактирования времени выполнения диретивы из таблицы
 	*	\param row - номер строки в таблице очереди
@@ -129,7 +147,6 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_clicked(const QModelIndex &index);
-	//void table_item_clicked(const QModelIndex& index);
 	/**
 	*	\brief Функция обработки двойного нажатия на элемент дерева модулей
 	*	\param index - ссылка на индекс в модели средства отображения
@@ -138,7 +155,7 @@ public slots:
 	/*
 	*	\brief Функция обработки изменений таблицы редактирования параметров
 	*/
-	void commandDataChange(QAbstractItemModel* model,const QModelIndex& index);
+	void commandDataChange(QAbstractItemModel* model, const QModelIndex& index);
 	/*
 	*	\brief Обработка выбора директивы из меню поиска
 	*	\param com_name - имя выбранной директиы

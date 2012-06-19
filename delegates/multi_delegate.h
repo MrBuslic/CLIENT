@@ -5,12 +5,21 @@
 #include <QtGui>
 #include "../tmp/modcompar.h"
 
-
+/**
+ *!\class MyComboBox
+ *	\brief Комбинированное окно которое, с 3 секундным ожиданием нажатия следующей клавиши, позволяет найти и выбрать значение
+ * 
+ */
 class MyComboBox : public QComboBox
 {
 public:
-    MyComboBox(QWidget* parent = 0) : QComboBox(parent), search(""){}
+	///Конструктор класса MyComboBox
+    MyComboBox(QWidget* parent = 0) : QComboBox(parent), search("") {}
 protected:
+	/**
+	*	\brief Обработка нажатия клавишы и ожидания продолжения ввода в течение 3 секунд
+	*	\param val - минимально допустимое значение
+	*/
     void keyPressEvent (QKeyEvent* e)
     {
         const QString text = e->text();
@@ -28,13 +37,19 @@ protected:
                 search.clear();
         }
     }
-    void focusOutEvent (QFocusEvent* e)
+	/**
+	*	\brief Сброс введенных клавиш при неактивном состоянии
+	*	\param ev - событие изменения активного состояния
+	*/
+    void focusOutEvent (QFocusEvent* ev)
     {
         search.clear();
-        QComboBox::focusOutEvent(e);
+        QComboBox::focusOutEvent(ev);
     }
 private:
+	///Время ожидания
     QTime time;
+	///Искомый текст
     QString search;
 };
 
@@ -48,7 +63,7 @@ class HexLineEdit : public QLineEdit
 	Q_OBJECT;
 public: 
 	///Конструктор класса HexLineEdit
-	HexLineEdit(QWidget *parent=0):QLineEdit(parent),minVal(0x0000),maxVal(0xFFFF),isValid(true){}
+	HexLineEdit(QWidget *parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFF), isValid(true){}
 	/**
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение
@@ -100,8 +115,8 @@ class MultiDelegate : public QItemDelegate
  
 public:
 	///Конструктор класса MultiDelegate
-	MultiDelegate(QObject *parent=0):QItemDelegate(parent),paramSingleMode(false),maskMode(false),
-										paramIndex(0)
+	MultiDelegate(QObject *parent = 0) : QItemDelegate(parent), paramSingleMode(false), maskMode(false),
+										 paramIndex(0)
 	{
 		data = new QVariantList();
 		static_mask = new QList<ParamMask*>();
@@ -169,29 +184,32 @@ public:
 	*	\brief Задания значений по умолчанию
 	*	\param values - массив значений
 	*/
-	void setDefaultData(QAbstractItemModel *model,const QVariantList& values);
+	void setDefaultData(QAbstractItemModel *model, const QVariantList& values);
 	/**
 	*	\brief Задание значения элементу модели средства отображения
 	*	\param model - модель средства отображения
-	*	\param value - значение
 	*	\param index - индекс в модели средства отображения
+	*	\param value - значение
+	*	\param dataToModel - отображаемые данные
 	*/
-	void setData(QAbstractItemModel *model,const QModelIndex& index, QVariant value = "", QVariantList dataToModel = QVariantList());
+	void setData(QAbstractItemModel *model, const QModelIndex& index, QVariant value = "", QVariantList dataToModel = QVariantList());
 	/**
 	*	\brief Изменение размера внутреннего массива данных 
 	*	исходя из количества строк в модели средства отображения
 	*	\param row - номер строки в окне ввода матрицы
 	*/
 	void adjustDataLenght(int row);
-	/**
-	*	\brief Проверка входных данных комбинируещего элемента управления на соответствие заданному типу
-	*	\param type - тип данных
-	*	\param values - данные
-	*	\return Результат проверки
-	*/
-	//static bool checkValuesForComboBox(const QString& type,const QStringList& values);
 private:
-	static QLineEdit* createLineEditEditor(QWidget* parent,QString input_mask,QString validator,QString toolTip);
+	/**
+	*	\brief Создание строчного редактора с маской ввода и валидацией
+	*	\param parent - родительский графический объект
+	*	\param input_mask - маска ввода
+	*	\param validator - валидатор
+	*	\param toolTip - подсказка
+	*	\return Строчный редактор с маской ввода и валидацией
+	*/
+	static QLineEdit* createLineEditEditor(QWidget* parent, QString input_mask, QString validator, QString toolTip);
+	///Статичная маска ввода для массива
 	QList<ParamMask*>* static_mask;
 	///Массив редактируемых данных
 	QVariantList* data;
@@ -199,33 +217,51 @@ private:
 	int paramIndex;
 	///Флаг одиночного режима редактирования
 	bool paramSingleMode;
+	///Флаг режима работы с маской ввода
 	bool maskMode;
 	///Вектор указателей параметров
 	QList<com_param*>* params;
-	QMap<int,QString> rows_mask_map;//только при работе из параметра матрицы
-	QMap<int,int> rows_dep;//только при работе из главного параметра
+	///Список масок ввода
+	QMap<int, QString> rows_mask_map;//только при работе из параметра матрицы
+	///Список зависимостей
+	QMap<int, int> rows_dep;//только при работе из главного параметра
 signals:
 	/**
 	*	\brief Сигнал изменения данных
 	*	\param model - модель средства отображения
 	*	\param index - индекс модели средства отображения
 	*/
-	void changeData(QAbstractItemModel* model,const QModelIndex& index) const;
+	void changeData(QAbstractItemModel* model, const QModelIndex& index) const;
 	/**
 	*	\brief Сигнал необходимости вывода на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
+	*	\param control_val - управляющее значение
 	*/
-	void needShowTable(com_param* param,QVariant value,QString control_val) const;
+	void needShowTable(com_param* param, QVariant value, QString control_val) const;
 public slots:
 	/**
 	*	\brief Смена валидатора исходя из маски ввода при изменении данных
 	*	\param model - модель средства отображения
 	*	\param index - индекс модели средства отображения
 	*/
-	void setRowMask(QAbstractItemModel* model,const QModelIndex& index);
+	void setRowMask(QAbstractItemModel* model, const QModelIndex& index);
+	/**
+	*	\brief Задание статичной маски ввода для массива
+	*	\param mask_list - список масок ввода
+	*/
 	void setStaticMask(QList<ParamMask*>* mask_list);
-	void setControlValueOutSide(int row,QString ctrl_val);
+	/**
+	*	\brief Задание внешнего управляющего параметра
+	*	\param row - номер строки
+	*	\param ctrl_val - управляющий параметр
+	*/
+	void setControlValueOutSide(int row, QString ctrl_val);
+	/**
+	*	\brief Задание зависимости строк
+	*	\param row - номер строки
+	*	\param dep_row - номер строки, от которой существует зависимость
+	*/
 	void setRowsDependent(int row, int dep_row);
 };
 

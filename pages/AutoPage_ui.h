@@ -15,7 +15,7 @@
 
 /**
  *!\class InDialog
- *	\brief Диалоговое окно ввода окно для ввода данных
+ *	\brief Диалоговое окно для ввода данных с проверкой вводимого значения
  */
 class InDialog : public QWidget
 {
@@ -35,8 +35,13 @@ private:
 	QString name;
 	///Строка ограничения допустимых значений для переменной(параметра),задается в виде мини программы понятной МИИПу
 	QString reg_limit;
+	///Блок отображения описания
 	QLabel* discr_lab;
 protected:
+	/**
+	*	\brief Обработка события клавиш
+	*	\param ev - событие
+	*/
 	void keyPressEvent(QKeyEvent * ev);
 public slots:
 	/**
@@ -66,8 +71,20 @@ public:
 	///Конструктор класса AutoPage_ui
 	AutoPage_ui(QWidget* host);
 	~AutoPage_ui();
+	/**
+	*	\brief Сохранение списка результатов выполнения в файл
+	*	Сохраняются после окончания выполнения очереди в файл для отображения при следующей загрузке программы
+	*/
 	void saveRecentList();
-	void commandIsMissed(int row);
+	/**
+	*	\brief Смена статуса для пропущенных процессов на "пропущена"
+	*	\param row - номер процессовы в очереди
+	*/
+	void processIsMissed(int row);
+	/**
+	*	\brief Возвращает список выбранных процессов
+	*	\return Список выбранных процессов
+	*/
 	QList<int> getCheckedRows();
 	/**
 	*	\brief Разблокирование текущего процесса, если его выполнение еще не началось
@@ -101,7 +118,7 @@ public:
 	 */
 	QStringList selectedProcessesInTree();
 	 /**
-	 *	\brief Функция удаления команды из таблицы очереди
+	 *	\brief Функция удаления процессовы из таблицы очереди
 	 *	\param row - номер строки
 	 */
 	void deleteProcessFromChosenModel(int row);
@@ -199,31 +216,43 @@ public:
 	 *	\param time_delay - время задержки исполнения при следующем запуске
 	 */
 	void changeCommandstatus(int row,bool executing,int time_delay);
-		/**
-	*	\brief Поиск процесса (по пути к командному файлу) в списке процессов
-	*	\param processPath - путь к командному файлу
+	/**
+	*	\brief Поиск процесса (по пути к файлу ИОК) в списке процессов
+	*	\param processPath - путь к файлу ИОК
 	*	\return Процесс
 	*/
 	Process* findProcessByPath(QString processPath);
+	///Свойство элемента списка ИОКов - внутренний путь
 	enum Roles {InPathRole = Qt::UserRole+1};
+	///Свойство элемента дерева ИОКов - тип элемента
 	enum DataTypes {DIR = 0, JSFILE, LOG};
+	/**
+	*	\brief 	Возвращает указатель на диалоговое окно для ввода данных
+	*	\return Указатель на диалоговое окно для ввода данных
+	*/
 	const QWidget* inputDialog()
 	{
 		return static_cast<QWidget*>(in_dial);
 	}
+	/**
+	*	\brief Закрывает диалоговое окно для ввода данных
+	*/
 	void interruptInputDialog()
 	{
 		in_dial->finish();
 	}
 private:
+	///Диалоговое окно для ввода данных
 	InDialog* in_dial;
+	///Настройки программы
 	const ClientOptions* op;
-	QSettings tmp_settings;
+	///Файл со списком результатов выполнения
+	QSettings recent_list_settings;
 	///Обновление дерева
 	QStandardItem* updateItem;
 	///Таблица связи внутреннего пути с именем протокола
 	QMultiMap<QString, QString> rli_list;
-    ///Модель элементов списка модулей
+    ///Модель элементов списка результатов выполнения
 	QStandardItemModel* recent_list_model;
 	///Модель элементов дерева модулей
     QStandardItemModel* process_tree_model;
@@ -262,9 +291,9 @@ private:
 	*	\param parentItem - начальный(старший т.к. поиск сверху вниз по дереву) элемент поиска
 	*	\return Элемент процесса в списке ИОК
 	*/
-	QStandardItem* getItemByProcessInternalPath(QStringList internalPath,QStandardItem* parentItem);
+	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem);
 	/**
-	*	\brief Рекурсивная функция чтения командных файлов из директории и добавления их процессов в список ИОК вместе с их протоколами
+	*	\brief Рекурсивная функция чтения процессовных файлов из директории и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории
 	*	\param parent - элемента процесса в списке ИОК
 	*/

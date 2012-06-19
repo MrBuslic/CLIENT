@@ -17,11 +17,13 @@
 class ParamMask
 {
 public:
+	///Значение по умолчанию
 	const QString defaultValue;
+	///Описание
 	const QString desc;
 	///Конструктор класса ParamMask
-	ParamMask(QString _inputMask="",QString _validator=".*",QString _desc="",QString _defaultValue="")
-		:inputMask(_inputMask),validator(_validator),desc(_desc),defaultValue(_defaultValue){}
+	ParamMask(QString _inputMask = "", QString _validator = ".*", QString _desc = "", QString _defaultValue = "")
+		:inputMask(_inputMask), validator(_validator), desc(_desc), defaultValue(_defaultValue){}
 	/**
 	*	\brief Возврат маски ввода
 	*	\return Маска ввода
@@ -63,7 +65,7 @@ public:
 	/*~com_param()
 	{
 		if(matrix_params!= QList<com_param*>())
-			for (int i=0; i<matrix_params.count(); i++)
+			for (int i = 0, end = matrix_params.count(); i < end; ++i)
 				delete matrix_params[i];
 	}*/
 	///Индентификатор ключа
@@ -108,7 +110,7 @@ public:
 	~Command()
 	{
 		if(params != QList<com_param*>())
-			for (int i=0; i<params.count(); i++)
+			for (int i = 0, end = params.count(); i < end; ++i)
 				delete params[i];
 	}
 	///Имя директивы
@@ -132,12 +134,12 @@ public:
 	~Module()
 	{
 		if(children != QList<Module*>())
-			for (int i=0; i<children.count(); i++)
+			for (int i = 0, end = children.count(); i < end; ++i)
 				delete children[i];
-		if(commands != QList<Command*>())
-			for (int i=0; i<commands.count(); i++)
-				delete commands[i];
 
+		if(commands != QList<Command*>())
+			for (int i = 0, end = commands.count(); i < end; ++i)
+				delete commands[i];
 	}
 	///Список внутренних модулей
 	QList<Module*> children;
@@ -189,10 +191,10 @@ public:
 	QString name;
 	///Путь к файлу с набором директив
 	QString path;
+	///Внутренний путь
 	QString internalPath;
 	///Описание набора директив
 	QString description;
-	//QStringList protocols;
 	///Время задержки
 	int time_delay;
 };

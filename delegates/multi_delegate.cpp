@@ -109,34 +109,6 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	return new QLineEdit(parent);
 }
-//Закомментировал т.к. сейчас не использую, а для чего я её писал хм....
-/*bool MultiDelegate::checkValuesForComboBox(const QString& type,const QStringList& values)
-{
-	if(values.count()==0)
-		return false;
-	bool isValid = false;
-	if(type == "строка")
-		return true;
-	if(type == "целое")
-	{
-		foreach(QString val,values)
-		{
-			val.toInt(&isValid, 0);
-			if(!isValid)
-				break;
-		}
-	}
-	if(type == "вещественное")
-	{
-		foreach(QString val,values)
-		{
-			val.toDouble(&isValid);
-			if(!isValid)
-				break;
-		}
-	}
-	return isValid;
-}*/
 
 void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
@@ -378,11 +350,11 @@ void MultiDelegate::setStaticMask(QList<ParamMask*>* mask_list)
 }
 void MultiDelegate::setControlValueOutSide(int row, QString ctrl_val)
 {
-	rows_mask_map.insert(row,ctrl_val);
+	rows_mask_map.insert(row, ctrl_val);
 }
 void MultiDelegate::setRowsDependent(int row, int dep_row)
 {
-	rows_dep.insert(row,dep_row);
+	rows_dep.insert(row, dep_row);
 }
 QLineEdit* MultiDelegate::createLineEditEditor(QWidget* parent,QString input_mask, QString validator, QString toolTip)
 {

@@ -19,14 +19,25 @@ class AutoPage: public base_page
 {
 	Q_OBJECT
 public:
-	///Конструктор класса AutoPage
+	/**
+	*	\brief Конструктор класса AutoPage
+	*	\param options - настройки программы
+	*	\param parent - родительский графический объект
+	*/
 	AutoPage(const ClientOptions* options, QWidget* parent=0);
-	//~AutoPage(){}
+	~AutoPage(){}
 private:
+	/**
+	*	\brief Выдает текущий индекс процесса, подлежащей выполнению(выделенной в очереди)
+	*	\param ind_list - список всех подлежащих выполнению процессов
+	*	\return Текущей номер процесса в очереди
+	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
+	///Настройки программы
 	const ClientOptions* op;
+	///Флаг необходимости перезапуска отладчика
 	bool needRestart;
-	///Подтверждение выполнения команды
+	///Подтверждение выполнения очереди ИОК
 	bool confirm_msg;
 	///Флаг исполнения
 	bool executed;
@@ -34,41 +45,80 @@ private:
 	bool isNormal;
 	///Текущий индекс ИКФ
 	int ec_ind;
+	///Индекс инкрементирования процессов, подлежащих выполению 
 	int increment;
-	///Список сообщений протокола за время исполнения одного командного файла
+	///Список сообщений протокола за время исполнения ИОК
 	QStringList dataListForProtocol;
 	///Очередь процессов на исполнение
 	QList<boost::shared_ptr<CProcess> > processQueue;
-	//QList<boost::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
-	///Таймер запуска исполнения процессов
+	///Таймер запуска исполнения ИОКа
 	QTimer* exe_timer;
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
 	/**
-	 *	\brief Создание файла протокола командного файла
-	 *	\param processPathe - полное имя командного файла
+	 *	\brief Создание файла протокола ИОК
+	 *	\param processPathe - полное имя ИОК
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
+	/**
+	 *	\brief Добавление протокола ИОК в БД
+	 *	\param dt - дата и время
+	 *	\param fname - имя файла
+	 *	\param in_path - внутренний путь
+	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
+	/**
+	 *	\brief Добавление окна журнала и протокола в отладчик
+	 *	\param _debugger - отладчик
+	 */
 	void addLogWindowToDebugger(QScriptEngineDebugger* _debugger);
+	/**
+	 *	\brief Отладка файла ИОК
+	 *	\param fileName - имя файла
+	 */
 	void debugFile(QString fileName);
+	/**
+	 *	\brief Указатель на текущего родителя всплывающих окон
+	 *	 Переключается с текущего окна на окно отладчика.
+	 *	Решает проблемы сворачивания окна отладчика при появлении всплываюшего окна.
+	 */
 	QWidget* parentForToastMsg;
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
 	*	\param status - флаг включения
 	*/
-	void specialButtonsStatusChanged(bool status);
+	void debugStatusChanged(bool status);
 	/**
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
 	*/
 	void changeExeBtnStatus(bool status);
+	/**
+	*	\brief Сигнал изменения статуса кнопок исполнения и отладки
+	*	Во время отладки кнопки блокируются.
+	*	\param status - флаг включения
+	*/
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	/**
+	*	\brief Создание окна множественного выбора
+	*	\param text - текст сообщения
+	*	\param vals - список значений
+	*/
 	void makeChoiceDlg(QString text, QStringList vals);
+	/**
+	*	\brief Создание всплывающего окна со статусом устройств
+	*	\param device - имя устройства
+	*	\params tate - состояние устройства
+	*/
 	void makeToastMsg(QString device, QString state);
+	/**
+	*	\brief Смена позиций ИОКов в очереди исполнения
+	*	\param old_ind - индекс предыдущей позиции
+	*	\param new_ind - индекс новой позиции
+	*/
 	void shiftCommands(int old_ind, int new_ind);
 	/**
 	*	\brief Запуск отладчика занова
@@ -80,14 +130,14 @@ public slots:
 	*/
 	void exeTimeChanged(int row);
 	/**
-	*	\brief Завершение исполнения командного файла
-	*	Формирует файл протокол командного файла.
-	*	Запускает на исполнение следующий командный файл, если осталишь еще не исполненные
+	*	\brief Завершение исполнения ИОКа
+	*	Формирует файл протокол ИОКа.
+	*	Запускает на исполнение следующий ИОК, если осталсь еще не исполненные
 	*	\param stopped - флаг принудительного завершения исполнения
 	*/
 	void finishComExec(bool stopped);
 	/**
-	*	\brief Функция обновления времени задержки командного файла 
+	*	\brief Функция обновления времени задержки ИОКа
 	*/
 	void updateCommandDelayTime();
 	/**
@@ -98,33 +148,33 @@ public slots:
 	void serverError(const QString& error);
 	/**
 	*	\brief Создает объект процесса и добавляет его в очередь процессов
-	*	\param name - сокращенное имя командного файла(без расширения)
-	*	\param path - полное имя командного файла
+	*	\param name - сокращенное имя ИОКа(без расширения)
+	*	\param path - полное имя ИОКа
 	*/
 	void makeProcess(QString name,QString path);
 	/**
-	*	\brief Запуск процесса(командного файла) на исполнение
+	*	\brief Запуск процесса(ИОК) на исполнение
 	*/
 	void startExeProcess();
 	/*
-	* \brief Исполнение процесса(командного файла)
+	* \brief Исполнение процесса(ИОК)
 	*	Проверка на наличие ошибок:
 	*	- при отсутствии передача данных для исполнения в поток ИКФ
 	*	- вывод сообщений об ошибках в протокол
 	*/
 	void executionFile();
 	/*
-	* \brief Обновление списка ИОК(командных файлов)
+	* \brief Обновление списка процессов
 	*/
 	void updateTree();
 	/**
 	*	\brief Вызов сигнала вкл/выкл кнопки "Отладить"
 	*	Если исполнение начало выключить кнопку, 
-	*	иначе, при наличие хотя бы одной выделенной команды из очереди, включить
+	*	иначе, при наличие хотя бы одной выделенного процесса из очереди, включить
 	*/
 	void setDebugStatus();
 	/**
-	*	\brief Открытие отлаживаемого командного файла в редакторе
+	*	\brief Открытие отлаживаемого процесса в редакторе
 	*	\param fileName - имя файла
 	*/
 	void debuggerFileToEditor(const QString& fileName);
@@ -174,7 +224,7 @@ public slots:
 	*/
 	void tree_item_clicked(const QModelIndex &index);
 	/**
-	*	\brief Добавление сообщения протокола в список сообщений протокола за время исполнения одного командного файла
+	*	\brief Добавление сообщения протокола в список сообщений протокола за время исполнения одного ИОКа
 	*	\param line - сообщение протокола
 	*/
 	void addLineToProtocolList(QString line);

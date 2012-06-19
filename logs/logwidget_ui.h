@@ -20,11 +20,18 @@ public:
 	LogView(const ClientOptions* options, QWidget *_parent=0);
 	///Таймер прокрутки списка
 	QTimer* scrollTimer;
+	///Настройки программы
 	const ClientOptions* op;
+	/**
+	*	\brief Возвращает флаг режима отображения сообщений
+	*/
 	bool isPaused()
 	{
 		return pausing;
 	}
+	/**
+	*	\brief Возвращает переключение режима отображения сообщений
+	*/
 	void playPause()
 	{
 		pausing = !pausing;
@@ -35,9 +42,30 @@ private:
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 protected:
+	/**
+	*	\brief Обработка нажатия кнопок мыши
+	*	При клике на списке сообщений останавливает их прокрутку
+	*	\param ev - событие
+	*/
 	void mousePressEvent(QMouseEvent * ev);
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	При нажтии стрелок вверх вниз на списке сообщений останавливает их прокрутку
+	*	При нажтии Ctrl+End на списке сообщений возобновляет их прокрутку
+	*	\param ev - событие
+	*/
 	void keyPressEvent(QKeyEvent * ev); 
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	При прокрутке колеса мышки на списке сообщений останавливает их прокрутку
+	*	\param ev - событие
+	*/
 	void wheelEvent(QWheelEvent * ev);
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	При неактивном состоянии списка сообщений возобновляет их прокрутку
+	*	\param ev - событие изменения активного состояния
+	*/
 	void focusOutEvent(QFocusEvent * ev);
 };
 
@@ -68,6 +96,7 @@ private:
 	QPushButton* clear_btn;
 	///Средство отображения списка сообщений
 	LogView* logview;
+	///Клавиша быстрой смены типа сообщений
 	QShortcut* sc_change_log_type;
 public slots:
 	/**
@@ -79,11 +108,15 @@ public slots:
 	*	\param i - номер закладки
 	*/
 	void changeProtocolType(int index);
+	///Смена закладки с типом сообщений
 	void changeTab();
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
 	void saveLogs();
+	/**
+	*	\brief Обновление из файла настроек клавиш быстрого вызова 
+	*/
 	void updateHotKeys();
 };
 
@@ -101,6 +134,7 @@ public:
 	///Конструктор класса Log_Widget
 	Log_Widget(LogView* logsList);
 private:
+	///Состояние фильтра(включающий, исключающий)
 	enum filter_properties {IncludeRole = Qt::UserRole, PrevCheckStateRole}; 
 	///Комбинированный управляющий элемент выбора состояния фильтра
 	QComboBox* combo;
@@ -164,6 +198,11 @@ private:
 	*	\param parentItem - элемент в дереве
 	*/
 	void removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeFromSettings = true);
+	/**
+	*	\brief Добавление фильтра
+	*	 Фильтр добавляется в дерево, а следовательно и в файл настроек
+	*	\param parentItem - элемент в дереве
+	*/
 	void addFilterWithChildren(QTreeWidgetItem* parentItem);
 signals:
 	/**
@@ -195,16 +234,37 @@ signals:
 	void changeScroll(bool scroll);
 public slots: 
 	/**
-	*	\brief Изменение состогяния текущего фильтра на включающий
+	*	\brief Изменение состояния текущего фильтра на включающий
 	*/
 	void includeItem();
 	/**
-	*	\brief Изменение состогяния текущего фильтра на исключающий
+	*	\brief Изменение состояния текущего фильтра на исключающий
 	*/
 	void excludeItem();
-	void changeCheckState(QString name, Qt::CheckState checkState);
+	/**
+	*	\brief Изменение выбранных фильтров
+	*	\param name - имя фильтра
+	*	\param check_state - выбран ли фильтр
+	*/
+	void changeCheckState(QString name, Qt::CheckState check_state);
+	/**
+	 *	\brief Изменение состояния фильтра
+	 *	\param name - имя фильтра
+	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
+	*/
 	void changeFilterState(QString name, bool state); 
+	/**
+	 *	\brief Добавление нового фильтра
+	 *	\param name - имя фильтра
+	 *	\param parent_name - имя родительского фильтра
+	 *	\param check_state - выбран ли фильтр
+	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
+	*/
 	void makeNewFilter(QString name, QString parent_name, Qt::CheckState check_state, bool state);
+	/**
+	 *	\brief Удаление фильтра
+	 *	\param name - имя фильтра
+	*/
 	void removeFilterItem(QString name);
 	/**
 	*	\brief Функция добавления введенного в поле фильтра напрямую

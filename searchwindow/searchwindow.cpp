@@ -1,14 +1,14 @@
 #include "searchwindow.h"
 #include "../common_functions/instruments.h"///Only for setFont!
 
-MyLineEdit::MyLineEdit(QWidget *parent)
+/*MyLineEdit::MyLineEdit(QWidget *parent)
  : QLineEdit(parent)
 {}
 
 MyLineEdit::~MyLineEdit()
 {}
 
-/*void MyLineEdit::mousePressEvent(QMouseEvent * e)
+void MyLineEdit::mousePressEvent(QMouseEvent * e)
 {
 	QLineEdit::mousePressEvent(e);
 	instruments::setKeyBoardLanguage("rus");
@@ -18,7 +18,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
     QHBoxLayout* h_layout = new QHBoxLayout(this);
 	
-    editor = new MyLineEdit();
+    editor = new QLineEdit();
 	editor->setFixedHeight(24);
 	editor->setToolTip("Поле поиска.");
 
@@ -186,12 +186,12 @@ void SearchBox::setListData(const QStringList &processes)
 FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     : QDialog(parent)
 {
-    searchLabel = new QLabel(tr("&Образец:"));
+    QLabel* searchLabel = new QLabel(tr("Образец:"));
     searchLineEdit = new QLineEdit;
 	searchLineEdit->setFixedWidth(130);
     searchLabel->setBuddy(searchLineEdit);
 
-    replaceLabel = new QLabel(tr("Замен&ить на:"));
+    QLabel* replaceLabel = new QLabel(tr("Заменить на:"));
     replaceLineEdit = new QLineEdit;
 	replaceLineEdit->setFixedWidth(130);
     replaceLabel->setBuddy(replaceLineEdit);
@@ -203,7 +203,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
     replaceButton = new QPushButton(tr("Заменить"));
 
-    replaceAllButton = new QPushButton(tr("Заменить все"));
+   replaceAllButton = new QPushButton(tr("Заменить все"));
 
     moreButton = new QPushButton("+");
     moreButton->setCheckable(true);
@@ -211,12 +211,12 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     moreButton->setAutoDefault(false);
     moreButton->setFixedWidth(20);
 
-    buttonBox = new QDialogButtonBox(Qt::Vertical);
+    QDialogButtonBox* buttonBox = new QDialogButtonBox(Qt::Vertical);
     buttonBox->addButton(searchButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceAllButton, QDialogButtonBox::ActionRole);
 
-    extension = new QGroupBox("Параметры поиска");
+    QGroupBox* extension = new QGroupBox("Параметры поиска");
 
 	regExpCheckBox = new QCheckBox(tr("Регул&ярное выражение"));
     //caseCheckBox = new QCheckBox(tr("С у&четом регистра"));

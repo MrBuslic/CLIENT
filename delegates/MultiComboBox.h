@@ -25,11 +25,16 @@ public:
 	*/
 	QString getSplitter();
 	/**
-	*	\brief Задать разделитель 
+	*	\brief Задание разделителя 
 	*	\param _splitter - разделитель
 	*/
 	void setSplitter(QString _splitter);
-	enum SelectionMode {Single,Multi};
+	///Режим выбора
+	enum SelectionMode {Single, Multi};
+	/**
+	*	\brief Установка режима выбора
+	*	\param mode - режим выбора
+	*/
 	void setSelectionMode(SelectionMode mode);
 protected:
 	/**

@@ -37,8 +37,12 @@ protected:
 	*	\return Указатель на кнопку очистки очереди
 	*/
 	QPushButton* get_clear_btn() const{return clear_btn;}
+	/**
+	*	\brief Обновление комбинаций "горячих" клавиш базовых кнопок
+	*/
 	void updateBaseHotKeys();
 private:
+	///Настройки программы
 	const ClientOptions* op;
 	///Кнопка запуска/остановки исполнения
 	QPushButton *exe_btn;
@@ -54,6 +58,9 @@ private:
 	QString stop_str;
 
 public slots:
+	/**
+	*	\brief Смена состояния клавиши исполнения
+	*/
 	void changeExeBtnStatus(bool status);
 };
 
@@ -84,6 +91,9 @@ public slots:
 	*	\param status - флаг включения
 	*/
 	void changeButtonsStatus(bool status);
+	/**
+	*	\brief Обновление комбинаций "горячих" клавиш специальных кнопок
+	*/
 	void updateHotKeys();
 };
 
@@ -100,7 +110,6 @@ public:
 	///Конструктор класса control_group_auto
 	control_group_auto(QWidget *parent, const ClientOptions* options);
 	~control_group_auto(){};
-
 private:
 	const ClientOptions* op;
 	///Кнопка отладки выделенных процессов
@@ -108,8 +117,17 @@ private:
 	///Кнопка проверки на наличие синтаксических ошибок 
 	QPushButton *check_btn;
 public slots:
-	void setSpecialButtonsEnabled(bool enable);
+	/**
+	*	\brief Изменение статуса кнопки отладки
+	*/
+	void setDebugEnabled(bool enable);
+	/**
+	*	\brief Изменения статуса кнопок исполнения и отладки
+	*/
 	void setQueueOptionsButtonsStatus(bool enable);
+	/**
+	*	\brief Обновление комбинаций "горячих" клавиш специальных кнопок
+	*/
 	void updateHotKeys();
 };
 

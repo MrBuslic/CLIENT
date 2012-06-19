@@ -7,11 +7,6 @@
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
 #include "../client_options.h"
-
-///Список сокращений:
-///ИПП - интерфейс прикладного программирования
-
-
 /**
  *!\class EditorPage_ui
  *	\brief Реализация интерфейса пользователя страницы редактора
@@ -68,9 +63,9 @@ private:
     QsciLexerCPP *lexer_cpp;
 	///Лексический анализатор JS
     QsciLexerJavaScript *lexer_javascript;
-	///ИПП С++
+	///Интерфейс прикладного программирования С++
     QsciAPIs *api_cpp;
-	///ИПП JS
+	///Интерфейс прикладного программирования JS
     QsciAPIs *api_javascript;
 	///Набор редакторов кода. По одному на каждую вкладку с файлом.
 	QList<QsciScintilla*> textEditors;
@@ -104,6 +99,7 @@ private:
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора
     int cur_editor;
+	///Меню поиска и замены
 	FindReplaceWidget* find_replace_w;
 	/**
 	 *	\brief Создание операций
@@ -146,7 +142,7 @@ private:
 	 */
     QString strippedName(const QString &fullFileName);
 	/**
-	 *	\brief Загрузка списка доступных функций в ИПП JS
+	 *	\brief Загрузка списка доступных функций в интерфейсе прикладного программирования JS
 	 */
     void load_java_api();
 	/**
@@ -157,13 +153,40 @@ private:
 	 *	\brief Отключение операций
 	 */
 	void disableActs();
-	bool doFind(QString text,bool from_start=false);
+	/**
+	 *	\brief Начало поиска искомого текста
+	 *	\param text - искомый текст
+	 *	\param from_start - флаг начала поиска с начала файла
+	 *	\return Флаг успешности поиска
+	 */
+	bool doFind(QString text, bool from_start = false);
 public:
+	/**
+	*	\brief Показ меню поиска и замены
+	*/
 	void showFindReplaceWidget(){find_replace_w->show();}
+	/**
+	*	\brief Поиск в тексте
+	*/
 	void findText();
+	/**
+	*	\brief Одиночная замена текста
+	*/
 	void replaceText();
+	/**
+	*	\brief Замена текста по всему файлу
+	*/
 	void replaceAll();
+	/**
+	*	\brief Возвращает количество открытых файлов в редакторе
+	*	\return Количество открытых файлов в редакторе
+	*/
 	int getTextEditorsCount(){return textEditors.count();}
+	/**
+	*	\brief Смена текущей редактируемой вкладки редатора
+	*	\param i - номер вкладки
+	*	\return Флаг успешности смены вкладки
+	*/
 	bool setCurrentEditor(int i);
 	/**
 	 *	\brief Вывод сообщения с предложением сохранить файл,если файл не был сохранен после последних изменений

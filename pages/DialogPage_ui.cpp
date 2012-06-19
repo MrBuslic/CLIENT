@@ -5,7 +5,7 @@
 
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host),listIconMode(true)
+DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
 {
 }
 
@@ -193,7 +193,7 @@ void DialogPage_ui::renew_list(Module* module)
 	current_command = NULL;
 	name_lab->setText("Текущая команда: ");
 	set_param_header();
-	foreach(Module* cur_mod,module->children)
+	foreach(Module* cur_mod, module->children)
 		makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
 	foreach(Command* cur_com,module->commands)
 		makeModulesListItem(cur_com->name, ":/images/file.PNG");
@@ -417,7 +417,7 @@ void DialogPage_ui::disableCommandTimeDelay(int row)
 		chosen_model->item(row, i)->setEnabled(false);
 }
 
-void DialogPage_ui::colorForChosenEditingCommand(int row, bool editing)
+void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 {
 	QBrush brush = chosen_table->palette().base();
 
@@ -498,7 +498,7 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 
 void DialogPage_ui::setCommandEnable(int row)
 {
-	if(chosen_model->item(row, 1)->text() == "В очереди")
+	if(chosen_model->item(row, 2)->text() == "В очереди")
 		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
 			chosen_model->item(row, i)->setEnabled(true);
 }

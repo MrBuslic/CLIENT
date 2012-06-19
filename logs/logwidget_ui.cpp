@@ -415,22 +415,19 @@ QString Log_Widget::makeFilterPath(QTreeWidgetItem* item,QVariantList& statusLis
 
 void Log_Widget::addFilterWithChildren(QTreeWidgetItem* parentItem)
 {
-	for(int i = 0; i < parentItem->childCount(); ++i)
+	for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 		addFilterWithChildren(parentItem->child(i));
-	emit addFilter(parentItem->text(0),parentItem->data(0,IncludeRole).toBool());
+	emit addFilter(parentItem->text(0), parentItem->data(0,IncludeRole).toBool());
 }
 
-void Log_Widget::changeCheckState(QString name, Qt::CheckState checkState)
+void Log_Widget::changeCheckState(QString name, Qt::CheckState check_state)
 {
 	QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),name);
 	if(item != NULL)
 	{
-		item->setCheckState(0, checkState);
-		item->setData(0, PrevCheckStateRole, checkState);
-		if(checkState == Qt::Checked)
-			addFilterWithChildren(item);
-		else
-			removeFilterWithChildren(item,false);
+		item->setCheckState(0, check_state);
+		item->setData(0, PrevCheckStateRole, check_state);
+		(check_state == Qt::Checked) ? addFilterWithChildren(item) : removeFilterWithChildren(item, false);
 	}
 }
 

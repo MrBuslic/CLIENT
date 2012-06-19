@@ -246,7 +246,7 @@ QMap<QString,QString> MyXMLReader::getCommands()
 bool IndicatorsReader::read(QString fileName)
 {
 	QFile file(fileName);
-	if (!fileName.isEmpty()&&file.open(QFile::ReadOnly | QFile::Text))
+	if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 	{
 		xml.setDevice(&file);
 		while (!xml.atEnd())
@@ -273,12 +273,12 @@ DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
 {
 	indexes = QVector<int>(indexes_count);
 	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
-	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(),32),32),32);
+	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 32), 32), 32);
 }
 bool DeviceMsgReader::read(QString fileName)
 {
 	QFile file(fileName);
-	if (!fileName.isEmpty()&&file.open(QFile::ReadOnly | QFile::Text))
+	if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 	{
 		xml.setDevice(&file);
 		while (!xml.atEnd())
@@ -305,18 +305,18 @@ void DeviceMsgReader::readTag(int parent_ind)
 	while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
 	{
 		xml.readNext();
-		if ((xml.name() == tag_names[parent_ind+1]) && xml.isStartElement())
+		if ((xml.name() == tag_names[parent_ind + 1]) && xml.isStartElement())
 		{					
 			if(parent_ind==indexes_count)
 			{
-				if (xml.name() == tag_names[parent_ind+1] && xml.isStartElement())
+				if (xml.name() == tag_names[parent_ind + 1] && xml.isStartElement())
 				{
-					int bit_num = xml.attributes().value("val").toString().toInt(0,16);
-					devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num,xml.readElementText());
+					int bit_num = xml.attributes().value("val").toString().toInt(0, 16);
+					devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num, xml.readElementText());
 				}
 			}
 			else
-				readTag(parent_ind+1);
+				readTag(parent_ind + 1);
 		}
 
 	}

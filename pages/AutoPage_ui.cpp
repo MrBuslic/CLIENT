@@ -15,6 +15,7 @@ InDialog::InDialog(QWidget *parent): QWidget(parent)
 	confirm_btn = new QPushButton("Подтвердить");
 	
 	value_field = new QLineEdit(this);
+	value_field->setFocus();
 	discr_lab = new QLabel();
 	v_layout->addWidget(discr_lab);
 	v_layout->addWidget(value_field);
@@ -73,9 +74,9 @@ void InDialog::checkValue()
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
-										tmp_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
+										recent_list_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
 {
-	tmp_settings.setIniCodec("UTF-8");
+	recent_list_settings.setIniCodec("UTF-8");
 }
 
 AutoPage_ui::~AutoPage_ui(void)
@@ -85,17 +86,17 @@ AutoPage_ui::~AutoPage_ui(void)
 
 void AutoPage_ui::saveRecentList()
 {
-	tmp_settings.clear();
+	recent_list_settings.clear();
 	for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
 	{
 		QModelIndex ind = recent_list_model->index(i, 0);
-		tmp_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
+		recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
 		QString name = ind.data(Qt::UserRole).toString();
 		int pos = name.lastIndexOf('_');
-		tmp_settings.setValue(name.left(pos),name.mid(pos));
-		tmp_settings.endGroup();
+		recent_list_settings.setValue(name.left(pos),name.mid(pos));
+		recent_list_settings.endGroup();
 	}
-	tmp_settings.sync();
+	recent_list_settings.sync();
 }
 
 void AutoPage_ui::setUpDialog(const ClientOptions* options)
@@ -279,11 +280,11 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		parent->appendRow(tmp_item);	
 
-		tmp_settings.beginGroup(in_path.replace('/','|'));
-		foreach(QString key, tmp_settings.allKeys())
-			makeProtocol(tmp_item, key + tmp_settings.value(key).toString());
+		recent_list_settings.beginGroup(in_path.replace('/','|'));
+		foreach(QString key, recent_list_settings.allKeys())
+			makeProtocol(tmp_item, key + recent_list_settings.value(key).toString());
 
-		tmp_settings.endGroup();
+		recent_list_settings.endGroup();
 
 		processes.push_back(process);
 	}
@@ -292,12 +293,12 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 void AutoPage_ui::load_recent_list()
 {
 	recent_list_model->clear();
-	foreach(QString group, tmp_settings.childGroups())
+	foreach(QString group, recent_list_settings.childGroups())
 	{
-		tmp_settings.beginGroup(group);
-		foreach(QString key, tmp_settings.allKeys())
+		recent_list_settings.beginGroup(group);
+		foreach(QString key, recent_list_settings.allKeys())
 		{
-			QString val = key + tmp_settings.value(key).toString();
+			QString val = key + recent_list_settings.value(key).toString();
 			group.replace('|', '/');
 			QString full_name = QString("%1_%2").arg(group).arg(val);
 			if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
@@ -309,9 +310,9 @@ void AutoPage_ui::load_recent_list()
 				recent_list_model->appendRow(tmp_item);
 			}
 			else
-				tmp_settings.remove(key);
+				recent_list_settings.remove(key);
 		}
-		tmp_settings.endGroup();
+		recent_list_settings.endGroup();
 	}
 	recent_list_model->sort(0, Qt::DescendingOrder);
 }
@@ -557,7 +558,7 @@ QList<int> AutoPage_ui::getCheckedRows()
 	return ret_list;
 }
 
-void AutoPage_ui::commandIsMissed(int row)
+void AutoPage_ui::processIsMissed(int row)
 {
 	if(row < chosen_model->rowCount())
 		chosen_model->setData(chosen_model->index(row, 2), "Пропущено");

@@ -145,10 +145,28 @@ namespace instruments{
 	*	\return Объект графического эффекта
 	*/
 	QGraphicsDropShadowEffect* getTextShadowEffect();
+	/**
+	*	\brief Отображение строки
+	*	\param str - исходная строка
+	*	\param hexformat - флаг выдачи целых чисел в hex(по умолчанию отключено)
+	*	\return Строку в изменненном формате
+	*/
 	QString displayString(const QString& str, bool hexformat = false); 
 	//QString unicodeStrFromConsole();
+	/**
+	*	\brief Вывод в меню командной строки
+	*	\param str - исходная строка
+	*/
 	void strToConsole(QString str);
+	/**
+	*	\brief Возвращает дату и время в формате - "год.месяц.день_час.минута.секунда"
+	*	\return Дату и время в заданном формате
+	*/
 	QString getCurDT();
+	/**
+	*	\brief Возвращает полный путь
+	*	\param path - исходный путь
+	*/
 	QString fullPath(QString path);
 }
 

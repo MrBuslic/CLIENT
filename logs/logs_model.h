@@ -79,7 +79,15 @@ public:
 	*	\return Список имен включенных(выбранных) фильтров
 	*/
 	QStringList getChosenFiltersNames() const;
+	/**
+	*	\brief Добавление выбранного фильтра
+	*	\param name - имя фильтра
+	*/
 	void addChosenFilter(QString name);
+	/**
+	*	\brief Удаление выбранного фильтра
+	*	\param name - имя фильтра
+	*/
 	void removeChosenFilter(QString name);
 	/**
 	*	\brief Записть изменение набора состояний фильтра в файл настроек
@@ -102,10 +110,19 @@ public:
 	*	\param _paused - флаг паузы
 	*/
 	void setPause(bool _paused);
+	/**
+	*	\brief Возвращает адрес базы данных
+	*	\return Адрес базы данных
+	*/
 	const QString& getDBAddress()
 	{
 		return db_addr;
 	}
+	/**
+	*	\brief Возвращает список файлов из базы данных
+	*	\param query - запрос в формате JSON
+	*	\return Список файлов из базы данных
+	*/
 	QList<DBFileInfo> getDBFiles(QString query="{}")
 	{
 		if(db_is_connected)
@@ -116,11 +133,21 @@ public:
 			return QList<DBFileInfo>();
 		}
 	}
+	/**
+	*	\brief Подтверждение о том то файл что файл загружен и удаление его из списка загружаемых файлов
+	*	\param fileName - имя файла
+	*/
 	void logFileIsDownLoaded(QString fileName)
 	{
 		if(db_is_connected)
 			db->fileDownLoaded(fileName);
 	}
+	/**
+	*	\brief Выдает из связанную с файлом информацию: его внутренний путь, имя файла журнал 
+	*	и имя файла с состояниями устройств
+	*	\param fileName - имя файла
+	*	\return Связанную с файлом информацию
+	*/
 	DBFileInfo getFileInfo(QString fileName)
 	{
 		return db->getFileInfo(col_name, fileName);
@@ -131,25 +158,54 @@ public:
 	 *	\param time - временная метка
 	 */
 	void statusChangeToFile(const QString& time);
+	/**
+	 *	\brief Возвращает имя текущего файла состояния устройств
+	 *	\return Имя текущего файла состояния устройств
+	 */
 	QString getStatusFileName()
 	{
 		return QFileInfo(status_file->fileName()).fileName();
 	}
+	/**
+	 *	\brief Возвращает имя текущего файла журнала
+	 *	\return Имя текущего файла журнала
+	 */
 	QString getLogFileName()
 	{
 		return QFileInfo(log_file->fileName()).fileName();
 	}
+	/**
+	 *	\brief Возвращает флаг режима работы: false - графический, true - консольный
+	 *	\return Флаг режима работы
+	 */
 	bool isConsoleMode()
 	{
 		return consoleMode;
 	}
+	/**
+	 *	\brief Возвращает имя пути с результатами тестов
+	 *	\return Имя пути с результатами тестов
+	 */
 	QString getTestPath()
 	{
 		return test_path;
 	}
+	/**
+	 *	\brief Задает текущие выходные пути для генерируемых файлов и настройки базы данных
+	 *	\param options - настройки программы
+	 */
 	void setOptions(ClientOptions* options);
+	/**
+	 *	\brief Задает режим работы
+	 *	\param enable - режим работы(false - графический, true - консольный)
+	 */
 	void setConsoleMode(bool enable);
+	/**
+	 *	\brief Записьстроки в файл с результатом тестов(только в консольном режиме)
+	 *	\param str - строка
+	 */
 	void strToTestFile(QString str);
+	///Тип выводимых сообщений(журнал, протокол)
 	enum protTypes{LOGS,PROTOCOLS};
 public slots:
 	/**
@@ -162,6 +218,10 @@ public slots:
 	 *	\param value - ссылка на данные
 	 */
 	void addProtocol(const QString& value);
+	/**
+	 *	\brief Функция добавления списка сообщений в журнал
+	 *	\param message_list - список сообщений
+	 */
 	void addLogList(QVariantList message_list);
 	/**
 	*	\brief Функция очищает список выводимых сообщений
@@ -189,34 +249,68 @@ public slots:
 	{
 		db->reconfigRS(db_servers);
 	}
+	/**
+	 *	\brief Удаление файла из базы данных
+	 *	\param err_msg - сообщение об ошибке
+	 *	\param fileName - имя файла
+	 */
 	void removeFileFromDB(QString err_msg, QString fileName)
 	{
 		db->removeFile(col_name, err_msg, fileName);
 	}
+	/**
+	 *	\brief Добавление файла в базу данных
+	 *	\param query - запрос в формате JSON
+	 */
 	void insertDataToDB(QString query)
 	{
 		if(db_is_connected)
 			db->insertData(col_name, query);
 	}
+	/**
+	 *	\brief Выдает имя коллекции(таблицы) базы данных
+	 *	\return - Имя коллекции(таблицы)
+	 */
 	QString getDBColName()
 	{
 		return col_name;
 	}
 private:
+	///Флаг подключения к бае данных
 	bool db_is_connected;
+	///Имя разщдела со списком выбранных фильтров в файле настроек фильтров
 	const QString ch_filter_name;
+	///Настройки программы
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
 	QString col_name;
-	QMutex mutex;
+	///Путь до файлов с результатами тестовых запусков(консольный режим)
 	QString test_path;
+	///Флаг режима работы: true - консольный, false - графический
 	bool consoleMode;
+	///Сокет базы данных
 	QString db_addr;
+	///Объект управления базой данных
 	DBMClass* db;
+	///Дата и время запуска
 	QDateTime start_date_time;
-	QString decodeSrvWord(int addr, int sub_addr,int word_num, int word, bool word_wrap);
+	/**
+	 *	\brief Декодирование входных слов
+	 *	\param addr - адрес
+	 *	\param sub_addr - подадрес
+	 *	\param word_num - номер слова
+	 *	\param word - слово
+	 *	\param word_wrap - флаг переноса
+	 *	\return Декодированную информацию
+	 */
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap);
+	/**
+	 *	\brief Создает выходные файлы
+	 */
 	void makeOutPutFiles();
+	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DecodeX4Vector msg_decoding_mask;
+	///Файл с результатами тестовых запусков(консольный режим)
 	QFile* test_file;
 	//Файл содержащий информацию об изменении состояний устройств
 	QFile* status_file;
@@ -255,13 +349,42 @@ private:
 	QStringList pause_logs;
 	///Список выводимых сообщений (Протокол) во время паузы
 	QStringList pause_protocols;
-	void makeNewDBRecord(QString col, QString fname, QString in_path, QDateTime dt);
+	//void makeNewDBRecord(QString fname, QString in_path, QDateTime dt);
 signals:
+	/**
+	 *	\brief Сигнал о добавлении нового фильтра
+	 *	\param name - имя фильтра
+	 *	\param parent_name - имя родительского фильтра
+	 *	\param _checkState - выбран ли фильтр
+	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
+	*/
 	void makeNewFilter(QString name, QString parent_name, Qt::CheckState _checkState, bool state);
+	/**
+	 *	\brief Сигнал о смене выбранных фильтров
+	 *	\param name - имя фильтра
+	 *	\param _checkState - выбран ли фильтр
+	*/
 	void filterChosenChanged(QString name, Qt::CheckState checkState);
+	/**
+	 *	\brief Сигнал об изменении состояния фильтра
+	 *	\param name - имя фильтра
+	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
+	*/
 	void filterStateChanged(QString name, bool state);
+	/**
+	 *	\brief Сигнал об удалении фильтра
+	 *	\param name - имя фильтра
+	*/
 	void filterRemoved(QString name);
+	/**
+	 *	\brief задание текста сообщения о переподключении
+	 *	\param imageText - текст сообщения
+	*/
 	void setImageText(QString imageText);
+	/**
+	 *	\brief Смена типа сообщений
+	 *	\param type - тип сообщений: LOGS - журнал, PROTOCOLS - протокол
+	*/
 	void typeChanged(int type);
 	/**
 	*	\brief Сигнал добавления строки в журнал

@@ -117,9 +117,16 @@ public:
 	QPushButton* getEmergencyButton();
 	///Правая панель управления
 	QGroupBox* rightPanel;
+	/**
+	 *	\brief Перевод в активное состояние списока выбора режима
+	 */
 	void setFocusToStackWidget();
+	/**
+	 *	\brief Возвращает имя текущей страницы
+	 */
 	QString getPageName(pages page_ind) const; 
 private:
+	///Список индексов страниц и их имен
 	QMap<int, QString> pages_names;
 	///Окно состояний устройств
 	Status_Group* s_gr;

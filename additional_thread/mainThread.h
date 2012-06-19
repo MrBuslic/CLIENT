@@ -50,17 +50,27 @@ public:
 	 */
 	void stopThread();
 	/**
-	 *	\brief Преревод потока в режим ожидания событий
+	 *	\brief Перевод потока в режим ожидания событий
 	 *
 	 */
 	void startEventLoop();
+	/**
+	 *	\brief Выдает метку времени сервера
+	 *	\return Метку времени сервера
+	 */
 	QString getTimeMark();
+	/**
+	 *	\brief Задает настройки потока
+	 *	\param options - настройки программы
+	 */
 	void setOptions(const ClientOptions* options)
 	{
 		op = options;
 	}
 private:
+	///Настройки программы
 	const ClientOptions* op;
+	///Время на сервере
 	QString srv_time;
 	///Указатель на сервер
 	boost::shared_ptr<comapp1Lib::MApplication> srv;
@@ -70,7 +80,6 @@ private:
 	QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
-
 	/**
 	 *	\brief Флаг выполнения потока
 	 *  true - работать, false - завершить поток
@@ -83,8 +92,20 @@ private:
 	///Флаг перехода в режим ожидания
 	bool event_flag;
 public slots:
-	void RemoteCallsrv2(QString name, QVariantList args, int& res);
+	/**
+	 *	\brief Вызов функции(оператора) первого сервера
+	 *	\param name - имя функции(оператора)
+	 *	\param args - список аргументов
+	 *	\param res - результат выполнения
+	 */
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
+	/**
+	 *	\brief Вызов функции(оператора) второго сервера
+	 *	\param name - имя функции(оператора)
+	 *	\param args - список аргументов
+	 *	\param res - результат выполнения
+	 */
+	void RemoteCallsrv2(QString name, QVariantList args, int& res);
 };
 
 /**

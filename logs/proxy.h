@@ -6,14 +6,17 @@
 
 /**
  *!\class MSortFilterProxyModel
- * \brief Диалоговое окно с информацией о текущей смене режима
+ * \brief Модель сортировки и фильтрации элементов списка сообщений
  */
 class MSortFilterProxyModel : public QSortFilterProxyModel
 {
 	Q_OBJECT
 
 public:
-	///Конструктор класса MSortFilterProxyModel
+	/**
+	 * \brief Конструктор класса MSortFilterProxyModel
+	 *	\param parent - объект-родитель
+	 */
 	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
 public slots:
 	/**
@@ -47,13 +50,28 @@ private:
 	QStringList exc_filters;
 };
 
+/**
+ *!\class ProtSortFilterProxyModel
+ * \brief Модель сортировки и фильтрации элементов списка протоколов ИОК
+ */
 class ProtSortFilterProxyModel : public QSortFilterProxyModel
 {
 public:
+	/**
+	 * \brief Конструктор класса ProtSortFilterProxyModel
+	 *	\param parent - объект-родитель
+	 */
 	ProtSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
-	void setDT(QDateTime startDateTime,QDateTime endDateTime);
+	/**
+	 * \brief Установка диапазона фильтрации по дате и времени
+	 *	\param startDateTime - дата и время начала
+	 *	\param endDateTime - дата и время завершения
+	 */
+	void setDT(QDateTime startDateTime, QDateTime endDateTime);
 private: 
+	///Дата и время начала
 	QDateTime startDT;
+	///Дата и время завершения
 	QDateTime endDT;
 protected:
 		/**

@@ -34,7 +34,7 @@ void EditorPage::open()
 		op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly)) 
-			QMessageBox::warning(this, "Редактор",QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+			QMessageBox::warning(this, "Редактор", QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
 		else
 		{
 			ui.removeFileErrors(fileName);
@@ -47,16 +47,16 @@ void EditorPage::open()
 void EditorPage::check()
 {
 	ui.maybeSave();
-	ui.setFileErrors(ui.getCurrentFileName(),instruments::checkFile(ui.getCurrentFileName()));
+	ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName()));
 	ui.makeErrorList();
 }
 
 void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 {
-	for(QVariantMap::iterator i = filesWithErrors.begin();i!=filesWithErrors.end();i++)
+	for(QVariantMap::iterator itr(filesWithErrors.begin()), end(filesWithErrors.end()); itr != end; ++itr)
 	{
-		ui.setFileErrors(i.key(),i.value().toStringList());
-		QFile file(i.key());
+		ui.setFileErrors(itr.key(), itr.value().toStringList());
+		QFile file(itr.key());
 		file.open(QIODevice::ReadOnly);
 		ui.loadFile(&file);
 		ui.setConnectsToEditor();
@@ -64,8 +64,8 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 }
 void EditorPage::errorListItemClick(const QModelIndex &index)
 {
-	QString str = index.data().toString().split(":").at(0);
-	ui.setCursorErrorLine(str.split(" ").at(0).toInt(),str.split(" ").at(2).toInt());
+	QStringList tmp_list = index.data().toString().split(":").first().split(" ");
+	ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
 }
 
 void EditorPage::make_function_desc()
@@ -81,14 +81,14 @@ void EditorPage::make_function_desc()
 		while(!in.atEnd())
 		{
 			QString line = in.readLine();
-			if(line.contains("<a name=\""+func_name+"\">"))
+			if(line.contains(QString("<a name=\"%1\">").arg(func_name)))
 			{
-				desc_str+=line;
+				desc_str += line;
 				QString tmp_line;
 				while(!tmp_line.contains("<hr />"))
 				{
 					tmp_line = in.readLine();
-					desc_str+=tmp_line;
+					desc_str += tmp_line;
 				}
 				break;
 			}
@@ -98,6 +98,7 @@ void EditorPage::make_function_desc()
 	}
 	else
 		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
+
 	emit changeFuncDesc(desc_str);
 }
 void EditorPage::showFindReplaceWidget()
@@ -124,7 +125,7 @@ void EditorPage::replaceText()
 void EditorPage::closeFiles(bool& flag)
 {
 	flag = true;
-	for (int i=0;i<ui.getTextEditorsCount();i++)
+	for (int i = 0, end = ui.getTextEditorsCount(); i < end; ++i)
 	{
 		ui.setCurrentEditor(i);
 		if (!ui.maybeSave())

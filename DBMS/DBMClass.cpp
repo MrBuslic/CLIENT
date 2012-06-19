@@ -18,20 +18,20 @@ void LogCopyThread::run()
 		QString err_msg = "";
 		
 		bool log_res = true; //Если журнал не задан значит, его копировать ненадо
-		if(!cur_file.log_file.isEmpty())
+		if(!cur_file.logFile.isEmpty())
 		{
 			QString log_in_dir = QString("%1/%2").arg(cur_file.host).arg(log_path);
-			log_res = copyFile(cur_file.log_file, log_in_dir, err_msg, logFullPath);
+			log_res = copyFile(cur_file.logFile, log_in_dir, err_msg, logFullPath);
 		}
 		bool dv_res = true; //Если файл состояний устройств не задан значит, его копировать ненадо
-		if(log_res && !cur_file.dv_file.isEmpty())
+		if(log_res && !cur_file.dvFile.isEmpty())
 		{
 			QString dv_in_dir = QString("%1/%2").arg(cur_file.host).arg(dv_path);
-			dv_res = copyFile(cur_file.dv_file, dv_in_dir, err_msg, dvFullPath);
+			dv_res = copyFile(cur_file.dvFile, dv_in_dir, err_msg, dvFullPath);
 		}
 		bool res = false;
 
-		QString out_dir = QString("%1/%2").arg(prot_path).arg(cur_file.in_path);
+		QString out_dir = QString("%1/%2").arg(prot_path).arg(cur_file.internalPath);
 		QString in_dir = QString("%1/%2").arg(cur_file.host).arg(prot_path);
 		
 		if(log_res && dv_res)
@@ -39,18 +39,18 @@ void LogCopyThread::run()
 			QDir prot_dir(out_dir);
 			if(!prot_dir.exists())
 				prot_dir.mkpath(out_dir);
-			res = copyFile(cur_file.fname, in_dir, err_msg, out_dir);
+			res = copyFile(cur_file.fileName, in_dir, err_msg, out_dir);
 		}
 		if(res)
-			emit fileDownloadFinished(out_dir, cur_file.fname/*, cur_file.log_file, cur_file.dv_file*/);
+			emit fileDownloadFinished(out_dir, cur_file.fileName/*, cur_file.log_file, cur_file.dv_file*/);
 		else
 		{
 			QString msg = QString("Адрес: %1 Файл: %2 Ошибка: %3 %4 %5").arg(cur_file.host)
-																.arg(cur_file.fname)
+																.arg(cur_file.fileName)
 																.arg(err_msg)
-																.arg(dv_res ? "" : "Не найден файл состояний устройств: "+ cur_file.dv_file)
-																.arg(log_res ? "" : "Не найден файл журнала: "+ cur_file.log_file);
-			emit fileDownloadError(msg, cur_file.fname);	
+																.arg(dv_res ? "" : "Не найден файл состояний устройств: "+ cur_file.dvFile)
+																.arg(log_res ? "" : "Не найден файл журнала: "+ cur_file.logFile);
+			emit fileDownloadError(msg, cur_file.fileName);	
 		}
 	}
 }
@@ -443,10 +443,10 @@ void DBMClass::checkFiles(const QString& col_name)
 				QString app_dir = QCoreApplication::applicationDirPath();
 
 				if(!QFile::exists(QString("%1/%2").arg(instruments::fullPath(lc_th.logPath())).arg(log_file)))
-					rem_file.log_file = log_file;
+					rem_file.logFile = log_file;
 				
 				if(!QFile::exists(QString("%1/%2").arg(instruments::fullPath(lc_th.dvPath())).arg(dv_file)))
-					rem_file.dv_file = dv_file;
+					rem_file.dvFile = dv_file;
 
 				lc_th.setHostLogFilePath(rem_file);
 

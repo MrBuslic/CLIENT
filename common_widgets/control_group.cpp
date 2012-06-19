@@ -107,11 +107,11 @@ control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* opt
     tmp_grid_layout->addWidget(debug_btn, 1, 1);
 	tmp_grid_layout->addWidget(get_exe_btn(),2,0);
 	tmp_grid_layout->addWidget(get_clear_btn(),2,1);
-	setSpecialButtonsEnabled(false);
+	setDebugEnabled(false);
 
 	updateHotKeys();
 
-	connect(parent,SIGNAL(specialButtonsStatusChanged(bool)),this,SLOT(setSpecialButtonsEnabled(bool)));
+	connect(parent,SIGNAL(debugStatusChanged(bool)),this,SLOT(setDebugEnabled(bool)));
 	connect(parent,SIGNAL(chgQueueOptionsButtonsStatus(bool)),this,SLOT(setQueueOptionsButtonsStatus(bool)));
 	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
 	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
@@ -121,11 +121,9 @@ void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
 	get_exe_btn()->setEnabled(enable);
 	debug_btn->setEnabled(enable);
 }
-void control_group_auto::setSpecialButtonsEnabled(bool enable)
+void control_group_auto::setDebugEnabled(bool enable)
 {
 	debug_btn->setEnabled(enable);
-	//get_clear_btn()->setEnabled(enable);
-//	get_del_btn()->setEnabled(enable);
 }
 
 void control_group_auto::updateHotKeys()

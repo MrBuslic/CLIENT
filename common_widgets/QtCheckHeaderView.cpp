@@ -71,15 +71,15 @@ void QtCheckHeaderView::dataChanged(const QModelIndex & topLeft, const QModelInd
     }
 }
 
-void QtCheckHeaderView::mousePressEvent(QMouseEvent* event)
+void QtCheckHeaderView::mousePressEvent(QMouseEvent* ev)
 {
-    if (event->button() == Qt::LeftButton)
+    if (ev->button() == Qt::LeftButton)
     {
-        int logicalIndex = logicalIndexAt(event->pos());
+        int logicalIndex = logicalIndexAt(ev->pos());
         QStyleOptionHeader opt;
         initStyleOption(&opt);
         QRect rect = checkRect(opt, mSectionRects.value(logicalIndex));
-        if (rect.contains(event->pos()))
+        if (rect.contains(ev->pos()))
         {
             if (mCheckableIndexes.contains(logicalIndex))
             {
@@ -105,7 +105,7 @@ void QtCheckHeaderView::mousePressEvent(QMouseEvent* event)
         }
     }
 
-    QHeaderView::mousePressEvent(event);
+    QHeaderView::mousePressEvent(ev);
 }
 
 void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int logicalIndex) const

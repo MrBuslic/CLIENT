@@ -15,9 +15,13 @@ class ConfigDialog : public QWidget
     Q_OBJECT
 
 public:
-	///Конструктор класса ConfigDialog
+	/**
+	*	\brief Конструктор класса ConfigDialog
+	*	\param options - настройки программы
+	*	\param parent - родительский графический объект
+	*/
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
-	//~ConfigDialog(); //вызывает heap coruption .. да что за бред-то
+	//~ConfigDialog();
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 protected:
@@ -36,6 +40,9 @@ signals:
 	* \brief Сигнал обновления списка ИОК
 	*/
 	void updateTree();
+	/*
+	* \brief Сигнал изменения активного состояния дерева директив диалогового режима
+	*/
 	void focusToTree();
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Возврат к процессу"
@@ -47,6 +54,9 @@ signals:
 	*	\param files - список файлов
 	*/
 	void filesToEditor(QVariantMap filesWithErrors);
+	/**
+	*	\brief Сигнал изменения комбинаций "горячих клавиш"
+	*/
 	void hotkeysChanged();
 public slots:
 	void setFocusToStackWidget(){ui.setFocusToStackWidget();}

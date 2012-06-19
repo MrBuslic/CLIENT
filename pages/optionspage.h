@@ -1,82 +1,149 @@
 #ifndef OPTIONSPAGE_H
 #define OPTIONSPAGE_H
-//#include "AutoPage_ui.h"
 #include "base_page.h"
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
 
-///Список сокращений
-///МИИП - мехнизм исполнения интерпретируемой программы
-///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
+/**
+ *!\class MyOptions
+ *	\brief Базовый класс страниц с настройками
+ *	
+ *	Базовый класс предназначен для работы с настройками программы. Эта функциональность реализована с помощью функций save(), load().
+ */
 class MyOptions: public QGroupBox
 {
 public:
+	///Конструктор класса MyOptions
 	MyOptions(ClientOptions* options, QWidget* parent=0): QGroupBox(parent), op(options)
 	{};
+	 /**
+	 *	\brief Сохранение настроек в файл
+	 */
 	virtual void save() = 0;
+	 /**
+	 *	\brief Загрузка натсроек из файла
+	 */
 	virtual void load() = 0;
 protected:
+	///Настройки программы
 	ClientOptions* op;
 };
 
+/**
+ *!\class MyPathEditor
+ *	\brief Графический элемент редактирования пути, как через поле ввода так и через диалог
+ *	
+ */
 class MyPathEditor : public QGroupBox
 {
     Q_OBJECT
 public:
+	///Тип пути
 	enum pathType {DIR_PATH = 0, FILE_PATH};
-    MyPathEditor(QString msg, pathType _type = DIR_PATH, QWidget* parent =0);
+	///Конструктор класса MyPathEditor
+    MyPathEditor(QString msg, pathType _type = DIR_PATH, QWidget* parent = 0);
+	/**
+	 *	\brief Задает путь
+	 *	\param path - путь
+	 */
 	void setPath(QString path)
 	{
 		line_edit->setText(path);
 	}
+	/**
+	 *	\brief Выдает путь
+	 *	\return Путь
+	 */
     QString getPath()
     {
         return line_edit->text();
     }
+	/**
+	 *	\brief Задает фильтр на отображаемые в диалоге файлы
+	 *	\param filter - фильтр
+	 */
 	void setFilesFilter(QString filter);
 private:
+	///Фильтр
 	QString files_filter;
+	///Текущий тип пути
 	pathType path_type;
+	///Поле отображения описания
     QLabel* label;
+	///Полев вода пути
     QLineEdit* line_edit;
+	///Кнопка вызова окна диалога выбора пути
     QPushButton* browse_btn;
 private slots:
+	/**
+	 *	\brief Выдает результат успешности выбора из диалога пути
+	 *	\return Успешности выбора
+	 */
 	bool browse();
+	/**
+	 *	\brief Проверка на существование заданного пути
+	 */
 	void validate();
 };
 
+/**
+ *!\class ROMCBKLoader
+ *	\brief Загрузчик rom-файлов на сервер
+ *	
+ */
 class ROMCBKLoader : public QPushButton
 {
 	Q_OBJECT
 public:
-	ROMCBKLoader(QString out_path, QWidget* parent=0);
+	/**
+	*	\brief Конструктор класса ROMCBKLoader
+	*	\param out_path - путь до директории сервера
+	*	\param parent - родительский графический объект
+	*/
+	ROMCBKLoader(QString out_path, QWidget* parent = 0);
 private slots:
+	/**
+	*	\brief Загрузка rom-файла на сервер
+	*	Выбор загружаемого файла, осуществляется с помощью диалога
+	*/
 	void load();
 private:
+	///Путь до директории сервера
 	QString path;
 };
 
 /**
- *!\class AutoPage
- *	\brief Механизм управления страницей автоматического режима
+ *!\class OptionsPage
+ *	\brief Механизм управления страницей настроек
  *	
  */
 class OptionsPage: public base_page
 {
 	Q_OBJECT
 public:
-	///Конструктор класса AutoPage
-	OptionsPage(ClientOptions* options, QWidget* parent=0);
+	/**
+	*	\brief Конструктор класса OptionsPage
+	*	\param options - настройки программы
+	*	\param parent - родительский графический объект
+	*/
+	OptionsPage(ClientOptions* options, QWidget* parent = 0);
 	~OptionsPage(){}
 private:
+	///Настройки программы
 	ClientOptions* op;
+	///Главная панель закладок с настройками
 	QTabWidget* tab_w;
 public slots:
+	///Сохранение всех параметров в файл
 	void saveAllOptions();
+	///Загрузка всех параметров из файла
 	void updateAllOptions();
 signals:
+	/**
+	*	\brief Сигнал об изменении быстрых клавиш
+	*/
 	void hotkeysChanged();
 };
 
