@@ -1,8 +1,7 @@
 #include "table_for_delegate.h"
 #include "../tmp/modcompar.h"
 #include "../common_functions/instruments.h"
-
-
+#include "../logs/logs_model.h"
 
 TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false),confirmed(false)
 {
@@ -31,12 +30,12 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 	h_layout->addWidget(removeButton);
 	v_layout->addWidget(tv);
 	v_layout->addLayout(h_layout);
-	v_layout->addWidget(acceptButton,0,Qt::AlignHCenter);
+	v_layout->addWidget(acceptButton, 0, Qt::AlignHCenter);
 	
-	setMinimumSize(300,400);
-	connect(addButton,SIGNAL(clicked()),this,SLOT(addEmptyRow()));
-	connect(removeButton,SIGNAL(clicked()),this,SLOT(removeRow()));
-	connect(acceptButton,SIGNAL(clicked()),this,SLOT(setReturnData()));
+	setMinimumSize(300, 400);
+	connect(addButton,	  SIGNAL(clicked()), this, SLOT(addEmptyRow()));
+	connect(removeButton, SIGNAL(clicked()), this, SLOT(removeRow()));
+	connect(acceptButton, SIGNAL(clicked()), this, SLOT(setReturnData()));
 }
 
 void TableForDelegate::keyPressEvent(QKeyEvent * ev)
@@ -54,44 +53,64 @@ void TableForDelegate::keyPressEvent(QKeyEvent * ev)
 
 void TableForDelegate::setReturnData()
 {	
-	if(maskMode)
+	try
 	{
-		if(!checkValuesInMaskMode())
+		if(maskMode)
 		{
-			QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение целого числа");
-			msg.setFont(instruments::firstFont());
-			msg.exec();
-			return;
-		}
-	}
-	int rowCount = tv_model->invisibleRootItem()->rowCount();
-	int columnCount = tv_model->columnCount();
-	tv->verticalHeader()->show();
-	ret_values.clear();
-	ret_model_values.clear();
-	if(columnCount == 1)
-	{
-		for(int i = 0 ; i < rowCount; ++i)
-			ret_model_values.push_back(tv_model->data(tv_model->index(i,0)));
-		ret_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->returnData());
-	}
-	else
-	{
-		if(key)
-		{
-			QVariantMap values_with_key;
-			QVariantMap tmp_map;
-			QVariantMap tmp_model_map;
-			if(columnCount == 2)
+			if(!checkValuesInMaskMode())
 			{
-				QVariantList val_list = static_cast<MultiDelegate*>(tv->itemDelegateForColumn(1))->returnData();
-				for(int i = 0; i < rowCount; ++i)
+				QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение целого числа");
+				msg.setFont(instruments::firstFont());
+				msg.exec();
+				return;
+			}
+		}
+		int rowCount = tv_model->invisibleRootItem()->rowCount();
+		int columnCount = tv_model->columnCount();
+		tv->verticalHeader()->show();
+		ret_values.clear();
+		ret_model_values.clear();
+		if(columnCount == 1)
+		{
+			for(int i = 0; i < rowCount; ++i)
+				ret_model_values.push_back(tv_model->data(tv_model->index(i,0)));
+			ret_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->returnData());
+		}
+		else
+		{
+			if(key)
+			{
+				QVariantMap values_with_key;
+				QVariantMap tmp_map;
+				QVariantMap tmp_model_map;
+				if(columnCount == 2)
 				{
-					tmp_model_map.insert(tv_model->data(tv_model->index(i, 0)).toString(), tv_model->data(tv_model->index(i, 1)));
-					tmp_map.insert(tv_model->data(tv_model->index(i ,0)).toString(), val_list.at(i));
+					QVariantList val_list = static_cast<MultiDelegate*>(tv->itemDelegateForColumn(1))->returnData();
+					for(int i = 0; i < rowCount; ++i)
+					{
+						tmp_model_map.insert(tv_model->data(tv_model->index(i, 0)).toString(), tv_model->data(tv_model->index(i, 1)));
+						tmp_map.insert(tv_model->data(tv_model->index(i ,0)).toString(), val_list.at(i));
+					}
+					ret_values = instruments::MapToList(tmp_map);
+					ret_model_values = instruments::MapToList(tmp_model_map);
 				}
-				ret_values = instruments::MapToList(tmp_map);
-				ret_model_values = instruments::MapToList(tmp_model_map);
+				else
+				{
+					for(int i = 0; i < rowCount; ++i)
+					{	
+						QVariantList row_values;
+						QVariantList row_model_values;
+						for(int j = 1; j < columnCount; ++j)
+						{
+							row_model_values.append(tv_model->data(tv_model->index(i, j)));
+							row_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(j))->returnData().at(i));
+						}
+						tmp_model_map.insert(tv_model->data(tv_model->index(i, 0)).toString(), row_model_values);
+						tmp_map.insert(tv_model->data(tv_model->index(i, 0)).toString(), row_values);
+					}
+					ret_values = instruments::MapToList(tmp_map);
+					ret_model_values = instruments::MapToList(tmp_model_map);
+				}
 			}
 			else
 			{
@@ -99,75 +118,79 @@ void TableForDelegate::setReturnData()
 				{	
 					QVariantList row_values;
 					QVariantList row_model_values;
-					for(int j = 1; j < columnCount; ++j)
+					for(int j = 0; j < columnCount; ++j)
 					{
 						row_model_values.append(tv_model->data(tv_model->index(i, j)));
 						row_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(j))->returnData().at(i));
 					}
-					tmp_model_map.insert(tv_model->data(tv_model->index(i, 0)).toString(), row_model_values);
-					tmp_map.insert(tv_model->data(tv_model->index(i, 0)).toString(),row_values);
+					ret_values.push_back(row_values);
+					ret_model_values.push_back(row_model_values);
 				}
-				ret_values = instruments::MapToList(tmp_map);
-				ret_model_values = instruments::MapToList(tmp_model_map);
 			}
 		}
-		else
+		setEnabled(false);
+		if(instruments::makeParamInputCriticalMsg(ret_values))
 		{
-			for(int i = 0; i < rowCount; ++i)
-			{	
-				QVariantList row_values;
-				QVariantList row_model_values;
-				for(int j = 0; j < columnCount; ++j)
-				{
-					row_model_values.append(tv_model->data(tv_model->index(i, j)));
-					row_values.append(static_cast<MultiDelegate*>(tv->itemDelegateForColumn(j))->returnData().at(i));
-				}
-				ret_values.push_back(row_values);
-				ret_model_values.push_back(row_model_values);
-			}
+			tv_model->clear();
+			confirmed = true;
+			accept();
 		}
+		setEnabled(true);
 	}
-	setEnabled(false);
-	if(instruments::makeParamInputCriticalMsg(ret_values))
+	catch(std::exception exp)
 	{
-		tv_model->clear();
-		confirmed = true;
-		accept();
+		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setReturnData() %1 ").arg(exp.what()));
 	}
-	setEnabled(true);
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setReturnData()");
+	}
 }
 void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
-	QStringList header;
-	int n = param->matrix_params.count();
-	tv_model->setColumnCount(param->matrix_params.count());
-	key = param->matrix_params.at(0)->key;
-	for(int i = 0; i < n; ++i)
+	try
 	{
-		tv->setColumnWidth(i, 100);
-		header.push_back(param->matrix_params.at(i)->name);
-		MultiDelegate* multidelegate = new MultiDelegate();
-		multidelegate->setParamSingleMode(true, i);
-		multidelegate->setParam(&param->matrix_params);
-		tv->setItemDelegateForColumn(i, multidelegate);
-
-		int dep = param->matrix_params.at(i)->dependence;
-		if(dep >= 0) 
+		QStringList header;
+		int n = param->matrix_params.count();
+		tv_model->setColumnCount(param->matrix_params.count());
+		key = param->matrix_params.at(0)->key;
+		for(int i = 0; i < n; ++i)
 		{
-			connect(multidelegate,					SIGNAL(needShowTable(com_param*, QVariant, QString)), this,			SLOT(showTable(com_param*, QVariant, QString)));
-			connect(tv->itemDelegateForColumn(dep), SIGNAL(changeData(QAbstractItemModel*, QModelIndex)), multidelegate, SLOT(setRowMask(QAbstractItemModel*, QModelIndex)));
+			tv->setColumnWidth(i, 100);
+			header.push_back(param->matrix_params.at(i)->name);
+			MultiDelegate* multidelegate = new MultiDelegate();
+			multidelegate->setParamSingleMode(true, i);
+			multidelegate->setParam(&param->matrix_params);
+			tv->setItemDelegateForColumn(i, multidelegate);
+
+			int dep = param->matrix_params.at(i)->dependence;
+			if(dep >= 0) 
+			{
+				connect(multidelegate,					SIGNAL(needShowTable(com_param*, QVariant, QString)), this,			SLOT(showTable(com_param*, QVariant, QString)));
+				connect(tv->itemDelegateForColumn(dep), SIGNAL(changeData(QAbstractItemModel*, QModelIndex)), multidelegate, SLOT(setRowMask(QAbstractItemModel*, QModelIndex)));
+			}
 		}
+		tv_model->setHorizontalHeaderLabels(header);
+		tv->setMinimumWidth(n * 100 + 2);
+		tv->horizontalHeader()->setStretchLastSection(true);
+		if((value == QVariant()) || !value.toList().count())
+			addEmptyRow();
+		else
+			addRowsWithDefaultData(value.toList());
 	}
-	tv_model->setHorizontalHeaderLabels(header);
-	tv->setMinimumWidth(n * 100 + 2);
-	tv->horizontalHeader()->setStretchLastSection(true);
-	if((value == QVariant()) || !value.toList().count())
-		addEmptyRow();
-	else
-		addRowsWithDefaultData(value.toList());
+	catch(std::exception exp)
+	{
+		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setData() %1 ").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setData()");
+	}
 }
 void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value)
 {
+	try
+	{
 		addButton->hide();
 		removeButton->hide();
 		removeButton->setDisabled(true);
@@ -200,6 +223,15 @@ void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value
 			addDataToSingleColumn(convertIntToHexString(value.toList()));
 			multidelegate->setDefaultData(tv->model(), value.toList());
 		}
+	}
+	catch(std::exception exp)
+	{
+		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setMaskMode() %1 ").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setMaskMode()");
+	}
 }
 void TableForDelegate::addEmptyRow()
 {
@@ -211,7 +243,7 @@ void TableForDelegate::addEmptyRow()
         stditem_list.append(new QStandardItem(""));
 	}
 	tv_model->appendRow(stditem_list);
-	tv->setCurrentIndex(tv_model->index(tv_model->rowCount()-1,0));
+	tv->setCurrentIndex(tv_model->index(tv_model->rowCount() - 1, 0));
 }
 void TableForDelegate::addDataToSingleColumn(const QStringList& column_data)
 {
@@ -282,7 +314,7 @@ QStringList TableForDelegate::convertIntToHexString(QVariantList in_list)
 	foreach(QVariant val, in_list)
 	{
 		QString tmp_str = val.toString();
-		out_list.push_back((!tmp_str.contains("X") ? QString("0x%1").arg(val.toInt(),0,16) : tmp_str));
+		out_list.push_back((!tmp_str.contains("X") ? QString("0x%1").arg(val.toInt(), 0, 16) : tmp_str));
 	}
 	return out_list;
 }
@@ -292,6 +324,7 @@ bool TableForDelegate::checkValuesInMaskMode()
 	for(int i = 0, end = tv_model->rowCount(); i < end; ++i)
 		if(tv_model->index(i, 0).data().toString().contains("X"))
 			return false;
+
 	return true;
 }
 void TableForDelegate::showTable(com_param* param, QVariant value, QString control_val)

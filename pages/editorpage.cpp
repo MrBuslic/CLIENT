@@ -1,13 +1,13 @@
 #include "editorpage.h"
-#include <QScriptSyntaxCheckResult>
-#include <QScriptEngineDebugger>
 #include "../tmp/modcompar.h"
 #include "../js_description/js_desc_widget.h"
-
-EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
+#include "../additional_thread/execThread.h"
+#include "../MKPA_state.h"
+#include "autopage.h"
+EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), ui(this), op(options), needRestart(false)
 {
-	connect(parent,SIGNAL(filesToEditor(QVariantMap)),this,SLOT(openFilesAndShowErrors(QVariantMap)));
-	connect(parent,SIGNAL(closeEditorFiles(bool&)),this,SLOT(closeFiles(bool&)));
+	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
+	connect(parent, SIGNAL(closeEditorFiles(bool&)),	this, SLOT(closeFiles(bool&)));
 	ui.setUpDialog(options);
 
 	w_list.push_back(WIDGETS_POS());
@@ -18,6 +18,8 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : base_pag
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
 	new QShortcut(QKeySequence("F3"), this, SLOT(findNext()));
+	new QShortcut(QKeySequence("CTRL+F5"), this, SLOT(execute()));
+	new QShortcut(QKeySequence("F5"), this, SLOT(debug()));
 }
 
 void EditorPage::newFile()
@@ -134,4 +136,25 @@ void EditorPage::closeFiles(bool& flag)
 			break;
 		}
 	}
+}
+void EditorPage::debug()
+{
+	if(!MKPASTATE::Instance().isTested())
+		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+	QScriptEngineDebugger deb;
+	AutoPage::addLogWindowToDebugger(&deb, op);
+	AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
+}
+void EditorPage::execute()
+{
+	if(!MKPASTATE::Instance().isTested())
+		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+	
+	QScriptEngine eng;
+	QString fileName = ui.getCurrentFileName();
+	ITCObject::Instance().setFilePath(fileName);
+	ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+	ITCObject::Instance().getAutoExecThread().setDebug(false);
+
+	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
 }

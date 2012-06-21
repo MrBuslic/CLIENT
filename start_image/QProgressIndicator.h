@@ -93,6 +93,13 @@ protected:
 	 */
     virtual void paintEvent(QPaintEvent * ev);
 private:
+	void paintImage(QPainter* p, QColor color, int capsule_num);
+	///Цветовой список
+	QVector<QColor> cycle_colors;
+	///Индекс элемента цикла
+	int paint_count_index;
+	///Текущий индекс цвета из списка
+	unsigned int cur_color_index;
 	///Угол поворота кисти отрисовщика
     int m_angle;
 	///Таймер
@@ -101,8 +108,10 @@ private:
     int m_delay;
 	///Флаг отображения при отключенной анимации
     bool m_displayedWhenStopped;
-	///Цевт индикатора
+	///Текущий цвет индикатора
     QColor m_color;
+	///Прошлый цвет индикатора
+	QColor old_color;
 };
 
 #endif // QPROGRESSINDICATOR_H

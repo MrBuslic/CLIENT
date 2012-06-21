@@ -3,13 +3,13 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
+AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), parentForToastMsg(this), increment(0)
+	confirm_msg(true), increment(0)
 {
 	ui.setUpDialog(options);
-
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
+	connect(parent, SIGNAL(changeToastMsgParent(QWidget*)), this, SLOT(changeToastMsgParent(QWidget*)));
 
 	w_list.push_back(WIDGETS_POS());
 	control_group_auto* cga = new control_group_auto(this, options);
@@ -33,7 +33,6 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : base_page(pa
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					  this,				SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				  this,				SLOT(serverError(QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
-	connect(&ITCObject::Instance(),						SIGNAL(makeToastMsg(QString, QString)),		  this,				SLOT(makeToastMsg(QString, QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList)),	  this,				SLOT(makeChoiceDlg(QString, QStringList)));
 }
 
@@ -292,7 +291,7 @@ void AutoPage::clear_btn_clicked()
 		}
 	}
 }
-void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger)
+void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options)
 {
 	if(_debugger)
 	{
@@ -303,7 +302,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger)
 
 		QDockWidget *log_window = new QDockWidget(win);
 		log_window->setWindowTitle(tr("Журнал и протокол"));
-		LogView* log_w = new LogView(op);
+		LogView* log_w = new LogView(options);
 		h_layout->addWidget(new LogWindow(log_w));
 		Log_Widget* log_widg = new Log_Widget(log_w);
 		log_widg->setFixedWidth(300);
@@ -316,25 +315,31 @@ void AutoPage::debug_btn_clicked()
 {
 	emit chgQueueOptionsButtonsStatus(false);
 	if(!MKPASTATE::Instance().isTested())
-		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.",QMessageBox::Ok);
-
-	ITCObject::Instance().getAutoExecThread().setDebug(true);
+		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
 	QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
 	
 	if(int_list.count() > 0)
 	{
+
 		qStableSort(int_list.begin(), int_list.end());
 
 		foreach(auto i, int_list)
-			debugFile(processQueue[i]->path);
+		{
+			QScriptEngineDebugger deb;
+			addLogWindowToDebugger(&deb, op);
+			connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));
+			QString fileName = processQueue[i]->path;
+			debugFile(fileName, mainWidget, this, deb, op, needRestart);
+			makeAutoProtocolFile(fileName);
+		}
 	}
 
 	ITCObject::Instance().getAutoExecThread().setDebug(false);
 	emit chgQueueOptionsButtonsStatus(true);
 }
 
-void AutoPage::debugFile(QString fileName)
+/*void AutoPage::debugFile(QString fileName)
 {
 	if(fileName.isEmpty())
 		return;
@@ -358,7 +363,7 @@ void AutoPage::debugFile(QString fileName)
 			
 	deb.attachTo(&eng);
 	deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-	addLogWindowToDebugger(&deb);
+	addLogWindowToDebugger(&deb, op);
 	
 	parentForToastMsg = deb.standardWindow();
 
@@ -372,7 +377,6 @@ void AutoPage::debugFile(QString fileName)
 	ITCObject::Instance().getAutoExecThread().setEngine(&eng);
 
 	connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
-	QString time_str = instruments::getCurDT();
 
 	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
 			
@@ -386,7 +390,7 @@ void AutoPage::debugFile(QString fileName)
 		LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 		debugFile(fileName);
 	}
-}
+}*/
 
 void AutoPage::restartDebugger()
 {
@@ -412,8 +416,8 @@ void AutoPage::check_btn_clicked()
 	}
 	if(filesWithErrors.count())
 	{
-		QMetaObject::invokeMethod(parent(), "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
-		QMetaObject::invokeMethod(parent(), "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
+		QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+		QMetaObject::invokeMethod(mainWidget, "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
 	}
 	else
 	{
@@ -428,8 +432,8 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 	QVariantMap filesWithErrors;
 	//QStringList errors = instruments::checkFile(fileName);
 	filesWithErrors.insert(fileName, QStringList()/*errors*/);
-	QMetaObject::invokeMethod(parent(), "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
-	QMetaObject::invokeMethod(parent(), "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
+	QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+	QMetaObject::invokeMethod(mainWidget, "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
 }
 void AutoPage::setDebugStatus()
 {
@@ -531,12 +535,6 @@ void AutoPage::shiftCommands(int old_ind, int new_ind)
 	processQueue.removeAt(old_ind);
 }
 
-void AutoPage::makeToastMsg(QString device, QString state)
-{
-	MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
-	mtm->startShow(device, state);
-}
-
 int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
 	ind_list = ui.getCheckedRows();
@@ -557,3 +555,50 @@ void AutoPage::makeChoiceDlg(QString text, QStringList vals)
 	ITCObject::Instance().writeRes(msg.clickedButton()->property("my_btn_role").toInt());
 	(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
 }
+void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidget* parent, QScriptEngineDebugger& deb, const ClientOptions* op, bool& restart)
+{
+	if(fileName.isEmpty())
+		return;
+
+	ITCObject::Instance().getAutoExecThread().setDebug(true);
+
+	QStringList errors = instruments::checkFile(fileName);
+
+	if(!errors.isEmpty())
+	{
+		QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(errors.join("\n"));
+		if(!instruments::showSimpleMsg("Предупреждение", msg))
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Невозможна отладка файла %1\nСинтаксические ошибки: ").arg(fileName));
+			foreach(QString err, errors)
+				LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(fileName).arg(err));
+			return;
+		}
+	}
+
+	QScriptEngine eng;
+			
+	deb.attachTo(&eng);
+	deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
+	QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
+	connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
+	connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
+	connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
+	connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
+
+	ITCObject::Instance().setFilePath(fileName);
+	ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+
+
+	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+			
+	deb.detach();
+	QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
+	if(restart)
+	{
+		restart = false;
+		LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
+		debugFile(fileName, toastMsgParent, parent, deb, op, restart);
+	}
+}
+

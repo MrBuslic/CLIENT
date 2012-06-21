@@ -146,7 +146,6 @@ void AutoExecThread::stopThread()
 	SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
-
 void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values,QStringList show_values)
 {
 	last_com.insert("name",			name);

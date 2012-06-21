@@ -57,23 +57,26 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     createToolBars();
     createStatusBar();
 
-	QObject::connect(errorList,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(errorListItemClick(QModelIndex)));
-	QObject::connect(newAct, SIGNAL(triggered()), host_widget, SLOT(newFile()));
-	QObject::connect(openAct, SIGNAL(triggered()), host_widget, SLOT(open()));
-	QObject::connect(closeAct, SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
-	QObject::connect(saveAct, SIGNAL(triggered()), host_widget, SLOT(save()));
-	QObject::connect(saveAsAct, SIGNAL(triggered()), host_widget, SLOT(saveAs()));
-	QObject::connect(tab_widget, SIGNAL(currentChanged(int)), host_widget, SLOT(tabChanged(int)));
+	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelInde)));
+	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
-	QObject::connect(pasteAct, SIGNAL(triggered()), host_widget, SLOT(paste()));
-    QObject::connect(copyAct, SIGNAL(triggered()), host_widget, SLOT(copy()));
-    QObject::connect(cutAct, SIGNAL(triggered()), host_widget, SLOT(cut()));
-	QObject::connect(checkAct, SIGNAL(triggered()), host_widget, SLOT(check()));
-	QObject::connect(findAct, SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
-	QObject::connect(find_replace_w->getSearchBtn(),SIGNAL(clicked()),host_widget,SLOT(findText()));
-	QObject::connect(find_replace_w->getReplaceBtn(),SIGNAL(clicked()),host_widget,SLOT(replaceText()));
-	QObject::connect(find_replace_w->getReplaceAllBtn(),SIGNAL(clicked()),host_widget,SLOT(replaceAll()));
 
+	QObject::connect(newAct,	 SIGNAL(triggered()), host_widget, SLOT(newFile()));
+	QObject::connect(openAct,	 SIGNAL(triggered()), host_widget, SLOT(open()));
+	QObject::connect(closeAct,	 SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
+	QObject::connect(saveAct,	 SIGNAL(triggered()), host_widget, SLOT(save()));
+	QObject::connect(saveAsAct,  SIGNAL(triggered()), host_widget, SLOT(saveAs()));
+	QObject::connect(pasteAct,	 SIGNAL(triggered()), host_widget, SLOT(paste()));
+    QObject::connect(copyAct,	 SIGNAL(triggered()), host_widget, SLOT(copy()));
+    QObject::connect(cutAct,	 SIGNAL(triggered()), host_widget, SLOT(cut()));
+	QObject::connect(checkAct,	 SIGNAL(triggered()), host_widget, SLOT(check()));
+	QObject::connect(execAct,	 SIGNAL(triggered()), host_widget, SLOT(execute()));
+	QObject::connect(debugAct,	 SIGNAL(triggered()), host_widget, SLOT(debug()));
+	QObject::connect(findAct,	 SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
+
+	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
+	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
+	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
 }
 
 
@@ -85,7 +88,6 @@ void EditorPage_ui::documentWasModified()
 
 void EditorPage_ui::createActions()
 {
-
     newAct = new QAction(QIcon(":/images/new.png"), "Новый", main);
     newAct->setShortcut(QString("Ctrl+N"));
     newAct->setStatusTip("Создать новый файл");
@@ -117,14 +119,22 @@ void EditorPage_ui::createActions()
     pasteAct->setShortcut(QString("Ctrl+V"));
     pasteAct->setStatusTip("Вставить содержимое буфера в текущее выделение");
 	
-	checkAct = new QAction(QIcon(":/images/check.png"),"Проверка",main);
+	checkAct = new QAction(QIcon(":/images/check.png"), "Проверка", main);
 	checkAct->setShortcut(QString("Ctrl+H"));
 	checkAct->setStatusTip("Проверить содержимое текущего файла на ошибки");
 
-    findAct = new QAction(QIcon(":/images/find.png"), "Поиск", main);
+    findAct = new QAction(QIcon(":/images/find.png"), "Поиск(F3)", main);
     findAct->setShortcut(QString("Ctrl+F"));
     findAct->setStatusTip("Поиск в файле");
 
+	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(Ctrl+F5)", main);
+    execAct->setShortcut(QString("Ctrl+E"));
+    execAct->setStatusTip("Исполнение файла");
+
+	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(F5)", main);
+    debugAct->setShortcut(QString("Ctrl+E"));
+    debugAct->setStatusTip("Исполнение файла");
+	
 	disableActs();
 }
 void EditorPage_ui::disableActs()
@@ -137,6 +147,8 @@ void EditorPage_ui::disableActs()
 	pasteAct->setEnabled(false);
 	checkAct->setEnabled(false);
 	findAct->setEnabled(false);
+	execAct->setEnabled(false);
+	debugAct->setEnabled(false);
 }
 
 void EditorPage_ui::createMenus()
@@ -147,6 +159,8 @@ void EditorPage_ui::createMenus()
     fileMenu->addAction(saveAct);
     fileMenu->addAction(saveAsAct);
     fileMenu->addAction(closeAct);
+	fileMenu->addAction(execAct);
+	fileMenu->addAction(debugAct);
     fileMenu->setFont(instruments::firstFont());
     main->menuBar()->setFont(instruments::firstFont());
     editMenu = main->menuBar()->addMenu("Правка");
@@ -164,6 +178,8 @@ void EditorPage_ui::createToolBars()
     fileToolBar->addAction(newAct);
     fileToolBar->addAction(openAct);
     fileToolBar->addAction(saveAct);
+	fileToolBar->addAction(execAct);
+	fileToolBar->addAction(debugAct);
     fileToolBar->setFont(instruments::firstFont());
 	
     editToolBar = main->addToolBar("Правка");
@@ -184,15 +200,18 @@ bool EditorPage_ui::maybeSave()
 {
     if (textEditors[cur_editor]->isModified()) 
 	{
-		QMessageBox msg(QMessageBox::Question,"Редактор",
-                     "Документ "+show_filenames[cur_editor]+" был модифицирован.\n Хотите сохранить изменения?");
+		QMessageBox msg(QMessageBox::Question, "Редактор", 
+			QString("Документ %1 был модифицирован.\n Хотите сохранить изменения?").arg(show_filenames[cur_editor]));
+
 		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
 		msg.addButton("Нет",QMessageBox::NoRole);
 		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
 		msg.setFont(instruments::firstFont());
         msg.exec();
+
 		if (msg.clickedButton() == acceptButton)
             return save();
+
         else if (msg.clickedButton() == cancelButton)
             return false;
     }
@@ -203,7 +222,7 @@ void EditorPage_ui::loadFile(QFile* file)
 {
 	if(filenames.contains(file->fileName(),Qt::CaseInsensitive))
 	{
-		for(int i=0; i<filenames.count(); ++i)
+		for(int i = 0, end = filenames.count(); i < end; ++i)
 		{
 			if(!file->fileName().compare(filenames[i], Qt::CaseInsensitive))
 			{
@@ -213,9 +232,9 @@ void EditorPage_ui::loadFile(QFile* file)
 		}
 		if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
 		{
-			textEditors.erase(textEditors.begin()+cur_editor);
-			filenames.erase(filenames.begin()+cur_editor);
-			show_filenames.erase(show_filenames.begin()+cur_editor);
+			textEditors.erase(textEditors.begin() + cur_editor);
+			filenames.erase(filenames.begin() + cur_editor);
+			show_filenames.erase(show_filenames.begin() + cur_editor);
 			tab_widget->removeTab(cur_editor);
 		}
 		else
@@ -224,10 +243,12 @@ void EditorPage_ui::loadFile(QFile* file)
 	create_editor();
 
     QFileInfo f_info(*file);
-    if ((f_info.suffix() == QString("cpp"))||(f_info.suffix() == QString("c"))||(f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
+    if ((f_info.suffix() == QString("cpp")) || (f_info.suffix() == QString("c")) || (f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
     	textEditors[cur_editor]->setLexer(lexer_cpp);
+
     if (f_info.suffix() == QString("js"))
     	textEditors[cur_editor]->setLexer(lexer_javascript);
+
     QTextStream in(file);
     in.setCodec("utf-8");
     QApplication::setOverrideCursor(Qt::WaitCursor);
@@ -240,7 +261,7 @@ void EditorPage_ui::loadFile(QFile* file)
 	tab_widget->setTabToolTip(cur_editor,file->fileName());
     tab_widget->setCurrentIndex(cur_editor);
 
-    main->statusBar()->showMessage("Файл "+file->fileName()+"загружен", 2000);
+    main->statusBar()->showMessage(QString("Файл %1 загружен").arg(file->fileName()), 2000);
     //api_javascript->savePrepared("prerpared.api");
 }
 
@@ -249,7 +270,7 @@ bool EditorPage_ui::saveFile(const QString &fileName)
     QFile file(fileName);
 	bool res = file.open(QFile::WriteOnly);
     if (!res) 
-        QMessageBox::warning(host_widget, "Редактор",QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+        QMessageBox::warning(host_widget, "Редактор", QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
 	else
 	{
 		QTextStream out(&file);
@@ -342,11 +363,13 @@ void EditorPage_ui::create_editor()
 	closeAct->setEnabled(true);
 	checkAct->setEnabled(true);
 	findAct->setEnabled(true);
+	execAct->setEnabled(true);
+	debugAct->setEnabled(true);
 }
 QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {
     if(textEditors[cur_editor]->isModified())
-    	return "*"+fileName;
+    	return "*"+ fileName;
 	else
     	return fileName;
 }
@@ -376,10 +399,12 @@ bool EditorPage_ui::closeTab(int index)
 		tab_widget->removeTab(cur_editor);
 	}
 	if (tmp_index>cur_editor)
-		tmp_index--;
+		--tmp_index;
 	cur_editor = tmp_index;
-	if (textEditors.count()==0)
+
+	if (!textEditors.count())
 		disableActs();
+
 	return res;
 }
 bool EditorPage_ui::save()
@@ -406,7 +431,7 @@ bool EditorPage_ui::saveAs()
 void EditorPage_ui::makeErrorList()
 {
 	error_model->clear();
-	if(cur_editor < 0 || strMap.count() == 0)
+	if(cur_editor < 0 || !strMap.count())
 	{
 		strMap.clear();
 		return;
@@ -449,18 +474,16 @@ void EditorPage_ui::setConnectsToEditor()
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
-	if(cur_editor < 0)
-		return NULL;
-	return textEditors[cur_editor];
+	return (cur_editor < 0) ? NULL : textEditors[cur_editor];
 }
 QString EditorPage_ui::getCurrentFileName()
 {
-	return filenames[cur_editor];
+	return (cur_editor < 0) ? "" : filenames[cur_editor];
 }
 
 bool EditorPage_ui::setCurrentEditor(int i)
 {
-	if((i>=0)&&(i<textEditors.count()))
+	if((i >= 0) && (i < textEditors.count()))
 	{
 		cur_editor = i;
 		return true;
@@ -472,35 +495,41 @@ bool EditorPage_ui::doFind(QString text,bool from_start)
 {
 	int start_pos = -1;
 	int flags = find_replace_w->getFlags();
-	if(from_start||(flags&FR_FROMSTART))
+	if(from_start || (flags & FR_FROMSTART))
 		start_pos = 0;
+
 	return getCurrentTextEditor()->findFirst(text,
-												 flags&FR_REGEXP,
-												 true,
-												 flags&FR_WHOLEWORD,
-												 true,
-												 true,start_pos,start_pos);
+											 flags & FR_REGEXP,
+											 true,
+											 flags & FR_WHOLEWORD,
+											 true,
+											 true,
+											 start_pos,
+											 start_pos);
 }
 
 void EditorPage_ui::findText()
 {
 	QString text = find_replace_w->getSearchText();
-	if(getCurrentTextEditor()!=NULL && text!= "")
+	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 		doFind(text);
 }
 void EditorPage_ui::replaceText()
 {
 	QString text = find_replace_w->getSearchText();
-	if(getCurrentTextEditor()!=NULL && text!= "")
+	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 	{
 		bool flag = true;
+
 		if(!getCurrentTextEditor()->selectedText().contains(text))
 			flag = doFind(text);
+
 		if(flag)
 			getCurrentTextEditor()->replaceSelectedText(find_replace_w->getReplaceText());
+
 		else
 		{
-			QMessageBox msg(QMessageBox::Information,"Редактор","Не удается найти \""+text+"\"");
+			QMessageBox msg(QMessageBox::Information, "Редактор", QString("Не удается найти \"%1\"").arg(text));
 			msg.exec();
 		}
 	}
@@ -509,16 +538,17 @@ void EditorPage_ui::replaceAll()
 {
 	QString text = find_replace_w->getSearchText();
 	QString r_text = find_replace_w->getReplaceText();
-	int i=0;
-	if(getCurrentTextEditor()!=NULL && text!= "")
+	int i = 0;
+	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 	{
 		if(doFind(text,true))
 		{
 			do{
-				i++;
+				++i;
 				getCurrentTextEditor()->replaceSelectedText(r_text);
-			}while(getCurrentTextEditor()->findNext());
-			QMessageBox::information(0,"Операция замены","Выполнено замен:"+QString::number(i));
+			} while(getCurrentTextEditor()->findNext());
+
+			QMessageBox::information(0, "Операция замены", QString("Выполнено замен: %1").arg(i));
 		}
 	}
 }

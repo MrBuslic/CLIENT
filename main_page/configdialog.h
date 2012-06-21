@@ -24,6 +24,13 @@ public:
 	//~ConfigDialog();
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
+private	:
+	/**
+	 *	\brief Указатель на текущего родителя всплывающих окон
+	 *	 Переключается с текущего окна на окно отладчика.
+	 *	Решает проблемы сворачивания окна отладчика при появлении всплываюшего окна.
+	 */
+	QWidget* parentForToastMsg;
 protected:
 	void closeEvent(QCloseEvent *event);
 signals:
@@ -59,6 +66,12 @@ signals:
 	*/
 	void hotkeysChanged();
 public slots:
+	void showToastMsg(QString device, QString state);
+	/**
+	*	\brief Задание родительского графического объекта всплывающему окну со статусом устройств
+	*	\param parent - родительский графический объект
+	*/
+	void changeToastMsgParent(QWidget* _parent);
 	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
 	/**
 	*	\brief Зажать кнопку аварийной остановки

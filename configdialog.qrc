@@ -27,6 +27,7 @@
         <file>images/include.png</file>
         <file>images/exclude.png</file>
         <file>images/options.png</file>
-        <file>images/loading.gif</file>
+        <file>images/execute.png</file>
+	<file>images/debug.png</file>
     </qresource>
 </RCC>

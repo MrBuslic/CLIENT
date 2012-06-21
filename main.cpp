@@ -18,7 +18,7 @@ int main(int argc, char *argv[])
 	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
+	QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
 
 	////Чтение настроек клиента
 	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
@@ -145,12 +145,12 @@ int main(int argc, char *argv[])
 
 	MKPASTATE::Instance().defaultData();
 
+	MyLoadImage img;
 	//В локальном режиме исполнение запрещено
 	if(!vm.count("local") && !directives_err)
 	{
 		//Отображение подключения сервера
 		/////////////////////////////////////////////////////
-		MyLoadImage img;
 		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &ITCObject::Instance(), SLOT(slotAskReconnect(int* ,QString)));
 		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &ITCObject::Instance(), SLOT(slotQueryOption(int*, QString)));
 		QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
@@ -177,7 +177,6 @@ int main(int argc, char *argv[])
 				return 0;
 		}
 		//////////////////////////////////////////////////////
-		img.close();
 
 		bool has_devices = ITCObject::Instance().hasDevices();
 
@@ -186,11 +185,15 @@ int main(int argc, char *argv[])
 	
 		if(has_devices)
 		{
+			img.hide();
 			//Вызов диалога инициализации устройств МКПА
 			init_dialog init;
 			init.setWindowTitle(title);
 			if(init.exec() == QDialog::Rejected)
 				return 0;
+
+			img.setLabelText("Загрузка графического интерфейса");
+			img.show();
 
 			if(!MKPASTATE::Instance().isTested())
 				QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
@@ -202,6 +205,7 @@ int main(int argc, char *argv[])
 		LOGSMODEL::Instance().Init(QStringList());
 		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 	}
+
 	//Создает описание функций для окна редактора
 	instruments::make_JSDescription();
 	////////////////////////////////////////////////////////////
@@ -215,7 +219,7 @@ int main(int argc, char *argv[])
 	if(directives_err)
 		dialog.toPage(confdlg_ui::OPTIONS_PAGE);
 	////////////////////////////////////////////////////////////
-
+	img.close();
 
 
 	//Запускаем приложение

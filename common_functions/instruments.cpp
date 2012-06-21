@@ -8,6 +8,7 @@
 #include <boost/asio.hpp>
 #include <windows.h>
 #include <QScriptEngineDebugger>
+#include "../common_widgets/status_group.h"
 
 QString instruments::displayString(const QString& str, bool hexformat)
 {	
@@ -373,4 +374,3 @@ QString instruments::fullPath(QString path)
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	printf(codec->fromUnicode("\n"+str));
 }*/
-	

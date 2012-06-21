@@ -509,7 +509,7 @@ void AutoPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 		return;
 
 	QString str_status = executing ? "Выполняется" : "Завершено";
-	chosen_model->setData(chosen_model->index(row, 1), QTime(0,0,0,0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
 	chosen_model->setData(chosen_model->index(row, 2), str_status);
 }
 QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
@@ -543,7 +543,7 @@ void AutoPage_ui::setProcessEnable(int row)
 
 void AutoPage_ui::resetProcessStatus(int row, int time)
 {
-	chosen_model->setData(chosen_model->index(row, 1),QTime(0,0,0,0).addMSecs(time).toString("hh:mm:ss:zzz"));
+	chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
 	chosen_model->item(row, 2)->setText("В очереди");
 }
 

@@ -95,6 +95,10 @@ private:
 	QAction *checkAct;
 	///Операция поиска в файле
 	QAction *findAct;
+	///Операция исполнения файла
+	QAction *execAct;
+	///Операция отладки файла
+	QAction *debugAct;
 	///Гарфический элемент со вкладками графических элементов
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора

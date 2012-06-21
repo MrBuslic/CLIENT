@@ -1,15 +1,28 @@
 #include <QtCore>
 #include "additional_thread/execThread.h"
+//ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
+/**
+ *!\class CommandExecutor
+ *	\brief Исполнитель команд в консольном режиме исполнения тестов
+ *	На выходе формируется папка с датой и временем запуска в которой лежат результаты выполнения ИОКов,
+ *	а также файл с общим отчетом о запуске
+ */
 class CommandExecutor : public QObject
 {
 	Q_OBJECT
 public:
+	///Конструктор класса CommandExecutor
 	CommandExecutor()
 	{
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLine(QString)));			
 		connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)), this, SLOT(writeToFile()));
 	}
+	/**
+	 *	\brief Запуск тестового исполнения ИОКа в консольном режиме
+	 *	\param fileName - имя файла ИОКа
+	 *	\param out_dir - выходная директория
+	 */
 	void start(QString fileName, QString out_dir)
 	{
 		finishExec = false;
@@ -36,17 +49,28 @@ public:
 			SetEvent(ITCObject::Instance().autoThreadExec);
 		}
 	}
+	/**
+	 *	\brief Возвращает флаг окончания выполнения ИОКа
+	 *	\return Флаг окончания выполнения ИОКа
+	 */
 	bool isFinishExec()
 	{
 		return finishExec;
 	}
 public slots:
+	/**
+	 *	\brief Добавление к имени файла конечного результата выполнения ИОКа
+	 *	\param line - строка с протоколом выполнения ИОКа
+	 */
 	void addLine(QString line)
 	{
 		prot_list.push_back(line);
 		if(line.contains("Ошибка") || line.contains("НЕ НОРМА") || line.contains("Нет доступа к серверу"))
 			isNormal = false;
 	}
+	/**
+	 *	\brief Запись результатов выполнения в файл и в общий отчет запуска
+	 */
 	void writeToFile()
 	{
 		QRegExp rx("(/|\\\\).*$");
@@ -63,11 +87,17 @@ public slots:
 		finishExec = true;
 	}
 private:
+	///Выходная директория
 	QString path;
+	///Время и дата начала запуска
 	QString start_dt;
+	///Имя текущего исполняемого файла
 	QString f_name;
+	///Флаг наличия ошибок при исолнении
 	bool isNormal;
+	///Список сообщений ротокола текущего исполняемого файла ИОК
 	QStringList prot_list;
+	///Флаг завершения исполнения ИОКа
 	bool finishExec;
 	
 };

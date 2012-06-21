@@ -8,10 +8,12 @@ QProgressIndicator::QProgressIndicator(QWidget* parent)
         m_timerId(-1),
         m_delay(40),
         m_displayedWhenStopped(false),
-        m_color(Qt::black)
+		paint_count_index(0)
 {
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     setFocusPolicy(Qt::NoFocus);
+	cycle_colors << QColor(233, 10, 37) << QColor(65, 202, 40) << QColor(242, 247, 94) <<  QColor(20, 15, 227);
+	m_color = cycle_colors.first();
 }
 
 bool QProgressIndicator::isAnimated () const
@@ -80,7 +82,6 @@ int QProgressIndicator::heightForWidth(int w) const
 void QProgressIndicator::timerEvent(QTimerEvent * /*ev*/)
 {
     m_angle = (m_angle + 30) % 360;
-
     update();
 }
 
@@ -101,16 +102,37 @@ void QProgressIndicator::paintEvent(QPaintEvent * /*ev*/)
     int capsuleWidth  = (width > 32 ) ? capsuleHeight *.23 : capsuleHeight *.35;
     int capsuleRadius = capsuleWidth/2;
 
-    for (int i = 0; i < 12; ++i)
+	if(paint_count_index == 11)
+	{
+		old_color = cycle_colors[cur_color_index % 4];
+		++cur_color_index;
+		m_color = cycle_colors[cur_color_index % 4];
+		paint_count_index = 0;
+	}
+	else
+		++paint_count_index;
+
+    for (int i = 0; i < paint_count_index; ++i)
     {
-        QColor color = m_color;
-        color.setAlphaF(1.0f - (i/12.0f));
-        p.setPen(Qt::NoPen);
-        p.setBrush(color);       
-        p.save();
-        p.translate(rect().center());
-        p.rotate(m_angle - i * 30.0f);
+		paintImage(&p, m_color, i);
         p.drawRoundedRect(-capsuleWidth * 0.5, -(innerRadius+capsuleHeight), capsuleWidth, capsuleHeight, capsuleRadius, capsuleRadius);
         p.restore();
     }
+
+	for (int i = paint_count_index; i < 12; ++i)
+    {
+		paintImage(&p, old_color, i);
+        p.drawRoundedRect(-capsuleWidth * 0.5, -(innerRadius+capsuleHeight), capsuleWidth, capsuleHeight, capsuleRadius, capsuleRadius);
+        p.restore();
+    }
+}
+
+void QProgressIndicator::paintImage(QPainter* p, QColor color, int capsule_num)
+{
+    color.setAlphaF(1.0f - (capsule_num / 12.0f));
+    p->setPen(Qt::NoPen);
+    p->setBrush(color);       
+    p->save();
+    p->translate(rect().center());
+    p->rotate(m_angle - capsule_num * 30.0f);
 }

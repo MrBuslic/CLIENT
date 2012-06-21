@@ -5,7 +5,7 @@
 #include <QScriptEngine>
 #include "../additional_thread/execThread.h"
 
-ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(this)
+ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(this), parentForToastMsg(this)
 {
 	ui.setUpDialog(options);
 	
@@ -13,6 +13,7 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
 	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
 	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));
+	connect(&ITCObject::Instance(),	SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 
 	if(!QFile::exists(options->path_settings_fname))
 	{
@@ -21,7 +22,6 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 		options->setPath(ClientOptions::CUR_DIALOG_PATH, proc_path);
 		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
 	}
-	
 	ITCObject::Instance().getModulesStatus();
 }
 /*ConfigDialog::~ConfigDialog()
@@ -94,4 +94,14 @@ void ConfigDialog::closeEvent(QCloseEvent *event)
 	bool flag;
 	emit closeEditorFiles(flag);
 	(flag) ? event->accept() : event->ignore();
+}
+
+void ConfigDialog::showToastMsg(QString device, QString state)
+{
+	MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
+	mtm->startShow(device, state);
+}
+void ConfigDialog::changeToastMsgParent(QWidget* _parent)
+{
+	parentForToastMsg = (_parent == NULL) ? this : _parent;
 }

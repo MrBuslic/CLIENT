@@ -26,6 +26,21 @@ public:
 	*/
 	AutoPage(const ClientOptions* options, QWidget* parent=0);
 	~AutoPage(){}
+	/**
+	*	\brief Отладка файла
+	*	\param fileName - имя файла
+	*	\param parent - родительский графический объект
+	*	\param deb - отладчик
+	*	\param op - настройки программы
+	*	\param restart - флаг необходимости перезапуска
+	*/
+	static void debugFile(const QString& fileName, QWidget* toastMsgParent, QWidget* parent, QScriptEngineDebugger& deb, const ClientOptions* op, bool& restart);
+	/**
+	 *	\brief Добавление окна журнала и протокола в отладчик
+	 *	\param _debugger - отладчик
+	 *	\param options - настройки программы
+	 */
+	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
 private:
 	/**
 	*	\brief Выдает текущий индекс процесса, подлежащей выполнению(выделенной в очереди)
@@ -57,6 +72,8 @@ private:
 	QTimer* exe_timer;
 	///Таймер с интервалом в 1 секунду (для обновления времени задержки)
 	QTimer* update_timer;
+	///Указатель на главное окно приложения
+	QWidget* mainWidget;
 	/**
 	 *	\brief Создание файла протокола ИОК
 	 *	\param processPathe - полное имя ИОК
@@ -69,22 +86,6 @@ private:
 	 *	\param in_path - внутренний путь
 	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
-	/**
-	 *	\brief Добавление окна журнала и протокола в отладчик
-	 *	\param _debugger - отладчик
-	 */
-	void addLogWindowToDebugger(QScriptEngineDebugger* _debugger);
-	/**
-	 *	\brief Отладка файла ИОК
-	 *	\param fileName - имя файла
-	 */
-	void debugFile(QString fileName);
-	/**
-	 *	\brief Указатель на текущего родителя всплывающих окон
-	 *	 Переключается с текущего окна на окно отладчика.
-	 *	Решает проблемы сворачивания окна отладчика при появлении всплываюшего окна.
-	 */
-	QWidget* parentForToastMsg;
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопки "Отладить"
@@ -108,12 +109,6 @@ public slots:
 	*	\param vals - список значений
 	*/
 	void makeChoiceDlg(QString text, QStringList vals);
-	/**
-	*	\brief Создание всплывающего окна со статусом устройств
-	*	\param device - имя устройства
-	*	\params tate - состояние устройства
-	*/
-	void makeToastMsg(QString device, QString state);
 	/**
 	*	\brief Смена позиций ИОКов в очереди исполнения
 	*	\param old_ind - индекс предыдущей позиции

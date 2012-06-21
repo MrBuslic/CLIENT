@@ -22,6 +22,9 @@ private:
 	EditorPage_ui ui;
 	///Текст поля поиска
 	QString findString;
+	///Флаг необходимости перезапуска отладчика
+	bool needRestart;
+	QWidget* mainWidget;
 signals:
 	/**
 	*	\brief Сигнал обновления описания функций
@@ -130,6 +133,21 @@ public slots:
 	{
 		if(ui.getCurrentTextEditor()!=NULL)
 			ui.getCurrentTextEditor()->autoCompleteFromAPIs();
+	}
+	/**
+	*	\brief Исполнение файла
+	*/
+	void execute();
+	/**
+	*	\brief Отладка файла
+	*/
+	void debug();
+	/**
+	*	\brief Запуск отладчика занова
+	*/
+	void restartDebugger()
+	{
+		needRestart = true;
 	}
 	/**
 	*	\brief Перемещение к парной скобке

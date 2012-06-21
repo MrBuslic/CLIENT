@@ -110,15 +110,13 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION data", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
-
-		return QVariant();
+		LOGSMODEL::Instance().clientCatchedError(QString("logs_model.data() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! data", "КРАБ СДОХ Х__Х\\/\nRIP");
-		return QVariant();
+		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции logs_model.data()");
 	}
+	return QVariant();
 }
 
 void Logs_Model::saveLogsToFile()
@@ -181,11 +179,11 @@ void Logs_Model::addLog(const QString& value)
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION addLog", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("addLog %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addLog", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLog");
 	}
 }
 
@@ -241,11 +239,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION addLogList", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("addLogList %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addLogList", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLogList");
 	}
 }
 
@@ -282,11 +280,11 @@ void Logs_Model::addProtocol(const QString& value)
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION addProtocol", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("addProtocol %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! addProtocol", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addProtocol");
 	}
 }
 //Функция создания настроек фильтра по умолчанию
@@ -386,11 +384,11 @@ void Logs_Model::clearLogs()
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION clearLogs", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("clearLogs %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! clearLogs", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции clearLogs");
 	}
 }
 
@@ -405,11 +403,11 @@ void Logs_Model::setProtocolType(int prot_type)
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION setProtocolType", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("setProtocolType %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setProtocolType", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setProtocolType");
 	}
 }
 int Logs_Model::getProtocolType()
@@ -431,11 +429,11 @@ void Logs_Model::setPause(bool _paused)
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION setPause", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("setPause %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setPause", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setPause");
 	}
 }
 
@@ -471,12 +469,12 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 	}
 	catch(std::exception exp)
 	{
-		QMessageBox::critical(0, "STD EXCEPTION setPause", QString("КРАБ СДОХ Х__Х\\/\nRIP\n%1").arg(exp.what()));
+		clientCatchedError(QString("decodeSrvWord %1 ").arg(exp.what()));
 		return "";
 	}
 	catch(...)
 	{
-		QMessageBox::critical(0, "НЕИЗВЕСТНАЯ ОШИБКА! setPause", "КРАБ СДОХ Х__Х\\/\nRIP");
+		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции decodeSrvWord");
 		return "";
 	}
 }
@@ -527,3 +525,12 @@ void Logs_Model::setOptions(ClientOptions* options)
 	db_addr = db->getGlobalAddr();
 }
 
+void Logs_Model::clientCatchedError(QString err)
+{
+	QFile errors_file(QString("%1/client_errors.txt"));
+	QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
+	if(errors_file.open(QIODevice::Append | QIODevice::Text))
+		errors_file.write(str_err.toUtf8());
+	addProtocol("В программе возникла ошибка: " + str_err);
+	errors_file.close();
+}
