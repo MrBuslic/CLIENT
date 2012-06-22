@@ -7,232 +7,250 @@
 #include "xmlreader/myxmlreader.h"
 #include <boost/regex.hpp>
 #include <boost/program_options.hpp>
+#include <boost/exception/diagnostic_information.hpp>
 #include "scriptExecutor.h"
 #include "client_options.h"
+
+
 int main(int argc, char *argv[])
 {
-
-	//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
-	QApplication app(argc, argv);
-
-	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-	//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
-
-	////Чтение настроек клиента
-	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-
-	bool need_make_config = false;
-
-	if(!QFile::exists(settings->fileName()))
+	try
 	{
-		need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-		if(!need_make_config)
+		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
+		QApplication app(argc, argv);
+
+		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
+
+		////Чтение настроек клиента
+		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
+
+		bool need_make_config = false;
+
+		if(!QFile::exists(settings->fileName()))
 		{
-			delete settings;
-			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
-		}
-	}
-	settings->setIniCodec("UTF-8");
-	ClientOptions options = ClientOptions(settings);
-	options.updateConfig(need_make_config);
-
-	LOGSMODEL::Instance().setOptions(&options);
-	ITCObject::Instance().setOptions(&options);
-
-	QString title = "Клиентское приложение. ";
-	QDir appDir(QCoreApplication::applicationDirPath());
-	//Чтение версии клиента из файла
-	/////////////////////////////////////////////////////////////////
-	QString version="";
-	if(appDir.exists("PV.ver"))
-	{
-		QFile verFile(appDir.path()+"/PV.ver");
-		if(verFile.open(QIODevice::Text|QIODevice::ReadOnly))
-		{
-			QTextStream in(&verFile);
-			version = in.readLine(100);
-		}
-	}
-	title += version;
-	/////////////////////////////////////////////////////////////////
-
-	//Чтение и разбор списка директив из файла
-	////////////////////////////////////////////////////////////
-	QString fileName = options.get(ClientOptions::DIRECTIVES).toString();
-	////////////////////////////////////////////////////////////
-
-	namespace po = boost::program_options;
-	po::options_description desc("Options");
-
-	desc.add_options()
-		("help,h","Помощь")
-		("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
-		("noremote","Запуск с подключением к локальному серверу")
-		("local,l", "запуск");
-	po::variables_map vm;
-	po::store(po::parse_command_line(argc,argv,desc), vm);
-	po::notify(vm);
-
-	if(vm.count("help"))
-	{
-		std::cout << desc << std::endl;
-		return 0; 
-	}
-	if(!vm.count("noremote") || vm.count("run"))
-	{
-		QString srv_addr = options.get(ClientOptions::FIRST_SERVER_IP).toString();
-		QString srv2_addr = options.get(ClientOptions::SECOND_SERVER_IP).toString();
-		
-		QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(srv_addr);
-		QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(srv2_addr);
-
-		ITCObject::Instance().writeServerConnectParam(con_str_srv1);
-		ITCObject::Instance().writeServer2ConnectParam(con_str_srv2);
-	}
-	if(vm.count("run"))
-	{
-		LOGSMODEL::Instance().setConsoleMode(true);
-
-		QString err_str = "";
-		if(!XMLReader::Instance().openFile(fileName, err_str))
-			LOGSMODEL::Instance().strToTestFile(err_str);
-		else
-		{
-			ITCObject::Instance().startThreads();
-			ITCObject::Instance().getAutoExecThread().setDebug(false);
-			std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
-			ITCObject::Instance().setConnectToServer();
-			int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
-			while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
+			need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
+			if(!need_make_config)
 			{
-				QApplication::processEvents();
-				Sleep(sys_mon_delay);//todo В настройки
+				delete settings;
+				settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
 			}
-			if(ITCObject::Instance().getServerConnectionResult())
-			{
-				CommandExecutor comexecutor;
-				int sys_iok_delay = options.get(ClientOptions::SYS_IOK_DEL).toInt();
+		}
+		settings->setIniCodec("UTF-8");
+		ClientOptions options = ClientOptions(settings);
+		options.updateConfig(need_make_config);
 
-				foreach(std::string f_name, files_vect)
+		LOGSMODEL::Instance().setOptions(&options);
+		ITCObject::Instance().setOptions(&options);
+
+		QString title = "Клиентское приложение. ";
+		QDir appDir(QCoreApplication::applicationDirPath());
+		//Чтение версии клиента из файла
+		/////////////////////////////////////////////////////////////////
+		QString version="";
+		if(appDir.exists("PV.ver"))
+		{
+			QFile verFile(appDir.path()+"/PV.ver");
+			if(verFile.open(QIODevice::Text|QIODevice::ReadOnly))
+			{
+				QTextStream in(&verFile);
+				version = in.readLine(100);
+			}
+		}
+		title += version;
+		/////////////////////////////////////////////////////////////////
+
+		//Чтение и разбор списка директив из файла
+		////////////////////////////////////////////////////////////
+		QString fileName = options.get(ClientOptions::DIRECTIVES).toString();
+		////////////////////////////////////////////////////////////
+
+		namespace po = boost::program_options;
+		po::options_description desc("Options");
+
+		desc.add_options()
+			("help,h","Помощь")
+			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
+			("noremote","Запуск с подключением к локальному серверу")
+			("local,l", "запуск");
+		po::variables_map vm;
+		po::store(po::parse_command_line(argc,argv,desc), vm);
+		po::notify(vm);
+
+		if(vm.count("help"))
+		{
+			std::cout << desc << std::endl;
+			return 0; 
+		}
+		if(!vm.count("noremote") || vm.count("run"))
+		{
+			QString srv_addr = options.get(ClientOptions::FIRST_SERVER_IP).toString();
+			QString srv2_addr = options.get(ClientOptions::SECOND_SERVER_IP).toString();
+		
+			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(srv_addr);
+			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(srv2_addr);
+
+			ITCObject::Instance().writeServerConnectParam(con_str_srv1);
+			ITCObject::Instance().writeServer2ConnectParam(con_str_srv2);
+		}
+		if(vm.count("run"))
+		{
+			LOGSMODEL::Instance().setConsoleMode(true);
+
+			QString err_str = "";
+			if(!XMLReader::Instance().openFile(fileName, err_str))
+				LOGSMODEL::Instance().strToTestFile(err_str);
+			else
+			{
+				ITCObject::Instance().startThreads();
+				ITCObject::Instance().getAutoExecThread().setDebug(false);
+				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
+				ITCObject::Instance().setConnectToServer();
+				int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
+				while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
 				{
-					QTextCodec* codec = QTextCodec::codecForName("CP1251");
-					comexecutor.start(codec->toUnicode(f_name.c_str()),LOGSMODEL::Instance().getTestPath());
-					while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
+					QApplication::processEvents();
+					Sleep(sys_mon_delay);//todo В настройки
+				}
+				if(ITCObject::Instance().getServerConnectionResult())
+				{
+					CommandExecutor comexecutor;
+					int sys_iok_delay = options.get(ClientOptions::SYS_IOK_DEL).toInt();
+
+					foreach(std::string f_name, files_vect)
 					{
-						QApplication::processEvents();
-						Sleep(sys_iok_delay);
+						QTextCodec* codec = QTextCodec::codecForName("CP1251");
+						comexecutor.start(codec->toUnicode(f_name.c_str()),LOGSMODEL::Instance().getTestPath());
+						while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
+						{
+							QApplication::processEvents();
+							Sleep(sys_iok_delay);
+						}
 					}
 				}
+				ITCObject::Instance().stopThreads();
 			}
-			ITCObject::Instance().stopThreads();
+			return 0;
 		}
-		return 0;
-	}
 
 
-	QString err_str = "";
-	bool directives_err = false;
-	if(!XMLReader::Instance().openFile(fileName, err_str))
-	{
-		QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив! \nВозможно задан неправильный путь к файлу.", err_str, QMessageBox::Ok);
-		msg.setFont(instruments::firstFont());
-		msg.exec();
-		directives_err = true;
-	}
-	//Установка отображения начального состояния устройств
-
-	MKPASTATE::Instance().defaultData();
-
-	MyLoadImage img;
-	//В локальном режиме исполнение запрещено
-	if(!vm.count("local") && !directives_err)
-	{
-		//Отображение подключения сервера
-		/////////////////////////////////////////////////////
-		QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &ITCObject::Instance(), SLOT(slotAskReconnect(int* ,QString)));
-		QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &ITCObject::Instance(), SLOT(slotQueryOption(int*, QString)));
-		QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
-		//img.setLabelText(" Поиск сервера...");
-
-		img.show();
-		/////////////////////////////////////////////////////
-		/*Запускает 3 потока:
-		 * 1) поток атоматического режима
-		 * 2) поток диалогового режима
-		 * 3) поток исполнения директив
-		 */
-		ITCObject::Instance().startThreads();
-		//Попытка подключения к серверам и ожидание ответа
-		//////////////////////////////////////////////////////
-		ITCObject::Instance().setConnectToServer();
-
-		int start_image_delay = options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt();
-		while(!ITCObject::Instance().isConnectedToServer())
+		QString err_str = "";
+		bool directives_err = false;
+		if(!XMLReader::Instance().openFile(fileName, err_str))
 		{
-			QApplication::processEvents();
-			Sleep(start_image_delay);//todo В настройки
-			if(ITCObject::Instance().getMainExecThread()->isFinished())
-				return 0;
+			QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив!", err_str, QMessageBox::Ok);
+			msg.setFont(instruments::firstFont());
+			msg.exec();
+			directives_err = true;
 		}
-		//////////////////////////////////////////////////////
+		//Установка отображения начального состояния устройств
 
-		bool has_devices = ITCObject::Instance().hasDevices();
+		MKPASTATE::Instance().defaultData();
 
-		if(!ITCObject::Instance().getServerConnectionResult() && !has_devices)
-			QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
-	
-		if(has_devices)
+		MyLoadImage img;
+		//В локальном режиме исполнение запрещено
+		if(!vm.count("local") && !directives_err)
 		{
-			img.hide();
-			//Вызов диалога инициализации устройств МКПА
-			init_dialog init;
-			init.setWindowTitle(title);
-			if(init.exec() == QDialog::Rejected)
-				return 0;
+			//Отображение подключения сервера
+			/////////////////////////////////////////////////////
+			QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &ITCObject::Instance(), SLOT(slotAskReconnect(int* ,QString)));
+			QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &ITCObject::Instance(), SLOT(slotQueryOption(int*, QString)));
+			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
+			//img.setLabelText(" Поиск сервера...");
 
-			img.setLabelText("Загрузка графического интерфейса");
 			img.show();
+			/////////////////////////////////////////////////////
+			/*Запускает 3 потока:
+			 * 1) поток атоматического режима
+			 * 2) поток диалогового режима
+			 * 3) поток исполнения директив
+			 */
+			ITCObject::Instance().startThreads();
+			//Попытка подключения к серверам и ожидание ответа
+			//////////////////////////////////////////////////////
+			ITCObject::Instance().setConnectToServer();
 
-			if(!MKPASTATE::Instance().isTested())
-				QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
-		}
-	}
-	else
-	{
-		LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
-		LOGSMODEL::Instance().Init(QStringList());
-		QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
-	}
+			int start_image_delay = options.get(ClientOptions::SYS_START_IMAGE_DEL).toInt();
+			while(!ITCObject::Instance().isConnectedToServer())
+			{
+				QApplication::processEvents();
+				Sleep(start_image_delay);//todo В настройки
+				if(ITCObject::Instance().getMainExecThread()->isFinished())
+					return 0;
+			}
+			//////////////////////////////////////////////////////
 
-	//Создает описание функций для окна редактора
-	instruments::make_JSDescription();
-	////////////////////////////////////////////////////////////
+			bool has_devices = ITCObject::Instance().hasDevices();
+
+			if(!ITCObject::Instance().getServerConnectionResult() && !has_devices)
+				QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
 	
-	Q_INIT_RESOURCE(configdialog);
-	//Запуск главного окна приложения
-	////////////////////////////////////////////////////////////
-	ConfigDialog dialog(&options);
-	dialog.showMaximized();
-	dialog.setWindowTitle(title);
-	if(directives_err)
-		dialog.toPage(confdlg_ui::OPTIONS_PAGE);
-	////////////////////////////////////////////////////////////
-	img.close();
+			if(has_devices)
+			{
+				img.hide();
+				//Вызов диалога инициализации устройств МКПА
+				init_dialog init;
+				init.setWindowTitle(title);
+				if(init.exec() == QDialog::Rejected)
+					return 0;
+
+				img.setLabelText("Загрузка графического интерфейса");
+				img.show();
+
+				if(!MKPASTATE::Instance().isTested())
+					QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+			}
+		}
+		else
+		{
+			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
+			LOGSMODEL::Instance().Init(QStringList());
+			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+		}
+
+		//Создает описание функций для окна редактора
+		instruments::make_JSDescription();
+		////////////////////////////////////////////////////////////
+	
+		Q_INIT_RESOURCE(configdialog);
+		//Запуск главного окна приложения
+		////////////////////////////////////////////////////////////
+		ConfigDialog dialog(&options);
+		dialog.showMaximized();
+		dialog.setWindowTitle(title);
+		if(directives_err)
+			dialog.toPage(confdlg_ui::OPTIONS_PAGE);
+		////////////////////////////////////////////////////////////
+		img.close();
 
 
-	//Запускаем приложение
-	int ret_exe = app.exec();
+		//Запускаем приложение
+		int ret_exe = app.exec();
 
-	//Ожидание закрытия всех потоков приложения
-	////////////////////////////////////////////////////////////
-	ITCObject::Instance().stopThreads();
-	while(ITCObject::Instance().getMainExecThread()->isRunning())
+		//Ожидание закрытия всех потоков приложения
+		////////////////////////////////////////////////////////////
+		ITCObject::Instance().stopThreads();
+		while(ITCObject::Instance().getMainExecThread()->isRunning())
+		{
+			Sleep(200);	
+			QApplication::processEvents();
+		}
+		return ret_exe;
+	}
+	catch(std::exception& exp)
 	{
-		Sleep(200);	
-		QApplication::processEvents();
+		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(exp.what()));
+	}
+	catch(boost::exception& exp)
+	{
+		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
 	}
 	////////////////////////////////////////////////////////////
-	return ret_exe;
+	return -1;
 }

@@ -207,7 +207,7 @@ public:
 	void strToTestFile(QString str);
 	///Тип выводимых сообщений(журнал, протокол)
 	enum protTypes{LOGS,PROTOCOLS};
-	void clientCatchedError(QString err);
+	void clientCatcherError(QString err);
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал

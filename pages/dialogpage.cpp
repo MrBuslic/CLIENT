@@ -62,153 +62,186 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 
 void DialogPage::executionCommand(CCommand* command)
 {
-	exe_timer->stop();
-	update_timer->stop();
-	QStringList param_type_list;
-	alone_command = (command != NULL);
-	CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
-	if(!alone_command)
-		ui.changeCommandstatus(ec_ind, true, prc.time_delay);
+	try
+	{
+		exe_timer->stop();
+		update_timer->stop();
+		QStringList param_type_list;
+		alone_command = (command != NULL);
+		CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
+		if(!alone_command)
+			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
 
-	ITCObject::Instance().writeStructure(prc.com->name, prc.com->header, prc.values, prc.show_values, true);
-	SetEvent(ITCObject::Instance().dialogThreadExec);
+		ITCObject::Instance().writeStructure(prc.com->name, prc.com->header, prc.values, prc.show_values, true);
+		SetEvent(ITCObject::Instance().dialogThreadExec);
+	}
+	catch(std::exception exp)
+	{
+		LOGSMODEL::Instance().clientCatcherError(QString("DialogPage::executionCommand() %1 ").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции DialogPage::executionCommand()");
+	}
 }
 
 void DialogPage::finishComExec()
 {
-	if(!alone_command)
+	try
 	{
-		int m = commandQueue.count();
-		if(ec_ind < m)
-			ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
-	
-		/*if(!executed)
-			return;*/
-
-		int prev_ind = ec_ind ;
-		++increment;
-		ec_ind = getCurrentCommandIndex();
-
-		if((ec_ind > 0) && (m > 0) && (ec_ind < m))
-		{	
-			ui.disableCommandTimeDelay(prev_ind + 1);
-			for(int i = prev_ind + 1; i < ec_ind; ++i)
-			{
-				ui.commandIsMissed(i);
-				ui.disableCommandTimeDelay(i);
-			}
-			ui.disableCommandTimeDelay(ec_ind);
-
-			update_timer->start();
-			return exe_timer->start(commandQueue.at(ec_ind)->time_delay);
-		}	
-	}
-	increment = 0;
-	if(!commandQueue.isEmpty())
-		ui.enableChosenModel();
-
-	executed = false;
-	emit changeExeBtnStatus(false);
-	emit changeButtonsStatus(true);
-}
-
-void DialogPage::exe_btn_clicked()
-{	
-	setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
-	executed = !executed;
-	QList<int> checked_rows;
-	ec_ind = getCurrentCommandIndex(checked_rows);
-
-	if(!executed && (checked_rows.count() > 0))
-	{
-		exe_timer->stop();
-		update_timer->stop();
-		LOGSMODEL::Instance().addProtocol("Выполнение директивы было прервано.");
-		ui.setCommandEnable(ec_ind);
-		emit changeExeBtnStatus(false);
-		emit changeButtonsStatus(true);
-		return;
-	}
-	if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
-	{
-		executed = false;
-		return;
-	}
-
-	if(currentEditCommandFromQueue == -1)
-	{
-		if(checked_rows.count())
+		if(!alone_command)
 		{
-			if(increment > 0)
-			{
-				if(!instruments::showSimpleMsg("Выполнение директивы", "Не все директивы были выполнены.\nВы хотите продолжить?"))
-				{
-					update_timer->stop();
-					for(int i = 1; i <= ec_ind; ++i)
-					{
-						ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
-						ui.setCommandEnable(i);
-					}
-					ui.resetCommandStatus(0, commandQueue.at(0)->time_delay);
-					increment = 0;
-					ec_ind = checked_rows[0];
-				}
-				else
-					exeTimeChanged(ec_ind);
-			}
-			else
-			{
-				for(int i = 0, end = ui.getChosenModelCount(); i < end; ++i)
-					ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
+			int m = commandQueue.count();
+			if(ec_ind < m)
+				ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
+	
+			/*if(!executed)
+				return;*/
 
-				for(int i = 0; i < ec_ind;++i)
+			int prev_ind = ec_ind ;
+			++increment;
+			ec_ind = getCurrentCommandIndex();
+
+			if((ec_ind > 0) && (m > 0) && (ec_ind < m))
+			{	
+				ui.disableCommandTimeDelay(prev_ind + 1);
+				for(int i = prev_ind + 1; i < ec_ind; ++i)
 				{
 					ui.commandIsMissed(i);
 					ui.disableCommandTimeDelay(i);
 				}
-			}
-			emit changeButtonsStatus(false);
-			emit changeExeBtnStatus(true);
-			ui.disableCommandTimeDelay(ec_ind);
-			update_timer->start(1000);
-			exe_timer->start(commandQueue.at(ec_ind)->time_delay);
+				ui.disableCommandTimeDelay(ec_ind);
+
+				update_timer->start();
+				return exe_timer->start(commandQueue.at(ec_ind)->time_delay);
+			}	
 		}
-		else
+		increment = 0;
+		if(!commandQueue.isEmpty())
+			ui.enableChosenModel();
+
+		executed = false;
+		emit changeExeBtnStatus(false);
+		emit changeButtonsStatus(true);
+	}
+	catch(std::exception exp)
+	{
+		LOGSMODEL::Instance().clientCatcherError(QString("DialogPage::finishComExec() %1 ").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции DialogPage::finishComExec()");
+	}
+}
+
+void DialogPage::exe_btn_clicked()
+{	
+	try
+	{
+		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
+		executed = !executed;
+		QList<int> checked_rows;
+		ec_ind = getCurrentCommandIndex(checked_rows);
+
+		if(!executed && (checked_rows.count() > 0))
 		{
-			QVariantList tmp_list = ui.getCommandValues();
-			if(!instruments::makeParamInputCriticalMsg(tmp_list))
+			exe_timer->stop();
+			update_timer->stop();
+			LOGSMODEL::Instance().addProtocol("Выполнение директивы было прервано.");
+			ui.setCommandEnable(ec_ind);
+			emit changeExeBtnStatus(false);
+			emit changeButtonsStatus(true);
+			return;
+		}
+		if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
+		{
+			executed = false;
+			return;
+		}
+
+		if(currentEditCommandFromQueue == -1)
+		{
+			if(checked_rows.count())
 			{
-				executed = false;
-				increment = 0;
-				return;
-			}
-			CCommand command;
-			if(makeEmptyCommand(command))
-			{
-				ec_ind = 0;
-				increment = 0;
+				if(increment > 0)
+				{
+					if(!instruments::showSimpleMsg("Выполнение директивы", "Не все директивы были выполнены.\nВы хотите продолжить?"))
+					{
+						update_timer->stop();
+						for(int i = 1; i <= ec_ind; ++i)
+						{
+							ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
+							ui.setCommandEnable(i);
+						}
+						ui.resetCommandStatus(0, commandQueue.at(0)->time_delay);
+						increment = 0;
+						ec_ind = checked_rows[0];
+					}
+					else
+						exeTimeChanged(ec_ind);
+				}
+				else
+				{
+					for(int i = 0, end = ui.getChosenModelCount(); i < end; ++i)
+						ui.resetCommandStatus(i, commandQueue.at(i)->time_delay);
+
+					for(int i = 0; i < ec_ind;++i)
+					{
+						ui.commandIsMissed(i);
+						ui.disableCommandTimeDelay(i);
+					}
+				}
 				emit changeButtonsStatus(false);
 				emit changeExeBtnStatus(true);
-				command.values = tmp_list;
-				command.show_values = ui.getCommandShowValues();
-				command.time_delay = 0;
-				executionCommand(&command);
+				ui.disableCommandTimeDelay(ec_ind);
+				update_timer->start(1000);
+				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			}
 			else
 			{
-				executed = false;
-				QMessageBox msg(QMessageBox::Critical,"Ошибка исполнения!", "Директива не задана!");
-				msg.setFont(instruments::firstFont());
-				msg.exec();
+				QVariantList tmp_list = ui.getCommandValues();
+				if(!instruments::makeParamInputCriticalMsg(tmp_list))
+				{
+					executed = false;
+					increment = 0;
+					return;
+				}
+				CCommand command;
+				if(makeEmptyCommand(command))
+				{
+					ec_ind = 0;
+					increment = 0;
+					emit changeButtonsStatus(false);
+					emit changeExeBtnStatus(true);
+					command.values = tmp_list;
+					command.show_values = ui.getCommandShowValues();
+					command.time_delay = 0;
+					executionCommand(&command);
+				}
+				else
+				{
+					executed = false;
+					QMessageBox msg(QMessageBox::Critical,"Ошибка исполнения!", "Директива не задана!");
+					msg.setFont(instruments::firstFont());
+					msg.exec();
+				}
 			}
 		}
+		else
+		{
+			ui.disableCommandTimeDelay(currentEditCommandFromQueue);
+			emit changeButtonsStatus(false);
+			emit changeExeBtnStatus(true);
+			executionCommand(commandQueue[currentEditCommandFromQueue]);
+		}
 	}
-	else
+	catch(std::exception exp)
 	{
-		ui.disableCommandTimeDelay(currentEditCommandFromQueue);
-		emit changeButtonsStatus(false);
-		emit changeExeBtnStatus(true);
-		executionCommand(commandQueue[currentEditCommandFromQueue]);
+		LOGSMODEL::Instance().clientCatcherError(QString("DialogPage::exe_btn_clicked() %1 ").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции DialogPage::exe_btn_clicked()");
 	}
 }
 void DialogPage::add_btn_clicked()

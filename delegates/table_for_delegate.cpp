@@ -139,11 +139,11 @@ void TableForDelegate::setReturnData()
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setReturnData() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setReturnData() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setReturnData()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setReturnData()");
 	}
 }
 void TableForDelegate::setData(com_param* param,const QVariant& value)
@@ -180,11 +180,11 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setData() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setData() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setData()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setData()");
 	}
 }
 void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value)
@@ -226,11 +226,11 @@ void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("TableForDelegate::setMaskMode() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setMaskMode() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setMaskMode()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setMaskMode()");
 	}
 }
 void TableForDelegate::addEmptyRow()

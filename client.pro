@@ -59,8 +59,8 @@ HEADERS  = 	AppServer.h \
 			common_widgets/rowDDTableView.h \
 			scriptExecutor.h \
 			client_options.h \
-			common_widgets/QtCheckHeaderView.h \
-			start_image/QProgressIndicator.h
+			common_widgets/QtCheckHeaderView.h 
+
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
@@ -99,7 +99,6 @@ SOURCES  = 	main.cpp \
 			../mongodb/client/mongo_client_lib.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
-			start_image/QProgressIndicator.cpp \
 			common_widgets/rowDDTableView.cpp
 
 RESOURCES   += configdialog.qrc

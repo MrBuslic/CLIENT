@@ -29,7 +29,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	{
 		for(int j = 0, end = data->count(); j < end; ++j)
 		{
-			if(data[j] == QVariant() || data[j].isEmpty())
+			if((data->at(j) == QVariant()) || (data->at(j) == ""))
 				data->replace(j, index.model()->index(j, index.column()).data());
 		}
 		int i = paramSingleMode ? paramIndex : index.row();
@@ -117,11 +117,11 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("MultiDelegate::createEditor() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::createEditor() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::createEditor()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::createEditor()");
 	}
 	return new QLineEdit(parent);
 }
@@ -166,11 +166,11 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("MultiDelegate::setEditorData() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setEditorData() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setEditorData()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setEditorData()");
 	}
 }
 
@@ -260,11 +260,11 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("MultiDelegate::setModelData() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setModelData() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setModelData()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setModelData()");
 	}
 }
 
@@ -384,11 +384,11 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("MultiDelegate::setRowMask() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setRowMask() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setRowMask()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setRowMask()");
 	}
 }
 

@@ -110,11 +110,11 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 	}
 	catch(std::exception exp)
 	{
-		LOGSMODEL::Instance().clientCatchedError(QString("logs_model.data() %1 ").arg(exp.what()));
+		LOGSMODEL::Instance().clientCatcherError(QString("logs_model.data() %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции logs_model.data()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции logs_model.data()");
 	}
 	return QVariant();
 }
@@ -179,11 +179,11 @@ void Logs_Model::addLog(const QString& value)
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("addLog %1 ").arg(exp.what()));
+		clientCatcherError(QString("addLog %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLog");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLog");
 	}
 }
 
@@ -239,11 +239,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("addLogList %1 ").arg(exp.what()));
+		clientCatcherError(QString("addLogList %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLogList");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLogList");
 	}
 }
 
@@ -280,11 +280,11 @@ void Logs_Model::addProtocol(const QString& value)
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("addProtocol %1 ").arg(exp.what()));
+		clientCatcherError(QString("addProtocol %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addProtocol");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addProtocol");
 	}
 }
 //Функция создания настроек фильтра по умолчанию
@@ -384,11 +384,11 @@ void Logs_Model::clearLogs()
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("clearLogs %1 ").arg(exp.what()));
+		clientCatcherError(QString("clearLogs %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции clearLogs");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции clearLogs");
 	}
 }
 
@@ -403,11 +403,11 @@ void Logs_Model::setProtocolType(int prot_type)
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("setProtocolType %1 ").arg(exp.what()));
+		clientCatcherError(QString("setProtocolType %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setProtocolType");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setProtocolType");
 	}
 }
 int Logs_Model::getProtocolType()
@@ -429,11 +429,11 @@ void Logs_Model::setPause(bool _paused)
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("setPause %1 ").arg(exp.what()));
+		clientCatcherError(QString("setPause %1 ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setPause");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setPause");
 	}
 }
 
@@ -469,12 +469,12 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 	}
 	catch(std::exception exp)
 	{
-		clientCatchedError(QString("decodeSrvWord %1 ").arg(exp.what()));
+		clientCatcherError(QString("decodeSrvWord %1 ").arg(exp.what()));
 		return "";
 	}
 	catch(...)
 	{
-		clientCatchedError("НЕИЗВЕСТНАЯ ОШИБКА! в функции decodeSrvWord");
+		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции decodeSrvWord");
 		return "";
 	}
 }
@@ -525,7 +525,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 	db_addr = db->getGlobalAddr();
 }
 
-void Logs_Model::clientCatchedError(QString err)
+void Logs_Model::clientCatcherError(QString err)
 {
 	QFile errors_file(QString("%1/client_errors.txt"));
 	QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);

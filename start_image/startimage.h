@@ -4,9 +4,7 @@
 #include <QtCore>
 #include "../common_functions/instruments.h"
 #include "../additional_thread/execThread.h"
-#include <phonon\audiooutput.h>
-#include <phonon\mediaobject.h>
-#include "QProgressIndicator.h"
+
 /**
  *!\class MyLoadImage
  *	\brief Стартовое окно ожидая подключения к серверу
@@ -29,13 +27,13 @@ public:
 		lab->setAlignment(Qt::AlignHCenter);
 		lab->setGraphicsEffect(instruments::getTextShadowEffect());
 
-		QProgressIndicator* pi = new QProgressIndicator();
-		pi->setFixedSize(150, 150);
-		pi->setAnimationDelay(125);
-		pi->startAnimation();
+		QMovie* movie = new QMovie(":images/loading.gif");
+		QLabel *label = new QLabel();
+		label->setMovie(movie);
+		movie->start();
 
-		v_layout->addWidget(pi, 0, Qt::AlignHCenter);
 		v_layout->addWidget(lab);
+		v_layout->addWidget(label, 0, Qt::AlignHCenter);
 		v_layout->setMargin(0);
 
 		setWindowFlags(Qt::FramelessWindowHint);

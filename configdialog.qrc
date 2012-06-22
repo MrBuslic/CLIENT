@@ -29,5 +29,6 @@
         <file>images/options.png</file>
         <file>images/execute.png</file>
 	<file>images/debug.png</file>
+	<file>images/loading.gif</file>
     </qresource>
 </RCC>
