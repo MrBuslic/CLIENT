@@ -3,19 +3,24 @@
 #include "../additional_thread/execThread.h"
 int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& v_list)
 {
-	int count = 0;
-	v_list.clear();
-	for(QHash<QString, QStringList>::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+	try
 	{
-		QVariantList m_list;
-		m_list.append(itr.key());
+		int count = 0;
+		v_list.clear();
+		for(QHash<QString, QStringList>::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+		{
+			QVariantList m_list;
+			m_list.append(itr.key());
 
-		count += itr.value().count();
-		m_list.append(itr.value());
+			count += itr.value().count();
+			m_list.append(itr.value());
 
-		v_list.push_back(m_list);
+			v_list.push_back(m_list);
+		}
+		return count;
 	}
-	return count;
+	CATCH_EXCEPTION("QHashToQVariantList()");
+	return -1;
 }
 
 testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(parent), ui(this), full(_full)
@@ -38,111 +43,123 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(paren
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 {
-	if(full&&!column)
+	try
 	{
-		QTreeWidgetItem *root = item->parent();
-
-		if(root)//Если девайс
+		if(full&&!column)
 		{
-			if (item->isDisabled())
-			{
-				item->setCheckState(0,Qt::Unchecked);
-			}
-			if(item->checkState(0) == Qt::Unchecked)
-				cur_opt_modules[root->text(0)].removeOne(item->text(0));
-			else
-				cur_opt_modules[root->text(0)].append(item->text(0));
-		}
-		else
-		{
-			if(item->checkState(0) == Qt::Unchecked)
-				cur_opt_modules.remove(item->text(0));
+			QTreeWidgetItem *root = item->parent();
 
-			for(int i = 0; i < item->childCount(); i++)
+			if(root)//Если девайс
 			{
-				QTreeWidgetItem* child_item = item->child(i);
-				if (child_item->isDisabled())
+				if (item->isDisabled())
 				{
-					child_item->setCheckState(0,Qt::Unchecked);
+					item->setCheckState(0,Qt::Unchecked);
+				}
+				if(item->checkState(0) == Qt::Unchecked)
+					cur_opt_modules[root->text(0)].removeOne(item->text(0));
+				else
+					cur_opt_modules[root->text(0)].append(item->text(0));
+			}
+			else
+			{
+				if(item->checkState(0) == Qt::Unchecked)
+					cur_opt_modules.remove(item->text(0));
+
+				for(int i = 0; i < item->childCount(); i++)
+				{
+					QTreeWidgetItem* child_item = item->child(i);
+					if (child_item->isDisabled())
+					{
+						child_item->setCheckState(0,Qt::Unchecked);
+					}
 				}
 			}
 		}
 	}
+	CATCH_EXCEPTION("testOptionsDialog::checkItem()");
 }
 
 void testOptionsDialog::depChanged(QString _module, QString _device, QString _option, bool added)
 {
-	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-	QStringList option_items = _option.split(",", QString::SkipEmptyParts);
-	for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();++option_itr)
+	try
 	{
-		for(int i = 0; i < root->childCount(); i++)
+		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+		QStringList option_items = _option.split(",", QString::SkipEmptyParts);
+		for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();++option_itr)
 		{
-			QTreeWidgetItem* item = root->child(i);
-			bool mod_flag = (item->text(0) == *option_itr);
-			int active_items = item->childCount();
-			for(int j = 0; j < item->childCount(); ++j)
+			for(int i = 0; i < root->childCount(); i++)
 			{
-				QTreeWidgetItem* child_item = item->child(j);
-				if (mod_flag||(child_item->text(0) == *option_itr))
+				QTreeWidgetItem* item = root->child(i);
+				bool mod_flag = (item->text(0) == *option_itr);
+				int active_items = item->childCount();
+				for(int j = 0; j < item->childCount(); ++j)
 				{
-					DEVICE_LIST::iterator dev_itr = modules_list[item->text(0)].device_list.find(child_item->text(0));
-					if (added)
+					QTreeWidgetItem* child_item = item->child(j);
+					if (mod_flag||(child_item->text(0) == *option_itr))
 					{
-						dev_itr->still_wanted_list.removeOne(_module);
-						if(dev_itr->still_wanted_list.isEmpty())
+						DEVICE_LIST::iterator dev_itr = modules_list[item->text(0)].device_list.find(child_item->text(0));
+						if (added)
 						{
-							item->setDisabled(false);
-							child_item->setDisabled(false);
-						}
-
-					}
-					else
-					{
-						if(dev_itr->wanted_list.contains(_module))
-						{
+							dev_itr->still_wanted_list.removeOne(_module);
 							if(dev_itr->still_wanted_list.isEmpty())
 							{
-								child_item->setDisabled(true);
-								--active_items;
-								if (full)
-									child_item->setCheckState(0, Qt::Unchecked);
+								item->setDisabled(false);
+								child_item->setDisabled(false);
 							}
-							dev_itr->still_wanted_list.push_back(_module);
+
+						}
+						else
+						{
+							if(dev_itr->wanted_list.contains(_module))
+							{
+								if(dev_itr->still_wanted_list.isEmpty())
+								{
+									child_item->setDisabled(true);
+									--active_items;
+									if (full)
+										child_item->setCheckState(0, Qt::Unchecked);
+								}
+								dev_itr->still_wanted_list.push_back(_module);
+							}
 						}
 					}
+					else
+						if(item->child(j)->isDisabled())
+							--active_items;
 				}
-				else
-					if(item->child(j)->isDisabled())
-						--active_items;
+				if(!active_items)
+					item->setDisabled(true);
 			}
-			if(!active_items)
-				item->setDisabled(true);
 		}
+		modules_list[_module].assigned_modules[_device] = _option;
 	}
-	modules_list[_module].assigned_modules[_device] = _option;
+	CATCH_EXCEPTION("testOptionsDialog::depChanged()");
 }
 
 void testOptionsDialog::loadDepModules()
 {
-	QStringList keys_list = dep_settings->allKeys();
-
-	for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+	try
 	{
-		if(keys_list.contains(itr.key()))
+		QStringList keys_list = dep_settings->allKeys();
+
+		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 		{
-			QHash <QString, QString> tmp_hash;
-			QVariantListToQHash(dep_settings->value(itr.key()).toList(), tmp_hash);
-			itr.value().tmp_assigned_modules = QHash<QString, QString>();
-			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
-				if(tmp_hash.keys().contains(dev_itr->dev_name)&&itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
-					itr.value().tmp_assigned_modules[dev_itr->dev_name] = tmp_hash[dev_itr->dev_name];
+			if(keys_list.contains(itr.key()))
+			{
+				QHash <QString, QString> tmp_hash;
+				QVariantListToQHash(dep_settings->value(itr.key()).toList(), tmp_hash);
+				itr.value().tmp_assigned_modules = QHash<QString, QString>();
+				for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+					if(tmp_hash.keys().contains(dev_itr->dev_name)&&itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
+						itr.value().tmp_assigned_modules[dev_itr->dev_name] = tmp_hash[dev_itr->dev_name];
 
 
-			itr.value().assigned_modules = itr.value().tmp_assigned_modules;
+				itr.value().assigned_modules = itr.value().tmp_assigned_modules;
+			}
 		}
+		setTreeStates();
 	}
-	setTreeStates();
+	CATCH_EXCEPTION("testOptionsDialog::loadDepModules()");
 /*
 	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 	for(int i = 0; i < root->childCount(); i++)
@@ -177,76 +194,88 @@ void testOptionsDialog::loadDepModules()
 
 void testOptionsDialog::setTreeStates()
 {
-	QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-	for(int i = 0; i < root->childCount(); i++)
-	{
-		QTreeWidgetItem* item = root->child(i);
-		if(modules_list.find(item->text(0)) != modules_list.end())
-			for(int j = 0; j < item->childCount(); j++)
-			{
-				if(modules_list[item->text(0)].assigned_modules.find(item->child(j)->text(0)) != modules_list[item->text(0)].assigned_modules.end())
-				{
-					item->child(j)->setText(1, modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
-					modules_list[item->text(0)].dep_list.removeOne(modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
-					depChanged(item->text(0), item->child(j)->text(0), modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)], true);
-				}
-				else
-					if(!modules_list[item->text(0)].ini_dep_list.isEmpty())
-					{
-						item->child(j)->setText(1, "Не задано");
-					}
-			}
-		if(full)
-		{
-			if(cur_opt_modules.find(item->text(0)) != cur_opt_modules.end())
-			{
-				for(int j = 0; j < item->childCount(); j++)
-				{
-					if(cur_opt_modules[item->text(0)].contains(item->child(j)->text(0)))
-						item->child(j)->setCheckState(0, Qt::Checked);
-					else
-						item->child(j)->setCheckState(0, Qt::Unchecked);
-				}
-			}
-			else 
-				item->setCheckState(0, Qt::Unchecked);
-		}
-	}
-}
-
-void testOptionsDialog::uncheckStates()
-{
-	if (full)
+	try
 	{
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		if(cur_opt_modules.count())
+		for(int i = 0; i < root->childCount(); i++)
 		{
-			cur_opt_modules.clear();
-			for(int i = 0; i < root->childCount(); ++i)
+			QTreeWidgetItem* item = root->child(i);
+			if(modules_list.find(item->text(0)) != modules_list.end())
+				for(int j = 0; j < item->childCount(); j++)
+				{
+					if(modules_list[item->text(0)].assigned_modules.find(item->child(j)->text(0)) != modules_list[item->text(0)].assigned_modules.end())
+					{
+						item->child(j)->setText(1, modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
+						modules_list[item->text(0)].dep_list.removeOne(modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
+						depChanged(item->text(0), item->child(j)->text(0), modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)], true);
+					}
+					else
+						if(!modules_list[item->text(0)].ini_dep_list.isEmpty())
+						{
+							item->child(j)->setText(1, "Не задано");
+						}
+				}
+			if(full)
 			{
-				QTreeWidgetItem* item = root->child(i);
-				for(int j = 0; j < item->childCount(); ++j)
+				if(cur_opt_modules.find(item->text(0)) != cur_opt_modules.end())
+				{
+					for(int j = 0; j < item->childCount(); j++)
+					{
+						if(cur_opt_modules[item->text(0)].contains(item->child(j)->text(0)))
+							item->child(j)->setCheckState(0, Qt::Checked);
+						else
+							item->child(j)->setCheckState(0, Qt::Unchecked);
+					}
+				}
+				else 
 					item->setCheckState(0, Qt::Unchecked);
 			}
 		}
 	}
+	CATCH_EXCEPTION("testOptionsDialog::setTreeStates()");
 }
-void testOptionsDialog::checkStates()
-{
-	if (full)
-	{
-		cur_opt_modules.clear();
-		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		for(int i = 0; i < root->childCount(); ++i)
-		{
-			QTreeWidgetItem* item = root->child(i);
-			if (!item->isDisabled())
-			{
-				for(int j = 0; j < item->childCount(); ++j)
-					cur_opt_modules[item->text(0)].push_back(item->child(j)->text(0));
 
-				item->setCheckState(0, Qt::Checked);
+void testOptionsDialog::uncheckStates()
+{
+	try
+	{
+		if (full)
+		{
+			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+			if(cur_opt_modules.count())
+			{
+				cur_opt_modules.clear();
+				for(int i = 0; i < root->childCount(); ++i)
+				{
+					QTreeWidgetItem* item = root->child(i);
+					for(int j = 0; j < item->childCount(); ++j)
+						item->setCheckState(0, Qt::Unchecked);
+				}
 			}
 		}
 	}
+	CATCH_EXCEPTION("testOptionsDialog::uncheckStates()");
+}
+void testOptionsDialog::checkStates()
+{
+	try
+	{
+		if (full)
+		{
+			cur_opt_modules.clear();
+			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+			for(int i = 0; i < root->childCount(); ++i)
+			{
+				QTreeWidgetItem* item = root->child(i);
+				if (!item->isDisabled())
+				{
+					for(int j = 0; j < item->childCount(); ++j)
+						cur_opt_modules[item->text(0)].push_back(item->child(j)->text(0));
+
+					item->setCheckState(0, Qt::Checked);
+				}
+			}
+		}
+	}
+	CATCH_EXCEPTION("testOptionsDialog::checkStates()");
 }

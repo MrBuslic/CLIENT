@@ -30,78 +30,98 @@ void EditorPage::newFile()
 
 void EditorPage::open()
 {
-	QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
-	if (!fileName.isEmpty())
+	try
 	{
-		op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
-		QFile file(fileName);
-		if (!file.open(QFile::ReadOnly)) 
-			QMessageBox::warning(this, "Редактор", QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
-		else
+		QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
+		if (!fileName.isEmpty())
 		{
-			ui.removeFileErrors(fileName);
-			ui.loadFile(&file);
-			ui.setConnectsToEditor();
-		}
-	} 
+			op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
+			QFile file(fileName);
+			if (!file.open(QFile::ReadOnly)) 
+				QMessageBox::warning(this, "Редактор", QString("Не удалось открыть файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+			else
+			{
+				ui.removeFileErrors(fileName);
+				ui.loadFile(&file);
+				ui.setConnectsToEditor();
+			}
+		} 
+	}
+	CATCH_EXCEPTION("EditorPage::open()");
 }
 
 void EditorPage::check()
 {
-	ui.maybeSave();
-	ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName()));
-	ui.makeErrorList();
+	try
+	{
+		ui.maybeSave();
+		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName()));
+		ui.makeErrorList();
+	}
+	CATCH_EXCEPTION("EditorPage::check()");
 }
 
 void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 {
-	for(QVariantMap::iterator itr(filesWithErrors.begin()), end(filesWithErrors.end()); itr != end; ++itr)
+	try
 	{
-		ui.setFileErrors(itr.key(), itr.value().toStringList());
-		QFile file(itr.key());
-		file.open(QIODevice::ReadOnly);
-		ui.loadFile(&file);
-		ui.setConnectsToEditor();
+		for(QVariantMap::iterator itr(filesWithErrors.begin()), end(filesWithErrors.end()); itr != end; ++itr)
+		{
+			ui.setFileErrors(itr.key(), itr.value().toStringList());
+			QFile file(itr.key());
+			file.open(QIODevice::ReadOnly);
+			ui.loadFile(&file);
+			ui.setConnectsToEditor();
+		}
 	}
+	CATCH_EXCEPTION("EditorPage::openFilesAndShowErrors()");
 }
 void EditorPage::errorListItemClick(const QModelIndex &index)
 {
-	QStringList tmp_list = index.data().toString().split(":").first().split(" ");
-	ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
+	try
+	{
+		QStringList tmp_list = index.data().toString().split(":").first().split(" ");
+		ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
+	}
+	CATCH_EXCEPTION("EditorPage::errorListItemClick()");
 }
 
 void EditorPage::make_function_desc()
 {
-	QString func_name = ui.getCurrentTextEditor()->selectedText();
-	QString desc_str;
-	
-	QFile descFile(QCoreApplication::applicationDirPath()+"/doc/out/symbols/_global_.html");
-	if(descFile.open(QIODevice::ReadOnly))
+	try
 	{
-		QTextStream in(&descFile);
-		in.setCodec("UTF-8");
-		while(!in.atEnd())
+		QString func_name = ui.getCurrentTextEditor()->selectedText();
+		QString desc_str;
+	
+		QFile descFile(QCoreApplication::applicationDirPath()+"/doc/out/symbols/_global_.html");
+		if(descFile.open(QIODevice::ReadOnly))
 		{
-			QString line = in.readLine();
-			if(line.contains(QString("<a name=\"%1\">").arg(func_name)))
+			QTextStream in(&descFile);
+			in.setCodec("UTF-8");
+			while(!in.atEnd())
 			{
-				desc_str += line;
-				QString tmp_line;
-				while(!tmp_line.contains("<hr />"))
+				QString line = in.readLine();
+				if(line.contains(QString("<a name=\"%1\">").arg(func_name)))
 				{
-					tmp_line = in.readLine();
-					desc_str += tmp_line;
+					desc_str += line;
+					QString tmp_line;
+					while(!tmp_line.contains("<hr />"))
+					{
+						tmp_line = in.readLine();
+						desc_str += tmp_line;
+					}
+					break;
 				}
-				break;
 			}
+			if(desc_str == "")
+				desc_str = "<h5>Невозможно загрузить информацию</h5>";
 		}
-		if(desc_str == "")
-			desc_str = "<h5>Невозможно загрузить информацию</h5>";
-	}
-	else
-		desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
+		else
+			desc_str = "<h5>Ошибка загрузки файла содержащего описания функций</h5>";
 
-	emit changeFuncDesc(desc_str);
+		emit changeFuncDesc(desc_str);
+	}
+	CATCH_EXCEPTION("EditorPage::make_function_desc()");
 }
 void EditorPage::showFindReplaceWidget()
 {
@@ -109,7 +129,11 @@ void EditorPage::showFindReplaceWidget()
 }
 void EditorPage::findNext()
 {
-	ui.getCurrentTextEditor()->findNext();
+	try
+	{
+		ui.getCurrentTextEditor()->findNext();
+	}
+	CATCH_EXCEPTION("EditorPage::findNext()");
 }
 
 void EditorPage::findText()
@@ -126,35 +150,58 @@ void EditorPage::replaceText()
 }
 void EditorPage::closeFiles(bool& flag)
 {
-	flag = true;
-	for (int i = 0, end = ui.getTextEditorsCount(); i < end; ++i)
+	try
 	{
-		ui.setCurrentEditor(i);
-		if (!ui.maybeSave())
+		flag = true;
+		for (int i = 0, end = ui.getTextEditorsCount(); i < end; ++i)
 		{
-			flag = false;
-			break;
+			ui.setCurrentEditor(i);
+			if (!ui.maybeSave())
+			{
+				flag = false;
+				break;
+			}
 		}
 	}
+	CATCH_EXCEPTION("EditorPage::closeFiles()");
 }
 void EditorPage::debug()
 {
-	if(!MKPASTATE::Instance().isTested())
-		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
-	QScriptEngineDebugger deb;
-	AutoPage::addLogWindowToDebugger(&deb, op);
-	AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
+	try
+	{
+		if(!MKPASTATE::Instance().isTested())
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+		QScriptEngineDebugger deb;
+		AutoPage::addLogWindowToDebugger(&deb, op);
+		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
+	}
+	CATCH_EXCEPTION("EditorPage::debug()");
 }
 void EditorPage::execute()
 {
-	if(!MKPASTATE::Instance().isTested())
-		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+	try
+	{
+		if(!MKPASTATE::Instance().isTested())
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
-	QScriptEngine eng;
-	QString fileName = ui.getCurrentFileName();
-	ITCObject::Instance().setFilePath(fileName);
-	ITCObject::Instance().getAutoExecThread().setEngine(&eng);
-	ITCObject::Instance().getAutoExecThread().setDebug(false);
+		QScriptEngine eng;
+		QString fileName = ui.getCurrentFileName();
+		ITCObject::Instance().setFilePath(fileName);
+		ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+		ITCObject::Instance().getAutoExecThread().setDebug(false);
+		ITCObject::Instance().getAutoExecThread().editorExec();
+		//ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+	}
+	CATCH_EXCEPTION("EditorPage::execute()");
+}
 
-	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+void EditorPage::stop()
+{
+	try
+	{
+		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
+		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
+	}
+	CATCH_EXCEPTION("EditorPage::stop()");
 }

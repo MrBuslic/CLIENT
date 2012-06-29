@@ -2,6 +2,7 @@
 #include "../AppServer.h"
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
+#include <boost/exception/diagnostic_information.hpp>
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
@@ -9,7 +10,7 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 {
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
-	connect(parent, SIGNAL(changeToastMsgParent(QWidget*)), this, SLOT(changeToastMsgParent(QWidget*)));
+	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
 	w_list.push_back(WIDGETS_POS());
 	control_group_auto* cga = new control_group_auto(this, options);
@@ -61,24 +62,36 @@ void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 
 void AutoPage::makeProcess(QString name, QString path)
 {
-	boost::shared_ptr<CProcess> cproc(new CProcess);
-	cproc->name = name;
-	cproc->path = path;
-	cproc->time_delay = 0;
-	processQueue.append(cproc);
+	try
+	{
+		boost::shared_ptr<CProcess> cproc(new CProcess);
+		cproc->name = name;
+		cproc->path = path;
+		cproc->time_delay = 0;
+		processQueue.append(cproc);
+	}
+	catch(boost::exception& exp)
+	{
+		LOGSMODEL::Instance().clientCatcherError("AutoPage::makeProcess() "+ QString(boost::diagnostic_information(exp).c_str()));
+	}
+	CATCH_EXCEPTION("AutoPage::makeProcess()");
 }
 
 void AutoPage::startExeProcess()
 {
-	emit debugStatusChanged(false);
+	try
+	{
+		emit debugStatusChanged(false);
 
-	ui.disableProcessTimeDelay(ec_ind);
+		ui.disableProcessTimeDelay(ec_ind);
 
-	ITCObject::Instance().setFilePath("");
+		ITCObject::Instance().setFilePath("");
 	
-	emit changeExeBtnStatus(true);
-	update_timer->start(1000);
-	exe_timer->start(processQueue.at(0)->time_delay);
+		emit changeExeBtnStatus(true);
+		update_timer->start(1000);
+		exe_timer->start(processQueue.at(0)->time_delay);
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
 }
 
 void AutoPage::executionFile()
@@ -112,14 +125,7 @@ void AutoPage::executionFile()
 		else
 			SetEvent(ITCObject::Instance().autoThreadExec);
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("AutoPage::finishComExec() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции AutoPage::finishComExec()");
-	}
+	CATCH_EXCEPTION("AutoPage::executionFile()");
 }
 
 void AutoPage::finishComExec(bool stopped)
@@ -165,14 +171,12 @@ void AutoPage::finishComExec(bool stopped)
 			ui.saveRecentList();
 		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("AutoPage::finishComExec() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции AutoPage::finishComExec()");
-	}
+	CATCH_EXCEPTION("AutoPage::finishComExec()");
+}
+
+void AutoPage::closeUserDialogs()
+{
+	ui.closeUserDialogs();
 }
 
 void AutoPage::exe_btn_clicked()
@@ -187,8 +191,7 @@ void AutoPage::exe_btn_clicked()
 		if(!executed)
 		{
 			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
-			if(ui.inputDialog()->isVisible())
-				ui.interruptInputDialog();
+			ui.closeUserDialogs();
 
 			exe_timer->stop();
 			update_timer->stop();
@@ -261,115 +264,125 @@ void AutoPage::exe_btn_clicked()
 			}
 		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("AutoPage::exe_btn_clicked() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции AutoPage::exe_btn_clicked()");
-	}
+	CATCH_EXCEPTION("AutoPage::exe_btn_clicked()");
 }
 
 void AutoPage::add_btn_clicked()
 {
-	QStringList proc_list = ui.addProcessToQueue();
-	for(int i = 0, end = proc_list.count(); i < end; i += 2)
-		makeProcess(proc_list[i], proc_list[i + 1]);
+	try
+	{
+		QStringList proc_list = ui.addProcessToQueue();
+		for(int i = 0, end = proc_list.count(); i < end; i += 2)
+			makeProcess(proc_list[i], proc_list[i + 1]);
+	}
+	CATCH_EXCEPTION("AutoPage::add_btn_clicked()");
 }
 
 void AutoPage::del_btn_clicked()
 {
-	foreach(int n, ui.getIndexFocusCommandFromChosenModel())
+	try
 	{
-		processQueue.removeAt(n);
-		ui.deleteProcessFromChosenModel(n);
-		
-		if((n == ec_ind) && executed)
+		foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 		{
-			++increment;
-			ec_ind = getCurrentCommandIndex();
-			exe_timer->stop();
-			int m = processQueue.count();
-			if((++ec_ind < m) && m > 0)
-				exe_timer->start(processQueue.at(ec_ind)->time_delay);
-			else
+			processQueue.removeAt(n);
+			ui.deleteProcessFromChosenModel(n);
+		
+			if((n == ec_ind) && executed)
 			{
-				increment = 0;
-				ui.clearChosenModel();
+				++increment;
+				ec_ind = getCurrentCommandIndex();
+				exe_timer->stop();
+				int m = processQueue.count();
+				if((++ec_ind < m) && m > 0)
+					exe_timer->start(processQueue.at(ec_ind)->time_delay);
+				else
+				{
+					increment = 0;
+					ui.clearChosenModel();
+				}
 			}
 		}
 	}
+	CATCH_EXCEPTION("AutoPage::del_btn_clicked()");
 }
 
 void AutoPage::clear_btn_clicked()
 {
-	if(ui.getChosenModelCount() == 0)
-		return;
-
-	if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+	try
 	{
-		exe_timer->stop();
-		update_timer->stop();
-		increment = 0;
-		ui.clearChosenModel();
-		processQueue.clear();
-		emit debugStatusChanged(false);
-
-		if(executed)
+		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 		{
-			ITCObject::Instance().getAutoExecThread().stopEvaluate();
-			executed = false;
-			emit changeExeBtnStatus(false);
+			exe_timer->stop();
+			update_timer->stop();
+			increment = 0;
+			ui.clearChosenModel();
+			processQueue.clear();
+			emit debugStatusChanged(false);
+
+			if(executed)
+			{
+				ITCObject::Instance().getAutoExecThread().stopEvaluate();
+				executed = false;
+				emit changeExeBtnStatus(false);
+			}
 		}
 	}
+	CATCH_EXCEPTION("AutoPage::clear_btn_clicked()");
 }
 void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options)
 {
-	if(_debugger)
+	try
 	{
-		QMainWindow* win = _debugger->standardWindow();
-		win->setFont(instruments::firstFont());
-		QWidget* main_widg = new QWidget();
-		QHBoxLayout* h_layout = new QHBoxLayout(main_widg);
+		if(_debugger)
+		{
+			QMainWindow* win = _debugger->standardWindow();
+			win->setFont(instruments::firstFont());
+			QWidget* main_widg = new QWidget();
+			QHBoxLayout* h_layout = new QHBoxLayout(main_widg);
 
-		QDockWidget *log_window = new QDockWidget(win);
-		log_window->setWindowTitle(tr("Журнал и протокол"));
-		LogView* log_w = new LogView(options);
-		h_layout->addWidget(new LogWindow(log_w));
-		Log_Widget* log_widg = new Log_Widget(log_w);
-		log_widg->setFixedWidth(300);
-		h_layout->addWidget(log_widg);
-		log_window->setWidget(main_widg);
-		win->addDockWidget(Qt::TopDockWidgetArea, log_window);
+			QDockWidget *log_window = new QDockWidget(win);
+			log_window->setWindowTitle(tr("Журнал и протокол"));
+			LogView* log_w = new LogView(options);
+			h_layout->addWidget(new LogWindow(log_w, options));
+			Log_Widget* log_widg = new Log_Widget(log_w);
+			log_widg->setFixedWidth(300);
+			h_layout->addWidget(log_widg);
+			log_window->setWidget(main_widg);
+			win->addDockWidget(Qt::TopDockWidgetArea, log_window);
+		}
 	}
+	CATCH_EXCEPTION("AutoPage::addLogWindowToDebugger()");
 }
 void AutoPage::debug_btn_clicked()
 {
-	emit chgQueueOptionsButtonsStatus(false);
-	if(!MKPASTATE::Instance().isTested())
-		return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
-
-	QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
-	
-	if(int_list.count() > 0)
+	try
 	{
+		emit chgQueueOptionsButtonsStatus(false);
+		if(!MKPASTATE::Instance().isTested())
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
-		qStableSort(int_list.begin(), int_list.end());
-
-		foreach(auto i, int_list)
+		QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
+	
+		if(int_list.count() > 0)
 		{
-			QScriptEngineDebugger deb;
-			addLogWindowToDebugger(&deb, op);
-			connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));
-			QString fileName = processQueue[i]->path;
-			debugFile(fileName, mainWidget, this, deb, op, needRestart);
-			makeAutoProtocolFile(fileName);
-		}
-	}
 
-	ITCObject::Instance().getAutoExecThread().setDebug(false);
-	emit chgQueueOptionsButtonsStatus(true);
+			qStableSort(int_list.begin(), int_list.end());
+
+			foreach(auto i, int_list)
+			{
+				QScriptEngineDebugger deb;
+				addLogWindowToDebugger(&deb, op);
+				connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));
+				QString fileName = processQueue[i]->path;
+				debugFile(fileName, mainWidget, this, deb, op, needRestart);
+				makeAutoProtocolFile(fileName);
+			}
+		}
+
+		ITCObject::Instance().getAutoExecThread().setDebug(false);
+		emit chgQueueOptionsButtonsStatus(true);
+	}
+	CATCH_EXCEPTION("AutoPage::debug_btn_clicked()");
 }
 
 void AutoPage::restartDebugger()
@@ -379,98 +392,118 @@ void AutoPage::restartDebugger()
 
 void AutoPage::check_btn_clicked()
 {
-	QStringList filesList;
-	QVariantMap filesWithErrors;
-	int n = processQueue.count();
-	if(n > 0)
-		for(int i = 0; i < n; ++i)
-			filesList.append(processQueue.at(i)->path);
-	else
-		filesList = ui.selectedProcessesInTree();
+	try
+	{
+		QStringList filesList;
+		QVariantMap filesWithErrors;
+		int n = processQueue.count();
+		if(n > 0)
+			for(int i = 0; i < n; ++i)
+				filesList.append(processQueue.at(i)->path);
+		else
+			filesList = ui.selectedProcessesInTree();
 
-	foreach(QString fileName,filesList)
-	{
-		QStringList errors = instruments::checkFile(fileName);
-		if(errors.count())
-			filesWithErrors.insert(fileName,errors);
+		foreach(QString fileName,filesList)
+		{
+			QStringList errors = instruments::checkFile(fileName);
+			if(errors.count())
+				filesWithErrors.insert(fileName,errors);
+		}
+		if(filesWithErrors.count())
+		{
+			QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+			QMetaObject::invokeMethod(mainWidget, "toPage",		   Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
+		}
+		else
+		{
+			QMessageBox msg(QMessageBox::Information,"Проверка на ошибки","Синтаксических ошибок не обнаружено!");
+			msg.setFont(instruments::firstFont());
+			msg.exec();
+		}
 	}
-	if(filesWithErrors.count())
-	{
-		QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
-		QMetaObject::invokeMethod(mainWidget, "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
-	}
-	else
-	{
-		QMessageBox msg(QMessageBox::Information,"Проверка на ошибки","Синтаксических ошибок не обнаружено!");
-		msg.setFont(instruments::firstFont());
-		msg.exec();
-	}
+	CATCH_EXCEPTION("AutoPage::check_btn_clicked()");
 }
 void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
-	LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
-	QVariantMap filesWithErrors;
-	//QStringList errors = instruments::checkFile(fileName);
-	filesWithErrors.insert(fileName, QStringList()/*errors*/);
-	QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
-	QMetaObject::invokeMethod(mainWidget, "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
+	try
+	{
+		LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
+		QVariantMap filesWithErrors;
+		//QStringList errors = instruments::checkFile(fileName);
+		filesWithErrors.insert(fileName, QStringList()/*errors*/);
+		QMetaObject::invokeMethod(mainWidget, "filesToEditor", Qt::QueuedConnection, Q_ARG(QVariantMap, filesWithErrors));
+		QMetaObject::invokeMethod(mainWidget, "toPage",		 Qt::QueuedConnection, Q_ARG(int, confdlg_ui::EDITOR_PAGE));
+	}
+	CATCH_EXCEPTION("AutoPage::debuggerFileToEditor()");
 }
 void AutoPage::setDebugStatus()
 {
-	executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
+	try
+	{
+		executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
+	}
+	CATCH_EXCEPTION("AutoPage::setDebugStatus()");
 }
 
 void AutoPage::addLineToProtocolList(QString line)
 {
-	if(line.contains("Ошибка") || line.contains("НЕ НОРМА") || line.contains("Нет доступа к серверу"))
-		isNormal = false;
+	try
+	{
+		if(line.contains("Ошибка") || line.contains("НЕ НОРМА") || line.contains("Нет доступа к серверу"))
+			isNormal = false;
 
-	dataListForProtocol.append(line);
+		dataListForProtocol.append(line);
+	}
+	CATCH_EXCEPTION("AutoPage::addLineToProtocolList()");
 }
 
 void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
-	disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+	try
+	{
+		disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
-	QString proc_start_dt = instruments::getCurDT();
+		QString proc_start_dt = instruments::getCurDT();
 
-	Process* proc  = ui.findProcessByPath(processPath);
-	QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
-										   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
+		Process* proc  = ui.findProcessByPath(processPath);
+		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
+											   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
 	
-	QDir proc_dir(protocolsPath);
+		QDir proc_dir(protocolsPath);
 
-	if(!proc_dir.exists(protocolsPath))
-		proc_dir.mkpath(protocolsPath);
+		if(!proc_dir.exists(protocolsPath))
+			proc_dir.mkpath(protocolsPath);
 
-	//Собираем имя выходного файла///////////////////////////////////////////////////////////
-	QString processName = processPath;
+		//Собираем имя выходного файла///////////////////////////////////////////////////////////
+		QString processName = processPath;
 
-	processName.chop(3);
-	QString prot_res = isNormal ? "Успешно": "Ошибка";
-	QString tmp_str = QString("%1_%2").arg(proc_start_dt).arg(prot_res);
-	/////////////////////////////////////////////////////////////////////////////////////////////////
+		processName.chop(3);
+		QString prot_res = isNormal ? "Успешно": "Ошибка";
+		QString tmp_str = QString("%1_%2").arg(proc_start_dt).arg(prot_res);
+		/////////////////////////////////////////////////////////////////////////////////////////////////
 
-	//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
-	int n = proc_dir.entryList(QStringList() << QString("%1_%2*.log").arg(proc->name).arg(tmp_str), QDir::NoDotAndDotDot|QDir::Files).count();
-	if(n != 0)
-		tmp_str += QString("(%1)").arg(n);
+		//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
+		int n = proc_dir.entryList(QStringList() << QString("%1_%2*.log").arg(proc->name).arg(tmp_str), QDir::NoDotAndDotDot|QDir::Files).count();
+		if(n != 0)
+			tmp_str += QString("(%1)").arg(n);
 	
-	QString f_name = QString("%1_%2.log").arg(proc->name).arg(tmp_str);
+		QString f_name = QString("%1_%2.log").arg(proc->name).arg(tmp_str);
 
-	QFile file(QString("%1/%2").arg(protocolsPath).arg(f_name));
+		QFile file(QString("%1/%2").arg(protocolsPath).arg(f_name));
 
-	file.open(QIODevice::WriteOnly | QIODevice::Text);
+		file.open(QIODevice::WriteOnly | QIODevice::Text);
 
-	while(dataListForProtocol.count() > 0)
-		file.write("\n" + dataListForProtocol.takeFirst().toUtf8());
+		while(dataListForProtocol.count() > 0)
+			file.write("\n" + dataListForProtocol.takeFirst().toUtf8());
 
-	file.close();
-	/////////////////////////////////////////////////////////////////////////////////////////////////
-	ui.addProtocolToTree(processPath,proc_start_dt,prot_res); 
+		file.close();
+		/////////////////////////////////////////////////////////////////////////////////////////////////
+		ui.addProtocolToTree(processPath,proc_start_dt,prot_res); 
 	
-	makeInputQueryToDB(proc_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
+		makeInputQueryToDB(proc_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
+	}
+	CATCH_EXCEPTION("AutoPage::makeAutoProtocolFile()");
 }
 void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 {
@@ -492,109 +525,121 @@ void AutoPage::updateTree()
 
 void AutoPage::serverError(const QString& error)
 {
-	update_timer->stop();
-	ui.serverErrorDialogInAutoMode(error);
-	update_timer->start();
+	try
+	{
+		update_timer->stop();
+		ui.serverErrorDialogInAutoMode(error);
+		update_timer->start();
+	}
+	CATCH_EXCEPTION("AutoPage::serverError()");
 }
 
 void AutoPage::updateCommandDelayTime()
 {
-	int m = processQueue.count();
-	((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
+	try
+	{
+		int m = processQueue.count();
+		((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
+	}
+	CATCH_EXCEPTION("AutoPage::updateCommandDelayTime()");
 }
 
 void AutoPage::exeTimeChanged(int row)
 {	
-	processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
+	try
+	{
+		processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
+	}
+	CATCH_EXCEPTION("AutoPage::exeTimeChanged()");
 }
 
 void AutoPage::shiftCommands(int old_ind, int new_ind)
 {
-	processQueue.insert(new_ind,processQueue[old_ind]);
+	try
+	{
+		processQueue.insert(new_ind,processQueue[old_ind]);
 	
-	if(new_ind < old_ind)
-		++old_ind;
+		if(new_ind < old_ind)
+			++old_ind;
 
-	processQueue.removeAt(old_ind);
+		processQueue.removeAt(old_ind);
+	}
+	CATCH_EXCEPTION("AutoPage::shiftCommands()");
 }
 
 int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
-	ind_list = ui.getCheckedRows();
-	return (ind_list.count() > increment) ? ind_list[increment] : -1;
+	try
+	{
+		ind_list = ui.getCheckedRows();
+		return (ind_list.count() > increment) ? ind_list[increment] : -1;
+	}
+	CATCH_EXCEPTION("AutoPage::getCurrentCommandIndex()");
+	return -1;
 }
 
 void AutoPage::makeChoiceDlg(QString text, QStringList vals)
 {
-	QMessageBox msg(QMessageBox::Information,"Выберите значение",text);
-	msg.setFont(instruments::firstFont());
-	for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
-	{
-		QPushButton* btn = new QPushButton(*itr);
-		btn->setProperty("my_btn_role", itr - begin);
-		msg.addButton(btn,QMessageBox::AcceptRole);
-	}
-	msg.exec();
-
-	ITCObject::Instance().writeRes(msg.clickedButton()->property("my_btn_role").toInt());
-	(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
+	ui.makeChoiceDlg(text, vals);
 }
 void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidget* parent, QScriptEngineDebugger& deb, const ClientOptions* op, bool& restart)
 {
 	try
 	{
-		if(fileName.isEmpty())
-			return;
-
-		ITCObject::Instance().getAutoExecThread().setDebug(true);
-
-		QStringList errors = instruments::checkFile(fileName);
-
-		if(!errors.isEmpty())
+		if(!fileName.isEmpty())
 		{
-			QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(errors.join("\n"));
-			if(!instruments::showSimpleMsg("Предупреждение", msg))
+			ITCObject::Instance().getAutoExecThread().setDebug(true);
+
+			QStringList errors = instruments::checkFile(fileName);
+
+			if(!errors.isEmpty())
 			{
-				LOGSMODEL::Instance().addProtocol(QString("Невозможна отладка файла %1\nСинтаксические ошибки: ").arg(fileName));
-				foreach(QString err, errors)
-					LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(fileName).arg(err));
-				return;
+				QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(errors.join("\n"));
+				if(!instruments::showSimpleMsg("Предупреждение", msg))
+				{
+					LOGSMODEL::Instance().addProtocol(QString("Невозможна отладка файла %1\nСинтаксические ошибки: ").arg(fileName));
+					foreach(QString err, errors)
+						LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(fileName).arg(err));
+					return;
+				}
+			}
+
+			QScriptEngine eng;
+			
+			deb.attachTo(&eng);
+			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
+
+			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
+
+			connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
+			connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
+			connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
+			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
+
+			ITCObject::Instance().setFilePath(fileName);
+			ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+
+			ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+			deb.detach();
+
+			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
+			if(restart)
+			{
+				restart = false;
+				LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
+				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
 		}
-
-		QScriptEngine eng;
-			
-		deb.attachTo(&eng);
-		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-
-		QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
-
-		connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
-		connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
-		connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
-		connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
-
-		ITCObject::Instance().setFilePath(fileName);
-		ITCObject::Instance().getAutoExecThread().setEngine(&eng);
-
-		ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
-		deb.detach();
-
-		QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
-		if(restart)
-		{
-			restart = false;
-			LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
-			debugFile(fileName, toastMsgParent, parent, deb, op, restart);
-		}
 	}
-	catch(std::exception exp)
+	CATCH_EXCEPTION("AutoPage::debugFile()");
+}
+void AutoPage::finishChoiceDlg(QAbstractButton* btn)
+{
+	try
 	{
-		LOGSMODEL::Instance().clientCatcherError(QString("AutoPage::debugFile() %1 ").arg(exp.what()));
+		ITCObject::Instance().writeRes(btn->property("my_btn_role").toInt());
+		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
 	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции AutoPage::debugFile()");
-	}
+	CATCH_EXCEPTION("AutoPage::finishChoiceDlg()");
 }
 

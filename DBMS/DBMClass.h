@@ -72,7 +72,6 @@ public:
 	void setHostLogFilePath(MyRemoteFile rem_file)
 	{
 		files.append(rem_file);
-
 	}
 	/**
 	 *	\brief Запустить поток
@@ -155,14 +154,6 @@ public:
     ~DBStartProcess()
     {
         proc.close();
-
-		/*QDir dir(db);
-		if(dir.exists())
-		{
-			dir.remove("mongod.LOCK");
-			foreach(QString f_name, dir.entryList(QStringList() << "local.*",QDir::Files))
-				dir.remove(f_name);
-		}*/
     }
 
     /**
@@ -172,19 +163,19 @@ public:
 	*/
     bool startProcess()
     {
-            QDir dir(db);
-			if(dir.exists())
-			{
-				dir.remove("mongod.LOCK");
-				foreach(QString f_name, dir.entryList(QStringList() << "local.*", QDir::Files))
-					dir.remove(f_name);
-			}
-			else
-				dir.mkpath(db);
+        QDir dir(db);
+		if(dir.exists())
+		{
+			dir.remove("mongod.LOCK");
+			foreach(QString f_name, dir.entryList(QStringList() << "local.*", QDir::Files))
+				dir.remove(f_name);
+		}
+		else
+			dir.mkpath(db);
 
-            QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
-            proc.start(commandStr);
-            return proc.waitForStarted(3000);
+        QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
+        proc.start(commandStr);
+        return proc.waitForStarted(3000);
     }
 private:
 		///Путь до приложения БД
@@ -353,7 +344,7 @@ private:
 	 */
 	void makeErrorMsg(QString err_str)
 	{
-		QMetaObject::invokeMethod(mainObject,"addProtocol",Qt::DirectConnection,Q_ARG(QString,err_str));
+		QMetaObject::invokeMethod(mainObject, "addProtocol", Qt::DirectConnection, Q_ARG(QString, err_str));
 	}
 };
 

@@ -6,7 +6,7 @@
 //#include "../mod_testing/init_dialog.h"
 //#include "../xmlreader/myxmlreader.h"
 
-MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена режима работы",""),text(_text),i(3)
+MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information, "Смена режима работы", ""), text(_text), i(3)
 {
 	
 	updateTimer = new QTimer();
@@ -19,8 +19,8 @@ MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information,"Смена р�
 
 void MyMsg::updateText()
 {
-	i--;
-	if(i==0)
+	--i;
+	if(i == 0)
 	{
 		updateTimer->stop();
 		accept();
@@ -37,46 +37,62 @@ void DataStructure::setUserThreadMode(th_mode md)
 	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == AM) ? "автоматический" : "диалоговый" ));
 }
 
-void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values,bool _logging)
+void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values, bool _logging)
 {
-	mutex.lock();
+	try
+	{
+		mutex.lock();
 	
-	name = _name;
-	head = _head; 
-	values = _values;
-	show_values = _show_values;
-	logging = _logging;
+		name = _name;
+		head = _head; 
+		values = _values;
+		show_values = _show_values;
+		logging = _logging;
 
-	mutex.unlock();
+		mutex.unlock();
+	}
+	CATCH_EXCEPTION("DataStructure::writeStructure()");
 }
 
-void DataStructure::readStructure(QString& _name,QString& _head, QVariantList& _values,QStringList& _show_values,bool& _logging)
+void DataStructure::readStructure(QString& _name, QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging)
 {
-	mutex.lock();
+	try
+	{
+		mutex.lock();
 	
-	_name			= name;
-	_head			= head;
-	_values			= values;
-	_show_values	= show_values;
-	_logging		= logging;
+		_name			= name;
+		_head			= head;
+		_values			= values;
+		_show_values	= show_values;
+		_logging		= logging;
 
-	mutex.unlock();
+		mutex.unlock();
+	}
+	CATCH_EXCEPTION("DataStructure::readStructure()");
 }
 
 void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {
-	emit makeToastMsg(device,Msg);
-	MKPASTATE::Instance().SetModuleState(device, Msg);
-	LOGSMODEL::Instance().statusChangeToFile(time);
+	try
+	{
+		emit makeToastMsg(device,Msg);
+		MKPASTATE::Instance().SetModuleState(device, Msg);
+		LOGSMODEL::Instance().statusChangeToFile(time);
+	}
+	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
 
 void DataStructure::writeRes(QVariant _serverResult)
 {
-	mutex.lock();
+	try
+	{
+		mutex.lock();
 
-	serverResult = _serverResult;
+		serverResult = _serverResult;
 
-	mutex.unlock();
+		mutex.unlock();
+	}
+	CATCH_EXCEPTION("DataStructure::writeRes()");
 }
 
 QVariant DataStructure::readRes()
@@ -86,26 +102,42 @@ QVariant DataStructure::readRes()
 
 void DataStructure::updateModuleList()
 {
-	main_th.setMode(UPDATE_MODULES_LIST);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		main_th.setMode(UPDATE_MODULES_LIST);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("DataStructure::updateModuleList()");
 }
 
 void DataStructure::testModules()
 {
-	main_th.setMode(TEST_MODULES);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		main_th.setMode(TEST_MODULES);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("DataStructure::testModules()");
 }
 
 void DataStructure::getModulesStatus()
 {
-	main_th.setMode(QUERY_MODULES_STATUS);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		main_th.setMode(QUERY_MODULES_STATUS);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("DataStructure::getModulesStatus()");
 }
 
 void DataStructure::sendDepModules()
 {
-	main_th.setMode(SET_DEP_MODULES);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		main_th.setMode(SET_DEP_MODULES);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("DataStructure::sendDepModules()`");
 }
 
 void DataStructure::setConnectToServer()
@@ -137,16 +169,21 @@ void DataStructure::startThreads()
 void slotObject::askReconnect(QString msg, int& code)
 {
 	code = 2;
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&code),Q_ARG(QString,msg));
-	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 }
 
 void slotObject::queryOption(QString msg, int &flag)
 {
-	AutoExecThread& a_th = ITCObject::Instance().getAutoExecThread();
-	if(a_th.getEngine()->isEvaluating() || a_th.isDebug())
-		return;	
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"userAccept",Qt::DirectConnection,Q_ARG(int*,&flag),Q_ARG(QString,msg));
-	WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+	try
+	{
+		AutoExecThread& a_th = ITCObject::Instance().getAutoExecThread();
+		if(a_th.getEngine()->isEvaluating() || a_th.isDebug())
+			return;	
+
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
+		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+	}
+	CATCH_EXCEPTION("slotObject::queryOption()");
 }
 

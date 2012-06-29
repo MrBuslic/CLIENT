@@ -276,6 +276,10 @@ public:
 	{
 		op = options;
 	}
+	/**
+	*	\brief Выставляет флаг исполнения из редактора
+	*/
+	void editorExec();
 public slots:
 	/**
 	*	\brief Продолжить выполнение процесса управления
@@ -308,6 +312,8 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Флаг исполнения из редактора. Отключает создание файла результата ИОК. Автоматически сбрасывается.
+	bool editor_exec;
 	//Интервал опроса (в мсек) подтверждения окончания ввода данных оператором
 	int user_wait_time;
 	///Настройки программы
@@ -354,7 +360,7 @@ private:
 	*	\param fs - сигнатура функции
 	*	\param flags - флаги режима работы функции
 	*/
-	void connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
+	void connectFunctionToEngine(QScriptEngine* eng, QString name, QString header, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
 	/**
 	*	\brief Формирование и выдача сообщения о неверном количестве параметров оператора
 	*	\param params_count - текущее количество параметров

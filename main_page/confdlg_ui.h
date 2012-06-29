@@ -20,6 +20,7 @@ public:
 	///Конструктор класса confdlg_ui
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
+	///Список режимов
 	enum pages {AUTO_PAGE=0, DIALOG_PAGE, ARCHIVE_PAGE, EDITOR_PAGE, OPTIONS_PAGE};
 	/**
 	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
@@ -57,23 +58,14 @@ public:
 	 *	\param widget - Панель, добавляемая на управляющую панель
 	 *	\param index - Позиция панели в списке панелей (нумерация панелей начинается с 0)
 	 */
-	void InsertPanelWidget(QWidget* widget, int index)
-	{
-		widget->show();
-		verticalLayout->insertWidget(index, widget);
-	}
+	void InsertPanelWidget(QWidget* widget, int index);
 	/**
 	 *	\brief Удаление панели с указанным индексом из списка панелей управляющей панели главного окна
 	 *
 	 *	При удалении из списка панелей память, занимаемая панелью, не освобождается.
 	 *	\param index - индекс панели в списке панелей, которую необходимо убрать с главного окна
 	 */
-	void RemovePanelWidget(int index)
-	{
-		QLayoutItem* item =  verticalLayout->takeAt(index);
-		if(item)
-			item->widget()->hide();
-	}
+	void RemovePanelWidget(int index);
 
 	/**
 	 *	\brief Добавление панели в управляющую панель главного окна
@@ -91,20 +83,7 @@ public:
 	 *	\param widget - Идентификатор панели
 	 *	\return Указатель на найденный элемент #verticalLayout. Если элемент с подобным идентификатором не найден, или не существует #verticalLayout, то возвращается NULL
 	 */
-	QWidget* GetControlPanelWidget(const QString& widget) const
-	{
-		if(!verticalLayout)
-			return NULL;
-
-		QWidget* wd = NULL;
-		for(int i = 0; i < verticalLayout->count(); i++)
-		{
-			wd = verticalLayout->itemAt(i)->widget();
-			if(wd->objectName() == widget)
-				break;
-		}
-		return wd;
-	}
+	QWidget* GetControlPanelWidget(const QString& widget) const;
 	/**
 	 *	\brief Возврат указателя на кнопку запуска тестирования
 	 *	\return Указатель на кнопку запуска тестирования

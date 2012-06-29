@@ -29,29 +29,33 @@ public:
 	///Конструктор класса ask_reconnect
 	ask_reconnect(QWidget* parent = 0, QString msg = ""): QDialog(parent)
 	{	
-		QVBoxLayout* main_layout = new QVBoxLayout(this);
+		try
+		{
+			QVBoxLayout* main_layout = new QVBoxLayout(this);
 
-		setFont(instruments::firstFont());
-		setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
+			setFont(instruments::firstFont());
+			setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
 
-		reconnect_btn = new QPushButton("Переподключиться",this);
-		continue_btn = new QPushButton("Продолжить",this);
-		cancel_btn = new QPushButton("Выход из программы",this);
-		msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
+			reconnect_btn = new QPushButton("Переподключиться",this);
+			continue_btn = new QPushButton("Продолжить",this);
+			cancel_btn = new QPushButton("Выход из программы",this);
+			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
 		
-		QHBoxLayout* btns_layout = new QHBoxLayout;
-		btns_layout->addWidget(reconnect_btn);
-		btns_layout->addWidget(continue_btn);
-		btns_layout->addWidget(cancel_btn);
+			QHBoxLayout* btns_layout = new QHBoxLayout;
+			btns_layout->addWidget(reconnect_btn);
+			btns_layout->addWidget(continue_btn);
+			btns_layout->addWidget(cancel_btn);
 
-		main_layout->addWidget(msg_label);
-		main_layout->addLayout(btns_layout);
+			main_layout->addWidget(msg_label);
+			main_layout->addLayout(btns_layout);
 
-		connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
-		connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
-		connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
+			connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
+			connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
+			connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
 
-		continue_btn->setFocus();
+			continue_btn->setFocus();
+		}
+		CATCH_EXCEPTION("ask_reconnect::ask_reconnect()");
 	}
 public slots:
 	/**
@@ -212,7 +216,7 @@ public:
 	 *	\param _show_values - отображаемые значения параметров
  	 *	\param _logging - флаг протоколирования
 	 */
-	void writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values,bool _logging);
+	void writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values, bool _logging);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
  	 *	\param _name - имя директивы
@@ -221,7 +225,7 @@ public:
 	 *	\param _show_values - отображаемые значения параметров
   	 *	\param _logging - флаг протоколирования
 	 */
-	void readStructure(QString& _name,QString& _head, QVariantList& _values,QStringList& _show_values,bool& _logging);
+	void readStructure(QString& _name,QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -247,13 +251,13 @@ public:
 	 *	Используется в ГПИД при подключении к серверу.
 	 *	\param serverParam - параметр подключения
 	 */
-	void writeServerConnectParam(QString serverParam){serverConnectParam=serverParam;}
+	void writeServerConnectParam(QString serverParam){serverConnectParam = serverParam;}
 	 /**
 	 *	\brief Запись параметра подключения к серверу 2. 
 	 *	Используется в ГПИД при подключении к серверу 2.
 	 *	\param serverParam - параметр подключения
 	 */
-	void writeServer2ConnectParam(QString serverParam){server2ConnectParam=serverParam;}
+	void writeServer2ConnectParam(QString serverParam){server2ConnectParam = serverParam;}
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
@@ -417,16 +421,20 @@ public slots:
 	}
 	void slotQueryOption(int* flag, QString msg)
 	{
-		if(!a_th.getEngine()->isEvaluating())
+		try
 		{
-			QMessageBox msgBox;
-			msgBox.addButton("Да",QMessageBox::AcceptRole);
-			msgBox.addButton("Нет",QMessageBox::RejectRole);
-			msgBox.setText(msg);
-			msgBox.setFont(instruments::firstFont());
-			*flag = msgBox.exec();
+			if(!a_th.getEngine()->isEvaluating())
+			{
+				QMessageBox msgBox;
+				msgBox.addButton("Да",QMessageBox::AcceptRole);
+				msgBox.addButton("Нет",QMessageBox::RejectRole);
+				msgBox.setText(msg);
+				msgBox.setFont(instruments::firstFont());
+				*flag = msgBox.exec();
+			}
+			SetEvent(ITCObject::Instance().connectToServer);
 		}
-		SetEvent(ITCObject::Instance().connectToServer);
+		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
 	/**

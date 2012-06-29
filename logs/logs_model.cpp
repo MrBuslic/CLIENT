@@ -1,5 +1,6 @@
 #include "logs_model.h"
 #include "../MKPA_state.h"
+#include "../xmlreader/myxmlreader.h"
 
 Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),
 										addedLogsCount(0),
@@ -53,40 +54,44 @@ Logs_Model::~Logs_Model()
 };
 void Logs_Model::makeOutPutFiles()
 {
-	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
+	try
+	{
+		QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
-	QDir appDir(QCoreApplication::applicationDirPath());
-	QString dv_dir = instruments::fullPath(op->get(ClientOptions::DV_STATUS).toString());
+		QDir appDir(QCoreApplication::applicationDirPath());
+		QString dv_dir = instruments::fullPath(op->get(ClientOptions::DV_STATUS).toString());
 	
-	if(!appDir.exists(dv_dir))
-		appDir.mkpath(dv_dir);
+		if(!appDir.exists(dv_dir))
+			appDir.mkpath(dv_dir);
 
-	status_file = new QFile(QString("%1/%2%3").arg(dv_dir).arg(start_date_time.date().toString("yyyy.MM.dd"))
-														  .arg("_statusLog.txt"));
+		status_file = new QFile(QString("%1/%2%3").arg(dv_dir).arg(start_date_time.date().toString("yyyy.MM.dd"))
+															  .arg("_statusLog.txt"));
 
-	status_file->open(QIODevice::Append | QIODevice::Text);
+		status_file->open(QIODevice::Append | QIODevice::Text);
 
-	QString log_path = instruments::fullPath(op->get(ClientOptions::LOGS).toString());
-	if(!appDir.exists(log_path))
-		appDir.mkpath(log_path);
+		QString log_path = instruments::fullPath(op->get(ClientOptions::LOGS).toString());
+		if(!appDir.exists(log_path))
+			appDir.mkpath(log_path);
 	
-	log_file = new QFile(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
+		log_file = new QFile(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
 
-	log_file->open(QIODevice::Append | QIODevice::Text);
+		log_file->open(QIODevice::Append | QIODevice::Text);
 
-	protocol_file = new QFile(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
+		protocol_file = new QFile(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
 
-	protocol_file->open(QIODevice::Append | QIODevice::Text);
+		protocol_file->open(QIODevice::Append | QIODevice::Text);
 	
-	test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
+		test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
-	limitVirtualRows = op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt();
+		limitVirtualRows = op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt();
 
-	connect(timer, SIGNAL(timeout()), this, SLOT(saveLogsToFile()));
-	connect(timer, SIGNAL(timeout()), this, SLOT(saveProtocolsToFile()));
+		connect(timer, SIGNAL(timeout()), this, SLOT(saveLogsToFile()));
+		connect(timer, SIGNAL(timeout()), this, SLOT(saveProtocolsToFile()));
 	
-	timer->setInterval(op->get(ClientOptions::SYS_WRITE_LOG_DEL).toInt());
-	timer->start();
+		timer->setInterval(op->get(ClientOptions::SYS_WRITE_LOG_DEL).toInt());
+		timer->start();
+	}
+	CATCH_EXCEPTION("Logs_Model::makeOutPutFiles()");
 }
 int Logs_Model::rowCount(const QModelIndex &parent) const
 {
@@ -100,91 +105,113 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 {
 	try
 	{
+		int row = index.row();
+
 		if(role != Qt::DisplayRole)
-			return QVariant();
+			return "";
 
 		if(paused)
-			return (protocolType == PROTOCOLS) ? pause_protocols.at(index.row()) : pause_logs.at(index.row());
+		{
+			if(protocolType == PROTOCOLS)
+			{
+				if(row < pause_protocols.count())
+					return pause_protocols[row];
+			}
+			else
+			{
+				if(row < pause_logs.count())
+					return pause_logs[row];
+			}
+		}
 		else
-			return (protocolType == PROTOCOLS) ? protocols.at(index.row()) : logs.at(index.row());
+		{
+			if(protocolType == PROTOCOLS)
+			{
+				if(row < protocols.count())
+					return protocols[row];
+			}
+			else
+			{
+				if(row < logs.count())
+					return logs[row];
+			}
+		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("logs_model.data() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции logs_model.data()");
-	}
-	return QVariant();
+	CATCH_EXCEPTION("Logs_Model::data()");
+	return "";
 }
 
 void Logs_Model::saveLogsToFile()
 {
-	log_file->close();
-	log_file->open(QIODevice::Append | QIODevice::Text);
+	try
+	{
+		log_file->close();
+		log_file->open(QIODevice::Append | QIODevice::Text);
+	}
+	CATCH_EXCEPTION("Logs_Model::saveLogsToFile()");
 }
 void Logs_Model::saveProtocolsToFile()
 {
-	protocol_file->close();
-	protocol_file->open(QIODevice::Append | QIODevice::Text);
+	try
+	{
+		protocol_file->close();
+		protocol_file->open(QIODevice::Append | QIODevice::Text);
+	}
+	CATCH_EXCEPTION("Logs_Model::saveProtocolsToFile()");
 }
 void Logs_Model::setConsoleMode(bool enable)
 {
-	consoleMode = enable;
-	if(enable)
+	try
 	{
-		QDir appDir(QCoreApplication::applicationDirPath());
-		if(!appDir.exists(test_path))	
-			appDir.mkpath(test_path);
+		consoleMode = enable;
+		if(enable)
+		{
+			QDir appDir(QCoreApplication::applicationDirPath());
+			if(!appDir.exists(test_path))	
+				appDir.mkpath(test_path);
 			
-		test_file = new QFile(QString("%1/Запуск.txt").arg(test_path));
-	 	test_file->open(QIODevice::Append | QIODevice::Text);
+			test_file = new QFile(QString("%1/Запуск.txt").arg(test_path));
+	 		test_file->open(QIODevice::Append | QIODevice::Text);
+		}
+		else
+			test_file->close();
 	}
-	else
-		test_file->close();
+	CATCH_EXCEPTION("Logs_Model::setConsoleMode()");
 }
 void Logs_Model::strToTestFile(QString str)
 {
 	if(consoleMode)
 	{
 		QTextStream out(test_file);
-		out << str+"\n";
+		out << str + "\n";
 	}
 }
 void Logs_Model::addLog(const QString& value)
 {
 	try
 	{
-		log_global_row_count++;
-		addedLogsCount++;
+		++log_global_row_count;
+		++addedLogsCount;
 		QString tmp_str(QString::number(log_global_row_count)+":  ");
 
 		if(!paused && protocolType == LOGS)
 			emit layoutAboutToBeChanged();
 
-		logs.append(tmp_str+value);
-		if(logs.count()>limitVirtualRows)
+		logs.append(tmp_str + value);
+		if(logs.count() > limitVirtualRows)
 			logs.removeFirst();
 	
 		if(!paused && protocolType == LOGS)
 			emit layoutChanged();
 	
-		log_file->write(QString(tmp_str+value+"\n").toUtf8());
-		if(addedLogsCount==limitVirtualRows)
+		log_file->write(QString(tmp_str + value + "\n").toUtf8());
+		if(addedLogsCount == limitVirtualRows)
 		{
-			addedLogsCount =0;
+			addedLogsCount = 0;
 			saveLogsToFile();
 		}
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("addLog %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLog");
-	}
+	CATCH_EXCEPTION("Logs_Model::addLog()");
 }
 
 void Logs_Model::addLogList(QVariantList message_list)
@@ -194,8 +221,8 @@ void Logs_Model::addLogList(QVariantList message_list)
 		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 		{
 			bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
-			log_global_row_count++;
-			addedLogsCount++;
+			++log_global_row_count;
+			++addedLogsCount;
 			QString tmp_str(QString::number(log_global_row_count) + ":  ");
 			if(itr->canConvert<QVariantList>())
 			{
@@ -207,19 +234,19 @@ void Logs_Model::addLogList(QVariantList message_list)
 				{
 					QVariantList tmp_words_list = tmp_vals[3].toList();
 
-					for(int i = 0; i < tmp_words_list.count(); ++i)
+					for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
 					{
 						int word = tmp_words_list[i].toInt();
 						QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
 						tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
-									: QString("0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()+QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+									: QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
 					}
 				}
 			}
 			else
 				tmp_str += itr->toString();
 
-			log_file->write(QString(tmp_str+"\n").toUtf8());
+			log_file->write(QString(tmp_str + "\n").toUtf8());
 			if(addedLogsCount == limitVirtualRows)
 			{
 				addedLogsCount = 0;
@@ -237,23 +264,16 @@ void Logs_Model::addLogList(QVariantList message_list)
 				emit layoutChanged();
 		}
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("addLogList %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addLogList");
-	}
+	CATCH_EXCEPTION("Logs_Model::addLogList()");
 }
 
 void Logs_Model::addProtocol(const QString& value)
 {
 	try
 	{
-		protocol_global_row_count++;
+		++protocol_global_row_count;
+		++addedProtocolsCount;
 		QString tmp_str(QString::number(protocol_global_row_count)+":  ");
-		addedProtocolsCount++;
 		QString line = QString("%1%2\n").arg(tmp_str).arg(value);
 		if(consoleMode)
 			LOGSMODEL::Instance().strToTestFile(line);
@@ -261,7 +281,7 @@ void Logs_Model::addProtocol(const QString& value)
 		if(!paused && protocolType == PROTOCOLS)
 			emit layoutAboutToBeChanged();
 
-		protocols.append(tmp_str+value);
+		protocols.append(tmp_str + value);
 
 		if(protocols.count() > limitVirtualRows)
 			protocols.removeFirst();
@@ -270,7 +290,7 @@ void Logs_Model::addProtocol(const QString& value)
 			emit layoutChanged();
 
 		protocol_file->write(line.toUtf8());
-		if(addedProtocolsCount==limitVirtualRows)
+		if(addedProtocolsCount == limitVirtualRows)
 		{
 			addedProtocolsCount = 0;
 			saveProtocolsToFile();
@@ -278,78 +298,110 @@ void Logs_Model::addProtocol(const QString& value)
 
 		emit protocolsLineAdded(value);
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("addProtocol %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции addProtocol");
-	}
+	CATCH_EXCEPTION("Logs_Model::addProtocol()");
 }
 //Функция создания настроек фильтра по умолчанию
 void Logs_Model::makeDefaultFilterSettings(QSettings& settings)
 {
-	QVariantList status_list;
-	status_list.push_back(true);
-	settings.setValue("СЧБИ", status_list);
-	settings.sync();
+	try
+	{
+		QVariantList status_list;
+		status_list.push_back(true);
+		settings.setValue("СЧБИ", status_list);
+		settings.sync();
+	}
+	CATCH_EXCEPTION("Logs_Model::makeDefaultFilterSettings()");
 }
 
 QStringList Logs_Model::getFiltersNames() const
 {
-	QStringList ret_list = filters_settings.allKeys();
-	ret_list.removeOne(ch_filter_name);
-	return ret_list;
+	try
+	{
+		QStringList ret_list = filters_settings.allKeys();
+		ret_list.removeOne(ch_filter_name);
+		return ret_list;
+	}
+	CATCH_EXCEPTION("Logs_Model::getFiltersNames()");
+	return QStringList();
 }
 
 QStringList Logs_Model::getChosenFiltersNames() const
 {
-	return filters_settings.value(ch_filter_name).toStringList();
+	try
+	{
+		return filters_settings.value(ch_filter_name).toStringList();
+	}
+	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
+	return QStringList();
 }
 
 QVariantList Logs_Model::getFilterValue(QString name) const
 {
-	return (ch_filter_name != name) ? filters_settings.value(name).toList() : QVariantList();
+	try
+	{
+		return (ch_filter_name != name) ? filters_settings.value(name).toList() : QVariantList();
+	}
+	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
+	return QVariantList();
 }
 
 void Logs_Model::addChosenFilter(QString name)
 {
-	QStringList vals = filters_settings.value(ch_filter_name).toStringList();
-	if(name.isEmpty() || (ch_filter_name == name) || vals.contains(name))
-		return;
-	filters_settings.setValue(ch_filter_name, vals << name);
-	filters_settings.sync();
-	emit filterChosenChanged(name, Qt::Checked);
+	try
+	{
+		QStringList vals = filters_settings.value(ch_filter_name).toStringList();
+		if(name.isEmpty() || (ch_filter_name == name) || vals.contains(name))
+			return;
+
+		filters_settings.setValue(ch_filter_name, vals << name);
+		filters_settings.sync();
+		emit filterChosenChanged(name, Qt::Checked);
+	}
+	CATCH_EXCEPTION("Logs_Model::addChosenFilter()");
 }
 
 void Logs_Model::removeChosenFilter(QString name)
 {
-	QStringList vals = filters_settings.value(ch_filter_name).toStringList();
-	vals.removeOne(name);
-	filters_settings.setValue(ch_filter_name, vals);
-	filters_settings.sync();
-	emit filterChosenChanged(name, Qt::Unchecked);
+	try
+	{
+		QStringList vals = filters_settings.value(ch_filter_name).toStringList();
+		vals.removeOne(name);
+		filters_settings.setValue(ch_filter_name, vals);
+		filters_settings.sync();
+		emit filterChosenChanged(name, Qt::Unchecked);
+	}
+	CATCH_EXCEPTION("Logs_Model::removeChosenFilter()");
 }
 
 void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, QVariant value)
 {
-	if(ch_filter_name == full_name)
-		return;
-	filters_settings.setValue(full_name,value);
-	filters_settings.sync();
-	emit filterStateChanged(cut_name,value.toList().last().toBool());
+	try
+	{
+		if(ch_filter_name == full_name)
+			return;
+
+		filters_settings.setValue(full_name,value);
+		filters_settings.sync();
+		emit filterStateChanged(cut_name,value.toList().last().toBool());
+	}
+	CATCH_EXCEPTION("Logs_Model::setFilterValueToSettings()");
 }
 
 void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
 {
-	if(ch_filter_name == key)
-		return;
-	QStringList tmp_list = getChosenFiltersNames();
-	if(tmp_list.contains(key))
-		removeChosenFilter(key);
-	filters_settings.remove(key);
-	filters_settings.sync();
+	try
+	{
+		if(ch_filter_name == key)
+			return;
+
+		QStringList tmp_list = getChosenFiltersNames();
+		if(tmp_list.contains(key))
+			removeChosenFilter(key);
+
+		filters_settings.remove(key);
+		filters_settings.sync();
+	}
+	CATCH_EXCEPTION("Logs_Model::removeFilterFromSettings()");
 }
 
 //Функция очистки сообщений
@@ -382,14 +434,7 @@ void Logs_Model::clearLogs()
 
 		emit layoutChanged();
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("clearLogs %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции clearLogs");
-	}
+	CATCH_EXCEPTION("Logs_Model::clearLogs()");
 }
 
 void Logs_Model::setProtocolType(int prot_type)
@@ -401,14 +446,7 @@ void Logs_Model::setProtocolType(int prot_type)
 		emit layoutChanged();
 		emit typeChanged(prot_type);
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("setProtocolType %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setProtocolType");
-	}
+	CATCH_EXCEPTION("Logs_Model::setProtocolType()");
 }
 int Logs_Model::getProtocolType()
 {
@@ -427,14 +465,7 @@ void Logs_Model::setPause(bool _paused)
 		if(!paused)
 			reset();
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("setPause %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции setPause");
-	}
+	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
 
 QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap)
@@ -467,70 +498,94 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 
 		return ret_str;
 	}
-	catch(std::exception exp)
-	{
-		clientCatcherError(QString("decodeSrvWord %1 ").arg(exp.what()));
-		return "";
-	}
-	catch(...)
-	{
-		clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции decodeSrvWord");
-		return "";
-	}
+	CATCH_EXCEPTION("Logs_Model::decodeSrvWord()");
+	return "";
 }
-
-
-/*void Logs_Model::makeNewDBRecord(QString fname, QString in_path, QDateTime dt)
-{	
-	
-	if(db->hasCollection(col_name))
-	{
-		db->insertData(col_name, QString("{datetime:\"%1\",fileName:\"%2\",host:\"%3\",protInternalPath:\"%4\"}")
-								.arg(dt.toString("yyyy.MM.dd_HH.mm.ss"))
-								.arg(fname)
-								.arg(getDBAddress())
-								.arg(in_path)
-					  );
-	}
-}*/
 
 void Logs_Model::statusChangeToFile(const QString& time)
 {
-	QTextStream out(status_file);
-	out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(MKPASTATE::Instance().getStates());
+	try
+	{
+		QTextStream out(status_file);
+		out << QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(MKPASTATE::Instance().getStates());
+	}
+	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }
 
 void Logs_Model::Init(QStringList db_servers)
 {	
-	db_is_connected = db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers);
-	if(db_is_connected)//todo Параметры в настроечный файл
+	try
 	{
-		if(!db->hasCollection(col_name))
-			db->createCollection(col_name);
-		db->checkFiles(col_name);
+		db_is_connected = db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers);
+		if(db_is_connected)//todo Параметры в настроечный файл
+		{
+			if(!db->hasCollection(col_name))
+				db->createCollection(col_name);
+			db->checkFiles(col_name);
+		}
 	}
+	CATCH_EXCEPTION("Logs_Model::Init()");
 }
 
 void Logs_Model::setOptions(ClientOptions* options)
 {
-	op = options;
-	makeOutPutFiles();
-	col_name = op->get(ClientOptions::DB_COL_NAME).toString();
-	db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
-					op->get(ClientOptions::DB_APP_PATH).toString(), 
-					op->get(ClientOptions::DB_PORT).toInt(),
-					op->get(ClientOptions::PROTOCOLS).toString(),
-					op->get(ClientOptions::LOGS).toString(),
-					op->get(ClientOptions::DV_STATUS).toString());
-	db_addr = db->getGlobalAddr();
+	try
+	{
+		op = options;
+		makeOutPutFiles();
+		col_name = op->get(ClientOptions::DB_COL_NAME).toString();
+		db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
+						op->get(ClientOptions::DB_APP_PATH).toString(), 
+						op->get(ClientOptions::DB_PORT).toInt(),
+						op->get(ClientOptions::PROTOCOLS).toString(),
+						op->get(ClientOptions::LOGS).toString(),
+						op->get(ClientOptions::DV_STATUS).toString());
+		db_addr = db->getGlobalAddr();
+	}
+	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
 
 void Logs_Model::clientCatcherError(QString err)
 {
-	QFile errors_file(QString("%1/client_errors.txt"));
-	QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
-	if(errors_file.open(QIODevice::Append | QIODevice::Text))
-		errors_file.write(str_err.toUtf8());
-	addProtocol("В программе возникла ошибка: " + str_err);
-	errors_file.close();
+	try
+	{
+		QFile errors_file(QString("%1/client_errors.txt"));
+		QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
+		if(errors_file.open(QIODevice::Append | QIODevice::Text))
+			errors_file.write(str_err.toUtf8());
+		addProtocol("В программе возникла ошибка: " + str_err);
+		errors_file.close();
+		QMessageBox::critical(0, "В программе возникла ошибка", QString("%1.\nОбратитесь к разработчику!").arg(str_err));
+	}
+	catch(std::exception exp) 
+	{ 
+		QMessageBox::critical(0, "Ошибка обработки ошибки", QString("%1.\nОбратитесь к разработчику!").arg(exp.what()));
+	}
+	catch(...)
+	{
+		QMessageBox::critical(0, "Ошибка обработки ошибки", QString("НЕИЗВЕСТНАЯ ОШИБКА!\nОбратитесь к разработчику!"));
+	}
+}
+
+QList<DBFileInfo> Logs_Model::getDBFiles(QString query)
+{
+	try
+	{
+		if(db_is_connected)
+			return db->getFiles(col_name, query);
+
+		addProtocol("Отсутствует подключение к базе данных");
+	}
+	CATCH_EXCEPTION("Logs_Model::getDBFiles()");
+	return QList<DBFileInfo>();
+}
+
+void Logs_Model::logFileIsDownLoaded(QString fileName)
+{
+	try
+	{
+		if(db_is_connected)
+			db->fileDownLoaded(fileName);
+	}
+	CATCH_EXCEPTION("Logs_Model::logFileIsDownLoaded()");
 }

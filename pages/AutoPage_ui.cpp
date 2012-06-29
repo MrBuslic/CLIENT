@@ -28,10 +28,14 @@ InDialog::InDialog(QWidget *parent): QWidget(parent)
 }
 void InDialog::finish() 
 {
-	ITCObject::Instance().writeRes(value_field->text());
+	try
+	{
+		ITCObject::Instance().writeRes(value_field->text());
 
-	(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
-	close();
+		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
+		close();
+	}
+	CATCH_EXCEPTION("InDialog::finish()");
 }
 
 void InDialog::keyPressEvent(QKeyEvent * ev)
@@ -44,33 +48,45 @@ void InDialog::keyPressEvent(QKeyEvent * ev)
 
 void InDialog::start(QString text, QString _name, QString _reg_limit)
 {
-	value_field->clear();
-	discr_lab->setText(text);
-	name = _name;
-	reg_limit = _reg_limit;
-	show();
+	try
+	{
+		value_field->clear();
+		discr_lab->setText(text);
+		name = _name;
+		reg_limit = _reg_limit;
+		show();
+	}
+	CATCH_EXCEPTION("InDialog::start()");
 }
 
 void InDialog::returnTextColor()
 {
-	pal.setColor(QPalette::Active,QPalette::Text,Qt::black);
-	value_field->setPalette(pal);
+	try
+	{
+		pal.setColor(QPalette::Active,QPalette::Text,Qt::black);
+		value_field->setPalette(pal);
+	}
+	CATCH_EXCEPTION("InDialog::returnTextColor()");
 }
 
 void InDialog::checkValue()
 {
-	if(reg_limit == "0")
-		finish();
+	try
+	{
+		if(reg_limit == "0")
+			finish();
 
-	pal.setColor(QPalette::Active,QPalette::Text,Qt::red);
-	QScriptEngine eng;
-	QString text = value_field->text();
+		pal.setColor(QPalette::Active, QPalette::Text,Qt::red);
+		QScriptEngine eng;
+		QString text = value_field->text();
 
-	if(!text.contains(QRegExp("\\[|\\]")))
-		text = instruments::displayString(text);
+		if(!text.contains(QRegExp("\\[|\\]")))
+			text = instruments::displayString(text);
 
-	eng.evaluate(QString("var %1 = %2;\n").arg(name).arg(text));
-	eng.evaluate(reg_limit).toBool() ? finish() : value_field->setPalette(pal);
+		eng.evaluate(QString("var %1 = %2;\n").arg(name).arg(text));
+		eng.evaluate(reg_limit).toBool() ? finish() : value_field->setPalette(pal);
+	}
+	CATCH_EXCEPTION("InDialog::checkValue()");
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
@@ -86,17 +102,21 @@ AutoPage_ui::~AutoPage_ui(void)
 
 void AutoPage_ui::saveRecentList()
 {
-	recent_list_settings.clear();
-	for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
+	try
 	{
-		QModelIndex ind = recent_list_model->index(i, 0);
-		recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
-		QString name = ind.data(Qt::UserRole).toString();
-		int pos = name.lastIndexOf('_');
-		recent_list_settings.setValue(name.left(pos),name.mid(pos));
-		recent_list_settings.endGroup();
+		recent_list_settings.clear();
+		for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
+		{
+			QModelIndex ind = recent_list_model->index(i, 0);
+			recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
+			QString name = ind.data(Qt::UserRole).toString();
+			int pos = name.lastIndexOf('_');
+			recent_list_settings.setValue(name.left(pos),name.mid(pos));
+			recent_list_settings.endGroup();
+		}
+		recent_list_settings.sync();
 	}
-	recent_list_settings.sync();
+	CATCH_EXCEPTION("AutoPage_ui::saveRecentList()");
 }
 
 void AutoPage_ui::setUpDialog(const ClientOptions* options)
@@ -181,14 +201,11 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	dock = new QDockWidget("Окно сообщений");
-	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-	dock->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	log_view = new LogView(options);
-	log_w = new LogWindow(log_view);
-	dock->setWidget(log_w);
+	log_w = new LogWindow(log_view, options);
 	
-	horizontalLayout_4->addWidget(dock);
+	MyDockWidget* log_dock = new MyDockWidget(log_w);
+	horizontalLayout_4->addWidget(log_dock);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 	pageLayout->addLayout(horizontalLayout);
@@ -200,132 +217,165 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	load_recent_list();
 	in_dial = new InDialog();
 
-	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),			log_w,		 SLOT(updateHotKeys()));
-	QObject::connect(chosen_table,			SIGNAL(shiftRows(int,int)),			host_widget, SLOT(shiftCommands(int,int)));
-	QObject::connect(process_tree,			SIGNAL(clicked(QModelIndex)),		host_widget, SLOT(tree_item_clicked(QModelIndex)));
-	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),	host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
-	QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),	host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
-	QObject::connect(recent_list,			SIGNAL(clicked(QModelIndex)),		host_widget, SLOT(recent_list_item_clicked(QModelIndex)));
+	multipleChoceMsg = new QMessageBox(QMessageBox::Information,"Выберите значение","");
+	multipleChoceMsg->setFont(instruments::firstFont());
+	multipleChoceMsg->setModal(false);
+
+	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
+	QObject::connect(chosen_table,			SIGNAL(shiftRows(int,int)),				 host_widget, SLOT(shiftCommands(int,int)));
+	QObject::connect(process_tree,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
+	QObject::connect(recent_list,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(recent_list_item_clicked(QModelIndex)));
+	QObject::connect(multipleChoceMsg,		SIGNAL(buttonClicked(QAbstractButton*)), host_widget, SLOT(finishChoiceDlg(QAbstractButton*)));
 }
 
 void AutoPage_ui::set_chosen_header()
 {
-	chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Время" << "Статус" << "Процесс");
-	chosen_table->setColumnWidth(0, 30);
-	chosen_table->setColumnWidth(1, 120);
-	chosen_table->setColumnWidth(2, 100);
+	try
+	{
+		chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Время" << "Статус" << "Процесс");
+		chosen_table->setColumnWidth(0, 30);
+		chosen_table->setColumnWidth(1, 120);
+		chosen_table->setColumnWidth(2, 100);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::set_chosen_header()");
 }
 
 Process* AutoPage_ui::findProcessByPath(QString processPath)
 {
-	for(int i = 0, end = processes.count(); i < end; i++)
-		if(processes[i]->path == processPath)
-			return processes[i].get();
+	try
+	{
+		for(int i = 0, end = processes.count(); i < end; i++)
+			if(processes[i]->path == processPath)
+				return processes[i].get();
 
-	LOGSMODEL::Instance().addProtocol(QString("Ошибка: директива %1 не найдена.").arg(processPath));
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка: директива %1 не найдена.").arg(processPath));
+	}
+	CATCH_EXCEPTION("AutoPage_ui::findProcessByPath()");
 	return NULL;
 
 }
 void AutoPage_ui::makeProtocol(QStandardItem* parentItem, QString text)
 {
-	QStandardItem* tmp_item = new QStandardItem(text);
-	tmp_item->setData(LOG,Qt::UserRole);
-	tmp_item->setIcon(QIcon(":/images/journal.gif"));
-	tmp_item->setFlags(Qt::ItemIsEnabled);
-	parentItem->appendRow(tmp_item);
+	try
+	{
+		QStandardItem* tmp_item = new QStandardItem(text);
+		tmp_item->setData(LOG,Qt::UserRole);
+		tmp_item->setIcon(QIcon(":/images/journal.gif"));
+		tmp_item->setFlags(Qt::ItemIsEnabled);
+		parentItem->appendRow(tmp_item);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::makeProtocol()");
 }
 //Составление дерева команд из XML файла
 void AutoPage_ui::load_logs_auto()
 {
-	rli_list.clear();
-	process_tree_model->clear();
-	updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
-	updateItem->setFlags(Qt::ItemIsEnabled);
-	process_tree_model->invisibleRootItem()->appendRow(updateItem);
-	readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
+	try
+	{
+		rli_list.clear();
+		process_tree_model->clear();
+		updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
+		updateItem->setFlags(Qt::ItemIsEnabled);
+		process_tree_model->invisibleRootItem()->appendRow(updateItem);
+		readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
+	}
+	CATCH_EXCEPTION("AutoPage_ui::load_logs_auto()");
 }
 
 void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 {
-	QDir parentDir(path);
-	QStringList dirslist = parentDir.entryList(QDir::NoDotAndDotDot | QDir::Dirs);
-	foreach(QString dirName, dirslist)
+	try
 	{
-		QStandardItem* dir_item = new QStandardItem(QIcon(":/images/archive.PNG"), dirName);
-		dir_item->setFlags(Qt::ItemIsEnabled);
-		dir_item->setData(DIR, Qt::UserRole);
-		parent->appendRow(dir_item);
-		readDirWithFiles(path+"/"+dirName, dir_item);
-	}
-
-	QStringList filters;
-	filters.append("*.js");
-	QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
-	foreach(QString fileName,fileslist)
-	{
-		boost::shared_ptr<Process> process(new Process);
-		process->path = path + "/" + fileName;
-		fileName.chop(3);
-		process->name = fileName;
-		if(path!=processpath)
+		QDir parentDir(path);
+		QStringList dirslist = parentDir.entryList(QDir::NoDotAndDotDot | QDir::Dirs);
+		foreach(QString dirName, dirslist)
 		{
-			process->internalPath = path;
-			process->internalPath.remove(processpath+"/");
+			QStandardItem* dir_item = new QStandardItem(QIcon(":/images/archive.PNG"), dirName);
+			dir_item->setFlags(Qt::ItemIsEnabled);
+			dir_item->setData(DIR, Qt::UserRole);
+			parent->appendRow(dir_item);
+			readDirWithFiles(path+"/"+dirName, dir_item);
 		}
-		QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
-		tmp_item->setData(JSFILE,Qt::UserRole);
-		QString in_path = QString("%1%2").arg(process->internalPath.isEmpty() ? "" : process->internalPath + "/").arg(process->name);
 
-		tmp_item->setData(in_path, InPathRole);
-		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		parent->appendRow(tmp_item);	
+		QStringList filters;
+		filters.append("*.js");
+		QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
+		foreach(QString fileName,fileslist)
+		{
+			boost::shared_ptr<Process> process(new Process);
+			process->path = path + "/" + fileName;
+			fileName.chop(3);
+			process->name = fileName;
+			if(path!=processpath)
+			{
+				process->internalPath = path;
+				process->internalPath.remove(processpath+"/");
+			}
+			QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
+			tmp_item->setData(JSFILE,Qt::UserRole);
+			QString in_path = QString("%1%2").arg(process->internalPath.isEmpty() ? "" : process->internalPath + "/").arg(process->name);
 
-		recent_list_settings.beginGroup(in_path.replace('/','|'));
-		foreach(QString key, recent_list_settings.allKeys())
-			makeProtocol(tmp_item, key + recent_list_settings.value(key).toString());
+			tmp_item->setData(in_path, InPathRole);
+			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			parent->appendRow(tmp_item);	
 
-		recent_list_settings.endGroup();
+			recent_list_settings.beginGroup(in_path.replace('/','|'));
+			foreach(QString key, recent_list_settings.allKeys())
+				makeProtocol(tmp_item, key + recent_list_settings.value(key).toString());
 
-		processes.push_back(process);
+			recent_list_settings.endGroup();
+
+			processes.push_back(process);
+		}
 	}
+	CATCH_EXCEPTION("AutoPage_ui::readDirWithFiles()");
 }
 
 void AutoPage_ui::load_recent_list()
 {
-	recent_list_model->clear();
-	foreach(QString group, recent_list_settings.childGroups())
+	try
 	{
-		recent_list_settings.beginGroup(group);
-		foreach(QString key, recent_list_settings.allKeys())
+		recent_list_model->clear();
+		foreach(QString group, recent_list_settings.childGroups())
 		{
-			QString val = key + recent_list_settings.value(key).toString();
-			group.replace('|', '/');
-			QString full_name = QString("%1_%2").arg(group).arg(val);
-			if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
+			recent_list_settings.beginGroup(group);
+			foreach(QString key, recent_list_settings.allKeys())
 			{
-				QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
-				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				tmp_item->setData(val, Qt::UserRole);
-				tmp_item->setData(group, InPathRole);
-				recent_list_model->appendRow(tmp_item);
+				QString val = key + recent_list_settings.value(key).toString();
+				group.replace('|', '/');
+				QString full_name = QString("%1_%2").arg(group).arg(val);
+				if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
+				{
+					QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
+					tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+					tmp_item->setData(val, Qt::UserRole);
+					tmp_item->setData(group, InPathRole);
+					recent_list_model->appendRow(tmp_item);
+				}
+				else
+					recent_list_settings.remove(key);
 			}
-			else
-				recent_list_settings.remove(key);
+			recent_list_settings.endGroup();
 		}
-		recent_list_settings.endGroup();
+		recent_list_model->sort(0, Qt::DescendingOrder);
 	}
-	recent_list_model->sort(0, Qt::DescendingOrder);
+	CATCH_EXCEPTION("AutoPage_ui::load_recent_list()");
 }
 
 void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
-	QString internalPath = index.data(InPathRole).toString();
-	QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
-														process_tree_model->invisibleRootItem())->index();
+	try
+	{
+		QString internalPath = index.data(InPathRole).toString();
+		QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
+															process_tree_model->invisibleRootItem())->index();
 
-	process_tree->setCurrentIndex(tree_ind);
-	process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
-	current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
+		process_tree->setCurrentIndex(tree_ind);
+		process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
+		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
+	}
+	CATCH_EXCEPTION("AutoPage_ui::recent_list_item_clicked()");
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
@@ -334,232 +384,348 @@ void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 {	
-	if(updateItem == process_tree_model->itemFromIndex(index))
-		load_logs_auto();
+	try
+	{
+		if(updateItem == process_tree_model->itemFromIndex(index))
+			load_logs_auto();
 
-	if(JSFILE==index.data(Qt::UserRole).toInt())
-		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
-	else if(LOG==index.data(Qt::UserRole).toInt())
-		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.parent().data(InPathRole).toString()));
+		if(JSFILE == index.data(Qt::UserRole).toInt())
+			current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
+		else if(LOG == index.data(Qt::UserRole).toInt())
+			current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(index.parent().data(InPathRole).toString()));
+	}
+	CATCH_EXCEPTION("AutoPage_ui::tree_item_clicked()");
 }
 
 void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 {	
-	if(LOG != index.data(Qt::UserRole).toInt())
-		return;
-
-	QStandardItem* parent_item = process_tree_model->itemFromIndex(index.parent());
+	try
+	{
+		if(LOG == index.data(Qt::UserRole).toInt())
+		{
+			QStandardItem* parent_item = process_tree_model->itemFromIndex(index.parent());
 	
-	QStringList prot_list;
-	for(int i = 0, end = parent_item->rowCount(); i < end; ++i)
-		prot_list.push_back(parent_item->child(i)->text());
+			QStringList prot_list;
+			for(int i = 0, end = parent_item->rowCount(); i < end; ++i)
+				prot_list.push_back(parent_item->child(i)->text());
 	
-	ProtocolDialog(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op).exec();
+			ProtocolDialog(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op).exec();
+		}
+	}
+	CATCH_EXCEPTION("AutoPage_ui::tree_item_doubleclicked()");
 }
 
 QStringList AutoPage_ui::selectedProcessesInTree()
 {
-	QStringList processPathList;
-	foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
-		if(JSFILE==index.data(Qt::UserRole).toInt())
-			processPathList.push_back(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
-	return processPathList;
+	try
+	{
+		QStringList processPathList;
+		foreach(QModelIndex index, process_tree_selection_model->selectedIndexes())
+			if(JSFILE == index.data(Qt::UserRole).toInt())
+				processPathList.push_back(QString("%1/%2.js").arg(processpath).arg(index.data(InPathRole).toString()));
+		return processPathList;
+	}
+	CATCH_EXCEPTION("AutoPage_ui::selectedProcessesInTree()");
+	return QStringList();
 }
 
 QStringList AutoPage_ui::addProcessToQueue()
 {
-	QStringList processList;
-	if(process_tree->isActiveWindow())
+	try
 	{
-		foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
-			if(index.data(Qt::UserRole).toInt() == JSFILE)
-			{
-				QString internalPath = index.data(InPathRole).toString();
-				Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
-				processList << tmp_proc->name << tmp_proc->path;
+		QStringList processList;
+		if(process_tree->isActiveWindow())
+		{
+			foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
+				if(index.data(Qt::UserRole).toInt() == JSFILE)
+				{
+					QString internalPath = index.data(InPathRole).toString();
+					Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
+					processList << tmp_proc->name << tmp_proc->path;
 			
-				QList<QStandardItem*> chosen_list;
+					QList<QStandardItem*> chosen_list;
 
-				QStandardItem *check_item = new QStandardItem();
-				check_item->setCheckable(true);
-				check_item->setCheckState(Qt::Checked);
-				check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
-				chosen_list.push_back(check_item);
+					QStandardItem *check_item = new QStandardItem();
+					check_item->setCheckable(true);
+					check_item->setCheckState(Qt::Checked);
+					check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
+					chosen_list.push_back(check_item);
 
-				chosen_list.push_back(new QStandardItem(QTime(0, 0, 0, 0).toString("hh:mm:ss:zzz")));
+					chosen_list.push_back(new QStandardItem(QTime(0, 0, 0, 0).toString("hh:mm:ss:zzz")));
 
-				QStandardItem *tmpStatus = new QStandardItem("В очереди");
-				tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				chosen_list.push_back(tmpStatus);
+					QStandardItem *tmpStatus = new QStandardItem("В очереди");
+					tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+					chosen_list.push_back(tmpStatus);
 
-				QStandardItem *tmpProcess = new QStandardItem(tmp_proc->name);
-				tmpProcess->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				chosen_list.push_back(tmpProcess);
+					QStandardItem *tmpProcess = new QStandardItem(tmp_proc->name);
+					tmpProcess->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+					chosen_list.push_back(tmpProcess);
 
-				chosen_model->invisibleRootItem()->appendRow(chosen_list);
-				chosen_table->updateCheckBox();
-			}
+					chosen_model->invisibleRootItem()->appendRow(chosen_list);
+					chosen_table->updateCheckBox();
+				}
+		}
+		return processList;
 	}
-	return processList;
+	CATCH_EXCEPTION("AutoPage_ui::addProcessToQueue()");
+	return QStringList();
 }
 
 
 void AutoPage_ui::deleteProcessFromChosenModel(int row)
 {
-	chosen_model->removeRow(row);
+	try
+	{
+		chosen_model->removeRow(row);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::deleteProcessFromChosenModel()");
 }
 
 void AutoPage_ui::clearChosenModel()
 {
-	chosen_model->clear();
-	set_chosen_header();
+	try
+	{
+		chosen_model->clear();
+		set_chosen_header();
+	}
+	CATCH_EXCEPTION("AutoPage_ui::clearChosenModel()");
 }
 
 void AutoPage_ui::enableChosenModel()
 {
-	for(int i = 0, end = chosen_model->rowCount(); i < end; ++i)
-		for(int j = 0, end = chosen_model->columnCount(); j < end; ++j)
-			chosen_model->item(i, j)->setEnabled(true);
+	try
+	{
+		for(int i = 0, end = chosen_model->rowCount(); i < end; ++i)
+			for(int j = 0, end = chosen_model->columnCount(); j < end; ++j)
+				chosen_model->item(i, j)->setEnabled(true);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::enableChosenModel()");
 }
 void AutoPage_ui::updateTime(int row)
 {
-	QTime time = chosen_model->data(chosen_model->index(row, 1),Qt::DisplayRole).toTime();
-	if(QTime(0, 0, 0, 0).secsTo(time) > 0)
-		time = time.addSecs(-1);
-	chosen_model->setData(chosen_model->index(row, 1),time.toString("hh:mm:ss:zzz"));
+	try
+	{
+		QTime time = chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
+		if(QTime(0, 0, 0, 0).secsTo(time) > 0)
+			time = time.addSecs(-1);
+		chosen_model->setData(chosen_model->index(row, 1) ,time.toString("hh:mm:ss:zzz"));
+	}
+	CATCH_EXCEPTION("AutoPage_ui::updateTime()");
 }
 
 void AutoPage_ui::disableProcessTimeDelay(int row)
 {
-	for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-		chosen_model->item(row, i)->setEnabled(false);
+	try
+	{
+		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+			chosen_model->item(row, i)->setEnabled(false);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::disableProcessTimeDelay()");
 }
 void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTime, QString prot_res)
 {
-	Process* proc = findProcessByPath(processPath);
-	QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
+	try
+	{
+		Process* proc = findProcessByPath(processPath);
+		QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
 	
-	QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"), process_tree_model->invisibleRootItem());
+		QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"), process_tree_model->invisibleRootItem());
 
-	QString name = QString("%1_%2").arg(shortTime).arg(prot_res);
-	QString full_name = QString("%1/%2").arg(name).arg(in_path);
+		QString name = QString("%1_%2").arg(shortTime).arg(prot_res);
+		QString full_name = QString("%1/%2").arg(name).arg(in_path);
 
-	QStandardItem* tmp_item = new QStandardItem(full_name);
-	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	tmp_item->setData(name, Qt::UserRole);
-	tmp_item->setData(in_path, InPathRole);
+		QStandardItem* tmp_item = new QStandardItem(full_name);
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		tmp_item->setData(name, Qt::UserRole);
+		tmp_item->setData(in_path, InPathRole);
 	
-	int n = recent_list_model->rowCount();
-	if(n >= op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt())
-		recent_list_model->removeRow(n-1);
+		int n = recent_list_model->rowCount();
+		if(n >= op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt())
+			recent_list_model->removeRow(n-1);
 
-	recent_list_model->appendRow(tmp_item);
-	recent_list_model->sort(0, Qt::DescendingOrder);
-	makeProtocol(item, name);
+		recent_list_model->appendRow(tmp_item);
+		recent_list_model->sort(0, Qt::DescendingOrder);
+		makeProtocol(item, name);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::addProtocolToTree()");
 }
 
 void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 {
-	chosen_model->setData(chosen_model->index(0, 0), "00:00:00:000");
-	QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
-	QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
-	QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
-	QPushButton* abort_but = new QPushButton("Прекратить контроль");
+	try
+	{
+		chosen_model->setData(chosen_model->index(0, 0), "00:00:00:000");
+		QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
+		QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
+		QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
+		QPushButton* abort_but = new QPushButton("Прекратить контроль");
 
-	QDialog* controlDialog = new QDialog;
-	controlDialog->setFont(instruments::firstFont());
-	controlDialog->setWindowFlags(Qt::SubWindow);
-	controlDialog->setWindowTitle("Ошибка на сервере. Выберите действие");
-	controlDialog->setMinimumSize(300, 250);
-	QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
-	QTextEdit* text_edit = new QTextEdit;
-	text_edit->setFont(instruments::firstFont());
-	text_edit->setFixedHeight(100);
-	text_edit->setText(error);
-	v_layout->addWidget(text_edit);
+		QDialog* controlDialog = new QDialog;
+		controlDialog->setFont(instruments::firstFont());
+		controlDialog->setWindowFlags(Qt::SubWindow);
+		controlDialog->setWindowTitle("Ошибка на сервере. Выберите действие");
+		controlDialog->setMinimumSize(300, 250);
+		QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
+		QTextEdit* text_edit = new QTextEdit;
+		text_edit->setFont(instruments::firstFont());
+		text_edit->setFixedHeight(100);
+		text_edit->setText(error);
+		v_layout->addWidget(text_edit);
 
-	QHBoxLayout* h_layout = new QHBoxLayout;
+		QHBoxLayout* h_layout = new QHBoxLayout;
 	
-	h_layout->addWidget(to_dm_but);
-	h_layout->addWidget(abort_but);
-	v_layout->addWidget(repeat_but);
-	v_layout->addWidget(resume_but);
-	v_layout->addLayout(h_layout);
+		h_layout->addWidget(to_dm_but);
+		h_layout->addWidget(abort_but);
+		v_layout->addWidget(repeat_but);
+		v_layout->addWidget(resume_but);
+		v_layout->addLayout(h_layout);
 
-	QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-	QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-	QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-	QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+		QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+		QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+		QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+		QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
 
-	QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
-	QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluate()));
-	QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
-	QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
+		QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
+		QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluate()));
+		QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
+		QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
 
-	controlDialog->exec();
+		controlDialog->exec();
+	}
+	CATCH_EXCEPTION("AutoPage_ui::serverErrorDialogInAutoMode()");
 }
 
 QTime AutoPage_ui::getTimeDelay(int row)
 {
-	return chosen_model->data(chosen_model->index(row, 1),Qt::DisplayRole).toTime();
+	try
+	{
+		if((row >= 0) && (row < chosen_model->rowCount()))
+			return chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
+	}
+	CATCH_EXCEPTION("AutoPage_ui::getTimeDelay()");
+	return QTime(0, 0, 0, 0);
 }
-void AutoPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
+void AutoPage_ui::changeCommandstatus(int row, bool executing, int time_delay)
 {
-	if(row >= chosen_model->rowCount())
-		return;
-
-	QString str_status = executing ? "Выполняется" : "Завершено";
-	chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-	chosen_model->setData(chosen_model->index(row, 2), str_status);
+	try
+	{
+		if((row >= 0) && (row < chosen_model->rowCount()))
+		{
+			QString str_status = executing ? "Выполняется" : "Завершено";
+			chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+			chosen_model->setData(chosen_model->index(row, 2), str_status);
+		}
+	}
+	CATCH_EXCEPTION("AutoPage_ui::changeCommandstatus()");
 }
 QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
-	QList<int> list;
-	foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
-		if(!list.contains(index.row()))
-			list << index.row();
+	try
+	{
+		QList<int> list;
+		foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
+			if(!list.contains(index.row()))
+				list << index.row();
 
-	qStableSort(list.begin(), list.end(), qGreater<int>());
+		qStableSort(list.begin(), list.end(), qGreater<int>());
 
-	return list;
+		return list;
+	}
+	CATCH_EXCEPTION("AutoPage_ui::getIndexFocusCommandFromChosenModel()");
+	return QList<int>();
 }
 QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPath, QStandardItem *parentItem)
 {
-	QString itemName = internalPath.takeFirst();
-	for(int i = 0, end = parentItem->rowCount(); i < end; ++i)
+	try
 	{
-		QStandardItem* item = parentItem->child(i, 0);
-		if(item->text() == itemName)
-			return !internalPath.count() ? item : getItemByProcessInternalPath(internalPath, item);
+		QString itemName = internalPath.takeFirst();
+		for(int i = 0, end = parentItem->rowCount(); i < end; ++i)
+		{
+			QStandardItem* item = parentItem->child(i, 0);
+			if(item->text() == itemName)
+				return !internalPath.count() ? item : getItemByProcessInternalPath(internalPath, item);
+		}
 	}
-	return new QStandardItem();
+	CATCH_EXCEPTION("AutoPage_ui::getItemByProcessInternalPath()");
+	return 0;
 }
 void AutoPage_ui::setProcessEnable(int row)
 {
-	if(chosen_model->item(row, 2)->text() != "Завершено")
-		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-			chosen_model->item(row, i)->setEnabled(true);
+	try
+	{
+		if(chosen_model->item(row, 2)->text() != "Завершено")
+			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+				chosen_model->item(row, i)->setEnabled(true);
+	}
+	CATCH_EXCEPTION("AutoPage_ui::setProcessEnable()");
 }
 
 void AutoPage_ui::resetProcessStatus(int row, int time)
 {
-	chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
-	chosen_model->item(row, 2)->setText("В очереди");
+	try
+	{
+		chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
+		chosen_model->item(row, 2)->setText("В очереди");
+	}
+	CATCH_EXCEPTION("AutoPage_ui::resetProcessStatus()");
 }
 
 QList<int> AutoPage_ui::getCheckedRows()
 {
-	QList<int> ret_list;
-	QStandardItem* root_item = chosen_model->invisibleRootItem();
-	for(int i = 0, end = root_item->rowCount(); i < end; ++i)
-		if(root_item->child(i, 0)->checkState() == Qt::Checked)
-			ret_list.push_back(i);
+	try
+	{
+		QList<int> ret_list;
+		QStandardItem* root_item = chosen_model->invisibleRootItem();
+		for(int i = 0, end = root_item->rowCount(); i < end; ++i)
+			if(root_item->child(i, 0)->checkState() == Qt::Checked)
+				ret_list.push_back(i);
 
-	return ret_list;
+		return ret_list;
+	}
+	CATCH_EXCEPTION("AutoPage_ui::getCheckedRows()");
+	return QList<int>();
 }
 
 void AutoPage_ui::processIsMissed(int row)
 {
-	if(row < chosen_model->rowCount())
-		chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
+	try
+	{
+		if((row < chosen_model->rowCount()) && (row >= 0))
+			chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
+	}
+	CATCH_EXCEPTION("AutoPage_ui::processIsMissed()");
+}
+
+void AutoPage_ui::makeChoiceDlg(QString text, QStringList vals)
+{
+	try
+	{
+		foreach(QAbstractButton* btn, multipleChoceMsg->buttons())
+			multipleChoceMsg->removeButton(btn);
+
+		multipleChoceMsg->setText(text);
+
+		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+		{
+			QPushButton* btn = new QPushButton(*itr);
+			btn->setProperty("my_btn_role", itr - begin);
+			multipleChoceMsg->addButton(btn,QMessageBox::AcceptRole);
+
+		}
+		multipleChoceMsg->show();
+	}
+	CATCH_EXCEPTION("AutoPage_ui::makeChoiceDlg()");
+}
+
+void AutoPage_ui::closeUserDialogs()
+{
+	try
+	{
+		if(in_dial->isVisible())
+			in_dial->finish();
+
+		if(multipleChoceMsg->isVisible())
+			multipleChoceMsg->close();
+	}
+	CATCH_EXCEPTION("AutoPage_ui::closeUserDialogs()");
 }

@@ -40,15 +40,19 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 
 void TableForDelegate::keyPressEvent(QKeyEvent * ev)
 {
-	int modifiers = ev->modifiers();
+	try
+	{
+		int modifiers = ev->modifiers();
 
-	if(((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter)) && (modifiers & Qt::ControlModifier)) 
-		setReturnData();
+		if(((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter)) && (modifiers & Qt::ControlModifier)) 
+			setReturnData();
 
-	if((ev->key() == Qt::Key_D) && (modifiers & Qt::ControlModifier))
-		removeRow();
+		if((ev->key() == Qt::Key_D) && (modifiers & Qt::ControlModifier))
+			removeRow();
 
-	QDialog::keyPressEvent(ev);
+		QDialog::keyPressEvent(ev);
+	}
+	CATCH_EXCEPTION("TableForDelegate::keyPressEvent()");
 }
 
 void TableForDelegate::setReturnData()
@@ -137,14 +141,7 @@ void TableForDelegate::setReturnData()
 		}
 		setEnabled(true);
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setReturnData() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setReturnData()");
-	}
+	CATCH_EXCEPTION("TableForDelegate::setReturnData()");
 }
 void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
@@ -178,14 +175,7 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 		else
 			addRowsWithDefaultData(value.toList());
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setData() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setData()");
-	}
+	CATCH_EXCEPTION("TableForDelegate::setData()");
 }
 void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value)
 {
@@ -224,76 +214,85 @@ void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value
 			multidelegate->setDefaultData(tv->model(), value.toList());
 		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("TableForDelegate::setMaskMode() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции TableForDelegate::setMaskMode()");
-	}
+	CATCH_EXCEPTION("TableForDelegate::setMaskMode()");
 }
 void TableForDelegate::addEmptyRow()
 {
-    QList<QStandardItem*> stditem_list;
-	int n = tv_model->columnCount();
-    for(int i = 0; i < n; ++i)
+	try
 	{
-		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(tv_model->rowCount() + 1);
-        stditem_list.append(new QStandardItem(""));
+		QList<QStandardItem*> stditem_list;
+		int n = tv_model->columnCount();
+		for(int i = 0; i < n; ++i)
+		{
+			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(tv_model->rowCount() + 1);
+			stditem_list.append(new QStandardItem(""));
+		}
+		tv_model->appendRow(stditem_list);
+		tv->setCurrentIndex(tv_model->index(tv_model->rowCount() - 1, 0));
 	}
-	tv_model->appendRow(stditem_list);
-	tv->setCurrentIndex(tv_model->index(tv_model->rowCount() - 1, 0));
+	CATCH_EXCEPTION("TableForDelegate::addEmptyRow()");
 }
 void TableForDelegate::addDataToSingleColumn(const QStringList& column_data)
 {
-	static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->adjustDataLenght(column_data.count());
-	foreach(QString str, column_data)
-		tv_model->appendRow(new QStandardItem(str));
+	try
+	{
+		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->adjustDataLenght(column_data.count());
+		foreach(QString str, column_data)
+			tv_model->appendRow(new QStandardItem(str));
+	}
+	CATCH_EXCEPTION("TableForDelegate::addEmptyRow()");
 }
 
 void TableForDelegate::addDataToItem(QVariant var, QVariantList& newMDDataList, QList<QStandardItem*>& stditem_list, int ind)
 {
-	QVariantList tmplist = newMDDataList[ind].toList();
-	tmplist.append(var);
-	newMDDataList.replace(ind, tmplist);
-	QString tmp_str = var.canConvert<QVariantList>() ? instruments::variantListToString(var.toList()) 
-					: ((var.type() == QVariant::Int) ? QString("0x%1").arg(var.toInt(), 0, 16) : var.toString());
-	stditem_list.append(new QStandardItem(tmp_str));
+	try
+	{
+		QVariantList tmplist = newMDDataList[ind].toList();
+		tmplist.append(var);
+		newMDDataList.replace(ind, tmplist);
+		QString tmp_str = var.canConvert<QVariantList>() ? instruments::variantListToString(var.toList()) 
+						: ((var.type() == QVariant::Int) ? QString("0x%1").arg(var.toInt(), 0, 16) : var.toString());
+		stditem_list.append(new QStandardItem(tmp_str));
+	}
+	CATCH_EXCEPTION("TableForDelegate::addDataToItem()");
 }
 
 void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 {
-	QVariantList deflist = defaultData.toList();
-	QVariantList newMDDataList;
-	for(int i = 0, end = tv->model()->columnCount(); i < end; ++i)
-		newMDDataList.push_back(QVariantList());
+	try
+	{
+		QVariantList deflist = defaultData.toList();
+		QVariantList newMDDataList;
+		for(int i = 0, end = tv->model()->columnCount(); i < end; ++i)
+			newMDDataList.push_back(QVariantList());
 
-	foreach(QVariant new_var, deflist)
-	{	
-		QList<QStandardItem*> stditem_list;
-		int ind = key ? 1 : 0;
-		QVariant var = new_var;
-		if(key)
-		{
-			QVariantList list_with_key = new_var.toList();
-			addDataToItem(list_with_key[0], newMDDataList, stditem_list);
-			var = list_with_key[1];
+		foreach(QVariant new_var, deflist)
+		{	
+			QList<QStandardItem*> stditem_list;
+			int ind = key ? 1 : 0;
+			QVariant var = new_var;
+			if(key)
+			{
+				QVariantList list_with_key = new_var.toList();
+				addDataToItem(list_with_key[0], newMDDataList, stditem_list);
+				var = list_with_key[1];
+			}
+
+			if(var.canConvert<QVariantList>())
+			{
+				QVariantList tmpdeflist = var.toList();
+				for(int j = ind; j < tmpdeflist.count(); ++j)
+					addDataToItem(tmpdeflist[j], newMDDataList, stditem_list, ind);
+			}
+			else
+				addDataToItem(var, newMDDataList, stditem_list, ind);
+
+			tv_model->appendRow(stditem_list);
 		}
-
-		if(var.canConvert<QVariantList>())
-		{
-			QVariantList tmpdeflist = var.toList();
-			for(int j = ind; j < tmpdeflist.count(); ++j)
-				addDataToItem(tmpdeflist[j], newMDDataList, stditem_list, ind);
-		}
-		else
-			addDataToItem(var, newMDDataList, stditem_list, ind);
-
-		tv_model->appendRow(stditem_list);
+		for(int i = newMDDataList.count() - 1; i >= 0; --i)
+			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setDefaultData(tv->model(), newMDDataList.at(i).toList());
 	}
-	for(int i = newMDDataList.count() - 1; i >= 0; --i)
-		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->setDefaultData(tv->model(), newMDDataList.at(i).toList());
+	CATCH_EXCEPTION("TableForDelegate::addRowsWithDefaultData()");
 }	
 
 
@@ -303,45 +302,67 @@ QVariantList TableForDelegate::returnData()
 }
 void TableForDelegate::removeRow()
 {
-	int n = tv->currentIndex().row();
-	tv_model->removeRow(n);
-	for(int i = 0, end = tv_model->columnCount(); i < end; ++i)
-		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(n);
+	try
+	{
+		int n = tv->currentIndex().row();
+		tv_model->removeRow(n);
+		for(int i = 0, end = tv_model->columnCount(); i < end; ++i)
+			static_cast<MultiDelegate*>(tv->itemDelegateForColumn(i))->adjustDataLenght(n);
+	}
+	CATCH_EXCEPTION("TableForDelegate::removeRow()");
 }	
 QStringList TableForDelegate::convertIntToHexString(QVariantList in_list)
 {
-	QStringList out_list;
-	foreach(QVariant val, in_list)
+	try
 	{
-		QString tmp_str = val.toString();
-		out_list.push_back((!tmp_str.contains("X") ? QString("0x%1").arg(val.toInt(), 0, 16) : tmp_str));
+		QStringList out_list;
+		foreach(QVariant val, in_list)
+		{
+			QString tmp_str = val.toString();
+			out_list.push_back((!tmp_str.contains("X") ? QString("0x%1").arg(val.toInt(), 0, 16) : tmp_str));
+		}
+		return out_list;
 	}
-	return out_list;
+	CATCH_EXCEPTION("TableForDelegate::convertIntToHexString()");
+	return QStringList();
 }
 
 bool TableForDelegate::checkValuesInMaskMode()
 {
-	for(int i = 0, end = tv_model->rowCount(); i < end; ++i)
-		if(tv_model->index(i, 0).data().toString().contains("X"))
-			return false;
+	try
+	{
+		for(int i = 0, end = tv_model->rowCount(); i < end; ++i)
+			if(tv_model->index(i, 0).data().toString().contains("X"))
+				return false;
 
-	return true;
+		return true;
+	}
+	CATCH_EXCEPTION("TableForDelegate::checkValuesInMaskMode()");
+	return false;
 }
 void TableForDelegate::showTable(com_param* param, QVariant value, QString control_val)
 {
-	makeNewTable(param, value, control_val, tv, static_cast<MultiDelegate*>(tv->itemDelegateForColumn(tv->currentIndex().column())));
+	try
+	{
+		makeNewTable(param, value, control_val, tv, static_cast<MultiDelegate*>(tv->itemDelegateForColumn(tv->currentIndex().column())));
+	}
+	CATCH_EXCEPTION("TableForDelegate::showTable()");
 }
 
 void TableForDelegate::makeNewTable(com_param* param, QVariant value, QString control_val, QTableView* table_view, MultiDelegate* multidelegate)
 {
-	TableForDelegate* tbl = new TableForDelegate();
-	tbl->setFont(instruments::firstFont());
-	control_val.isEmpty() ? tbl->setData(param, value) : tbl->setMaskMode(control_val, param, value);
-	tbl->exec();
+	try
+	{
+		TableForDelegate* tbl = new TableForDelegate();
+		tbl->setFont(instruments::firstFont());
+		control_val.isEmpty() ? tbl->setData(param, value) : tbl->setMaskMode(control_val, param, value);
+		tbl->exec();
 
-	QVariant ret_val = tbl->returnData();
-	QModelIndex index = table_view->currentIndex();
-	if(tbl->isConfirmed())
-		(!ret_val.toList().count()) ? multidelegate->setData(table_view->model(), index) 
-									: multidelegate->setData(table_view->model(), index, ret_val, tbl->returnDataForModel());
+		QVariant ret_val = tbl->returnData();
+		QModelIndex index = table_view->currentIndex();
+		if(tbl->isConfirmed())
+			(!ret_val.toList().count()) ? multidelegate->setData(table_view->model(), index) 
+										: multidelegate->setData(table_view->model(), index, ret_val, tbl->returnDataForModel());
+	}
+	CATCH_EXCEPTION("TableForDelegate::makeNewTable()");
 }

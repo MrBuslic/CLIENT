@@ -10,22 +10,26 @@ ROMCBKLoader::ROMCBKLoader(QString out_path, QWidget* parent) : QPushButton(pare
 }
 void ROMCBKLoader::load()
 {
-	QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", QCoreApplication::applicationDirPath(), "Образы (*.rom)");
-	CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
-	DWORD dw = GetLastError();
-	if(dw != 0)
+	try
 	{
-		LPVOID lpMsgBuf = NULL;
-		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL);
-		QString err_msg = QString("Ошибка копирования файла образа: %1").arg(QString().fromStdWString((LPCTSTR)lpMsgBuf));
-		QMessageBox::critical(0,"Операция копирования прервана", err_msg);
-		LOGSMODEL::Instance().addProtocol(err_msg);
+		QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", QCoreApplication::applicationDirPath(), "Образы (*.rom)");
+		CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
+		DWORD dw = GetLastError();
+		if(dw != 0)
+		{
+			LPVOID lpMsgBuf = NULL;
+			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL);
+			QString err_msg = QString("Ошибка копирования файла образа: %1").arg(QString().fromStdWString((LPCTSTR)lpMsgBuf));
+			QMessageBox::critical(0,"Операция копирования прервана", err_msg);
+			LOGSMODEL::Instance().addProtocol(err_msg);
+		}
 	}
+	CATCH_EXCEPTION("ROMCBKLoader::load()");
 }
 
 MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
-    QHBoxLayout* h_layout = new QHBoxLayout(this);
+	QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
 	setFont(instruments::firstFont());
     line_edit = new QLineEdit();
@@ -44,24 +48,33 @@ void MyPathEditor::setFilesFilter(QString filter)
 
 bool MyPathEditor::browse()
 {
-	QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
-										   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
-	bool set_path = !path.isEmpty();
+	try
+	{
+		QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
+											   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
+		bool set_path = !path.isEmpty();
 
-	if (set_path)
-		line_edit->setText(path);
+		if (set_path)
+			line_edit->setText(path);
 
-	return set_path;
+		return set_path;
+	}
+	CATCH_EXCEPTION("MyPathEditor::browse()");
+	return false;
 }
 
 void MyPathEditor::validate()
 {
-	if(((path_type == DIR_PATH) && !QDir(line_edit->text()).exists()) || ((path_type == FILE_PATH) && !QFile(line_edit->text()).exists()))
+	try
 	{
-		QMessageBox::warning(this, label->text(),QString("%1 не существует").arg((path_type == DIR_PATH) ? "Директория" : "Файл"));
-		if(!browse())
-			line_edit->clear();
+		if(((path_type == DIR_PATH) && !QDir(line_edit->text()).exists()) || ((path_type == FILE_PATH) && !QFile(line_edit->text()).exists()))
+		{
+			QMessageBox::warning(this, label->text(),QString("%1 не существует").arg((path_type == DIR_PATH) ? "Директория" : "Файл"));
+			if(!browse())
+				line_edit->clear();
+		}
 	}
+	CATCH_EXCEPTION("MyPathEditor::validate()");
 }
 
 class GrabLineEdit : public QLineEdit
@@ -71,43 +84,47 @@ public:
 protected :
 	void keyPressEvent(QKeyEvent *ev)
 	{
-		QString grab;
-		int modifiers = ev->modifiers();
-		if(modifiers & Qt::ControlModifier)
-			grab.append("Ctrl+");
-		if(modifiers & Qt::ShiftModifier)
-			grab.append("Shift+");
-		if(modifiers & Qt::AltModifier)
-			grab.append("Alt+");
-		switch (ev->key())
+		try
 		{
-			case Qt::Key_F1 :
-			case Qt::Key_F2 :
-			case Qt::Key_F3 :
-			case Qt::Key_F4 :
-			case Qt::Key_F5 :
-			case Qt::Key_F6 :
-			case Qt::Key_F7 :
-			case Qt::Key_F8 :
-			case Qt::Key_F9 :
+			QString grab;
+			int modifiers = ev->modifiers();
+			if(modifiers & Qt::ControlModifier)
+				grab.append("Ctrl+");
+			if(modifiers & Qt::ShiftModifier)
+				grab.append("Shift+");
+			if(modifiers & Qt::AltModifier)
+				grab.append("Alt+");
+			switch (ev->key())
 			{
-				grab.append("F");
-				grab.append(ev->key()+1);
+				case Qt::Key_F1 :
+				case Qt::Key_F2 :
+				case Qt::Key_F3 :
+				case Qt::Key_F4 :
+				case Qt::Key_F5 :
+				case Qt::Key_F6 :
+				case Qt::Key_F7 :
+				case Qt::Key_F8 :
+				case Qt::Key_F9 :
+				{
+					grab.append("F");
+					grab.append(ev->key()+1);
+				}
+				break;
+				case Qt::Key_F10 :
+					grab.append("F10");
+				break;
+				case Qt::Key_F11 :
+					grab.append("F11");
+				break;
+				case Qt::Key_F12 :
+					grab.append("F12");
+				break;
+				default:
+					grab.append(ev->key());
 			}
-			break;
-			case Qt::Key_F10 :
-				grab.append("F10");
-			break;
-			case Qt::Key_F11 :
-				grab.append("F11");
-			break;
-			case Qt::Key_F12 :
-				grab.append("F12");
-			break;
-			default:
-				grab.append(ev->key());
+			setText(grab);
 		}
-		setText(grab);
+		CATCH_EXCEPTION("GrabLineEdit::keyPressEvent()");
 	}
 };
 
@@ -137,17 +154,25 @@ public:
 	}
 	void save()
 	{
-		op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
-		op->set(ClientOptions::LOGS, logs_path_dial->getPath());
-		op->set(ClientOptions::DV_STATUS, db_path_dial->getPath());
-		op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+		try
+		{
+			op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
+			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
+			op->set(ClientOptions::DV_STATUS, db_path_dial->getPath());
+			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+		}
+		CATCH_EXCEPTION("MainOptions::save()");
 	}
 	void load()
 	{
-		prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
-		logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
-		db_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
-		directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+		try
+		{
+			prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
+			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
+			db_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
+			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+		}
+		CATCH_EXCEPTION("MainOptions::load()");
 	}
 private:
 	MyPathEditor* directives_path_dial;
@@ -194,17 +219,25 @@ public:
 	}
 	void save()
 	{
-		op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
-		op->set(ClientOptions::DB_PATH, db_path_dial->getPath());
-		op->set(ClientOptions::DB_PORT, port_spinbox->value());
-		op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
+		try
+		{
+			op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
+			op->set(ClientOptions::DB_PATH, db_path_dial->getPath());
+			op->set(ClientOptions::DB_PORT, port_spinbox->value());
+			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
+		}
+		CATCH_EXCEPTION("DataBaseOptions::save()");
 	}
 	void load()
 	{
-		col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
-		port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
-		db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
-		app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());
+		try
+		{
+			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
+			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
+			db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
+			app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());
+		}
+		CATCH_EXCEPTION("DataBaseOptions::load()");
 	}
 private:
 	QLineEdit* col_name_edit;
@@ -241,24 +274,37 @@ public:
 	}
 	void save()
 	{
-		op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
-		op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+		try
+		{
+			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
+			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+		}
+		CATCH_EXCEPTION("NetOptions::save()");
 	}
 	void load()
 	{
-		first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
-		second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+		try
+		{
+			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
+			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+		}
+		CATCH_EXCEPTION("NetOptions::load()");
 	}
 private:
 	QLineEdit* first_srv_le;
 	QLineEdit* second_srv_le;
-	QLineEdit* NetOptions::createIPLineEdit(QString ip = "127.0.0.1")
+	QLineEdit* createIPLineEdit(QString ip = "127.0.0.1")
 	{
-		QLineEdit* line_edit = new QLineEdit();
-	    QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
-		line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
-		line_edit->setText(ip);
-		return line_edit;
+		try
+		{
+			QLineEdit* line_edit = new QLineEdit();
+			QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
+			line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
+			line_edit->setText(ip);
+			return line_edit;
+		}
+		CATCH_EXCEPTION("NetOptions::createIPLineEdit()");
+		return 0;
 	}
 };
 
@@ -289,15 +335,23 @@ public:
 	}	
 	void save()
 	{
-		op->set(ClientOptions::GR_OK_WORD_WRAP, word_wrap_chb->isChecked());
-		op->set(ClientOptions::GR_CONFIRM_MSG, confirm_msg_chb->isChecked());
-		op->set(ClientOptions::GR_RECENT_LIST_MAX, recent_list_sp->value());
+		try
+		{
+			op->set(ClientOptions::GR_OK_WORD_WRAP, word_wrap_chb->isChecked());
+			op->set(ClientOptions::GR_CONFIRM_MSG, confirm_msg_chb->isChecked());
+			op->set(ClientOptions::GR_RECENT_LIST_MAX, recent_list_sp->value());
+		}
+		CATCH_EXCEPTION("GraphicsOptions::save()");
 	}
 	void load()
 	{
-		word_wrap_chb->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
-		confirm_msg_chb->setChecked(op->get(ClientOptions::GR_CONFIRM_MSG).toBool());
-		recent_list_sp->setValue(op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt());
+		try
+		{
+			word_wrap_chb->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
+			confirm_msg_chb->setChecked(op->get(ClientOptions::GR_CONFIRM_MSG).toBool());
+			recent_list_sp->setValue(op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt());
+		}
+		CATCH_EXCEPTION("GraphicsOptions::load()");
 	}
 private:
 	QSpinBox* recent_list_sp;
@@ -336,38 +390,50 @@ public:
 	}	
 	void save()
 	{
-		op->set(ClientOptions::HK_EXE, exe_btn_hk->text());
-		op->set(ClientOptions::HK_ADD, add_btn_hk->text());
-		op->set(ClientOptions::HK_DEL, del_btn_hk->text());
-		op->set(ClientOptions::HK_SAVE, save_btn_hk->text());
-		op->set(ClientOptions::HK_LOAD, load_btn_hk->text());
-		op->set(ClientOptions::HK_CLEAR, clear_btn_hk->text());
-		op->set(ClientOptions::HK_DEBUG, debug_btn_hk->text());
-		op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
-		op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
-		op->set(ClientOptions::HK_CHANGE_LOG_TYPE, change_log_type_btn_hk->text());
+		try
+		{
+			op->set(ClientOptions::HK_EXE, exe_btn_hk->text());
+			op->set(ClientOptions::HK_ADD, add_btn_hk->text());
+			op->set(ClientOptions::HK_DEL, del_btn_hk->text());
+			op->set(ClientOptions::HK_SAVE, save_btn_hk->text());
+			op->set(ClientOptions::HK_LOAD, load_btn_hk->text());
+			op->set(ClientOptions::HK_CLEAR, clear_btn_hk->text());
+			op->set(ClientOptions::HK_DEBUG, debug_btn_hk->text());
+			op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
+			op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
+			op->set(ClientOptions::HK_CHANGE_LOG_TYPE, change_log_type_btn_hk->text());
+		}
+		CATCH_EXCEPTION("HotkeysOptions::save()");
 	}
 	void load()
 	{
-		exe_btn_hk->setText(op->get(ClientOptions::HK_EXE).toString());
-		add_btn_hk->setText(op->get(ClientOptions::HK_ADD).toString());
-		del_btn_hk->setText(op->get(ClientOptions::HK_DEL).toString());
-		save_btn_hk->setText(op->get(ClientOptions::HK_SAVE).toString());
-		load_btn_hk->setText(op->get(ClientOptions::HK_LOAD).toString());
-		clear_btn_hk->setText(op->get(ClientOptions::HK_CLEAR).toString());
-		debug_btn_hk->setText(op->get(ClientOptions::HK_DEBUG).toString());
-		check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
-		play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
-		change_log_type_btn_hk->setText(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
+		try
+		{
+			exe_btn_hk->setText(op->get(ClientOptions::HK_EXE).toString());
+			add_btn_hk->setText(op->get(ClientOptions::HK_ADD).toString());
+			del_btn_hk->setText(op->get(ClientOptions::HK_DEL).toString());
+			save_btn_hk->setText(op->get(ClientOptions::HK_SAVE).toString());
+			load_btn_hk->setText(op->get(ClientOptions::HK_LOAD).toString());
+			clear_btn_hk->setText(op->get(ClientOptions::HK_CLEAR).toString());
+			debug_btn_hk->setText(op->get(ClientOptions::HK_DEBUG).toString());
+			check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
+			play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
+			change_log_type_btn_hk->setText(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
+		}
+		CATCH_EXCEPTION("HotkeysOptions::load()");
 	}
 private:
 	QGridLayout* grid_layout;
 	void addHK(GrabLineEdit* btn_hk, int row, QString text = "")
 	{
-		grid_layout->addWidget(new QLabel(text), row, 0);
-		grid_layout->addWidget(btn_hk, row, 1);
-		grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 2);
-		grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 3);
+		try
+		{
+			grid_layout->addWidget(new QLabel(text), row, 0);
+			grid_layout->addWidget(btn_hk, row, 1);
+			grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 2);
+			grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 3);
+		}
+		CATCH_EXCEPTION("HotkeysOptions::addHK()");
 	}
 	GrabLineEdit* exe_btn_hk;
 	GrabLineEdit* add_btn_hk;
@@ -406,15 +472,23 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 
 void OptionsPage::saveAllOptions()
 {
-	for(int i = 0, end = tab_w->count(); i < end; ++i)
-		static_cast<MyOptions*>(tab_w->widget(i))->save();
+	try
+	{
+		for(int i = 0, end = tab_w->count(); i < end; ++i)
+			static_cast<MyOptions*>(tab_w->widget(i))->save();
 
-	emit hotkeysChanged();
+		emit hotkeysChanged();
+	}
+	CATCH_EXCEPTION("OptionsPage::saveAllOptions()");
 }
 
 void OptionsPage::updateAllOptions()
 {
-	for(int i = 0, end = tab_w->count(); i < end; ++i)
-		static_cast<MyOptions*>(tab_w->widget(i))->load();
+	try
+	{
+		for(int i = 0, end = tab_w->count(); i < end; ++i)
+			static_cast<MyOptions*>(tab_w->widget(i))->load();
+	}
+	CATCH_EXCEPTION("OptionsPage::updateAllOptions()");
 }
 

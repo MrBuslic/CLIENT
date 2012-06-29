@@ -50,7 +50,11 @@ public:
 	 */
 	void setPath(QString path)
 	{
-		line_edit->setText(path);
+		try
+		{
+			line_edit->setText(path);
+		}
+		CATCH_EXCEPTION("MyPathEditor::setPath()");
 	}
 	/**
 	 *	\brief Выдает путь
@@ -58,7 +62,12 @@ public:
 	 */
     QString getPath()
     {
-        return line_edit->text();
+		try
+		{
+			return line_edit->text();
+		}
+		CATCH_EXCEPTION("MyPathEditor::getPath()");
+		return "";
     }
 	/**
 	 *	\brief Задает фильтр на отображаемые в диалоге файлы

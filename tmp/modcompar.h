@@ -10,6 +10,7 @@
 
 #include <QtCore>
 #include <QtGui>
+#include "../logs/logs_model.h"
 /**
 *!\class ParamMask
 *	\brief Маска допустимых значений параметра
@@ -62,12 +63,16 @@ public:
 		matrix_params = QList<com_param*>();
 		dependence = -1;
 	}
-	/*~com_param()
+	~com_param()
 	{
-		if(matrix_params!= QList<com_param*>())
-			for (int i = 0, end = matrix_params.count(); i < end; ++i)
-				delete matrix_params[i];
-	}*/
+		try
+		{
+			if(matrix_params!= QList<com_param*>())
+				for (int i = 0, end = matrix_params.count(); i < end; ++i)
+					delete matrix_params[i];
+		}
+		CATCH_EXCEPTION("~com_param()");
+	}
 	///Индентификатор ключа
 	bool key;
 	///Имя параметра
@@ -109,9 +114,13 @@ public:
 	Command(){}
 	~Command()
 	{
-		if(params != QList<com_param*>())
-			for (int i = 0, end = params.count(); i < end; ++i)
-				delete params[i];
+		try
+		{
+			if(params != QList<com_param*>())
+				for (int i = 0, end = params.count(); i < end; ++i)
+					delete params[i];
+		}
+		CATCH_EXCEPTION("~Command()");
 	}
 	///Имя директивы
 	QString name;
@@ -133,13 +142,17 @@ public:
 	///Конструктор класса Module
 	~Module()
 	{
-		if(children != QList<Module*>())
-			for (int i = 0, end = children.count(); i < end; ++i)
-				delete children[i];
+		try
+		{
+			if(children != QList<Module*>())
+				for (int i = 0, end = children.count(); i < end; ++i)
+					delete children[i];
 
-		if(commands != QList<Command*>())
-			for (int i = 0, end = commands.count(); i < end; ++i)
-				delete commands[i];
+			if(commands != QList<Command*>())
+				for (int i = 0, end = commands.count(); i < end; ++i)
+					delete commands[i];
+		}
+		CATCH_EXCEPTION("~Module()");
 	}
 	///Список внутренних модулей
 	QList<Module*> children;

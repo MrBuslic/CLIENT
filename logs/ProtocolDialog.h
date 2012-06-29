@@ -86,7 +86,12 @@ public:
 	*/
 	QStandardItem* getStatusRootItem()
 	{
-		return status_model->invisibleRootItem();
+		try
+		{
+			return status_model->invisibleRootItem();
+		}	
+		CATCH_EXCEPTION("ComparePartWidget::getStatusRootItem()");
+		return 0;
 	}
 	/**
 	*	\brief Выдает указатель на дерево отображения состояний устройств

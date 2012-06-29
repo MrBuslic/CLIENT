@@ -1,25 +1,8 @@
 #include "myxmlreader.h"
+#include "../logs/logs_model.h"
+#include <atlbase.h> // Includes CComVariant and CComBSTR.
 #include <msxml6.h>
 #include <QtGui>
-#include <atlbase.h> // Includes CComVariant and CComBSTR.
-
-QString BitStrVal::getStrVal(int bit_val)
-{
-	if(!count)
-		return "";
-	QString str = vals.value(bit_val);
-	if(str.isEmpty())
-		str = "Недопустимое значение";
-	return QString("%1 = %2(%3)").arg(name.isEmpty() ? "отсутствует название ОК" : name).arg(bit_val).arg(str);
-}
-void BitStrVal::setVal(int bit_val, QString str)
-{
-	int tmp_size = QString::number(bit_val,2).count();
-	if(count < tmp_size)
-		count = tmp_size;
-	vals.insert(bit_val,str);
-}
-
 
 MyXMLReader::MyXMLReader()
 {
@@ -29,26 +12,27 @@ bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
 	try
 	{
-    if (fileName.isEmpty())
-        throw QString("Имя файла незадано!");
+		if (fileName.isEmpty())
+			throw std::exception("Имя файла незадано!");
 
-    QFile file(fileName);
-    if (!file.open(QFile::ReadOnly | QFile::Text))
-         throw QString("Невозможно открыть файл %1:\n%2.").arg(fileName).arg(file.errorString());
+		QFile file(fileName);
+		if (!file.open(QFile::ReadOnly | QFile::Text))
+			 throw std::exception(QString("Невозможно открыть файл %1:\n%2.")
+								  .arg(fileName).arg(file.errorString()).toStdString().c_str()
+								 );
 
-	QString err_str="";
-	if(!xmlValidate(fileName, err_str))
-		 throw err_str;
+		err_str="";
+		if(!xmlValidate(fileName, err_str))
+			throw std::exception(err_str.toStdString().c_str());
 
-    if (!read(&file))
-         throw QString("Ошибка при чтении файла %1:\n\n%2").arg(fileName).arg(errorString());
+		if (!read(&file))
+			 throw std::exception(QString("Ошибка при чтении файла %1:\n\n%2")
+									.arg(fileName).arg(errorString()).toStdString().c_str()
+								 );
+		return true;
 	}
-	catch(QString& err)
-	{
-		err_str = err;
-		return false;
-	}
-    return true;
+	CATCH_EXCEPTION("MyXMLReader::openFile()");
+    return false;
 }
 
 bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
@@ -75,7 +59,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 		{
 			spXMLDom->get_parseError(&spXMLErr);
 
-			long line =0, line_pos =0;
+			long line = 0, line_pos = 0;
 			spXMLErr->get_line(&line);
 			spXMLErr->get_linepos(&line_pos);
 
@@ -92,23 +76,25 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 			throw std::exception(tmp_str.toStdString().c_str());
 		}
 		::CoUninitialize();
+		return true;
 	}
-	catch(std::exception& exp)
-	{
-		err_str = exp.what();
-		return false;
-	}
-	return true;
+	CATCH_EXCEPTION("MyXMLReader::xmlValidate()");
+	return false;
 }
 
 bool MyXMLReader::read(QIODevice *device)
 {
-    xml.setDevice(device);
-    if (xml.readNextStartElement())
-        readXML();
-    else
-        xml.raiseError("Ошибка при чтении элемента!");
-    return !xml.error();
+	try
+	{
+		xml.setDevice(device);
+		if (xml.readNextStartElement())
+			readXML();
+		else
+			xml.raiseError("Ошибка при чтении элемента!");
+		return !xml.error();
+	}
+	CATCH_EXCEPTION("MyXMLReader::read()");
+	return false;
 }
 
 QList<Module*> MyXMLReader::getModules()
@@ -126,147 +112,175 @@ QString MyXMLReader::errorString() const
 
 void MyXMLReader::readXML()
 {
-    Q_ASSERT(xml.isStartElement());
-    while (!xml.atEnd())
-    {
-        xml.readNext();
-        if (xml.name() == "module" && xml.isStartElement())
-        {
-            Module* moduleFromRoot = new Module();
-            moduleFromRoot->name = xml.attributes().value("name").toString();
-			moduleFromRoot->path = moduleFromRoot->name;
-            readModule(moduleFromRoot);
-            modules.push_back(moduleFromRoot);
+	try
+	{
+		Q_ASSERT(xml.isStartElement());
+		while (!xml.atEnd())
+		{
+			xml.readNext();
+			if (xml.name() == "module" && xml.isStartElement())
+			{
+				Module* moduleFromRoot = new Module();
+				moduleFromRoot->name = xml.attributes().value("name").toString();
+				moduleFromRoot->path = moduleFromRoot->name;
+				readModule(moduleFromRoot);
+				modules.push_back(moduleFromRoot);
 
-        }
-    }
+			}
+		}
+	}
+	CATCH_EXCEPTION("MyXMLReader::readXML()");
 }
 
 void MyXMLReader::readModule(Module* module)
 {
-    while(!(xml.name()=="module" && xml.isEndElement()))
-    {
-        xml.readNext();
-        if(xml.name()=="module" && xml.isStartElement())
-        {
-            Module* tmp_module = new Module();
-            tmp_module->parent = module;
-            tmp_module->name = xml.attributes().value("name").toString();
-			tmp_module->path = QString(module->path+"/"+xml.attributes().value("name").toString());
-            readModule(tmp_module);
-            module->children.push_back(tmp_module);
-        }
-        else if(xml.name() == "command" && xml.isStartElement())
-        {
-            Command* command = new Command();
-            readCommand(command);
-            module->commands.push_back(command);
-        }
-    }
+	try
+	{
+		while(!(xml.name()=="module" && xml.isEndElement()))
+		{
+			xml.readNext();
+			if(xml.name()=="module" && xml.isStartElement())
+			{
+				Module* tmp_module = new Module();
+				tmp_module->parent = module;
+				tmp_module->name = xml.attributes().value("name").toString();
+				tmp_module->path = QString(module->path+"/"+xml.attributes().value("name").toString());
+				readModule(tmp_module);
+				module->children.push_back(tmp_module);
+			}
+			else if(xml.name() == "command" && xml.isStartElement())
+			{
+				Command* command = new Command();
+				readCommand(command);
+				module->commands.push_back(command);
+			}
+		}
+	}
+	CATCH_EXCEPTION("MyXMLReader::readModule()");
 }
 
 void MyXMLReader::readCommand(Command* command)
 {
-    command->name = xml.attributes().value("name").toString();
-	command->header = xml.attributes().value("header").toString();
-	com_map.insert(command->name,command->header);
-    while(!(xml.name()=="command" && xml.isEndElement()))
-    {
-        xml.readNext();
-        if(xml.name() == "param" && xml.isStartElement())
-        {
-            com_param* param = new com_param;
-            readParam(param,"param");
-            command->params.push_back(param);
-        }
-    }
-
+	try
+	{
+		command->name = xml.attributes().value("name").toString();
+		command->header = xml.attributes().value("header").toString();
+		com_map.insert(command->name,command->header);
+		while(!(xml.name()=="command" && xml.isEndElement()))
+		{
+			xml.readNext();
+			if(xml.name() == "param" && xml.isStartElement())
+			{
+				com_param* param = new com_param;
+				readParam(param,"param");
+				command->params.push_back(param);
+			}
+		}
+	}
+	CATCH_EXCEPTION("MyXMLReader::readCommand()");
 }
 void MyXMLReader::readParamMask(com_param* param, QString _name)
 {
-	QString key = xml.attributes().value("key").toString();
-	param->dependence = xml.attributes().value("dependence").toString().toInt();
-	QList<ParamMask*> mask_param_list;
-	while(!(xml.name()==_name && xml.isEndElement()))
-    {
-		xml.readNext();
-		if(xml.name() == "row" && xml.isStartElement())
+	try
+	{
+		QString key = xml.attributes().value("key").toString();
+		param->dependence = xml.attributes().value("dependence").toString().toInt();
+		QList<ParamMask*> mask_param_list;
+		while(!(xml.name()==_name && xml.isEndElement()))
 		{
-			QString inp_mask = xml.attributes().value("inputmask").toString();
-			QString valid = xml.attributes().value("validator").toString();
-			QString desc = xml.attributes().value("description").toString();
-			mask_param_list.push_back(new ParamMask(inp_mask,valid,desc,xml.readElementText()));
+			xml.readNext();
+			if(xml.name() == "row" && xml.isStartElement())
+			{
+				QString inp_mask = xml.attributes().value("inputmask").toString();
+				QString valid = xml.attributes().value("validator").toString();
+				QString desc = xml.attributes().value("description").toString();
+				mask_param_list.push_back(new ParamMask(inp_mask,valid,desc,xml.readElementText()));
+			}
 		}
+		param->mask.insert(key, mask_param_list);
 	}
-	param->mask.insert(key,mask_param_list);
+	CATCH_EXCEPTION("MyXMLReader::readParamMask()");
 }
 
 void MyXMLReader::readParamData(com_param* param, QString _name)
 {
-	while(!(xml.name()==_name && xml.isEndElement()))
-    {
-        xml.readNext();
-        if(xml.name() == "value" && xml.isStartElement())
-            param->fix_values.push_back(xml.readElementText());
-		if(xml.name() == "default" && xml.isStartElement())
-            param->default_value=xml.readElementText();
-		if(xml.name() == "limit" && xml.isStartElement())
+	try
+	{
+		while(!(xml.name()==_name && xml.isEndElement()))
 		{
-			param->left_include = !xml.attributes().hasAttribute("l_except");
-			param->right_include = !xml.attributes().hasAttribute("r_except");
+			xml.readNext();
+			if(xml.name() == "value" && xml.isStartElement())
+				param->fix_values.push_back(xml.readElementText());
+			if(xml.name() == "default" && xml.isStartElement())
+				param->default_value=xml.readElementText();
+			if(xml.name() == "limit" && xml.isStartElement())
+			{
+				param->left_include = !xml.attributes().hasAttribute("l_except");
+				param->right_include = !xml.attributes().hasAttribute("r_except");
 			
-			param->leftlimit = xml.attributes().value("left").toString();
-			param->rightlimit = xml.attributes().value("right").toString();
-			param->step = xml.attributes().value("step").toString();
+				param->leftlimit = xml.attributes().value("left").toString();
+				param->rightlimit = xml.attributes().value("right").toString();
+				param->step = xml.attributes().value("step").toString();
+			}
+			if(xml.name() == "param_mask" && xml.isStartElement())
+				readParamMask(param,"param_mask");
+			if(xml.name() == "matrix_param" && xml.isStartElement())
+			{
+				com_param* matrix_param = new com_param;
+				readParam(matrix_param,"matrix_param");
+				param->matrix_params.push_back(matrix_param);
+			}
 		}
-		if(xml.name() == "param_mask" && xml.isStartElement())
-			readParamMask(param,"param_mask");
-		if(xml.name() == "matrix_param" && xml.isStartElement())
-		{
-			com_param* matrix_param = new com_param;
-			readParam(matrix_param,"matrix_param");
-			param->matrix_params.push_back(matrix_param);
-		}
-    }
+	}
+	CATCH_EXCEPTION("MyXMLReader::readParamData()");
 }
 void MyXMLReader::readParam(com_param* param,QString typeName)
 {
-    param->name = xml.attributes().value("name").toString();
-    param->param_type = xml.attributes().value("type").toString();
-	param->description = xml.attributes().value("description").toString();
-	if(typeName == "matrix_param")
-		param->key = xml.attributes().hasAttribute("key");
-    readParamData(param,typeName);
+	try
+	{
+		param->name = xml.attributes().value("name").toString();
+		param->param_type = xml.attributes().value("type").toString();
+		param->description = xml.attributes().value("description").toString();
+		if(typeName == "matrix_param")
+			param->key = xml.attributes().hasAttribute("key");
+		readParamData(param,typeName);
+	}
+	CATCH_EXCEPTION("MyXMLReader::readParam()");
 }
 
 QMap<QString,QString> MyXMLReader::getCommands()
 {
 	return com_map;
 }
+
 bool IndicatorsReader::read(QString fileName)
 {
-	QFile file(fileName);
-	if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
+	try
 	{
-		xml.setDevice(&file);
-		while (!xml.atEnd())
+		QFile file(fileName);
+		if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 		{
-			xml.readNext();
-			if (xml.name() == "indicator" && xml.isStartElement())
+			xml.setDevice(&file);
+			while (!xml.atEnd())
 			{
-				QStringList functions;
-				QString name = xml.attributes().value("name").toString();	
-				functions.push_back(xml.attributes().value("head").toString());
-				QString set_func_head = xml.readElementText();
-				if(set_func_head!="")
-					functions.push_back(set_func_head);
-				indicators.insert(name,functions);
+				xml.readNext();
+				if (xml.name() == "indicator" && xml.isStartElement())
+				{
+					QStringList functions;
+					QString name = xml.attributes().value("name").toString();	
+					functions.push_back(xml.attributes().value("head").toString());
+					QString set_func_head = xml.readElementText();
+					if(set_func_head!="")
+						functions.push_back(set_func_head);
+					indicators.insert(name,functions);
+				}
 			}
+			file.close();
+			return !xml.error();
 		}
 		file.close();
-		return !xml.error();
 	}
-	file.close();
+	CATCH_EXCEPTION("IndicatorsReader::read()");
 	return false;
 }
 DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
@@ -277,49 +291,57 @@ DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
 }
 bool DeviceMsgReader::read(QString fileName)
 {
-	QFile file(fileName);
-	if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
+	try
 	{
-		xml.setDevice(&file);
-		while (!xml.atEnd())
+		QFile file(fileName);
+		if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 		{
-			xml.readNext();
-			if (xml.name() == tag_names[0] && xml.isStartElement())//Цикл по устройствам
-				readTag(0);
+			xml.setDevice(&file);
+			while (!xml.atEnd())
+			{
+				xml.readNext();
+				if (xml.name() == tag_names[0] && xml.isStartElement())//Цикл по устройствам
+					readTag(0);
+			}
+			return !xml.error();
 		}
-		return !xml.error();
 	}
+	CATCH_EXCEPTION("DeviceMsgReader::read()");
 	return false;
 }
 
 
 void DeviceMsgReader::readTag(int parent_ind)
 {
-	int tmp_num = xml.attributes().value("num").toString().toInt();
-	if(parent_ind < indexes_count)
-		indexes[parent_ind] = tmp_num;
-
-	if(parent_ind == indexes_count)
-		devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString()));
-
-	while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
+	try
 	{
-		xml.readNext();
-		if ((xml.name() == tag_names[parent_ind + 1]) && xml.isStartElement())
-		{					
-			if(parent_ind==indexes_count)
-			{
-				if (xml.name() == tag_names[parent_ind + 1] && xml.isStartElement())
-				{
-					int bit_num = xml.attributes().value("val").toString().toInt(0, 16);
-					devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num, xml.readElementText());
-				}
-			}
-			else
-				readTag(parent_ind + 1);
-		}
+		int tmp_num = xml.attributes().value("num").toString().toInt();
+		if(parent_ind < indexes_count)
+			indexes[parent_ind] = tmp_num;
 
+		if(parent_ind == indexes_count)
+			devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString()));
+
+		while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
+		{
+			xml.readNext();
+			if ((xml.name() == tag_names[parent_ind + 1]) && xml.isStartElement())
+			{					
+				if(parent_ind==indexes_count)
+				{
+					if (xml.name() == tag_names[parent_ind + 1] && xml.isStartElement())
+					{
+						int bit_num = xml.attributes().value("val").toString().toInt(0, 16);
+						devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num, xml.readElementText());
+					}
+				}
+				else
+					readTag(parent_ind + 1);
+			}
+
+		}
 	}
+	CATCH_EXCEPTION("DeviceMsgReader::readTag()");
 }
 
 

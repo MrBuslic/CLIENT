@@ -34,6 +34,13 @@ private	:
 protected:
 	void closeEvent(QCloseEvent *event);
 signals:
+	/*
+	* \brief Сигнал закрытия диалоговых окон: ввода данных и множественного выбора
+	*/
+	void closeUserDialogs();
+	/*
+	* \brief Сигнал закрытия файлов редактора
+	*/
 	void closeEditorFiles(bool& flag);
 	/*
 	* \brief Сигнал обновления архивов
@@ -72,6 +79,9 @@ public slots:
 	*	\param parent - родительский графический объект
 	*/
 	void changeToastMsgParent(QWidget* _parent);
+	/**
+	*	\brief Установление активного состояния в графический объект выбора страницы
+	*/
 	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
 	/**
 	*	\brief Зажать кнопку аварийной остановки

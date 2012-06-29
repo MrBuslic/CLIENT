@@ -7,6 +7,7 @@
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
 #include "../client_options.h"
+#include "../logs/logwidget_ui.h"
 /**
  *!\class EditorPage_ui
  *	\brief Реализация интерфейса пользователя страницы редактора
@@ -19,12 +20,18 @@ public:
 	///Конструктор класса EditorPage_ui
 	EditorPage_ui(QWidget *parent = 0);
 	/**
-	 *	\brief Настройка графического интерфейса
+	 *	\brief Настройка графического и
+нтерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
 	 */
 	void setUpDialog(const ClientOptions* options);
 private:
+	///Окно упраления списком сообщений
+	LogWindow* log_w;
+	///Список сообщений
+	LogView *log_view;
+	///Настройки программы
 	const ClientOptions* op;
 	///Главное окно
 	QWidget* host_widget;
@@ -99,6 +106,8 @@ private:
 	QAction *execAct;
 	///Операция отладки файла
 	QAction *debugAct;
+	///Операция прерывания исполнения файла
+	QAction *stopAct;
 	///Гарфический элемент со вкладками графических элементов
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора

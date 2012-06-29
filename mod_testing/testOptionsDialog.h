@@ -22,82 +22,107 @@ public:
 	typedef QHash<QString, ModuleT> MODULE_LIST;
 	void refreshTree(int _full)
 	{
-		full = _full;
+		try
+		{
+			full = _full;
 
-		ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
-		RestoreModules();
-		setTreeStates();
-		if(full)
-		{
-			ui.checkButton->show();
-			ui.uncheckButton->show();
-		}else
-		{
-			ui.checkButton->hide();
-			ui.uncheckButton->hide();
+			ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
+			RestoreModules();
+			setTreeStates();
+			if(full)
+			{
+				ui.checkButton->show();
+				ui.uncheckButton->show();
+			}else
+			{
+				ui.checkButton->hide();
+				ui.uncheckButton->hide();
+			}
 		}
+		CATCH_EXCEPTION("testOptionsDialog::refreshTree()");
 	}
 	void QHashToQVariantList(const QHash <QString, QString>& _hash, QVariantList& m_list)
 	{
-		for (QHash <QString, QString>::const_iterator itr2=_hash.begin(); itr2!= _hash.end(); itr2++)
+		try
 		{
-			QStringList tmp_list;
-			tmp_list.append(itr2.key());
-			tmp_list.append(itr2.value());
-			m_list.append(tmp_list);
+			for (QHash <QString, QString>::const_iterator itr2=_hash.begin(); itr2!= _hash.end(); itr2++)
+			{
+				QStringList tmp_list;
+				tmp_list.append(itr2.key());
+				tmp_list.append(itr2.value());
+				m_list.append(tmp_list);
+			}
 		}
+		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const QHash <QString, QString>& _hash, QVariantList& m_list)");
 	}
 	void QHashToQVariantList(const DEP_LIST& m_map, QVariantList& v_list)
 	{
-		v_list.clear();
-		for(DEP_LIST::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+		try
 		{
-			QVariantList m_list;
-			m_list.append(itr.key());
+			v_list.clear();
+			for(DEP_LIST::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+			{
+				QVariantList m_list;
+				m_list.append(itr.key());
 
-			QHashToQVariantList(itr.value(), m_list);
+				QHashToQVariantList(itr.value(), m_list);
 
-			v_list.push_back(m_list);
+				v_list.push_back(m_list);
+			}
 		}
+		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const DEP_LIST& m_map, QVariantList& v_list)");
 	}
 	void QHashToQVariantList(const MODULE_LIST& m_list, QVariantList& v_list)
 	{
-		v_list.clear();
-		for(MODULE_LIST::const_iterator itr = m_list.begin(); itr != m_list.end(); itr++)
+		try
 		{
-			QVariantList tmp_list;
-			tmp_list.push_back(itr.key());
-			QVariantList h_list;
-			QHashToQVariantList(itr.value().assigned_modules, h_list);
-			tmp_list.push_back(QVariant(h_list));
+			v_list.clear();
+			for(MODULE_LIST::const_iterator itr = m_list.begin(); itr != m_list.end(); itr++)
+			{
+				QVariantList tmp_list;
+				tmp_list.push_back(itr.key());
+				QVariantList h_list;
+				QHashToQVariantList(itr.value().assigned_modules, h_list);
+				tmp_list.push_back(QVariant(h_list));
 
-			v_list.push_back(QVariant(tmp_list));
+				v_list.push_back(QVariant(tmp_list));
+			}
 		}
+		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const MODULE_LIST& m_list, QVariantList& v_list)");
 	}
 	int QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)
 	{
-		int count = 0;
-		v_list.clear();
-		for(QHash<QString, QStringList>::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+		try
 		{
-			QVariantList m_list;
-			m_list.append(itr.key());
+			int count = 0;
+			v_list.clear();
+			for(QHash<QString, QStringList>::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+			{
+				QVariantList m_list;
+				m_list.append(itr.key());
 
-			count += itr.value().count();
-			m_list.append(itr.value());
+				count += itr.value().count();
+				m_list.append(itr.value());
 
-			v_list.push_back(m_list);
+				v_list.push_back(m_list);
+			}
+			return count;
 		}
-		return count;
+		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)");
+		return 0;
 	}
 
 	void QVariantListToQHash(const QVariantList& v_list, QHash <QString, QString>& _hash)
 	{
-		for(QVariantList::const_iterator itr = v_list.begin(); itr!= v_list.end(); itr++)
+		try
 		{
-			QStringList tmp_list = itr->toStringList();
-			_hash[tmp_list.at(0)] = tmp_list.at(1);
+			for(QVariantList::const_iterator itr = v_list.begin(); itr!= v_list.end(); itr++)
+			{
+				QStringList tmp_list = itr->toStringList();
+				_hash[tmp_list.at(0)] = tmp_list.at(1);
+			}
 		}
+		CATCH_EXCEPTION("testOptionsDialog::QVariantListToQHash()");
 	}
 
 
@@ -132,13 +157,18 @@ public:
 	void loadDepModules();
 	bool needToAssign()
 	{
-		bool flag = false;
-		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!=modules_list.end();itr++)
+		try
 		{
-			if(flag = (itr.value().dep_list.count() != 0))
-				break;
+			bool flag = false;
+			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!=modules_list.end();itr++)
+			{
+				if(flag = (itr.value().dep_list.count() != 0))
+					break;
+			}
+			return flag;
 		}
-		return flag;
+		CATCH_EXCEPTION("testOptionsDialog::needToAssign()");
+		return false;
 	}
 	void depChanged(QString _module, QString _device, QString _option, bool added);
 private:
@@ -160,58 +190,67 @@ public slots:
 	 */
 	void SaveModules()
 	{
-		tmp_opt_modules = cur_opt_modules;
-		dep_settings->clear();
-
-		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+		try
 		{
-			itr.value().tmp_dep_list = itr.value().dep_list;
-			itr.value().tmp_assigned_modules = itr.value().assigned_modules;
-			QVariantList tmp_list;
-			QHashToQVariantList(itr.value().assigned_modules, tmp_list);
-			dep_settings->setValue(itr.key(), tmp_list);
-		}
-		
-		dep_settings->sync();
+			tmp_opt_modules = cur_opt_modules;
+			dep_settings->clear();
 
-		accept();
+			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+			{
+				itr.value().tmp_dep_list = itr.value().dep_list;
+				itr.value().tmp_assigned_modules = itr.value().assigned_modules;
+				QVariantList tmp_list;
+				QHashToQVariantList(itr.value().assigned_modules, tmp_list);
+				dep_settings->setValue(itr.key(), tmp_list);
+			}
+		
+			dep_settings->sync();
+
+			accept();
+		}
+		CATCH_EXCEPTION("testOptionsDialog::SaveModules()");
+		reject();
 	}
 	/**
 	 *	\brief Восстановление списка выбранных пользователем модулей и устройств
 	 */
 	void RestoreModules()
 	{
-		if(tmp_opt_modules.count()==0)
-			return;
+		try
+		{
+			if(tmp_opt_modules.count()==0)
+				return;
 		
-		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
-		{
-			itr.value().dep_list = itr.value().tmp_dep_list;
-			itr.value().assigned_modules = itr.value().tmp_assigned_modules;
-			for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
+			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 			{
-				dev_itr->still_wanted_list = dev_itr->wanted_list;
-			}
-		}
-		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
-		for(int i = 0; i < root->childCount(); i++)
-		{
-			QTreeWidgetItem* item = root->child(i);
-			int active_items = item->childCount();
-			for(int j = 0; j < item->childCount(); j++)
-			{
-				if(!modules_list[item->text(0)].device_list[item->child(j)->text(0)].wanted_list.isEmpty())
+				itr.value().dep_list = itr.value().tmp_dep_list;
+				itr.value().assigned_modules = itr.value().tmp_assigned_modules;
+				for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
 				{
-					item->child(j)->setDisabled(true);
-					--active_items;
+					dev_itr->still_wanted_list = dev_itr->wanted_list;
 				}
 			}
-			if(!active_items)
-				item->setDisabled(true);
-		}
-		cur_opt_modules = tmp_opt_modules;
+			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
+			for(int i = 0; i < root->childCount(); i++)
+			{
+				QTreeWidgetItem* item = root->child(i);
+				int active_items = item->childCount();
+				for(int j = 0; j < item->childCount(); j++)
+				{
+					if(!modules_list[item->text(0)].device_list[item->child(j)->text(0)].wanted_list.isEmpty())
+					{
+						item->child(j)->setDisabled(true);
+						--active_items;
+					}
+				}
+				if(!active_items)
+					item->setDisabled(true);
+			}
+			cur_opt_modules = tmp_opt_modules;
 
-		setTreeStates();
+			setTreeStates();
+		}
+		CATCH_EXCEPTION("testOptionsDialog::RestoreModules()");
 	}
 
 
@@ -269,9 +308,14 @@ public:
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
                           const QModelIndex &index) const
 	{
-		QComboBox *editor = new QComboBox(parent);
-		editor->setToolTip("Выберите значение из списка");
-		return editor;
+		try
+		{
+			QComboBox *editor = new QComboBox(parent);
+			editor->setToolTip("Выберите значение из списка");
+			return editor;
+		}
+		CATCH_EXCEPTION("ComboDelegate::createEditor()");
+		return 0;
 	}
 	/**
 	*	\brief Функция задания исходных данных редактору
@@ -280,14 +324,18 @@ public:
 	*/
     void setEditorData(QWidget *editor, const QModelIndex &index) const
 	{	
-		QComboBox *combobox = static_cast<QComboBox*>(editor);
+		try
+		{
+			QComboBox *combobox = static_cast<QComboBox*>(editor);
 			
-		QStringList &tmp_list = modules_list[index.parent().data().toString()].dep_list;
-		combobox->insertItem(0, index.data().toString());
-		combobox->insertItems(0,tmp_list);
-		if (index.data().toString().compare("Не задано"))
-			combobox->insertItem(tmp_list.count()+1,"Не задано");
-		combobox->setCurrentIndex(combobox->findText(index.data().toString()));
+			QStringList &tmp_list = modules_list[index.parent().data().toString()].dep_list;
+			combobox->insertItem(0, index.data().toString());
+			combobox->insertItems(0,tmp_list);
+			if (index.data().toString().compare("Не задано"))
+				combobox->insertItem(tmp_list.count()+1,"Не задано");
+			combobox->setCurrentIndex(combobox->findText(index.data().toString()));
+		}
+		CATCH_EXCEPTION("ComboDelegate::setEditorData()");
 	}
 	/**
 	*	\brief Функция передачи данных в модель
@@ -298,21 +346,24 @@ public:
     void setModelData(QWidget *editor, QAbstractItemModel *model,
                       const QModelIndex &index) const
 	{
-		QComboBox* combobox = static_cast<QComboBox*>(editor);
-		if (index.data().toString().compare("Не задано"))
+		try
 		{
-			modules_list[index.parent().data().toString()].dep_list.push_back(index.data().toString());
-			dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), index.data().toString(), false);
+			QComboBox* combobox = static_cast<QComboBox*>(editor);
+			if (index.data().toString().compare("Не задано"))
+			{
+				modules_list[index.parent().data().toString()].dep_list.push_back(index.data().toString());
+				dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), index.data().toString(), false);
+			}
+
+			if (combobox->currentText().compare("Не задано"))
+			{
+				modules_list[index.parent().data().toString()].dep_list.removeOne(combobox->currentText());
+				dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), combobox->currentText(), true);
+			}
+
+			model->setData(index,combobox->currentText(),Qt::EditRole);
 		}
-
-		if (combobox->currentText().compare("Не задано"))
-		{
-			modules_list[index.parent().data().toString()].dep_list.removeOne(combobox->currentText());
-			dialog_parent->depChanged(index.parent().data().toString(), index.sibling(index.row(), 0).data().toString(), combobox->currentText(), true);
-		}
-
-		model->setData(index,combobox->currentText(),Qt::EditRole);
-
+		CATCH_EXCEPTION("ComboDelegate::setModelData()");
 	}
 	/**
 	*	\brief Функция стилевого отображения
@@ -323,10 +374,14 @@ public:
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const
 	{
-		QComboBox *combobox = static_cast<QComboBox*>(editor);
-		combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-		combobox->setMinimumWidth(option.rect.width());
-		editor->setGeometry(option.rect);
+		try
+		{
+			QComboBox *combobox = static_cast<QComboBox*>(editor);
+			combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+			combobox->setMinimumWidth(option.rect.width());
+			editor->setGeometry(option.rect);
+		}
+		CATCH_EXCEPTION("ComboDelegate::updateEditorGeometry()");
 	}
 private:
 	testOptionsDialog::MODULE_LIST &modules_list;

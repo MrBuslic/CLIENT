@@ -30,30 +30,41 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 
 void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previous)
 {
-    if (!current)
-        current = previous;
+	try
+	{
+		if (!current)
+			current = previous;
 	
-	ui.SetPage(current);
-	if(current->text()==ui.getPageName(confdlg_ui::DIALOG_PAGE))
-		emit focusToTree();
-	if(current->text()==ui.getPageName(confdlg_ui::AUTO_PAGE))
-		emit updateTree();
-	if(current->text()==ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
-		emit updateArchiveList();
-	if(current->text()==ui.getPageName(confdlg_ui::OPTIONS_PAGE))
-		emit updateOptions();
+		ui.SetPage(current);
+		if(current->text() == ui.getPageName(confdlg_ui::DIALOG_PAGE))
+			emit focusToTree();
+
+		if(current->text() == ui.getPageName(confdlg_ui::AUTO_PAGE))
+			emit updateTree();
+
+		if(current->text() == ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
+			emit updateArchiveList();
+
+		if(current->text() == ui.getPageName(confdlg_ui::OPTIONS_PAGE))
+			emit updateOptions();
+	}
+	CATCH_EXCEPTION("ConfigDialog::changePage()");
 }
 
 void ConfigDialog::changeMode(bool isAM)
 {
-	QString text;
-	if(!isAM)
+	try
 	{
-		emit retBtnStatus(true);
-		instruments::changeModeMsg("Переход в диалоговый режим");
+		QString text;
+		if(!isAM)
+		{
+			emit retBtnStatus(true);
+			instruments::changeModeMsg("Переход в диалоговый режим");
+		}
+		ui.setAutoPageEnable(isAM);
+		ui.goToPage(isAM ? confdlg_ui::AUTO_PAGE : confdlg_ui::DIALOG_PAGE);
 	}
-	ui.setAutoPageEnable(isAM);
-	ui.goToPage(isAM ? confdlg_ui::AUTO_PAGE :confdlg_ui::DIALOG_PAGE);
+	CATCH_EXCEPTION("ConfigDialog::changeMode()");
 }
 
 void ConfigDialog::toPage(int page_ind)
@@ -63,25 +74,31 @@ void ConfigDialog::toPage(int page_ind)
 
 void ConfigDialog::initTest()
 {
-	//ITCObject::Instance().updateModuleList();
-	//WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
-	init_dialog iniDlg;
-	iniDlg.hideInitBtn();
-	iniDlg.exec();
-	ITCObject::Instance().getModulesStatus();
+	try
+	{
+		init_dialog iniDlg;
+		iniDlg.hideInitBtn();
+		iniDlg.exec();
+		ITCObject::Instance().getModulesStatus();
+	}
+	CATCH_EXCEPTION("ConfigDialog::initTest()");
 }
 
 void ConfigDialog::emergency_btn_pressed()
 {
-	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
-	QApplication::processEvents();
+	try
+	{
+		ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
+		QApplication::processEvents();
 
-	bool confirm_msg = true;
-	if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
-		return;
+		bool confirm_msg = true;
+		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
+			return;
 
-	ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()",QVariantList(),QStringList(),true);
-	ITCObject::Instance().getMainExecThread()->exe();
+		ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()", QVariantList(), QStringList(), true);
+		ITCObject::Instance().getMainExecThread()->exe();
+	}
+	CATCH_EXCEPTION("ConfigDialog::emergency_btn_pressed()");
 }
 
 void ConfigDialog::emergency_btn_released()
@@ -98,8 +115,12 @@ void ConfigDialog::closeEvent(QCloseEvent *event)
 
 void ConfigDialog::showToastMsg(QString device, QString state)
 {
-	MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
-	mtm->startShow(device, state);
+	try
+	{
+		MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
+		mtm->startShow(device, state);
+	}
+	CATCH_EXCEPTION("ConfigDialog::showToastMsg()");
 }
 void ConfigDialog::changeToastMsgParent(QWidget* _parent)
 {

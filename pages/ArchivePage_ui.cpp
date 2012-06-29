@@ -56,28 +56,32 @@ void ArchivePage_ui::setUpDialog()
 }
 void ArchivePage_ui::updateFilesTree()
 {
-	QString in_path = main_tree->currentIndex().data(InPathRole).toString();
-	QString name = main_tree->currentIndex().data(Qt::DisplayRole).toString();
+	try
+	{
+		QString in_path = main_tree->currentIndex().data(InPathRole).toString();
+		QString name = main_tree->currentIndex().data(Qt::DisplayRole).toString();
 
-	main_tree_model->clear();
-	foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles())
-	{
-		QStringList path_list;
-		if(!f_info.internalPath.isEmpty())
-			path_list = f_info.internalPath.split('/');
-		appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)));
-	}
-	if(!name.isEmpty())
-	{
-		QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), in_path, name);
-		if(item == NULL)
-			prot_list_model->clear();
-		else
+		main_tree_model->clear();
+		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles())
 		{
-			main_tree->setCurrentIndex(item->index());
-			updateFilesList(item->text(), in_path);
+			QStringList path_list;
+			if(!f_info.internalPath.isEmpty())
+				path_list = f_info.internalPath.split('/');
+			appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)));
+		}
+		if(!name.isEmpty())
+		{
+			QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), in_path, name);
+			if(item == NULL)
+				prot_list_model->clear();
+			else
+			{
+				main_tree->setCurrentIndex(item->index());
+				updateFilesList(item->text(), in_path);
+			}
 		}
 	}
+	CATCH_EXCEPTION("ArchivePage_ui::updateFilesTree()");
 }
 void ArchivePage_ui::appendPathToTree(QStringList path_list)
 {
@@ -85,54 +89,66 @@ void ArchivePage_ui::appendPathToTree(QStringList path_list)
 }
 void ArchivePage_ui::appendFileToList(QString in_path, QString fileName)
 {
-	QString tree_path = main_tree->currentIndex().data(InPathRole).toString();
-	if(tree_path != in_path)
-		return;
-	addItemToProtocolList(fileName);
-	prot_list_model->sort(0, Qt::DescendingOrder);
+	try
+	{
+		QString tree_path = main_tree->currentIndex().data(InPathRole).toString();
+		if(tree_path == in_path)
+		{
+			addItemToProtocolList(fileName);
+			prot_list_model->sort(0, Qt::DescendingOrder);
+		}
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::appendFileToList()");
 }
 
 void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 {
-	prot_list_model->clear();
-	foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path)))
-		addItemToProtocolList(f_info.fileName);
-	prot_list_model->sort(0, Qt::DescendingOrder);
+	try
+	{
+		prot_list_model->clear();
+		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path)))
+			addItemToProtocolList(f_info.fileName);
+		prot_list_model->sort(0, Qt::DescendingOrder);
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::updateFilesList()");
 }
 
 
 void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path)
 {
-	QString itemName = internalPath.takeFirst();
-	for(int i = 0; i < parentItem->rowCount(); ++i)
+	try
 	{
-		QStandardItem* item = parentItem->child(i,0);
-		if((item->text() == itemName) && !internalPath.count())
-			createTreeProcessInternalPath(internalPath, item, in_path);
-	}
+		QString itemName = internalPath.takeFirst();
+		for(int i = 0; i < parentItem->rowCount(); ++i)
+		{
+			QStandardItem* item = parentItem->child(i,0);
+			if((item->text() == itemName) && !internalPath.count())
+				createTreeProcessInternalPath(internalPath, item, in_path);
+		}
 	
-	QStandardItem* item = new QStandardItem(itemName);
-	item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-	if((parentItem ==  main_tree_model->invisibleRootItem()) && in_path.contains('/'))
-		parentItem->setChild(0,item);
-	else
-		parentItem->appendRow(item);
+		QStandardItem* item = new QStandardItem(itemName);
+		item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+		if((parentItem ==  main_tree_model->invisibleRootItem()) && in_path.contains('/'))
+			parentItem->setChild(0,item);
+		else
+			parentItem->appendRow(item);
 
 
-	if(internalPath.isEmpty())
-	{
+		if(internalPath.isEmpty())
+		{
 		
-		item->setData(JSFILE, Qt::UserRole);
-		item->setIcon(QIcon(":/images/jsfile.png"));
-		item->setData(in_path.contains('/') ? in_path.left(in_path.lastIndexOf('/')) : "", InPathRole);
+			item->setData(JSFILE, Qt::UserRole);
+			item->setIcon(QIcon(":/images/jsfile.png"));
+			item->setData(in_path.contains('/') ? in_path.left(in_path.lastIndexOf('/')) : "", InPathRole);
+		}
+		else
+		{
+			item->setData(DIR, Qt::UserRole);
+			item->setIcon(QIcon(":/images/archive.PNG"));
+			createTreeProcessInternalPath(internalPath, item, in_path);
+		}
 	}
-	else
-	{
-		item->setData(DIR, Qt::UserRole);
-		item->setIcon(QIcon(":/images/archive.PNG"));
-		createTreeProcessInternalPath(internalPath, item, in_path);
-	}
-
+	CATCH_EXCEPTION("ArchivePage_ui::createTreeProcessInternalPath()");
 }
 void ArchivePage_ui::filterProtList(QDateTime startDT,QDateTime endDT)
 {
@@ -141,15 +157,19 @@ void ArchivePage_ui::filterProtList(QDateTime startDT,QDateTime endDT)
 
 void ArchivePage_ui::addItemToProtocolList(QString protocolFile)
 {
-	QStandardItem* tmp_item = new QStandardItem();
+	try
+	{
+		QStandardItem* tmp_item = new QStandardItem();
 
-	protocolFile.chop(4);
+		protocolFile.chop(4);
 
-	tmp_item->setText(protocolFile.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile)));
-	tmp_item->setIcon(QIcon(":/images/journal.gif"));
-	tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+		tmp_item->setText(protocolFile.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile)));
+		tmp_item->setIcon(QIcon(":/images/journal.gif"));
+		tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 
-	prot_list_model->appendRow(tmp_item);
+		prot_list_model->appendRow(tmp_item);
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::addItemToProtocolList()");
 }
 
 void ArchivePage_ui::renewProtListWithName(QString name)
@@ -160,23 +180,32 @@ void ArchivePage_ui::renewProtListWithName(QString name)
 
 QStringList ArchivePage_ui::getCurrentProtocols()
 {
-	QStringList ret_list;
+	try
+	{
+		QStringList ret_list;
 
-	for(int i = 0; i < prot_list_model->rowCount(); ++i)
-		ret_list.push_back(prot_list_model->index(i,0).data().toString());
+		for(int i = 0, end = prot_list_model->rowCount(); i < end; ++i)
+			ret_list.push_back(prot_list_model->index(i, 0).data().toString());
 	
-	return ret_list;
+		return ret_list;
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::getCurrentProtocols()");
+	return QStringList();
 }
 
 QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString in_path, QString name)
 {
-	if(item->data(InPathRole).toString() == in_path && item->text() == name)
-		return item;
-	for(int i = 0; i < item->rowCount(); ++i)
+	try
 	{
-		QStandardItem* tmp_item = findProtocolInTree(item->child(i,0), in_path, name);
-		if(tmp_item != NULL)
-			return tmp_item;
+		if(item->data(InPathRole).toString() == in_path && item->text() == name)
+			return item;
+		for(int i = 0, end = item->rowCount(); i < item->rowCount(); ++i)
+		{
+			QStandardItem* tmp_item = findProtocolInTree(item->child(i,0), in_path, name);
+			if(tmp_item != NULL)
+				return tmp_item;
+		}
 	}
+	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
 	return NULL;
 }

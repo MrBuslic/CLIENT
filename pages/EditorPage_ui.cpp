@@ -1,5 +1,5 @@
 #include "EditorPage_ui.h"
-
+#include "../logs/logs_model.h"
 EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 {
 }
@@ -36,11 +36,17 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	error_dock->setWidget(errorList);
 	error_dock->setWindowTitle("Список ошибок");
-	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
 
+	log_view = new LogView(options);
+	log_w = new LogWindow(log_view, options);
+	MyDockWidget* log_dock = new MyDockWidget(log_w);
+
+	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
+	main->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
+	main->tabifyDockWidget(error_dock, log_dock);
+	error_dock->raise();
 
 	v_layout->addWidget(main);
-
 
 	lexer_cpp = new QsciLexerCPP;
     lexer_cpp->setFoldComments(true);
@@ -57,7 +63,8 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     createToolBars();
     createStatusBar();
 
-	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelInde)));
+	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w,  SLOT(updateHotKeys()));
+	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
 
@@ -72,6 +79,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(checkAct,	 SIGNAL(triggered()), host_widget, SLOT(check()));
 	QObject::connect(execAct,	 SIGNAL(triggered()), host_widget, SLOT(execute()));
 	QObject::connect(debugAct,	 SIGNAL(triggered()), host_widget, SLOT(debug()));
+	QObject::connect(stopAct,	 SIGNAL(triggered()), host_widget, SLOT(stop()));
 	QObject::connect(findAct,	 SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
 
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
@@ -83,7 +91,11 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 void EditorPage_ui::documentWasModified()
 {
     //setWindowModified(textEditors[cur_editor]->isModified());
-    tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+	try
+	{
+		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+	}
+	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
 }
 
 void EditorPage_ui::createActions()
@@ -128,174 +140,213 @@ void EditorPage_ui::createActions()
     findAct->setStatusTip("Поиск в файле");
 
 	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(Ctrl+F5)", main);
-    execAct->setShortcut(QString("Ctrl+E"));
+    execAct->setShortcut(QString("Ctrl+F5"));
     execAct->setStatusTip("Исполнение файла");
 
 	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(F5)", main);
-    debugAct->setShortcut(QString("Ctrl+E"));
+    debugAct->setShortcut(QString("F5"));
     debugAct->setStatusTip("Исполнение файла");
+
+	stopAct = new QAction(QIcon(":/images/stop.png"), "Отладить(Shift+F5)", main);
+    stopAct->setShortcut(QString("Shift+F5"));
+    stopAct->setStatusTip("Исполнение файла");
 	
 	disableActs();
 }
 void EditorPage_ui::disableActs()
 {
-	cutAct->setEnabled(false);
-    copyAct->setEnabled(false);
-    closeAct->setEnabled(false);
-	saveAct->setEnabled(false);
-	saveAsAct->setEnabled(false);
-	pasteAct->setEnabled(false);
-	checkAct->setEnabled(false);
-	findAct->setEnabled(false);
-	execAct->setEnabled(false);
-	debugAct->setEnabled(false);
+	try
+	{
+		cutAct->setEnabled(false);
+		copyAct->setEnabled(false);
+		closeAct->setEnabled(false);
+		saveAct->setEnabled(false);
+		saveAsAct->setEnabled(false);
+		pasteAct->setEnabled(false);
+		checkAct->setEnabled(false);
+		findAct->setEnabled(false);
+		execAct->setEnabled(false);
+		debugAct->setEnabled(false);
+		stopAct->setEnabled(false);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::disableActs()");
 }
 
 void EditorPage_ui::createMenus()
 {
-    fileMenu = main->menuBar()->addMenu("Файл");
-    fileMenu->addAction(newAct);
-    fileMenu->addAction(openAct);
-    fileMenu->addAction(saveAct);
-    fileMenu->addAction(saveAsAct);
-    fileMenu->addAction(closeAct);
-	fileMenu->addAction(execAct);
-	fileMenu->addAction(debugAct);
-    fileMenu->setFont(instruments::firstFont());
-    main->menuBar()->setFont(instruments::firstFont());
-    editMenu = main->menuBar()->addMenu("Правка");
-    editMenu->addAction(cutAct);
-    editMenu->addAction(copyAct);
-    editMenu->addAction(pasteAct);
-	editMenu->addAction(checkAct);
-	editMenu->addAction(findAct);
-    editMenu->setFont(instruments::firstFont());
+	try
+	{
+		fileMenu = main->menuBar()->addMenu("Файл");
+		fileMenu->addAction(newAct);
+		fileMenu->addAction(openAct);
+		fileMenu->addAction(saveAct);
+		fileMenu->addAction(saveAsAct);
+		fileMenu->addAction(closeAct);
+		fileMenu->addAction(execAct);
+		fileMenu->addAction(debugAct);
+		fileMenu->addAction(stopAct);
+		fileMenu->setFont(instruments::firstFont());
+		main->menuBar()->setFont(instruments::firstFont());
+		editMenu = main->menuBar()->addMenu("Правка");
+		editMenu->addAction(cutAct);
+		editMenu->addAction(copyAct);
+		editMenu->addAction(pasteAct);
+		editMenu->addAction(checkAct);
+		editMenu->addAction(findAct);
+		editMenu->setFont(instruments::firstFont());
+	}
+	CATCH_EXCEPTION("EditorPage_ui::createMenus()");
 }
 
 void EditorPage_ui::createToolBars()
 {
-    fileToolBar = main->addToolBar("Файл");
-    fileToolBar->addAction(newAct);
-    fileToolBar->addAction(openAct);
-    fileToolBar->addAction(saveAct);
-	fileToolBar->addAction(execAct);
-	fileToolBar->addAction(debugAct);
-    fileToolBar->setFont(instruments::firstFont());
+	try
+	{
+		fileToolBar = main->addToolBar("Файл");
+		fileToolBar->addAction(newAct);
+		fileToolBar->addAction(openAct);
+		fileToolBar->addAction(saveAct);
+		fileToolBar->addAction(execAct);
+		fileToolBar->addAction(debugAct);
+		fileToolBar->addAction(stopAct);
+		fileToolBar->setFont(instruments::firstFont());
 	
-    editToolBar = main->addToolBar("Правка");
-    editToolBar->addAction(cutAct);
-    editToolBar->addAction(copyAct);
-    editToolBar->addAction(pasteAct);
-	editToolBar->addAction(checkAct);
-	editToolBar->addAction(findAct);
-
+		editToolBar = main->addToolBar("Правка");
+		editToolBar->addAction(cutAct);
+		editToolBar->addAction(copyAct);
+		editToolBar->addAction(pasteAct);
+		editToolBar->addAction(checkAct);
+		editToolBar->addAction(findAct);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::createToolBars()");
 }
 
 void EditorPage_ui::createStatusBar()
 {
-    main->statusBar()->showMessage("Готово");
+	try
+	{
+		main->statusBar()->showMessage("Готово");
+	}
+	CATCH_EXCEPTION("EditorPage_ui::createStatusBar()");
 }
 
 bool EditorPage_ui::maybeSave()
 {
-    if (textEditors[cur_editor]->isModified()) 
+	try
 	{
-		QMessageBox msg(QMessageBox::Question, "Редактор", 
-			QString("Документ %1 был модифицирован.\n Хотите сохранить изменения?").arg(show_filenames[cur_editor]));
+		if (textEditors[cur_editor]->isModified()) 
+		{
+			QMessageBox msg(QMessageBox::Question, "Редактор", 
+				QString("Документ %1 был модифицирован.\n Хотите сохранить изменения?").arg(show_filenames[cur_editor]));
 
-		QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
-		msg.addButton("Нет",QMessageBox::NoRole);
-		QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
-		msg.setFont(instruments::firstFont());
-        msg.exec();
+			QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
+			msg.addButton("Нет",QMessageBox::NoRole);
+			QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
+			msg.setFont(instruments::firstFont());
+			msg.exec();
 
-		if (msg.clickedButton() == acceptButton)
-            return save();
+			if (msg.clickedButton() == acceptButton)
+				return save();
 
-        else if (msg.clickedButton() == cancelButton)
-            return false;
-    }
-    return true;
+			else if (msg.clickedButton() == cancelButton)
+				return false;
+		}
+	}
+	CATCH_EXCEPTION("EditorPage_ui::maybeSave()");
+	return true;
 }
 
 void EditorPage_ui::loadFile(QFile* file)
 {
-	if(filenames.contains(file->fileName(),Qt::CaseInsensitive))
+	try
 	{
-		for(int i = 0, end = filenames.count(); i < end; ++i)
+		if(filenames.contains(file->fileName(),Qt::CaseInsensitive))
 		{
-			if(!file->fileName().compare(filenames[i], Qt::CaseInsensitive))
+			for(int i = 0, end = filenames.count(); i < end; ++i)
 			{
-				cur_editor = i;
-				break;
+				if(!file->fileName().compare(filenames[i], Qt::CaseInsensitive))
+				{
+					cur_editor = i;
+					break;
+				}
 			}
+			if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
+			{
+				textEditors.erase(textEditors.begin() + cur_editor);
+				filenames.erase(filenames.begin() + cur_editor);
+				show_filenames.erase(show_filenames.begin() + cur_editor);
+				tab_widget->removeTab(cur_editor);
+			}
+			else
+				return;
 		}
-		if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
-		{
-			textEditors.erase(textEditors.begin() + cur_editor);
-			filenames.erase(filenames.begin() + cur_editor);
-			show_filenames.erase(show_filenames.begin() + cur_editor);
-			tab_widget->removeTab(cur_editor);
-		}
-		else
-			return;
+		create_editor();
+
+		QFileInfo f_info(*file);
+		if ((f_info.suffix() == QString("cpp")) || (f_info.suffix() == QString("c")) || (f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
+    		textEditors[cur_editor]->setLexer(lexer_cpp);
+
+		if (f_info.suffix() == QString("js"))
+    		textEditors[cur_editor]->setLexer(lexer_javascript);
+
+		QTextStream in(file);
+		in.setCodec("utf-8");
+		QApplication::setOverrideCursor(Qt::WaitCursor);
+		setCurrentFile(file->fileName());
+		textEditors[cur_editor]->setText(in.readAll());
+		QApplication::restoreOverrideCursor();
+		textEditors[cur_editor]->setModified(false);
+		//setWindowModified(false);
+		tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
+		tab_widget->setTabToolTip(cur_editor,file->fileName());
+		tab_widget->setCurrentIndex(cur_editor);
+
+		main->statusBar()->showMessage(QString("Файл %1 загружен").arg(file->fileName()), 2000);
+		//api_javascript->savePrepared("prerpared.api");
 	}
-	create_editor();
-
-    QFileInfo f_info(*file);
-    if ((f_info.suffix() == QString("cpp")) || (f_info.suffix() == QString("c")) || (f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
-    	textEditors[cur_editor]->setLexer(lexer_cpp);
-
-    if (f_info.suffix() == QString("js"))
-    	textEditors[cur_editor]->setLexer(lexer_javascript);
-
-    QTextStream in(file);
-    in.setCodec("utf-8");
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-	setCurrentFile(file->fileName());
-    textEditors[cur_editor]->setText(in.readAll());
-    QApplication::restoreOverrideCursor();
-    textEditors[cur_editor]->setModified(false);
-    //setWindowModified(false);
-    tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
-	tab_widget->setTabToolTip(cur_editor,file->fileName());
-    tab_widget->setCurrentIndex(cur_editor);
-
-    main->statusBar()->showMessage(QString("Файл %1 загружен").arg(file->fileName()), 2000);
-    //api_javascript->savePrepared("prerpared.api");
+	CATCH_EXCEPTION("EditorPage_ui::loadFile()");
 }
 
 bool EditorPage_ui::saveFile(const QString &fileName)
 {
-    QFile file(fileName);
-	bool res = file.open(QFile::WriteOnly);
-    if (!res) 
-        QMessageBox::warning(host_widget, "Редактор", QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
-	else
+	try
 	{
-		QTextStream out(&file);
-		out.setCodec("utf-8");
-		QApplication::setOverrideCursor(Qt::WaitCursor);
-		out << textEditors[cur_editor]->text();
-		QApplication::restoreOverrideCursor();
+		QFile file(fileName);
+		bool res = file.open(QFile::WriteOnly);
+		if (!res) 
+			QMessageBox::warning(host_widget, "Редактор", QString("Не удалось записать в файл %1:\n%2.").arg(fileName).arg(file.errorString()));
+		else
+		{
+			QTextStream out(&file);
+			out.setCodec("utf-8");
+			QApplication::setOverrideCursor(Qt::WaitCursor);
+			out << textEditors[cur_editor]->text();
+			QApplication::restoreOverrideCursor();
 
-		setCurrentFile(fileName);
+			setCurrentFile(fileName);
 
-		textEditors[cur_editor]->setModified(false);
-		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
-		main->statusBar()->showMessage("Файл сохранен", 2000);
+			textEditors[cur_editor]->setModified(false);
+			tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+			main->statusBar()->showMessage("Файл сохранен", 2000);
+		}
+		return res;
 	}
-    return res;
+	CATCH_EXCEPTION("EditorPage_ui::saveFile()");
+	return false;
 }
 
 void EditorPage_ui::setCurrentFile(const QString &fileName)
 {
-    filenames[cur_editor] = fileName;
-    if (filenames[cur_editor].isEmpty())
-        show_filenames[cur_editor] = "untitled.js";
-    else
-        show_filenames[cur_editor] = strippedName(filenames[cur_editor]);
-    tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+	try
+	{
+		filenames[cur_editor] = fileName;
+		if (filenames[cur_editor].isEmpty())
+			show_filenames[cur_editor] = "untitled.js";
+		else
+			show_filenames[cur_editor] = strippedName(filenames[cur_editor]);
+		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+	}
+	CATCH_EXCEPTION("EditorPage_ui::saveFile()");
 }
 
 QString EditorPage_ui::strippedName(const QString &fullFileName)
@@ -305,152 +356,182 @@ QString EditorPage_ui::strippedName(const QString &fullFileName)
 
 void EditorPage_ui::load_java_api()
 {
-	QFileInfo tmp_file_info(QCoreApplication::applicationDirPath()+"/prepared.api");
-	if (tmp_file_info.exists())
-		api_javascript->loadPrepared(QCoreApplication::applicationDirPath()+"/prepared.api");
-	else
+	try
 	{
-		QDir _dir(QCoreApplication::applicationDirPath()+"/operators");
-		QStringList _files = _dir.entryList(QStringList("*.js"), QDir::NoDotAndDotDot|QDir::Files);
-		QString tmp_str2 = "function ";
-		for (int i = 0; i< _files.size(); i++)
+		QFileInfo tmp_file_info(QCoreApplication::applicationDirPath()+"/prepared.api");
+		if (tmp_file_info.exists())
+			api_javascript->loadPrepared(QCoreApplication::applicationDirPath()+"/prepared.api");
+		else
 		{
-			QFile file(_dir.filePath(_files[i]));
-			file.open(QIODevice::ReadOnly);
-			QTextStream in(&file);
-			in.setCodec("utf-8");
-			while(!in.atEnd())
+			QDir _dir(QCoreApplication::applicationDirPath()+"/operators");
+			QStringList _files = _dir.entryList(QStringList("*.js"), QDir::NoDotAndDotDot|QDir::Files);
+			QString tmp_str2 = "function ";
+			for (int i = 0; i< _files.size(); i++)
 			{
-				QString tmp_str = in.readLine();
-				if (tmp_str.contains(tmp_str2))
-					api_javascript->add(tmp_str.remove(0, tmp_str.indexOf("f")+tmp_str2.size()));
+				QFile file(_dir.filePath(_files[i]));
+				file.open(QIODevice::ReadOnly);
+				QTextStream in(&file);
+				in.setCodec("utf-8");
+				while(!in.atEnd())
+				{
+					QString tmp_str = in.readLine();
+					if (tmp_str.contains(tmp_str2))
+						api_javascript->add(tmp_str.remove(0, tmp_str.indexOf("f")+tmp_str2.size()));
+				}
 			}
+			api_javascript->prepare();
 		}
-	    api_javascript->prepare();
 	}
+	CATCH_EXCEPTION("EditorPage_ui::load_java_api()");
 }
 
 void EditorPage_ui::create_editor()
 {
-    QsciScintilla *tmp_editor = new QsciScintilla;
-    tmp_editor->setUtf8(true);
-    tmp_editor->setFolding(QsciScintilla::BoxedTreeFoldStyle);
-    tmp_editor->setBackspaceUnindents(true);
-    tmp_editor->setTabIndents(true);
-    tmp_editor->setAutoIndent(true);
-    tmp_editor->setIndentationGuides(true);
-    tmp_editor->setIndentationsUseTabs(true);
-    tmp_editor->setBraceMatching(QsciScintilla::SloppyBraceMatch);
-    tmp_editor->setAutoCompletionShowSingle(true);
-    tmp_editor->setBackspaceUnindents(true);
-    tmp_editor->setAutoCompletionFillupsEnabled(true);
-    //tmp_editor->setAutoCompletionFillups(">");
-    //tmp_editor->setAutoCompletionThreshold(1);
-    tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
-	tmp_editor->setMarginWidth(1, "000000");
-    tmp_editor->setMarginType(2, QsciScintilla::SymbolMargin);
-    tmp_editor->setWrapMode(QsciScintilla::WrapWord);
-    tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
-    tmp_editor->setCaretLineVisible(true);
-    textEditors.push_back(tmp_editor);
-    filenames.push_back(QString());
-    show_filenames.push_back(QString());
-    cur_editor = textEditors.size()-1;
+	try
+	{
+		QsciScintilla *tmp_editor = new QsciScintilla;
+		tmp_editor->setUtf8(true);
+		tmp_editor->setFolding(QsciScintilla::BoxedTreeFoldStyle);
+		tmp_editor->setBackspaceUnindents(true);
+		tmp_editor->setTabIndents(true);
+		tmp_editor->setAutoIndent(true);
+		tmp_editor->setIndentationGuides(true);
+		tmp_editor->setIndentationsUseTabs(true);
+		tmp_editor->setBraceMatching(QsciScintilla::SloppyBraceMatch);
+		tmp_editor->setAutoCompletionShowSingle(true);
+		tmp_editor->setBackspaceUnindents(true);
+		tmp_editor->setAutoCompletionFillupsEnabled(true);
+		//tmp_editor->setAutoCompletionFillups(">");
+		//tmp_editor->setAutoCompletionThreshold(1);
+		tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
+		tmp_editor->setMarginWidth(1, "000000");
+		tmp_editor->setMarginType(2, QsciScintilla::SymbolMargin);
+		tmp_editor->setWrapMode(QsciScintilla::WrapWord);
+		tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
+		tmp_editor->setCaretLineVisible(true);
+		textEditors.push_back(tmp_editor);
+		filenames.push_back(QString());
+		show_filenames.push_back(QString());
+		cur_editor = textEditors.size()-1;
 	
-	saveAsAct->setEnabled(true);
-	saveAct->setEnabled(true);
-	pasteAct->setEnabled(true);
-	closeAct->setEnabled(true);
-	checkAct->setEnabled(true);
-	findAct->setEnabled(true);
-	execAct->setEnabled(true);
-	debugAct->setEnabled(true);
+		saveAsAct->setEnabled(true);
+		saveAct->setEnabled(true);
+		pasteAct->setEnabled(true);
+		closeAct->setEnabled(true);
+		checkAct->setEnabled(true);
+		findAct->setEnabled(true);
+		execAct->setEnabled(true);
+		debugAct->setEnabled(true);
+		stopAct->setEnabled(true);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::create_editor()");
 }
 QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {
-    if(textEditors[cur_editor]->isModified())
-    	return "*"+ fileName;
-	else
-    	return fileName;
+	try
+	{
+   		return textEditors[cur_editor]->isModified() ? "*"+ fileName : fileName;
+	}
+	CATCH_EXCEPTION("EditorPage_ui::formDisplayFile()");
 }
 void EditorPage_ui::newFile()
 {
-	create_editor();
-    setCurrentFile("");
-    textEditors[cur_editor]->setLexer(lexer_javascript);
-    textEditors[cur_editor]->setModified(false);
-    filenames.push_back(filenames[cur_editor]);
-    show_filenames.push_back(show_filenames[cur_editor]);
-    tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
-    tab_widget->setCurrentIndex(cur_editor);
+	try
+	{
+		create_editor();
+		setCurrentFile("");
+		textEditors[cur_editor]->setLexer(lexer_javascript);
+		textEditors[cur_editor]->setModified(false);
+		filenames.push_back(filenames[cur_editor]);
+		show_filenames.push_back(show_filenames[cur_editor]);
+		tab_widget->addTab(textEditors[cur_editor], formDisplayFile(show_filenames[cur_editor]));
+		tab_widget->setCurrentIndex(cur_editor);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::newFile()");
 }
 
 bool EditorPage_ui::closeTab(int index)
 {	
-	int tmp_index = cur_editor;
-	if(index >= 0)
-		cur_editor = index;
-	bool res = maybeSave();
-	if (res)
+	try
 	{
-		textEditors.erase(textEditors.begin()+cur_editor);
-		filenames.erase(filenames.begin()+cur_editor);
-		show_filenames.erase(show_filenames.begin()+cur_editor);
-		tab_widget->removeTab(cur_editor);
+		int tmp_index = cur_editor;
+		if(index >= 0)
+			cur_editor = index;
+		bool res = maybeSave();
+		if (res)
+		{
+			textEditors.erase(textEditors.begin()+cur_editor);
+			filenames.erase(filenames.begin()+cur_editor);
+			show_filenames.erase(show_filenames.begin()+cur_editor);
+			tab_widget->removeTab(cur_editor);
+		}
+		if (tmp_index>cur_editor)
+			--tmp_index;
+		cur_editor = tmp_index;
+
+		if (!textEditors.count())
+			disableActs();
+
+		return res;
 	}
-	if (tmp_index>cur_editor)
-		--tmp_index;
-	cur_editor = tmp_index;
-
-	if (!textEditors.count())
-		disableActs();
-
-	return res;
+	CATCH_EXCEPTION("EditorPage_ui::closeTab()");
+	return false;
 }
 bool EditorPage_ui::save()
 {
-    if (filenames[cur_editor].isEmpty())
-        return saveAs();
-	else 
-        return saveFile(filenames[cur_editor]);
+	try
+	{
+		return (filenames[cur_editor].isEmpty()) ? saveAs() : saveFile(filenames[cur_editor]);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::save()");
+	return false;
 }
 
 bool EditorPage_ui::saveAs()
 {
-	QString fileName = QFileDialog::getSaveFileName(host_widget, 
-													"Сохранение файла", 
-													instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()), 
-													"Файлы ИОК(*.js);;Все файлы(*.*)");
-    if (fileName.isEmpty())
-        return false;
-
-    filenames[cur_editor] = strippedName(fileName);
-    show_filenames[cur_editor] = strippedName(fileName);
-    return saveFile(fileName);
+	try
+	{
+		QString fileName = QFileDialog::getSaveFileName(host_widget, 
+														"Сохранение файла", 
+														instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()), 
+														"Файлы ИОК(*.js);;Все файлы(*.*)");
+		if (!fileName.isEmpty())
+		{
+			filenames[cur_editor] = strippedName(fileName);
+			show_filenames[cur_editor] = strippedName(fileName);
+			return saveFile(fileName);
+		}
+	}
+	CATCH_EXCEPTION("EditorPage_ui::saveAs()");
+	return false;
 }
 void EditorPage_ui::makeErrorList()
 {
-	error_model->clear();
-	if(cur_editor < 0 || !strMap.count())
+	try
 	{
-		strMap.clear();
-		return;
-	}
-
-	if(!strMap.contains(filenames[cur_editor]))
-		return;
-	QStringList errors = strMap.value(filenames[cur_editor]);
-	if(errors.count())
-	{
-		foreach(QString error, errors)
+		error_model->clear();
+		if(cur_editor < 0 || !strMap.count())
 		{
-			QStandardItem* stdItem = new QStandardItem(error);
-			stdItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-			error_model->appendRow(stdItem);
+			strMap.clear();
+			return;
 		}
+
+		if(!strMap.contains(filenames[cur_editor]))
+			return;
+		QStringList errors = strMap.value(filenames[cur_editor]);
+		if(errors.count())
+		{
+			foreach(QString error, errors)
+			{
+				QStandardItem* stdItem = new QStandardItem(error);
+				stdItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+				error_model->appendRow(stdItem);
+			}
+		}
+		else
+			error_model->appendRow(new QStandardItem("Синтаксических ошибок не обнаружено!"));
 	}
-	else
-		error_model->appendRow(new QStandardItem("Синтаксических ошибок не обнаружено!"));
+	CATCH_EXCEPTION("EditorPage_ui::makeErrorList()");
 }
 void EditorPage_ui::tabChanged(int index)
 {
@@ -460,8 +541,12 @@ void EditorPage_ui::tabChanged(int index)
 }
 void EditorPage_ui::setCursorErrorLine(int line, int column)
 {
-	getCurrentTextEditor()->setFocus(Qt::MouseFocusReason);
-	getCurrentTextEditor()->setCursorPosition(line-1,column);
+	try
+	{
+		getCurrentTextEditor()->setFocus(Qt::MouseFocusReason);
+		getCurrentTextEditor()->setCursorPosition(line - 1, column);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::setCursorErrorLine()");
 }
 void EditorPage_ui::setConnectsToEditor()
 {
@@ -474,81 +559,111 @@ void EditorPage_ui::setConnectsToEditor()
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
-	return (cur_editor < 0) ? NULL : textEditors[cur_editor];
+	try
+	{
+		return (cur_editor < 0) ? NULL : textEditors[cur_editor];
+	}
+	CATCH_EXCEPTION("EditorPage_ui::getCurrentTextEditor()");
+	return 0;
 }
 QString EditorPage_ui::getCurrentFileName()
 {
-	return (cur_editor < 0) ? "" : filenames[cur_editor];
+	try
+	{
+		return (cur_editor < 0) ? "" : filenames[cur_editor];
+	}
+	CATCH_EXCEPTION("EditorPage_ui::getCurrentFileName()");
+	return 0;
 }
 
 bool EditorPage_ui::setCurrentEditor(int i)
 {
-	if((i >= 0) && (i < textEditors.count()))
+	try
 	{
-		cur_editor = i;
-		return true;
+		if((i >= 0) && (i < textEditors.count()))
+		{
+			cur_editor = i;
+			return true;
+		}
 	}
-	else
-		return false;
+	CATCH_EXCEPTION("EditorPage_ui::getCurrentFileName()");
+	return false;
 }
 bool EditorPage_ui::doFind(QString text,bool from_start)
 {
-	int start_pos = -1;
-	int flags = find_replace_w->getFlags();
-	if(from_start || (flags & FR_FROMSTART))
-		start_pos = 0;
+	try
+	{
+		int start_pos = -1;
+		int flags = find_replace_w->getFlags();
+		if(from_start || (flags & FR_FROMSTART))
+			start_pos = 0;
 
-	return getCurrentTextEditor()->findFirst(text,
-											 flags & FR_REGEXP,
-											 true,
-											 flags & FR_WHOLEWORD,
-											 true,
-											 true,
-											 start_pos,
-											 start_pos);
+		return getCurrentTextEditor()->findFirst(text,
+												 flags & FR_REGEXP,
+												 true,
+												 flags & FR_WHOLEWORD,
+												 true,
+												 true,
+												 start_pos,
+												 start_pos);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::doFind()");
+	return false;
 }
 
 void EditorPage_ui::findText()
 {
-	QString text = find_replace_w->getSearchText();
-	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
-		doFind(text);
+	try
+	{
+		QString text = find_replace_w->getSearchText();
+		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
+			doFind(text);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::findText()");
 }
 void EditorPage_ui::replaceText()
 {
-	QString text = find_replace_w->getSearchText();
-	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
+	try
 	{
-		bool flag = true;
-
-		if(!getCurrentTextEditor()->selectedText().contains(text))
-			flag = doFind(text);
-
-		if(flag)
-			getCurrentTextEditor()->replaceSelectedText(find_replace_w->getReplaceText());
-
-		else
+		QString text = find_replace_w->getSearchText();
+		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 		{
-			QMessageBox msg(QMessageBox::Information, "Редактор", QString("Не удается найти \"%1\"").arg(text));
-			msg.exec();
+			bool flag = true;
+
+			if(!getCurrentTextEditor()->selectedText().contains(text))
+				flag = doFind(text);
+
+			if(flag)
+				getCurrentTextEditor()->replaceSelectedText(find_replace_w->getReplaceText());
+
+			else
+			{
+				QMessageBox msg(QMessageBox::Information, "Редактор", QString("Не удается найти \"%1\"").arg(text));
+				msg.exec();
+			}
 		}
 	}
+	CATCH_EXCEPTION("EditorPage_ui::replaceText()");
 }
 void EditorPage_ui::replaceAll()
 {
-	QString text = find_replace_w->getSearchText();
-	QString r_text = find_replace_w->getReplaceText();
-	int i = 0;
-	if((getCurrentTextEditor() != NULL) && !text.isEmpty())
+	try
 	{
-		if(doFind(text,true))
+		QString text = find_replace_w->getSearchText();
+		QString r_text = find_replace_w->getReplaceText();
+		int i = 0;
+		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 		{
-			do{
-				++i;
-				getCurrentTextEditor()->replaceSelectedText(r_text);
-			} while(getCurrentTextEditor()->findNext());
+			if(doFind(text,true))
+			{
+				do{
+					++i;
+					getCurrentTextEditor()->replaceSelectedText(r_text);
+				} while(getCurrentTextEditor()->findNext());
 
-			QMessageBox::information(0, "Операция замены", QString("Выполнено замен: %1").arg(i));
+				QMessageBox::information(0, "Операция замены", QString("Выполнено замен: %1").arg(i));
+			}
 		}
 	}
+	CATCH_EXCEPTION("EEditorPage_ui::replaceAll()");
 }

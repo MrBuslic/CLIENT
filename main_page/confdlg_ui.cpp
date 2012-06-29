@@ -23,7 +23,12 @@ confdlg_ui::~confdlg_ui()
 
 QString confdlg_ui::getPageName(pages page_ind) const
 {
-	return pages_names[page_ind];
+	try
+	{
+		return pages_names[page_ind];
+	}
+	CATCH_EXCEPTION("confdlg_ui::getPageName()");
+	return "";
 }
 
 void confdlg_ui::setUpDialog(ClientOptions* options)
@@ -103,40 +108,110 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
 void confdlg_ui::SetPage(QListWidgetItem *current)
 {
-	base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
-	bp->RemoveWidgetsFromPanel();
+	try
+	{
+		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
+		bp->RemoveWidgetsFromPanel();
 
-	pagesWidget->setCurrentIndex(contentsWidget->row(current));	
-	bp = static_cast<base_page*>(pagesWidget->currentWidget());
-	bp->AddWidgetsToPanel();
+		pagesWidget->setCurrentIndex(contentsWidget->row(current));	
+		bp = static_cast<base_page*>(pagesWidget->currentWidget());
+		bp->AddWidgetsToPanel();
+	}
+	CATCH_EXCEPTION("confdlg_ui::SetPage()");
 }
+
 QWidget* confdlg_ui::getSGTestButton()
 {
-	return static_cast<QWidget*>(s_gr->getTestButton());
+	try
+	{
+		return static_cast<QWidget*>(s_gr->getTestButton());
+	}
+	CATCH_EXCEPTION("confdlg_ui::getSGTestButton()");
+	return 0;
 }
+
 QPushButton* confdlg_ui::getEmergencyButton()
 {
 	return emergency_btn;
 }
+
 int confdlg_ui::findPageIndex(const QString& text)
 {
-	for(int i = 0; i < contentsWidget->count(); ++i)
-		if(contentsWidget->item(i)->text() == text)
-			return i;
+	try
+	{
+		for(int i = 0, end = contentsWidget->count(); i < end; ++i)
+			if(contentsWidget->item(i)->text() == text)
+				return i;
+	}
+	CATCH_EXCEPTION("confdlg_ui::findPageIndex()");
 	return 0;
+
 }
+
 void confdlg_ui::goToPage(pages page_ind)
 {	
-	contentsWidget->setCurrentRow(findPageIndex(getPageName(page_ind)));
+	try
+	{
+		contentsWidget->setCurrentRow(findPageIndex(getPageName(page_ind)));
+	}
+	CATCH_EXCEPTION("confdlg_ui::goToPage()");
 }
+
 void confdlg_ui::setAutoPageEnable(bool enabled)
 {
-	if(enabled)
-		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-	else
-		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(Qt::NoItemFlags);
+	try
+	{
+		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
+	}
+	CATCH_EXCEPTION("confdlg_ui::setAutoPageEnable()");
 }
+
 void confdlg_ui::setFocusToStackWidget()
 {
-	contentsWidget->setFocus();
+	try
+	{
+		contentsWidget->setFocus();
+	}
+	CATCH_EXCEPTION("confdlg_ui::setFocusToStackWidget()");
+}
+
+void confdlg_ui::InsertPanelWidget(QWidget* widget, int index)
+{
+	try
+	{
+		widget->show();
+		verticalLayout->insertWidget(index, widget);
+	}
+	CATCH_EXCEPTION("confdlg_ui::InsertPanelWidget()");
+}
+
+void confdlg_ui::RemovePanelWidget(int index)
+{
+	try
+	{
+		QLayoutItem* item =  verticalLayout->takeAt(index);
+		if(item)
+			item->widget()->hide();
+	}
+	CATCH_EXCEPTION("confdlg_ui::RemovePanelWidget()");
+}
+
+QWidget* confdlg_ui::GetControlPanelWidget(const QString& widget) const
+{
+	try
+	{
+		if(!verticalLayout)
+			return NULL;
+
+		QWidget* wd = NULL;
+		for(int i = 0; i < verticalLayout->count(); i++)
+		{
+			wd = verticalLayout->itemAt(i)->widget();
+			if(wd->objectName() == widget)
+				break;
+		}
+		return wd;
+	}
+	CATCH_EXCEPTION("confdlg_ui::GetControlPanelWidget()");
+	return 0;
 }

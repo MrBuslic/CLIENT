@@ -4,7 +4,7 @@
 
 #include <QtCore/QList>
 #include <QtCore/QMap>
-
+#include "../logs/logs_model.h"
 class QAbstractItemModel;
 /**
  *!\class QtCheckHeaderView
@@ -40,13 +40,17 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         bool addCheckable(int logicalIndex)
         {
-            if (model() && !mCheckableIndexes.contains(logicalIndex))
-            {
-                mCheckableIndexes.append(logicalIndex);
-                mCheckStates.insert(logicalIndex, Qt::Unchecked);
-                updateCheckbox(logicalIndex);
-                return true;
-            }
+			try
+			{
+				if (model() && !mCheckableIndexes.contains(logicalIndex))
+				{
+					mCheckableIndexes.append(logicalIndex);
+					mCheckStates.insert(logicalIndex, Qt::Unchecked);
+					updateCheckbox(logicalIndex);
+					return true;
+				}
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::addCheckable()");
             return false;
         }
 		/**
@@ -121,7 +125,12 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         inline bool rowIntersectsSelection(int row) const
         {
-            return (selectionModel() ? selectionModel()->rowIntersectsSelection(row, rootIndex()) : false);
+			try
+			{
+				return (selectionModel() ? selectionModel()->rowIntersectsSelection(row, rootIndex()) : false);
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::rowIntersectsSelection()");
+			return false;
         }
 		/**
 		 *	\brief Возвращает результат проверки на наличие выбранных элементов в столбце
@@ -130,7 +139,12 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         inline bool columnIntersectsSelection(int column) const
         {
-            return (selectionModel() ? selectionModel()->columnIntersectsSelection(column, rootIndex()) : false);
+			try
+			{
+				return (selectionModel() ? selectionModel()->columnIntersectsSelection(column, rootIndex()) : false);
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::columnIntersectsSelection()");
+			return false;
         }
 		/**
 		 *	\brief Возвращает результат проверки на наличие выбранных элементов 
@@ -140,8 +154,12 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         inline bool sectionIntersectsSelection(int logical) const
         {
-            return (orientation() == Qt::Horizontal ? columnIntersectsSelection(logical) : rowIntersectsSelection(
-                logical));
+			try
+			{
+				return (orientation() == Qt::Horizontal ? columnIntersectsSelection(logical) : rowIntersectsSelection(logical));
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::sectionIntersectsSelection()");
+			return false;
         }
 		/**
 		 *	\brief Возвращает результат проверки на наличие выделенных элементов в строке
@@ -151,7 +169,12 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         inline bool isRowSelected(int row) const
         {
-            return (selectionModel() ? selectionModel()->isRowSelected(row, rootIndex()) : false);
+			try
+			{
+				return (selectionModel() ? selectionModel()->isRowSelected(row, rootIndex()) : false);
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::isRowSelected()");
+			return false;
         }
 		/**
 		 *	\brief Возвращает результат проверки на наличие выделенных элементов в столбце
@@ -161,7 +184,12 @@ class QtCheckHeaderView: public QHeaderView
 		 */
         inline bool isColumnSelected(int column) const
         {
-            return (selectionModel() ? selectionModel()->isColumnSelected(column, rootIndex()) : false);
+			try
+			{
+				return (selectionModel() ? selectionModel()->isColumnSelected(column, rootIndex()) : false);
+			}
+			CATCH_EXCEPTION("QtCheckHeaderView::isColumnSelected()");
+			return false;
         }
 };
 

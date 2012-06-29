@@ -6,6 +6,52 @@
 #include <QtGui>
 #include "logs_model.h"
 
+class MyDockWidget : public QDockWidget
+{
+	Q_OBJECT
+public:
+	MyDockWidget(QWidget* input_widget, QWidget* parent = 0) : QDockWidget("Окно сообщений", parent), firstUndock(true)
+	{
+		setWidget(input_widget);
+		setAllowedAreas(Qt::AllDockWidgetAreas);
+		setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
+		connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
+	}
+private:
+	bool firstUndock;
+	QRect prev_geometry;
+public slots:
+	void moveEvent(QMoveEvent* ev)
+	{
+		if(isWindow())
+			prev_geometry = frameGeometry();
+
+		QDockWidget::moveEvent(ev);
+	}
+	void resizeEvent(QResizeEvent* ev)
+	{
+		if(isWindow())
+			prev_geometry = frameGeometry();
+
+		QDockWidget::resizeEvent(ev);
+	}
+	/**
+	 *	\brief Увеличение длинны окна списка сообщений до максимума при откреплении от главного окна
+	 */
+	void maximizeHeight()
+	{
+		if(isWindow())
+		{
+			if(firstUndock)
+			{
+				firstUndock = false;
+				setGeometry(x(), QApplication::desktop()->y(), width(), QApplication::desktop()->height() - 20);
+			}
+			else
+				setGeometry(prev_geometry);
+		}
+	}
+};
 /**
  *!\class LogView
  *	\brief Средство отображения списка сообщений
@@ -18,24 +64,12 @@ class LogView: public QListView
 public:
 	///Конструктор класса LogView
 	LogView(const ClientOptions* options, QWidget *_parent=0);
-	///Таймер прокрутки списка
+	///Таймер прокрутки списка сообщений
 	QTimer* scrollTimer;
+	///Таймер ожидания прихода сообщений(По истечении времени выключается прокрутка списка сообщений, а при сбросе снова включается)
+	QTime waitTime;
 	///Настройки программы
 	const ClientOptions* op;
-	/**
-	*	\brief Возвращает флаг режима отображения сообщений
-	*/
-	bool isPaused()
-	{
-		return pausing;
-	}
-	/**
-	*	\brief Возвращает переключение режима отображения сообщений
-	*/
-	void playPause()
-	{
-		pausing = !pausing;
-	}
 private:
 	///Флаг текущего состояния отображдения сообщений
 	bool pausing;
@@ -67,6 +101,17 @@ protected:
 	*	\param ev - событие изменения активного состояния
 	*/
 	void focusOutEvent(QFocusEvent * ev);
+public slots:
+	void scrollText();
+	void updateWaitTimer();
+	/**
+	*	\brief Смена режима автоматической прокрутки сообщений
+	*/
+	void changePauseMode();
+	/**
+	*	\brief Сохранение сообщений в файл
+	*/
+	void saveLogs();
 };
 
 /**
@@ -83,24 +128,25 @@ class LogWindow: public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса LogWindow
-	LogWindow(LogView* _logview, QWidget *_parent=0);
+	LogWindow(LogView* _logview, const ClientOptions* options, QWidget *_parent = 0);
 private:
+	///Флаг текущего состояния отображдения сообщений
+	bool pausing;
+	///Настройки программы
 	const ClientOptions* op;
 	///Закладки режимов вывода сообщений
 	QTabBar* tb;
-	///Кнопка отключения/включение автоматической прокрутки сообщений
+	///Кнопка отключения/включения автоматической прокрутки сообщений
 	QPushButton* pause_btn;
 	///Кнопка сохранения сообщений в файл
 	QPushButton* save_btn;
 	///Кнопка очистки окна сообщений
 	QPushButton* clear_btn;
-	///Средство отображения списка сообщений
-	LogView* logview;
 	///Клавиша быстрой смены типа сообщений
 	QShortcut* sc_change_log_type;
 public slots:
 	/**
-	*	\brief Смена режима автоматической прокрутки сообщений
+	*	\brief Смена вида кнопки отключения/включения автоматической прокрутки сообщений
 	*/
 	void changePauseMode();
 	/**
@@ -110,10 +156,6 @@ public slots:
 	void changeProtocolType(int index);
 	///Смена закладки с типом сообщений
 	void changeTab();
-	/**
-	*	\brief Сохранение сообщений в файл
-	*/
-	void saveLogs();
 	/**
 	*	\brief Обновление из файла настроек клавиш быстрого вызова 
 	*/

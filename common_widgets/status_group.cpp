@@ -25,23 +25,31 @@ MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
 }
 void MyToastMsg::startShow(QString device,QString state)
 {
-	opacity = 1.0;
-	label->setText("Устройство: "+device+"\nCостояние: "+state);
-	int x = QApplication::desktop()->width()/2 - label->width()/2;
-	move(QPoint(x, 0));
-	show();
-	updateTimer->start(50);
+	try
+	{
+		opacity = 1.0;
+		label->setText("Устройство: "+device+"\nCостояние: "+state);
+		int x = QApplication::desktop()->width()/2 - label->width()/2;
+		move(QPoint(x, 0));
+		show();
+		updateTimer->start(50);
+	}
+	CATCH_EXCEPTION("MyToastMsg::startShow()");
 }
 void MyToastMsg::updateOpacity()
 {
-	opacity -= 0.025;
-	if(opacity <= 0)
+	try
 	{
-		updateTimer->stop();
-		close();
+		opacity -= 0.025;
+		if(opacity <= 0)
+		{
+			updateTimer->stop();
+			close();
+		}
+		else
+			setWindowOpacity(opacity);
 	}
-	else
-		setWindowOpacity(opacity);
+	CATCH_EXCEPTION("MyToastMsg::startShow()");
 }
 
 Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
@@ -64,4 +72,33 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     test_btn = new QPushButton("Протестировать МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна тестирования устройств МКПА.");
     verticalLayout->addWidget(test_btn);
+}
+
+void Status_Group::setDefaultModel(QAbstractItemModel* model)
+{
+	try
+	{
+		tree->setModel(model);
+		tree->expandAll();
+		tree->resizeColumnToContents(1);
+	}
+	CATCH_EXCEPTION("Status_Group::setDefaultModel()");
+}
+void Status_Group::expandAll()
+{
+	try
+	{
+		tree->expandAll();
+	}
+	CATCH_EXCEPTION("Status_Group::expandAll()");
+}
+
+void Status_Group::updateTreeColumnSize()
+{
+	try
+	{
+		tree->expandAll();
+		tree->resizeColumnToContents(1);
+	}
+	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
 }

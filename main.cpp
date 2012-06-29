@@ -139,12 +139,7 @@ int main(int argc, char *argv[])
 		QString err_str = "";
 		bool directives_err = false;
 		if(!XMLReader::Instance().openFile(fileName, err_str))
-		{
-			QMessageBox msg(QMessageBox::Critical, "Ошибка загрузки списка директив!", err_str, QMessageBox::Ok);
-			msg.setFont(instruments::firstFont());
-			msg.exec();
 			directives_err = true;
-		}
 		//Установка отображения начального состояния устройств
 
 		MKPASTATE::Instance().defaultData();
@@ -239,18 +234,11 @@ int main(int argc, char *argv[])
 		}
 		return ret_exe;
 	}
-	catch(std::exception& exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(exp.what()));
-	}
 	catch(boost::exception& exp)
 	{
 		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(boost::diagnostic_information(exp).c_str()));
 	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
-	}
+	CATCH_EXCEPTION("main()");
 	////////////////////////////////////////////////////////////
 	return -1;
 }

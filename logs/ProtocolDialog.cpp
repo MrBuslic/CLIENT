@@ -32,45 +32,58 @@ CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOpt
 }
 void CompareDialog::setDataList(QStringList protList)
 {	
-	QString tmp_str =f_info.fileName;
-	protList.removeOne(tmp_str.remove(QRegExp(QString("(^.*%1_|\\.log)").arg(common_name))));
-
-	foreach(QString str,protList)
+	try
 	{
-		QStandardItem* item = new QStandardItem(str);
-		item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-		model->appendRow(item);
+		QString tmp_str =f_info.fileName;
+		protList.removeOne(tmp_str.remove(QRegExp(QString("(^.*%1_|\\.log)").arg(common_name))));
+
+		foreach(QString str,protList)
+		{
+			QStandardItem* item = new QStandardItem(str);
+			item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+			model->appendRow(item);
+		}
 	}
+	CATCH_EXCEPTION("CompareDialog::setDataList()");
 }
 
 void CompareDialog::startCompare()
 {
-	QString text = view->currentIndex().data().toString();
-	if(text.isEmpty())
-		QMessageBox::critical(0, "Ошибка", "Файл не выбран");
-	else
+	try
 	{
-		DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
+		QString text = view->currentIndex().data().toString();
+		if(text.isEmpty())
+			QMessageBox::critical(0, "Ошибка", "Файл не выбран");
+		else
+		{
+			DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
 		
-		if(advCompDial != NULL)
-			delete advCompDial;
+			if(advCompDial != NULL)
+				delete advCompDial;
 
-		advCompDial = new AdvancedCompareProtDialog(f_info, r_info,this);
-		advCompDial->showMaximized();
+			advCompDial = new AdvancedCompareProtDialog(f_info, r_info,this);
+			advCompDial->showMaximized();
+		}
 	}
+	CATCH_EXCEPTION("CompareDialog::startCompare()");
 }
 DBFileInfo CompareDialog::makeFilePaths(QString f_name)
 {
-	QString app_dir = QCoreApplication::applicationDirPath(); 
+	try
+	{
+		QString app_dir = QCoreApplication::applicationDirPath(); 
 
-	DBFileInfo fileInfo = LOGSMODEL::Instance().getFileInfo(f_name);
+		DBFileInfo fileInfo = LOGSMODEL::Instance().getFileInfo(f_name);
 	
-	QString in_path = fileInfo.internalPath;
-	QString log = QString("%1/%2").arg(log_path).arg(fileInfo.logFile);
-	QString dv = QString("%1/%2").arg(dv_path).arg(fileInfo.dvFile);
-	QString name = QString("%1/%2%3").arg(prot_path).arg(in_path.isEmpty() ? "" : in_path + "/").arg(fileInfo.fileName);
+		QString in_path = fileInfo.internalPath;
+		QString log = QString("%1/%2").arg(log_path).arg(fileInfo.logFile);
+		QString dv = QString("%1/%2").arg(dv_path).arg(fileInfo.dvFile);
+		QString name = QString("%1/%2%3").arg(prot_path).arg(in_path.isEmpty() ? "" : in_path + "/").arg(fileInfo.fileName);
 
-	return DBFileInfo(name, in_path, log, dv);
+		return DBFileInfo(name, in_path, log, dv);
+	}
+	CATCH_EXCEPTION("CompareDialog::makeFilePaths()");
+	return DBFileInfo();
 }
 
 ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent):QDialog(parent)
@@ -120,157 +133,179 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 
 QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString start_time, QString end_time)
 {
-	QMap<QString,QStringList> ret_map;
-
-	QFile file(fileName);
-
-	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+	try
 	{
-		QTextStream in(&file);
-		QString prev_time = "";
-		QString prev_values = "";
-		int prev_pos =0;
-		QRegExp rx("^.*Время: ");
+		QMap<QString,QStringList> ret_map;
 
-		if(!start_time.isEmpty())
+		QFile file(fileName);
+
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
 		{
+			QTextStream in(&file);
+			QString prev_time = "";
+			QString prev_values = "";
+			int prev_pos =0;
+			QRegExp rx("^.*Время: ");
+
+			if(!start_time.isEmpty())
+			{
+				while(!in.atEnd())
+				{
+					QString str = in.readLine(); 
+					if(str.contains(QString("Время")))
+					{
+						QString cur_time = str.remove(rx);
+						if(cur_time >= start_time)
+							break;
+						prev_time = cur_time;
+						prev_values = in.readLine();
+						prev_pos = in.pos();
+					}
+				}
+				in.seek(prev_pos);
+			}
+			if(!prev_time.isEmpty())
+			{
+				QStringList values;
+				foreach(QString val, prev_values.split("|"))
+					values.append(val.split("="));
+				
+				ret_map.insert(prev_time,values);
+			}
 			while(!in.atEnd())
 			{
 				QString str = in.readLine(); 
+
 				if(str.contains(QString("Время")))
 				{
+					QStringList values;
 					QString cur_time = str.remove(rx);
-					if(cur_time >= start_time)
+				
+					if(cur_time <= end_time)
+					{
+						foreach(QString val, in.readLine().split("|"))
+							values.append(val.split("="));
+
+						ret_map.insert(cur_time,values);
+					}
+					else
 						break;
-					prev_time = cur_time;
-					prev_values = in.readLine();
-					prev_pos = in.pos();
 				}
 			}
-			in.seek(prev_pos);
-		}
-		if(!prev_time.isEmpty())
-		{
-			QStringList values;
-			foreach(QString val, prev_values.split("|"))
-				values.append(val.split("="));
-				
-			ret_map.insert(prev_time,values);
-		}
-		while(!in.atEnd())
-		{
-			QString str = in.readLine(); 
 
-			if(str.contains(QString("Время")))
-			{
-				QStringList values;
-				QString cur_time = str.remove(rx);
-				
-				if(cur_time <= end_time)
-				{
-					foreach(QString val, in.readLine().split("|"))
-						values.append(val.split("="));
-
-					ret_map.insert(cur_time,values);
-				}
-				else
-					break;
-			}
+			file.close();
 		}
-
-		file.close();
+		return ret_map;
 	}
-	return ret_map;
+	CATCH_EXCEPTION("ProtocolDialog::makeTimeMap()");
+	return QMap<QString,QStringList>();
 }
 
 QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString& start_time, QString& end_time)
 {
-	QList<QStandardItem*>  ret_list;
-
-	QFile file(fileName);
-
-	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+	try
 	{
-		QTextStream in(&file);
+		QList<QStandardItem*>  ret_list;
 
-		QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени
-		
-		int pos = -1;
-		while(!in.atEnd() && (pos == -1))
-			pos = time_rx.indexIn(in.readLine());
+		QFile file(fileName);
 
-		start_time = (pos != -1) ? time_rx.cap(0) : "";
-		
-		in.seek(0);
-		QString cur_time = start_time;
-		while(!in.atEnd())
-		{ 
-			QString str = in.readLine(); 
-			pos = time_rx.indexIn(str);
-
-			if (pos > -1) //Проверяем есть ли метка времени в строке
-				cur_time = time_rx.cap(0);
-				
-			QStandardItem* item = new QStandardItem(str);
-			item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-			item->setData(cur_time,Qt::UserRole);
-			ret_list.push_back(item);
-		}
-		file.close();
-
-		end_time = cur_time;
-	}
-	return ret_list;
-}
-
-QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString start_time, QString end_time)
-{
-
-	QList<QStandardItem*>  ret_list;
-
-	QFile file(fileName);
-
-	if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-	{
-		QTextStream in(&file);
-
-		QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени//Регулярное выражение метки времени
-		QString cur_time = "";
-
-		while(!in.atEnd())
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
 		{
-			QString str = in.readLine(); 
-			int pos = time_rx.indexIn(str);
+			QTextStream in(&file);
 
-			if (pos > -1) //Проверяем есть ли метка времени в строке
-				cur_time = time_rx.cap(0).remove('_');
+			QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени
+		
+			int pos = -1;
+			while(!in.atEnd() && (pos == -1))
+				pos = time_rx.indexIn(in.readLine());
 
-			if((cur_time >= start_time) && (cur_time <= end_time))
-			{
+			start_time = (pos != -1) ? time_rx.cap(0) : "";
+		
+			in.seek(0);
+			QString cur_time = start_time;
+			while(!in.atEnd())
+			{ 
+				QString str = in.readLine(); 
+				pos = time_rx.indexIn(str);
+
+				if (pos > -1) //Проверяем есть ли метка времени в строке
+					cur_time = time_rx.cap(0);
+				
 				QStandardItem* item = new QStandardItem(str);
 				item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 				item->setData(cur_time,Qt::UserRole);
-				
 				ret_list.push_back(item);
 			}
+			file.close();
 
+			end_time = cur_time;
 		}
-		file.close();
+			return ret_list;
 	}
-	return ret_list;
+	CATCH_EXCEPTION("ProtocolDialog::loadProtocolData()");
+	return QList<QStandardItem*>();
+}
+
+	QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString start_time, QString end_time)
+	{
+	try
+	{
+		QList<QStandardItem*>  ret_list;
+
+		QFile file(fileName);
+
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QTextStream in(&file);
+
+			QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени//Регулярное выражение метки времени
+			QString cur_time = "";
+
+			while(!in.atEnd())
+			{
+				QString str = in.readLine(); 
+				int pos = time_rx.indexIn(str);
+
+				if (pos > -1) //Проверяем есть ли метка времени в строке
+					cur_time = time_rx.cap(0).remove('_');
+
+				if((cur_time >= start_time) && (cur_time <= end_time))
+				{
+					QStandardItem* item = new QStandardItem(str);
+					item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+					item->setData(cur_time,Qt::UserRole);
+				
+					ret_list.push_back(item);
+				}
+
+			}
+			file.close();
+		}
+		return ret_list;
+	}
+	CATCH_EXCEPTION("ProtocolDialog::loadLogData()");
+	return QList<QStandardItem*>();
 }
 
 void ProtocolDialog::changeStatus(const QModelIndex &index)
 {
-	main_widg->setRow(index.row());
-	QMap<QString, QString> tmp_map = main_widg->getStatusValues(index.data(Qt::UserRole).toString());
-	for(auto itr = tmp_map.begin(); itr != tmp_map.end(); ++itr)
-		main_widg->createDeviceStatus(main_widg->getStatusRootItem(),itr.key().split("/"),itr.value());
+	try
+	{
+		main_widg->setRow(index.row());
+		QMap<QString, QString> tmp_map = main_widg->getStatusValues(index.data(Qt::UserRole).toString());
+		for(auto itr = tmp_map.begin(); itr != tmp_map.end(); ++itr)
+			main_widg->createDeviceStatus(main_widg->getStatusRootItem(),itr.key().split("/"),itr.value());
+	}
+	CATCH_EXCEPTION("ProtocolDialog::changeStatus()");
 }
 
 void ProtocolDialog::renewList(QString str)
 {
-	main_widg->setFilter(str);
+	try
+	{
+		main_widg->setFilter(str);
+	}
+	CATCH_EXCEPTION("ProtocolDialog::renewList()");
 }
 
 ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
@@ -315,114 +350,143 @@ ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 
 QMap<QString, QString> ComparePartWidget::getStatusValues(QString cur_time)
 {
-	status_model->clear();
-	QStringList header;
-	header.append("Устройство");
-	header.append("Состояние");
-	status_model->setHorizontalHeaderLabels(header);
-
-	QMap<QString,QString> ret_map;
-
-	QStringList keys = status_map.keys();
-	if(keys.count() > 0)
+	try
 	{
-		int i = 0;
-		while(cur_time.compare(keys[i]) >= 0)
-		{
-			++i;
-			if(i == keys.count())
-				break;
-		}
-		if(i == 0)
-			++i;
+		status_model->clear();
+		QStringList header;
+		header.append("Устройство");
+		header.append("Состояние");
+		status_model->setHorizontalHeaderLabels(header);
 
-		QStringList vals = status_map.value(keys[i-1]);
-		for(int i = 1; i<vals.count(); i+=2)
-			ret_map.insert(vals[i-1],vals[i]);
+		QMap<QString,QString> ret_map;
+
+		QStringList keys = status_map.keys();
+		if(keys.count() > 0)
+		{
+			int i = 0;
+			while(cur_time.compare(keys[i]) >= 0)
+			{
+				++i;
+				if(i == keys.count())
+					break;
+			}
+			if(i == 0)
+				++i;
+
+			QStringList vals = status_map.value(keys[i-1]);
+			for(int i = 1; i<vals.count(); i+=2)
+				ret_map.insert(vals[i-1],vals[i]);
+		}
+		return ret_map;
 	}
-	return ret_map;
+	CATCH_EXCEPTION("ProtocolDialog::changeStatus()");
+	return QMap<QString, QString>();
 }
 
 void ComparePartWidget::createDeviceStatus(QStandardItem *parent, QStringList keys_list, QString status_str, bool st_flag, bool dev_flag)
 {
-    QString tmp_str = keys_list.takeFirst();
-    QStandardItem* tmp_item = instruments::findTreeItem(parent,tmp_str);
-    int rows = parent->rowCount();
-	if((keys_list.count() == 0) && (tmp_item != NULL))
+	try
 	{
-		QStandardItem* status_item = parent->child(tmp_item->row(),1);
-		if(st_flag)
-			status_item->setBackground(QBrush(QColor(248,34,18)));
-		if(dev_flag)
-			tmp_item->setBackground(QBrush(QColor(248,34,18)));
+		QString tmp_str = keys_list.takeFirst();
+		QStandardItem* tmp_item = instruments::findTreeItem(parent,tmp_str);
+		int rows = parent->rowCount();
+		if((keys_list.count() == 0) && (tmp_item != NULL))
+		{
+			QStandardItem* status_item = parent->child(tmp_item->row(),1);
+			if(st_flag)
+				status_item->setBackground(QBrush(QColor(248,34,18)));
+			if(dev_flag)
+				tmp_item->setBackground(QBrush(QColor(248,34,18)));
+			status->expandAll();
+			return status_item->setText(status_str);
+		}
+		if(tmp_item == NULL)
+		{
+			tmp_item = new QStandardItem(tmp_str);
+			tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+			parent->setChild(rows,0,tmp_item);
+		}
+		if(keys_list.count() == 0)
+		{
+			QStandardItem* status_item = new QStandardItem(status_str);
+			status_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+			if(st_flag)
+				status_item->setBackground(QBrush(QColor(248,34,18)));
+			if(dev_flag)
+				tmp_item->setBackground(QBrush(QColor(248,34,18)));
+			parent->setChild(rows,1,status_item);
+		}
+		else
+		   createDeviceStatus(tmp_item,keys_list,status_str, st_flag, dev_flag);
 		status->expandAll();
-		return status_item->setText(status_str);
 	}
-    if(tmp_item == NULL)
-    {
-        tmp_item = new QStandardItem(tmp_str);
-        tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-        parent->setChild(rows,0,tmp_item);
-    }
-    if(keys_list.count() == 0)
-    {
-        QStandardItem* status_item = new QStandardItem(status_str);
-        status_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-		if(st_flag)
-			status_item->setBackground(QBrush(QColor(248,34,18)));
-		if(dev_flag)
-			tmp_item->setBackground(QBrush(QColor(248,34,18)));
-        parent->setChild(rows,1,status_item);
-    }
-    else
-       createDeviceStatus(tmp_item,keys_list,status_str, st_flag, dev_flag);
-	status->expandAll();
+	CATCH_EXCEPTION("ComparePartWidget::createDeviceStatus()");
 }
 
 
 void ComparePartWidget::setModelData(log_type l_type, QList<QStandardItem*> data_list)
 {
-	QStandardItemModel*  model = (l_type == LOGS) ? log_model : prot_model;
-	for(int i=0; i<data_list.count(); ++i)
-		model->appendRow(data_list[i]);
+	try
+	{
+		QStandardItemModel*  model = (l_type == LOGS) ? log_model : prot_model;
+		for(int i = 0, end = data_list.count(); i < end; ++i)
+			model->appendRow(data_list[i]);
+	}
+	CATCH_EXCEPTION("ComparePartWidget::setModelData()");
 }
 
 void ComparePartWidget::setVScrollBar(log_type l_type, QScrollBar* scroll_bar, bool visible)
 {
-	QListView* lw = (l_type == LOGS) ? log_view : prot_view;
-	if(!visible)
-		lw->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-	lw->setVerticalScrollBar(scroll_bar);
+	try
+	{
+		QListView* lw = (l_type == LOGS) ? log_view : prot_view;
+		if(!visible)
+			lw->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		lw->setVerticalScrollBar(scroll_bar);
+	}
+	CATCH_EXCEPTION("ComparePartWidget::setVScrollBar()");
 }
 
 void ComparePartWidget::setRow(int row)
 {
-	QListView* lw = static_cast<QListView*>(tab_w->currentWidget());
-	if(lw->currentIndex().row() != row)
-		lw->setCurrentIndex(lw->model()->index(row,0));
+	try
+	{
+		QListView* lw = static_cast<QListView*>(tab_w->currentWidget());
+		if(lw->currentIndex().row() != row)
+			lw->setCurrentIndex(lw->model()->index(row,0));
 
-	QListView* tmp_view = (tab_w->currentIndex() == PROTOCOLS) ? log_view : prot_view;
-	QAbstractItemModel* tmp_model = tmp_view->model();
-	QString cur_time = lw->model()->index(row,0).data(Qt::UserRole).toString();
+		QListView* tmp_view = (tab_w->currentIndex() == PROTOCOLS) ? log_view : prot_view;
+		QAbstractItemModel* tmp_model = tmp_view->model();
+		QString cur_time = lw->model()->index(row,0).data(Qt::UserRole).toString();
 
-	int i = 0;
-	for(int end = tmp_model->rowCount(); i < end; ++i)
-		if(cur_time <= tmp_model->index(i, 0).data(Qt::UserRole).toString())
-			break;
+		int i = 0;
+		for(int end = tmp_model->rowCount(); i < end; ++i)
+			if(cur_time <= tmp_model->index(i, 0).data(Qt::UserRole).toString())
+				break;
 
-	tmp_view->setCurrentIndex(tmp_model->index((i > 0) ? --i : i, 0));
+		tmp_view->setCurrentIndex(tmp_model->index((i > 0) ? --i : i, 0));
+	}
+	CATCH_EXCEPTION("ComparePartWidget::setRow()");
 }
 
 void ComparePartWidget::setTab(int tab_num)
 {
-	if(tab_num != tab_w->currentIndex())
-		tab_w->setCurrentIndex(tab_num);
+	try
+	{
+		if(tab_num != tab_w->currentIndex())
+			tab_w->setCurrentIndex(tab_num);
+	}
+	CATCH_EXCEPTION("ComparePartWidget::setTab()");
 }
 
 void ComparePartWidget::setFilter(QString str)
 {
-	prot_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
-	log_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
+	try
+	{
+		prot_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
+		log_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
+	}
+	CATCH_EXCEPTION("ComparePartWidget::setFilter()");
 }
 
 AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileInfo r_info, QWidget* parent): QDialog(parent),prev_tb_num(-1)
@@ -478,130 +542,146 @@ AdvancedCompareProtDialog::AdvancedCompareProtDialog(DBFileInfo l_info, DBFileIn
 }
 void AdvancedCompareProtDialog::changeTab(int tab_num)
 {
-	if(prev_tb_num != tab_num)
+	try
 	{
-		left_side->setTab(tab_num);
-		right_side->setTab(tab_num);
-		if(tab_num == 1)
+		if(prev_tb_num != tab_num)
 		{
-			v_log_sb->hide();
-			v_prot_sb->show();
+			left_side->setTab(tab_num);
+			right_side->setTab(tab_num);
+			if(tab_num == 1)
+			{
+				v_log_sb->hide();
+				v_prot_sb->show();
+			}
+			else
+			{
+				v_prot_sb->hide();
+				v_log_sb->show();
+			}
+			prev_tb_num = tab_num;
 		}
-		else
-		{
-			v_prot_sb->hide();
-			v_log_sb->show();
-		}
-		prev_tb_num = tab_num;
-	}
+	}	
+	CATCH_EXCEPTION("AdvancedCompareProtDialog::changeTab()");
 }
 
 void AdvancedCompareProtDialog::compareData(QList<QStandardItem*>& l_data, QList<QStandardItem*>& r_data)
 {
-	QString l_end_time = l_data.isEmpty() ? "" : l_data.last()->data(Qt::UserRole).toString();
-	QString r_end_time = r_data.isEmpty() ? "" : r_data.last()->data(Qt::UserRole).toString();
-	while(l_data.count() < r_data.count())
+	try
 	{
-		QStandardItem* empty_item = new QStandardItem();
-		empty_item->setData(l_end_time,Qt::UserRole);
-		empty_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		l_data.push_back(empty_item);
-	}
-	while(l_data.count() > r_data.count())
-	{
-		QStandardItem* empty_item = new QStandardItem();
-		empty_item->setData(r_end_time,Qt::UserRole);
-		empty_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		r_data.push_back(empty_item);
-	}
-	QString l_str;
-	QString r_str;
+		QString l_end_time = l_data.isEmpty() ? "" : l_data.last()->data(Qt::UserRole).toString();
+		QString r_end_time = r_data.isEmpty() ? "" : r_data.last()->data(Qt::UserRole).toString();
+		while(l_data.count() < r_data.count())
+		{
+			QStandardItem* empty_item = new QStandardItem();
+			empty_item->setData(l_end_time,Qt::UserRole);
+			empty_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			l_data.push_back(empty_item);
+		}
+		while(l_data.count() > r_data.count())
+		{
+			QStandardItem* empty_item = new QStandardItem();
+			empty_item->setData(r_end_time,Qt::UserRole);
+			empty_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			r_data.push_back(empty_item);
+		}
+		QString l_str;
+		QString r_str;
 
-	for(int i = 0, end = l_data.count(); i < end; ++i)
-	{
-		l_str = l_data[i]->text();
-		r_str = r_data[i]->text();
+		for(int i = 0, end = l_data.count(); i < end; ++i)
+		{
+			l_str = l_data[i]->text();
+			r_str = r_data[i]->text();
 		
-		compareStrings(l_str, r_str);
+			compareStrings(l_str, r_str);
 		
-		l_data[i]->setText(l_str);
-		r_data[i]->setText(r_str);
+			l_data[i]->setText(l_str);
+			r_data[i]->setText(r_str);
+		}
 	}
+	CATCH_EXCEPTION("AdvancedCompareProtDialog::compareData()");
 }
 
 void AdvancedCompareProtDialog::compareStrings(QString& l_str, QString& r_str)
 {
-   int l_len = l_str.count();
-   int r_len = r_str.count();
-   int ind = l_len;
-   QString st_tag = "<span style=\"background-color:#f83418\">";
-   QString end_tag = "</span>";
+	try
+	{
+		int l_len = l_str.count();
+		int r_len = r_str.count();
+		int ind = l_len;
+		QString st_tag = "<span style=\"background-color:#f83418\">";
+		QString end_tag = "</span>";
 
-   if(l_len < r_len)
-   {
-       r_str.insert(l_len, st_tag);
-       r_str += end_tag;
-   }
-   if(l_len > r_len)
-   {
-       l_str.insert(r_len, st_tag);
-       l_str += end_tag;
-       ind = r_len;
-   }
+		if(l_len < r_len)
+		{
+			r_str.insert(l_len, st_tag);
+			r_str += end_tag;
+		}
+		if(l_len > r_len)
+		{
+			l_str.insert(r_len, st_tag);
+			l_str += end_tag;
+			ind = r_len;
+		}
 
-   while(ind > 0)
-   {
-       --ind;
+		while(ind > 0)
+		{
+			--ind;
 
-       if(l_str[ind] != r_str[ind])
-       {
-           l_str.insert(ind + 1, end_tag);
-           r_str.insert(ind + 1, end_tag);
+			if(l_str[ind] != r_str[ind])
+			{
+				l_str.insert(ind + 1, end_tag);
+				r_str.insert(ind + 1, end_tag);
 
-           while( (ind >= 0) && (l_str[ind] != r_str[ind]) )
-               --ind;
+				while( (ind >= 0) && (l_str[ind] != r_str[ind]) )
+					--ind;
 
-           l_str.insert(ind + 1, st_tag);
-           r_str.insert(ind + 1, st_tag);
-       }
-   }
+				l_str.insert(ind + 1, st_tag);
+				r_str.insert(ind + 1, st_tag);
+			}
+		}
+	}
+	CATCH_EXCEPTION("AdvancedCompareProtDialog::compareStrings()");
 }
 
 void AdvancedCompareProtDialog::changeStatus(const QModelIndex& index)
 {
-	int row = index.row();
-
-	right_side->setRow(row);
-	left_side->setRow(row);
-
-	QMap<QString, QString> l_map = left_side->getStatusValues(left_side->getCurrentIndex().data(Qt::UserRole).toString());
-	QMap<QString, QString> r_map = right_side->getStatusValues(right_side->getCurrentIndex().data(Qt::UserRole).toString());
-		
-	QStringList all_keys = l_map.keys();
-	all_keys.append(r_map.keys());
-	all_keys.removeDuplicates();
-
-	for(int i=0; i<all_keys.count(); ++i)
+	try
 	{
-		QString dev = all_keys[i];
-		bool l_has = l_map.contains(dev);
-		bool r_has = r_map.contains(dev);
-			
-		QString l_val = l_has ? l_map.value(dev) : "";
-		QString r_val = r_has ? r_map.value(dev) : "";
-			
-		if(l_has && r_has)
+		int row = index.row();
+
+		right_side->setRow(row);
+		left_side->setRow(row);
+
+		QMap<QString, QString> l_map = left_side->getStatusValues(left_side->getCurrentIndex().data(Qt::UserRole).toString());
+		QMap<QString, QString> r_map = right_side->getStatusValues(right_side->getCurrentIndex().data(Qt::UserRole).toString());
+		
+		QStringList all_keys = l_map.keys();
+		all_keys.append(r_map.keys());
+		all_keys.removeDuplicates();
+
+		for(int i = 0, end = all_keys.count(); i < end; ++i)
 		{
-			bool comp_res = (l_val != r_val);
-			left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, comp_res);
-			right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, comp_res);
-		}
-		else
-		{
-			if(l_has && !r_has)
-				left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, true, true);
+			QString dev = all_keys[i];
+			bool l_has = l_map.contains(dev);
+			bool r_has = r_map.contains(dev);
+			
+			QString l_val = l_has ? l_map.value(dev) : "";
+			QString r_val = r_has ? r_map.value(dev) : "";
+			
+			if(l_has && r_has)
+			{
+				bool comp_res = (l_val != r_val);
+				left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, comp_res);
+				right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, comp_res);
+			}
 			else
-				right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, true, true);
+			{
+				if(l_has && !r_has)
+					left_side->createDeviceStatus(left_side->getStatusRootItem(), dev.split("/"), l_val, true, true);
+				else
+					right_side->createDeviceStatus(right_side->getStatusRootItem(), dev.split("/"), r_val, true, true);
+			}
 		}
 	}
+	CATCH_EXCEPTION("AdvancedCompareProtDialog::changeStatus()");
 }

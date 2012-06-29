@@ -195,7 +195,7 @@ public:
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
 	*/
-	void showTable(com_param* param,QVariant value,QString control_val);
+	void showTable(com_param* param, QVariant value, QString control_val);
 	void setFocusToTree(){modules_tree->setFocus();}
 	void setFocusToList(){modules_list->setFocus();}
 	/**
@@ -240,8 +240,6 @@ private:
     QTableView *param_table;
 	///Таблица отображения выбранных директив
 	RowDDTableView *chosen_table;
-	///Перемещаемое окно для списка сообщений
-	QDockWidget *dock;
 	///Список сообщений
 	LogView *log_view;
 	///Окно упраления списком сообщений

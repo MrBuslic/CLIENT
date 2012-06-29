@@ -12,156 +12,166 @@
 
 QString instruments::displayString(const QString& str, bool hexformat)
 {	
-	if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
-	   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
-		return str;
-	bool isValid = false;
-	int int_val = str.toInt(&isValid);
-	return (isValid) ? (hexformat ? "0x"+QString::number(int_val, 16).toUpper() : str) : ("\""+str+"\"");
+	try
+	{
+		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
+		   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
+			return str;
+		bool isValid = false;
+		int int_val = str.toInt(&isValid);
+		return (isValid) ? (hexformat ? "0x" + QString::number(int_val, 16).toUpper() : str) : ("\""+str+"\"");
+	}
+	CATCH_EXCEPTION("instruments::displayString()");
+	return "";
 }
 
 QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 {
-	QVariantList list = val.toList();
-	if(list.count() > 0)
-		return instruments::variantListToString(list, hexformat);
-	else
+	try
 	{
-		if(val.toMap().count() > 0)
-		{
-			return QString("[%1,%2]").arg(val.toMap().keys().at(0))
-									 .arg((list.count() > 0) 
-										? variantListToString(list, hexformat) 
-										: val.toMap().values().at(0).toString()
-										);
-		}
+		QVariantList list = val.toList();
+		if(list.count() > 0)
+			return instruments::variantListToString(list, hexformat);
 		else
-			return displayString(val.toString(), hexformat);
+		{
+			if(val.toMap().count() > 0)
+			{
+				return QString("[%1,%2]").arg(val.toMap().keys().at(0))
+										 .arg((list.count() > 0) 
+											? variantListToString(list, hexformat) 
+											: val.toMap().values().at(0).toString()
+											);
+			}
+			else
+				return displayString(val.toString(), hexformat);
+		}
 	}
+	CATCH_EXCEPTION("instruments::QVariantToString()");
+	return "";
 };
 
 QString instruments::variantListToString(const QVariantList& list, bool hexformat)
 {
-	QString ret_str;
-	ret_str="[";
-	for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
-		ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat));
-
-	/*for(int i = 0; i < list.count(); ++i)
+	try
 	{
-		if(list.at(i).toList().count() > 0)
-			ret_str+=variantListToString(list.at(i).toList(), hexformat);
-		else
-		{
-			if(list.at(i).toMap().count() > 0)
-			{
-				ret_str+="["+list.at(i).toMap().keys().at(0) + ",";
-				if(list.at(i).toList().count() > 0)
-					ret_str+=variantListToString(list.at(i).toList());
-				else
-					ret_str+=list.at(i).toMap().values().at(0).toString();
-			}
-			else
-				ret_str += displayString(list[i].toString(), hexformat);
-		}
-		ret_str+=",";
-	}*/
-	if(list.count() > 0)
-		ret_str.chop(1);
+		QString ret_str;
+		ret_str = "[";
+		for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
+			ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat));
 
-	return (ret_str + "]");
+		if(list.count() > 0)
+			ret_str.chop(1);
+
+		return (ret_str + "]");
+	}
+	CATCH_EXCEPTION("instruments::variantListToString()");
+	return "";
 };
 
 QVariantList instruments::MapToList(const QVariantMap& m_map)
 {
-	QVariantList v_list;
-	v_list.clear();
-	for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+	try
 	{
-		QVariantList m_list;
-		m_list.append(itr.key());
+		QVariantList v_list;
+		v_list.clear();
+		for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
+		{
+			QVariantList m_list;
+			m_list.append(itr.key());
 
-		m_list.append(itr.value());
+			m_list.append(itr.value());
 
-		v_list.push_back(m_list);
+			v_list.push_back(m_list);
+		}
+		return v_list;
 	}
-	return v_list;
+	CATCH_EXCEPTION("instruments::MapToList()");
+	return QVariantList();
 };
 
 QStringList instruments::checkFile(const QString& fileName)
 {
-	QScriptEngine engine;
-	/*QScriptEngineDebugger deb;
-	deb.attachTo(&engine);
-	deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
-	QFile file(fileName);
-	if (!file.open(QIODevice::ReadOnly))
+	try
 	{
-		return (QStringList()<< "Ошибка: невозможно открыть файл.");
+		QScriptEngine engine;
+		/*QScriptEngineDebugger deb;
+		deb.attachTo(&engine);
+		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
+		QFile file(fileName);
+		if (!file.open(QIODevice::ReadOnly))
+		{
+			return (QStringList()<< "Ошибка: невозможно открыть файл.");
+		}
+		QTextStream in(&file);
+		in.setCodec("utf-8");
+
+		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
+		if(!v_file.open(QIODevice::ReadOnly))
+		{
+			QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
+			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
+		}
+		QTextStream v_in(&v_file);
+
+		v_in.setCodec("utf-8");
+		engine.evaluate(v_in.readAll(), v_file.fileName());
+		QString option = "{devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
+		engine.globalObject().setProperty("my_program",in.readAll());
+		QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
+		QScriptValue val = engine.evaluate(program).toString();
+		QStringList errors;
+		errors = val.toString().split("Problem at line ");
+		errors.removeFirst();
+		v_file.close();
+		file.close();
+
+		return errors;
 	}
-	QTextStream in(&file);
-	in.setCodec("utf-8");
-
-	QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
-    if(!v_file.open(QIODevice::ReadOnly))
-	{
-		QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
-		return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
-	}
-    QTextStream v_in(&v_file);
-
-    v_in.setCodec("utf-8");
-	engine.evaluate(v_in.readAll(), v_file.fileName());
-	QString option = "{devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
-	engine.globalObject().setProperty("my_program",in.readAll());
-	QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
-	QScriptValue val = engine.evaluate(program).toString();
-	QStringList errors;
-	errors = val.toString().split("Problem at line ");
-	errors.removeFirst();
-	v_file.close();
-	file.close();
-
-	return errors;
+	CATCH_EXCEPTION("instruments::checkFile()");
+	return QStringList();
 }
 
 void instruments::make_JSDescription()
 {
-	QApplication::processEvents();
+	try
+	{
+		QApplication::processEvents();
 
-	QScriptEngine engine;
-	QString app_path = QCoreApplication::applicationDirPath();
-	QString path = app_path + "/jsdoc/";
-	QScriptValue arr = engine.newArray(4);
-	arr.setProperty(0,"-a");
-	arr.setProperty(1,"-t="+path+"templates/jsdoc");
-	arr.setProperty(2,"-d="+app_path+"/doc/out");
-	arr.setProperty(3,app_path + "/doc/Операторы");
+		QScriptEngine engine;
+		QString app_path = QCoreApplication::applicationDirPath();
+		QString path = app_path + "/jsdoc/";
+		QScriptValue arr = engine.newArray(4);
+		arr.setProperty(0, "-a");
+		arr.setProperty(1, QString("-t=%1templates/jsdoc").arg(path));
+		arr.setProperty(2, QString("-d=%1/doc/out)").arg(app_path));
+		arr.setProperty(3, app_path + "/doc/Операторы");
 
-	QObject* io = new IO();
-	QScriptValue objectValue = engine.newQObject(io);
-	objectValue.setProperty("encoding","UTF-8");
+		QObject* io = new IO();
+		QScriptValue objectValue = engine.newQObject(io);
+		objectValue.setProperty("encoding","UTF-8");
 
-	engine.globalObject().setProperty("arguments", arr);
-	engine.globalObject().setProperty("IO",objectValue);
+		engine.globalObject().setProperty("arguments", arr);
+		engine.globalObject().setProperty("IO",objectValue);
 	
-	QDir frameDir(path+"app/frame");
-	foreach(QString frameFile,frameDir.entryList(QDir::Files))
-		engine.evaluate(instruments::readFile(frameDir.path()+"/"+frameFile));
-	engine.evaluate(instruments::readFile(path+"app/frame.js"));
+		QDir frameDir(path + "app/frame");
+		foreach(QString frameFile, frameDir.entryList(QDir::Files))
+			engine.evaluate(instruments::readFile(QString("%1/%2").arg(frameDir.path()).arg(frameFile)));
+		engine.evaluate(instruments::readFile(path + "app/frame.js"));
 
-	engine.evaluate(instruments::readFile(path+"app/lib/JSDOC.js"));
-	QDir jsdocDir(path+"app/lib/JSDOC");
-	foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
-		engine.evaluate(instruments::readFile(jsdocDir.path()+"/"+jsdocFile));
+		engine.evaluate(instruments::readFile(path + "app/lib/JSDOC.js"));
+		QDir jsdocDir(path + "app/lib/JSDOC");
+		foreach(QString jsdocFile,jsdocDir.entryList(QDir::Files))
+			engine.evaluate(instruments::readFile(QString("%1/%2").arg(jsdocDir.path()).arg(jsdocFile)));
 	
-	QDir pluginsDir(path+"app/plugins");
-	foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
-		engine.evaluate(instruments::readFile(pluginsDir.path()+"/"+pluginsFile));
-	engine.evaluate(instruments::readFile(path+"/templates/jsdoc/publish.js"));
+		QDir pluginsDir(path + "app/plugins");
+		foreach(QString pluginsFile,pluginsDir.entryList(QDir::Files))
+			engine.evaluate(instruments::readFile(QString("%1/%2").arg(pluginsDir.path()).arg(pluginsFile)));
+		engine.evaluate(instruments::readFile(path + "/templates/jsdoc/publish.js"));
 
-	engine.evaluate(instruments::readFile(path+"app/main.js"));
-	engine.evaluate(instruments::readFile(path+"app/run.js"));
+		engine.evaluate(instruments::readFile(path + "app/main.js"));
+		engine.evaluate(instruments::readFile(path + "app/run.js"));
+	}
+	CATCH_EXCEPTION("instruments::make_JSDescription()");
 }
 QFont instruments::firstFont()
 {
@@ -173,14 +183,19 @@ QFont instruments::firstFont()
 }
 QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& text, int role)
 {
-	if(item->data(role).toString() == text)
-		return item;
-	for(int i = 0; i < item->rowCount(); ++i)
+	try
 	{
-		QStandardItem* tmp_item = findTreeItem(item->child(i,0), text, role);
-		if(tmp_item != NULL)
-			return tmp_item;
+		if(item->data(role).toString() == text)
+			return item;
+
+		for(int i = 0, end = item->rowCount(); i < end; ++i)
+		{
+			QStandardItem* tmp_item = findTreeItem(item->child(i,0), text, role);
+			if(tmp_item != NULL)
+				return tmp_item;
+		}
 	}
+	CATCH_EXCEPTION("instruments::findTreeItem()");
 	return NULL;
 }
 void instruments::makeProtocolMessage(QString log_str,QVariant res)
@@ -203,49 +218,65 @@ void instruments::changeModeMsg(const QString& text)
 }
 QString instruments::readFile(const QString& fileName)
 {
-	QFile file(fileName);
-	if (!file.open(QIODevice::ReadOnly))
-		return "";
-	QTextStream in(&file);
-	in.setCodec("UTF-8");
-	QString fileText = in.readAll();
-	file.close();
-	return fileText;
+	try
+	{
+		QFile file(fileName);
+		if (!file.open(QIODevice::ReadOnly))
+			return "";
+
+		QTextStream in(&file);
+		in.setCodec("UTF-8");
+		QString fileText = in.readAll();
+		file.close();
+		return fileText;
+	}
+	CATCH_EXCEPTION("instruments::readFile()");
+	return "";
 }
 QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values, const QStringList& show_values, bool logging) 
 {	
-	ITCObject::Instance().writeStructure(name,head,values,show_values,logging);
-	ITCObject::Instance().getMainExecThread()->exe();
+	try
+	{
+		ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
+		ITCObject::Instance().getMainExecThread()->exe();
 
-	return ITCObject::Instance().readRes();
+		return ITCObject::Instance().readRes();
+	}
+	CATCH_EXCEPTION("instruments::exe_com()");
+	return QVariant();
 }
 
 bool instruments::checkCommandParams(const QVariantList& params)
 {
-	bool checkResult = true;
-
-	foreach(QVariant val,params)
+	try
 	{
-		if(!checkResult)
-			break;
-		if(val.canConvert<QVariantList>())
+		bool checkResult = true;
+
+		foreach(QVariant val,params)
 		{
-			if(val.toList().count() > 0)
-				checkResult = checkCommandParams(val.toList());
+			if(!checkResult)
+				break;
+			if(val.canConvert<QVariantList>())
+			{
+				if(val.toList().count() > 0)
+					checkResult = checkCommandParams(val.toList());
+				else
+					return false;
+			}
 			else
-				return false;
-		}
-		else
-			checkResult = (!val.toString().isEmpty());
-	}		
-	return checkResult;
+				checkResult = (!val.toString().isEmpty());
+		}		
+		return checkResult;
+	}
+	CATCH_EXCEPTION("instruments::checkCommandParams()");
+	return false;
 }
+
 bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 {
-	if(params.count()==0)
+	if(!params.count() || checkCommandParams(params))
 		return true;
-	if(checkCommandParams(params))
-		return true;
+
 	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
 	msg.setFont(instruments::firstFont());
 	msg.addButton(new QPushButton("Разрешить"),QMessageBox::AcceptRole);
@@ -263,114 +294,129 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 
 void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 {
-	state ? item->setIcon(0,QIcon(":images/include.jpeg")) : item->setIcon(0,QIcon(":images/exclude.png"));	
-	item->setData(0,Qt::UserRole,state);
+	try
+	{
+		state ? item->setIcon(0, QIcon(":images/include.jpeg")) : item->setIcon(0, QIcon(":images/exclude.png"));	
+		item->setData(0, Qt::UserRole, state);
+	}
+	CATCH_EXCEPTION("instruments::setFilterItemIcon()");
 }
 bool instruments::showSimpleMsg(QString title,QString text)
 {
-	QMessageBox msg(QMessageBox::Information,title,text);
+	QMessageBox msg(QMessageBox::Information, title, text);
 	msg.setFont(instruments::firstFont());
-	msg.addButton(new QPushButton("Да"),QMessageBox::AcceptRole);
-	msg.addButton(new QPushButton("Нет"),QMessageBox::RejectRole);
+	msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
 	return !msg.exec();
 }
 bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, bool checkBox)
 {
-	if(!confirm_msg)
-		return true;
-	QCheckBox* check = new QCheckBox("Отключить это уведомление");
-	if(!checkBox)
-		check->hide();
-	QPushButton* acceptButton = new QPushButton("Да");
-	QPushButton* rejectButton = new QPushButton("Нет");
-	QDialog* msgBox = new QDialog;
-	QHBoxLayout* h_layout = new QHBoxLayout;
-	h_layout->addWidget(acceptButton);
-	h_layout->addWidget(rejectButton);
-	QVBoxLayout* v_layout = new QVBoxLayout(msgBox);
-	QLabel* label = new QLabel(text);
-	label->setAlignment(Qt::AlignHCenter);
-	v_layout->addWidget(label);
-	v_layout->addLayout(h_layout);
-	v_layout->addWidget(check);
-	QObject::connect(acceptButton, SIGNAL(clicked()), msgBox, SLOT(accept()));
-	QObject::connect(rejectButton, SIGNAL(clicked()), msgBox, SLOT(reject()));
-	if(!tested)
+	try
 	{
-		QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
-		return false;
+		if(!confirm_msg)
+			return true;
+
+		QCheckBox* check = new QCheckBox("Отключить это уведомление");
+		if(!checkBox)
+			check->hide();
+
+		QPushButton* acceptButton = new QPushButton("Да");
+		QPushButton* rejectButton = new QPushButton("Нет");
+		QDialog* msgBox = new QDialog;
+		QHBoxLayout* h_layout = new QHBoxLayout;
+		h_layout->addWidget(acceptButton);
+		h_layout->addWidget(rejectButton);
+		QVBoxLayout* v_layout = new QVBoxLayout(msgBox);
+		QLabel* label = new QLabel(text);
+		label->setAlignment(Qt::AlignHCenter);
+		v_layout->addWidget(label);
+		v_layout->addLayout(h_layout);
+		v_layout->addWidget(check);
+		QObject::connect(acceptButton, SIGNAL(clicked()), msgBox, SLOT(accept()));
+		QObject::connect(rejectButton, SIGNAL(clicked()), msgBox, SLOT(reject()));
+		if(!tested)
+		{
+			QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
+			return false;
+		}
+		msgBox->setFont(instruments::firstFont());
+		int dialog_state = msgBox->exec();
+		confirm_msg = (check->checkState() == Qt::Unchecked);
+		return (dialog_state == QDialog::Accepted);
 	}
-	msgBox->setFont(instruments::firstFont());
-	int dialog_state = msgBox->exec();
-	confirm_msg = (check->checkState() == Qt::Unchecked);
-	return (dialog_state == QDialog::Accepted);
+	CATCH_EXCEPTION("instruments::showAdvanceMsg()");
+	return false;
 }
 
 QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 {
-	QScriptValue result;
-	QVariantList tmp_list = val.toList();
-	if(tmp_list.count() > 0)
+	try
 	{
-		result = eng->newArray(tmp_list.count());
-		for(int i = 0; i < tmp_list.count(); ++i)
-			result.setProperty(i,QVariantToScriptValue(tmp_list[i],eng));
-	}
-	else
-	{
-		bool isValid = false;
-		QString str_val = val.toString();
-		result = str_val.toDouble(&isValid);
-		if(!isValid)
+		QScriptValue result;
+		QVariantList tmp_list = val.toList();
+		if(tmp_list.count() > 0)
 		{
-			result = str_val.toInt(&isValid, 0);
-			if(!isValid)
-				result = eng->newVariant(val);
+			result = eng->newArray(tmp_list.count());
+			for(int i = 0, end = tmp_list.count(); i < end; ++i)
+				result.setProperty(i, QVariantToScriptValue(tmp_list[i], eng));
 		}
+		else
+		{
+			bool isValid = false;
+			QString str_val = val.toString();
+			result = str_val.toDouble(&isValid);
+			if(!isValid)
+			{
+				result = str_val.toInt(&isValid, 0);
+				if(!isValid)
+					result = eng->newVariant(val);
+			}
+		}
+		return result;
 	}
-	return result;
+	CATCH_EXCEPTION("instruments::QVariantToScriptValue()");
+	return QScriptValue();
 }
 
 QString instruments::getMyCurrentIP()
 {	
-	boost::system::error_code ec;
-	std::string name = boost::asio::ip::host_name(ec);
-	if(ec)
-		throw std::exception("ip:host_name завершилось с ошибкой");
-	boost::asio::io_service io;
-	boost::asio::ip::tcp::resolver r(io);
-	boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(boost::asio::ip::tcp::v4(),name, "http"), ec);
-	if(ec)
-		throw std::exception("resolve завершилось с ошибкой");
-	return QString(ep.address().to_string().c_str());
+	try
+	{
+		boost::system::error_code ec;
+		std::string name = boost::asio::ip::host_name(ec);
+		if(ec)
+			throw std::exception("ip:host_name завершилось с ошибкой");
+		boost::asio::io_service io;
+		boost::asio::ip::tcp::resolver r(io);
+		boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(boost::asio::ip::tcp::v4(),name, "http"), ec);
+		if(ec)
+			throw std::exception("resolve завершилось с ошибкой");
+
+		return QString(ep.address().to_string().c_str());
+	}
+	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
+	return "";
 }
 QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
 {
-	QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
-	effect->setBlurRadius(10);
-	effect->setColor(Qt::white);
-	effect->setOffset(0,0);
-	return effect;
+	try
+	{
+		QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
+		effect->setBlurRadius(10);
+		effect->setColor(Qt::white);
+		effect->setOffset(0,0);
+		return effect;
+	}
+	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
+	return 0;
 }
 
 QString instruments::getCurDT()
 {
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
 }
+
 QString instruments::fullPath(QString path)
 {
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
-
-/*QString instruments::unicodeStrFromConsole()
-{
-	std::string str;
-	std::cin >> str;
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	return codec->toUnicode(str.c_str());
-}*/
-/*void instruments::strToConsole(QString str)
-{
-	QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	printf(codec->fromUnicode("\n"+str));
-}*/

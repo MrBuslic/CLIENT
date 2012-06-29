@@ -22,20 +22,24 @@ protected:
 	*/
     void keyPressEvent (QKeyEvent* e)
     {
-        const QString text = e->text();
-		if (text.isEmpty() || (e->key() == Qt::Key_Return) || (e->key() == Qt::Key_Enter))
-            QComboBox::keyPressEvent(e);
-        else
-        {
-            if(time.elapsed() > 3000)
-                search.clear();
-            search.append(text);
-            time.restart();
-            int cur_ind = findText(search, Qt::MatchStartsWith);
-            setCurrentIndex(cur_ind);
-            if(cur_ind == -1)
-                search.clear();
-        }
+		try
+		{
+			const QString text = e->text();
+			if (text.isEmpty() || (e->key() == Qt::Key_Return) || (e->key() == Qt::Key_Enter))
+				QComboBox::keyPressEvent(e);
+			else
+			{
+				if(time.elapsed() > 3000)
+					search.clear();
+				search.append(text);
+				time.restart();
+				int cur_ind = findText(search, Qt::MatchStartsWith);
+				setCurrentIndex(cur_ind);
+				if(cur_ind == -1)
+					search.clear();
+			}
+		}
+		CATCH_EXCEPTION("MyComboBox::keyPressEvent()");
     }
 	/**
 	*	\brief Сброс введенных клавиш при неактивном состоянии

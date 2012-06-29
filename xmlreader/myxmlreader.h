@@ -2,67 +2,15 @@
 #define MYXMLREADER_H
 #include <QXmlStreamReader>
 #include <QTreeWidget>
+#include "bitStrVal.h"
 #include "../tmp/modcompar.h"
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
-/**
- *!\class BitStrVal
- *	\brief Объект хранящий информацию о расшифровке битов слова
- */
-class BitStrVal
-{
-public:
-	///Конструктор класса BitStrVal
-	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(0), name(bit_name) {}
-	/**
-	*	\brief Выдает сообщение, соответствующее номеру бита
-	*	\param bit_val - номер бита
-	*	\return Сообщение
-	*/
-	QString getStrVal(int bit_val);
-	/**
-	*	\brief Задает значение бита слова
-	*	\param bit_val - номер бита
-	*	\param str - сообщение
-	*/
-	void setVal(int bit_val, QString str);
-	/**
-	*	\brief Возвращает количество используемых бит
-	*	\return Количество используемых бит
-	*/
-	int getBitsCount(){return count;}
-	/**
-	*	\brief Возвращает номер стартового бита
-	*	\return Номер стартового бита
-	*/
-	int getStartBitNum(){return bit;}
-	/**
-	*	\brief Задает номер стартового бита слова
-	*	\param start_bit - Номер стартового бита
-	*/
-	void setStartBitNum(int start_bit){bit = start_bit;}
-	/**
-	*	\brief Выдает обозначение битов
-	*	\return Обозначение битов
-	*/
-	QString getName(){return name;}
-private:
-	///Обозначение битов
-	QString name;
-	///Номер стартового бита
-	int bit;
-	///Количество занимаемых бит
-	int count;
-	///Список сообщений
-	QMap<int, QString> vals;
-};
-
-
 class MyXMLReader;
 
 typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
-typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
+
 
 /**
  *!\class MyXMLReader

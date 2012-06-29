@@ -1,4 +1,5 @@
 #include "control_group.h"
+#include "../logs/logs_model.h"
 
 control_base::control_base(QWidget *parent, const ClientOptions* options, QString _exe_str, QString _stop_str): QGroupBox(parent), op(options), exe_str(_exe_str), stop_str(_stop_str)
 {
@@ -24,18 +25,26 @@ control_base::control_base(QWidget *parent, const ClientOptions* options, QStrin
 
 void control_base::updateBaseHotKeys()
 {
-	exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
-	clear_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CLEAR).toString()));
-	add_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_ADD).toString()));
-	del_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEL).toString()));
+	try
+	{
+		exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
+		clear_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CLEAR).toString()));
+		add_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_ADD).toString()));
+		del_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEL).toString()));
+	}
+	CATCH_EXCEPTION("control_base::updateBaseHotKeys()");
 }
 
 void control_base::changeExeBtnStatus(bool status)
 {
-	exe_btn->setText(status ? stop_str : exe_str);
-	exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
-							   : "Выполнение директив/ИОК из очереди.");
-	exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
+	try
+	{
+		exe_btn->setText(status ? stop_str : exe_str);
+		exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
+								   : "Выполнение директив/ИОК из очереди.");
+		exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
+	}
+	CATCH_EXCEPTION("control_base::changeExeBtnStatus()");
 }
 control_group::control_group(QWidget *parent, const ClientOptions* options): control_base(parent,options,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ"), op(options)
 {
@@ -72,15 +81,23 @@ control_group::control_group(QWidget *parent, const ClientOptions* options): con
 }	
 void control_group::updateHotKeys()
 {
-	updateBaseHotKeys();
-	save_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_SAVE).toString()));
-	load_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_LOAD).toString()));
+	try
+	{
+		updateBaseHotKeys();
+		save_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_SAVE).toString()));
+		load_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_LOAD).toString()));
+	}
+	CATCH_EXCEPTION("control_group::updateHotKeys()");
 }
 
 void control_group::changeButtonsStatus(bool status)
 {
-	save_btn->setEnabled(status);
-	load_btn->setEnabled(status);
+	try
+	{
+		save_btn->setEnabled(status);
+		load_btn->setEnabled(status);
+	}
+	CATCH_EXCEPTION("control_group::changeButtonsStatus()");
 }
 
 control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* options): control_base(parent, options, "ЗАПУСК","СТОП"), op(options)
@@ -128,7 +145,11 @@ void control_group_auto::setDebugEnabled(bool enable)
 
 void control_group_auto::updateHotKeys()
 {
-	updateBaseHotKeys();
-	debug_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEBUG).toString()));
-	check_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CHECK).toString()));
+	try
+	{
+		updateBaseHotKeys();
+		debug_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEBUG).toString()));
+		check_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CHECK).toString()));
+	}
+	CATCH_EXCEPTION("control_group_auto::updateHotKeys()");
 }

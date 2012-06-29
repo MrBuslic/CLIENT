@@ -40,7 +40,6 @@ HEADERS  = 	AppServer.h \
 			delegates/time_edit_delegate.h \
 			delegates/multi_delegate.h \
 			delegates/table_for_delegate.h \
-			delegates/MultiComboBox.h \
 			delegates/html_delegate.h \
 			logs/logs_model.h \
 			logs/logwidget_ui.h \
@@ -59,7 +58,8 @@ HEADERS  = 	AppServer.h \
 			common_widgets/rowDDTableView.h \
 			scriptExecutor.h \
 			client_options.h \
-			common_widgets/QtCheckHeaderView.h 
+			common_widgets/QtCheckHeaderView.h \
+			xmlreader/bitStrVal.h
 
 SOURCES  = 	main.cpp \
 			MKPA_state.cpp \
@@ -85,7 +85,6 @@ SOURCES  = 	main.cpp \
 			logs/logs_model.cpp \
 			logs/logwidget_ui.cpp \
 			logs/proxy.cpp \
-			delegates/MultiComboBox.cpp \
 			pages/autopage.cpp \
 			pages/AutoPage_ui.cpp \
 			pages/editorpage.cpp \

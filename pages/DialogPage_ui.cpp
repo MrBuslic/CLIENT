@@ -106,13 +106,11 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
 	log_view = new LogView(options);
-	log_w = new LogWindow(log_view);
-	dock = new QDockWidget("Окно сообщений");
-	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-	dock->setFeatures(QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetMovable);
-	dock->setWidget(log_w);
+	log_w = new LogWindow(log_view, options);
 
-	horizontalLayout_4->addWidget(dock);
+	MyDockWidget* log_dock = new MyDockWidget(log_w);
+
+	horizontalLayout_4->addWidget(log_dock);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 	pageLayout->addWidget(main);
@@ -136,75 +134,98 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 
 void DialogPage_ui::set_param_header()
 {
-	param_model->setHorizontalHeaderLabels(QStringList() << "Параметр" << "Тип" << "Значение" << "Описание");
-	param_table->horizontalHeader()->setStretchLastSection(true);
-	param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
+	try
+	{
+		param_model->setHorizontalHeaderLabels(QStringList() << "Параметр" << "Тип" << "Значение" << "Описание");
+		param_table->horizontalHeader()->setStretchLastSection(true);
+		param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::set_param_header()");
 }
 
 void DialogPage_ui::set_chosen_header()
 {
-	chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Задержка" << "Статус" << "Оператор");
-	chosen_table->setColumnWidth(0, 30);
-	chosen_table->setColumnWidth(1, 120);
-	chosen_table->setColumnWidth(2, 100);
+	try
+	{
+		chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Задержка" << "Статус" << "Оператор");
+		chosen_table->setColumnWidth(0, 30);
+		chosen_table->setColumnWidth(1, 120);
+		chosen_table->setColumnWidth(2, 100);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::set_chosen_header()");
 }
 
 //Составление дерева команд из XML файла
 void DialogPage_ui::load_logs_dialog()
 {
-	modules = XMLReader::Instance().getModules();
+	try
+	{
+		modules = XMLReader::Instance().getModules();
 
-	for(auto itr = modules.begin(); itr != modules.end(); ++itr)
-		build_tree(*itr, modules_tree_model->invisibleRootItem());
+		for(auto itr = modules.begin(); itr != modules.end(); ++itr)
+			build_tree(*itr, modules_tree_model->invisibleRootItem());
+	}
+	CATCH_EXCEPTION("DialogPage_ui::load_logs_dialog()");
 }
 
 
 //обновление дерева
 void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
-	QStandardItem* tmp_item = new QStandardItem(module->name);
-	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	_parent->appendRow(tmp_item);
-	tmp_item->setIcon(QIcon(":/images/archive.PNG"));
+	try
+	{
+		QStandardItem* tmp_item = new QStandardItem(module->name);
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		_parent->appendRow(tmp_item);
+		tmp_item->setIcon(QIcon(":/images/archive.PNG"));
 
-	for(int i = 0, end = module->children.count(); i < end; ++i)
-		build_tree(module->children[i],tmp_item);
-
+		for(int i = 0, end = module->children.count(); i < end; ++i)
+			build_tree(module->children[i],tmp_item);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::build_tree()");
 }
 
 void DialogPage_ui::makeModulesListItem(QString text,QString icon_path)
 {
-	QStandardItem* tmp_item = new QStandardItem(text);
-	tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+	try
+	{
+		QStandardItem* tmp_item = new QStandardItem(text);
+		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 
-	if(!icon_path.isEmpty())
-		tmp_item->setIcon(QIcon(icon_path));
+		if(!icon_path.isEmpty())
+			tmp_item->setIcon(QIcon(icon_path));
 
-	tmp_item->setToolTip(tmp_item->text());
-	modules_list_model->appendRow(tmp_item);
+		tmp_item->setToolTip(tmp_item->text());
+		modules_list_model->appendRow(tmp_item);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::makeModulesListItem()");
 }
 
 //обновление списка
 void DialogPage_ui::renew_list(Module* module)
 {
-	current_list_module = module;
-	modules_list_model->clear();
-	param_model->clear();
-	current_command = NULL;
-	name_lab->setText("Текущая команда: ");
-	set_param_header();
-	foreach(Module* cur_mod, module->children)
-		makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
-	foreach(Command* cur_com,module->commands)
-		makeModulesListItem(cur_com->name, ":/images/file.PNG");
+	try
+	{
+		current_list_module = module;
+		modules_list_model->clear();
+		param_model->clear();
+		current_command = NULL;
+		name_lab->setText("Текущая команда: ");
+		set_param_header();
+		foreach(Module* cur_mod, module->children)
+			makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
+		foreach(Command* cur_com,module->commands)
+			makeModulesListItem(cur_com->name, ":/images/file.PNG");
+	}
+	CATCH_EXCEPTION("DialogPage_ui::renew_list()");
 }
 
 void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 {
-	int tmp_ind = index.row()-current_list_module->children.size();
-	if (current_list_module->commands.size() && (tmp_ind >= 0))
+	try
 	{
-		if (current_command != current_list_module->commands[tmp_ind])
+		int tmp_ind = index.row()-current_list_module->children.size();
+		if (current_list_module->commands.size() && (tmp_ind >= 0))
 		{
 			current_command = current_list_module->commands[tmp_ind];
 			QVariantList values;
@@ -230,75 +251,93 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 			}
 			fillParamTable(values,show_values);
 		}
+		else
+		{
+			param_model->clear();
+			set_param_header();
+			current_command = NULL;
+			name_lab->setText("Текущая команда: ");
+		}
 	}
-	else
-	{
-		param_model->clear();
-		set_param_header();
-		current_command = NULL;
-		name_lab->setText("Текущая команда: ");
-	}
+	CATCH_EXCEPTION("DialogPage_ui::modules_list_item_clicked()");
 }
 
 void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList& show_values)
 {
-	param_model->clear();
-	set_param_header();
-	name_lab->setText("Текущая команда: " + current_command->name);
-	multidelegate->setParam(&current_command->params);
-	for (int i = 0, end = current_command->params.count(); i < end; ++i)
+	try
 	{
-		QStandardItem *tmpParamType = new QStandardItem;
-		tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-
-		QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
-		tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		tmpParamType->setText(current_command->params[i]->param_type);
-
-		QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
-		tmpDescrValue->setToolTip(current_command->params[i]->description);
-		tmpDescrValue->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
-
-		param_model->setItem(i, 0, tmpParamName);
-		param_model->setItem(i, 1, tmpParamType);
-		param_model->setItem(i, 2, new QStandardItem(show_values[i]));
-		param_model->setItem(i, 3, tmpDescrValue);
-
-		int dep = current_command->params.at(i)->dependence;
-		if(dep >= 0) 
+		param_model->clear();
+		set_param_header();
+		name_lab->setText("Текущая команда: " + current_command->name);
+		multidelegate->setParam(&current_command->params);
+		for (int i = 0, end = current_command->params.count(); i < end; ++i)
 		{
-			QObject::connect(multidelegate, SIGNAL(changeData(QAbstractItemModel*, QModelIndex)), multidelegate, SLOT(setRowMask(QAbstractItemModel*, QModelIndex)));
-			multidelegate->setRowsDependent(dep, i);
+			QStandardItem *tmpParamType = new QStandardItem;
+			tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+
+			QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
+			tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			tmpParamType->setText(current_command->params[i]->param_type);
+
+			QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
+			tmpDescrValue->setToolTip(current_command->params[i]->description);
+			tmpDescrValue->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+
+			param_model->setItem(i, 0, tmpParamName);
+			param_model->setItem(i, 1, tmpParamType);
+			param_model->setItem(i, 2, new QStandardItem(show_values[i]));
+			param_model->setItem(i, 3, tmpDescrValue);
+
+			int dep = current_command->params.at(i)->dependence;
+			if(dep >= 0) 
+			{
+				QObject::connect(multidelegate, SIGNAL(changeData(QAbstractItemModel*, QModelIndex)), multidelegate, SLOT(setRowMask(QAbstractItemModel*, QModelIndex)));
+				multidelegate->setRowsDependent(dep, i);
+			}
 		}
+		param_table->setItemDelegateForColumn(2, multidelegate);
+		multidelegate->setDefaultData(param_model, values);
 	}
-	param_table->setItemDelegateForColumn(2, multidelegate);
-	multidelegate->setDefaultData(param_model, values);
+	CATCH_EXCEPTION("DialogPage_ui::fillParamTable()");
 }
 
 void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
-	if (current_list_module->children.size() && (index.row() <= (current_list_module->children.size()-1)))
+	try
 	{
-		renew_list(current_list_module->children[index.row()]);
-		modules_tree->setExpanded(current_tree_index, true);
-		modules_tree->setCurrentIndex(current_tree_index.child(index.row(), 0));
+		if (current_list_module->children.size() && (index.row() <= (current_list_module->children.size()-1)))
+		{
+			renew_list(current_list_module->children[index.row()]);
+			modules_tree->setExpanded(current_tree_index, true);
+			modules_tree->setCurrentIndex(current_tree_index.child(index.row(), 0));
+		}
+		else
+		{
+			current_command = NULL;
+			modules_list_item_clicked(index);
+		}
 	}
-	else
-	{
-		current_command = NULL;
-		modules_list_item_clicked(index);
-	}
+	CATCH_EXCEPTION("DialogPage_ui::modules_list_item_doubleclicked()");
 }
 
 void DialogPage_ui::tree_item_clicked(const QModelIndex &index)
 {
-	current_tree_index = index;
-	renew_list(find_module(index));
+	try
+	{
+		current_tree_index = index;
+		renew_list(find_module(index));
+	}
+	CATCH_EXCEPTION("DialogPage_ui::tree_item_clicked()");
 }
 
 Module* DialogPage_ui::find_module(const QModelIndex &index)
 {
-	return (index.parent() == QModelIndex()) ? modules[index.row()] : find_module(index.parent())->children[index.row()];
+	try
+	{
+		return (index.parent() == QModelIndex()) ? modules[index.row()] : find_module(index.parent())->children[index.row()];
+	}
+	CATCH_EXCEPTION("DialogPage_ui::find_module()");
+	return 0;
 }
 
 Command* DialogPage_ui::getCommand()
@@ -308,186 +347,257 @@ Command* DialogPage_ui::getCommand()
 
 QVariantList DialogPage_ui::getCommandValues()
 {
-	param_table->update();
-	return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
+	try
+	{
+		param_table->update();
+		return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
+	}
+	CATCH_EXCEPTION("DialogPage_ui::getCommandValues()");
 }
 
 QStringList DialogPage_ui::getCommandShowValues()
 {
-	QStringList show_values;
-	param_table->update();
-	if(current_command != NULL)
+	try
 	{
-		for(int i = 0, end = param_model->rowCount(); i < end; ++i)
-			show_values.push_back(QString("%1%2%1")
-									.arg(param_model->item(i, 1)->text() == "строка" ? "\"" : "")
-									.arg(param_model->item(i, 2)->text()));
+		QStringList show_values;
+		param_table->update();
+		if(current_command != NULL)
+		{
+			for(int i = 0, end = param_model->rowCount(); i < end; ++i)
+				show_values.push_back(QString("%1%2%1")
+										.arg(param_model->item(i, 1)->text() == "строка" ? "\"" : "")
+										.arg(param_model->item(i, 2)->text()));
+		}
+		return show_values;
 	}
-	return show_values;
+	CATCH_EXCEPTION("DialogPage_ui::getCommandShowValues()");
+	return QStringList();
 }
 
 void DialogPage_ui::addCommandToQueue(QString name, Qt::CheckState checked)
 {
-	set_chosen_header();
+	try
+	{
+		set_chosen_header();
 
-	QList<QStandardItem*> chosen_list;
+		QList<QStandardItem*> chosen_list;
 
-	QStandardItem *check_item = new QStandardItem();
-	check_item->setCheckable(true);
-	check_item->setCheckState(checked);
-	check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
-	chosen_list.push_back(check_item);
+		QStandardItem *check_item = new QStandardItem();
+		check_item->setCheckable(true);
+		check_item->setCheckState(checked);
+		check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
+		chosen_list.push_back(check_item);
 
-	chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
+		chosen_list.push_back(new QStandardItem(QTime(0,0,0,0).toString("hh:mm:ss:zzz")));
 
-	QStandardItem *tmpStatus = new QStandardItem("В очереди");
-	tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	chosen_list.push_back(tmpStatus);
+		QStandardItem *tmpStatus = new QStandardItem("В очереди");
+		tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		chosen_list.push_back(tmpStatus);
 
-	QStandardItem *tmpCommand = new QStandardItem(name);
-	tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-	chosen_list.push_back(tmpCommand);
+		QStandardItem *tmpCommand = new QStandardItem(name);
+		tmpCommand->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+		chosen_list.push_back(tmpCommand);
 
-	chosen_model->invisibleRootItem()->appendRow(chosen_list);
-	chosen_table->updateCheckBox();
+		chosen_model->invisibleRootItem()->appendRow(chosen_list);
+		chosen_table->updateCheckBox();
+	}
+	CATCH_EXCEPTION("DialogPage_ui::addCommandToQueue()");
 }
 
 void DialogPage_ui::deleteCommandFromChosenModel(int row)
 {
-	chosen_model->removeRow(row);
-	if(!chosen_model->rowCount())
-		name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
+	try
+	{
+		chosen_model->removeRow(row);
+		if(!chosen_model->rowCount())
+			name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
+	}
+	CATCH_EXCEPTION("DialogPage_ui::deleteCommandFromChosenModel()");
 }
 
 void DialogPage_ui::clearChosenModel()
 {
-	chosen_model->clear();
-	name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
-	set_chosen_header();
+	try
+	{
+		chosen_model->clear();
+		name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
+		set_chosen_header();
+	}
+	CATCH_EXCEPTION("DialogPage_ui::clearChosenModel()");
 }
 
 QList<int> DialogPage_ui::getIndexFocusCommandFromChosenModel()
 {
-	QList<int> list;
-	foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
-		if(!list.contains(index.row()))
-			list << index.row();
-	qStableSort(list.begin(), list.end(), qGreater<int>());
-	return list;
+	try
+	{
+		QList<int> list;
+		foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
+			if(!list.contains(index.row()))
+				list << index.row();
+		qStableSort(list.begin(), list.end(), qGreater<int>());
+		return list;
+	}
+	CATCH_EXCEPTION("DialogPage_ui::getIndexFocusCommandFromChosenModel()");
+	return QList<int>();
 }
 
 QTime DialogPage_ui::getTimeDelay(int row)
 {
-	return chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
+	try
+	{
+		return chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
+	}
+	CATCH_EXCEPTION("DialogPage_ui::getIndexFocusCommandFromChosenModel()");
+	return QTime(0, 0, 0, 0);
 }
 
 void DialogPage_ui::commandIsMissed(int row)
 {
-	if(row < chosen_model->rowCount())
-		chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
+	try
+	{
+		if(row < chosen_model->rowCount())
+			chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
+	}
+	CATCH_EXCEPTION("DialogPage_ui::commandIsMissed()");
 }
 
 void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 {
-	if(row >= chosen_model->rowCount())
-		return;
+	try
+	{
+		if(row >= chosen_model->rowCount())
+			return;
 
-	chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-	chosen_model->setData(chosen_model->index(row, 2), executing ? "Выполняется" : "Завершено");
+		chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
+		chosen_model->setData(chosen_model->index(row, 2), executing ? "Выполняется" : "Завершено");
+	}
+	CATCH_EXCEPTION("DialogPage_ui::changeCommandstatus()");
 }
 
 void DialogPage_ui::enableChosenModel()
 {
-	for(int i = 0; i < chosen_model->rowCount(); ++i)
-		for(int j = 0; j < chosen_model->columnCount(); ++j)
-			chosen_model->item(i,j)->setEnabled(true);
+	try
+	{
+		for(int i = 0, end_i = chosen_model->rowCount(); i < end_i; ++i)
+			for(int j = 0, end_j = chosen_model->columnCount(); j < end_j; ++j)
+				chosen_model->item(i, j)->setEnabled(true);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::enableChosenModel()");
 }
 
 void DialogPage_ui::updateTime(int index)
 {
-	QTime time = chosen_model->data(chosen_model->index(index, 1), Qt::DisplayRole).toTime();
-	if(QTime(0, 0, 0, 0).secsTo(time) > 0)
-		time = time.addSecs(-1);
-	chosen_model->setData(chosen_model->index(index, 1), time.toString("hh:mm:ss:zzz"));
+	try
+	{
+		QTime time = chosen_model->data(chosen_model->index(index, 1), Qt::DisplayRole).toTime();
+		if(QTime(0, 0, 0, 0).secsTo(time) > 0)
+			time = time.addSecs(-1);
+		chosen_model->setData(chosen_model->index(index, 1), time.toString("hh:mm:ss:zzz"));
+	}
+	CATCH_EXCEPTION("DialogPage_ui::updateTime()");
 }
 
 void DialogPage_ui::disableCommandTimeDelay(int row)
 {	
-	for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-		chosen_model->item(row, i)->setEnabled(false);
+	try
+	{
+		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+			chosen_model->item(row, i)->setEnabled(false);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::disableCommandTimeDelay()");
 }
 
 void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 {
-	QBrush brush = chosen_table->palette().base();
+	try
+	{
+		QBrush brush = chosen_table->palette().base();
 
-	if(editing)
-	{
-		name_lab->setText(name_lab->text() + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
-		brush.setColor(QColor(248,34,18));
+		if(editing)
+		{
+			name_lab->setText(name_lab->text() + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
+			brush.setColor(QColor(248,34,18));
+		}
+		else
+		{
+			name_lab->clear();
+			param_model->clear();
+			current_command = NULL;
+		}
+		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+			chosen_model->item(row, i)->setBackground(brush);
 	}
-	else
-	{
-		name_lab->clear();
-		param_model->clear();
-		current_command = NULL;
-	}
-	for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-		chosen_model->item(row, i)->setBackground(brush);
+	CATCH_EXCEPTION("DialogPage_ui::disableCommandTimeDelay()");
 }
 
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
-	current_command = pc->com;
-	fillParamTable(pc->values, pc->show_values);
+	try
+	{
+		current_command = pc->com;
+		fillParamTable(pc->values, pc->show_values);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::chosen_table_item_doubleclicked()");
 }
 
 Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>& modules)
 {
-	for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
+	try
 	{
-		for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
-			if(modules.at(i)->commands.at(j)->name == command_name)
-				return modules[i]->commands[j];
-
-		if(!modules[i]->children.isEmpty())
+		for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
 		{
-			Command* tmp_com = find_command(command_name, modules.at(i)->children);
-			if(tmp_com != NULL)
-				return tmp_com;
+			for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
+				if(modules.at(i)->commands.at(j)->name == command_name)
+					return modules[i]->commands[j];
+
+			if(!modules[i]->children.isEmpty())
+			{
+				Command* tmp_com = find_command(command_name, modules.at(i)->children);
+				if(tmp_com != NULL)
+					return tmp_com;
+			}
 		}
 	}
+	CATCH_EXCEPTION("DialogPage_ui::find_command()");
 	return NULL;
 }
 
 void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {
-	if(!com_name.isEmpty())
+	try
 	{
-		QString module_name = findModuleByCommandName(com_name,modules);
-		current_tree_index = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),module_name)->index();
-		modules_tree->setExpanded(current_tree_index.parent(), true);
-		modules_tree->setCurrentIndex(current_tree_index);
-		tree_item_clicked(current_tree_index);
+		if(!com_name.isEmpty())
+		{
+			QString module_name = findModuleByCommandName(com_name,modules);
+			current_tree_index = instruments::findTreeItem(modules_tree_model->invisibleRootItem(),module_name)->index();
+			modules_tree->setExpanded(current_tree_index.parent(), true);
+			modules_tree->setCurrentIndex(current_tree_index);
+			tree_item_clicked(current_tree_index);
 		
-		QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
-		modules_list_item_clicked(listIndex);
-		modules_list->setCurrentIndex(listIndex);
+			QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
+			modules_list_item_clicked(listIndex);
+			modules_list->setCurrentIndex(listIndex);
+		}
 	}
+	CATCH_EXCEPTION("DialogPage_ui::searchListItemClicked()");
 }
 
 QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QList<Module*>& modules)
 {
-	for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
+	try
 	{
-		for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
-			if(modules[i]->commands[j]->name == com_name)
-				return modules[i]->name;
+		for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
+		{
+			for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
+				if(modules[i]->commands[j]->name == com_name)
+					return modules[i]->name;
 
-		QString tmp_module_name = findModuleByCommandName(com_name, modules[i]->children);
-		if(!tmp_module_name.isEmpty())
-			return tmp_module_name;
+			QString tmp_module_name = findModuleByCommandName(com_name, modules[i]->children);
+			if(!tmp_module_name.isEmpty())
+				return tmp_module_name;
+		}
 	}
+	CATCH_EXCEPTION("DialogPage_ui::findModuleByCommandName()");
 	return "";
 }
 
@@ -498,30 +608,48 @@ void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_va
 
 void DialogPage_ui::setCommandEnable(int row)
 {
-	if(chosen_model->item(row, 2)->text() == "В очереди")
-		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-			chosen_model->item(row, i)->setEnabled(true);
+	try
+	{
+		if(chosen_model->item(row, 2)->text() == "В очереди")
+			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+				chosen_model->item(row, i)->setEnabled(true);
+	}
+	CATCH_EXCEPTION("DialogPage_ui::setCommandEnable()");
 }
 
 void DialogPage_ui::resetCommandStatus(int row,int time)
 {
-	chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
-	chosen_model->item(row, 2)->setText("В очереди");
+	try
+	{
+		chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
+		chosen_model->item(row, 2)->setText("В очереди");
+	}
+	CATCH_EXCEPTION("DialogPage_ui::resetCommandStatus()");
 }
 
 bool DialogPage_ui::isFirstColumnElementFocused()
 {
-	return (modules_list->hasFocus() && (modules_list->currentIndex().column() == 0));
+	try
+	{
+		return (modules_list->hasFocus() && (modules_list->currentIndex().column() == 0));
+	}
+	CATCH_EXCEPTION("DialogPage_ui::isFirstColumnElementFocused()");
+	return false;
 }
 
 QList<int> DialogPage_ui::getCheckedRows()
 {
-	QList<int> ret_list;
-	QStandardItem* root_item = chosen_model->invisibleRootItem();
+	try
+	{
+		QList<int> ret_list;
+		QStandardItem* root_item = chosen_model->invisibleRootItem();
 
-	for(int i = 0, end = root_item->rowCount(); i < end; ++i)
-		if(root_item->child(i, 0)->checkState() == Qt::Checked)
-			ret_list.push_back(i);
+		for(int i = 0, end = root_item->rowCount(); i < end; ++i)
+			if(root_item->child(i, 0)->checkState() == Qt::Checked)
+				ret_list.push_back(i);
 
-	return ret_list;
+		return ret_list;
+	}
+	CATCH_EXCEPTION("DialogPage_ui::getCheckedRows()");
+	return QList<int>();
 }

@@ -6,122 +6,78 @@
 #include <QScriptContextInfo>
 #include <QScriptEngineAgent>
 
-/*class MyAgent : public QScriptEngineAgent
-{
-public:
-	MyAgent(QScriptEngine* eng) :QScriptEngineAgent(eng)
-	{
-		QString str = engine()->currentContext()->toString();
-		QString hhh2 = QString::number(0);
-
-	}
-void functionEntry(qint64 scriptId ) 
-{
-	if (scriptId != -1)
-	{
-		QScriptContext* ctx = engine()->currentContext();
-		QScriptContextInfo info(ctx);
-		QString h = info.fileName();
-		QString hh = info.functionName();
-		QString jj = ctx->toString();
-	}
-
-		 //engine()->globalObject()
-}
-void contextPush()
-{
-	QString hh = engine()->currentContext()->toString();
-	cont_list.push_back(hh);
-}
-void contextPop()
-{
-	QString hh = engine()->currentContext()->toString();
-	cont_list.pop_back();
-}
-
-void functionExit(qint64 scriptId, const QScriptValue & returnValue)
-{
-	QScriptContext* ctx = engine()->currentContext();
-	QScriptContextInfo info(ctx);
-	QString h = info.fileName();
-	QString hh = info.functionName();
-	QString jj = ctx->toString();
-	QString jh = returnValue.toString();
-}
-private:
-	qint64 id_func;
-	QStringList cont_list;
-};*/
-
 void AutoExecThread::run()
 {
-	flag = true;
-	debug = false;
-	user_ready = false;
-	returnFromDialog = false;
-	exception_msg = true;
-	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
-	engine = new QScriptEngine();
-
-	//Заполнение таблицы локальных операторов
-	fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
-	fs_map.insert("ВЫХОД",			AutoExecThread::exit);
-	fs_map.insert("СТОП",			AutoExecThread::stop);
-	fs_map.insert("ВЫПОЛНИТЬ",		AutoExecThread::execScript);
-	fs_map.insert("ВВЕСТИ",			AutoExecThread::inInform);
-	fs_map.insert("ВЫВЕСТИ",		AutoExecThread::printText);
-	fs_map.insert("ALT",			AutoExecThread::alternative);
-	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",	AutoExecThread::textToFile);
-	fs_map.insert("ОЖИДАНИЕ",		AutoExecThread::waitTime);
-	fs_map.insert("ПРОПУСТИТЬ_НПК",	AutoExecThread::skipNPK);
-	fs_map.insert("ПРЕОБРАЗОВАТЬ",	AutoExecThread::convertTime);
-	fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
-	fs_map.insert("ЗАПОМНИТЬ",		AutoExecThread::storeVars);
-	fs_map.insert("ВЫБРАТЬ",		AutoExecThread::chooseVal);
-
-	//Ждем окончания чтения XML с директивами и получаем список директив
-	////////////////////////////////////////////////////////////////////////
-	//WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
-	com_map = XMLReader::Instance().getCommands();
-	////////////////////////////////////////////////////////////////////////
-	//Чтение списка счетчиков наработки
-	////////////////////////////////////////////////////////////////////////
-	IndicatorsReader ind_reader;
-
-	if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
-		LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
-	else
-		indicators = ind_reader.getIndicators();
-
-	////////////////////////////////////////////////////////////////////////
-	
-	//Чтение значений сохраненных переменных
-	vars_settings = new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
-
-	time_map.insert("мс",	1);
-	time_map.insert("с",	1000);
-	time_map.insert("мин",	60000);
-	time_map.insert("час",	1440000);
-	
-	nesting_lvl = 0;
-
-	while(flag)
+	try
 	{
-		//Ожидание запуска скрипта
-		WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
-		QScriptEngine local_engine;
-		//local_engine.setAgent(new MyAgent(&local_engine));
-		if(!flag) break;
-		if(!debug) 
-			setEngine(&local_engine);
+		flag = true;
+		debug = false;
+		editor_exec = false;
+		user_ready = false;
+		returnFromDialog = false;
+		exception_msg = true;
+		user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
+		engine = new QScriptEngine();
 
-		stopped = false;
+		//Заполнение таблицы локальных операторов
+		fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
+		fs_map.insert("ВЫХОД",			AutoExecThread::exit);
+		fs_map.insert("СТОП",			AutoExecThread::stop);
+		fs_map.insert("ВЫПОЛНИТЬ",		AutoExecThread::execScript);
+		fs_map.insert("ВВЕСТИ",			AutoExecThread::inInform);
+		fs_map.insert("ВЫВЕСТИ",		AutoExecThread::printText);
+		fs_map.insert("ALT",			AutoExecThread::alternative);
+		fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",	AutoExecThread::textToFile);
+		fs_map.insert("ОЖИДАНИЕ",		AutoExecThread::waitTime);
+		fs_map.insert("ПРОПУСТИТЬ_НПК",	AutoExecThread::skipNPK);
+		fs_map.insert("ПРЕОБРАЗОВАТЬ",	AutoExecThread::convertTime);
+		fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
+		fs_map.insert("ЗАПОМНИТЬ",		AutoExecThread::storeVars);
+		fs_map.insert("ВЫБРАТЬ",		AutoExecThread::chooseVal);
+
+		//Ждем окончания чтения XML с директивами и получаем список директив
+		////////////////////////////////////////////////////////////////////////
+		//WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
+		com_map = XMLReader::Instance().getCommands();
+		////////////////////////////////////////////////////////////////////////
+		//Чтение списка счетчиков наработки
+		////////////////////////////////////////////////////////////////////////
+		IndicatorsReader ind_reader;
+
+		if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
+			LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
+		else
+			indicators = ind_reader.getIndicators();
+
+		////////////////////////////////////////////////////////////////////////
 	
-		evaluateFile(ITCObject::Instance().getFilePath(), engine, true);
+		//Чтение значений сохраненных переменных
+		vars_settings = new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
 
+		time_map.insert("мс",	1);
+		time_map.insert("с",	1000);
+		time_map.insert("мин",	60000);
+		time_map.insert("час",	1440000);
+	
+		nesting_lvl = 0;
 
-		emit execFinishAM(stopped);
+		while(flag)
+		{
+			//Ожидание запуска скрипта
+			WaitForSingleObject(ITCObject::Instance().autoThreadExec,INFINITE);
+			QScriptEngine local_engine;
+			if(!flag) break;
+			if(!debug) 
+				setEngine(&local_engine);
+
+			stopped = false;
+	
+			evaluateFile(ITCObject::Instance().getFilePath(), engine, true);
+
+			(!editor_exec) ? emit execFinishAM(stopped) : editor_exec = false;
+		}
 	}
+	CATCH_EXCEPTION("AutoExecThread::run()");
 }
 
 void AutoExecThread::toDM()
@@ -156,127 +112,158 @@ void AutoExecThread::setAutoModeLC(QString name,QString head,QVariantList values
 
 void AutoExecThread::stopEvaluate()
 {
-	stopped = true;
-	engine->clearExceptions();
-	engine->abortEvaluation();
-	LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
-	resume();
+	try
+	{
+		stopped = true;
+		engine->clearExceptions();
+		engine->abortEvaluation();
+		LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
+		resume();
+	}
+	CATCH_EXCEPTION("AutoExecThread::stopEvaluate()");
 }
 
 QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {
-	QScriptValue params = ctx->callee().property("prototype");
-	QString name = params.property("name").toString();
-	QString head = params.property("head").toString();
-	
-	QVariantList values;
-	QStringList show_values;
-	//Чтение аргументов функции
-	////////////////////////////////////////////////////////////////////////
-	for(int i = 0, end = ctx->argumentCount(); i < end; ++i)
+	try
 	{
-		QVariant val = ctx->argument(i).toVariant();
-		values << val;
-		show_values << instruments::QVariantToString(val, true);
+		QScriptValue params = ctx->callee().property("prototype");
+		QString name = params.property("name").toString();
+		QString head = params.property("head").toString();
+	
+		QVariantList values;
+		QStringList show_values;
+		//Чтение аргументов функции
+		////////////////////////////////////////////////////////////////////////
+		for(int i = 0, end = ctx->argumentCount(); i < end; ++i)
+		{
+			QVariant val = ctx->argument(i).toVariant();
+			values << val;
+			show_values << instruments::QVariantToString(val, true);
+		}
+		////////////////////////////////////////////////////////////////////////
+
+		//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)
+		ITCObject::Instance().getAutoExecThread().setAutoModeLC(name, head, values, show_values);
+
+		QVariant res = instruments::exe_com(name, head, values, show_values, true);
+
+		return res.toInt();
 	}
-	////////////////////////////////////////////////////////////////////////
-
-	//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)
-	ITCObject::Instance().getAutoExecThread().setAutoModeLC(name, head, values, show_values);
-
-	QVariant res = instruments::exe_com(name, head, values, show_values, true);
-
-	return res.toInt();
+	CATCH_EXCEPTION("AutoExecThread::execFunction()");
+	return QScriptValue();
 }
 
 void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs,const QScriptValue::PropertyFlags &flags)
 {
-	QScriptValue paramProto = eng->newObject();
+	try
+	{
+		QScriptValue paramProto = eng->newObject();
 	
-	paramProto.setProperty("name", name);
-	paramProto.setProperty("head", header);
+		paramProto.setProperty("name", name);
+		paramProto.setProperty("head", header);
 	
-	eng->globalObject().setProperty(name,eng->newFunction(fs,paramProto),flags);
+		eng->globalObject().setProperty(name,eng->newFunction(fs, paramProto),flags);
+	}
+	CATCH_EXCEPTION("AutoExecThread::connectFunctionToEngine()");
 }
 
 void AutoExecThread::setVarValue(const QString& name,QVariant value)
 {
-	vars_settings->setValue(name, value);
-	vars_settings->sync();
+	try
+	{
+		vars_settings->setValue(name, value);
+		vars_settings->sync();
+	}
+	CATCH_EXCEPTION("AutoExecThread::setVarValue()");
 }
 
-QVariant AutoExecThread::getVarValue(const QString& name,bool* ok)
+QVariant AutoExecThread::getVarValue(const QString& name, bool* ok)
 {
-	*ok = vars_settings->contains(name);
-	return vars_settings->value(name);
+	try
+	{
+		*ok = vars_settings->contains(name);
+		return vars_settings->value(name);
+	}
+	CATCH_EXCEPTION("AutoExecThread::getVarValue()");
+	return QVariant();
 }
 
 QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
-	if(ctx->argumentCount()== 0)
+	if(ctx->argumentCount() == 0)
 	{
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
 		return false;
 	}
-	ITCObject::Instance().getAutoExecThread().evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()),eng);
+	ITCObject::Instance().getAutoExecThread().evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()), eng);
 
 	return true;
 }
 
 QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
-	/* Ожидается что будет введено:
-	 * 1)имя переменной(которой будет присвоено значение)
-	 * 2)введенное значение переменной
-	 * 3)алгоритм проверки правильности введенного значения (может отсутствовать, при отсутствии все введенные значения считаются допустимыми)
-	 */
-	if((n < 2) || (n > 3))
+	try
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВВЕСТИ: неверное количество входных параметров(введено - %1, минимальное количество - 2 без условия и 3 с условием)").arg(n));
-		return false;  
-	}        
-	QString text = ctx->argument(0).toString();
-	QString name = ctx->argument(1).toString();
+		short n = ctx->argumentCount();
+		/* Ожидается что будет введено:
+		 * 1)имя переменной(которой будет присвоено значение)
+		 * 2)введенное значение переменной
+		 * 3)алгоритм проверки правильности введенного значения (может отсутствовать, при отсутствии все введенные значения считаются допустимыми)
+		 */
+		if((n < 2) || (n > 3))
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВВЕСТИ: неверное количество входных параметров(введено - %1, минимальное количество - 2 без условия и 3 с условием)").arg(n));
+			return false;  
+		}        
+		QString text = ctx->argument(0).toString();
+		QString name = ctx->argument(1).toString();
 
-	QString reg_limit =	(n != 3) ? "true" : ctx->argument(2).toString();
+		QString reg_limit =	(n != 3) ? "true" : ctx->argument(2).toString();
 
-	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\"%3)").arg(text).arg(name).arg((n != 3) ? "" : QString(",\"%1\"").arg(reg_limit)));
-	if(LOGSMODEL::Instance().isConsoleMode())
-	{
-		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
-		return false;
-	}
-	/* Вызов окна ввода данных и ожидание ввода данных пользователем.
-	 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
-	 */
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
-	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
-	////////////////////////////////////////////////////////////////////////////////////////////////////
+		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВВЕСТИ(\"%1\",\"%2\"%3)").arg(text).arg(name).arg((n != 3) ? "" : QString(",\"%1\"").arg(reg_limit)));
+		if(LOGSMODEL::Instance().isConsoleMode())
+		{
+			LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
+			return false;
+		}
+		/* Вызов окна ввода данных и ожидание ввода данных пользователем.
+		 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
+		 */
+		////////////////////////////////////////////////////////////////////////////////////////////////////
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
+		////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	QVariant res = ITCObject::Instance().readRes();
+		QVariant res = ITCObject::Instance().readRes();
 
-	LOGSMODEL::Instance().addProtocol("Было введено " + res.toString());
+		LOGSMODEL::Instance().addProtocol("Было введено " + res.toString());
 	
-	return instruments::QVariantToScriptValue(res, eng);
+		return instruments::QVariantToScriptValue(res, eng);
+	}
+	CATCH_EXCEPTION("AutoExecThread::inInform()");
+	return QScriptValue();
 }
 
 
 void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 {
-	if(!debug)
-		WaitForSingleObject(hHandle, INFINITE);
-	else
+	try
 	{
-		bool& flag = to_dialog_mode ? returnFromDialog : user_ready;
-		while(!flag)
+		if(!debug)
+			WaitForSingleObject(hHandle, INFINITE);
+		else
 		{
-			QCoreApplication::processEvents();
-			Sleep(user_wait_time);
+			bool& flag = to_dialog_mode ? returnFromDialog : user_ready;
+			while(!flag)
+			{
+				QCoreApplication::processEvents();
+				Sleep(user_wait_time);
+			}
+			flag = false;
 		}
-		flag = false;
 	}
+	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
 
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
@@ -288,73 +275,92 @@ QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 
 QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
-	if(LOGSMODEL::Instance().isConsoleMode())
+	try
 	{
-		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
-		return false;
-	}
-	QVariantMap lc_map	= ITCObject::Instance().getAutoExecThread().getAutoModeLC();
-	QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
+		if(LOGSMODEL::Instance().isConsoleMode())
+		{
+			LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора выбора в консольном режиме");
+			return false;
+		}
+		QVariantMap lc_map	= ITCObject::Instance().getAutoExecThread().getAutoModeLC();
+		QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
 	
-	//Вызов окна выбора альтернативы продолжения выполнения директивы
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
+		//Вызов окна выбора альтернативы продолжения выполнения директивы
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
 	
-	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().serverErrorEvent);
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().serverErrorEvent);
 
-	return ITCObject::Instance().readRes().toBool();
+		return ITCObject::Instance().readRes().toBool();
+	}
+	CATCH_EXCEPTION("AutoExecThread::alternative()");
+	return QScriptValue();
 }
 
 void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
-	(reset_nesting_level) ? nesting_lvl = 0 : ++nesting_lvl;
+	try
+	{
+		(reset_nesting_level) ? nesting_lvl = 0 : ++nesting_lvl;
 		
-	QString previousPath = getCurPath();
-	setCurPath(fileName.left(fileName.lastIndexOf('/')));
-	if(!QFile::exists(fileName))
-		return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
+		QString previousPath = getCurPath();
+		setCurPath(fileName.left(fileName.lastIndexOf('/')));
+		if(!QFile::exists(fileName))
+			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
 
-	QString tmp_str = debug ? "отлаживание" : "выполнение";
-	LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
+		QString tmp_str = debug ? "отлаживание" : "выполнение";
+		LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
 
-	_engine->evaluate(instruments::readFile(fileName),fileName);
-	if(!exception_msg)
-		protocolEngineErrors(_engine);
-	exception_msg = true;
+		_engine->evaluate(instruments::readFile(fileName),fileName);
+		if(!exception_msg)
+			protocolEngineErrors(_engine);
+		exception_msg = true;
 
-	if(!reset_nesting_level)
-		--nesting_lvl;
+		if(!reset_nesting_level)
+			--nesting_lvl;
 
-	LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
+		LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
 
-	setCurPath(previousPath);
+		setCurPath(previousPath);
+	}
+	CATCH_EXCEPTION("AutoExecThread::evaluateFile()");
 }
 
 QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 {
-	if(LOGSMODEL::Instance().isConsoleMode())
+	try
 	{
-		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора перехода в диалоговый режим в консольном режиме.");
-		return false;
-	}
-	if(ITCObject::Instance().getAutoExecThread().isDebug())
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
+		if(LOGSMODEL::Instance().isConsoleMode())
+		{
+			LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора перехода в диалоговый режим в консольном режиме.");
+			return false;
+		}
+		if(ITCObject::Instance().getAutoExecThread().isDebug())
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(bool,false));
-	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM,true);
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(bool,false));
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM,true);
 	
-	return true;
+		return true;
+	}
+	CATCH_EXCEPTION("AutoExecThread::toDialog()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::exit(QScriptContext* ctx, QScriptEngine*eng)
 {
-	if(LOGSMODEL::Instance().isConsoleMode())
-		LOGSMODEL::Instance().strToTestFile("Оператор окончания процесса (остановки исполнения очереди) в консольном режиме игнорируется.");
-	else
+	try
 	{
-		eng->clearExceptions();
-		eng->abortEvaluation();
+		if(LOGSMODEL::Instance().isConsoleMode())
+			LOGSMODEL::Instance().strToTestFile("Оператор окончания процесса (остановки исполнения очереди) в консольном режиме игнорируется.");
+		else
+		{
+			eng->clearExceptions();
+			eng->abortEvaluation();
+		}
+		return true;
 	}
-	return true;
+	CATCH_EXCEPTION("AutoExecThread::exit()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
@@ -365,30 +371,34 @@ QScriptValue AutoExecThread::stop(QScriptContext* ctx, QScriptEngine*eng)
 
 void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 {
-	_engine->globalObject().setProperty("НОРМА", 0, QScriptValue::ReadOnly);
-
-	_engine->globalObject().setProperty("УРОВЕНЬ_ПУ",_engine->newFunction(AutoExecThread::readNestingLvl),QScriptValue::PropertyGetter);
-
-	//Подключение всех счетчиков наработки к МИИП для отображения и использования их в скриптах
-	for(QMap<QString,QStringList>::iterator i = indicators.begin(); i!=indicators.end(); ++i)
+	try
 	{
-		QStringList tmp_list = indicators.value(i.key());
-			connectFunctionToEngine(_engine,i.key(),tmp_list.takeFirst(),AutoExecThread::readProperty,QScriptValue::PropertyGetter);
-	
-		if(!tmp_list.isEmpty())
-			connectFunctionToEngine(_engine,i.key(),tmp_list.takeFirst(),AutoExecThread::writeProperty,QScriptValue::PropertySetter);
-	}
-	
-	//Подключение всех локальных директив к МИИП для использования их в скриптах
-	for(str_fs_map::iterator i = fs_map.begin();i!=fs_map.end(); ++i)
-		_engine->globalObject().setProperty(i.key(),_engine->newFunction(fs_map.value(i.key())),QScriptValue::ReadOnly);
+		_engine->globalObject().setProperty("НОРМА", 0, QScriptValue::ReadOnly);
 
-	//Подключение всех не локальных директив к МИИП для использования их в скриптах
-	for(str_map::iterator i=com_map.begin();i!=com_map.end(); ++i)
-	{
-		if(!fs_map.contains(i.key()))
-			connectFunctionToEngine(_engine,i.key(),i.value(),AutoExecThread::execFunction,QScriptValue::ReadOnly);
+		_engine->globalObject().setProperty("УРОВЕНЬ_ПУ",_engine->newFunction(AutoExecThread::readNestingLvl), QScriptValue::PropertyGetter);
+
+		//Подключение всех счетчиков наработки к МИИП для отображения и использования их в скриптах
+		for(QMap<QString,QStringList>::iterator i = indicators.begin(); i != indicators.end(); ++i)
+		{
+			QStringList tmp_list = indicators.value(i.key());
+				connectFunctionToEngine(_engine, i.key(), tmp_list.takeFirst(),AutoExecThread::readProperty, QScriptValue::PropertyGetter);
+	
+			if(!tmp_list.isEmpty())
+				connectFunctionToEngine(_engine, i.key(), tmp_list.takeFirst(),AutoExecThread::writeProperty, QScriptValue::PropertySetter);
+		}
+	
+		//Подключение всех локальных директив к МИИП для использования их в скриптах
+		for(str_fs_map::iterator i = fs_map.begin(); i != fs_map.end(); ++i)
+			_engine->globalObject().setProperty(i.key(), _engine->newFunction(fs_map.value(i.key())), QScriptValue::ReadOnly);
+
+		//Подключение всех не локальных директив к МИИП для использования их в скриптах
+		for(str_map::iterator i = com_map.begin(); i != com_map.end(); ++i)
+		{
+			if(!fs_map.contains(i.key()))
+				connectFunctionToEngine(_engine, i.key(), i.value(), AutoExecThread::execFunction, QScriptValue::ReadOnly);
+		}
 	}
+	CATCH_EXCEPTION("AutoExecThread::connectVarsToEngine()");
 }
 
 void AutoExecThread::setEngine(QScriptEngine* _engine)
@@ -405,216 +415,256 @@ QScriptValue AutoExecThread::readNestingLvl(QScriptContext* ctx, QScriptEngine*e
 
 QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
-	QScriptValue params = ctx->callee().property("prototype");
-	QString name = params.property("name").toString();
-	QString head = params.property("head").toString();
-	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
+	try
+	{
+		QScriptValue params = ctx->callee().property("prototype");
+		QString name = params.property("name").toString();
+		QString head = params.property("head").toString();
+		return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(), params.property("head").toString()), eng);
+	}
+	CATCH_EXCEPTION("AutoExecThread::readProperty()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
-	QScriptValue params = ctx->callee().property("prototype");
-	QVariantList values;
-	values.push_back(ctx->argument(0).toVariant());
-	return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(),params.property("head").toString()),eng);
+	try
+	{
+		QScriptValue params = ctx->callee().property("prototype");
+		QVariantList values;
+		values.push_back(ctx->argument(0).toVariant());
+		return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(), params.property("head").toString()), eng);
+	}
+	CATCH_EXCEPTION("AutoExecThread::writeProperty()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
-	/* Ожидается что будет введено:
-	 * 1)имя файла протокола
-	 * 2)текст протокола
-	 */
-	if(n != 2)
+	try
 	{
-		errorToProtocol(n, 2, "ВЫВЕСТИ_В_ФАЙЛ");
-		return false;
-	}
+		short n = ctx->argumentCount();
+		/* Ожидается что будет введено:
+		 * 1)имя файла протокола
+		 * 2)текст протокола
+		 */
+		if(n != 2)
+		{
+			errorToProtocol(n, 2, "ВЫВЕСТИ_В_ФАЙЛ");
+			return false;
+		}
 
-	QString fname = ctx->argument(0).toString();
+		QString fname = ctx->argument(0).toString();
 
-	QFile file(fname);
-	QDir file_dir = QFileInfo(file).absoluteDir();
-	if(!file_dir.exists())
-		file_dir.mkpath(file_dir.path());
-	if(!file.open(QIODevice::WriteOnly))
-	{
-		LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
-		return false;
+		QFile file(fname);
+		QDir file_dir = QFileInfo(file).absoluteDir();
+		if(!file_dir.exists())
+			file_dir.mkpath(file_dir.path());
+		if(!file.open(QIODevice::WriteOnly))
+		{
+			LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
+			return false;
+		}
+		file.write(ctx->argument(1).toString().toAscii());
+		file.close();
+		return true;
 	}
-	file.write(ctx->argument(1).toString().toAscii());
-	file.close();
-	return true;
+	CATCH_EXCEPTION("AutoExecThread::textToFile()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
-	 /* Ожидается что будет введено:
-	 * 1)время ожидания
-	 * 2)размерность
-	 */
-	if(n != 2)
+	try
 	{
-		errorToProtocol(n, 2, "ОЖИДАНИЕ");
-		return false;
-	}
+		short n = ctx->argumentCount();
+		 /* Ожидается что будет введено:
+		 * 1)время ожидания
+		 * 2)размерность
+		 */
+		if(n != 2)
+		{
+			errorToProtocol(n, 2, "ОЖИДАНИЕ");
+			return false;
+		}
 
-	QMap<QString,int> map = ITCObject::Instance().getAutoExecThread().getTimeMap();
-	QString k_str = ctx->argument(1).toString();
-	if(!map.contains(k_str))
-	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: неправильно задан тип времени");
-		return false;
+		QMap<QString,int> map = ITCObject::Instance().getAutoExecThread().getTimeMap();
+		QString k_str = ctx->argument(1).toString();
+		if(!map.contains(k_str))
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: неправильно задан тип времени");
+			return false;
+		}
+		int t = ctx->argument(0).toInt32();
+		if(t <= 0)
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
+			return false;
+		}
+		Sleep(map.value(k_str) * t);
+		return true;
 	}
-	int t = ctx->argument(0).toInt32();
-	if(t <= 0)
-	{
-		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
-		return false;
-	}
-	Sleep(map.value(k_str)*t);
-	return true;
+	CATCH_EXCEPTION("AutoExecThread::waitTime()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
-	/* Ожидается что будет введено:
-	 * 1)имя входной переменной или минутного счетчика
-	 * 2)имя выходной переменной 
-	 */
-	if(n != 2)
-		errorToProtocol(n, 2, "ПРЕОБРАЗОВАТЬ");
-	else
+	try
 	{
-		QScriptValue sv_time = ctx->thisObject().property(ctx->argument(0).toString());
-		if(sv_time.isNumber())
-		{
-			int time = sv_time.toInt32();
-			return QTime(time/60,time%60).toString("hh час mm мин");
-		}
+		short n = ctx->argumentCount();
+		/* Ожидается что будет введено:
+		 * 1)имя входной переменной или минутного счетчика
+		 * 2)имя выходной переменной 
+		 */
+		if(n != 2)
+			errorToProtocol(n, 2, "ПРЕОБРАЗОВАТЬ");
 		else
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ПРЕОБРАЗОВАТЬ: несоответствии типа входной переменной.");
+		{
+			QScriptValue sv_time = ctx->thisObject().property(ctx->argument(0).toString());
+			if(sv_time.isNumber())
+			{
+				int time = sv_time.toInt32();
+				return QTime(time/60,time%60).toString("hh час mm мин");
+			}
+			else
+				LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ПРЕОБРАЗОВАТЬ: несоответствии типа входной переменной.");
+		}
+		return "";
 	}
-	return "";
+	CATCH_EXCEPTION("AutoExecThread::convertTime()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 {	
-	QString param_values = "";
+	try
+	{
+		QString param_values = "";
 
-	short n = ctx->argumentCount();
+		short n = ctx->argumentCount();
 	
-	/* Ожидается что будет введено:
-	 * 1)массив имен перевенных, значения которых подлежат загрузки из файла
-	 */
-	if(n != 1)
-	{
-		errorToProtocol(n, 1, "ВОССТАНОВИТЬ");
-		return false;
-	}
-
-	//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
-	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	bool res_val = true;
-	foreach(QString name,ctx->argument(0).toVariant().toStringList())
-	{
-		bool ok = true;
-		QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name,&ok);
-		if(!ok)
+		/* Ожидается что будет введено:
+		 * 1)массив имен перевенных, значения которых подлежат загрузки из файла
+		 */
+		if(n != 1)
 		{
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВОССТАНОВИТЬ: Нет переменной "+name+"");
-			res_val = false;
+			errorToProtocol(n, 1, "ВОССТАНОВИТЬ");
+			return false;
 		}
-		else
+
+		//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		bool res_val = true;
+		foreach(QString name,ctx->argument(0).toVariant().toStringList())
 		{
-			QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
-			eng->globalObject().setProperty(name,sc_val);
-			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			bool ok = true;
+			QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name,&ok);
+			if(!ok)
+			{
+				LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВОССТАНОВИТЬ: Нет переменной "+name+"");
+				res_val = false;
+			}
+			else
+			{
+				QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
+				eng->globalObject().setProperty(name,sc_val);
+				param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			}
 		}
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		param_values.chop(1);
+
+		LOGSMODEL::Instance().addProtocol("Операция восстановления значений: "+param_values);
+		return res_val;
 	}
-	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	param_values.chop(1);
-
-	LOGSMODEL::Instance().addProtocol("Операция восстановления значений: "+param_values);
-	return res_val;
+	CATCH_EXCEPTION("AutoExecThread::restoreVars()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
+	try
+	{
+		short n = ctx->argumentCount();
 	
-   /* Ожидается что будет введено:
-	* 1)массив имен перевенных, значения которых подлежат сохранению в файл
-	*/
-	if(n!=1)
-	{
-		errorToProtocol(n, 1, "ЗАПОМНИТЬ");
-		return false;
-	}
-
-	QString param_values = "";
-	//Перевод данных скрипта с значениями переменных в данные файла
-	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	foreach(QString name, ctx->argument(0).toVariant().toStringList())
-	{
-		QScriptValue sc_val = ctx->thisObject().property(name);
-		if(!sc_val.isValid())
-			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
-		else
+	   /* Ожидается что будет введено:
+		* 1)массив имен перевенных, значения которых подлежат сохранению в файл
+		*/
+		if(n!=1)
 		{
-			ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());
-			param_values+=QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			errorToProtocol(n, 1, "ЗАПОМНИТЬ");
+			return false;
 		}
+
+		QString param_values = "";
+		//Перевод данных скрипта с значениями переменных в данные файла
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		foreach(QString name, ctx->argument(0).toVariant().toStringList())
+		{
+			QScriptValue sc_val = ctx->thisObject().property(name);
+			if(!sc_val.isValid())
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
+			else
+			{
+				ITCObject::Instance().getAutoExecThread().setVarValue(name,sc_val.toVariant());
+				param_values+=QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			}
+		}
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		if(!param_values.isEmpty())
+		{
+			param_values.chop(1);
+			LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
+		}
+		return true;
 	}
-	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	if(!param_values.isEmpty())
-	{
-		param_values.chop(1);
-		LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
-	}
-	return true;
+	CATCH_EXCEPTION("AutoExecThread::storeVars()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 {
-	short n = ctx->argumentCount();
-
-	if(n != 2)
+	try
 	{
-		errorToProtocol(n, 2, "ВЫБРАТЬ");
-		return false;  
-	}        
-	QString text = ctx->argument(0).toString();
-	QVariantList vals = ctx->argument(1).toVariant().toList();
-	QStringList str_vals;
+		short n = ctx->argumentCount();
 
-	for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
-		str_vals.push_back(instruments::QVariantToString(*itr,true));
+		if(n != 2)
+		{
+			errorToProtocol(n, 2, "ВЫБРАТЬ");
+			return false;  
+		}        
+		QString text = ctx->argument(0).toString();
+		QVariantList vals = ctx->argument(1).toVariant().toList();
+		QStringList str_vals;
+
+		for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+			str_vals.push_back(instruments::QVariantToString(*itr,true));
 
 
-	LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВЫБРАТЬ(\"%1\",%2)").arg(text).arg(instruments::variantListToString(vals,true)));
-	if(LOGSMODEL::Instance().isConsoleMode())
-	{
-		LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора множественного выбора в консольном режиме");
-		return false;
-	}
-	/* Вызов окна ввода данных и ожидание ввода данных пользователем.
-	 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
-	 */
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals));
-	ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	int ind = ITCObject::Instance().readRes().toInt();
+		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВЫБРАТЬ(\"%1\",%2)").arg(text).arg(instruments::variantListToString(vals,true)));
+		if(LOGSMODEL::Instance().isConsoleMode())
+		{
+			LOGSMODEL::Instance().strToTestFile("Невозможно выполенение оператора множественного выбора в консольном режиме");
+			return false;
+		}
+		/* Вызов окна ввода данных и ожидание ввода данных пользователем.
+		 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
+		 */
+		////////////////////////////////////////////////////////////////////////////////////////////////////
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals));
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().inputDataEvent);
+		////////////////////////////////////////////////////////////////////////////////////////////////////
+		int ind = ITCObject::Instance().readRes().toInt();
 
-	LOGSMODEL::Instance().addProtocol("Было выбрано " + str_vals[ind]);
+		LOGSMODEL::Instance().addProtocol("Было выбрано " + str_vals[ind]);
 	
-	return instruments::QVariantToScriptValue(vals[ind], eng);
+		return instruments::QVariantToScriptValue(vals[ind], eng);
+	}
+	CATCH_EXCEPTION("AutoExecThread::chooseVal()");
+	return QScriptValue();
 }
 
 QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
@@ -624,11 +674,21 @@ QScriptValue AutoExecThread::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
 
 void AutoExecThread::protocolEngineErrors(QScriptEngine* eng)
 {
-	if(eng->hasUncaughtException())
+	try
 	{
-		QScriptValue exp = eng->uncaughtException();
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1 в строке %2;%3").arg(exp.property(QLatin1String("fileName")).toString())
-																					 .arg(exp.property(QLatin1String("lineNumber")).toInt32())
-																					 .arg(exp.property(QLatin1String("message")).toString()));
+		if(eng->hasUncaughtException())
+		{
+			QScriptValue exp = eng->uncaughtException();
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка в файле %1 в строке %2;%3").arg(exp.property(QLatin1String("fileName")).toString())
+																						 .arg(exp.property(QLatin1String("lineNumber")).toInt32())
+																						 .arg(exp.property(QLatin1String("message")).toString()));
+		}
 	}
+	CATCH_EXCEPTION("AutoExecThread::protocolEngineErrors()");
+}
+
+void AutoExecThread::editorExec()
+{
+	editor_exec = true;
+	SetEvent(ITCObject::Instance().autoThreadExec);
 }

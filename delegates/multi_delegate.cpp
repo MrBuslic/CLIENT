@@ -1,5 +1,4 @@
 #include "multi_delegate.h"
-#include "MultiComboBox.h"
 #include "../common_functions/instruments.h"
 #include "../logs/logs_model.h"
 #include <windows.h>
@@ -7,19 +6,24 @@
 
 bool HexLineEdit::checkText()
 {
-	value = text().toLongLong(&isValid,0);
-	if(!isValid || (value < minVal) || (value > maxVal))
+	try
 	{
-		QString val = QString("0x%1").arg(minVal, 0, 16);
-		setText(val);
-		QMessageBox msg(QMessageBox::Critical, "Ошибка ввода данных", QString("Ограничения: от %1 до 0x%2").arg(val).arg(maxVal, 0, 16));
-		msg.setFont(instruments::firstFont());
-		msg.exec();
-		value = minVal;
-		return false;
+		value = text().toLongLong(&isValid,0);
+		if(!isValid || (value < minVal) || (value > maxVal))
+		{
+			QString val = QString("0x%1").arg(minVal, 0, 16);
+			setText(val);
+			QMessageBox msg(QMessageBox::Critical, "Ошибка ввода данных", QString("Ограничения: от %1 до 0x%2").arg(val).arg(maxVal, 0, 16));
+			msg.setFont(instruments::firstFont());
+			msg.exec();
+			value = minVal;
+			return false;
+		}
+		else
+			return true;
 	}
-	else
-		return true;
+	CATCH_EXCEPTION("HexLineEdit::checkText()");
+	return false;
 }
 
 QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
@@ -115,14 +119,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 			return editor;
 		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::createEditor() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::createEditor()");
-	}
+	CATCH_EXCEPTION("MultiDelegate::createEditor()");
 	return new QLineEdit(parent);
 }
 
@@ -164,14 +161,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 
 		static_cast<QLineEdit*>(editor)->setText(index.data().toString());
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setEditorData() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setEditorData()");
-	}
+	CATCH_EXCEPTION("MultiDelegate::setEditorData()");
 }
 
 void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
@@ -258,55 +248,60 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		model->setData(index, lineedit->text(), Qt::EditRole);
 		emit changeData(model, index);
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setModelData() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setModelData()");
-	}
+	CATCH_EXCEPTION("MultiDelegate::setModelData()");
 }
 
 void MultiDelegate::updateEditorGeometry(QWidget *editor,
     const QStyleOptionViewItem &option, const QModelIndex &index) const
-{
-	int i = paramSingleMode ? paramIndex : index.row();
-	if(params->at(i)->fix_values.count())
-	{			
-		MyComboBox *combobox = static_cast<MyComboBox*>(editor);
-		combobox->setSizeAdjustPolicy(MyComboBox::AdjustToContents);
-		combobox->setMinimumWidth(option.rect.width());
+{	
+	try
+	{
+		int i = paramSingleMode ? paramIndex : index.row();
+		if(params->at(i)->fix_values.count())
+		{			
+			MyComboBox *combobox = static_cast<MyComboBox*>(editor);
+			combobox->setSizeAdjustPolicy(MyComboBox::AdjustToContents);
+			combobox->setMinimumWidth(option.rect.width());
+		}
+		editor->setGeometry(option.rect);
 	}
-	editor->setGeometry(option.rect);
+	CATCH_EXCEPTION("MultiDelegate::updateEditorGeometry()");
 }
 
 void MultiDelegate::setParam(QList<com_param*>* _params)
 {
-	data->clear();
-	static_mask->clear();
-	rows_dep.clear();
-	rows_mask_map.clear();
+	try
+	{
+		data->clear();
+		static_mask->clear();
+		rows_dep.clear();
+		rows_mask_map.clear();
 
-	params = _params;
+		params = _params;
 
-	if(!paramSingleMode)
-		for(int i = 0, end = params->count(); i < end;++i)
-			data->push_back(QVariant());
+		if(!paramSingleMode)
+			for(int i = 0, end = params->count(); i < end;++i)
+				data->push_back(QVariant());
+	}
+	CATCH_EXCEPTION("MultiDelegate::setParam()");
 }
 
 void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList& values)
 {
-	if(paramSingleMode)
-		for(int i = data->count(), end = values.count(); i < end;)
-			adjustDataLenght(++i);
-
-	for(int i = 0, end = values.count(); i < end; ++i)
+	try
 	{
-		data->replace(i, values[i]);
 		if(paramSingleMode)
-			emit changeData(model, model->index(i, paramIndex));
+			for(int i = data->count(), end = values.count(); i < end;)
+				adjustDataLenght(++i);
+
+		for(int i = 0, end = values.count(); i < end; ++i)
+		{
+			data->replace(i, values[i]);
+			if(paramSingleMode)
+				emit changeData(model, model->index(i, paramIndex));
+		}
 	}
+	CATCH_EXCEPTION("MultiDelegate::setDefaultData()");
 }
 
 QVariantList MultiDelegate::returnData() const
@@ -316,9 +311,13 @@ QVariantList MultiDelegate::returnData() const
 
 void MultiDelegate::setData(QAbstractItemModel *model, const QModelIndex& index, QVariant value, QVariantList dataToModel)
 {
-	data->replace(index.row(), value);
-	model->setData(index, (dataToModel.count() ? instruments::variantListToString(dataToModel) : ""), Qt::EditRole);
-	return emit changeData(model, index);
+	try
+	{
+		data->replace(index.row(), value);
+		model->setData(index, (dataToModel.count() ? instruments::variantListToString(dataToModel) : ""), Qt::EditRole);
+		return emit changeData(model, index);
+	}
+	CATCH_EXCEPTION("MultiDelegate::setData()");
 }
 
 void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& index)
@@ -382,28 +381,25 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 			}
 		}
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("MultiDelegate::setRowMask() %1 ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции MultiDelegate::setRowMask()");
-	}
+	CATCH_EXCEPTION("MultiDelegate::setRowMask()");
 }
 
 void MultiDelegate::adjustDataLenght(int row)
 {
-	if(row>data->count())
+	try
 	{
-		rows_mask_map.insert(data->count(), "");
-		data->push_back(QVariant());
+		if(row>data->count())
+		{
+			rows_mask_map.insert(data->count(), "");
+			data->push_back(QVariant());
+		}
+		else
+		{
+			data->removeAt(row);
+			rows_mask_map.remove(row);
+		}
 	}
-	else
-	{
-		data->removeAt(row);
-		rows_mask_map.remove(row);
-	}
+	CATCH_EXCEPTION("MultiDelegate::adjustDataLenght()");
 }
 void MultiDelegate::setStaticMask(QList<ParamMask*>* mask_list)
 {
@@ -420,16 +416,21 @@ void MultiDelegate::setRowsDependent(int row, int dep_row)
 }
 QLineEdit* MultiDelegate::createLineEditEditor(QWidget* parent, QString input_mask, QString validator, QString toolTip)
 {
-	QLineEdit* editor = new QLineEdit(parent);
+	try
+	{
+		QLineEdit* editor = new QLineEdit(parent);
 
-	if(!input_mask.isEmpty())
-		editor->setInputMask(input_mask);
+		if(!input_mask.isEmpty())
+			editor->setInputMask(input_mask);
 
-	if(!validator.isEmpty())
-		editor->setValidator(new QRegExpValidator(QRegExp(validator),parent));
+		if(!validator.isEmpty())
+			editor->setValidator(new QRegExpValidator(QRegExp(validator),parent));
 
-	if(!toolTip.isEmpty())
-		editor->setToolTip(toolTip);
+		if(!toolTip.isEmpty())
+			editor->setToolTip(toolTip);
 
-	return editor;
+		return editor;
+	}
+	CATCH_EXCEPTION("MultiDelegate::createLineEditEditor()");
+	return NULL;
 }

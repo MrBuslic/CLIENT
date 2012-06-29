@@ -1,5 +1,6 @@
 #include "client_options.h"
 #include <QtCore\qcoreapplication.h>
+#include "logs\logs_model.h"
 
 ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_settings_fname(QCoreApplication::applicationDirPath()+"/path_settings.ini")
 {
@@ -48,79 +49,109 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 
 void ClientOptions::setPath(int ind, QString val) const
 {
-	QSettings path_settings(path_settings_fname, QSettings::IniFormat);
-	path_settings.setIniCodec("UTF-8");
-	path_settings.setValue(names_map[ind],val);
-	path_settings.sync();
+	try
+	{
+		QSettings path_settings(path_settings_fname, QSettings::IniFormat);
+		path_settings.setIniCodec("UTF-8");
+		path_settings.setValue(names_map[ind],val);
+		path_settings.sync();
+	}
+	CATCH_EXCEPTION("ClientOptions::setPath()");
 }
 QString ClientOptions::getPath(int ind) const
 {
-	QSettings path_settings(path_settings_fname, QSettings::IniFormat);
-	path_settings.setIniCodec("UTF-8");
-	return path_settings.value(names_map[ind]).toString();
+	try
+	{
+		QSettings path_settings(path_settings_fname, QSettings::IniFormat);
+		path_settings.setIniCodec("UTF-8");
+		return path_settings.value(names_map[ind]).toString();
+	}
+	CATCH_EXCEPTION("ClientOptions::getPath()");
+	return "";
 }
 QVariant ClientOptions::get(int ind) const
 {
-	return settings->value(names_map[ind]);
+	try
+	{
+		return settings->value(names_map[ind]);
+	}
+	CATCH_EXCEPTION("ClientOptions::get()");
+	return QVariant();
 }
 
 void ClientOptions::set(int ind, QVariant val)
 {
-	settings->setValue(names_map[ind],val);
+	try
+	{
+		settings->setValue(names_map[ind],val);
+	}
+	CATCH_EXCEPTION("ClientOptions::set()");
 }
 
 void ClientOptions::sync()
 {
-	settings->sync();
+	try
+	{
+		settings->sync();
+	}
+	CATCH_EXCEPTION("ClientOptions::sync()");
 }
 
 void ClientOptions::make(int ind, QVariant val)
 {
-	QString key = names_map[ind];
-	if(!settings->contains(key) || default_values)
-		settings->setValue(key,val);
+	try
+	{
+		QString key = names_map[ind];
+		if(!settings->contains(key) || default_values)
+			settings->setValue(key, val);
+	}
+	CATCH_EXCEPTION("ClientOptions::make()");
 }
 
 void ClientOptions::updateConfig(bool defaultValues)
 {
-	default_values = defaultValues;
-	QString app_path = QCoreApplication::applicationDirPath();
-	make(DB_PORT, 27018);
-	make(DB_COL_NAME, "logs");
-	make(DB_APP_PATH, app_path+"/MongoDB");
-	make(DB_PATH, app_path+"/MongoDB/data/db");
-	make(DB_NAME, "mkpa");
+	try
+	{
+		default_values = defaultValues;
+		QString app_path = QCoreApplication::applicationDirPath();
+		make(DB_PORT, 27018);
+		make(DB_COL_NAME, "logs");
+		make(DB_APP_PATH, app_path + "/MongoDB");
+		make(DB_PATH, app_path + "/MongoDB/data/db");
+		make(DB_NAME, "mkpa");
 
-	make(PROTOCOLS, app_path+"/Архив/Протоколы ИОК");
-	make(LOGS, app_path+"/Архив/Журнал и Протокол");
-	make(DV_STATUS, app_path+"/Архив/Состояния устройств");
-	make(PROCESSES, app_path+"/processes");
-	make(FIRST_SERVER_IP, "192.168.0.101");
-	make(SECOND_SERVER_IP, "192.168.0.201");
-	make(DIRECTIVES, app_path+"/Directives/directive.xml");
+		make(PROTOCOLS, app_path + "/Архив/Протоколы ИОК");
+		make(LOGS, app_path + "/Архив/Журнал и Протокол");
+		make(DV_STATUS, app_path + "/Архив/Состояния устройств");
+		make(PROCESSES, app_path + "/processes");
+		make(FIRST_SERVER_IP, "192.168.0.101");
+		make(SECOND_SERVER_IP, "192.168.0.201");
+		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 
-	make(GR_OK_WORD_WRAP, true);
-	make(GR_RECENT_LIST_MAX, 100);
-	make(GR_CONFIRM_MSG, true);
+		make(GR_OK_WORD_WRAP, true);
+		make(GR_RECENT_LIST_MAX, 100);
+		make(GR_CONFIRM_MSG, true);
 
-	make(SYS_START_IMAGE_DEL, 50);
-	make(SYS_IOK_DEL, 50);
-	make(SYS_MON_DEL, 50);
-	make(SYS_LIMIT_VIRTUAL_ROWS, 1000);
-	make(SYS_WRITE_LOG_DEL, 30000);
-	make(SYS_WAIT_USER_DEL, 100);
-	make(SYS_EVENT_LOOP_DEL, 10);
-	make(SYS_SCROLL_DEL, 500);
+		make(SYS_START_IMAGE_DEL, 50);
+		make(SYS_IOK_DEL, 50);
+		make(SYS_MON_DEL, 50);
+		make(SYS_LIMIT_VIRTUAL_ROWS, 1000);
+		make(SYS_WRITE_LOG_DEL, 30000);
+		make(SYS_WAIT_USER_DEL, 100);
+		make(SYS_EVENT_LOOP_DEL, 10);
+		make(SYS_SCROLL_DEL, 500);
 
-	make(HK_EXE, "Ctrl+E");
-	make(HK_DEL, "Ctrl+D");
-	make(HK_ADD, "Ctrl+A");
-	make(HK_SAVE, "Ctrl+S");
-	make(HK_LOAD, "Ctrl+L");
-	make(HK_CLEAR, "Ctrl+R");
-	make(HK_PLAY_PAUSE, "Ctrl+P");
-	make(HK_DEBUG, "Shift+F5");
-	make(HK_CHECK, "Ctrl+H");
-	make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
-	sync();
+		make(HK_EXE, "Ctrl+E");
+		make(HK_DEL, "Ctrl+D");
+		make(HK_ADD, "Ctrl+A");
+		make(HK_SAVE, "Ctrl+S");
+		make(HK_LOAD, "Ctrl+L");
+		make(HK_CLEAR, "Ctrl+R");
+		make(HK_PLAY_PAUSE, "Ctrl+P");
+		make(HK_DEBUG, "Shift+F5");
+		make(HK_CHECK, "Ctrl+H");
+		make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
+		sync();
+	}
+	CATCH_EXCEPTION("ClientOptions::updateConfig()");
 }

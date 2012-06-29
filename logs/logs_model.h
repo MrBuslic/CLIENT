@@ -11,11 +11,22 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include "../common_functions/instruments.h"
+#include "../xmlreader/bitStrVal.h"
 
 #include "proxy.h"
-#include "../xmlreader/myxmlreader.h"
 #include <bitset>
 #include "../client_options.h"
+
+#define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
+		{ \
+		LOGSMODEL::Instance().clientCatcherError(QString("%1 %2").arg(funcname).arg(exp.what()));\
+		}\
+		catch(...)\
+		{\
+			LOGSMODEL::Instance().clientCatcherError(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname));\
+		}
+
+typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
 
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
@@ -123,25 +134,12 @@ public:
 	*	\param query - запрос в формате JSON
 	*	\return Список файлов из базы данных
 	*/
-	QList<DBFileInfo> getDBFiles(QString query="{}")
-	{
-		if(db_is_connected)
-			return db->getFiles(col_name, query);
-		else
-		{
-			addProtocol("Отсутствует подключение к базе данных");
-			return QList<DBFileInfo>();
-		}
-	}
+	QList<DBFileInfo> getDBFiles(QString query="{}");
 	/**
 	*	\brief Подтверждение о том то файл что файл загружен и удаление его из списка загружаемых файлов
 	*	\param fileName - имя файла
 	*/
-	void logFileIsDownLoaded(QString fileName)
-	{
-		if(db_is_connected)
-			db->fileDownLoaded(fileName);
-	}
+	void logFileIsDownLoaded(QString fileName);
 	/**
 	*	\brief Выдает из связанную с файлом информацию: его внутренний путь, имя файла журнал 
 	*	и имя файла с состояниями устройств
@@ -201,12 +199,17 @@ public:
 	 */
 	void setConsoleMode(bool enable);
 	/**
-	 *	\brief Записьстроки в файл с результатом тестов(только в консольном режиме)
+	 *	\brief Запись строки в файл с результатом тестов(только в консольном режиме)
 	 *	\param str - строка
 	 */
 	void strToTestFile(QString str);
 	///Тип выводимых сообщений(журнал, протокол)
 	enum protTypes{LOGS,PROTOCOLS};
+	/**
+	 *	\brief Фиксатор исключений 
+	 *	Запись ошибок в файл и вывод в протокол
+	 *	\param err - строка с ошибками
+	 */
 	void clientCatcherError(QString err);
 public slots:
 	/**
@@ -387,11 +390,6 @@ signals:
 	 *	\param type - тип сообщений: LOGS - журнал, PROTOCOLS - протокол
 	*/
 	void typeChanged(int type);
-	/**
-	*	\brief Сигнал добавления строки в журнал
-	*	\param line - добавленная строка
-	*/
-	void logsLineAdded(const QModelIndex& index);
 	/**
 	*	\brief Сигнал добавления строки в протокол
 	*	\param line - добавленная строка

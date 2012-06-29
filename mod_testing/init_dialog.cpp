@@ -22,24 +22,28 @@ void init_dialog::test_options_mkpa()
 
 void init_dialog::test_mkpa()
 {
-	N = 0;
-	int count = 0;
+	try
+	{
+		N = 0;
+		int count = 0;
 
-	if(testDialog.needToAssign())
-	{
-		testDialog.refreshTree(0);
-		testDialog.exec();
+		if(testDialog.needToAssign())
+		{
+			testDialog.refreshTree(0);
+			testDialog.exec();
+		}
+		ITCObject::Instance().setDepModules(testDialog.GetDepModules());
+		ITCObject::Instance().sendDepModules();
+		ITCObject::Instance().setOptModules(testDialog.GetModulesForTest(count));
+		if(count > 0)
+		{
+			ui.TestStarted(count);
+			ITCObject::Instance().testModules();
+		}
+		else
+			accept();
 	}
-	ITCObject::Instance().setDepModules(testDialog.GetDepModules());
-	ITCObject::Instance().sendDepModules();
-	ITCObject::Instance().setOptModules(testDialog.GetModulesForTest(count));
-	if(count>0)
-	{
-		ui.TestStarted(count);
-		ITCObject::Instance().testModules();
-	}
-	else
-		accept();
+	CATCH_EXCEPTION("init_dialog::test_mkpa()");
 }
 //Функция запуска без тестирования МКПА
 void init_dialog::no_test_mkpa()
@@ -49,8 +53,13 @@ void init_dialog::no_test_mkpa()
 ///Функция подтверждения окончания тестирования устройства.
 void init_dialog::test_result(QString module, QString device, QString Msg)
 {
-	if(ITCObject::Instance().hasDevices())
-		MKPASTATE::Instance().testComplete();
-	ui.NthTestFinished(++N,Msg);
-	LOGSMODEL::Instance().addLog(Msg);
+	try
+	{
+		if(ITCObject::Instance().hasDevices())
+			MKPASTATE::Instance().testComplete();
+
+		ui.NthTestFinished(++N, Msg);
+		LOGSMODEL::Instance().addLog(Msg);
+	}
+	CATCH_EXCEPTION("init_dialog::test_result()");
 }

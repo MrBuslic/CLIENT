@@ -12,7 +12,6 @@
 #include "../client_options.h"
 
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
-
 /**
  *!\class InDialog
  *	\brief Диалоговое окно для ввода данных с проверкой вводимого значения
@@ -237,11 +236,16 @@ public:
 	/**
 	*	\brief Закрывает диалоговое окно для ввода данных
 	*/
-	void interruptInputDialog()
-	{
-		in_dial->finish();
-	}
+	void closeUserDialogs();
+	/**
+	*	\brief Создание окна множественного выбора
+	*	\param text - текст сообщения
+	*	\param vals - список значений
+	*/
+	void makeChoiceDlg(QString text, QStringList vals);
 private:
+	///Диалоговое окно множественного выбора
+	QMessageBox* multipleChoceMsg;
 	///Диалоговое окно для ввода данных
 	InDialog* in_dial;
 	///Настройки программы
@@ -266,8 +270,6 @@ private:
 	QVector<boost::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
     RowDDTableView *chosen_table;
-	///Перемещаемое окно для списка сообщений
-	QDockWidget *dock;
 	///Список сообщений
 	LogView *log_view;
 	///Окно упраления списком сообщений

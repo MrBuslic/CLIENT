@@ -1,18 +1,6 @@
 #include "searchwindow.h"
 #include "../common_functions/instruments.h"///Only for setFont!
-
-/*MyLineEdit::MyLineEdit(QWidget *parent)
- : QLineEdit(parent)
-{}
-
-MyLineEdit::~MyLineEdit()
-{}
-
-void MyLineEdit::mousePressEvent(QMouseEvent * e)
-{
-	QLineEdit::mousePressEvent(e);
-	instruments::setKeyBoardLanguage("rus");
-}*/
+#include "../logs/logs_model.h"
 
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
@@ -63,124 +51,148 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 }
 QMenu* SearchBox::makeMenu()
 {
-	QMenu* menu = new QMenu();
-	reg_act = new QAction("С учетом регистра",menu);
-	reg_act->setCheckable(true);
-	full_act = new QAction("Слово целиком",menu);
-	full_act->setCheckable(true);
-	start_act = new QAction("С начала строки",menu);
-	start_act->setCheckable(true);
-	menu->addAction(reg_act);
-	menu->addAction(full_act);
-	menu->addAction(start_act);
-	connect(menu,SIGNAL(triggered(QAction*)),timer,SLOT(start()));
-	return menu;
+	try
+	{
+		QMenu* menu = new QMenu();
+		reg_act = new QAction("С учетом регистра",menu);
+		reg_act->setCheckable(true);
+		full_act = new QAction("Слово целиком",menu);
+		full_act->setCheckable(true);
+		start_act = new QAction("С начала строки",menu);
+		start_act->setCheckable(true);
+		menu->addAction(reg_act);
+		menu->addAction(full_act);
+		menu->addAction(start_act);
+		connect(menu,SIGNAL(triggered(QAction*)),timer,SLOT(start()));
+		return menu;
+	}
+	CATCH_EXCEPTION("SearchBox::makeMenu()");
+	return 0;
 }
 
 bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
-    if (obj != popup)
-        return false;
-    if (ev->type() == QEvent::MouseButtonPress) {
-        popup->hide();
-        editor->setFocus();
-        return true;
-    }
-	if (ev->type() == QEvent::KeyPress) {
-        bool consumed = false;
-        int key = static_cast<QKeyEvent*>(ev)->key();
-        switch (key) {
-        case Qt::Key_Enter:
-        case Qt::Key_Return:
-            doneCompletion();
-            consumed = true;
+	try
+	{
+		if (obj != popup)
+			return false;
+		if (ev->type() == QEvent::MouseButtonPress) {
+			popup->hide();
+			editor->setFocus();
+			return true;
+		}
+		if (ev->type() == QEvent::KeyPress) {
+			bool consumed = false;
+			int key = static_cast<QKeyEvent*>(ev)->key();
+			switch (key) {
+			case Qt::Key_Enter:
+			case Qt::Key_Return:
+				doneCompletion();
+				consumed = true;
 
-        case Qt::Key_Escape:
+			case Qt::Key_Escape:
 
-            editor->setFocus();
-            popup->hide();
-            consumed = true;
-        case Qt::Key_Down:
-        case Qt::Key_Up:
-        case Qt::Key_Home:
-        case Qt::Key_End:
-        case Qt::Key_PageUp:
-        case Qt::Key_PageDown:
-            break;
+				editor->setFocus();
+				popup->hide();
+				consumed = true;
+			case Qt::Key_Down:
+			case Qt::Key_Up:
+			case Qt::Key_Home:
+			case Qt::Key_End:
+			case Qt::Key_PageUp:
+			case Qt::Key_PageDown:
+				break;
 
-        default:
-            editor->setFocus();
-            editor->event(ev);
-            popup->hide();
-            break;
-        }
-        return consumed;
-    }
-
+			default:
+				editor->setFocus();
+				editor->event(ev);
+				popup->hide();
+				break;
+			}
+			return consumed;
+		}
+	}
+	CATCH_EXCEPTION("SearchBox::eventFilter()");
     return false;
 }
 
 void SearchBox::doneCompletion()
 {
-    popup->hide();
-    editor->setFocus();
-    editor->setText(popup->currentIndex().data().toString());
-    emit finishSearch(editor->text());
+	try
+	{
+		popup->hide();
+		editor->setFocus();
+		editor->setText(popup->currentIndex().data().toString());
+		emit finishSearch(editor->text());
+	}
+	CATCH_EXCEPTION("SearchBox::doneCompletion()");
 }
 
 void SearchBox::agreeWithOutList()
 {
-	renewSearchList();
-	int rows = popup->model()->rowCount();
-	switch(rows)
+	try
 	{
-		case 0 :
+		renewSearchList();
+		int rows = popup->model()->rowCount();
+		switch(rows)
 		{
-			popup->hide();
-			editor->clear();
-			editor->setFocus();
+			case 0 :
+			{
+				popup->hide();
+				editor->clear();
+				editor->setFocus();
+			}
+			break;
+			case 1 :
+			{
+				popup->setCurrentIndex(sfp_model->index(0,0));
+				doneCompletion();
+			}
+			break;
+			default :
+				renewSearchList();
+			break;
 		}
-		break;
-		case 1 :
-		{
-			popup->setCurrentIndex(sfp_model->index(0,0));
-			doneCompletion();
-		}
-		break;
-		default :
-			renewSearchList();
-		break;
 	}
+	CATCH_EXCEPTION("SearchBox::agreeWithOutList()");
 }
 
 void SearchBox::renewSearchList()
 {
-    QString str = editor->text();
+	try
+	{
+		QString str = editor->text();
 
-	full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
-	start_act->isChecked() ? str ="^"+str : 0 ;
-	reg_act->isChecked() ? 0 : str = str.toUpper();
-    sfp_model->setFilterRegExp(str);
-    popup->adjustSize();
-    popup->setUpdatesEnabled(true);
+		full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
+		start_act->isChecked() ? str ="^"+str : 0 ;
+		reg_act->isChecked() ? 0 : str = str.toUpper();
+		sfp_model->setFilterRegExp(str);
+		popup->adjustSize();
+		popup->setUpdatesEnabled(true);
 
-    int h = popup->sizeHintForRow(0) * qMin(7, sfp_model->rowCount()) + 3;
-	popup->resize(editor->width(), h);
+		int h = popup->sizeHintForRow(0) * qMin(7, sfp_model->rowCount()) + 3;
+		popup->resize(editor->width(), h);
 
-    popup->move(editor->mapToGlobal(QPoint(0, editor->height())));
-    popup->setFocus();
-	popup->show();
+		popup->move(editor->mapToGlobal(QPoint(0, editor->height())));
+		popup->setFocus();
+		popup->show();
+	}
+	CATCH_EXCEPTION("SearchBox::renewSearchList()");
 }
 void SearchBox::setListData(const QStringList &processes)
 {
-    search_model->clear();
-    foreach(QString line,processes)
-    {
-        QStandardItem* std_item = new QStandardItem(line);
-        std_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-        search_model->appendRow(std_item);
-    }
-    sfp_model->sort(0);
+    try
+	{
+		search_model->clear();
+		foreach(QString line,processes)
+		{
+			QStandardItem* std_item = new QStandardItem(line);
+			std_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			search_model->appendRow(std_item);
+		}
+		sfp_model->sort(0);
+	}
+	CATCH_EXCEPTION("SearchBox::setListData()");
 }
 
 FindReplaceWidget::FindReplaceWidget(QWidget *parent)
@@ -265,14 +277,23 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
 QString FindReplaceWidget::getSearchText() 
 {
-	updateFlags();
-	return searchLineEdit->text();
+	try
+	{
+		updateFlags();
+		return searchLineEdit->text();
+	}
+	CATCH_EXCEPTION("FindReplaceWidget::getSearchText()");
+	return "";
 }
 
 void FindReplaceWidget::updateFlags()
 {
-	flags = (regExpCheckBox->isChecked() ? FR_Flags::FR_REGEXP : 0)|
-//			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
-			(wholeWordsCheckBox->isChecked() ? FR_Flags::FR_WHOLEWORD : 0)|
-			(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0);
+	try
+	{
+		flags = (regExpCheckBox->isChecked() ? FR_Flags::FR_REGEXP : 0)|
+	//			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
+				(wholeWordsCheckBox->isChecked() ? FR_Flags::FR_WHOLEWORD : 0)|
+				(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0);
+	}
+	CATCH_EXCEPTION("FindReplaceWidget::updateFlags()");
 }

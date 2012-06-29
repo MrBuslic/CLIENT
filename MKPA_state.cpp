@@ -1,73 +1,101 @@
 #include "MKPA_state.h"
+#include "logs/logs_model.h"
 
 void MKPA_state::defaultData()
 {
-	SetModuleState("БКУПИ"	  , "НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("АСН-Е"	  , "СОЕД. РАЗОРВАНО");
-	SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
-	SetModuleState("КПРМ"	  , "НЕ ОПРЕДЕЛЕНО");
+	try
+	{
+		SetModuleState("БКУПИ"	  , "НЕ ОПРЕДЕЛЕНО");
+		SetModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
+		SetModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
+		SetModuleState("АСН-Е"	  , "СОЕД. РАЗОРВАНО");
+		SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
+		SetModuleState("КПРМ"	  , "НЕ ОПРЕДЕЛЕНО");
 	
-	reset();
+		reset();
+	}
+	CATCH_EXCEPTION("MKPA_state::defaultData()");
 }
+
 QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
 {
-    for(int i = 0, end = parent->rowCount(); i < end; ++i)
-    {
-        if(parent->child(i, 0)->text() == text)
-            return parent->child(i, 0);
-    }
+	try
+	{
+		for(int i = 0, end = parent->rowCount(); i < end; ++i)
+		{
+			if(parent->child(i, 0)->text() == text)
+				return parent->child(i, 0);
+		}
+	}
+	CATCH_EXCEPTION("MKPA_state::findChild()");
     return NULL;
 }
 
 void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString status)
 {
-    QString tmp_str = keys_list.takeFirst();
-    QStandardItem* tmp_item = findChild(parent,tmp_str);
-    int rows = parent->rowCount();
+	try
+	{
+		QString tmp_str = keys_list.takeFirst();
+		QStandardItem* tmp_item = findChild(parent,tmp_str);
+		int rows = parent->rowCount();
 
-	if((keys_list.count() == 0) && (tmp_item != NULL))
-		return parent->child(tmp_item->row(), 1)->setText(status);
+		if((keys_list.count() == 0) && (tmp_item != NULL))
+			return parent->child(tmp_item->row(), 1)->setText(status);
 
-    if(tmp_item == NULL)
-    {
-        tmp_item = new QStandardItem(tmp_str);
-        tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-        parent->setChild(rows, 0, tmp_item);
-    }
+		if(tmp_item == NULL)
+		{
+			tmp_item = new QStandardItem(tmp_str);
+			tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+			parent->setChild(rows, 0, tmp_item);
+		}
 
-    if(!keys_list.count())
-    {
-        QStandardItem* status_item = new QStandardItem(status);
-        status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-        parent->setChild(rows, 1, status_item);
-    }
-    else
-       addDevice(tmp_item, keys_list, status);
+		if(!keys_list.count())
+		{
+			QStandardItem* status_item = new QStandardItem(status);
+			status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+			parent->setChild(rows, 1, status_item);
+		}
+		else
+			addDevice(tmp_item, keys_list, status);
+	}
+	CATCH_EXCEPTION("MKPA_state::addDevice()");
 }
 QString MKPA_state::getStates()
 {
-	QString ret_str = getModuleStatesStr(invisibleRootItem(), "");
-	ret_str.chop(1);
-	return ret_str;
+	try
+	{
+		QString ret_str = getModuleStatesStr(invisibleRootItem(), "");
+		ret_str.chop(1);
+		return ret_str;
+	}
+	CATCH_EXCEPTION("MKPA_state::getStates()");
+	return "";
 }
 QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
 {
-	QString ret_str = "";
-	for(int i = 0, end = item->rowCount(); i < end; ++i)
-    {
-		QStandardItem* tmp_item = item->child(i, 0);
+	try
+	{
+		QString ret_str = "";
+		for(int i = 0, end = item->rowCount(); i < end; ++i)
+		{
+			QStandardItem* tmp_item = item->child(i, 0);
 
-		QString tmp_str = tmp_item->text();
-		QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
-		ret_str+= (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
-											 : getModuleStatesStr(tmp_item, child_text);
-    }
-	return ret_str;
+			QString tmp_str = tmp_item->text();
+			QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
+			ret_str+= (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
+												 : getModuleStatesStr(tmp_item, child_text);
+		}
+		return ret_str;
+	}
+	CATCH_EXCEPTION("MKPA_state::getModuleStatesStr()");
+	return "";
 }
 void MKPA_state::SetModuleState(const QString& device, const QString& state)
 {
-    addDevice(invisibleRootItem(), device.split("/"), state);
-	reset();
+	try
+	{
+		addDevice(invisibleRootItem(), device.split("/"), state);
+		reset();
+	}
+	CATCH_EXCEPTION("MKPA_state::SetModuleState()");
 }

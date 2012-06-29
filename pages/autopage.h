@@ -5,7 +5,6 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
-
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
@@ -103,6 +102,11 @@ signals:
 	*/
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	/**
+	*	\brief Закрытие диалоговый окон
+	*	 Закрывает окно множественного выбора и окно для ввода данных
+	*/
+	void closeUserDialogs();
 	/**
 	*	\brief Создание окна множественного выбора
 	*	\param text - текст сообщения
@@ -223,6 +227,11 @@ public slots:
 	*	\param line - сообщение протокола
 	*/
 	void addLineToProtocolList(QString line);
+	/**
+	*	\brief Завершение выбора в окне множественного выбора
+	*	\param btn - указатель на кнопку
+	*/
+	void finishChoiceDlg(QAbstractButton* btn);
 };
 
 

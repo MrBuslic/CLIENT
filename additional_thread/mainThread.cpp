@@ -5,6 +5,8 @@
 
 void mainExecThread::run()
 {
+	try
+	{
 		::CoInitialize(0);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 		slotObject slot_obj;
@@ -20,7 +22,7 @@ void mainExecThread::run()
 		flag = true;
 		while(flag)
 		{
-			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe,INFINITE);
+			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe, INFINITE);
 			mutex.lock();
 
 			/*Переключение режимов работы: 
@@ -329,27 +331,41 @@ void mainExecThread::run()
 		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
 		
 		::CoUninitialize();
+	}
+	CATCH_EXCEPTION("mainExecThread::run()");
 };
 
 void mainExecThread::stopThread()
 {
-	event_flag = false;
-	flag = false;
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		event_flag = false;
+		flag = false;
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("mainExecThread::stopThread()");
 }
 
 void mainExecThread::startEventLoop()
 {
-	event_flag = true;
-	mode = mth_exe_mode::EVENT_LOOP;
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
+	try
+	{
+		event_flag = true;
+		mode = mth_exe_mode::EVENT_LOOP;
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+	}
+	CATCH_EXCEPTION("mainExecThread::startEventLoop()");
 }
 
 void mainExecThread::exe()
 {
-	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::NORMAL);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
-	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	try
+	{
+		ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::NORMAL);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+		WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+	}
+	CATCH_EXCEPTION("mainExecThread::exe()");
 }
 
 void mainExecThread::setMode(mth_exe_mode md)
@@ -364,45 +380,61 @@ void mainExecThread::setMode(mth_exe_mode md)
 
 QString mainExecThread::getTimeMark()
 {
-	ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::TIME_MARK);
-	SetEvent(ITCObject::Instance().mainThreadStartExe);
-	WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
-	return srv_time;
+	try
+	{
+		ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::TIME_MARK);
+		SetEvent(ITCObject::Instance().mainThreadStartExe);
+		WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+		return srv_time;
+	}
+	CATCH_EXCEPTION("mainExecThread::getTimeMark()");
+	return "";
 }
 
 void mainExecThread::RemoteCallsrv2(QString name, QVariantList args, int& res)
 {
-	QString time = srv2->time_stamp();
-	QString show_values = instruments::variantListToString(args);
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
-	res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
-	time = srv2->time_stamp();
-	instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
-
+	try
+	{
+		QString time = srv2->time_stamp();
+		QString show_values = instruments::variantListToString(args);
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		time = srv2->time_stamp();
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	}
+	CATCH_EXCEPTION("mainExecThread::RemoteCallsrv2()");
 }
 void mainExecThread::RemoteCallsrv(QString name, QVariantList args, int& res)
 {
-	QString time = srv->time_stamp();
-	QString show_values = instruments::variantListToString(args);
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
-	res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
-	time = srv->time_stamp();
-	instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	try
+	{
+		QString time = srv->time_stamp();
+		QString show_values = instruments::variantListToString(args);
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		time = srv->time_stamp();
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	}
+	CATCH_EXCEPTION("mainExecThread::RemoteCallsrv()");
 }
 
 void DialogExecThread::run()
 {	
-	flag =true;
-	while(flag)
+	try
 	{
-		WaitForSingleObject(ITCObject::Instance().dialogThreadExec,INFINITE);
+		flag = true;
+		while(flag)
+		{
+			WaitForSingleObject(ITCObject::Instance().dialogThreadExec,INFINITE);
 
-		if(!flag) break;
+			if(!flag) break;
 
-		ITCObject::Instance().getMainExecThread()->exe();
+			ITCObject::Instance().getMainExecThread()->exe();
 
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"execFinishDM");
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"execFinishDM");
+		}
 	}
+	CATCH_EXCEPTION("DialogExecThread::run()");
 }
 
 void DialogExecThread::stopThread()

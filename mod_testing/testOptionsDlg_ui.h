@@ -3,7 +3,7 @@
 #include <QtGui>
 #include <QDialog>
 #include "../common_functions/instruments.h"
-
+#include "../logs/logs_model.h"
 class ModuleDevice
 {
 public:
@@ -85,86 +85,90 @@ public:
 	 */
 	void makeTree(const QVariantList& v_list, bool full)
 	{
-		/* Структура v_list:
-		 * [ИМЯ МОДУЛЯ,[ИМЯ УСТРОЙСТВА, ИМЯ УСТРОЙСТВА,...],...[ИМЯ МОДУЛЯ,[ИМЯ УСТРОЙСТВА, ИМЯ УСТРОЙСТВА,...]
-		 */
-		tests_tree->clear();
-		items.clear();
-
-		for (int i = 0; i < v_list.count(); ++i)
+		try
 		{
-			QVariantList& m_list = v_list.at(i).toList();
-			QVariantList& devices_list = m_list.at(1).toList();
-			if(devices_list.isEmpty())
-				continue;
-			ModuleT tmp_module;
-			if (full)
+			/* Структура v_list:
+			 * [ИМЯ МОДУЛЯ,[ИМЯ УСТРОЙСТВА, ИМЯ УСТРОЙСТВА,...],...[ИМЯ МОДУЛЯ,[ИМЯ УСТРОЙСТВА, ИМЯ УСТРОЙСТВА,...]
+			 */
+			tests_tree->clear();
+			items.clear();
+
+			for (int i = 0; i < v_list.count(); ++i)
 			{
-				ModuleT t_module;
+				QVariantList& m_list = v_list.at(i).toList();
+				QVariantList& devices_list = m_list.at(1).toList();
+				if(devices_list.isEmpty())
+					continue;
+				ModuleT tmp_module;
+				if (full)
+				{
+					ModuleT t_module;
 				
-				for (int j = 0; j < devices_list.count(); ++j)
-				{
-					ModuleDevice tmp_device;
-					QVariantList& tmp_list = devices_list.at(j).toList();
-					tmp_device.dev_name = tmp_list.at(0).toString();
-					tmp_device.wanted_list = tmp_list.at(1).toStringList();
-					tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
-					t_module.device_list[tmp_list.at(0).toString()] = tmp_device;
-				}
-				t_module.dep_list = m_list.at(2).toStringList();
-				t_module.ini_dep_list = m_list.at(2).toStringList();
-				t_module.instr = (t_module.dep_list.count()==0);
-				tmp_module = t_module;
-				host_widget->modules_list[m_list.at(0).toString()] = tmp_module;
-			}
-			else
-				tmp_module = host_widget->modules_list[m_list.at(0).toString()];
-
-			if(full || !tmp_module.instr)
-			{
-				QTreeWidgetItem* tree_item = new QTreeWidgetItem;
-				//tree_item->setDisabled(inactive_flag);
-				if(full)
-				{
-					tree_item->setFlags(tree_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-					tree_item->setCheckState(0,Qt::Checked);
-				}
-
-				tree_item->setText(0, m_list.at(0).toString());
-				//host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
-				int active_items = tmp_module.device_list.count();
-				for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
-				{
-					bool inactive_flag = !dev_itr.value().still_wanted_list.isEmpty();
-					QTreeWidgetItem* item_child = new QTreeWidgetItem(tree_item);
-					if(!tmp_module.instr)
+					for (int j = 0; j < devices_list.count(); ++j)
 					{
-						item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
-						item_child->setText(1, "Не задано");
+						ModuleDevice tmp_device;
+						QVariantList& tmp_list = devices_list.at(j).toList();
+						tmp_device.dev_name = tmp_list.at(0).toString();
+						tmp_device.wanted_list = tmp_list.at(1).toStringList();
+						tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
+						t_module.device_list[tmp_list.at(0).toString()] = tmp_device;
 					}
+					t_module.dep_list = m_list.at(2).toStringList();
+					t_module.ini_dep_list = m_list.at(2).toStringList();
+					t_module.instr = (t_module.dep_list.count()==0);
+					tmp_module = t_module;
+					host_widget->modules_list[m_list.at(0).toString()] = tmp_module;
+				}
+				else
+					tmp_module = host_widget->modules_list[m_list.at(0).toString()];
+
+				if(full || !tmp_module.instr)
+				{
+					QTreeWidgetItem* tree_item = new QTreeWidgetItem;
+					//tree_item->setDisabled(inactive_flag);
 					if(full)
 					{
-						item_child->setFlags(item_child->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
-						item_child->setDisabled(inactive_flag);
-						item_child->setCheckState(0, inactive_flag ? Qt::Unchecked : Qt::Checked);
+						tree_item->setFlags(tree_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+						tree_item->setCheckState(0,Qt::Checked);
 					}
-					if(inactive_flag)
+
+					tree_item->setText(0, m_list.at(0).toString());
+					//host_widget->cur_opt_modules[m_list.at(0).toString()] = QStringList();
+					int active_items = tmp_module.device_list.count();
+					for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
 					{
-						--active_items;
-						item_child->setToolTip(0, QString("Требуется ")+dev_itr.value().still_wanted_list.join(", "));
+						bool inactive_flag = !dev_itr.value().still_wanted_list.isEmpty();
+						QTreeWidgetItem* item_child = new QTreeWidgetItem(tree_item);
+						if(!tmp_module.instr)
+						{
+							item_child->setFlags(item_child->flags()|Qt::ItemIsEditable);
+							item_child->setText(1, "Не задано");
+						}
+						if(full)
+						{
+							item_child->setFlags(item_child->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
+							item_child->setDisabled(inactive_flag);
+							item_child->setCheckState(0, inactive_flag ? Qt::Unchecked : Qt::Checked);
+						}
+						if(inactive_flag)
+						{
+							--active_items;
+							item_child->setToolTip(0, QString("Требуется ")+dev_itr.value().still_wanted_list.join(", "));
+						}
+						item_child->setText(0, dev_itr.key());
+						/*if(!inactive_flag)
+							host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());*/
 					}
-					item_child->setText(0, dev_itr.key());
-					/*if(!inactive_flag)
-						host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());*/
+					if(!active_items)
+						tree_item->setDisabled(true);
+					items.append(tree_item);
 				}
-				if(!active_items)
-					tree_item->setDisabled(true);
-				items.append(tree_item);
-			}
 			
+			}
+			tests_tree->insertTopLevelItems(0,items);
+			tests_tree->expandAll();
 		}
-		tests_tree->insertTopLevelItems(0,items);
-		tests_tree->expandAll();
+		CATCH_EXCEPTION("testOptionsDlg_ui::makeTree()");
 	}
 public:
 	QTreeWidget* tests_tree;

@@ -106,7 +106,7 @@ public slots:
 	*/
 	void paste()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)
+		if(ui.getCurrentTextEditor() != NULL)
 			ui.getCurrentTextEditor()->paste();
 	}
 	/**
@@ -114,7 +114,7 @@ public slots:
 	*/
 	void copy()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)
+		if(ui.getCurrentTextEditor() != NULL)
 			ui.getCurrentTextEditor()->copy();
 	}
 	/**
@@ -122,7 +122,7 @@ public slots:
 	*/
 	void cut()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)
+		if(ui.getCurrentTextEditor() != NULL)
 			ui.getCurrentTextEditor()->cut();
 	}
 	/**
@@ -131,9 +131,13 @@ public slots:
 	*/
 	void autoCompleteFromAll()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)
+		if(ui.getCurrentTextEditor() != NULL)
 			ui.getCurrentTextEditor()->autoCompleteFromAPIs();
 	}
+	/**
+	*	\brief Прерывание исполнения файла
+	*/
+	void stop();
 	/**
 	*	\brief Исполнение файла
 	*/
@@ -154,7 +158,7 @@ public slots:
 	*/
 	void moveToMatchingBrace()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)	
+		if(ui.getCurrentTextEditor() != NULL)	
 			ui.getCurrentTextEditor()->moveToMatchingBrace();
 	}
 	/**
@@ -167,7 +171,7 @@ public slots:
 	*/
     void callTip()
 	{
-		if(ui.getCurrentTextEditor()!=NULL)
+		if(ui.getCurrentTextEditor() != NULL)
 			ui.getCurrentTextEditor()->callTip();
 	}
 	/**

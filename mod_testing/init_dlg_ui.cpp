@@ -12,8 +12,6 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
-
-
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 
     host_widget->setFont(instruments::firstFont());
@@ -56,30 +54,43 @@ void init_dlg_ui::setUpDialog()
 
 void init_dlg_ui::TestStarted(int num_modules)
 {
-	progressBar->setMaximum(num_modules);
+	try
+	{
+		progressBar->setMaximum(num_modules);
 	
-	progressBar->show();
-	test_button->hide();
-	init_button->hide();
-	test_options_button->hide();
-	status_lab->setText("Тестирование МКПА ...");
-	status_lab->show();
-	QApplication::processEvents();
+		progressBar->show();
+		test_button->hide();
+		init_button->hide();
+		test_options_button->hide();
+		status_lab->setText("Тестирование МКПА ...");
+		status_lab->show();
+		QApplication::processEvents();
+	}
+	CATCH_EXCEPTION("init_dlg_ui::TestStarted()");
 }
 
 void init_dlg_ui::NthTestFinished(int N,QString msg)
 {
-	if(N >= progressBar->maximum())
+	try
 	{
-		status_lab->hide();
-		progressBar->setHidden(true);
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
+		if(N >= progressBar->maximum())
+		{
+			status_lab->hide();
+			progressBar->setHidden(true);
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
+		}
+		progressBar->setValue(N);
+		setLogLabelText(msg);
+		QApplication::processEvents();
 	}
-	progressBar->setValue(N);
-	setLogLabelText(msg);
-	QApplication::processEvents();
+	CATCH_EXCEPTION("init_dlg_ui::NthTestFinished()");
 }
+
 void init_dlg_ui::deleteInitBtn()
 {
-	init_button->hide();
+	try
+	{
+		init_button->hide();
+	}
+	CATCH_EXCEPTION("init_dlg_ui::deleteInitBtn()");
 }

@@ -48,15 +48,23 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 }
 void DateTimeFilterPanel::updateSearchName()
 {
-	QString name = include_box->isChecked() ? search_field->text() : "";
-	emit nameChanged(name);
+	try
+	{
+		QString name = include_box->isChecked() ? search_field->text() : "";
+		emit nameChanged(name);
+	}
+	CATCH_EXCEPTION("DateTimeFilterPanel::updateSearchName()");
 }
 void DateTimeFilterPanel::updateSearchDT()
 {
-	QDateTime startDT = from_box->isChecked() ? from_edit->dateTime() : QDateTime();		
-	QDateTime endDT = until_box->isChecked() ? until_edit->dateTime() : QDateTime::currentDateTime();
+	try
+	{
+		QDateTime startDT = from_box->isChecked() ? from_edit->dateTime() : QDateTime();		
+		QDateTime endDT = until_box->isChecked() ? until_edit->dateTime() : QDateTime::currentDateTime();
 
-	emit dateTimeChanged(startDT,endDT);
+		emit dateTimeChanged(startDT, endDT);
+	}
+	CATCH_EXCEPTION("DateTimeFilterPanel::updateSearchDT()");
 }	
 
 void ArchivePage::updateDT(QDateTime startDT, QDateTime endDT)
@@ -82,16 +90,16 @@ void ArchivePage::updateFilesTree()
 
 void ArchivePage::appendFileToList(QString path,QString fileName)
 {
-	LOGSMODEL::Instance().logFileIsDownLoaded(path+"/"+fileName);
+	LOGSMODEL::Instance().logFileIsDownLoaded(QString("%1/%2").arg(path).arg(fileName));
 
-	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)),fileName);
+	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)), fileName);
 }
 void ArchivePage::list_item_clicked(const QModelIndex &index)
 {
 	QString tmp_str = index.data().toString();
 	QString prot_commnon = ui.getMainTreeCurrentIndex().data().toString();
 	
-	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(),op).exec();
+	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(), op).exec();
 }
 void ArchivePage::tree_item_clicked(const QModelIndex &index)
 {
@@ -100,7 +108,7 @@ void ArchivePage::tree_item_clicked(const QModelIndex &index)
 	else
 	{
 		emit needUpdateDT();
-		ui.updateFilesList(index.data().toString(),index.data(ArchivePage_ui::InPathRole).toString());
+		ui.updateFilesList(index.data().toString(), index.data(ArchivePage_ui::InPathRole).toString());
 	}
 }
 void ArchivePage::renewProtListWithName(QString name)

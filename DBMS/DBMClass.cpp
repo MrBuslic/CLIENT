@@ -12,7 +12,7 @@ void LogCopyThread::run()
 	QString logFullPath = instruments::fullPath(log_path);
 	QString dvFullPath = instruments::fullPath(dv_path);
 	
-	while(files.count()!=0)
+	while(files.count() != 0)
 	{
 		MyRemoteFile cur_file = files.takeFirst();
 		QString err_msg = "";
@@ -118,21 +118,33 @@ DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
 	}
 	catch(boost::exception& exp)
 	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("DBMClass::getFileInfo()" + QString(boost::diagnostic_information(exp).c_str()));
 	}
-	catch(std::exception& exp)
+	catch(...)
 	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(exp.what()));
+		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::getFileInfo()");
 	}
 	return DBFileInfo();
 }
 
 void DBMClass::setOptions(QString path, QString mongo_app, int port, QString protocolPath, QString log_path, QString dv_path)
 {
-	db_path = path;
-	mongo_app_path = mongo_app;
-	mongodb_port = port;
-	lc_th.setOutPaths(protocolPath, log_path, dv_path);
+	try
+	{
+		db_path = path;
+		mongo_app_path = mongo_app;
+		mongodb_port = port;
+		lc_th.setOutPaths(protocolPath, log_path, dv_path);
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("Ошибка подключения к базе данных. "+QString(exp.what()));
+	}
+	catch(...)
+	{
+		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::setOptions()");
+	}
+
 }
 
 bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers)
@@ -359,37 +371,6 @@ bool DBMClass::insertData(QString col_name, QString data)
 	return false;
 }
 
-/*QStringList DBMClass::filesCommonName(QString col_name, const QString& query)
-{
-	QStringList ret_list;
-	try{
-		if(setCurrentCollection(col_name))
-		{
-			checkFiles(col_name);
-
-			mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::fromjson(query.toStdString()));
-
-			while(cursor->more())
-			{
-				mn::BSONObj ob =  cursor->next();
-				QString fname = ob.getStringField("fileName");
-				QString in_path = ob.getStringField("in_path");
-				QString tmp_str = QString("%1%2").arg(in_path.isEmpty() ? "" : in_path+"/").arg(fname.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fname)));
-				ret_list.push_front(tmp_str);
-			}
-		}
-	}
-	catch(boost::exception& exp)
-	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
-	}
-	catch(std::exception& exp)
-	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
-	}
-	return ret_list;
-}*/
-
 QList<DBFileInfo> DBMClass::getFiles(QString col_name, const QString& query)
 {
 	QList<DBFileInfo>ret_list;
@@ -467,15 +448,26 @@ void DBMClass::checkFiles(const QString& col_name)
 
 std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 {
-	QString cnfg = QString("{_id: \"%1\",version:%2,members: [").arg(replset).arg(++version);
+	try
+	{
+		QString cnfg = QString("{_id: \"%1\",version:%2,members: [").arg(replset).arg(++version);
 
-	for(srv_id_map::iterator itr = db_servers.begin(); itr != db_servers.end(); itr++)
-		cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.value() == arbiter) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру БД
+		for(srv_id_map::iterator itr = db_servers.begin(); itr != db_servers.end(); itr++)
+			cnfg += QString("{_id: %1, host: \"%2\",%3},").arg(itr.key()).arg(itr.value()).arg((itr.value() == arbiter) ? "arbiterOnly: true" : "priority:1");//Нулевой индентификатор соотвествует арбитру БД
 
-	cnfg.chop(1);
-	cnfg += "]}";
+		cnfg.chop(1);
+		cnfg += "]}";
 
-	return cnfg.toStdString();
+		return cnfg.toStdString();
+	}
+	catch(boost::exception& exp)
+	{
+		makeErrorMsg("DBMClass::makeConfig()" + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::makeConfig()" + QString(exp.what()));
+	}
 }
 void DBMClass::reconfigRS(QStringList db_servers)
 {
@@ -562,21 +554,45 @@ void DBMClass::reconfigRS(QStringList db_servers)
 
 void DBMClass::fileDownLoaded(QString fileName)
 {
-	download_files.removeAll(fileName);
+	try
+	{
+		download_files.removeAll(fileName);
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("DBMClass::fileDownLoaded()" + QString(exp.what()));
+	}
+	catch(...)
+	{
+		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::fileDownLoaded()");
+	}
 }
 
 void DBMClass::createArbiter(QStringList& servers)
 {
-	if(arb_proc != NULL)
-		return;
-	int arb_port = mongodb_port + 1;
-	QString arb_db_path = QString("%1/arbiter/db").arg(mongo_app_path);
-	arb_proc = new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset);
-	if(arb_proc->startProcess())
+	try
 	{
-		arbiter = QString("%1:%2").arg(db_global_ip).arg(arb_port);
-		servers.push_front(arbiter);
+		if(arb_proc != NULL)
+			return;
+
+		int arb_port = mongodb_port + 1;
+		QString arb_db_path = QString("%1/arbiter/db").arg(mongo_app_path);
+		arb_proc = new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset);
+		if(arb_proc->startProcess())
+		{
+			arbiter = QString("%1:%2").arg(db_global_ip).arg(arb_port);
+			servers.push_front(arbiter);
+		}
+		else
+			makeErrorMsg("Ошибка запуска процесса арбитра.");
 	}
-	else
-		makeErrorMsg("Ошибка запуска процесса арбитра.");
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("DBMClass::createArbiter()" + QString(exp.what()));
+	}
+	catch(...)
+	{
+		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::createArbiter()");
+	}
 }
+
