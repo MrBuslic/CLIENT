@@ -13,6 +13,8 @@
 
 enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,TIME_MARK};
 
+class slotObject;
+
 /**
  *!\class mainExecThread
  *	\brief Главный поток исполнения директив (ГПИД)
@@ -67,7 +69,13 @@ public:
 	{
 		op = options;
 	}
+	bool connect_srv1();
+	bool connect_srv2();
+	void signals_srv1();
+	void signals_srv2();
 private:
+	boost::shared_ptr<slotObject> slot_obj;
+	int ask_code;
 	///Настройки программы
 	const ClientOptions* op;
 	///Время на сервере

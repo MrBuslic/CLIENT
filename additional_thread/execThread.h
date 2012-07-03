@@ -109,7 +109,15 @@ class slotObject: public QObject
 	Q_OBJECT
 public:
 	///Конструктор класса slotObject
-	slotObject(){}
+	slotObject()
+	{
+		connect(&srv1_keep_alive, SIGNAL(timeout()), this, SLOT(timerTimeout1()));
+		connect(&srv2_keep_alive, SIGNAL(timeout()), this, SLOT(timerTimeout2()));
+	}
+	bool alive1;
+	bool alive2;
+	QTimer srv1_keep_alive;
+	QTimer srv2_keep_alive;
 public slots:
 	/**
 	 *	\brief Обработка запроса на переподключение устройства
@@ -123,6 +131,16 @@ public slots:
 	 *	\param code - результат запроса; возвращается по ссылке
 	 */
 	void queryOption(QString msg, int& flag);
+	void timerTimeout1();
+	void timerTimeout2();
+	void keepAlive1()
+	{
+		alive1 = true;
+	}
+	void keepAlive2()
+	{
+		alive2 = true;
+	}
 };
 
 /**

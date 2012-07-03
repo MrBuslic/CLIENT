@@ -3,22 +3,91 @@
 #include "execThread.h"
 #include "../xmlreader/myxmlreader.h"
 
+bool mainExecThread::connect_srv1()
+{
+	QString srv_con_par = ITCObject::Instance().readServerConnectParam();
+	QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";
+	#ifdef FAST_CONNECT_SERVER
+		srv->setControl(con_str);
+	#else
+		if ((ITCObject::Instance().readServerConnectParam() != QString()))
+			srv->setControl(con_str);
+	#endif
+
+	//Пытаемся подключиться к серверу
+	//////////////////////////////////////////////////////////////////
+	while(srv->isNull())
+	{
+		if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+		{
+			LOGSMODEL::Instance().strToTestFile("Первый сервер недоступен");
+			ask_code = 2;
+			break;
+		}
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"сервер"));
+		WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+						
+		//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+		if(!(flag =  (ask_code != QDialog::Rejected)))
+			break;
+		//Продолжить работу без подключения к серверу
+		if(ask_code == 2)
+			break;
+
+		srv->setControl(con_str);
+	}
+	//////////////////////////////////////////////////////////////////
+	return !srv->isNull();
+}
+bool mainExecThread::connect_srv2()
+{
+	QString srv2_con_par = ITCObject::Instance().readServer2ConnectParam();
+	QString con_str2 = srv2_con_par + "{3158df8d-954e-407f-a6ab-ae135f387102}";	
+
+	#ifdef FAST_CONNECT_SERVER2
+		srv2->setControl(con_str2);
+	#else
+		if ((ITCObject::Instance().readServer2ConnectParam() != QString()))
+			srv2->setControl(con_str2);
+	#endif
+
+	//Пытаемся подключиться к серверу
+	//////////////////////////////////////////////////////////////////
+	while(srv2->isNull())
+	{
+		if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+		{
+			LOGSMODEL::Instance().strToTestFile("Второй сервер недоступен");
+			break;
+		}
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"вторым сервер"));
+		WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
+						
+		//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+		if(!(flag =  (ask_code != QDialog::Rejected)))
+			break;
+		//Продолжить работу без подключения к серверу
+		if(ask_code == 2)
+			break;
+				
+		srv2->setControl(con_str2);
+	}
+	//////////////////////////////////////////////////////////////////
+	return !srv2->isNull();
+}
+
+
 void mainExecThread::run()
 {
 	try
 	{
 		::CoInitialize(0);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-		slotObject slot_obj;
+		slot_obj = boost::shared_ptr<slotObject>(new slotObject());
+
 		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-		QString srv_con_par = ITCObject::Instance().readServerConnectParam();
-		QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";	
-
 		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
-		QString srv2_con_par = ITCObject::Instance().readServer2ConnectParam();
-		QString con_str2 = srv2_con_par + "{3158df8d-954e-407f-a6ab-ae135f387102}";	
 
-		srv_con_par.chop(1);
 		flag = true;
 		while(flag)
 		{
@@ -48,37 +117,14 @@ void mainExecThread::run()
 					break;
 				case mth_exe_mode::CONNECT_SERVER:
 				{
-					int ask_code=-1;
-					#ifdef FAST_CONNECT_SERVER
-						srv->setControl(con_str);
-					#else
-						if ((ITCObject::Instance().readServerConnectParam() != QString()))
-							srv->setControl(con_str);
-					#endif
+					ask_code=-1;
 
-					//Пытаемся подключиться к серверу
-					//////////////////////////////////////////////////////////////////
-					while(srv->isNull())
-					{
-						if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
-						{
-							LOGSMODEL::Instance().strToTestFile("Первый сервер недоступен");
-							ask_code = 2;
-							break;
-						}
-						QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"сервер"));
-						WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
-						
-						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-						if(!(flag =  (ask_code != QDialog::Rejected)))
-							break;
-						//Продолжить работу без подключения к серверу
-						if(ask_code == 2)
-							break;
+					if(!LOGSMODEL::Instance().isConsoleMode())
+						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+					else
+						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
-						srv->setControl(con_str);
-					}
-					//////////////////////////////////////////////////////////////////
+					connect_srv1();
 
 					if(ask_code == QDialog::Rejected)
 						break;
@@ -86,35 +132,7 @@ void mainExecThread::run()
 					{
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение ко второму серверу..."));
 						ask_code = -1;
-						#ifdef FAST_CONNECT_SERVER2
-							srv2->setControl(con_str2);
-						#else
-							if ((ITCObject::Instance().readServer2ConnectParam() != QString()))
-								srv2->setControl(con_str2);
-						#endif
-
-						//Пытаемся подключиться к серверу
-						//////////////////////////////////////////////////////////////////
-						while(srv2->isNull())
-						{
-							if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
-							{
-								LOGSMODEL::Instance().strToTestFile("Второй сервер недоступен");
-								break;
-							}
-							QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*,&ask_code),Q_ARG(QString,"вторым сервер"));
-							WaitForSingleObject(ITCObject::Instance().connectToServer,INFINITE);
-						
-							//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-							if(!(flag =  (ask_code != QDialog::Rejected)))
-								break;
-							//Продолжить работу без подключения к серверу
-							if(ask_code == 2)
-								break;
-				
-							srv2->setControl(con_str2);
-						}
-						//////////////////////////////////////////////////////////////////
+						connect_srv2();
 					}
 					if(ask_code == QDialog::Rejected)
 						break;
@@ -134,20 +152,21 @@ void mainExecThread::run()
 					else
 					{
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
-						connect(srv.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
-						connect(srv.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
-						connect(srv.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
+						
+						slot_obj->srv1_keep_alive.setInterval(10000);
+						connect(srv.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive1()), Qt::DirectConnection);
+						slot_obj->srv1_keep_alive.start();
 
-						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance(), &LOGSMODEL::Instance());
 						LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
 						
 						srv_doc = srv->generateDocumentation();
 						
 						if(!LOGSMODEL::Instance().isConsoleMode())
 						{
-							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+							//connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 							//Передача IP клиента серверу для репликации БД
 							srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 					
@@ -157,10 +176,9 @@ void mainExecThread::run()
 
 							//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
 						}
-						else
-							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
+						//else
+						//	connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
-						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору МКО..."));
 						ITCObject::Instance().setModules(srv->Modules());
 						ITCObject::Instance().setOptModules(srv->Modules());
 						ITCObject::Instance().setDepModules(srv->Modules());
@@ -168,16 +186,16 @@ void mainExecThread::run()
 
 					if(!srv2->isNull())
 					{
-						connect(srv2.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		&slot_obj,				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+						connect(srv2.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 
-						connect(srv2.get(), SIGNAL(toProtocols(QString)),			 &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
-						connect(srv2.get(), SIGNAL(toLogs(QString)),					 &LOGSMODEL::Instance(), SLOT(addLog(QString)));
-						connect(srv2.get(), SIGNAL(toLogsList(QVariantList)),		 &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)));
 						connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 
+						slot_obj->srv2_keep_alive.setInterval(10000);
+						connect(srv2.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive2()), Qt::DirectConnection);
+						slot_obj->srv2_keep_alive.start();
 
-						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
+						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance(), &LOGSMODEL::Instance());
 						srv2_doc = srv2->generateDocumentation();
 
 						QVariantList first_list = ITCObject::Instance().getModulesAsVariantList(); //устройства от 1-го
@@ -442,3 +460,68 @@ void DialogExecThread::stopThread()
 	flag = false;
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
+
+
+void slotObject::timerTimeout1()
+{
+	if (!alive1)
+	{
+		int code = 2;
+		QString msg = "Соединение с первым сервером потеряно. Переподключиться?";
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+		srv1_keep_alive.stop();
+		if (code != QDialog::Accepted)
+		{
+			mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
+			if(m_th->connect_srv1())
+			{
+				m_th->signals_srv1();
+				srv1_keep_alive.start();
+			}
+			
+		}
+	}
+	alive1 = false;
+}
+void slotObject::timerTimeout2()
+{
+	if (!alive2)
+	{
+		int code = 2;
+		QString msg = "Соединение со вторым сервером потеряно. Переподключиться?";
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+		srv2_keep_alive.stop();
+		if (code != QDialog::Accepted)
+		{
+			mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
+			if(m_th->connect_srv2())
+			{
+				m_th->signals_srv2();
+				srv2_keep_alive.start();
+			}
+		}
+	}
+	alive2 = false;
+}
+
+void mainExecThread::signals_srv1()
+{
+	connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+	connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+
+	connect(srv.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive1()), Qt::DirectConnection);
+
+	instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance(), &LOGSMODEL::Instance());
+}
+void mainExecThread::signals_srv2()
+{
+	connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+	connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+
+	connect(srv2.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive2()), Qt::DirectConnection);
+
+	instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance(), &LOGSMODEL::Instance());
+}
+

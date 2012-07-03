@@ -62,7 +62,7 @@ namespace instruments{
 	*	\param signal_obj - источник сигналов(Сервер)
 	*	\param slot_obj - обработчик сигналов
 	*/
-	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
+	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj,QObject* slot_obj2);
 	/**
 	*	\brief Вывод сообщени оператору о смене режима работы
 	*	\param text - режим в который осуществляется переход 
