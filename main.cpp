@@ -16,13 +16,12 @@ int main(int argc, char *argv[])
 {
 	try
 	{
-		//HRESULT hr = ::CoInitializeEx(0,COINIT_MULTITHREADED); - убивает copy в Qscintilla O_o >_< >o< :]
 		QApplication app(argc, argv);
 
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
+		//QMessageBox::warning(0,"КРАБ-ОТЛАДЧИК!","\\/(___.___)\\/\nВИД СЗАДИ"); 
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
