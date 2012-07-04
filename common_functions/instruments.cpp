@@ -205,15 +205,15 @@ void instruments::makeProtocolMessage(QString log_str,QVariant res)
 	
 }
 
-void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj, QObject* slot_obj2)
+void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString,QString,QString)),		slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestFailed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
 
-	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),			 slot_obj2, SLOT(addProtocol(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),				 slot_obj2, SLOT(addLog(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogsList(QVariantList)),		 slot_obj2, SLOT(addLogList(QVariantList)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),			  &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),				  &LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogsList(QVariantList)),		  &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
 }
 
 void instruments::changeModeMsg(const QString& text)

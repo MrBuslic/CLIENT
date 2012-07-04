@@ -133,6 +133,8 @@ public slots:
 	void queryOption(QString msg, int& flag);
 	void timerTimeout1();
 	void timerTimeout2();
+	void exeption1(int code, const QString & source, const QString & desc, const QString & help);
+	void exeption2(int code, const QString & source, const QString & desc, const QString & help);
 	void keepAlive1()
 	{
 		alive1 = true;
