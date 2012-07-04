@@ -17,7 +17,7 @@ bool MyXMLReader::openFile(QString fileName, QString& err_str)
 
 		QFile file(fileName);
 		if (!file.open(QFile::ReadOnly | QFile::Text))
-			 throw std::exception(QString("Невозможно открыть файл %1:\n%2.")
+			 throw std::exception(QString("Невозможно открыть файл %1:\\n%2.")
 								  .arg(fileName).arg(file.errorString()).toStdString().c_str()
 								 );
 

@@ -539,9 +539,12 @@ int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 	try
 	{
 		ind_list = ui.getCheckedRows();
-		return (ind_list.count() > increment) ? ind_list[increment] : -1;
+		if(ind_list.count() <= increment)
+			throw std::exception("Неверный индекс массива");
+
+		return ind_list[increment];
 	}
 	CATCH_EXCEPTION("DialogPage::getCurrentCommandIndex()");
-	return -1;
+	return 0;
 }
 

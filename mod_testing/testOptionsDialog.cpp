@@ -20,7 +20,7 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 		return count;
 	}
 	CATCH_EXCEPTION("QHashToQVariantList()");
-	return -1;
+	return 0;
 }
 
 testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(parent), ui(this), full(_full)

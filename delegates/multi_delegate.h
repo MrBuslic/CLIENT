@@ -67,7 +67,7 @@ class HexLineEdit : public QLineEdit
 	Q_OBJECT;
 public: 
 	///Конструктор класса HexLineEdit
-	HexLineEdit(QWidget *parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFF), isValid(true){}
+	HexLineEdit(QWidget *parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFFFFFF), isValid(true){}
 	/**
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение

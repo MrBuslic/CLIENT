@@ -137,7 +137,7 @@ void DataStructure::sendDepModules()
 		main_th.setMode(SET_DEP_MODULES);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 	}
-	CATCH_EXCEPTION("DataStructure::sendDepModules()`");
+	CATCH_EXCEPTION("DataStructure::sendDepModules()");
 }
 
 void DataStructure::setConnectToServer()
