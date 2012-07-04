@@ -209,8 +209,9 @@ public:
 	 *	\brief Фиксатор исключений 
 	 *	Запись ошибок в файл и вывод в протокол
 	 *	\param err - строка с ошибками
+	 *	\param add_to_protocol - флаг добавления сообщения в протокол
 	 */
-	void clientCatcherError(QString err);
+	void clientCatcherError(QString err, bool add_to_protocol = true);
 public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал

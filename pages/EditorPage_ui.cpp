@@ -433,6 +433,7 @@ QString EditorPage_ui::formDisplayFile(const QString &fileName)
    		return textEditors[cur_editor]->isModified() ? "*"+ fileName : fileName;
 	}
 	CATCH_EXCEPTION("EditorPage_ui::formDisplayFile()");
+	return "";
 }
 void EditorPage_ui::newFile()
 {

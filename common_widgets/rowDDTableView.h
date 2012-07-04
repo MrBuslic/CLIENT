@@ -20,8 +20,13 @@ public:
 	 */
     RowDDTableView(QWidget *parent = 0);
 	/**
+	 *	\brief ”станавливает цвет фона €чеек строки(при отпускании)
+	 *	\param color - цвет фона €чеек строки
+	 */
+	void setDropBackgroundColor(QColor color);
+	/**
 	 *	\brief ”станавливает цвет подсветки перемещаемой строки
-	 *	\param color - родительский графический элемент
+	 *	\param color - цвет подсветки при перетаскивании
 	 */
 	void setDragHighlightColor(QColor color);
 	/**
@@ -66,6 +71,8 @@ protected:
 	 */
 	void mouseMoveEvent(QMouseEvent* ev);
 private:
+	///÷вет фона при отпускании
+	QColor drop_color;
 	///÷вет подсветки
 	QColor drag_color;
 	///ѕредыдущий индекс

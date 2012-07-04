@@ -108,7 +108,7 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 		int row = index.row();
 
 		if(role != Qt::DisplayRole)
-			return "";
+			return QVariant();
 
 		if(paused)
 		{
@@ -137,8 +137,15 @@ QVariant Logs_Model::data(const QModelIndex &index, int role) const
 			}
 		}
 	}
-	CATCH_EXCEPTION("Logs_Model::data()");
-	return "";
+	catch(std::exception exp)
+	{
+		LOGSMODEL::Instance().clientCatcherError(QString("Logs_Model::data() %1").arg(exp.what()),  false);
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции Logs_Model::data()",  false);
+	}
+	return QVariant("");
 }
 
 void Logs_Model::saveLogsToFile()
@@ -548,7 +555,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
 
-void Logs_Model::clientCatcherError(QString err)
+void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 {
 	try
 	{
@@ -556,7 +563,10 @@ void Logs_Model::clientCatcherError(QString err)
 		QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
 		if(errors_file.open(QIODevice::Append | QIODevice::Text))
 			errors_file.write(str_err.toUtf8());
-		addProtocol("В программе возникла ошибка: " + str_err);
+
+		if(add_to_protocol)
+			addProtocol("В программе возникла ошибка: " + str_err);
+
 		errors_file.close();
 		QMessageBox::critical(0, "В программе возникла ошибка", QString("%1.\nОбратитесь к разработчику!").arg(str_err));
 	}

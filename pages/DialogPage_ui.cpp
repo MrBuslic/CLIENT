@@ -353,6 +353,7 @@ QVariantList DialogPage_ui::getCommandValues()
 		return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
 	}
 	CATCH_EXCEPTION("DialogPage_ui::getCommandValues()");
+	return QVariantList();
 }
 
 QStringList DialogPage_ui::getCommandShowValues()
@@ -515,11 +516,14 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 
 		if(editing)
 		{
-			name_lab->setText(name_lab->text() + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
-			brush.setColor(QColor(248,34,18));
+			QColor bg_color(248,34,18);
+			chosen_table->setDropBackgroundColor(bg_color);
+			name_lab->setText(current_command->name + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
+			brush.setColor(bg_color);
 		}
 		else
 		{
+			chosen_table->setDropBackgroundColor(QColor(Qt::white));
 			name_lab->clear();
 			param_model->clear();
 			current_command = NULL;
@@ -527,7 +531,7 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
 			chosen_model->item(row, i)->setBackground(brush);
 	}
-	CATCH_EXCEPTION("DialogPage_ui::disableCommandTimeDelay()");
+	CATCH_EXCEPTION("DialogPage_ui::highlightChosenEditingCommand()");
 }
 
 void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)

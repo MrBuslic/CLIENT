@@ -9,6 +9,7 @@ RowDDTableView::RowDDTableView(QWidget *parent):QTableView(parent)
     setDragDropMode(QAbstractItemView::DragDrop);
 	setDragHighlightColor(QColor(Qt::gray));
     viewport()->installEventFilter(this);
+	drop_color = QColor(Qt::white);
 }
 
 void RowDDTableView::makeHeaderCheckable()
@@ -58,7 +59,6 @@ void RowDDTableView::dragMoveEvent(QDragMoveEvent *ev)
 			if((cur_row >= 0) && (cur_row != prev_row))
 			{
 				(prev_row > row) ? ++prev_row : ++row;
-
 				model()->insertRow(row);
 				for(int col = 0, end = model()->columnCount(); col < end; ++col)
 					model()->setItemData(model()->index(row, col), model()->itemData(model()->index(prev_row, col)));
@@ -86,7 +86,7 @@ void RowDDTableView::dropEvent(QDropEvent *ev)
 		if (ev->mimeData()->hasText())
 		{
 			ev->setDropAction(Qt::MoveAction);
-			setRowBackgroundColor(rowAt(ev->pos().y()), QColor(Qt::white));
+			setRowBackgroundColor(rowAt(ev->pos().y()), drop_color);
 			prev_row = -1;
 			ev->accept();
 		}
@@ -145,4 +145,7 @@ void RowDDTableView::setDragHighlightColor(QColor color)
 {
 	drag_color = color;
 }
-
+void RowDDTableView::setDropBackgroundColor(QColor color)
+{
+	drop_color = color;
+}

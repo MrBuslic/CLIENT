@@ -569,17 +569,9 @@ void AutoPage::shiftCommands(int old_ind, int new_ind)
 
 int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
-	try
-	{
-		ind_list = ui.getCheckedRows();
-
-		if(ind_list.count() <= increment)
-			throw std::exception("Неверный индекс массива.");
-
-		return ind_list[increment];
-	}
-	CATCH_EXCEPTION("AutoPage::getCurrentCommandIndex()");
-	return 0;
+	ind_list = ui.getCheckedRows();
+	int count = ind_list.count();
+	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
 }
 
 void AutoPage::makeChoiceDlg(QString text, QStringList vals)

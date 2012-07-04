@@ -51,6 +51,7 @@ bool DialogPage::makeEmptyCommand(CCommand& command)
 		return (command.com != NULL);
 	}
 	CATCH_EXCEPTION("DialogPage::makeEmptyCommand()");
+	return false;
 }
 void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
@@ -139,7 +140,7 @@ void DialogPage::exe_btn_clicked()
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
 		QList<int> checked_rows;
-		ec_ind = getCurrentCommandIndex(checked_rows);
+		ec_ind = (ui.getChosenModelCount() > 0) ? getCurrentCommandIndex(checked_rows) : 0;
 
 		if(!executed && (checked_rows.count() > 0))
 		{
@@ -524,10 +525,15 @@ void DialogPage::shiftCommands(int old_ind, int new_ind)
 {
 	try
 	{
+		if((old_ind == currentEditCommandFromQueue) && (currentEditCommandFromQueue != -1))
+			currentEditCommandFromQueue = new_ind;
+
 		commandQueue.insert(new_ind, commandQueue[old_ind]);
 
-		if(new_ind < old_ind)
+		if(new_ind < old_ind) 
 			++old_ind;
+		else if(currentEditCommandFromQueue != -1)
+			--currentEditCommandFromQueue;
 
 		commandQueue.removeAt(old_ind);
 	}
@@ -536,15 +542,8 @@ void DialogPage::shiftCommands(int old_ind, int new_ind)
 
 int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
-	try
-	{
-		ind_list = ui.getCheckedRows();
-		if(ind_list.count() <= increment)
-			throw std::exception("Неверный индекс массива");
-
-		return ind_list[increment];
-	}
-	CATCH_EXCEPTION("DialogPage::getCurrentCommandIndex()");
-	return 0;
+	ind_list = ui.getCheckedRows();
+	int count = ind_list.count();
+	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
 }
 
