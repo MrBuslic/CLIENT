@@ -5,18 +5,20 @@
 
 bool mainExecThread::connect_srv1()
 {
+	srv.reset();
+	srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 	QString srv_con_par = ITCObject::Instance().readServerConnectParam();
 	QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 	#ifdef FAST_CONNECT_SERVER
 		srv->setControl(con_str);
 	#else
-		if ((ITCObject::Instance().readServerConnectParam() != QString()))
+		if ((ITCObject::Instance().readServerConnectParam() != QString()) || srv->dynamicCall("is_alive()", QVariant()).isNull())
 			srv->setControl(con_str);
 	#endif
-
+	bool is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
 	//Пытаемся подключиться к серверу
 	//////////////////////////////////////////////////////////////////
-	while(srv->isNull())
+	while(!is_alive)
 	{
 		if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
 		{
@@ -35,25 +37,28 @@ bool mainExecThread::connect_srv1()
 			break;
 
 		srv->setControl(con_str);
+		is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
 	}
 	//////////////////////////////////////////////////////////////////
-	return !srv->isNull();
+	return is_alive;
 }
 bool mainExecThread::connect_srv2()
 {
+	srv2.reset();
+	srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 	QString srv2_con_par = ITCObject::Instance().readServer2ConnectParam();
 	QString con_str2 = srv2_con_par + "{3158df8d-954e-407f-a6ab-ae135f387102}";	
 
 	#ifdef FAST_CONNECT_SERVER2
 		srv2->setControl(con_str2);
 	#else
-		if ((ITCObject::Instance().readServer2ConnectParam() != QString()))
+		if ((ITCObject::Instance().readServer2ConnectParam() != QString()) || srv2->dynamicCall("is_alive()", QVariant()).isNull())
 			srv2->setControl(con_str2);
 	#endif
-
+	bool is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
 	//Пытаемся подключиться к серверу
 	//////////////////////////////////////////////////////////////////
-	while(srv2->isNull())
+	while(!is_alive)
 	{
 		if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
 		{
@@ -71,9 +76,10 @@ bool mainExecThread::connect_srv2()
 			break;
 				
 		srv2->setControl(con_str2);
+		is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
 	}
 	//////////////////////////////////////////////////////////////////
-	return !srv2->isNull();
+	return is_alive;
 }
 
 
@@ -85,8 +91,8 @@ void mainExecThread::run()
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 		slot_obj = boost::shared_ptr<slotObject>(new slotObject());
 
-		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+		//srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+		//srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 
 		flag = true;
 		while(flag)
@@ -119,11 +125,6 @@ void mainExecThread::run()
 				{
 					ask_code=-1;
 
-					if(!LOGSMODEL::Instance().isConsoleMode())
-						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-					else
-						connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
-
 					connect_srv1();
 
 					if(ask_code == QDialog::Rejected)
@@ -154,10 +155,6 @@ void mainExecThread::run()
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
 						connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 						
-						slot_obj->srv1_keep_alive.setInterval(10000);
-						connect(srv.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive1()), Qt::DirectConnection);
-						//slot_obj->srv1_keep_alive.start();
-
 						instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 						LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
 						
@@ -165,7 +162,7 @@ void mainExecThread::run()
 						
 						if(!LOGSMODEL::Instance().isConsoleMode())
 						{
-							//connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	&slot_obj,	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 							bool ffgg =connect(srv.get(), SIGNAL(exception(int, QString, QString, QString)), slot_obj.get(), SLOT(exeption1(int, QString, QString, QString)), Qt::DirectConnection);
 							//Передача IP клиента серверу для репликации БД
@@ -177,8 +174,8 @@ void mainExecThread::run()
 
 							//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
 						}
-						//else
-						//	connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
+						else
+							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
 						ITCObject::Instance().setModules(srv->Modules());
 						ITCObject::Instance().setOptModules(srv->Modules());
@@ -191,10 +188,6 @@ void mainExecThread::run()
 						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(exception(int, const QString &, const QString &, const QString &)), slot_obj.get(), SLOT(exeption2(int, const QString &, const QString &, const QString &)), Qt::DirectConnection);
 						connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-
-						slot_obj->srv2_keep_alive.setInterval(10000);
-						connect(srv2.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive2()), Qt::DirectConnection);
-						//slot_obj->srv2_keep_alive.start();
 
 						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
 						srv2_doc = srv2->generateDocumentation();
@@ -323,7 +316,18 @@ void mainExecThread::run()
 						}
 						if(logging)
 							LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(show_values.join(",")));
-						QVariant res = found1 ? srv->dynamicCall(head.toAscii(),values) : srv2->dynamicCall(head.toAscii(),values);
+
+						QVariant alive_res;
+						QVariant res;
+						QAxObject* cur_srv = (found1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+
+						if (cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
+						{
+							slot_obj->server_reconnect((found1) ? 1 : 2);
+							cur_srv = (found1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+						}
+						res = cur_srv->dynamicCall(head.toAscii(),values);
+
 						time = srv->time_stamp();
 						if(logging)
 							instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
@@ -463,49 +467,21 @@ void DialogExecThread::stopThread()
 }
 
 
-void slotObject::timerTimeout1()
+void slotObject::server_reconnect(int srv_num)
 {
-	if (!alive1)
+
+	int code = 2;
+	//QString msg = QString("Соединение с %1-м сервером потеряно. Переподключиться?").arg(srv_num);
+	//QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+	//WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+	if (code != QDialog::Accepted)
 	{
-		int code = 2;
-		QString msg = "Соединение с первым сервером потеряно. Переподключиться?";
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
-		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
-		srv1_keep_alive.stop();
-		if (code != QDialog::Accepted)
-		{
-			mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
-			if(m_th->connect_srv1())
-			{
-				m_th->signals_srv1();
-				srv1_keep_alive.start();
-			}
-			
-		}
+		mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
+		(srv_num) ? m_th->connect_srv1() : m_th->connect_srv2();
+			m_th->signals_srv(srv_num);
 	}
-	alive1 = false;
 }
-void slotObject::timerTimeout2()
-{
-	if (!alive2)
-	{
-		int code = 2;
-		QString msg = "Соединение со вторым сервером потеряно. Переподключиться?";
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
-		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
-		srv2_keep_alive.stop();
-		if (code != QDialog::Accepted)
-		{
-			mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
-			if(m_th->connect_srv2())
-			{
-				m_th->signals_srv2();
-				srv2_keep_alive.start();
-			}
-		}
-	}
-	alive2 = false;
-}
+
 
 void slotObject::exeption1(int code, const QString & source, const QString & desc, const QString & help)
 {
@@ -538,22 +514,17 @@ void slotObject::exeption2(int code, const QString & source, const QString & des
 	//}
 }
 
-void mainExecThread::signals_srv1()
+void mainExecThread::signals_srv(int srv_num)
 {
-	connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-	connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-
-	connect(srv.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive1()), Qt::DirectConnection);
+	QObject* srv_obj;
+	if (srv_num==1) 
+		srv_obj = srv.get();
+	else
+		srv_obj = srv2.get();
+	
+	connect(srv_obj, SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+	connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 
 	instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-}
-void mainExecThread::signals_srv2()
-{
-	connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-	connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-
-	connect(srv2.get(), SIGNAL(keepAlive()), slot_obj.get(), SLOT(keepAlive2()), Qt::DirectConnection);
-
-	instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
 }
 

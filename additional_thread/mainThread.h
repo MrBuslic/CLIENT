@@ -71,8 +71,7 @@ public:
 	}
 	bool connect_srv1();
 	bool connect_srv2();
-	void signals_srv1();
-	void signals_srv2();
+	void signals_srv(int srv_num);
 private:
 	boost::shared_ptr<slotObject> slot_obj;
 	int ask_code;
