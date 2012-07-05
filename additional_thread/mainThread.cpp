@@ -525,6 +525,6 @@ void mainExecThread::signals_srv(int srv_num)
 	connect(srv_obj, SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 	connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 
-	instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+	instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
 }
 
