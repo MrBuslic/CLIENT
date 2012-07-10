@@ -3,10 +3,23 @@
 #include "execThread.h"
 #include "../xmlreader/myxmlreader.h"
 
+void mainExecThread::reset_srv(int srv_num)
+{
+	if (srv_num == 1)
+	{
+		srv.reset();
+		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+	}
+	else
+	{
+		srv2.reset();
+		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+	}
+}
+
 bool mainExecThread::connect_srv1()
 {
-	srv.reset();
-	srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+
 	QString srv_con_par = ITCObject::Instance().readServerConnectParam();
 	QString con_str = srv_con_par + "{b50a71db-c4a7-4551-8d14-49983566afee}";
 	#ifdef FAST_CONNECT_SERVER
@@ -44,8 +57,7 @@ bool mainExecThread::connect_srv1()
 }
 bool mainExecThread::connect_srv2()
 {
-	srv2.reset();
-	srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+
 	QString srv2_con_par = ITCObject::Instance().readServer2ConnectParam();
 	QString con_str2 = srv2_con_par + "{3158df8d-954e-407f-a6ab-ae135f387102}";	
 
@@ -91,8 +103,8 @@ void mainExecThread::run()
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 		slot_obj = boost::shared_ptr<slotObject>(new slotObject());
 
-		//srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-		//srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 
 		flag = true;
 		while(flag)
@@ -466,7 +478,6 @@ void DialogExecThread::stopThread()
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 
-
 void slotObject::server_reconnect(int srv_num)
 {
 
@@ -477,7 +488,8 @@ void slotObject::server_reconnect(int srv_num)
 	if (code != QDialog::Accepted)
 	{
 		mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
-		(srv_num) ? m_th->connect_srv1() : m_th->connect_srv2();
+		m_th->reset_srv(srv_num);
+		if ((srv_num) ? m_th->connect_srv1() : m_th->connect_srv2())
 			m_th->signals_srv(srv_num);
 	}
 }
