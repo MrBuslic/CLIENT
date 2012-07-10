@@ -164,7 +164,7 @@ void mainExecThread::run()
 						{
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),	SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 							connect(srv.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),	SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-							bool ffgg =connect(srv.get(), SIGNAL(exception(int, QString, QString, QString)), slot_obj.get(), SLOT(exeption1(int, QString, QString, QString)), Qt::DirectConnection);
+							connect(srv.get(), SIGNAL(exception(int, QString, QString, QString)), slot_obj.get(), SLOT(exeption1(int, QString, QString, QString)), Qt::DirectConnection);
 							//Передача IP клиента серверу для репликации БД
 							srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 					
@@ -182,7 +182,7 @@ void mainExecThread::run()
 						ITCObject::Instance().setDepModules(srv->Modules());
 					}
 
-					if(!srv2->isNull())
+					if(!srv->isNull()&&!srv2->isNull())
 					{
 						connect(srv2.get(), SIGNAL(emitAskReconnect(QString, int&)),	slot_obj.get(),				 SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
