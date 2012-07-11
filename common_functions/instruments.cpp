@@ -18,8 +18,15 @@ QString instruments::displayString(const QString& str, bool hexformat)
 		   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
 			return str;
 		bool isValid = false;
-		int int_val = str.toInt(&isValid);
-		return (isValid) ? (hexformat ? "0x" + QString::number(int_val, 16).toUpper() : str) : ("\""+str+"\"");
+		long long int_val = str.toLongLong(&isValid);
+		
+		if(isValid)
+		{
+			unsigned short len = (int_val > 0xFFFF) ? 8 : ((int_val > 0xFF) ? 4 : 0);
+			return (hexformat) ? "0x" + QString("%1").arg(int_val, len, 16, QLatin1Char(48)).toUpper() : str;
+		}
+		else
+			return ("\""+str+"\"");
 	}
 	CATCH_EXCEPTION("instruments::displayString()");
 	return "";
@@ -300,7 +307,7 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 {
 	try
 	{
-		state ? item->setIcon(0, QIcon(":images/include.jpeg")) : item->setIcon(0, QIcon(":images/exclude.png"));	
+		state ? item->setIcon(0, QIcon(":images/include.png")) : item->setIcon(0, QIcon(":images/exclude.png"));	
 		item->setData(0, Qt::UserRole, state);
 	}
 	CATCH_EXCEPTION("instruments::setFilterItemIcon()");
@@ -371,7 +378,7 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
 			result = str_val.toDouble(&isValid);
 			if(!isValid)
 			{
-				result = str_val.toInt(&isValid, 0);
+				result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
 				if(!isValid)
 					result = eng->newVariant(val);
 			}

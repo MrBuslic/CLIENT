@@ -201,8 +201,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	log_view = new LogView(options);
-	log_w = new LogWindow(log_view, options);
+	log_w = new LogWindow(options);
 	
 	MyDockWidget* log_dock = new MyDockWidget(log_w);
 	horizontalLayout_4->addWidget(log_dock);
@@ -313,7 +312,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 				process->internalPath.remove(processpath+"/");
 			}
 			QStandardItem* tmp_item = new QStandardItem(QIcon(":/images/jsfile.png"),fileName);
-			tmp_item->setData(JSFILE,Qt::UserRole);
+			tmp_item->setData(JSFILE, Qt::UserRole);
 			QString in_path = QString("%1%2").arg(process->internalPath.isEmpty() ? "" : process->internalPath + "/").arg(process->name);
 
 			tmp_item->setData(in_path, InPathRole);
@@ -371,6 +370,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 		QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
 															process_tree_model->invisibleRootItem())->index();
 
+		QString hh = tree_ind.data().toString();
 		process_tree->setCurrentIndex(tree_ind);
 		process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
 		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
@@ -436,8 +436,10 @@ QStringList AutoPage_ui::addProcessToQueue()
 		QStringList processList;
 		if(process_tree->isActiveWindow())
 		{
-			foreach(QModelIndex index,process_tree_selection_model->selectedIndexes())
-				if(index.data(Qt::UserRole).toInt() == JSFILE)
+			foreach(QModelIndex index, process_tree_selection_model->selectedIndexes())
+			{
+				int type = index.data(Qt::UserRole).toInt();
+				if(type == JSFILE)
 				{
 					QString internalPath = index.data(InPathRole).toString();
 					Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
@@ -464,6 +466,7 @@ QStringList AutoPage_ui::addProcessToQueue()
 					chosen_model->invisibleRootItem()->appendRow(chosen_list);
 					chosen_table->updateCheckBox();
 				}
+			}
 		}
 		return processList;
 	}
@@ -707,7 +710,13 @@ void AutoPage_ui::makeChoiceDlg(QString text, QStringList vals)
 
 		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
 		{
-			QPushButton* btn = new QPushButton(*itr);
+			QString val = *itr;
+			if(QRegExp("^\".*\"$").exactMatch(val))
+			{
+				val.chop(1);
+				val.remove(0, 1);
+			}
+			QPushButton* btn = new QPushButton(val);
 			btn->setProperty("my_btn_role", itr - begin);
 			multipleChoceMsg->addButton(btn,QMessageBox::AcceptRole);
 
@@ -725,7 +734,12 @@ void AutoPage_ui::closeUserDialogs()
 			in_dial->finish();
 
 		if(multipleChoceMsg->isVisible())
-			multipleChoceMsg->close();
+			multipleChoceMsg->reject();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::closeUserDialogs()");
+}
+
+void AutoPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
+{
+	log_w->makeInteraction(l_widget);
 }

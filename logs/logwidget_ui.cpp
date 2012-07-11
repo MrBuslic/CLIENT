@@ -3,7 +3,8 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 
-LogView::LogView(const ClientOptions* options, QWidget *_parent): QListView(_parent), op(options), pausing(false)
+LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
+	: QListView(_parent), op(options), sourceModel(model), pause(false)
 {
 	installEventFilter(this);
 	setFont(instruments::firstFont());
@@ -13,30 +14,37 @@ LogView::LogView(const ClientOptions* options, QWidget *_parent): QListView(_par
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
-	proxyModel->setSourceModel(&LOGSMODEL::Instance());
+	proxyModel->setSourceModel(sourceModel);
 
 	setModel(proxyModel);
 	scrollTimer = new QTimer();
 	scrollTimer->setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
 	connect(scrollTimer, SIGNAL(timeout()),	this, SLOT(scrollText()));
-	connect(model(), SIGNAL(layoutChanged()), this, SLOT(updateWaitTimer()));
+	connect(model, SIGNAL(layoutChanged()), this, SLOT(updateWaitTimer()));
 	scrollTimer->start();
 	waitTime.start();
+}
+
+void LogView::clearModel()
+{
+	sourceModel->clearLogs();
 }
 void LogView::updateWaitTimer()
 {
 	waitTime.restart();
 }
+
 void LogView::scrollText()
 {
 	if(waitTime.elapsed() < 5000)
 		scrollToBottom();
 }
+
 void LogView::mousePressEvent(QMouseEvent * ev)
 {
 	try
 	{
-		if(!pausing && (ev->button() == Qt::LeftButton))
+		if(!pause && (ev->button() == Qt::LeftButton))
 			scrollTimer->stop();
 		QListView::mousePressEvent(ev);
 	}
@@ -47,7 +55,7 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 {
 	try
 	{
-		if(!pausing)
+		if(!pause)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
 				scrollTimer->stop();
@@ -63,7 +71,7 @@ void LogView::focusOutEvent(QFocusEvent * ev)
 {
 	try
 	{
-		if(!pausing)
+		if(!pause)
 			scrollTimer->start();
 		QListView::focusOutEvent(ev);
 	}
@@ -74,22 +82,23 @@ void LogView::wheelEvent(QWheelEvent * ev)
 {
 	try
 	{
-		if(!pausing)
+		if(!pause)
 			scrollTimer->stop();
+
 		QListView::wheelEvent(ev);
 	}
 	CATCH_EXCEPTION("LogView::wheelEvent()");
 }
 
-void LogView::changePauseMode()
+void LogView::setPause(bool _pause)
 {
 	try
 	{
-		pausing = !pausing;
-		LOGSMODEL::Instance().setPause(pausing);
-		(pausing) ? scrollTimer->stop() : scrollTimer->start();
+		pause = _pause;
+		sourceModel->setPause(pause);
+		(pause) ? scrollTimer->stop() : scrollTimer->start();
 	}
-	CATCH_EXCEPTION("LogView::changePauseMode()");
+	CATCH_EXCEPTION("LogView::setPause()");
 }
 
 //функция сохранения протокола
@@ -97,25 +106,27 @@ void LogView::saveLogs()
 {
 	try
 	{
-		QString str = QString("Сохранение %1").arg((LOGSMODEL::Instance().getProtocolType() == Logs_Model::PROTOCOLS)? "протокола" : "журнала");
 		QString cur_path = op->getPath(ClientOptions::CUR_PROT_PATH);
-		QString fileName = QFileDialog::getSaveFileName(this, str, cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
+		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение сообщений", cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
 		if(fileName.isEmpty())
 			fileName = cur_path;
 		op->setPath(ClientOptions::CUR_PROT_PATH, QFileInfo(fileName).absoluteDir().path());
+
 		QFile _file(fileName);
 		_file.open(QIODevice::WriteOnly);
 		QTextStream in(&_file);
 		in.setCodec("UTF-8");
+
 		for (int i = 0, end = model()->rowCount(); i < end; ++i)
 			in << model()->index(i, 0).data().toString() << endl;
+
 		_file.close();
 	}
 	CATCH_EXCEPTION("LogWindow::saveLogs()");
 }
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(LogView* _logview, const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pausing(false), op(options)
+LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pause(false), op(options)
 {
 	setToolTip("Панель управления списком сообщений.");
 	setAttribute(Qt::WA_DeleteOnClose);
@@ -129,11 +140,12 @@ LogWindow::LogWindow(LogView* _logview, const ClientOptions* options, QWidget* _
 	clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
 	clear_btn->setIconSize(QSize(40, 40));
 	clear_btn->setToolTip("Очистить окно сообщений");
-	tb = new QTabBar();
+
+	tb = new QTabWidget();
 	tb->setToolTip("Смена режима вывода сообщений.");
-	tb->insertTab(Logs_Model::LOGS, "Журнал");
-	tb->insertTab(Logs_Model::PROTOCOLS, "Протокол");
-	tb->setCurrentIndex(LOGSMODEL::Instance().getProtocolType());
+	tb->addTab(new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
+	tb->addTab(new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
+
 	QGroupBox* grb = new QGroupBox();
 
 	QHBoxLayout* h_layout2 = new QHBoxLayout(grb);
@@ -145,43 +157,47 @@ LogWindow::LogWindow(LogView* _logview, const ClientOptions* options, QWidget* _
 	v_layout2->addWidget(clear_btn);
 	v_layout2->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
-	h_layout2->addWidget(_logview);
+	h_layout2->addWidget(tb);
 	h_layout2->addLayout(v_layout2);
 	
-	v_layout->addWidget(tb,0,Qt::AlignLeft);
 	v_layout->addWidget(grb);
 	v_layout->setSpacing(0);
 
-	sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
-
-	connect(pause_btn, SIGNAL(clicked()), _logview, SLOT(changePauseMode()));
-	connect(save_btn,SIGNAL(clicked()), _logview, SLOT(saveLogs()));
 	connect(pause_btn, SIGNAL(clicked()), this, SLOT(changePauseMode()));
-	connect(tb,SIGNAL(currentChanged(int)), this, SLOT(changeProtocolType(int)));
-	connect(&LOGSMODEL::Instance(),SIGNAL(typeChanged(int)), tb, SLOT(setCurrentIndex(int)));
-
-	connect(clear_btn,SIGNAL(clicked()),&LOGSMODEL::Instance(),SLOT(clearLogs()));
+	connect(save_btn,  SIGNAL(clicked()), this, SLOT(save()));
+	connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
+	
+	sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
 	updateHotKeys();
+	
+}
+void LogWindow::makeInteraction(Log_Widget* l_widget)
+{
+	for(int i = 0, end = tb->count(); i < end; ++i)
+	{
+		QAbstractItemModel* model = static_cast<LogView*>(tb->widget(i))->model();
+		connect(l_widget, SIGNAL(addFilter(QString, bool)), model, SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString)), model, SLOT(removeFilter(QString)));
+	}
+	l_widget->makeFilterTree();
+}
+
+
+void LogWindow::save()
+{
+	static_cast<LogView*>(tb->currentWidget())->saveLogs();
 }
 
 void LogWindow::changeTab()
 {
-	try
-	{
-		tb->setCurrentIndex(!tb->currentIndex());
-	}
-	CATCH_EXCEPTION("LogWindow::changeTab()");
+	tb->setCurrentIndex(!tb->currentIndex());
 }
-void LogWindow::changeProtocolType(int index)
-{	
-	try
-	{
-		if(index != LOGSMODEL::Instance().getProtocolType())
-			LOGSMODEL::Instance().setProtocolType(index);
-		save_btn->setToolTip("Сохранить "+tb->tabText(index).toLower());
-	}
-	CATCH_EXCEPTION("LogWindow::changeProtocolType()");
+
+void LogWindow::clear()
+{
+	static_cast<LogView*>(tb->currentWidget())->clearModel();
 }
+
 
 void LogWindow::updateHotKeys()
 {
@@ -197,8 +213,9 @@ void LogWindow::changePauseMode()
 {
 	try
 	{
-		pausing = !pausing;
-		if(pausing)
+		pause = !pause;
+		static_cast<LogView*>(tb->currentWidget())->setPause(pause);
+		if(pause)
 		{	
 			pause_btn->setIcon(QIcon(":images/log_play.png"));
 			pause_btn->setToolTip("Включить отображение новых сообщений.");
@@ -213,7 +230,7 @@ void LogWindow::changePauseMode()
 }
 
 
-Log_Widget::Log_Widget(LogView* logsList): QGroupBox(logsList)
+Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 {
 	setTitle("Фильтрация сообщений");
 	setAttribute(Qt::WA_DeleteOnClose);
@@ -252,17 +269,11 @@ Log_Widget::Log_Widget(LogView* logsList): QGroupBox(logsList)
 	v_layout->addWidget(filter_lab);
 	v_layout->addLayout(h_layout2);
 	v_layout->addLayout(h_layout3);
-	
-	////////////////////////////////Обязательно до функции создания дерева подключить////////////////////////////////
-	connect(this, SIGNAL(addFilter(QString,bool)), logsList->model(), SLOT(addFilter(QString,bool)));
-	connect(this, SIGNAL(removeFilter(QString)),   logsList->model(), SLOT(removeFilter(QString)));
-	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	makeFilterTree();
 
-	connect(&LOGSMODEL::Instance(), SIGNAL(filterChosenChanged(QString, Qt::CheckState)), this, SLOT(changeCheckState(QString, Qt::CheckState)));
-	connect(&LOGSMODEL::Instance(), SIGNAL(filterStateChanged(QString, bool)),			  this, SLOT(changeFilterState(QString, bool)));
+	connect(&LOGSMODEL::Instance(), SIGNAL(filterChosenChanged(QString, Qt::CheckState)),		   this, SLOT(changeCheckState(QString, Qt::CheckState)));
+	connect(&LOGSMODEL::Instance(), SIGNAL(filterStateChanged(QString, bool)),					   this, SLOT(changeFilterState(QString, bool)));
 	connect(&LOGSMODEL::Instance(), SIGNAL(makeNewFilter(QString, QString, Qt::CheckState, bool)), this, SLOT(makeNewFilter(QString, QString, Qt::CheckState, bool)));
-	connect(&LOGSMODEL::Instance(),	SIGNAL(filterRemoved(QString)),	this, SLOT(removeFilterItem(QString)));
+	connect(&LOGSMODEL::Instance(),	SIGNAL(filterRemoved(QString)),								   this, SLOT(removeFilterItem(QString)));
 
 	connect(filter_tree,	  SIGNAL(itemClicked(QTreeWidgetItem*, int)),		this, SLOT(filter_tree_itemChanged(QTreeWidgetItem*, int)));
 	connect(filter_tree,	  SIGNAL(itemDoubleClicked(QTreeWidgetItem*, int)), this, SLOT(filter_tree_item_dblClicked()));
@@ -587,7 +598,7 @@ void Log_Widget::filter_tree_item_dblClicked()
 			return;
 
 		QMenu* menu = new QMenu();
-		QAction* inc_act = new QAction(QIcon(":images/include.jpeg"),"Включая",menu);
+		QAction* inc_act = new QAction(QIcon(":images/include.png"),"Включая",menu);
 		QAction* exc_act = new QAction(QIcon(":images/exclude.png"),"Исключая",menu);
 		connect(inc_act, SIGNAL(triggered(bool)), this, SLOT(includeItem()));
 		connect(exc_act, SIGNAL(triggered(bool)), this, SLOT(excludeItem()));
@@ -603,7 +614,7 @@ void Log_Widget::includeItem()
 {
 	try
 	{
-		filter_tree->currentItem()->setIcon(0, QIcon(":images/include.jpeg"));
+		filter_tree->currentItem()->setIcon(0, QIcon(":images/include.png"));
 		filter_tree->currentItem()->setData(0, IncludeRole, true);
 		QVariantList statusList;
 		QString key = makeFilterPath(filter_tree->currentItem(),statusList);

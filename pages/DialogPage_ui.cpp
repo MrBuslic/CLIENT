@@ -105,8 +105,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	log_view = new LogView(options);
-	log_w = new LogWindow(log_view, options);
+	log_w = new LogWindow(options);
 
 	MyDockWidget* log_dock = new MyDockWidget(log_w);
 
@@ -656,4 +655,9 @@ QList<int> DialogPage_ui::getCheckedRows()
 	}
 	CATCH_EXCEPTION("DialogPage_ui::getCheckedRows()");
 	return QList<int>();
+}
+
+void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
+{
+	log_w->makeInteraction(l_widget);
 }

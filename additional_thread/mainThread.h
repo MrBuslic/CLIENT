@@ -26,6 +26,8 @@ class mainExecThread: public QThread
 	Q_OBJECT
 	
 public:
+	///Список серверов
+	enum Servers {SRV1 = 0, SRV2};
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
@@ -69,12 +71,24 @@ public:
 	{
 		op = options;
 	}
-	bool connect_srv1();
-	bool connect_srv2();
-	void reset_srv(int srv_num);
-	void signals_srv(int srv_num);
+	/**
+	 *	\brief Подключение к серверу
+	 *	\param srv_num - номер сервера
+	 */
+	bool connect_srv(Servers srv_num);
+	/**
+	 *	\brief Присоединение обработчиков сигналов сервера
+	 *	\param srv_num - номер сервера
+	 */
+	void signals_srv(Servers srv_num);
+	/**
+	 *	\brief Сброс объекта сервера(до момента подключения к нему)
+	 *	\param srv_num - номер сервера
+	 */
+	void reset_srv(Servers srv_num);
 private:
 	boost::shared_ptr<slotObject> slot_obj;
+	///Выборанное пользователем дальнейшее действие при отсутствии подключения к серверу
 	int ask_code;
 	///Настройки программы
 	const ClientOptions* op;

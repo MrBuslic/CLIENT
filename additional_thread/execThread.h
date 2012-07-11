@@ -120,12 +120,25 @@ public slots:
 	/**
 	 *	\brief Обработка запроса на подтверждение
 	 *	\param msg - сообщение
-	 *	\param code - результат запроса; возвращается по ссылке
+	 *	\param flag - результат запроса; возвращается по ссылке
 	 */
 	void queryOption(QString msg, int& flag);
-	void server_reconnect(int srv_num);
-	void exeption1(int code, const QString & source, const QString & desc, const QString & help);
-	void exeption2(int code, const QString & source, const QString & desc, const QString & help);
+	/**
+	 *	\brief Переподключение к серверу
+	 *	После потери соединения с сервером осуществляется автоматическая попытка переподключения,
+	 *	и при отсутствии выводится сообщение о переподключении
+	 *	\param srv_num - индекс сервера
+	 */
+	void server_reconnect(mainExecThread::Servers srv_num);
+	/**
+	 *	\brief Реагирование на исключения на одном из серверов
+	 *	и при отсутствии выводится сообщение о переподключении
+	 *	\param code - код исключения
+	 *	\param source - имя сервера
+	 *	\param desc - описание исключения
+	 *	\param help - помощь
+	 */
+	void excp_cacher(int code, const QString & source, const QString & desc, const QString & help);
 };
 
 /**
@@ -254,25 +267,13 @@ public:
 	 *	Используется в ГПИД при подключении к серверу.
 	 *	\param serverParam - параметр подключения
 	 */
-	void writeServerConnectParam(QString serverParam){serverConnectParam = serverParam;}
-	 /**
-	 *	\brief Запись параметра подключения к серверу 2. 
-	 *	Используется в ГПИД при подключении к серверу 2.
-	 *	\param serverParam - параметр подключения
-	 */
-	void writeServer2ConnectParam(QString serverParam){server2ConnectParam = serverParam;}
+	void writeServerConnectParam(QString serverParam, mainExecThread::Servers srv_num);
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
 	 * 	\return Параметр подключения
 	 */
-	QString readServerConnectParam(){return serverConnectParam;}
-	/**
-	 *	\brief Чтение параметра подключения к серверу 2. 
-	 *	Используется в ГПИД при подключении к серверу 2.
-	 * 	\return Параметр подключения
-	 */
-	QString readServer2ConnectParam(){return server2ConnectParam;}
+	QString readServerConnectParam(mainExecThread::Servers srv_num);
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
 	 */

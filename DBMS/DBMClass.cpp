@@ -468,6 +468,7 @@ std::string DBMClass::makeConfig(int version, const srv_id_map& db_servers)
 	{
 		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::makeConfig()" + QString(exp.what()));
 	}
+	return "";
 }
 void DBMClass::reconfigRS(QStringList db_servers)
 {

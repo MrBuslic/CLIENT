@@ -32,6 +32,16 @@ void MyMsg::updateText()
 	}
 }
 
+void DataStructure::writeServerConnectParam(QString serverParam, mainExecThread::Servers srv_num)
+{
+	((srv_num == mainExecThread::SRV1) ? serverConnectParam : server2ConnectParam) = serverParam;
+}
+
+QString DataStructure::readServerConnectParam(mainExecThread::Servers srv_num)
+{
+	return (srv_num == mainExecThread::SRV1) ? serverConnectParam : server2ConnectParam;
+}
+
 void DataStructure::setUserThreadMode(th_mode md)
 {
 	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == AM) ? "автоматический" : "диалоговый" ));
@@ -187,3 +197,19 @@ void slotObject::queryOption(QString msg, int &flag)
 	CATCH_EXCEPTION("slotObject::queryOption()");
 }
 
+
+void slotObject::server_reconnect(mainExecThread::Servers srv_num)
+{
+	mainExecThread* m_th = ITCObject::Instance().getMainExecThread();
+	m_th->connect_srv(srv_num);
+	m_th->signals_srv(srv_num);
+}
+
+void slotObject::excp_cacher(int code, const QString & source, const QString & desc, const QString & help)
+{
+	int flag = 2;
+	QString msg = QString("Код исключения: %1. Сервер: %2. Описание: %3 %4").arg(code).arg(source).arg(desc).arg(help);
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
+	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+
+}

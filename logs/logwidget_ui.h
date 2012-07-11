@@ -63,16 +63,19 @@ class LogView: public QListView
 	Q_OBJECT
 public:
 	///Конструктор класса LogView
-	LogView(const ClientOptions* options, QWidget *_parent=0);
+	LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent=0);
 	///Таймер прокрутки списка сообщений
 	QTimer* scrollTimer;
 	///Таймер ожидания прихода сообщений(По истечении времени выключается прокрутка списка сообщений, а при сбросе снова включается)
 	QTime waitTime;
 	///Настройки программы
 	const ClientOptions* op;
+	void clearModel();
+	void setPause(bool _pause);
 private:
+	LogListModel* sourceModel;
 	///Флаг текущего состояния отображдения сообщений
-	bool pausing;
+	bool pause;
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
 protected:
@@ -101,65 +104,13 @@ protected:
 	*	\param ev - событие изменения активного состояния
 	*/
 	void focusOutEvent(QFocusEvent * ev);
-public slots:
-	void scrollText();
+public slots:	
 	void updateWaitTimer();
-	/**
-	*	\brief Смена режима автоматической прокрутки сообщений
-	*/
-	void changePauseMode();
+	void scrollText();
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
 	void saveLogs();
-};
-
-/**
- *!\class LogWindow
- *	\brief Окно управления списком сообщений
- *	Предоставляет следующие функции управления:
- *	- Отключение/Включение автоматической прокрутки сообщений
- *	- Сохранение сообщений в файл
- *	- Очистка окна сообщений
- *
- */
-class LogWindow: public QGroupBox
-{
-	Q_OBJECT
-public:
-	///Конструктор класса LogWindow
-	LogWindow(LogView* _logview, const ClientOptions* options, QWidget *_parent = 0);
-private:
-	///Флаг текущего состояния отображдения сообщений
-	bool pausing;
-	///Настройки программы
-	const ClientOptions* op;
-	///Закладки режимов вывода сообщений
-	QTabBar* tb;
-	///Кнопка отключения/включения автоматической прокрутки сообщений
-	QPushButton* pause_btn;
-	///Кнопка сохранения сообщений в файл
-	QPushButton* save_btn;
-	///Кнопка очистки окна сообщений
-	QPushButton* clear_btn;
-	///Клавиша быстрой смены типа сообщений
-	QShortcut* sc_change_log_type;
-public slots:
-	/**
-	*	\brief Смена вида кнопки отключения/включения автоматической прокрутки сообщений
-	*/
-	void changePauseMode();
-	/**
-	*	\brief Смена режима вывода сообщений
-	*	\param i - номер закладки
-	*/
-	void changeProtocolType(int index);
-	///Смена закладки с типом сообщений
-	void changeTab();
-	/**
-	*	\brief Обновление из файла настроек клавиш быстрого вызова 
-	*/
-	void updateHotKeys();
 };
 
 
@@ -174,8 +125,14 @@ class Log_Widget : public QGroupBox
 	Q_OBJECT
 public:
 	///Конструктор класса Log_Widget
-	Log_Widget(LogView* logsList);
+	Log_Widget(QWidget* parent =0);
+	/**
+	*	\brief Функция создания дерева фильтров
+	*/
+	void makeFilterTree();
 private:
+	///Связь с окном управления списком сообщений
+	friend class LogWindow;
 	///Состояние фильтра(включающий, исключающий)
 	enum filter_properties {IncludeRole = Qt::UserRole, PrevCheckStateRole}; 
 	///Комбинированный управляющий элемент выбора состояния фильтра
@@ -196,10 +153,6 @@ private:
 	QPushButton *compare_btn;
 	///Предыдущее значение окна ввода фильтра
 	QString previousText;
-	/**
-	*	\brief Функция создания дерева фильтров
-	*/
-	void makeFilterTree();
 	/**
 	*	\brief Функция создания элемента в разделе дерева фильтров
 	*	\param parent - указатель на раздел дерева фильтров
@@ -338,6 +291,51 @@ public slots:
 	*	\param index - текущий комбинированного управляющего элемента выбора состояния фильтра 
 	*/
 	void updateUserFilter(int index);
+};
+
+/**
+ *!\class LogWindow
+ *	\brief Окно управления списком сообщений
+ *	Предоставляет следующие функции управления:
+ *	- Отключение/Включение автоматической прокрутки сообщений
+ *	- Сохранение сообщений в файл
+ *	- Очистка окна сообщений
+ *
+ */
+class LogWindow: public QGroupBox
+{
+	Q_OBJECT
+public:
+	///Конструктор класса LogWindow
+	LogWindow(const ClientOptions* options, QWidget *_parent = 0);
+	void makeInteraction(Log_Widget* l_widget);
+private:
+	///Флаг текущего состояния отображдения сообщений
+	bool pause;
+	///Настройки программы
+	const ClientOptions* op;
+	///Закладки режимов вывода сообщений
+	QTabWidget* tb;
+	///Кнопка отключения/включения автоматической прокрутки сообщений
+	QPushButton* pause_btn;
+	///Кнопка сохранения сообщений в файл
+	QPushButton* save_btn;
+	///Кнопка очистки окна сообщений
+	QPushButton* clear_btn;
+	///Клавиша быстрой смены типа сообщений
+	QShortcut* sc_change_log_type;
+public slots:
+	void changeTab();
+	void save();
+	void clear();
+	/**
+	*	\brief Смена вида кнопки отключения/включения автоматической прокрутки сообщений
+	*/
+	void changePauseMode();
+	/**
+	*	\brief Обновление из файла настроек клавиш быстрого вызова 
+	*/
+	void updateHotKeys();
 };
 
 #endif

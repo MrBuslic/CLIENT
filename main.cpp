@@ -85,14 +85,11 @@ int main(int argc, char *argv[])
 		}
 		if(!vm.count("noremote") || vm.count("run"))
 		{
-			QString srv_addr = options.get(ClientOptions::FIRST_SERVER_IP).toString();
-			QString srv2_addr = options.get(ClientOptions::SECOND_SERVER_IP).toString();
-		
-			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(srv_addr);
-			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(srv2_addr);
+			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
+			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::SECOND_SERVER_IP).toString());
 
-			ITCObject::Instance().writeServerConnectParam(con_str_srv1);
-			ITCObject::Instance().writeServer2ConnectParam(con_str_srv2);
+			ITCObject::Instance().writeServerConnectParam(con_str_srv1, mainExecThread::SRV1);
+			ITCObject::Instance().writeServerConnectParam(con_str_srv2, mainExecThread::SRV2);
 		}
 		if(vm.count("run"))
 		{

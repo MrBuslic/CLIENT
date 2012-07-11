@@ -1,5 +1,7 @@
 #include "EditorPage_ui.h"
 #include "../logs/logs_model.h"
+#include "../additional_thread/execThread.h"
+
 EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 {
 }
@@ -37,9 +39,18 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	error_dock->setWidget(errorList);
 	error_dock->setWindowTitle("Список ошибок");
 
-	log_view = new LogView(options);
-	log_w = new LogWindow(log_view, options);
-	MyDockWidget* log_dock = new MyDockWidget(log_w);
+	QWidget* log_main_widg = new QWidget();
+
+	log_w = new LogWindow(options);
+
+	Log_Widget* l_widget =  new Log_Widget();
+	log_w->makeInteraction(l_widget);
+
+	QHBoxLayout* h_layout = new QHBoxLayout(log_main_widg);
+	h_layout->addWidget(log_w);
+	h_layout->addWidget(l_widget, 0, Qt::AlignRight);
+
+	MyDockWidget* log_dock = new MyDockWidget(log_main_widg);
 
 	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
 	main->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
@@ -147,9 +158,9 @@ void EditorPage_ui::createActions()
     debugAct->setShortcut(QString("F5"));
     debugAct->setStatusTip("Исполнение файла");
 
-	stopAct = new QAction(QIcon(":/images/stop.png"), "Отладить(Shift+F5)", main);
+	stopAct = new QAction(QIcon(":/images/stop.png"), "Прервать(Shift+F5)", main);
     stopAct->setShortcut(QString("Shift+F5"));
-    stopAct->setStatusTip("Исполнение файла");
+    stopAct->setStatusTip("Прервать исполнение");
 	
 	disableActs();
 }
@@ -422,7 +433,6 @@ void EditorPage_ui::create_editor()
 		findAct->setEnabled(true);
 		execAct->setEnabled(true);
 		debugAct->setEnabled(true);
-		stopAct->setEnabled(true);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::create_editor()");
 }
@@ -653,18 +663,67 @@ void EditorPage_ui::replaceAll()
 		QString text = find_replace_w->getSearchText();
 		QString r_text = find_replace_w->getReplaceText();
 		int i = 0;
+		int prev_pos = 0;
 		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 		{
-			if(doFind(text,true))
+			if(doFind(text, true))
 			{
 				do{
+					long pos = getCurrentTextEditor()->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+
+					if(pos < prev_pos) 
+						break;
+					else
+						prev_pos = pos;
+					
 					++i;
 					getCurrentTextEditor()->replaceSelectedText(r_text);
-				} while(getCurrentTextEditor()->findNext());
+				} 
+				while(getCurrentTextEditor()->findNext());
 
 				QMessageBox::information(0, "Операция замены", QString("Выполнено замен: %1").arg(i));
 			}
 		}
 	}
-	CATCH_EXCEPTION("EEditorPage_ui::replaceAll()");
+	CATCH_EXCEPTION("EditorPage_ui::replaceAll()");
+}
+
+void EditorPage_ui::debug()
+{
+	try
+	{
+		execAct->setEnabled(false);
+		debugAct->setEnabled(false);
+	}
+	CATCH_EXCEPTION("EditorPage_ui::debug()");
+}
+
+void EditorPage_ui::execute()
+{
+	try
+	{
+		QScriptEngine eng;
+		QString fileName = getCurrentFileName();
+		ITCObject::Instance().setFilePath(fileName);
+		ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+		ITCObject::Instance().getAutoExecThread().setDebug(false);
+		stopAct->setEnabled(true);
+		debugAct->setEnabled(false);
+		execAct->setEnabled(false);
+		ITCObject::Instance().getAutoExecThread().editorExec();
+	}
+	CATCH_EXCEPTION("EditorPage_ui::execute()");
+}
+void EditorPage_ui::stop()
+{
+	try
+	{
+		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
+		
+		stopAct->setEnabled(false);
+		debugAct->setEnabled(true);
+		execAct->setEnabled(true);
+	}
+	CATCH_EXCEPTION("EditorPage::stop()");
 }

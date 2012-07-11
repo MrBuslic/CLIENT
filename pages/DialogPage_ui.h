@@ -185,11 +185,7 @@ public:
 	*	\return Имя модуля
 	*/
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
-	/**
-	*	\brief Возвращает указатель на список сообщений
-	*	\return Указатель на список сообщений
-	*/
-	LogView* getLogsList(){return log_view;}
+	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
 	*   \brief Вывод на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
@@ -240,8 +236,6 @@ private:
     QTableView *param_table;
 	///Таблица отображения выбранных директив
 	RowDDTableView *chosen_table;
-	///Список сообщений
-	LogView *log_view;
 	///Окно упраления списком сообщений
 	LogWindow* log_w;
 	///Главное окно

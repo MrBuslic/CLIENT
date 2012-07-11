@@ -22,7 +22,11 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(ui.getLogsList());
+
+	Log_Widget* l_widget =  new Log_Widget();
+	ui.setConnectsToLogWindow(l_widget);
+
+	Loki::Field<0>(w_list.back()) = l_widget;
 	Loki::Field<1>(w_list.back()) = 2;
 
 	exe_timer = new QTimer(this);
@@ -342,11 +346,15 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 
 			QDockWidget *log_window = new QDockWidget(win);
 			log_window->setWindowTitle(tr("Журнал и протокол"));
-			LogView* log_w = new LogView(options);
-			h_layout->addWidget(new LogWindow(log_w, options));
-			Log_Widget* log_widg = new Log_Widget(log_w);
-			log_widg->setFixedWidth(300);
-			h_layout->addWidget(log_widg);
+			
+			LogWindow* log_w = new LogWindow(options);
+			Log_Widget* l_widget = new Log_Widget();
+			log_w->makeInteraction(l_widget);
+			l_widget->setFixedWidth(300);
+			
+			h_layout->addWidget(log_w);
+			h_layout->addWidget(l_widget);
+
 			log_window->setWidget(main_widg);
 			win->addDockWidget(Qt::TopDockWidgetArea, log_window);
 		}
@@ -625,6 +633,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 				LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
+			ITCObject::Instance().getAutoExecThread().setDebug(false);
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::debugFile()");

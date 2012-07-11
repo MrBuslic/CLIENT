@@ -197,11 +197,7 @@ public:
 	*	\brief Создание списка ИОК
 	*/
 	void load_logs_auto();
-	/**
-	*	\brief Возвращает указатель на список сообщений
-	*	\return Указатель на список сообщений
-	*/
-	LogView* getLogsList(){return log_view;}
+	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
 	 *	\brief Возвращает время задержки директивы
 	 *	\param row - номер строки в таблице очереди
@@ -270,8 +266,6 @@ private:
 	QVector<boost::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
     RowDDTableView *chosen_table;
-	///Список сообщений
-	LogView *log_view;
 	///Окно упраления списком сообщений
 	LogWindow* log_w;
 	///Главное окно

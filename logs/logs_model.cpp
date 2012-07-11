@@ -2,18 +2,102 @@
 #include "../MKPA_state.h"
 #include "../xmlreader/myxmlreader.h"
 
-Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),
-										addedLogsCount(0),
-										addedProtocolsCount(0),
-										paused(false),protocol_global_row_count(0),
-										filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
-										log_global_row_count(0), 
-										protocolType(PROTOCOLS),
-										start_date_time(QDateTime::currentDateTime()),
-										consoleMode(false),
-										ch_filter_name("chosen_filters"),
-										db_is_connected(false)
 
+LogListModel::LogListModel(QObject* parent) : QAbstractListModel(parent), max_row_count(1000), \
+	limit_virtual_rows(100), virtual_rows_count(0), all_strs_count(0), pause(false)
+{
+	
+}
+void LogListModel::setFileName(QString name)
+{
+	if(file.isOpen())
+		file.close();
+
+	file.setFileName(name);
+	file.open(QIODevice::Append | QIODevice::Text);
+}
+void LogListModel::save()
+{
+	file.close();
+	file.open(QIODevice::Append | QIODevice::Text);
+}
+
+QString LogListModel::getFileName()
+{
+	return QFileInfo(file).fileName();
+}
+
+void LogListModel::addStr(QString str)
+{
+	QString tmp_str(QString("%1 : %2").arg(++all_strs_count).arg(str));
+
+	if(!pause)
+		emit layoutAboutToBeChanged();
+
+	if(str_list.count() > max_row_count)
+		str_list.removeFirst();
+
+	file.write(QString("%1\n").arg(tmp_str).toUtf8());
+
+	if(++virtual_rows_count == limit_virtual_rows)
+	{
+		virtual_rows_count = 0;
+		save();
+	}
+	str_list.append(tmp_str);
+
+	if(!pause)
+		emit layoutChanged();
+}
+
+void LogListModel::setMaxRowCount(int max)
+{
+	max_row_count = max;
+}
+
+void LogListModel::setLimitVirtualRows(int limit)
+{
+	virtual_rows_count = limit;
+}
+
+int LogListModel::rowCount(const QModelIndex& parent) const
+{
+	return (pause ? pause_str_list : str_list).count();
+}
+
+void LogListModel::clearLogs()
+{
+	try
+	{
+		emit layoutAboutToBeChanged(); 
+
+		(pause ? pause_str_list : str_list).clear();
+
+		emit layoutChanged();
+	}
+	CATCH_EXCEPTION("LogListModel::clearLogs()");
+}
+
+QVariant LogListModel::data(const QModelIndex& index, int role) const
+{
+	if(role != Qt::DisplayRole)
+		return QVariant();
+
+	return (pause ? pause_str_list : str_list).at(index.row());
+
+}
+
+void LogListModel::setPause(bool flag)
+{
+	pause = flag;
+	pause_str_list.clear();
+	if(pause)
+		pause_str_list = str_list;
+}
+
+Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false),
+	filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
+	start_date_time(QDateTime::currentDateTime()), consoleMode(false), ch_filter_name("chosen_filters")
 {
 	DeviceMsgReader device_msg_reader;
 	
@@ -26,6 +110,10 @@ Logs_Model::Logs_Model(QObject* parent) : QAbstractListModel(parent),
 	if(!QFile::exists(filters_settings.fileName()))
 		makeDefaultFilterSettings(filters_settings);
 
+	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
+
+	journalModel = new LogListModel(this);
+	protocolsModel = new LogListModel(this);
 	timer = new QTimer(this);
 };
 Logs_Model::~Logs_Model()
@@ -33,13 +121,8 @@ Logs_Model::~Logs_Model()
 	timer->stop();
 	delete timer;
 
-	saveLogsToFile();
-	log_file->close();
-	delete log_file;
-
-	saveProtocolsToFile();
-	protocol_file->close();
-	delete protocol_file;
+	delete protocolsModel;
+	delete journalModel;
 
 	status_file->close();
 	delete status_file;
@@ -73,99 +156,33 @@ void Logs_Model::makeOutPutFiles()
 		if(!appDir.exists(log_path))
 			appDir.mkpath(log_path);
 	
-		log_file = new QFile(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
+		journalModel->setFileName(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
+		protocolsModel->setFileName(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
 
-		log_file->open(QIODevice::Append | QIODevice::Text);
+		int limit = (op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
+		journalModel->setLimitVirtualRows(limit);
+		protocolsModel->setLimitVirtualRows(limit);
 
-		protocol_file = new QFile(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
-
-		protocol_file->open(QIODevice::Append | QIODevice::Text);
-	
 		test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
-		limitVirtualRows = op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt();
-
-		connect(timer, SIGNAL(timeout()), this, SLOT(saveLogsToFile()));
-		connect(timer, SIGNAL(timeout()), this, SLOT(saveProtocolsToFile()));
+		connect(timer, SIGNAL(timeout()), this, SLOT(saveDataToFile()));
 	
 		timer->setInterval(op->get(ClientOptions::SYS_WRITE_LOG_DEL).toInt());
 		timer->start();
 	}
 	CATCH_EXCEPTION("Logs_Model::makeOutPutFiles()");
 }
-int Logs_Model::rowCount(const QModelIndex &parent) const
-{
-	if(paused)
-		return (protocolType == PROTOCOLS) ? pause_protocols.count() : pause_logs.count();
-	else
-		return (protocolType == PROTOCOLS) ? protocols.count() : logs.count();
-}
 
-QVariant Logs_Model::data(const QModelIndex &index, int role) const
+void Logs_Model::saveDataToFile()
 {
 	try
 	{
-		int row = index.row();
-
-		if(role != Qt::DisplayRole)
-			return QVariant();
-
-		if(paused)
-		{
-			if(protocolType == PROTOCOLS)
-			{
-				if(row < pause_protocols.count())
-					return pause_protocols[row];
-			}
-			else
-			{
-				if(row < pause_logs.count())
-					return pause_logs[row];
-			}
-		}
-		else
-		{
-			if(protocolType == PROTOCOLS)
-			{
-				if(row < protocols.count())
-					return protocols[row];
-			}
-			else
-			{
-				if(row < logs.count())
-					return logs[row];
-			}
-		}
+		journalModel->save();
+		protocolsModel->save();
 	}
-	catch(std::exception exp)
-	{
-		LOGSMODEL::Instance().clientCatcherError(QString("Logs_Model::data() %1").arg(exp.what()),  false);
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции Logs_Model::data()",  false);
-	}
-	return QVariant("");
+	CATCH_EXCEPTION("Logs_Model::saveDataToFile()");
 }
 
-void Logs_Model::saveLogsToFile()
-{
-	try
-	{
-		log_file->close();
-		log_file->open(QIODevice::Append | QIODevice::Text);
-	}
-	CATCH_EXCEPTION("Logs_Model::saveLogsToFile()");
-}
-void Logs_Model::saveProtocolsToFile()
-{
-	try
-	{
-		protocol_file->close();
-		protocol_file->open(QIODevice::Append | QIODevice::Text);
-	}
-	CATCH_EXCEPTION("Logs_Model::saveProtocolsToFile()");
-}
 void Logs_Model::setConsoleMode(bool enable)
 {
 	try
@@ -197,26 +214,7 @@ void Logs_Model::addLog(const QString& value)
 {
 	try
 	{
-		++log_global_row_count;
-		++addedLogsCount;
-		QString tmp_str(QString::number(log_global_row_count)+":  ");
-
-		if(!paused && protocolType == LOGS)
-			emit layoutAboutToBeChanged();
-
-		logs.append(tmp_str + value);
-		if(logs.count() > limitVirtualRows)
-			logs.removeFirst();
-	
-		if(!paused && protocolType == LOGS)
-			emit layoutChanged();
-	
-		log_file->write(QString(tmp_str + value + "\n").toUtf8());
-		if(addedLogsCount == limitVirtualRows)
-		{
-			addedLogsCount = 0;
-			saveLogsToFile();
-		}
+		journalModel->addStr(value);
 	}
 	CATCH_EXCEPTION("Logs_Model::addLog()");
 }
@@ -228,20 +226,18 @@ void Logs_Model::addLogList(QVariantList message_list)
 		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
 		{
 			bool ok_word_wrap = op->get(ClientOptions::GR_OK_WORD_WRAP).toBool();
-			++log_global_row_count;
-			++addedLogsCount;
-			QString tmp_str(QString::number(log_global_row_count) + ":  ");
+			QString tmp_str = "";
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.count() == 4)
+				if((tmp_vals.count() == 5) && tmp_vals[0].toBool())
 				{
-					tmp_str += tmp_vals[0].toString();
-					int addr = tmp_vals[1].toInt();
-					int sub_addr = tmp_vals[2].toInt();
-					if(tmp_vals[3].canConvert<QVariantList>())
+					tmp_str += tmp_vals[1].toString();
+					int addr = tmp_vals[2].toInt();
+					int sub_addr = tmp_vals[3].toInt();
+					if(tmp_vals[4].canConvert<QVariantList>())
 					{
-						QVariantList tmp_words_list = tmp_vals[3].toList();
+						QVariantList tmp_words_list = tmp_vals[4].toList();
 
 						for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
 						{
@@ -252,26 +248,13 @@ void Logs_Model::addLogList(QVariantList message_list)
 						}
 					}
 				}
+				else
+					addProtocol("Неправильный формат сообщения: расшифровка невозможна.");
 			}
 			else
 				tmp_str += itr->toString();
 
-			log_file->write(QString(tmp_str + "\n").toUtf8());
-			if(addedLogsCount == limitVirtualRows)
-			{
-				addedLogsCount = 0;
-				saveLogsToFile();
-			}
-		
-			if(!paused && protocolType == LOGS)
-				emit layoutAboutToBeChanged();
-
-			logs.append(tmp_str);
-			if(logs.count() > limitVirtualRows)
-				logs.removeFirst();
-		
-			if(!paused && protocolType == LOGS)
-				emit layoutChanged();
+			journalModel->addStr(tmp_str);
 		}
 	}
 	CATCH_EXCEPTION("Logs_Model::addLogList()");
@@ -281,30 +264,7 @@ void Logs_Model::addProtocol(const QString& value)
 {
 	try
 	{
-		++protocol_global_row_count;
-		++addedProtocolsCount;
-		QString tmp_str(QString::number(protocol_global_row_count)+":  ");
-		QString line = QString("%1%2\n").arg(tmp_str).arg(value);
-		if(consoleMode)
-			LOGSMODEL::Instance().strToTestFile(line);
-
-		if(!paused && protocolType == PROTOCOLS)
-			emit layoutAboutToBeChanged();
-
-		protocols.append(tmp_str + value);
-
-		if(protocols.count() > limitVirtualRows)
-			protocols.removeFirst();
-	
-		if(!paused && protocolType == PROTOCOLS)
-			emit layoutChanged();
-
-		protocol_file->write(line.toUtf8());
-		if(addedProtocolsCount == limitVirtualRows)
-		{
-			addedProtocolsCount = 0;
-			saveProtocolsToFile();
-		}
+		protocolsModel->addStr(value);
 
 		emit protocolsLineAdded(value);
 	}
@@ -414,66 +374,30 @@ void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
 	CATCH_EXCEPTION("Logs_Model::removeFilterFromSettings()");
 }
 
-//Функция очистки сообщений
-void Logs_Model::clearLogs()
+/*void Logs_Model::clearLogs()
 {
 	try
 	{
-		emit layoutAboutToBeChanged(); 
-
-		if(protocolType == PROTOCOLS)
-		{	
-			if(paused)
-				 pause_protocols.clear();
-			else
-			{
-				saveProtocolsToFile();
-				protocols.clear();
-			}
-		}
-		else
-		{
-			if(paused)
-				 pause_logs.clear();
-			else
-			{
-				saveLogsToFile();
-				logs.clear();
-			}
-		}
-
-		emit layoutChanged();
+		journalModel->clearData();
 	}
 	CATCH_EXCEPTION("Logs_Model::clearLogs()");
 }
 
-void Logs_Model::setProtocolType(int prot_type)
+void Logs_Model::clearProtocols()
 {
 	try
 	{
-		emit layoutAboutToBeChanged();
-		protocolType = (prot_type == PROTOCOLS) ? PROTOCOLS : LOGS;
-		emit layoutChanged();
-		emit typeChanged(prot_type);
+		protocolsModel->clearData();
 	}
-	CATCH_EXCEPTION("Logs_Model::setProtocolType()");
-}
-int Logs_Model::getProtocolType()
-{
-	return protocolType;
-}
-void Logs_Model::setPause(bool _paused)
+	CATCH_EXCEPTION("Logs_Model::clearProtocols()");
+}*/
+
+void Logs_Model::setPause(bool pause)
 {
 	try
 	{
-		paused = _paused;
-		pause_logs.clear();
-		pause_protocols.clear();
-		pause_logs = logs;
-		pause_protocols = protocols;
-
-		if(!paused)
-			reset();
+		journalModel->setPause(pause);
+		protocolsModel->setPause(pause);
 	}
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
@@ -533,6 +457,8 @@ void Logs_Model::Init(QStringList db_servers)
 				db->createCollection(col_name);
 			db->checkFiles(col_name);
 		}
+		else
+			addProtocol("Не удалось подключиться к базе данных. Отключите процессы базы данных(mongod.exe) и перезапустите приложение.");
 	}
 	CATCH_EXCEPTION("Logs_Model::Init()");
 }

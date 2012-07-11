@@ -1,9 +1,9 @@
 #include "editorpage.h"
 #include "../tmp/modcompar.h"
 #include "../js_description/js_desc_widget.h"
-#include "../additional_thread/execThread.h"
-#include "../MKPA_state.h"
 #include "autopage.h"
+#include "../MKPA_state.h"
+
 EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), ui(this), op(options), needRestart(false)
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
@@ -171,6 +171,9 @@ void EditorPage::debug()
 	{
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+	
+		ui.debug();
+
 		QScriptEngineDebugger deb;
 		AutoPage::addLogWindowToDebugger(&deb, op);
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
@@ -184,13 +187,7 @@ void EditorPage::execute()
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
-		QScriptEngine eng;
-		QString fileName = ui.getCurrentFileName();
-		ITCObject::Instance().setFilePath(fileName);
-		ITCObject::Instance().getAutoExecThread().setEngine(&eng);
-		ITCObject::Instance().getAutoExecThread().setDebug(false);
-		ITCObject::Instance().getAutoExecThread().editorExec();
-		//ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+		ui.execute();
 	}
 	CATCH_EXCEPTION("EditorPage::execute()");
 }
@@ -199,8 +196,7 @@ void EditorPage::stop()
 {
 	try
 	{
-		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
-		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
+		ui.stop();
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");

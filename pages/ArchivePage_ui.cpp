@@ -62,7 +62,8 @@ void ArchivePage_ui::updateFilesTree()
 		QString name = main_tree->currentIndex().data(Qt::DisplayRole).toString();
 
 		main_tree_model->clear();
-		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles())
+		QList<DBFileInfo > dbfiles_list = LOGSMODEL::Instance().getDBFiles();
+		foreach(DBFileInfo f_info, dbfiles_list)
 		{
 			QStringList path_list;
 			if(!f_info.internalPath.isEmpty())
@@ -122,8 +123,8 @@ void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QSt
 		for(int i = 0; i < parentItem->rowCount(); ++i)
 		{
 			QStandardItem* item = parentItem->child(i,0);
-			if((item->text() == itemName) && !internalPath.count())
-				createTreeProcessInternalPath(internalPath, item, in_path);
+			if((item->text() == itemName))
+				return (internalPath.count()) ?	createTreeProcessInternalPath(internalPath, item, in_path) : void(); 
 		}
 	
 		QStandardItem* item = new QStandardItem(itemName);

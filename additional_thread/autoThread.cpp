@@ -524,7 +524,7 @@ QScriptValue AutoExecThread::convertTime(QScriptContext* ctx, QScriptEngine*eng)
 			QScriptValue sv_time = ctx->thisObject().property(ctx->argument(0).toString());
 			if(sv_time.isNumber())
 			{
-				int time = sv_time.toInt32();
+				int time = sv_time.toUInt32();
 				return QTime(time/60,time%60).toString("hh час mm мин");
 			}
 			else
@@ -659,7 +659,7 @@ QScriptValue AutoExecThread::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind = ITCObject::Instance().readRes().toInt();
 
-		LOGSMODEL::Instance().addProtocol("Было выбрано " + str_vals[ind]);
+		LOGSMODEL::Instance().addProtocol("Выбрано " + str_vals[ind]);
 	
 		return instruments::QVariantToScriptValue(vals[ind], eng);
 	}

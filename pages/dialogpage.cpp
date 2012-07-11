@@ -20,7 +20,11 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_pag
 	Loki::Field<1>(w_list.back()) = 1;
 
 	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new Log_Widget(ui.getLogsList());
+
+	Log_Widget* l_widget =  new Log_Widget();
+	ui.setConnectsToLogWindow(l_widget);
+
+	Loki::Field<0>(w_list.back()) = l_widget;
 	Loki::Field<1>(w_list.back()) = 2;
 	
 	exe_timer = new QTimer(this);

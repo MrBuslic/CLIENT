@@ -345,6 +345,7 @@ ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 
 	QObject::connect(log_view,  SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
 	QObject::connect(prot_view, SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
+	QObject::connect(tab_w, SIGNAL(currentChanged(int)), parent, SLOT(changeTab(int)));
 }
 
 

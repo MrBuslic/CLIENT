@@ -28,29 +28,20 @@
 
 typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
 
-class Logs_Model;
-///Опредение глобального объекта содержащего модель данных (список) сообщений
-typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
-
 /**
- *!\class Logs_Model
- *	\brief Описание модели данных сообщений
+ *!\class LogListModel
+ *	\brief Модель сообщений
  */
-class Logs_Model : public QAbstractListModel, boost::noncopyable
+class LogListModel : public QAbstractListModel
 {
 	Q_OBJECT
-public:
-	friend struct Loki::CreateUsingNew<Logs_Model>;
-	///Конструктор класса Logs_Model
-	Logs_Model(QObject* parent = NULL); 
-	~Logs_Model();
+public :
+	LogListModel(QObject* parent = 0);
+	~LogListModel()
+	{
+		save();
+	}
 	/**
-	 *	\brief Инициализация подключения к БД
-	 *
-	 *	В качестве БД используется MongoDB
-	 */
-	void Init(QStringList db_servers);
-	 /**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
 	 *  Требуется для формирования строк в средстве отображения модели
 	 *	\param parent - ссылка на первый индекс в средстве отображения модели
@@ -64,6 +55,99 @@ public:
 	 *	\return Данные из модели по индексу
 	 */
 	QVariant data(const QModelIndex& index, int role) const;
+	 /**
+	 *	\brief Задание имени файла, в который осуществляется запись сообщений
+	 *	\param name - имя файла
+	 */
+	void setFileName(QString name);
+	 /**
+	 *	\brief Функция возвращает имя файла
+	 *	\return Имя файла
+	 */
+	QString getFileName();
+	 /**
+	 *	\brief Сохранение сообщений в файл
+	 */
+	void save();
+	/**
+	 *	\brief Добавление сообщения в модель
+	 */
+	void addStr(QString str);
+	/**
+	 *	\brief Задание максимального количества сообщений
+	 */
+	void setMaxRowCount(int max);
+	/**
+	 *	\brief Задание максимального количества виртуальных сообщений
+	 *	\param limit - мксимальное количество виртуальных сообщений
+	 */
+	void setLimitVirtualRows(int limit);
+	/**
+	*	\brief Останавливает выдачу сообщений на экран
+	*	\param _pause - флаг паузы
+	*/
+	void setPause(bool _pause);
+	/**
+	*	\brief Очищение списка выводимых сообщений
+	*/
+	void clearLogs();
+private :
+	///Имя файла в который записываются сообщения
+	QFile file;
+	///Список выводимых сообщений
+	QStringList str_list;
+	///Список выводимых сообщений во время паузы
+	QStringList pause_str_list;
+	///Максимальное количество сообщений
+	int max_row_count;
+	///Максимальное количество виртуальных сообщений
+	int limit_virtual_rows;
+	///Текущее количество виртуальных сообщений
+	int virtual_rows_count;
+	///Общее количество добавленных сообщений
+	int all_strs_count;
+	///Флаг паузы
+	bool pause;
+};
+
+class Logs_Model;
+///Опредение глобального объекта содержащего модель данных (список) сообщений
+typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
+
+/**
+ *!\class Logs_Model
+ *	\brief Описание модели данных сообщений
+ */
+class Logs_Model : public QObject, boost::noncopyable
+{
+	Q_OBJECT
+public:
+	friend struct Loki::CreateUsingNew<Logs_Model>;
+	///Конструктор класса Logs_Model
+	Logs_Model(QObject* parent = NULL); 
+	~Logs_Model();
+	/**
+	*	\brief Выдает указатель на модель с сообщениями протокола
+	*	\return Указатель на модель с сообщениями протокола
+	*/
+	LogListModel* getProtocolsModel()
+	{
+		return protocolsModel;
+	}
+	/**
+	*	\brief Выдает указатель на модель с сообщениями журнала
+	*	\return Указатель на модель с сообщениями журнала
+	*/
+	LogListModel* getLogsModel()
+	{
+		return journalModel;
+	}
+	/**
+	 *	\brief Инициализация подключения к БД
+	 *
+	 *	В качестве БД используется MongoDB
+	 */
+	void Init(QStringList db_servers);
 	 /**
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
 	 *	\param settings - указатель на настройки
@@ -170,7 +254,7 @@ public:
 	 */
 	QString getLogFileName()
 	{
-		return QFileInfo(log_file->fileName()).fileName();
+		return journalModel->getFileName();
 	}
 	/**
 	 *	\brief Возвращает флаг режима работы: false - графический, true - консольный
@@ -203,8 +287,6 @@ public:
 	 *	\param str - строка
 	 */
 	void strToTestFile(QString str);
-	///Тип выводимых сообщений(журнал, протокол)
-	enum protTypes{LOGS,PROTOCOLS};
 	/**
 	 *	\brief Фиксатор исключений 
 	 *	Запись ошибок в файл и вывод в протокол
@@ -229,23 +311,9 @@ public slots:
 	 */
 	void addLogList(QVariantList message_list);
 	/**
-	*	\brief Функция очищает список выводимых сообщений
+	*	\brief Сохранение сообщений в файл
 	*/
-	void clearLogs();
-	/**
-	*	\brief Смена типа выводимых сообщений
-	*	\param prot_type - флаг выставления выводимых сообщений из протокола(true - протокол,false - журнал)
-	*/
-	void setProtocolType(int prot_type = LOGS);
-	/**
-	*	\brief Сохранение сообщений журнала в файл
-	*/
-	void saveLogsToFile();
-	/**
-	*	\brief Сохранение сообщений протокола в файл
-	*/
-	void saveProtocolsToFile();
-
+	void saveDataToFile();
 	/**
 	 *	\brief Обновление конфигурации
 	 *	\param db_servers - список серверов БД
@@ -281,6 +349,10 @@ public slots:
 		return col_name;
 	}
 private:
+	///Модель сообщений журнала
+	LogListModel* journalModel;
+	///Модель сообщений протокола
+	LogListModel* protocolsModel;
 	///Флаг подключения к бае данных
 	bool db_is_connected;
 	///Имя разщдела со списком выбранных фильтров в файле настроек фильтров
@@ -319,42 +391,10 @@ private:
 	QFile* test_file;
 	//Файл содержащий информацию об изменении состояний устройств
 	QFile* status_file;
-	///Общее количество строк протокола
-	int protocol_global_row_count;
-	///Общее количество строк журнала
-	int log_global_row_count;
-	///Флаг паузы
-	bool paused;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer* timer;
-	///Максимально допустимое количество "виртуальных"(не сброшенных в файл) строк(сообщений) журнала или протокола
-	int limitVirtualRows;
-	///Текущее количество не сброшенных строк журнала
-	int addedLogsCount;
-	///Текущее количество не сброшенных строк протокола
-	int addedProtocolsCount;
-	///Список выводимых сообщений (Журнал)
-	QStringList logs;
-	///Список выводимых сообщений (Протокол)
-	QStringList protocols;
 	///Настройки режима фильтрации
 	QSettings filters_settings;
-	///Тип выводимых сообщений
-	protTypes protocolType;
-	///Файлы для хранения создаются при каждом запуске программы с временной меткой запуска
-	///Файл для хранения сообщений журнала
-	QFile* log_file;
-	///Файл для хранения сообщений протокола
-	QFile* protocol_file;
-	/**
-	*	\brief Функция формирования списка, выводимого на экран
-	*/
-	void makeLogsForView();
-	///Список выводимых сообщений (Журнал) во время паузы
-	QStringList pause_logs;
-	///Список выводимых сообщений (Протокол) во время паузы
-	QStringList pause_protocols;
-	//void makeNewDBRecord(QString fname, QString in_path, QDateTime dt);
 signals:
 	/**
 	 *	\brief Сигнал о добавлении нового фильтра
@@ -386,11 +426,6 @@ signals:
 	 *	\param imageText - текст сообщения
 	*/
 	void setImageText(QString imageText);
-	/**
-	 *	\brief Смена типа сообщений
-	 *	\param type - тип сообщений: LOGS - журнал, PROTOCOLS - протокол
-	*/
-	void typeChanged(int type);
 	/**
 	*	\brief Сигнал добавления строки в протокол
 	*	\param line - добавленная строка
