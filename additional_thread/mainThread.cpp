@@ -247,7 +247,7 @@ void mainExecThread::run()
 					ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
 				}
 				break;
-				case mth_exe_mode::TEST_MODULES:
+				case TEST_MODULES:
 				{		
 					try
 					{
@@ -262,29 +262,29 @@ void mainExecThread::run()
 					}
 				}
 				break;
-				case mth_exe_mode::SET_DEP_MODULES:
+				case SET_DEP_MODULES:
 					srv->SetDepModules(ITCObject::Instance().getDepModules());
 					if (!srv2->isNull())
 						srv2->SetDepModules(ITCObject::Instance().getDepModules());
 				break;
-				case mth_exe_mode::QUERY_MODULES_STATUS:
+				case QUERY_MODULES_STATUS:
 					srv->getStatus();
 					if (!srv2->isNull())
 						srv2->getStatus();
 				break;
-				case mth_exe_mode::UPDATE_MODULES_LIST:
+				case UPDATE_MODULES_LIST:
 				{
 					ITCObject::Instance().setModules(srv->Modules());
 					SetEvent(ITCObject::Instance().mainThreadStopExe);	
 				}
 				break;
-				case mth_exe_mode::TIME_MARK:
+				case TIME_MARK:
 				{
 					srv_time = srv->time_stamp();
 					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 				break;
-				case mth_exe_mode::NORMAL:
+				case NORMAL:
 				{
 					QString name = "";
 					QString head = "";

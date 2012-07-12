@@ -230,21 +230,24 @@ void Logs_Model::addLogList(QVariantList message_list)
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
-				if((tmp_vals.count() == 5) && tmp_vals[0].toBool())
+				if(tmp_vals.count() == 5)
 				{
-					tmp_str += tmp_vals[1].toString();
-					int addr = tmp_vals[2].toInt();
-					int sub_addr = tmp_vals[3].toInt();
-					if(tmp_vals[4].canConvert<QVariantList>())
+					if(tmp_vals[0].toBool())
 					{
-						QVariantList tmp_words_list = tmp_vals[4].toList();
-
-						for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
+						tmp_str += tmp_vals[1].toString();
+						int addr = tmp_vals[2].toInt();
+						int sub_addr = tmp_vals[3].toInt();
+						if(tmp_vals[4].canConvert<QVariantList>())
 						{
-							int word = tmp_words_list[i].toInt();
-							QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
-							tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
-										: QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+							QVariantList tmp_words_list = tmp_vals[4].toList();
+
+							for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
+							{
+								int word = tmp_words_list[i].toInt();
+								QString decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap);
+								tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
+											: QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+							}
 						}
 					}
 				}
