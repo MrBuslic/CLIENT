@@ -14,6 +14,9 @@ QString instruments::displayString(const QString& str, bool hexformat)
 {	
 	try
 	{
+		if(str.isEmpty())
+			return str;
+
 		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
 		   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
 			return str;

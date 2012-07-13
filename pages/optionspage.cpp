@@ -3,7 +3,7 @@
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
 
-ROMCBKLoader::ROMCBKLoader(QString out_path, QWidget* parent) : QPushButton(parent), path(out_path)
+ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent) : QPushButton(parent), path(out_path), op(options)
 {
 	setText("Запись файла образа СПО ЦБК");
 	connect(this, SIGNAL(clicked()), this, SLOT(load()));
@@ -12,8 +12,19 @@ void ROMCBKLoader::load()
 {
 	try
 	{
-		QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", QCoreApplication::applicationDirPath(), "Образы (*.rom)");
+		QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)");
+		QWidget inf_msg;
+		op->setPath(ClientOptions::ROM_LOAD_PATH, in_path);
+		inf_msg.setWindowFlags(Qt::FramelessWindowHint);
+		inf_msg.setAttribute(Qt::WA_TranslucentBackground);
+		QLabel* label = new QLabel(&inf_msg);
+		label->setText("Идет загрузка файла на сервер...");
+		inf_msg.setFixedSize(300, 300);
+		inf_msg.setFont(instruments::firstFont());
+		inf_msg.show();
+		QApplication::processEvents();
 		CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
+		inf_msg.close();
 		DWORD dw = GetLastError();
 		if(dw != 0)
 		{
@@ -140,7 +151,7 @@ public:
 		db_path_dial = new MyPathEditor("Состояния устройств");
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
-		load_rom_btn = new ROMCBKLoader(QString("\\\\%1/rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), this);
+		load_rom_btn = new ROMCBKLoader(QString("\\\\%1/rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);

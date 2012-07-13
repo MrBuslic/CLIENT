@@ -233,14 +233,20 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 			{
 				if(cur_par->param_type == "массив")
 				{
-					QStringList str_values =  cur_par->default_value.split(",");
-					values << QVariant(str_values);
+					QString def_val = cur_par->default_value;
+					if(!def_val.isEmpty())
+					{
+						QStringList str_values = def_val.split(",");
+						values << QVariant(str_values);
 	
-					QString str_value = "";
-					foreach(QString str, str_values)
-						str_value += QString("%1,").arg(instruments::displayString(cur_par->default_value));
-					str_value.chop(1);
-					show_values << (str_values.count() ? QString("[%1]").arg(str_value)  : "");
+						QString str_value = "";
+						foreach(QString str, str_values)
+							str_value += QString("%1,").arg(instruments::displayString(cur_par->default_value));
+						str_value.chop(1);
+						show_values << (str_values.count() ? QString("[%1]").arg(str_value)  : "");
+					}
+					else
+						show_values << "[]";
 				}
 				else
 				{

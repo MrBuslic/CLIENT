@@ -111,7 +111,7 @@ public:
 	*	\param out_path - путь до директории сервера
 	*	\param parent - родительский графический объект
 	*/
-	ROMCBKLoader(QString out_path, QWidget* parent = 0);
+	ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent = 0);
 private slots:
 	/**
 	*	\brief Загрузка rom-файла на сервер
@@ -119,6 +119,7 @@ private slots:
 	*/
 	void load();
 private:
+	ClientOptions* op;
 	///Путь до директории сервера
 	QString path;
 };

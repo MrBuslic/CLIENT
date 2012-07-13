@@ -21,6 +21,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(CUR_IOK_PATH, "path/iok");
 	names_map.insert(CUR_PROT_PATH, "path/prot");
 	names_map.insert(CUR_DIALOG_PATH, "path/dialog");
+	names_map.insert(ROM_LOAD_PATH, "path/load_rom");
 
 	names_map.insert(GR_OK_WORD_WRAP, "graphics/ok_word_wrap");
 	names_map.insert(GR_RECENT_LIST_MAX, "graphics/rec_list_max");
@@ -151,6 +152,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(HK_DEBUG, "Shift+F5");
 		make(HK_CHECK, "Ctrl+H");
 		make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
+
 		sync();
 	}
 	CATCH_EXCEPTION("ClientOptions::updateConfig()");
