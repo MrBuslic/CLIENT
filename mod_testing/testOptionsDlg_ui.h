@@ -8,8 +8,11 @@ class ModuleDevice
 {
 public:
 	ModuleDevice(){}
+	///имя устройства
 	QString dev_name;
+	///полный список устройств, требуемых для работы модуля
 	QStringList wanted_list;
+	///текущий список устройств, требуемых для работы модуля
 	QStringList still_wanted_list;
 };
 typedef QHash<QString, ModuleDevice> DEVICE_LIST;
@@ -17,12 +20,19 @@ class ModuleT
 {
 public:
 	ModuleT(){}
+	///список устройств данного модуля
 	DEVICE_LIST device_list;
+	///признак необходмости выбора варианта использования
 	bool instr;
+	///полный список вариантов использования
 	QStringList ini_dep_list;
+	///текущий список вариантов использования
 	QStringList dep_list;
+	///сохраненный список вариантов использования
 	QStringList tmp_dep_list;
+	///соответствие имен устройств выбранным вариантам
 	QHash<QString, QString> assigned_modules;
+	///сохраненное соответствие имен устройств выбранным вариантам
 	QHash<QString, QString> tmp_assigned_modules;
 };
 
@@ -109,13 +119,13 @@ public:
 						ModuleDevice tmp_device;
 						QVariantList& tmp_list = devices_list.at(j).toList();
 						tmp_device.dev_name = tmp_list.at(0).toString();
-						tmp_device.wanted_list = tmp_list.at(1).toStringList();
-						tmp_device.still_wanted_list = tmp_list.at(1).toStringList();
+						tmp_device.wanted_list = tmp_list.at(1).toStringList();//полный список устройств, требуемыех для работы модуля
+						tmp_device.still_wanted_list = tmp_list.at(1).toStringList();//текущий список устройств, требуемыех для работы модуля
 						t_module.device_list[tmp_list.at(0).toString()] = tmp_device;
 					}
 					t_module.dep_list = m_list.at(2).toStringList();
 					t_module.ini_dep_list = m_list.at(2).toStringList();
-					t_module.instr = (t_module.dep_list.count()==0);
+					t_module.instr = (t_module.dep_list.count()==0);//признак необходимости выбора вариантов использования
 					tmp_module = t_module;
 					host_widget->modules_list[m_list.at(0).toString()] = tmp_module;
 				}

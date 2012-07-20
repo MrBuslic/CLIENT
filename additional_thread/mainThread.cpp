@@ -205,7 +205,7 @@ void mainExecThread::run()
 						connect(srv2.get(), SIGNAL(QueryOption(QString, int&)),		slot_obj.get(),				 SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 						connect(srv.get(), SIGNAL(exception(int, const QString &, const QString &, const QString &)), slot_obj.get(), SLOT(excp_cacher(int, const QString &, const QString &, const QString &)), Qt::DirectConnection);
 						connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-
+						connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SLOT(time_stamp_for_2(QString&)), Qt::DirectConnection);
 						instruments::makeConnectsToServer(srv2.get(),&ITCObject::Instance());
 						srv2_doc = srv2->generateDocumentation();
 
@@ -321,18 +321,18 @@ void mainExecThread::run()
 						
 						if(found1 && found2)
 						{
-							LOGSMODEL::Instance().addProtocol(time + " Директива обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
+							LOGSMODEL::Instance().addProtocol(time + "Директива обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
 							SetEvent(ITCObject::Instance().mainThreadStopExe);
 							break;
 						}
 						if(!found1&&!found2)
 						{
-							LOGSMODEL::Instance().addProtocol(time + QString(" Директива %1 не найдена. Проверьте конфигурацию серверов").arg(name));
+							LOGSMODEL::Instance().addProtocol(time + QString("Директива %1 не найдена. Проверьте конфигурацию серверов").arg(name));
 							SetEvent(ITCObject::Instance().mainThreadStopExe);
 							break;
 						}
 						if(logging)
-							LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(show_values.join(",")));
+							LOGSMODEL::Instance().addProtocol(QString("%1Выполняется директива  %2(%3)").arg(time).arg(name).arg(show_values.join(",")));
 
 						QVariant alive_res;
 						QVariant res;
@@ -347,7 +347,7 @@ void mainExecThread::run()
 
 						time = srv->time_stamp();
 						if(logging)
-							instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
+							instruments::makeProtocolMessage(QString("%1%2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
 
 						ITCObject::Instance().writeRes(res);
 					}
@@ -465,7 +465,8 @@ void mainExecThread::signals_srv(Servers srv_num)
 	
 	connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 	connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-
+	if (srv_num == SRV2)
+		connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
 	instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
 }
 

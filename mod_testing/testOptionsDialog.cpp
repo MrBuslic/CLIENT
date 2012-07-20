@@ -131,7 +131,10 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 					item->setDisabled(true);
 			}
 		}
-		modules_list[_module].assigned_modules[_device] = _option;
+		if (added)
+			modules_list[_module].assigned_modules[_device] = _option;
+		else
+			modules_list[_module].assigned_modules.remove(_device);
 	}
 	CATCH_EXCEPTION("testOptionsDialog::depChanged()");
 }
