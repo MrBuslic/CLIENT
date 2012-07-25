@@ -1,0 +1,72 @@
+# - Makes sources groups automatically using directory tree to build group hierarchy.
+# Stores project's source files list in AUTO_PROJECT_SOURCE_FILES variable.
+#
+# Usage of this module as follows:
+#
+# ======================================================================================================================================
+#
+#   build_project_recursively("*.h;*.cpp;*.hpp" "./") # compile project from these types of sources. another file types will be ignored.
+#                                         # AUTO_PROJECT_SOURCE_FILES now contains current project's sources.
+#   add_library(Hello ${AUTO_PROJECT_SOURCE_FILES}) # create library with auto - built group hierarchy. resulting project will
+#                                                   # contain sources from AUTO_PROJECT_SOURCE_FILES list
+#
+# ======================================================================================================================================
+
+#
+# - Adds new source group those name is constructed from RAW_DIRECTORY. Resulting group will contain SOURCES list of source files.
+#
+function(add_new_source_group RAW_DIRECTORY SOURCES)
+	file(TO_NATIVE_PATH ${RAW_DIRECTORY} source_group_descr)
+  source_group(${source_group_descr} FILES ${SOURCES}) # create new source group
+
+  string(FIND ${RAW_DIRECTORY} "/" ST REVERSE)
+  string(SUBSTRING ${RAW_DIRECTORY} "${ST}" -1 PACKET)
+  STRING(REGEX REPLACE "/" "" PACKET ${PACKET})
+
+	if(NOT DEFINED ${PACKET}_Component)
+  	SET(${PACKET}_Component ${SOURCES} PARENT_SCOPE)
+  	SET(${PACKET}_Component_include ${source_group_descr} PARENT_SCOPE)
+	else()
+		LIST(APPEND ${PACKET}_Component ${SOURCES})
+		SET(${PACKET}_Component ${${PACKET}_Component} PARENT_SCOPE)
+	endif()
+endfunction(add_new_source_group)
+
+#
+# - Main function that builds project tree.
+# See description in examples.
+#
+macro(build_project_recursively EXTENSIONS PR_DIR)
+
+	file(GLOB_RECURSE AUTO_PROJECT_SOURCE_FILES ${EXTENSIONS})
+  list(SORT AUTO_PROJECT_SOURCE_FILES)
+  set(current_directory)
+  set(current_source_group)
+
+  foreach(path ${AUTO_PROJECT_SOURCE_FILES})
+    get_filename_component(directory "${path}" PATH)
+
+    if(NOT DEFINED current_directory OR NOT ${current_directory} STREQUAL ${directory})
+      if(DEFINED current_directory)# first condition occurence or current directory was changed
+        add_new_source_group(${current_directory} "${current_source_group}")# flush previous group
+      endif()
+
+      set(current_directory ${directory}) # new directory to parse
+      set(current_source_group) # new target source group
+    endif()
+
+    list(APPEND current_source_group ${path}) # append file to the current group
+  endforeach(path)
+
+  add_new_source_group(${current_directory} "${current_source_group}") # add last source group
+
+endmacro(build_project_recursively)
+
+macro(ADD_CLIENT_COMPONENTS)
+	SET(CLIENT_COMPONENTS_SOURCES "")
+	SET(CLIENT_COMPONENTS_INCLUDE "")
+	foreach(component ${ARGN})
+		list(APPEND CLIENT_COMPONENTS_SOURCES ${${component}_Component})
+		list(APPEND CLIENT_COMPONENTS_INCLUDE ${${component}_Component_include})
+	endforeach(component)
+endmacro(ADD_CLIENT_COMPONENTS)
