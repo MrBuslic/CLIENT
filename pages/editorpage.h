@@ -24,6 +24,7 @@ private:
 	QString findString;
 	///Флаг необходимости перезапуска отладчика
 	bool needRestart;
+	///Родительское графическое окно страницы
 	QWidget* mainWidget;
 signals:
 	/**
@@ -32,6 +33,10 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	/**
+	*	\brief Завершение исполнения командного файла
+	*/
+	void finishExec();
 	/**
 	*	\brief Закрытие редакторуемых файлов
 	*	\param flag - флаг сохранения изменений

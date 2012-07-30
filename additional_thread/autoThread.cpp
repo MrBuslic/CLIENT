@@ -74,7 +74,13 @@ void AutoExecThread::run()
 	
 			evaluateFile(ITCObject::Instance().getFilePath(), engine, true);
 
-			(!editor_exec) ? emit execFinishAM(stopped) : editor_exec = false;
+			if(!editor_exec)
+				emit execFinishAM(stopped);
+			else
+			{
+				editor_exec = false;
+				emit finishEditorExec();
+			}
 		}
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
@@ -311,7 +317,7 @@ void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine, bool
 		LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
 
 		_engine->evaluate(instruments::readFile(fileName),fileName);
-		if(!exception_msg)
+		if(exception_msg)
 			protocolEngineErrors(_engine);
 		exception_msg = true;
 

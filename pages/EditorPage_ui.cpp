@@ -96,6 +96,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
+	QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
 }
 
 
@@ -702,10 +703,8 @@ void EditorPage_ui::execute()
 {
 	try
 	{
-		QScriptEngine eng;
 		QString fileName = getCurrentFileName();
 		ITCObject::Instance().setFilePath(fileName);
-		ITCObject::Instance().getAutoExecThread().setEngine(&eng);
 		ITCObject::Instance().getAutoExecThread().setDebug(false);
 		stopAct->setEnabled(true);
 		debugAct->setEnabled(false);
@@ -718,12 +717,19 @@ void EditorPage_ui::stop()
 {
 	try
 	{
+		if(!ITCObject::Instance().getAutoExecThread().getEngine())
+			return;
+
 		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		
-		stopAct->setEnabled(false);
-		debugAct->setEnabled(true);
-		execAct->setEnabled(true);
+		enableExecAndDebug();
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");
+}
+void EditorPage_ui::enableExecAndDebug()
+{
+	execAct->setEnabled(true);
+	debugAct->setEnabled(true);
+	stopAct->setEnabled(false);
 }

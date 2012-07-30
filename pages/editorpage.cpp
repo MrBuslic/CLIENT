@@ -177,6 +177,7 @@ void EditorPage::debug()
 		QScriptEngineDebugger deb;
 		AutoPage::addLogWindowToDebugger(&deb, op);
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
+		ui.enableExecAndDebug();
 	}
 	CATCH_EXCEPTION("EditorPage::debug()");
 }
@@ -200,4 +201,9 @@ void EditorPage::stop()
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");
+}
+
+void EditorPage::finishExec()
+{
+	ui.enableExecAndDebug();
 }

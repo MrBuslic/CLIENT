@@ -29,6 +29,7 @@ public:
 	void debug();
 	void execute();
 	void stop();
+	void enableExecAndDebug();
 private:
 	///Окно упраления списком сообщений
 	LogWindow* log_w;

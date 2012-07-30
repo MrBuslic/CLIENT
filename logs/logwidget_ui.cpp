@@ -7,7 +7,11 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	: QListView(_parent), op(options), sourceModel(model), pause(false)
 {
 	installEventFilter(this);
-	setFont(instruments::firstFont());
+	QFont font;
+    font.setPointSize(13);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Consolas"));
+	setFont(font);
 	setWordWrap(true);
 	setToolTip("Окно сообщений.");
 	setMinimumSize(400, 100);
@@ -118,7 +122,7 @@ void LogView::saveLogs()
 		in.setCodec("UTF-8");
 
 		for (int i = 0, end = model()->rowCount(); i < end; ++i)
-			in << model()->index(i, 0).data().toString() << endl;
+			in << model()->index(i, 0).data().toString() << "\r\n";
 
 		_file.close();
 	}
@@ -142,6 +146,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 	clear_btn->setToolTip("Очистить окно сообщений");
 
 	tb = new QTabWidget();
+	tb->setFont(instruments::firstFont());
 	tb->setToolTip("Смена режима вывода сообщений.");
 	tb->addTab(new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
 	tb->addTab(new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
