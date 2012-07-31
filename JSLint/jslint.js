@@ -4666,8 +4666,11 @@ klass:              do {
             case 'closure':
             case 'var':
                 break;
+            case 'undefined':
+                break;
             default:
-                warn('bad_in_a', value);
+		funct[value.string] = 'var';
+                //warn('bad_in_a', value);
             }
             advance();
             advance('in');
