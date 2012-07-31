@@ -605,19 +605,26 @@ bool EditorPage_ui::doFind(QString text,bool from_start)
 {
 	try
 	{
-		int start_pos = -1;
+		int line = -1, index = -1;
 		int flags = find_replace_w->getFlags();
 		if(from_start || (flags & FR_FROMSTART))
-			start_pos = 0;
-
+		{
+			line = 0;
+			index = 0;
+		}
+		else if(!(flags & FR_FORWARD))
+			{
+				int line_to = 0, index_to = 0;
+				getCurrentTextEditor()->getSelection(&line, &index, &line_to, &index_to);
+			}
 		return getCurrentTextEditor()->findFirst(text,
 												 flags & FR_REGEXP,
 												 true,
 												 flags & FR_WHOLEWORD,
 												 true,
-												 true,
-												 start_pos,
-												 start_pos);
+												 flags & FR_FORWARD,
+												 line,
+												 index);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::doFind()");
 	return false;

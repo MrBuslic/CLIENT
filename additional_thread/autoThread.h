@@ -99,10 +99,12 @@ public:
 	*/
 	void setVarValue(const QString& name, QVariant value);
 	/**
-	*	\brief Выдает значение переменной по имени
-	*	\return Флаг отладки
+	*	\brief Выдает значение переменной по имени 
+	*	При отсутствии переменной с таким именем возвращает 0.
+	*	\param name - имя переменной
+	*	\return Значение переменной
 	*/
-	QVariant getVarValue(const QString& name, bool* ok = 0);
+	QVariant getVarValue(const QString& name);
 	/**
 	*	\brief Функция исполнение директив исполняемых сервером
 	*	\param ctx - контекст

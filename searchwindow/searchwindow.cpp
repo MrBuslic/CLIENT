@@ -215,7 +215,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
     replaceButton = new QPushButton(tr("Заменить"));
 
-   replaceAllButton = new QPushButton(tr("Заменить все"));
+	replaceAllButton = new QPushButton(tr("Заменить все"));
 
     moreButton = new QPushButton("+");
     moreButton->setCheckable(true);
@@ -230,11 +230,12 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
     QGroupBox* extension = new QGroupBox("Параметры поиска");
 
-	regExpCheckBox = new QCheckBox(tr("Регул&ярное выражение"));
+	regExpCheckBox = new QCheckBox(tr("Регулярное выражение"));
     //caseCheckBox = new QCheckBox(tr("С у&четом регистра"));
 	//caseCheckBox->setCheckState(Qt::Checked);
-    wholeWordsCheckBox = new QCheckBox(tr("Сло&во целиком"));
-	fromStartCheckBox = new QCheckBox(tr("Поиск сн&ачала"));
+    wholeWordsCheckBox = new QCheckBox(tr("Слово целиком"));
+	fromStartCheckBox = new QCheckBox(tr("Поиск сначала"));
+	forwardCheckBox = new QCheckBox(tr("Искать назад"));
 
     connect(moreButton, SIGNAL(toggled(bool)), extension, SLOT(setVisible(bool)));
     connect(moreButton, SIGNAL(toggled(bool)),this, SLOT(changeMoreButtonText(bool)));
@@ -245,6 +246,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     //extensionLayout->addWidget(caseCheckBox);
     extensionLayout->addWidget(wholeWordsCheckBox);
 	extensionLayout->addWidget(fromStartCheckBox);
+	extensionLayout->addWidget(forwardCheckBox);
 
     extension->setLayout(extensionLayout);
 
@@ -293,7 +295,8 @@ void FindReplaceWidget::updateFlags()
 		flags = (regExpCheckBox->isChecked() ? FR_Flags::FR_REGEXP : 0)|
 	//			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
 				(wholeWordsCheckBox->isChecked() ? FR_Flags::FR_WHOLEWORD : 0)|
-				(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0);
+				(fromStartCheckBox->isChecked() ? FR_Flags::FR_FROMSTART : 0) |
+				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD);
 	}
 	CATCH_EXCEPTION("FindReplaceWidget::updateFlags()");
 }

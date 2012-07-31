@@ -31,7 +31,11 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 
 void LogView::clearModel()
 {
-	sourceModel->clearLogs();
+	try
+	{
+		sourceModel->clearLogs();
+	}
+	CATCH_EXCEPTION("LogView::clearModel()")
 }
 void LogView::updateWaitTimer()
 {
@@ -40,8 +44,12 @@ void LogView::updateWaitTimer()
 
 void LogView::scrollText()
 {
-	if(waitTime.elapsed() < 5000)
-		scrollToBottom();
+	try
+	{
+		if(waitTime.elapsed() < 5000)
+			scrollToBottom();
+	}
+	CATCH_EXCEPTION("LogView::scrollText()")
 }
 
 void LogView::mousePressEvent(QMouseEvent * ev)
@@ -178,29 +186,45 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 }
 void LogWindow::makeInteraction(Log_Widget* l_widget)
 {
-	for(int i = 0, end = tb->count(); i < end; ++i)
+	try
 	{
-		QAbstractItemModel* model = static_cast<LogView*>(tb->widget(i))->model();
-		connect(l_widget, SIGNAL(addFilter(QString, bool)), model, SLOT(addFilter(QString, bool)));
-		connect(l_widget, SIGNAL(removeFilter(QString)), model, SLOT(removeFilter(QString)));
+		for(int i = 0, end = tb->count(); i < end; ++i)
+		{
+			QAbstractItemModel* model = static_cast<LogView*>(tb->widget(i))->model();
+			connect(l_widget, SIGNAL(addFilter(QString, bool)), model, SLOT(addFilter(QString, bool)));
+			connect(l_widget, SIGNAL(removeFilter(QString)), model, SLOT(removeFilter(QString)));
+		}
+		l_widget->makeFilterTree();
 	}
-	l_widget->makeFilterTree();
+	CATCH_EXCEPTION("LogWindow::makeInteraction()");
 }
 
 
 void LogWindow::save()
 {
-	static_cast<LogView*>(tb->currentWidget())->saveLogs();
+	try
+	{
+		static_cast<LogView*>(tb->currentWidget())->saveLogs();
+	}
+	CATCH_EXCEPTION("LogWindow::save()");
 }
 
 void LogWindow::changeTab()
 {
-	tb->setCurrentIndex(!tb->currentIndex());
+	try
+	{
+		tb->setCurrentIndex(!tb->currentIndex());
+	}
+	CATCH_EXCEPTION("LogWindow::changeTab()");
 }
 
 void LogWindow::clear()
 {
-	static_cast<LogView*>(tb->currentWidget())->clearModel();
+	try
+	{
+		static_cast<LogView*>(tb->currentWidget())->clearModel();
+	}
+	CATCH_EXCEPTION("LogWindow::clear()");
 }
 
 

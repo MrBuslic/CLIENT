@@ -184,12 +184,11 @@ void AutoExecThread::setVarValue(const QString& name,QVariant value)
 	CATCH_EXCEPTION("AutoExecThread::setVarValue()");
 }
 
-QVariant AutoExecThread::getVarValue(const QString& name, bool* ok)
+QVariant AutoExecThread::getVarValue(const QString& name)
 {
 	try
 	{
-		*ok = vars_settings->contains(name);
-		return vars_settings->value(name);
+		return vars_settings->value(name, 0);
 	}
 	CATCH_EXCEPTION("AutoExecThread::getVarValue()");
 	return QVariant();
@@ -275,7 +274,8 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 QScriptValue AutoExecThread::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
 	//QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "addProtocol", Qt::DirectConnection, Q_ARG(QString,ctx->argument(0).toString()));
-	LOGSMODEL::Instance().addProtocol(instruments::QVariantToString(ctx->argument(0).toVariant(), true));
+	//LOGSMODEL::Instance().addProtocol(instruments::QVariantToString(ctx->argument(0).toVariant(), true));
+	LOGSMODEL::Instance().addProtocol(ctx->argument(0).toString());
 	return QScriptValue();
 }
 
@@ -564,29 +564,19 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		bool res_val = true;
 		foreach(QString name,ctx->argument(0).toVariant().toStringList())
 		{
-			bool ok = true;
-			QVariant val = ITCObject::Instance().getAutoExecThread().getVarValue(name,&ok);
-			if(!ok)
-			{
-				LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВОССТАНОВИТЬ: Нет переменной "+name+"");
-				res_val = false;
-			}
-			else
-			{
-				QScriptValue sc_val = instruments::QVariantToScriptValue(val,eng);
-				eng->globalObject().setProperty(name,sc_val);
-				param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
-			}
+			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getVarValue(name), eng);
+			eng->globalObject().setProperty(name, sc_val);
+			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		param_values.chop(1);
 
-		LOGSMODEL::Instance().addProtocol("Операция восстановления значений: "+param_values);
+		LOGSMODEL::Instance().addProtocol("Операция восстановления значений: " + param_values);
 		return res_val;
 	}
 	CATCH_EXCEPTION("AutoExecThread::restoreVars()");
-	return QScriptValue();
+	return false;
 }
 
 QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)

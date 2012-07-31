@@ -23,7 +23,7 @@ protected:
 	 */
 	//virtual void mousePressEvent (QMouseEvent * e);
 //};
-enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8};
+enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8, FR_FORWARD = 16};
 /**
  *!\class SearchBox
  * \brief Меню поиска директив
@@ -144,13 +144,16 @@ private:
     QLineEdit *searchLineEdit;
 	///Поле ввода текста замены
     QLineEdit *replaceLineEdit;
-    //QCheckBox *caseCheckBox;
+	//Флаг поиска с учетом регистра
+   // QCheckBox *caseCheckBox;
 	///Флаг поиска регулярного выражения
     QCheckBox *regExpCheckBox;
 	///Флаг поиска слова целиком
     QCheckBox *wholeWordsCheckBox;
 	///Флаг поиска слова целиком
     QCheckBox *fromStartCheckBox;
+	///Флаг направления поиска
+	QCheckBox *forwardCheckBox;
 	///Кнопка поиска
     QPushButton *searchButton;
 	///Кнопка одиночной замены
