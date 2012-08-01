@@ -9,14 +9,13 @@ QT += sql
 CONFIG += qaxcontainer
 
 
-TYPELIBS = ServerSide/Build/TLB/comapp1.tlb \
-		   ServerSide/Build/TLB/comapp2.tlb
-
 DEFINES += _UNICODE
 DEFINES += _SCL_SECURE_NO_WARNINGS
 DEFINES += _CRT_SECURE_NO_WARNINGS
 
 HEADERS  = 	AppServer.h \
+			comapp1.h \
+			comapp2.h \
 			MKPA_state.h \
 			additional_thread/execThread.h \
 			additional_thread/autoThread.h \
@@ -62,6 +61,8 @@ HEADERS  = 	AppServer.h \
 			xmlreader/bitStrVal.h
 
 SOURCES  = 	main.cpp \
+			comapp1.cpp \
+			comapp2.cpp \
 			MKPA_state.cpp \
 			additional_thread/execThread.cpp \
 			additional_thread/autoThread.cpp \
@@ -109,7 +110,6 @@ INCLUDEPATH += ../mongodb/third_party/pcre-7.4
 
 RC_FILE = icon.rc
 
-INCLUDEPATH += $$(OMNIBUS_HOME)/INCLUDE
 LIBS += -lqscintilla2
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
 LIBS += -lws2_32
