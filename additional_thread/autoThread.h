@@ -282,7 +282,23 @@ public:
 	*	\brief Выставляет флаг исполнения из редактора
 	*/
 	void editorExec();
+	/**
+	*	\brief Возвращает флаг прерывания оператора "ОЖИДАНИЕ"
+	*	\return Флаг прерывания оператора "ОЖИДАНИЕ"
+	*/
+	bool getInterruptWaitTime()
+	{
+		return int_wait;
+	}
 public slots:
+	/**
+	*	\brief Выставляет флаг прерывания оператора "ОЖИДАНИЕ"
+	*	\param interrupt_wait - прерывание оператора "ОЖИДАНИЕ"
+	*/
+	void setInterruptWaitTime(bool interrupt_wait = true)
+	{
+		int_wait = interrupt_wait;
+	}
 	/**
 	*	\brief Продолжить выполнение процесса управления
 	*/
@@ -318,6 +334,8 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Флаг прерывания оператора "ОЖИДАНИЕ"
+	bool int_wait;
 	///Флаг исполнения из редактора. Отключает создание файла результата ИОК. Автоматически сбрасывается.
 	bool editor_exec;
 	//Интервал опроса (в мсек) подтверждения окончания ввода данных оператором

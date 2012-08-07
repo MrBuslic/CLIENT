@@ -10,6 +10,7 @@ void AutoExecThread::run()
 {
 	try
 	{
+		int_wait = false;
 		flag = true;
 		debug = false;
 		editor_exec = false;
@@ -136,9 +137,16 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 		QScriptValue params = ctx->callee().property("prototype");
 		QString name = params.property("name").toString();
 		QString head = params.property("head").toString();
-	
+		int params_count = ctx->argumentCount();
+		int need_params = (head.contains("()")) ? 0 : head.split(",").count();
 		QVariantList values;
 		QStringList show_values;
+
+		if(params_count != need_params)
+		{
+			errorToProtocol(params_count, need_params, name);
+			return 1;
+		}
 		//Чтение аргументов функции
 		////////////////////////////////////////////////////////////////////////
 		for(int i = 0, end = ctx->argumentCount(); i < end; ++i)
@@ -507,7 +515,15 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
 			return false;
 		}
-		Sleep(map.value(k_str) * t);
+		unsigned int step = 100, wait_time = map.value(k_str) * t;
+
+		while((wait_time > 0) && !ITCObject::Instance().getAutoExecThread().getInterruptWaitTime())
+		{
+			QCoreApplication::processEvents();
+			Sleep((wait_time < step) ? wait_time : step);
+			wait_time -= step;
+		}
+		ITCObject::Instance().getAutoExecThread().setInterruptWaitTime(false);
 		return true;
 	}
 	CATCH_EXCEPTION("AutoExecThread::waitTime()");

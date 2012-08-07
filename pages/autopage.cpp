@@ -612,9 +612,9 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-
+			
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
-
+			connect(&deb, SIGNAL(interrupt()), &ITCObject::Instance().getAutoExecThread(), SLOT(setInterruptWaitTime()));
 			connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
 			connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 			connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
@@ -647,4 +647,3 @@ void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 	}
 	CATCH_EXCEPTION("AutoPage::finishChoiceDlg()");
 }
-
