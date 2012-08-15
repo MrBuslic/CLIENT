@@ -19,6 +19,20 @@ typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 typedef QMap<QString,QString> str_map;
 ///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
 enum th_mode {AM,DM};
+
+struct BPInfo
+{
+public:
+	BPInfo(QString fileName, int lineNumber, int ignoreCount, QString _condition, bool singleShot, bool _enabled)
+		: file_name(fileName), line_num(lineNumber), ignore(ignoreCount), condition(_condition), 
+		single_shot(singleShot), enabled(_enabled) {}
+	QString file_name;
+	int line_num;
+	int ignore;
+	QString condition;
+	bool single_shot;
+	bool enabled;
+};
 /**
  *!\class AutoExecThread
  *	\brief Поток ИКФ
@@ -290,7 +304,32 @@ public:
 	{
 		return int_wait;
 	}
+	/**
+	*	\brief Возвращает полный список точек останова отладчика
+	*	\return Список точек останова отладчика
+	*/
+	QList<BPInfo> getBreakPoints()
+	{
+		return bp_list;
+	}
 public slots:
+	/**
+	*	\brief Задание точки останова
+	*	\param fileName - имя файла
+	*	\param lineNumber - номер строки
+	*	\param hitCount - число попаданий
+	*	\param ignoreCount - число пропусков
+	*	\param condition - состояние
+	*	\param single_shot - флаг однократности
+	*	\param enabled - флаг доступности
+	*/
+	void setBreakPoint(QString fileName, int lineNumber, int ignoreCount, QString condition, bool single_shot, bool enabled);
+	/**
+	*	\brief Задание точки останова
+	*	\param fileName - имя файла
+	*	\param lineNumber - номер строки
+	*/
+	void removeBreakPoint(QString fileName, int lineNumber);
 	/**
 	*	\brief Выставляет флаг прерывания оператора "ОЖИДАНИЕ"
 	*	\param interrupt_wait - прерывание оператора "ОЖИДАНИЕ"
@@ -334,6 +373,16 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Список точек останова отладчика
+	QList<BPInfo> bp_list;
+	/**
+	*	\brief Ищет включения других файлов и исполняет их
+	*	\param fileName - имя файла
+	*	\param cur_dir - текущая директория
+	*/
+	void findIncludes(QString fileName, QString cur_dir);
+	///Текущий список включенных файлов
+	QStringList include_files;
 	///Флаг прерывания оператора "ОЖИДАНИЕ"
 	bool int_wait;
 	///Флаг исполнения из редактора. Отключает создание файла результата ИОК. Автоматически сбрасывается.

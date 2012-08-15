@@ -33,7 +33,7 @@ public:
 		{
 			QVBoxLayout* main_layout = new QVBoxLayout(this);
 
-			setFont(instruments::firstFont());
+			setFont(instruments::mainFont());
 			setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
 
 			reconnect_btn = new QPushButton("Переподключиться",this);
@@ -433,7 +433,7 @@ public slots:
 				msgBox.addButton("Да",QMessageBox::AcceptRole);
 				msgBox.addButton("Нет",QMessageBox::RejectRole);
 				msgBox.setText(msg);
-				msgBox.setFont(instruments::firstFont());
+				msgBox.setFont(instruments::mainFont());
 				*flag = msgBox.exec();
 			}
 			SetEvent(ITCObject::Instance().connectToServer);

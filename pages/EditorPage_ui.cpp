@@ -8,14 +8,14 @@ EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1)
 void EditorPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
-    host_widget->setFont(instruments::firstFont());
+    host_widget->setFont(instruments::mainFont());
 	
 	find_replace_w = new FindReplaceWidget(host_widget);
 
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 	
 	errorList = new QListView();
-	errorList->setFont(instruments::firstFont());
+	errorList->setFont(instruments::mainFont());
 	errorList->setMinimumHeight(100);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
@@ -197,15 +197,15 @@ void EditorPage_ui::createMenus()
 		fileMenu->addAction(execAct);
 		fileMenu->addAction(debugAct);
 		fileMenu->addAction(stopAct);
-		fileMenu->setFont(instruments::firstFont());
-		main->menuBar()->setFont(instruments::firstFont());
+		fileMenu->setFont(instruments::mainFont());
+		main->menuBar()->setFont(instruments::mainFont());
 		editMenu = main->menuBar()->addMenu("Правка");
 		editMenu->addAction(cutAct);
 		editMenu->addAction(copyAct);
 		editMenu->addAction(pasteAct);
 		editMenu->addAction(checkAct);
 		editMenu->addAction(findAct);
-		editMenu->setFont(instruments::firstFont());
+		editMenu->setFont(instruments::mainFont());
 	}
 	CATCH_EXCEPTION("EditorPage_ui::createMenus()");
 }
@@ -221,7 +221,7 @@ void EditorPage_ui::createToolBars()
 		fileToolBar->addAction(execAct);
 		fileToolBar->addAction(debugAct);
 		fileToolBar->addAction(stopAct);
-		fileToolBar->setFont(instruments::firstFont());
+		fileToolBar->setFont(instruments::mainFont());
 	
 		editToolBar = main->addToolBar("Правка");
 		editToolBar->addAction(cutAct);
@@ -254,7 +254,7 @@ bool EditorPage_ui::maybeSave()
 			QPushButton* acceptButton = msg.addButton("Да",QMessageBox::YesRole);
 			msg.addButton("Нет",QMessageBox::NoRole);
 			QPushButton* cancelButton = msg.addButton("Отмена",QMessageBox::RejectRole);
-			msg.setFont(instruments::firstFont());
+			msg.setFont(instruments::mainFont());
 			msg.exec();
 
 			if (msg.clickedButton() == acceptButton)

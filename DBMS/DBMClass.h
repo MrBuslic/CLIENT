@@ -173,8 +173,8 @@ public:
 		else
 			dir.mkpath(db);
 
-        QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
-        proc.start(commandStr);
+		QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
+		proc.start(commandStr);
         return proc.waitForStarted(3000);
     }
 private:
@@ -200,7 +200,6 @@ class DBMClass
 public:
 	///Конструктор класса DBMClass
 	DBMClass(QObject* parent);
-	~DBMClass();
 	///Список серверов БД (id - ip)
 	typedef QMap<int, QString> srv_id_map;
 	///Функция выставления текущих настроек БД (из файла настроек клиента)
@@ -307,11 +306,11 @@ private:
 	///Адрес арбитра БД
 	QString arbiter;
 	///Объект подключения и контроля БД
-	mongo::DBClientReplicaSet* db_client_rs;
+	std::shared_ptr<mongo::DBClientReplicaSet> db_client_rs;
 	///Процесс БД
-	DBStartProcess* db_proc;
+	std::shared_ptr<DBStartProcess> db_proc;
 	///Процесс арбитра БД
-	DBStartProcess* arb_proc ;
+	std::shared_ptr<DBStartProcess> arb_proc ;
 	///Флаг локального запуска БД(без группы репликации)
 	bool local;
 	/**
@@ -329,7 +328,7 @@ private:
 	///Поток загрузки файлов с удаленных компьютеров
 	LogCopyThread lc_th;
 	///Объект подключения к БД с репликацией данных
-	mongo::DBClientConnection* db_connect;
+	std::shared_ptr<mongo::DBClientConnection> db_connect;
 	/**
 	 *	\brief Создание конфигурации для репликации БД
 	 *	\param version - номер новой версии конфигурации

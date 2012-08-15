@@ -5,7 +5,7 @@
 
 TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false),maskMode(false),confirmed(false)
 {
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 	setWindowTitle("Ввод матрицы");
 	addButton = new QPushButton("Добавить строку");
 	addButton->setFixedWidth(130);
@@ -22,7 +22,7 @@ TableForDelegate::TableForDelegate(QWidget *_parent): QDialog(_parent),key(false
 	tv_model = new QStandardItemModel;
 
 	tv = new QTableView(this);
-	tv->setFont(instruments::firstFont());
+	tv->setFont(instruments::mainFont());
 	tv->setModel(tv_model);
 	tv->setMinimumHeight(250);
 
@@ -64,7 +64,7 @@ void TableForDelegate::setReturnData()
 			if(!checkValuesInMaskMode())
 			{
 				QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Недопустимое значение целого числа");
-				msg.setFont(instruments::firstFont());
+				msg.setFont(instruments::mainFont());
 				msg.exec();
 				return;
 			}
@@ -194,7 +194,7 @@ void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value
 		MultiDelegate* multidelegate = new MultiDelegate();
 		multidelegate->setParamSingleMode(true, 0);
 		multidelegate->setParam(&mask_param_list);
-		multidelegate->setStaticMask(&param->mask[c_val]);
+		multidelegate->setStaticMask(param->mask[c_val]);
 		tv->setItemDelegateForColumn(0, multidelegate);
 		tv_model->setHorizontalHeaderLabels(header);
 		tv->setMinimumWidth(102);
@@ -354,7 +354,7 @@ void TableForDelegate::makeNewTable(com_param* param, QVariant value, QString co
 	try
 	{
 		TableForDelegate* tbl = new TableForDelegate();
-		tbl->setFont(instruments::firstFont());
+		tbl->setFont(instruments::mainFont());
 		control_val.isEmpty() ? tbl->setData(param, value) : tbl->setMaskMode(control_val, param, value);
 		tbl->exec();
 

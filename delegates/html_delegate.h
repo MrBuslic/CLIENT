@@ -31,7 +31,7 @@ protected:
 
 		QTextDocument doc;
 		doc.setHtml(optionV4.text);
-		doc.setDefaultFont(instruments::firstFont());
+		doc.setDefaultFont(instruments::mainFont());
 
 		/// Painting item without text
 		optionV4.text = QString();
@@ -63,7 +63,7 @@ protected:
 
 		QTextDocument doc;
 		doc.setHtml(optionV4.text);
-		doc.setDefaultFont(instruments::firstFont());
+		doc.setDefaultFont(instruments::mainFont());
 
 		return 	QSize(doc.size().width(), doc.size().height());
 	}

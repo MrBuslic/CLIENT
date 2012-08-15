@@ -23,7 +23,7 @@ public:
 		QVBoxLayout * v_layout = new QVBoxLayout(this);
 
 		lab = new QLabel(" Подключение к первому серверу...");
-		lab->setFont(instruments::firstFont());
+		lab->setFont(instruments::mainFont());
 		lab->setAlignment(Qt::AlignHCenter);
 		lab->setGraphicsEffect(instruments::getTextShadowEffect());
 

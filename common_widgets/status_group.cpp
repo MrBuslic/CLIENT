@@ -62,7 +62,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     tree->header()->hide();
 	tree->setTextElideMode(Qt::ElideNone);
 	tree->setToolTip("Древовидная схема состояний устройств");
-	tree->setFont(instruments::firstFont());
+	tree->setFont(instruments::mainFont());
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 	

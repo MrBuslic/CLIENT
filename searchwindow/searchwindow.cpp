@@ -25,7 +25,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
     popup->setFrameStyle(QFrame::Box | QFrame::Plain);
     popup->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     popup->installEventFilter(this);
-	popup->setFont(instruments::firstFont());
+	popup->setFont(instruments::mainFont());
 	popup->setToolTip("Результат поиска.");
 
     timer = new QTimer(this);
@@ -273,7 +273,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     setLayout(mainLayout);
 
     setWindowTitle(tr("Поиск и замена"));
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
     extension->hide();
 }
 

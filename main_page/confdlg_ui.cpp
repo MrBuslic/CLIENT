@@ -34,7 +34,7 @@ QString confdlg_ui::getPageName(pages page_ind) const
 void confdlg_ui::setUpDialog(ClientOptions* options)
 {
 	op = options;
-    host_widget->setFont(instruments::firstFont());
+    host_widget->setFont(instruments::mainFont());
 
 	contentsWidget = new QListWidget(host_widget);
 
@@ -43,7 +43,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
     contentsWidget->setMovement(QListView::Static);
     contentsWidget->setFixedWidth(128);
     contentsWidget->setSpacing(12);
-    contentsWidget->setFont(instruments::firstFont());
+    contentsWidget->setFont(instruments::mainFont());
 
     pagesWidget = new QStackedWidget(host_widget);
 	pagesWidget->setMinimumWidth(300);

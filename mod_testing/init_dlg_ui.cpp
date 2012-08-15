@@ -14,7 +14,7 @@ void init_dlg_ui::setUpDialog()
 {
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 
-    host_widget->setFont(instruments::firstFont());
+    host_widget->setFont(instruments::mainFont());
 	host_widget->setStyleSheet("QDialog {background-image: url(\":/images/splash.png\");}");
 	
 	host_widget->setFixedSize(690,430);

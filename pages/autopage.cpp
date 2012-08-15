@@ -206,7 +206,7 @@ void AutoPage::exe_btn_clicked()
 			return;
 		}
 
-		if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
+		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
 		{
 			executed = false;
 			return;
@@ -263,7 +263,7 @@ void AutoPage::exe_btn_clicked()
 			{
 				executed = false;
 				QMessageBox msg(QMessageBox::Critical,"Ошибка исполнения!","ИОК не задано!");
-				msg.setFont(instruments::firstFont());
+				msg.setFont(instruments::mainFont());
 				msg.exec();
 			}
 		}
@@ -340,7 +340,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 		if(_debugger)
 		{
 			QMainWindow* win = _debugger->standardWindow();
-			win->setFont(instruments::firstFont());
+			win->setFont(instruments::mainFont());
 			QWidget* main_widg = new QWidget();
 			QHBoxLayout* h_layout = new QHBoxLayout(main_widg);
 
@@ -382,7 +382,7 @@ void AutoPage::debug_btn_clicked()
 				addLogWindowToDebugger(&deb, op);
 				connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));
 				QString fileName = processQueue[i]->path;
-				debugFile(fileName, mainWidget, this, deb, op, needRestart);
+				debugFile(QFileInfo(fileName).canonicalFilePath(), mainWidget, this, deb, op, needRestart);
 				makeAutoProtocolFile(fileName);
 			}
 		}
@@ -425,7 +425,7 @@ void AutoPage::check_btn_clicked()
 		else
 		{
 			QMessageBox msg(QMessageBox::Information,"Проверка на ошибки","Синтаксических ошибок не обнаружено!");
-			msg.setFont(instruments::firstFont());
+			msg.setFont(instruments::mainFont());
 			msg.exec();
 		}
 	}
@@ -612,12 +612,22 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-			
+
+			QList<BPInfo> bp_list =	ITCObject::Instance().getAutoExecThread().getBreakPoints();
+			foreach(BPInfo bp, bp_list)
+			{
+				QMetaObject::invokeMethod(&deb, "setBPDataToList", Qt::QueuedConnection, 
+					Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
+					Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
+				);
+			}
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
 			connect(&deb, SIGNAL(interrupt()), &ITCObject::Instance().getAutoExecThread(), SLOT(setInterruptWaitTime()));
 			connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
 			connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 			connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
+			connect(&deb, SIGNAL(addBP(QString, int, int, QString, bool, bool)), &ITCObject::Instance().getAutoExecThread(), SLOT(setBreakPoint(QString, int, int, QString, bool, bool)));
+			connect(&deb, SIGNAL(removeBP(QString, int)), &ITCObject::Instance().getAutoExecThread(), SLOT(removeBreakPoint(QString, int)));
 			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
 
 			ITCObject::Instance().setFilePath(fileName);

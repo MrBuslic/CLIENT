@@ -17,11 +17,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 	//Настройка шрифтов
-	QFont font2;
-    font2.setPointSize(12);
-    font2.setBold(true);
-    font2.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(instruments::firstFont());
+    host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
     
 	//Главная "схема страницы"
@@ -33,7 +29,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	modules_tree->setModel(modules_tree_model);
 	modules_tree->setSelectionModel(modules_tree_selection_model);
 	modules_tree->setHeaderHidden(true);
-	modules_tree->setFont(instruments::firstFont());
+	modules_tree->setFont(instruments::mainFont());
 	modules_tree->setToolTip("Список групп директив.");
 	
 	modules_list_model = new QStandardItemModel;
@@ -41,7 +37,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	modules_list->setModel(modules_list_model);
 	modules_list->setMovement(QListView::Static);
 	//modules_list->setWordWrap(true);
-    modules_list->setFont(instruments::firstFont());
+    modules_list->setFont(instruments::mainFont());
 	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
 
 	searchEdit = new SearchBox();
@@ -53,7 +49,6 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	c_layout->addWidget(searchEdit);
 	c_layout->setMargin(0);
 	c_layout->setSpacing(0);
-	
 
 	QDockWidget* module_dock = new QDockWidget;
 	module_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
@@ -72,14 +67,14 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
     param_table->setModel(param_model);
- 	param_table->setFont(instruments::firstFont());
+ 	param_table->setFont(instruments::mainFont());
 	param_table->setMinimumHeight(150);
 	param_table->setToolTip("Таблица задания параметров выбранной из спика директивы.");
 	set_param_header();
 
 	chosen_model = new QStandardItemModel;
     chosen_table = new RowDDTableView(host_widget);
-	chosen_table->setFont(instruments::firstFont());
+	chosen_table->setFont(instruments::mainFont());
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
 	chosen_table->setMinimumHeight(150);

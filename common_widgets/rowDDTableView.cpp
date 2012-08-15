@@ -5,7 +5,7 @@
 RowDDTableView::RowDDTableView(QWidget *parent):QTableView(parent)
 {
 	check_header = new QtCheckHeaderView(Qt::Horizontal,parent);
-	check_header->setFont(instruments::firstFont());
+	check_header->setFont(instruments::mainFont());
     setDragDropMode(QAbstractItemView::DragDrop);
 	setDragHighlightColor(QColor(Qt::gray));
     viewport()->installEventFilter(this);

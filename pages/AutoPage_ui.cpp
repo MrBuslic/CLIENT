@@ -8,7 +8,7 @@ InDialog::InDialog(QWidget *parent): QWidget(parent)
 {
 	setWindowTitle("Ввод значения переменной");
 	setWindowFlags(Qt::SubWindow);
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
@@ -123,11 +123,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
-	QFont font2;
-    font2.setPointSize(12);
-    font2.setBold(true);
-    font2.setFamily(QString::fromUtf8("Arial"));
-    host_widget->setFont(instruments::firstFont());
+    host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
  
 	//Главная "схема страницы"
@@ -142,7 +138,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	process_tree->setModel(process_tree_model);
 	process_tree->setSelectionModel(process_tree_selection_model);
 	process_tree->setHeaderHidden(true);
-	process_tree->setFont(instruments::firstFont());
+	process_tree->setFont(instruments::mainFont());
 	process_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	process_tree->setToolTip("Список ИОК с результатами их выполнения.\nДля обновления нажмите специально предназначенную для этого кнопку.");
 
@@ -150,7 +146,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
-    recent_list->setFont(instruments::firstFont());
+    recent_list->setFont(instruments::mainFont());
 	recent_list->setToolTip("Год.Месяц.День_Результат/ИОК");
 	
 	QWidget* cwidget = new QWidget();
@@ -190,7 +186,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
     chosen_table->setMinimumSize(QSize(300, 180));
-    chosen_table->setFont(instruments::firstFont());
+    chosen_table->setFont(instruments::mainFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	chosen_table->setToolTip("Очередь на выполнение. \nВремя до выполнения задается в левой столбце в соотвествующем формате.");
 	set_chosen_header();
@@ -217,7 +213,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	in_dial = new InDialog();
 
 	multipleChoceMsg = new QMessageBox(QMessageBox::Information,"Выберите значение","");
-	multipleChoceMsg->setFont(instruments::firstFont());
+	multipleChoceMsg->setFont(instruments::mainFont());
 	multipleChoceMsg->setModal(false);
 
 	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
@@ -543,7 +539,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString shortTi
 		tmp_item->setData(in_path, InPathRole);
 	
 		int n = recent_list_model->rowCount();
-		if(n >= op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt())
+		if(n >= op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt())
 			recent_list_model->removeRow(n-1);
 
 		recent_list_model->appendRow(tmp_item);
@@ -564,13 +560,13 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 		QPushButton* abort_but = new QPushButton("Прекратить контроль");
 
 		QDialog* controlDialog = new QDialog;
-		controlDialog->setFont(instruments::firstFont());
+		controlDialog->setFont(instruments::mainFont());
 		controlDialog->setWindowFlags(Qt::SubWindow);
 		controlDialog->setWindowTitle("Ошибка на сервере. Выберите действие");
 		controlDialog->setMinimumSize(300, 250);
 		QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
 		QTextEdit* text_edit = new QTextEdit;
-		text_edit->setFont(instruments::firstFont());
+		text_edit->setFont(instruments::mainFont());
 		text_edit->setFixedHeight(100);
 		text_edit->setText(error);
 		v_layout->addWidget(text_edit);

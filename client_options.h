@@ -41,11 +41,12 @@ public:
 	enum path_op_names {CUR_IOK_PATH = 100, CUR_PROT_PATH, CUR_DIALOG_PATH, ROM_LOAD_PATH};
 	/*
 	*	Список имен параметров настройки графических элементов
-	*	GR_OK_WORD_WRAP - флаг переноса ОК в окне сообщений
-	*	GR_RECENT_LIST_MAX - максимальное количество отображаемых в списке(недавних) результатов выполнения
-	*	GR_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
+	*	LN_OK_WORD_WRAP - флаг переноса ОК в окне сообщений
+	*	LN_OK_SHOW_NAME - флаг отображения названия ОК в окне сообщений
+	*	LN_RECENT_LIST_MAX - максимальное количество отображаемых в списке(недавних) результатов выполнения
+	*	LN_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
 	*/
-	enum graphics_op_names {GR_OK_WORD_WRAP = 200, GR_RECENT_LIST_MAX, GR_CONFIRM_MSG};
+	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG};
 	/*
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)

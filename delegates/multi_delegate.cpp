@@ -14,7 +14,7 @@ bool HexLineEdit::checkText()
 			QString val = QString("0x%1").arg(minVal, 0, 16);
 			setText(val);
 			QMessageBox msg(QMessageBox::Critical, "Ошибка ввода данных", QString("Ограничения: от %1 до 0x%2").arg(val).arg(maxVal, 0, 16));
-			msg.setFont(instruments::firstFont());
+			msg.setFont(instruments::mainFont());
 			msg.exec();
 			value = minVal;
 			return false;
@@ -40,14 +40,14 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		if(params->at(i)->mask.count() > 0)
 		{
 			if(maskMode)
-				return createLineEditEditor(parent, static_mask->at(index.row())->getInputMask(), 
-								static_mask->at(index.row())->getValidator(), static_mask->at(index.row())->desc);
+				return createLineEditEditor(parent, static_mask.at(index.row())->getInputMask(), 
+								static_mask.at(index.row())->getValidator(), static_mask.at(index.row())->desc);
 			/*if(!paramSingleMode)
 				control_val = data->at(params->at(i)->dependence).toString();*/
 			if(!params->at(i)->mask.contains(rows_mask_map.value(index.row())))
 			{
 				QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Выберите значение "+params->at(params->at(i)->dependence)->name);
-				msg.setFont(instruments::firstFont());
+				msg.setFont(instruments::mainFont());
 				msg.exec();
 				return NULL;
 			}
@@ -175,7 +175,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 
 		if(params->at(i)->mask.count() > 0)
 		{
-			QList<ParamMask*>* dep_list;
+			QList<ParamMask*> dep_list;
 			int j = 0;
 
 			if(maskMode)
@@ -184,21 +184,21 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 				j = index.row();
 			}
 			else
-				dep_list = &params->at(i)->mask[rows_mask_map.value(index.row())];
+				dep_list = params->at(i)->mask[rows_mask_map.value(index.row())];
 
-			if(!maskMode && (dep_list->count() > 1))
+			if(!maskMode && (dep_list.count() > 1))
 				return;
 
 			QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
 			QString in_data=lineedit->text();
 
-			if(!QRegExp(dep_list->at(j)->getValidator()).exactMatch(lineedit->text()))
+			if(!QRegExp(dep_list.at(j)->getValidator()).exactMatch(lineedit->text()))
 			{
-				in_data = dep_list->at(j)->defaultValue;
-				data->replace(index.row(), in_data);
+				in_data = dep_list.at(j)->defaultValue;
+				data->replace(index.row(), QVariant(in_data));
 			}
 			else
-				data->replace(index.row(),in_data.toInt(0,16));
+				data->replace(index.row(), in_data.toInt(0,16));
 
 			model->setData(index, in_data, Qt::EditRole);
 			return 	emit changeData(model, index);
@@ -273,7 +273,7 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 	try
 	{
 		data->clear();
-		static_mask->clear();
+		static_mask.clear();
 		rows_dep.clear();
 		rows_mask_map.clear();
 
@@ -306,7 +306,7 @@ void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList
 
 QVariantList MultiDelegate::returnData() const
 {
-	return *data;
+	return *data.get();
 }
 
 void MultiDelegate::setData(QAbstractItemModel *model, const QModelIndex& index, QVariant value, QVariantList dataToModel)
@@ -401,7 +401,7 @@ void MultiDelegate::adjustDataLenght(int row)
 	}
 	CATCH_EXCEPTION("MultiDelegate::adjustDataLenght()");
 }
-void MultiDelegate::setStaticMask(QList<ParamMask*>* mask_list)
+void MultiDelegate::setStaticMask(QList<ParamMask*> mask_list)
 {
 	static_mask = mask_list;
 	maskMode = true;

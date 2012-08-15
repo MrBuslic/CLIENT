@@ -183,12 +183,20 @@ void instruments::make_JSDescription()
 	}
 	CATCH_EXCEPTION("instruments::make_JSDescription()");
 }
-QFont instruments::firstFont()
+QFont instruments::mainFont()
 {
 	QFont font;
     font.setPointSize(11);
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
+	return font;
+}
+QFont instruments::journalFont()
+{
+	QFont font;
+    font.setPointSize(13);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Consolas"));
 	return font;
 }
 QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& text, int role)
@@ -292,7 +300,7 @@ bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 		return true;
 
 	QMessageBox msg(QMessageBox::Critical,"Ошибка ввода данных","Присутствуют пустые элементы");
-	msg.setFont(instruments::firstFont());
+	msg.setFont(instruments::mainFont());
 	msg.addButton(new QPushButton("Разрешить"),QMessageBox::AcceptRole);
 	msg.addButton(new QPushButton("Запретить"),QMessageBox::RejectRole);
 	return !(msg.exec());
@@ -318,7 +326,7 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 bool instruments::showSimpleMsg(QString title,QString text)
 {
 	QMessageBox msg(QMessageBox::Information, title, text);
-	msg.setFont(instruments::firstFont());
+	msg.setFont(instruments::mainFont());
 	msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
 	msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
 	return !msg.exec();
@@ -353,7 +361,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 			QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
 			return false;
 		}
-		msgBox->setFont(instruments::firstFont());
+		msgBox->setFont(instruments::mainFont());
 		int dialog_state = msgBox->exec();
 		confirm_msg = (check->checkState() == Qt::Unchecked);
 		return (dialog_state == QDialog::Accepted);

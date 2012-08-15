@@ -5,7 +5,7 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 {
 	setTitle("Фильтрация");
 	setFixedHeight(120);
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 	QGridLayout * g_layout = new QGridLayout(this);
 
 	from_box	= new QCheckBox("с",this);

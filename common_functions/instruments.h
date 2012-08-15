@@ -32,10 +32,15 @@ namespace instruments{
 	*/
 	void make_JSDescription();
 	/**
-	*	\brief Возврат первого шаблона шрифта
+	*	\brief Возврат главного шаблона шрифта
 	*	\return Шаблон шрифта
 	*/
-	QFont firstFont();
+	QFont mainFont();
+	/**
+	*	\brief Возврат главного шаблона шрифта
+	*	\return Шаблон шрифта
+	*/
+	QFont journalFont();
 	/**
 	*	\brief Поиск элемента по имени в дереве
 	*	\param item - корневой элемент поиска

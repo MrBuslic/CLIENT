@@ -20,7 +20,7 @@ void ROMCBKLoader::load()
 		QLabel* label = new QLabel(&inf_msg);
 		label->setText("Идет загрузка файла на сервер...");
 		inf_msg.setFixedSize(300, 300);
-		inf_msg.setFont(instruments::firstFont());
+		inf_msg.setFont(instruments::mainFont());
 		inf_msg.show();
 		QApplication::processEvents();
 		CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
@@ -42,7 +42,7 @@ MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGrou
 {	
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
     line_edit = new QLineEdit();
     browse_btn = new QPushButton("Обзор");
     h_layout->addWidget(label);
@@ -200,8 +200,8 @@ public:
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-		app_path_dial = new MyPathEditor("Путь к приложению БД");
-		db_path_dial = new MyPathEditor("Путь к БД");
+		/*app_path_dial = new MyPathEditor("Путь к приложению БД");
+		db_path_dial = new MyPathEditor("Путь к БД");*/
 	
 		//////////////////////////////порт + имя коллекции//////////////////////////////
 		QHBoxLayout* h_layout = new QHBoxLayout;
@@ -216,14 +216,14 @@ public:
 		h_layout->addWidget(new QLabel("порт:"));
 		h_layout->addWidget(port_spinbox);
 		h_layout->addWidget(new QLabel("имя таблицы:"));
-		h_layout->addWidget(col_name_edit);
+		h_layout->addWidget(col_name_edit, 0, Qt::AlignLeft);
 		h_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Maximum,QSizePolicy::Minimum));
 		h_layout->setMargin(0);
 		////////////////////////////////////////////////////////////////////////////////
 
 		v_layout->addLayout(h_layout);
-		v_layout->addWidget(app_path_dial);
-		v_layout->addWidget(db_path_dial);
+		/*v_layout->addWidget(app_path_dial);
+		v_layout->addWidget(db_path_dial);*/
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
@@ -232,8 +232,8 @@ public:
 	{
 		try
 		{
-			op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
-			op->set(ClientOptions::DB_PATH, db_path_dial->getPath());
+			/*op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
+			op->set(ClientOptions::DB_PATH, db_path_dial->getPath());*/
 			op->set(ClientOptions::DB_PORT, port_spinbox->value());
 			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
 		}
@@ -245,16 +245,16 @@ public:
 		{
 			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
 			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
-			db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
-			app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());
+			/*db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
+			app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());*/
 		}
 		CATCH_EXCEPTION("DataBaseOptions::load()");
 	}
 private:
 	QLineEdit* col_name_edit;
 	QSpinBox* port_spinbox;
-	MyPathEditor* app_path_dial;
-	MyPathEditor* db_path_dial;
+	/*MyPathEditor* app_path_dial;
+	MyPathEditor* db_path_dial;*/
 };
 
 class NetOptions: public MyOptions
@@ -319,26 +319,31 @@ private:
 	}
 };
 
-class GraphicsOptions: public MyOptions
+class LogAndNoticeOptions: public MyOptions
 {
 public: 
-	GraphicsOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	LogAndNoticeOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 		word_wrap_chb = new QCheckBox("Перенос ОК");
+		show_ok_name_chb = new QCheckBox("Отображать название ОК");
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
+		h_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
+		h_layout->addWidget(show_ok_name_chb, 0, Qt::AlignLeft);
+
+		QHBoxLayout* h_layout2 = new QHBoxLayout;
 		recent_list_sp = new QSpinBox();
 		recent_list_sp->setMaximum(1000);
-		h_layout->addWidget(new QLabel("Длина списка результатов выполнения режима \"Автомат\""));
-		h_layout->addWidget(recent_list_sp);
-		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+		h_layout2->addWidget(new QLabel("Длина списка результатов выполнения режима \"Автомат\""));
+		h_layout2->addWidget(recent_list_sp);
+		h_layout2->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
-		v_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
+		v_layout->addLayout(h_layout2);
 		v_layout->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
@@ -348,25 +353,28 @@ public:
 	{
 		try
 		{
-			op->set(ClientOptions::GR_OK_WORD_WRAP, word_wrap_chb->isChecked());
-			op->set(ClientOptions::GR_CONFIRM_MSG, confirm_msg_chb->isChecked());
-			op->set(ClientOptions::GR_RECENT_LIST_MAX, recent_list_sp->value());
+			op->set(ClientOptions::LN_OK_WORD_WRAP, word_wrap_chb->isChecked());
+			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
+			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
+			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
 		}
-		CATCH_EXCEPTION("GraphicsOptions::save()");
+		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
 	}
 	void load()
 	{
 		try
 		{
-			word_wrap_chb->setChecked(op->get(ClientOptions::GR_OK_WORD_WRAP).toBool());
-			confirm_msg_chb->setChecked(op->get(ClientOptions::GR_CONFIRM_MSG).toBool());
-			recent_list_sp->setValue(op->get(ClientOptions::GR_RECENT_LIST_MAX).toInt());
+			word_wrap_chb->setChecked(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool());
+			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
+			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
+			recent_list_sp->setValue(op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt());
 		}
-		CATCH_EXCEPTION("GraphicsOptions::load()");
+		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
 private:
 	QSpinBox* recent_list_sp;
 	QCheckBox* word_wrap_chb;
+	QCheckBox* show_ok_name_chb;
 	QCheckBox* confirm_msg_chb;
 };
 
@@ -468,7 +476,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	tab_w->addTab(new MainOptions(options),"Основные");
 	tab_w->addTab(new DataBaseOptions(options),"БД");
 	tab_w->addTab(new NetOptions(options), "Сетевые");
-	tab_w->addTab(new GraphicsOptions(options), "Графика");
+	tab_w->addTab(new LogAndNoticeOptions(options), "Журнал и уведомления");
 	tab_w->addTab(new HotkeysOptions(options), "Клавишы быстрого вызова");
 
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");

@@ -17,6 +17,8 @@ public:
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	///Указатель на главное окно приложения
+	QWidget* mainWidget;
 	/**
 	*	\brief Выдает текущий индекс директивы, подлежащей выполнению(выделенной в очереди)
 	*	\param ind_list - список всех подлежащих выполнению джиректив

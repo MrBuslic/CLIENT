@@ -20,7 +20,7 @@ void ArchivePage_ui::setUpDialog()
 	main_tree = new QTreeView(host_widget);
 	main_tree->setModel(main_tree_model);
 	main_tree->setHeaderHidden(true);
-	main_tree->setFont(instruments::firstFont());
+	main_tree->setFont(instruments::mainFont());
 
 	prot_list_model = new QStandardItemModel;
 	sfp_prot_list_model = new ProtSortFilterProxyModel();
@@ -30,7 +30,7 @@ void ArchivePage_ui::setUpDialog()
 
 	prot_list = new QListView(host_widget);
 	prot_list->setModel(sfp_prot_list_model);
-	prot_list->setFont(instruments::firstFont());
+	prot_list->setFont(instruments::mainFont());
 
 
 	QMainWindow* main = new QMainWindow;
@@ -45,9 +45,8 @@ void ArchivePage_ui::setUpDialog()
 	dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	dock->setMinimumWidth(300);
 
-	QWidget* lTitleBar  = dock->titleBarWidget();
 	dock->setTitleBarWidget(new QWidget());
-	delete lTitleBar;
+	dock->titleBarWidget()->hide();
 
 	main->addDockWidget(Qt::LeftDockWidgetArea,dock);
 	pageLayout->addWidget(main);

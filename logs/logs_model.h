@@ -132,7 +132,7 @@ public:
 	*/
 	LogListModel* getProtocolsModel()
 	{
-		return protocolsModel;
+		return &protocolsModel;
 	}
 	/**
 	*	\brief Выдает указатель на модель с сообщениями журнала
@@ -140,7 +140,7 @@ public:
 	*/
 	LogListModel* getLogsModel()
 	{
-		return journalModel;
+		return &journalModel;
 	}
 	/**
 	 *	\brief Инициализация подключения к БД
@@ -246,7 +246,7 @@ public:
 	 */
 	QString getStatusFileName()
 	{
-		return QFileInfo(status_file->fileName()).fileName();
+		return QFileInfo(status_file.fileName()).fileName();
 	}
 	/**
 	 *	\brief Возвращает имя текущего файла журнала
@@ -254,7 +254,7 @@ public:
 	 */
 	QString getLogFileName()
 	{
-		return journalModel->getFileName();
+		return journalModel.getFileName();
 	}
 	/**
 	 *	\brief Возвращает флаг режима работы: false - графический, true - консольный
@@ -295,6 +295,10 @@ public:
 	 */
 	void clientCatcherError(QString err, bool add_to_protocol = true);
 public slots:
+	void showError(QString err_msg)
+	{
+		QMessageBox::critical(0, "В программе возникла ошибка", QString("%1.\nОбратитесь к разработчику!").arg(err_msg));
+	}
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные
@@ -349,10 +353,12 @@ public slots:
 		return col_name;
 	}
 private:
+	QStringList cutMsg(QString str);
+	const int max_prot_rows;
 	///Модель сообщений журнала
-	LogListModel* journalModel;
+	LogListModel journalModel;
 	///Модель сообщений протокола
-	LogListModel* protocolsModel;
+	LogListModel protocolsModel;
 	///Флаг подключения к бае данных
 	bool db_is_connected;
 	///Имя разщдела со списком выбранных фильтров в файле настроек фильтров
@@ -368,7 +374,7 @@ private:
 	///Сокет базы данных
 	QString db_addr;
 	///Объект управления базой данных
-	DBMClass* db;
+	std::shared_ptr<DBMClass> db;
 	///Дата и время запуска
 	QDateTime start_date_time;
 	/**
@@ -378,9 +384,10 @@ private:
 	 *	\param word_num - номер слова
 	 *	\param word - слово
 	 *	\param word_wrap - флаг переноса
+	 *	\param show_name - флаг отображения названия
 	 *	\return Декодированную информацию
 	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap);
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name);
 	/**
 	 *	\brief Создает выходные файлы
 	 */
@@ -388,11 +395,11 @@ private:
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DecodeX4Vector msg_decoding_mask;
 	///Файл с результатами тестовых запусков(консольный режим)
-	QFile* test_file;
+	QFile test_file;
 	//Файл содержащий информацию об изменении состояний устройств
-	QFile* status_file;
+	QFile status_file;
 	///Таймер синхронного сброса сообщений в файл
-	QTimer* timer;
+	QTimer timer;
 	///Настройки режима фильтрации
 	QSettings filters_settings;
 signals:

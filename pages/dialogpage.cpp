@@ -3,7 +3,7 @@
 #include "../additional_thread/execThread.h"
 #include "../delegates/table_for_delegate.h"
 
-DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : base_page(parent), 
+DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), 
 	currentEditCommandFromQueue(-1), alone_command(false)
 {
@@ -156,7 +156,7 @@ void DialogPage::exe_btn_clicked()
 			emit changeButtonsStatus(true);
 			return;
 		}
-		if(op->get(ClientOptions::GR_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
+		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
 		{
 			executed = false;
 			return;
@@ -225,7 +225,7 @@ void DialogPage::exe_btn_clicked()
 				{
 					executed = false;
 					QMessageBox msg(QMessageBox::Critical,"Ошибка исполнения!", "Директива не задана!");
-					msg.setFont(instruments::firstFont());
+					msg.setFont(instruments::mainFont());
 					msg.exec();
 				}
 			}
@@ -508,7 +508,7 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 					ui.setFocusToList();
 
 				if(k_ev->key() == Qt::Key_Left)
-					QMetaObject::invokeMethod(parent(), "setFocusToStackWidget");
+					QMetaObject::invokeMethod(mainWidget, "setFocusToStackWidget");
 
 				return true;
 			}

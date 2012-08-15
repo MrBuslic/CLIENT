@@ -4,20 +4,20 @@
 #include "logs_model.h"
 	
 CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent)
-							: QDialog(parent), common_name(com_name), advCompDial(NULL)
+							: QDialog(parent), common_name(com_name)
 {
 	prot_path = instruments::fullPath(options->get(ClientOptions::PROTOCOLS).toString());
 	log_path = instruments::fullPath(options->get(ClientOptions::LOGS).toString());
 	dv_path = instruments::fullPath(options->get(ClientOptions::DV_STATUS).toString());
 
 	f_info = makeFilePaths(fileName);
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 	model = new QStandardItemModel();
 	
 	view = new QListView();
 	view->setModel(model);
-	view->setFont(instruments::firstFont());
+	view->setFont(instruments::mainFont());
 
 	start_comp_btn = new QPushButton("Сравнить");
 	canсel_btn = new QPushButton("Отмена");
@@ -57,12 +57,7 @@ void CompareDialog::startCompare()
 		else
 		{
 			DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
-		
-			if(advCompDial != NULL)
-				delete advCompDial;
-
-			advCompDial = new AdvancedCompareProtDialog(f_info, r_info,this);
-			advCompDial->showMaximized();
+			AdvancedCompareProtDialog(f_info, r_info, this).showMaximized();
 		}
 	}
 	CATCH_EXCEPTION("CompareDialog::startCompare()");
@@ -90,7 +85,7 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 {
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
 
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 
 	QGroupBox* grb = new QGroupBox("Управление протоколом");
 	QGridLayout* grid_layout = new QGridLayout(grb);
@@ -310,7 +305,7 @@ void ProtocolDialog::renewList(QString str)
 
 ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 {
-	setFont(instruments::firstFont());
+	setFont(instruments::mainFont());
 
 	log_model = new QStandardItemModel();
 	log_sfp_model = new QSortFilterProxyModel();

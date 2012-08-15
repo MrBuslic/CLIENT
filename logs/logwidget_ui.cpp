@@ -7,14 +7,11 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	: QListView(_parent), op(options), sourceModel(model), pause(false)
 {
 	installEventFilter(this);
-	QFont font;
-    font.setPointSize(13);
-    font.setBold(true);
-    font.setFamily(QString::fromUtf8("Consolas"));
-	setFont(font);
+	setFont(instruments::journalFont());
 	setWordWrap(true);
 	setToolTip("Окно сообщений.");
 	setMinimumSize(400, 100);
+	setResizeMode(QListView::Adjust);
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
@@ -46,7 +43,7 @@ void LogView::scrollText()
 {
 	try
 	{
-		if(waitTime.elapsed() < 5000)
+		if(!pause && (waitTime.elapsed() < 5000))
 			scrollToBottom();
 	}
 	CATCH_EXCEPTION("LogView::scrollText()")
@@ -107,7 +104,7 @@ void LogView::setPause(bool _pause)
 	try
 	{
 		pause = _pause;
-		sourceModel->setPause(pause);
+		static_cast<LogListModel*>(sourceModel)->setPause(pause);
 		(pause) ? scrollTimer->stop() : scrollTimer->start();
 	}
 	CATCH_EXCEPTION("LogView::setPause()");
@@ -154,7 +151,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 	clear_btn->setToolTip("Очистить окно сообщений");
 
 	tb = new QTabWidget();
-	tb->setFont(instruments::firstFont());
+	tb->setFont(instruments::mainFont());
 	tb->setToolTip("Смена режима вывода сообщений.");
 	tb->addTab(new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
 	tb->addTab(new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
@@ -267,7 +264,7 @@ Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 	filter_tree = new QTreeWidget(this);
-    filter_tree->setFont(instruments::firstFont());
+    filter_tree->setFont(instruments::mainFont());
     filter_tree->setHeaderHidden(true);
 	filter_tree->setExpandsOnDoubleClick(false);
 	filter_tree->setToolTip("Список фильтров. При двойном нажатии на элемент списка\nвыпадает меню с дополнительной настройкой фильтра.");

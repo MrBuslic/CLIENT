@@ -209,7 +209,8 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
 		return false;
 	}
-	ITCObject::Instance().getAutoExecThread().evaluateFile(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()), eng);
+	QString fileName = QFileInfo(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString())).canonicalFilePath();
+	ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, eng);
 
 	return true;
 }
@@ -310,6 +311,28 @@ QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 	return QScriptValue();
 }
 
+void AutoExecThread::findIncludes(QString program, QString cur_dir)
+{
+	QRegExp rx("\\W*@include[\\t\\s]*\"([а-яА-ЯЁёa-zA-Z0-9_/\\(\\.\\.)]+\\.js)\"\\W");
+	int pos = 0;
+	while ((pos = rx.indexIn(program, pos)) != -1)
+	{
+		QString fileName = QFileInfo(QString("%1/%2").arg(cur_dir).arg(rx.cap(1))).canonicalFilePath();
+
+		if(!QFile::exists(fileName))
+			return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(fileName));
+
+		if(!include_files.contains(fileName))
+		{
+			include_files << fileName;
+			QString inc_program = instruments::readFile(fileName);
+			findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
+			engine->evaluate(inc_program, fileName);
+		}
+		pos += rx.matchedLength();
+	}
+}
+
 void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
 	try
@@ -323,8 +346,9 @@ void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine, bool
 
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
-
-		_engine->evaluate(instruments::readFile(fileName),fileName);
+		QString program = instruments::readFile(fileName);
+		findIncludes(program, getCurPath());
+		_engine->evaluate(program,fileName);
 		if(exception_msg)
 			protocolEngineErrors(_engine);
 		exception_msg = true;
@@ -335,6 +359,7 @@ void AutoExecThread::evaluateFile(QString fileName, QScriptEngine* _engine, bool
 		LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
 
 		setCurPath(previousPath);
+		include_files.clear();
 	}
 	CATCH_EXCEPTION("AutoExecThread::evaluateFile()");
 }
@@ -703,4 +728,28 @@ void AutoExecThread::editorExec()
 {
 	editor_exec = true;
 	SetEvent(ITCObject::Instance().autoThreadExec);
+}
+
+void AutoExecThread::setBreakPoint(QString fileName, int lineNumber, int ignoreCount, QString condition, bool single_shot, bool enabled)
+{
+	BPInfo bpi = BPInfo(fileName, lineNumber, ignoreCount, condition, single_shot, enabled);
+	auto list_itr = std::find_if(bp_list.begin(), bp_list.end(), 
+		[fileName, lineNumber](BPInfo bp)
+		{
+			return ((bp.file_name == fileName) && (bp.line_num == lineNumber));
+		});
+	if(list_itr != bp_list.end())
+		bp_list.replace(list_itr - bp_list.begin(), bpi);
+	else
+		bp_list.push_back(bpi);
+}
+
+void AutoExecThread::removeBreakPoint(QString fileName, int lineNumber)
+{
+	auto list_itr = std::find_if(bp_list.begin(), bp_list.end(), 
+		[fileName, lineNumber](BPInfo bp)
+		{
+			return ((bp.file_name == fileName) && (bp.line_num == lineNumber));
+		});
+	bp_list.removeAt(list_itr - bp_list.begin());
 }

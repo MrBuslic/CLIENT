@@ -120,12 +120,7 @@ class MultiDelegate : public QItemDelegate
 public:
 	///Конструктор класса MultiDelegate
 	MultiDelegate(QObject *parent = 0) : QItemDelegate(parent), paramSingleMode(false), maskMode(false),
-										 paramIndex(0)
-	{
-		data = new QVariantList();
-		static_mask = new QList<ParamMask*>();
-	}
-	~MultiDelegate(){delete data;}
+										 paramIndex(0) {data = std::shared_ptr<QVariantList>(new QVariantList);}
 	///Текущий индекс параметра
 	int i;
 	/**
@@ -203,6 +198,11 @@ public:
 	*	\param row - номер строки в окне ввода матрицы
 	*/
 	void adjustDataLenght(int row);
+	/**
+	*	\brief Задание статичной маски ввода для массива
+	*	\param mask_list - список масок ввода
+	*/
+	void setStaticMask(QList<ParamMask*> mask_list);
 private:
 	/**
 	*	\brief Создание строчного редактора с маской ввода и валидацией
@@ -214,9 +214,9 @@ private:
 	*/
 	static QLineEdit* createLineEditEditor(QWidget* parent, QString input_mask, QString validator, QString toolTip);
 	///Статичная маска ввода для массива
-	QList<ParamMask*>* static_mask;
+	QList<ParamMask*> static_mask;
 	///Массив редактируемых данных
-	QVariantList* data;
+	std::shared_ptr<QVariantList> data;
 	///индекс параметра команды
 	int paramIndex;
 	///Флаг одиночного режима редактирования
@@ -250,11 +250,6 @@ public slots:
 	*	\param index - индекс модели средства отображения
 	*/
 	void setRowMask(QAbstractItemModel* model, const QModelIndex& index);
-	/**
-	*	\brief Задание статичной маски ввода для массива
-	*	\param mask_list - список масок ввода
-	*/
-	void setStaticMask(QList<ParamMask*>* mask_list);
 	/**
 	*	\brief Задание внешнего управляющего параметра
 	*	\param row - номер строки

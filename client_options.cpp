@@ -23,9 +23,10 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(CUR_DIALOG_PATH, "path/dialog");
 	names_map.insert(ROM_LOAD_PATH, "path/load_rom");
 
-	names_map.insert(GR_OK_WORD_WRAP, "graphics/ok_word_wrap");
-	names_map.insert(GR_RECENT_LIST_MAX, "graphics/rec_list_max");
-	names_map.insert(GR_CONFIRM_MSG, "graphics/confirm_msg");
+	names_map.insert(LN_OK_WORD_WRAP, "graphics/ok_word_wrap");
+	names_map.insert(LN_OK_SHOW_NAME, "graphics/ok_show_name");
+	names_map.insert(LN_RECENT_LIST_MAX, "graphics/rec_list_max");
+	names_map.insert(LN_CONFIRM_MSG, "graphics/confirm_msg");
 
 	names_map.insert(SYS_START_IMAGE_DEL, "system/start_image_delay");
 	names_map.insert(SYS_IOK_DEL, "system/run_iok_delay");
@@ -117,8 +118,8 @@ void ClientOptions::updateConfig(bool defaultValues)
 		QString app_path = QCoreApplication::applicationDirPath();
 		make(DB_PORT, 27018);
 		make(DB_COL_NAME, "logs");
-		make(DB_APP_PATH, app_path + "/MongoDB");
-		make(DB_PATH, app_path + "/MongoDB/data/db");
+		make(DB_APP_PATH, QString("%1/%2").arg(getenv("PROGRAMFILES")).arg("MongoDB"));
+		make(DB_PATH,  QString("%1/%2").arg(getenv("PROGRAMFILES")).arg("MongoDB/data/db"));
 		make(DB_NAME, "mkpa");
 
 		make(PROTOCOLS, app_path + "/Архив/Протоколы ИОК");
@@ -129,9 +130,10 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(SECOND_SERVER_IP, "192.168.0.201");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 
-		make(GR_OK_WORD_WRAP, true);
-		make(GR_RECENT_LIST_MAX, 100);
-		make(GR_CONFIRM_MSG, true);
+		make(LN_OK_WORD_WRAP, true);
+		make(LN_OK_SHOW_NAME, true);
+		make(LN_RECENT_LIST_MAX, 100);
+		make(LN_CONFIRM_MSG, true);
 
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);
