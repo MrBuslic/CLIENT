@@ -151,16 +151,16 @@ public:
 	*	\brief Деструктор класса DBStartProcess
 	*	Закрывает процесс
 	*/
-    ~DBStartProcess()
-    {
-        proc.close();
-    }
 
     /**
 	*	\brief Запуск процесса арбитра БД
 	*	Удаляет файл блокировки изменений базы данных
 	*	\return Успешность запуска прроцесса
 	*/
+	void closeProcess()
+	{
+		proc.close();
+	}
     bool startProcess()
     {
         QDir dir(db);
@@ -200,6 +200,11 @@ class DBMClass
 public:
 	///Конструктор класса DBMClass
 	DBMClass(QObject* parent);
+	~DBMClass()
+	{
+		db_proc->closeProcess();
+		arb_proc->closeProcess();
+	}
 	///Список серверов БД (id - ip)
 	typedef QMap<int, QString> srv_id_map;
 	///Функция выставления текущих настроек БД (из файла настроек клиента)

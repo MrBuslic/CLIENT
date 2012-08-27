@@ -6,7 +6,7 @@
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0)
+	confirm_msg(true), increment(0), proc_start_date_time(QDateTime::currentDateTime())
 {
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
@@ -35,7 +35,9 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
+	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(processExecuting(QString)),			  this,				SLOT(currentExecProcess(QString)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					  this,				SLOT(finishComExec(bool)));
+	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(returnToPrevious()),					  this,				SLOT(returnToPreviousEP()));
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				  this,				SLOT(serverError(QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList)),	  this,				SLOT(makeChoiceDlg(QString, QStringList)));
@@ -85,14 +87,17 @@ void AutoPage::startExeProcess()
 {
 	try
 	{
+		ui.setVisibleEPTree(true);
+		
 		emit debugStatusChanged(false);
 
 		ui.disableProcessTimeDelay(ec_ind);
-
+		
 		ITCObject::Instance().setFilePath("");
 	
 		emit changeExeBtnStatus(true);
 		update_timer->start(1000);
+
 		exe_timer->start(processQueue.at(0)->time_delay);
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
@@ -105,7 +110,7 @@ void AutoPage::executionFile()
 		exe_timer->stop();
 		update_timer->stop();
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
-
+		
 		isNormal = true;
 		CProcess prc = *processQueue.at(ec_ind).get();
 		QString filePath = prc.path;
@@ -114,8 +119,12 @@ void AutoPage::executionFile()
 		
 		ITCObject::Instance().setFilePath(filePath);
 
+		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
+
 		QStringList errors = instruments::checkFile(filePath);
 		
+		proc_start_date_time = QDateTime::currentDateTime();
+		LOGSMODEL::Instance().addProtocol("Начало процесса выполнения: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
 		if(!errors.isEmpty())
 		{
 			isNormal = false;
@@ -136,9 +145,11 @@ void AutoPage::finishComExec(bool stopped)
 {
 	try
 	{
+		ui.returnToPreviousEP();
+
 		if(!ITCObject::Instance().getFilePath().isEmpty())
 			makeAutoProtocolFile(ITCObject::Instance().getFilePath());
-	
+
 		if(processQueue.isEmpty())
 			return ui.saveRecentList();
 	
@@ -173,6 +184,7 @@ void AutoPage::finishComExec(bool stopped)
 			executed = false;
 			emit changeExeBtnStatus(false);
 			ui.saveRecentList();
+			ui.setVisibleEPTree(false);
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::finishComExec()");
@@ -196,7 +208,6 @@ void AutoPage::exe_btn_clicked()
 		{
 			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 			ui.closeUserDialogs();
-
 			exe_timer->stop();
 			update_timer->stop();
 			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
@@ -205,6 +216,8 @@ void AutoPage::exe_btn_clicked()
 			emit changeExeBtnStatus(false);
 			return;
 		}
+
+		ui.clearEPTree();
 
 		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
 		{
@@ -255,8 +268,10 @@ void AutoPage::exe_btn_clicked()
 			{
 				ec_ind = 0;
 				increment = 0;
-				add_btn_clicked();
-				update_timer->start(1000);
+				QStringList proc_list = ui.addProcessToQueue(true);
+				for(int i = 0, end = proc_list.count(); i < end; i += 2)
+					makeProcess(proc_list[i], proc_list[i + 1]);
+
 				startExeProcess();
 			}
 			else
@@ -469,15 +484,16 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
+		QString proc_finish_date_time = QDateTime::currentDateTime().toString("HH:mm:ss dd.MM.yyyy");
+		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_date_time);
 		disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
-		QString proc_start_dt = instruments::getCurDT();
+		
 
 		Process* proc  = ui.findProcessByPath(processPath);
 		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
 											   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
-	
 		QDir proc_dir(protocolsPath);
 
 		if(!proc_dir.exists(protocolsPath))
@@ -488,7 +504,8 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 		processName.chop(3);
 		QString prot_res = isNormal ? "Успешно": "Ошибка";
-		QString tmp_str = QString("%1_%2").arg(proc_start_dt).arg(prot_res);
+		QString str_start_dt = proc_start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
+		QString tmp_str = QString("%1_%2").arg(str_start_dt).arg(prot_res);
 		/////////////////////////////////////////////////////////////////////////////////////////////////
 
 		//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
@@ -506,10 +523,11 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 			file.write("\n" + dataListForProtocol.takeFirst().toUtf8());
 
 		file.close();
+
 		/////////////////////////////////////////////////////////////////////////////////////////////////
-		ui.addProtocolToTree(processPath,proc_start_dt,prot_res); 
+		ui.addProtocolToTree(processPath, str_start_dt, prot_res); 
 	
-		makeInputQueryToDB(proc_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
+		makeInputQueryToDB(str_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
 	}
 	CATCH_EXCEPTION("AutoPage::makeAutoProtocolFile()");
 }
@@ -648,6 +666,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 	}
 	CATCH_EXCEPTION("AutoPage::debugFile()");
 }
+
 void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 {
 	try
@@ -656,4 +675,22 @@ void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
 	}
 	CATCH_EXCEPTION("AutoPage::finishChoiceDlg()");
+}
+
+void AutoPage::currentExecProcess(QString name)
+{
+	try
+	{
+		ui.addProcessToEPTree(name);
+	}
+	CATCH_EXCEPTION("AutoPage::currentExecProcess()");
+}
+
+void AutoPage::returnToPreviousEP()
+{
+	try
+	{
+		ui.returnToPreviousEP();
+	}
+	CATCH_EXCEPTION("AutoPage::returnToPreviousEP()");
 }

@@ -16,7 +16,7 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 	
 		bool inc_filter_result = !inc_count;
 
-		foreach(QString filter, inc_filters)
+		foreach(const QString& filter, inc_filters)
 			if(text.contains(filter))
 			{
 				inc_filter_result = true;
@@ -24,7 +24,7 @@ bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
 			}
 
 		bool exc_filter_result = true;
-		foreach(QString filter, exc_filters)
+		foreach(const QString& filter, exc_filters)
 			if(text.contains(filter))
 			{
 				inc_filter_result = false;

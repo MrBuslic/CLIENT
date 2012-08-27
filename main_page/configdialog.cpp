@@ -4,17 +4,19 @@
 #include "../mod_testing/init_dialog.h"
 #include <QScriptEngine>
 #include "../additional_thread/execThread.h"
+#include "../logindialog.h"
 
-ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(parent), ui(this), parentForToastMsg(this)
+ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) 
+	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true)
 {
 	ui.setUpDialog(options);
 	
-	connect(&ITCObject::Instance(),SIGNAL(changemode(bool)),this,SLOT(changeMode(bool)));
-	connect(ui.getSGTestButton(),SIGNAL(clicked()),this,SLOT(initTest()));
-	connect(ui.getEmergencyButton(),SIGNAL(pressed()),this,SLOT(emergency_btn_pressed()));
-	connect(ui.getEmergencyButton(),SIGNAL(released()),this,SLOT(emergency_btn_released()));
-	connect(&ITCObject::Instance(),	SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
-
+	connect(&ITCObject::Instance(),	 SIGNAL(changemode(bool)),				 this, SLOT(changeMode(bool)));
+	connect(ui.getSGTestButton(),	 SIGNAL(clicked()),						 this, SLOT(initTest()));
+	connect(ui.getEmergencyButton(), SIGNAL(pressed()),						 this, SLOT(emergency_btn_pressed()));
+	connect(ui.getEmergencyButton(), SIGNAL(released()),					 this, SLOT(emergency_btn_released()));
+	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
+	
 	if(!QFile::exists(options->path_settings_fname))
 	{
 		QString proc_path = instruments::fullPath(options->get(ClientOptions::PROCESSES).toString());
@@ -23,6 +25,9 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) : QWidget(pa
 		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
 	}
 	ITCObject::Instance().getModulesStatus();
+	login_dialog = new LoginDialog();
+
+	connect(login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
 }
 /*ConfigDialog::~ConfigDialog()
 {
@@ -35,6 +40,20 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 		if (!current)
 			current = previous;
 	
+		if(current->text() == ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
+		{
+			if(askLogin)
+			{
+				if(QDialog::Rejected == login_dialog->exec())
+				{
+					current = previous;
+					QMessageBox::information(0, "Информация", "Доступ к архиву запрещен.");
+				}
+				else
+					emit updateArchiveList();
+			}
+			emit updateArchiveList();
+		}
 		ui.SetPage(current);
 		if(current->text() == ui.getPageName(confdlg_ui::DIALOG_PAGE))
 			emit focusToTree();
@@ -122,7 +141,13 @@ void ConfigDialog::showToastMsg(QString device, QString state)
 	}
 	CATCH_EXCEPTION("ConfigDialog::showToastMsg()");
 }
+
 void ConfigDialog::changeToastMsgParent(QWidget* _parent)
 {
 	parentForToastMsg = (_parent == NULL) ? this : _parent;
+}
+
+void ConfigDialog::changeLoginFlag(bool login_flag)
+{
+	askLogin = login_flag;
 }

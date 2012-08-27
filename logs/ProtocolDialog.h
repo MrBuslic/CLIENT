@@ -229,6 +229,8 @@ private:
 	QString log_path;
 	///Полное имя файла протокола
 	QString prot_path;
+	///Диалоговое окно сравнения двух результатов ИОКов
+	AdvancedCompareProtDialog* advCompDial;
 	///Имя ИОКа(общее имя для всех файлов результатов)
 	QString common_name;
 	///Кнопка отмены сравнения

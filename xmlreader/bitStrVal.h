@@ -19,15 +19,7 @@ public:
 	*/
 	QString getStrVal(int bit_val)
 	{
-		if(count)
-		{
-			QString str = vals.value(bit_val);
-			if(str.isEmpty())
-				str = "Нет описания";
-
-			return QString("%1 = %2(%3)").arg(name.isEmpty() ? "отсутствует название ОК" : name).arg(bit_val).arg(str);
-		}
-		return "";
+		return (count ? vals.value(bit_val) : "");
 	}
 	/**
 	*	\brief Задает значение бита слова

@@ -47,6 +47,7 @@ private:
 	*	\return Текущей номер процесса в очереди
 	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
+	QDateTime proc_start_date_time;
 	///Настройки программы
 	const ClientOptions* op;
 	///Флаг необходимости перезапуска отладчика
@@ -102,6 +103,8 @@ signals:
 	*/
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	void currentExecProcess(QString name);
+	void returnToPreviousEP();
 	/**
 	*	\brief Закрытие диалоговый окон
 	*	 Закрывает окно множественного выбора и окно для ввода данных

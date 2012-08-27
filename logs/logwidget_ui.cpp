@@ -104,7 +104,7 @@ void LogView::setPause(bool _pause)
 	try
 	{
 		pause = _pause;
-		static_cast<LogListModel*>(sourceModel)->setPause(pause);
+		LOGSMODEL::Instance().setPause(pause);
 		(pause) ? scrollTimer->stop() : scrollTimer->start();
 	}
 	CATCH_EXCEPTION("LogView::setPause()");

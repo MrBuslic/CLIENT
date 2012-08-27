@@ -2,6 +2,14 @@
 #include "../common_functions/instruments.h"
 #include "../logs/ProtocolDialog.h"
 
+void ProtocolView::keyPressEvent(QKeyEvent* ev)
+{
+	if(ev->key() == Qt::Key_Delete)
+		emit removeProtocol();
+
+	QListView::keyPressEvent(ev);
+}
+
 ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host)
 {
 
@@ -28,10 +36,9 @@ void ArchivePage_ui::setUpDialog()
 	sfp_prot_list_model->setFilterKeyColumn(0);
     sfp_prot_list_model->setFilterRegExp(".*");
 
-	prot_list = new QListView(host_widget);
+	prot_list = new ProtocolView(host_widget);
 	prot_list->setModel(sfp_prot_list_model);
 	prot_list->setFont(instruments::mainFont());
-
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(prot_list);
@@ -50,8 +57,9 @@ void ArchivePage_ui::setUpDialog()
 
 	main->addDockWidget(Qt::LeftDockWidgetArea,dock);
 	pageLayout->addWidget(main);
-	QObject::connect(main_tree,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
-	QObject::connect(prot_list,SIGNAL(clicked(QModelIndex)),host_widget,SLOT(list_item_clicked(QModelIndex)));
+	QObject::connect(main_tree, SIGNAL(clicked(QModelIndex)), host_widget, SLOT(tree_item_clicked(QModelIndex)));
+	QObject::connect(prot_list, SIGNAL(doubleClicked(QModelIndex)), host_widget, SLOT(list_item_dbl_clicked(QModelIndex)));
+	QObject::connect(prot_list, SIGNAL(removeProtocol()), host_widget, SLOT(removeFile()));
 }
 void ArchivePage_ui::updateFilesTree()
 {
@@ -208,4 +216,14 @@ QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString i
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
 	return NULL;
+}
+
+QModelIndexList ArchivePage_ui::getSelectedProtocolIndex()
+{
+	try
+	{
+		return prot_list->selectionModel()->selectedIndexes();
+	}
+	CATCH_EXCEPTION("ArchivePage_ui::getCurrentProtocolIndex()");
+	return QModelIndexList();
 }

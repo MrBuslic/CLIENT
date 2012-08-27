@@ -5,7 +5,8 @@
 LogListModel::LogListModel(QObject* parent) : QAbstractListModel(parent), max_row_count(1000), \
 	limit_virtual_rows(100), virtual_rows_count(0), all_strs_count(0), pause(false)
 {
-	
+	 str_list = boost::circular_buffer<QString>(max_row_count);
+	 pause_str_list = boost::circular_buffer<QString>(max_row_count);
 }
 void LogListModel::setFileName(QString name)
 {
@@ -18,15 +19,6 @@ void LogListModel::setFileName(QString name)
 		file.open(QIODevice::Append | QIODevice::Text);
 	}
 	CATCH_EXCEPTION("LogListModel::setFileName()");
-}
-void LogListModel::save()
-{
-	try
-	{
-		file.close();
-		file.open(QIODevice::Append | QIODevice::Text);
-	}
-	CATCH_EXCEPTION("LogListModel::save()");
 }
 
 QString LogListModel::getFileName()
@@ -43,27 +35,36 @@ void LogListModel::addStr(QString str)
 		if(!pause)
 			emit layoutAboutToBeChanged();
 
-		if(str_list.count() > max_row_count)
-			str_list.removeFirst();
+		str_list.push_back(tmp_str);
 
 		file.write(QString("%1\n").arg(tmp_str).toUtf8());
 
 		if(++virtual_rows_count == limit_virtual_rows)
 		{
 			virtual_rows_count = 0;
-			save();
+			file.flush();
 		}
-		str_list.append(tmp_str);
-
+		
 		if(!pause)
 			emit layoutChanged();
 	}
 	CATCH_EXCEPTION("LogListModel::addStr()");
 }
 
+void LogListModel::save()
+{
+	try
+	{
+		file.flush();
+	}
+	CATCH_EXCEPTION("LogListModel::save()");
+}
+
 void LogListModel::setMaxRowCount(int max)
 {
 	max_row_count = max;
+	str_list = boost::circular_buffer<QString>(max_row_count);
+	pause_str_list = boost::circular_buffer<QString>(max_row_count);
 }
 
 void LogListModel::setLimitVirtualRows(int limit)
@@ -75,7 +76,7 @@ int LogListModel::rowCount(const QModelIndex& parent) const
 {
 	try
 	{
-		return (pause ? pause_str_list : str_list).count();
+		return (pause ? pause_str_list : str_list).size();
 	}
 	CATCH_EXCEPTION("LogListModel::rowCount()");
 	return 0;
@@ -129,7 +130,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 {
 	DeviceMsgReader device_msg_reader;
 	
-	db  = std::shared_ptr<DBMClass>(new DBMClass(dynamic_cast<QObject*>(this)));
+	db  = new DBMClass(dynamic_cast<QObject*>(this));
 
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_msg.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
@@ -148,7 +149,6 @@ Logs_Model::~Logs_Model()
 
 	if(consoleMode)
 		test_file.close();
-
 };
 void Logs_Model::makeOutPutFiles()
 {
@@ -229,23 +229,12 @@ void Logs_Model::addLog(const QString& value)
 		{
 			QStringList msg_parts = cutMsg(value);
 			int i = 1;
-			protocolsModel.addStr("Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin());
+			journalModel.addStr("Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin());
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
-			{
-				protocolsModel.addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
-				emit protocolsLineAdded(*itr);
-			}
+				journalModel.addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
 		}
 		else
-		{
-			protocolsModel.addStr(value);
-			emit protocolsLineAdded(value);
-		}
-
-
-
-
-		journalModel.addStr(value);
+			journalModel.addStr(value);
 	}
 	CATCH_EXCEPTION("Logs_Model::addLog()");
 }
@@ -287,7 +276,16 @@ void Logs_Model::addLogList(QVariantList message_list)
 			else
 				tmp_str += itr->toString();
 
-			journalModel.addStr(tmp_str);
+			if(tmp_str.count("\n") > max_prot_rows)
+			{
+				QStringList msg_parts = cutMsg(tmp_str);
+				int i = 1;
+				journalModel.addStr("Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin());
+				for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
+					journalModel.addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
+			}
+			else
+				journalModel.addStr(tmp_str);
 		}
 	}
 	CATCH_EXCEPTION("Logs_Model::addLogList()");
@@ -489,10 +487,15 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			key_val = key_val >> (16 - max_val + i->getStartBitNum());
 
 			QString str_val = i->getStrVal(key_val);
-			if(!str_val.isEmpty())
-				ret_str += QString("%1;%2").arg(str_val).arg(word_wrap ? "\n\t" : " ");
-			else
-				ret_str += QString("%1%2").arg(show_name ? QString("%1 = %2;").arg(i->getName()).arg(key_val) : "").arg(word_wrap ? "\n\t" : " ");
+			QString name = i->getName();
+
+			QString tmp_str = QString("%1 = %2(%3)")
+				.arg(name.isEmpty() ? "отсутствует название ОК" : name)
+				.arg(key_val)
+				.arg(str_val.isEmpty() ? "Нет описания" : str_val);
+			if(!(str_val.isEmpty() && !show_name))
+				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(word_wrap ? "\n\t" : " ");
+
 		}
 		ret_str.chop(1);
 
@@ -533,8 +536,15 @@ void Logs_Model::setOptions(ClientOptions* options)
 	try
 	{
 		op = options;
+
+		journalModel.setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
+		journalModel.setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
+		protocolsModel.setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
+		protocolsModel.setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
+
 		makeOutPutFiles();
 		col_name = op->get(ClientOptions::DB_COL_NAME).toString();
+
 		db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
 						op->get(ClientOptions::DB_APP_PATH).toString(), 
 						op->get(ClientOptions::DB_PORT).toInt(),

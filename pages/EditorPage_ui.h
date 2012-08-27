@@ -4,6 +4,7 @@
 #include <Qsci/qscilexercpp.h>
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
+#include <Qsci/qsciprinter.h>
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
 #include "../client_options.h"
@@ -113,6 +114,7 @@ private:
 	QAction *debugAct;
 	///Операция прерывания исполнения файла
 	QAction *stopAct;
+	QAction *printAct;
 	///Гарфический элемент со вкладками графических элементов
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора

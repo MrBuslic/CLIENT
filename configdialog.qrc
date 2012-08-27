@@ -31,5 +31,6 @@
 	<file>images/debug.png</file>
 	<file>images/loading.gif</file>
 	<file>images/stop.png</file>
+	<file>images/print.png</file>
     </qresource>
 </RCC>

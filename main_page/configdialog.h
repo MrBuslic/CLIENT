@@ -3,7 +3,7 @@
 
 #include "confdlg_ui.h"
 #include "../logs/logs_model.h"
-
+#include "../logindialog.h"
 /**
  *!\class ConfigDialog
  *	\brief Главное окно приложения
@@ -25,6 +25,10 @@ public:
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 private	:
+	///Флаг необходимости вывода окна аутентификации оператора
+	bool askLogin;
+	///Диалоговое окно аутентификации оператора в для доступа в Архив
+	LoginDialog* login_dialog;
 	/**
 	 *	\brief Указатель на текущего родителя всплывающих окон
 	 *	 Переключается с текущего окна на окно отладчика.
@@ -73,6 +77,7 @@ signals:
 	*/
 	void hotkeysChanged();
 public slots:
+	void changeLoginFlag(bool login_flag);
 	void showToastMsg(QString device, QString state);
 	/**
 	*	\brief Задание родительского графического объекта всплывающему окну со статусом устройств

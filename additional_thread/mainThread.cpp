@@ -110,13 +110,15 @@ void mainExecThread::run()
 
 		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
-
+		
 		flag = true;
+		bool ev_flag = true;
 		while(flag)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe, INFINITE);
 			mutex.lock();
-
+			ResetEvent(ITCObject::Instance().mainThreadStopExe);
+			ev_flag = true;
 			/*Переключение режимов работы: 
 			 * 1) Ожидание сигналов от сервера
 			 * 2) Подключение к серверу
@@ -136,8 +138,9 @@ void mainExecThread::run()
 						Sleep(event_loop_time_delay);
 						QApplication::processEvents(QEventLoop::EventLoopExec);
 					}
+					ev_flag = false;
 				}
-					break;
+				break;
 				case mth_exe_mode::CONNECT_SERVER:
 				{
 					ask_code=-1;
@@ -275,13 +278,11 @@ void mainExecThread::run()
 				case UPDATE_MODULES_LIST:
 				{
 					ITCObject::Instance().setModules(srv->Modules());
-					SetEvent(ITCObject::Instance().mainThreadStopExe);	
 				}
 				break;
 				case TIME_MARK:
 				{
 					srv_time = srv->time_stamp();
-					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 				break;
 				case NORMAL:
@@ -322,13 +323,13 @@ void mainExecThread::run()
 						if(found1 && found2)
 						{
 							LOGSMODEL::Instance().addProtocol(time + "Директива обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
-							SetEvent(ITCObject::Instance().mainThreadStopExe);
+							ITCObject::Instance().writeRes(1);
 							break;
 						}
 						if(!found1&&!found2)
 						{
 							LOGSMODEL::Instance().addProtocol(time + QString("Директива %1 не найдена. Проверьте конфигурацию серверов").arg(name));
-							SetEvent(ITCObject::Instance().mainThreadStopExe);
+							ITCObject::Instance().writeRes(1);
 							break;
 						}
 						if(logging)
@@ -351,7 +352,6 @@ void mainExecThread::run()
 
 						ITCObject::Instance().writeRes(res);
 					}
-					SetEvent(ITCObject::Instance().mainThreadStopExe);
 				}
 				break;
 				default:
@@ -362,7 +362,11 @@ void mainExecThread::run()
 			}//end switch
 
 			//Переходим на обработку сообщений
-			startEventLoop();
+			if(ev_flag)
+			{
+				startEventLoop();
+				SetEvent(ITCObject::Instance().mainThreadStopExe);
+			}
 			mutex.unlock();
 
 		}//end while

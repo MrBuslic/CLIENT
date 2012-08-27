@@ -67,6 +67,7 @@ private:
 	///Настройки программы
 	const ClientOptions* op;
 public slots:
+	void removeFile();
 	/**
 	*	\brief Обновление списка файлов протоколов ИОК по имени
 	*	\param name - искомая в имени строка
@@ -93,7 +94,7 @@ public slots:
 	*	Вызывает окно с функциями просмотра ИОКа его журнала и состояний устройств
 	*	\param index - элемент списка ИОКов
 	*/
-	void list_item_clicked(const QModelIndex &index);
+	void list_item_dbl_clicked(const QModelIndex &index);
 	/**
 	*	\brief Обработка события нажатия на элемент дерева групп ИОКов
 	*	Выводит список ИОКов для текущей группы

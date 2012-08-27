@@ -5,6 +5,18 @@
 #include "../logs/logs_model.h"
 #include "../client_options.h"
 
+class ProtocolView : public QListView
+{
+	Q_OBJECT
+public:
+	ProtocolView(QWidget* parent = 0) : QListView(parent)
+	{}
+protected:
+	void keyPressEvent(QKeyEvent* ev);
+signals:
+	void removeProtocol();
+};
+
 /**
  *!\class ArchivePage_ui
  *	\brief Реализация интерфейса пользователя страницы архива
@@ -67,11 +79,12 @@ public:
 	{
 		prot_list_model->clear();
 	}
-	QStringList getCurrentProtocols();
 	///Свойство элемента списка ИОКов - внутренний путь
 	enum roles{InPathRole = Qt::UserRole+1};
 	///Свойство элемента дерева групп - тип элемента
 	enum DataTypes {DIR = 0, JSFILE};
+	QStringList getCurrentProtocols();
+	QModelIndexList getSelectedProtocolIndex();
 private:
 	/**
 	*	\brief Поиск в дереве групп элемента по внутреннему пути и имени
@@ -89,7 +102,7 @@ private:
 	*/
 	void createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 	///Список протоколов ИОК текущей группы
-	QListView* prot_list;
+	ProtocolView* prot_list;
 	///Дерево групп ИОКов
 	QTreeView* main_tree;
 	///Модель элементов дерева групп ИОКов

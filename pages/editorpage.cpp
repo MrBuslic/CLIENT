@@ -207,3 +207,19 @@ void EditorPage::finishExec()
 {
 	ui.enableExecAndDebug();
 }
+
+void EditorPage::print()
+{
+	QTextDocument document(ui.getCurrentTextEditor()->text());
+	QPrinter printer;
+	printer.setDocName(ui.getCurrentFileName());
+	
+	QPrintDialog dialog(&printer, this);
+	if (dialog.exec() == QDialog::Accepted)
+		document.print(&printer);
+}
+
+
+
+
+

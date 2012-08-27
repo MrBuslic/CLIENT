@@ -92,6 +92,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(debugAct,	 SIGNAL(triggered()), host_widget, SLOT(debug()));
 	QObject::connect(stopAct,	 SIGNAL(triggered()), host_widget, SLOT(stop()));
 	QObject::connect(findAct,	 SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
+	QObject::connect(printAct,	 SIGNAL(triggered()), host_widget, SLOT(print()));
 
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
@@ -163,6 +164,10 @@ void EditorPage_ui::createActions()
     stopAct->setShortcut(QString("Shift+F5"));
     stopAct->setStatusTip("Прервать исполнение");
 	
+	printAct = new QAction(QIcon(":/images/print.png"), "Печать(Ctrl+P)", main);
+    printAct->setShortcut(QString("Ctrl+P"));
+    printAct->setStatusTip("Печать файла");
+	
 	disableActs();
 }
 void EditorPage_ui::disableActs()
@@ -180,6 +185,7 @@ void EditorPage_ui::disableActs()
 		execAct->setEnabled(false);
 		debugAct->setEnabled(false);
 		stopAct->setEnabled(false);
+		printAct->setEnabled(false);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::disableActs()");
 }
@@ -191,6 +197,7 @@ void EditorPage_ui::createMenus()
 		fileMenu = main->menuBar()->addMenu("Файл");
 		fileMenu->addAction(newAct);
 		fileMenu->addAction(openAct);
+		fileMenu->addAction(printAct);
 		fileMenu->addAction(saveAct);
 		fileMenu->addAction(saveAsAct);
 		fileMenu->addAction(closeAct);
@@ -217,6 +224,7 @@ void EditorPage_ui::createToolBars()
 		fileToolBar = main->addToolBar("Файл");
 		fileToolBar->addAction(newAct);
 		fileToolBar->addAction(openAct);
+		fileToolBar->addAction(printAct);
 		fileToolBar->addAction(saveAct);
 		fileToolBar->addAction(execAct);
 		fileToolBar->addAction(debugAct);
@@ -421,11 +429,13 @@ void EditorPage_ui::create_editor()
 		tmp_editor->setWrapMode(QsciScintilla::WrapWord);
 		tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
 		tmp_editor->setCaretLineVisible(true);
+
 		textEditors.push_back(tmp_editor);
 		filenames.push_back(QString());
 		show_filenames.push_back(QString());
 		cur_editor = textEditors.size()-1;
 	
+		printAct->setEnabled(true);
 		saveAsAct->setEnabled(true);
 		saveAct->setEnabled(true);
 		pasteAct->setEnabled(true);

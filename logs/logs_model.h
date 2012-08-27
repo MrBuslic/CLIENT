@@ -12,7 +12,7 @@
 #include <boost/noncopyable.hpp>
 #include "../common_functions/instruments.h"
 #include "../xmlreader/bitStrVal.h"
-
+#include <boost/circular_buffer.hpp>
 #include "proxy.h"
 #include <bitset>
 #include "../client_options.h"
@@ -39,7 +39,7 @@ public :
 	LogListModel(QObject* parent = 0);
 	~LogListModel()
 	{
-		save();
+		file.flush();
 	}
 	/**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -65,14 +65,14 @@ public :
 	 *	\return Имя файла
 	 */
 	QString getFileName();
-	 /**
-	 *	\brief Сохранение сообщений в файл
-	 */
-	void save();
 	/**
 	 *	\brief Добавление сообщения в модель
 	 */
 	void addStr(QString str);
+	 /**
+	 *	\brief Сохранение сообщений в файл
+	 */
+	void save();
 	/**
 	 *	\brief Задание максимального количества сообщений
 	 */
@@ -95,9 +95,9 @@ private :
 	///Имя файла в который записываются сообщения
 	QFile file;
 	///Список выводимых сообщений
-	QStringList str_list;
+	boost::circular_buffer<QString> str_list;
 	///Список выводимых сообщений во время паузы
-	QStringList pause_str_list;
+	boost::circular_buffer<QString> pause_str_list;
 	///Максимальное количество сообщений
 	int max_row_count;
 	///Максимальное количество виртуальных сообщений
@@ -374,7 +374,7 @@ private:
 	///Сокет базы данных
 	QString db_addr;
 	///Объект управления базой данных
-	std::shared_ptr<DBMClass> db;
+	DBMClass* db;
 	///Дата и время запуска
 	QDateTime start_date_time;
 	/**

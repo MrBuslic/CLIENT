@@ -541,6 +541,10 @@ void DBMClass::reconfigRS(QStringList db_servers)
 	{
 		makeErrorMsg("Ошибка обновления конфигурации БД. "+QString(exp.what()));
 	}
+	catch(...)
+	{
+		makeErrorMsg("Ошибка обновления конфигурации БД. Неизвестная ошибка!");
+	}
 }
 
 void DBMClass::fileDownLoaded(QString fileName)

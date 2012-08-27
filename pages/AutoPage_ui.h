@@ -108,9 +108,10 @@ public:
 	void setUpDialog(const ClientOptions* options);
 	 /**
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
+	 *	\param force - принудительное добавление(не учитывая активность списка ИОК)
 	 *	\return Список добавленных директив
 	 */
-	QStringList addProcessToQueue();
+	QStringList addProcessToQueue(bool force = false);
 	 /**
 	 *	\brief Функция возвращает список полных имен выделенных в списке ИОК процессов 
 	 *	\return Список добавленных процессов
@@ -239,7 +240,12 @@ public:
 	*	\param vals - список значений
 	*/
 	void makeChoiceDlg(QString text, QStringList vals);
+	void addProcessToEPTree(QString name);
+	void returnToPreviousEP();
+	void setVisibleEPTree(bool visible);
+	void clearEPTree();
 private:
+	QStandardItem* curEPparent;
 	///Диалоговое окно множественного выбора
 	QMessageBox* multipleChoceMsg;
 	///Диалоговое окно для ввода данных
@@ -256,6 +262,8 @@ private:
 	QStandardItemModel* recent_list_model;
 	///Модель элементов дерева модулей
     QStandardItemModel* process_tree_model;
+	///Модель элементов дерева модулей
+    QStandardItemModel* exec_process_tree_model;
 	///Модель элементов таблицы очереди процессов
     QStandardItemModel *chosen_model;
 	///Модель выделения элементов списка ИОК
@@ -304,6 +312,8 @@ private:
     void set_chosen_header();
 	///Список результатов выполнения
 	QListView* recent_list;
-	///Список ИОК
+	///Дерево с ИОКами
     QTreeView* process_tree;
+	QTreeView* exec_process_tree;
+	QStandardItem* findInEPTree(const QString& text);
 };	

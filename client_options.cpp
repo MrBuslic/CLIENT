@@ -36,6 +36,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(SYS_WAIT_USER_DEL, "system/wait_user_delay");
 	names_map.insert(SYS_EVENT_LOOP_DEL, "system/event_loop_delay");
 	names_map.insert(SYS_SCROLL_DEL, "system/scroll_delay");
+	names_map.insert(SYS_MAX_VISIBLE_ROWS, "system/max_visible_rows");
 
 	names_map.insert(HK_EXE, "hotkeys/execute");
 	names_map.insert(HK_ADD, "hotkeys/add");
@@ -143,6 +144,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(SYS_WAIT_USER_DEL, 100);
 		make(SYS_EVENT_LOOP_DEL, 10);
 		make(SYS_SCROLL_DEL, 500);
+		make(SYS_MAX_VISIBLE_ROWS, 1000);
 
 		make(HK_EXE, "Ctrl+E");
 		make(HK_DEL, "Ctrl+D");

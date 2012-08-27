@@ -90,6 +90,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
 	emergency_btn = new QPushButton(QIcon(":/images/emergency_pop.png"),"");
 	emergency_btn->setIconSize(QSize(100,100));
+	emergency_btn->setShortcut(QKeySequence("Ctrl+Shift+Del"));
 	
 	emergency_btn->setFont(font3);
 
@@ -110,12 +111,15 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 {
 	try
 	{
+		int row = contentsWidget->row(current);
+			
 		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
 		bp->RemoveWidgetsFromPanel();
 
-		pagesWidget->setCurrentIndex(contentsWidget->row(current));	
+		pagesWidget->setCurrentIndex(row);	
 		bp = static_cast<base_page*>(pagesWidget->currentWidget());
 		bp->AddWidgetsToPanel();
+		contentsWidget->selectionModel()->select(contentsWidget->model()->index(row, 0), QItemSelectionModel::Select);
 	}
 	CATCH_EXCEPTION("confdlg_ui::SetPage()");
 }

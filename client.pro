@@ -58,7 +58,8 @@ HEADERS  = 	AppServer.h \
 			scriptExecutor.h \
 			client_options.h \
 			common_widgets/QtCheckHeaderView.h \
-			xmlreader/bitStrVal.h
+			xmlreader/bitStrVal.h \
+			logindialog.h
 
 SOURCES  = 	main.cpp \
 			comapp1.cpp \

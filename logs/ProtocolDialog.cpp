@@ -4,7 +4,7 @@
 #include "logs_model.h"
 	
 CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent)
-							: QDialog(parent), common_name(com_name)
+							: QDialog(parent), common_name(com_name), advCompDial(NULL)
 {
 	prot_path = instruments::fullPath(options->get(ClientOptions::PROTOCOLS).toString());
 	log_path = instruments::fullPath(options->get(ClientOptions::LOGS).toString());
@@ -57,7 +57,11 @@ void CompareDialog::startCompare()
 		else
 		{
 			DBFileInfo r_info = makeFilePaths(QString("%1_%2.log").arg(common_name).arg(text));
-			AdvancedCompareProtDialog(f_info, r_info, this).showMaximized();
+			if(advCompDial != NULL)
+				delete advCompDial;
+
+			advCompDial = new AdvancedCompareProtDialog(f_info, r_info,this);
+			advCompDial->showMaximized();
 		}
 	}
 	CATCH_EXCEPTION("CompareDialog::startCompare()");

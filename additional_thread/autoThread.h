@@ -102,6 +102,11 @@ public:
 	*/
 	void setDebug(bool _debug){debug = _debug;}
 	/**
+	*	\brief Возврат флага исполнения из редактора
+	*	\return Флаг исполнения из редактора
+	*/
+	bool isEditorExec(){return editor_exec;}
+	/**
 	*	\brief Возврат состояния режима отладки
 	*	\return Флаг отладки
 	*/
@@ -312,6 +317,14 @@ public:
 	{
 		return bp_list;
 	}
+	void setRestartFlag(bool needRestart)
+	{
+		need_restart = needRestart;
+	}
+	bool getRestartFlag()
+	{
+		return need_restart;
+	}
 public slots:
 	/**
 	*	\brief Задание точки останова
@@ -363,6 +376,8 @@ public slots:
 		exception_msg = false;
 	}
 signals:
+	void processExecuting(QString process_name);
+	void returnToPrevious();
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла из редактора
 	*/
@@ -373,6 +388,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	bool need_restart;
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	/**

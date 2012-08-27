@@ -90,9 +90,11 @@ void InDialog::checkValue()
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
-										recent_list_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat)
+										recent_list_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat),
+										curEPparent(0)
 {
 	recent_list_settings.setIniCodec("UTF-8");
+
 }
 
 AutoPage_ui::~AutoPage_ui(void)
@@ -122,6 +124,7 @@ void AutoPage_ui::saveRecentList()
 void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
+
 	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
     host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
@@ -142,7 +145,6 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	process_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	process_tree->setToolTip("Список ИОК с результатами их выполнения.\nДля обновления нажмите специально предназначенную для этого кнопку.");
 
-	
 	recent_list_model = new QStandardItemModel;
 	recent_list = new QListView();
 	recent_list->setModel(recent_list_model);
@@ -192,8 +194,20 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	set_chosen_header();
 	chosen_table->makeHeaderCheckable();
 
-	horizontalLayout_3->addWidget(chosen_table);
+	exec_process_tree_model = new QStandardItemModel();
+	exec_process_tree = new QTreeView(host_widget);
+	exec_process_tree->setModel(exec_process_tree_model);
+	exec_process_tree->setHeaderHidden(true);
+	exec_process_tree->setFont(instruments::mainFont());
+	exec_process_tree->setMinimumSize(QSize(175, 180));
+	exec_process_tree->setToolTip("Имя процесса [кол-во запусков]");
+	exec_process_tree->setSelectionMode(QAbstractItemView::NoSelection);
+	exec_process_tree->hide();
 
+	curEPparent = exec_process_tree_model->invisibleRootItem();
+
+	horizontalLayout_3->addWidget(chosen_table);
+	horizontalLayout_3->addWidget(exec_process_tree);
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
@@ -366,7 +380,6 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 		QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
 															process_tree_model->invisibleRootItem())->index();
 
-		QString hh = tree_ind.data().toString();
 		process_tree->setCurrentIndex(tree_ind);
 		process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
 		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
@@ -425,12 +438,12 @@ QStringList AutoPage_ui::selectedProcessesInTree()
 	return QStringList();
 }
 
-QStringList AutoPage_ui::addProcessToQueue()
+QStringList AutoPage_ui::addProcessToQueue(bool force)
 {
 	try
 	{
 		QStringList processList;
-		if(process_tree->isActiveWindow())
+		if(process_tree->isActiveWindow() || force)
 		{
 			foreach(QModelIndex index, process_tree_selection_model->selectedIndexes())
 			{
@@ -516,8 +529,12 @@ void AutoPage_ui::disableProcessTimeDelay(int row)
 {
 	try
 	{
-		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-			chosen_model->item(row, i)->setEnabled(false);
+		int table_rows = chosen_model->rowCount();
+		if((table_rows > 0) && (row <= (table_rows - 1)))
+		{
+			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+				chosen_model->item(row, i)->setEnabled(false);
+		}
 	}
 	CATCH_EXCEPTION("AutoPage_ui::disableProcessTimeDelay()");
 }
@@ -738,4 +755,69 @@ void AutoPage_ui::closeUserDialogs()
 void AutoPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
 {
 	log_w->makeInteraction(l_widget);
+}
+
+void AutoPage_ui::returnToPreviousEP()
+{
+	///////////////////////////////////////////Тестовая///////////////////////////////////////////
+	QModelIndex rootIndex = exec_process_tree->rootIndex();
+	if(curEPparent->index() != rootIndex)
+	{
+		curEPparent->setBackground(QBrush(QColor(Qt::white)));
+		curEPparent = curEPparent->parent();
+		QModelIndex tmp_index = exec_process_tree_model->indexFromItem(curEPparent);
+		if(tmp_index != rootIndex)
+			curEPparent->setBackground(QBrush(QColor(Qt::green)));
+	}
+	/////////////////////////////////////////////////////////////////////////////////////////////
+}
+
+void AutoPage_ui::addProcessToEPTree(QString name)
+{
+	QStandardItem* item = findInEPTree(name);
+	curEPparent->setBackground(QBrush(QColor(Qt::white)));
+	if(item == NULL)
+	{
+		item = new QStandardItem(name + " [1]");
+		item->setData(1, Qt::UserRole);
+		item->setData(name, InPathRole);
+		item->setFlags(Qt::ItemIsEnabled);
+		curEPparent->appendRow(item);
+	}
+	else
+	{
+		int cur_count = item->data(Qt::UserRole).toInt() + 1;
+		item->setText(QString("%1 [%2]").arg(item->data(InPathRole).toString()).arg(cur_count));
+		item->setData(cur_count, Qt::UserRole);
+	}
+	curEPparent = item;
+	curEPparent->setBackground(QBrush(QColor(Qt::green)));
+	exec_process_tree->setCurrentIndex(item->index());
+}
+
+void AutoPage_ui::setVisibleEPTree(bool visible)
+{
+	chosen_table->setFocus();
+	exec_process_tree->setVisible(visible);
+}
+
+void AutoPage_ui::clearEPTree()
+{
+	exec_process_tree_model->clear();
+	curEPparent = exec_process_tree_model->invisibleRootItem();
+}
+
+QStandardItem* AutoPage_ui::findInEPTree(const QString& text)
+{
+	try
+	{
+		for(int i = 0, end = curEPparent->rowCount(); i < end; ++i)
+		{
+			QStandardItem* child_item = curEPparent->child(i,0);
+			if(!child_item->data(InPathRole).toString().compare(text))
+				return child_item;
+		}
+	}
+	CATCH_EXCEPTION("AutoPage_ui::findInEPTree()");
+	return NULL;
 }

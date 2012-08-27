@@ -71,6 +71,7 @@ void ArchivePage::updateDT(QDateTime startDT, QDateTime endDT)
 {
 	ui.filterProtList(startDT, endDT);
 }
+
 ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_page(parent), ui(this), op(options)
 {
 	ui.setUpDialog();
@@ -94,13 +95,15 @@ void ArchivePage::appendFileToList(QString path,QString fileName)
 
 	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)), fileName);
 }
-void ArchivePage::list_item_clicked(const QModelIndex &index)
+
+void ArchivePage::list_item_dbl_clicked(const QModelIndex &index)
 {
 	QString tmp_str = index.data().toString();
 	QString prot_commnon = ui.getMainTreeCurrentIndex().data().toString();
 	
 	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(), op).exec();
 }
+
 void ArchivePage::tree_item_clicked(const QModelIndex &index)
 {
 	if(index.data(Qt::UserRole).toInt() !=  ArchivePage_ui::JSFILE)
@@ -114,4 +117,14 @@ void ArchivePage::tree_item_clicked(const QModelIndex &index)
 void ArchivePage::renewProtListWithName(QString name)
 {
 	ui.renewProtListWithName(name);
+}
+
+void ArchivePage::removeFile()
+{
+	QModelIndex ind = ui.getMainTreeCurrentIndex();
+	QString prot_commnon = ind.data().toString();
+	foreach(QModelIndex index, ui.getSelectedProtocolIndex())
+		LOGSMODEL::Instance().removeFileFromDB("", QString("%1_%2.log").arg(prot_commnon).arg(index.data().toString()));
+	
+	ui.updateFilesList(prot_commnon, ind.data(ArchivePage_ui::InPathRole).toString());
 }
