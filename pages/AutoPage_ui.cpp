@@ -282,12 +282,13 @@ void AutoPage_ui::load_logs_auto()
 {
 	try
 	{
+		processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
 		rli_list.clear();
 		process_tree_model->clear();
 		updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
 		updateItem->setFlags(Qt::ItemIsEnabled);
 		process_tree_model->invisibleRootItem()->appendRow(updateItem);
-		readDirWithFiles(processpath,process_tree_model->invisibleRootItem());
+		readDirWithFiles(processpath, process_tree_model->invisibleRootItem());
 	}
 	CATCH_EXCEPTION("AutoPage_ui::load_logs_auto()");
 }

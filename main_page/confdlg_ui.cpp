@@ -46,7 +46,6 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
     contentsWidget->setFont(instruments::mainFont());
 
     pagesWidget = new QStackedWidget(host_widget);
-	pagesWidget->setMinimumWidth(300);
 	if(verticalLayout)
 		delete verticalLayout;
 	
@@ -69,7 +68,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);
-	pagesWidget->setMinimumWidth(750);
+	pagesWidget->setMinimumWidth(450);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);

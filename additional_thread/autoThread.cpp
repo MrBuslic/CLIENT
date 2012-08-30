@@ -559,13 +559,21 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
 			return 1;
 		}
-		unsigned int step = 100, wait_time = map.value(k_str) * t;
+		unsigned int step = 50, wait_time = map.value(k_str) * t;
 
 		while((wait_time > 0) && !ITCObject::Instance().getAutoExecThread().getInterruptWaitTime())
 		{
 			QCoreApplication::processEvents();
-			Sleep((wait_time < step) ? wait_time : step);
-			wait_time -= step;
+			if(wait_time < step)
+			{
+				Sleep(wait_time);
+				break;
+			}
+			else
+			{
+				Sleep(step);
+				wait_time -= step;
+			}
 		}
 		ITCObject::Instance().getAutoExecThread().setInterruptWaitTime(false);
 		return 0;

@@ -127,7 +127,7 @@ QStringList instruments::checkFile(const QString& fileName)
 		engine.evaluate(v_in.readAll(), v_file.fileName());
 		QString option = "{devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
 		engine.globalObject().setProperty("my_program",in.readAll());
-		QString program ="JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
+		QString program = "JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 		QScriptValue val = engine.evaluate(program).toString();
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");

@@ -149,11 +149,13 @@ public:
 		prot_path_dial = new MyPathEditor("Протоколы ИОК");
 		logs_path_dial = new MyPathEditor("Журнал и Протокол");
 		db_path_dial = new MyPathEditor("Состояния устройств");
+		proc_path_dial = new MyPathEditor("Процессы (Информационное обеспечение контроля)");
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
 		load_rom_btn = new ROMCBKLoader(QString("\\\\%1/rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
 
 		v_layout->addWidget(directives_path_dial);
+		v_layout->addWidget(proc_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
@@ -171,6 +173,7 @@ public:
 			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
 			op->set(ClientOptions::DV_STATUS, db_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
 		}
 		CATCH_EXCEPTION("MainOptions::save()");
 	}
@@ -182,6 +185,7 @@ public:
 			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
 			db_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -190,6 +194,7 @@ private:
 	MyPathEditor* prot_path_dial;
 	MyPathEditor* logs_path_dial;
 	MyPathEditor* db_path_dial;
+	MyPathEditor* proc_path_dial;
 	ROMCBKLoader* load_rom_btn;
 };
 
