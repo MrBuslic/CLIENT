@@ -196,7 +196,8 @@ void mainExecThread::run()
 						}
 						else
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
-
+						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
+						srv->connect_to_monitor();
 						ITCObject::Instance().setModules(srv->Modules());
 						ITCObject::Instance().setOptModules(srv->Modules());
 						ITCObject::Instance().setDepModules(srv->Modules());
