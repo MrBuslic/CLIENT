@@ -6,6 +6,8 @@
 #include <QtGui>
 #include "logs_model.h"
 
+class MSortFilterProxyModel;
+
 class MyDockWidget : public QDockWidget
 {
 	Q_OBJECT

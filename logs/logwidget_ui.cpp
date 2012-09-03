@@ -1,3 +1,4 @@
+#include "proxy.h"
 #include "logwidget_ui.h"
 #include <QTextStream>
 #include "../common_functions/instruments.h"

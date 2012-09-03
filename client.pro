@@ -100,7 +100,9 @@ SOURCES  = 	main.cpp \
 			../mongodb/client/mongo_client_lib.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
-			common_widgets/rowDDTableView.cpp
+			common_widgets/rowDDTableView.cpp \
+			logs/FilterText.hpp \
+			logs/strtk.hpp 
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

@@ -134,7 +134,6 @@ QStringList instruments::checkFile(const QString& fileName)
 		errors.removeFirst();
 		v_file.close();
 		file.close();
-
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
@@ -156,8 +155,7 @@ void instruments::make_JSDescription()
 		arr.setProperty(2, QString("-d=%1/doc/out)").arg(app_path));
 		arr.setProperty(3, app_path + "/doc/Операторы");
 
-		QObject* io = new IO();
-		QScriptValue objectValue = engine.newQObject(io);
+		QScriptValue objectValue = engine.newQObject(&IO());
 		objectValue.setProperty("encoding","UTF-8");
 
 		engine.globalObject().setProperty("arguments", arr);
@@ -344,25 +342,25 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 
 		QPushButton* acceptButton = new QPushButton("Да");
 		QPushButton* rejectButton = new QPushButton("Нет");
-		QDialog* msgBox = new QDialog;
+		QDialog msgBox;
 		QHBoxLayout* h_layout = new QHBoxLayout;
 		h_layout->addWidget(acceptButton);
 		h_layout->addWidget(rejectButton);
-		QVBoxLayout* v_layout = new QVBoxLayout(msgBox);
+		QVBoxLayout* v_layout = new QVBoxLayout(&msgBox);
 		QLabel* label = new QLabel(text);
 		label->setAlignment(Qt::AlignHCenter);
 		v_layout->addWidget(label);
 		v_layout->addLayout(h_layout);
 		v_layout->addWidget(check);
-		QObject::connect(acceptButton, SIGNAL(clicked()), msgBox, SLOT(accept()));
-		QObject::connect(rejectButton, SIGNAL(clicked()), msgBox, SLOT(reject()));
+		QObject::connect(acceptButton, SIGNAL(clicked()), &msgBox, SLOT(accept()));
+		QObject::connect(rejectButton, SIGNAL(clicked()), &msgBox, SLOT(reject()));
 		if(!tested)
 		{
 			QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
 			return false;
 		}
-		msgBox->setFont(instruments::mainFont());
-		int dialog_state = msgBox->exec();
+		msgBox.setFont(instruments::mainFont());
+		int dialog_state = msgBox.exec();
 		confirm_msg = (check->checkState() == Qt::Unchecked);
 		return (dialog_state == QDialog::Accepted);
 	}
@@ -426,7 +424,7 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
 		QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
 		effect->setBlurRadius(10);
 		effect->setColor(Qt::white);
-		effect->setOffset(0,0);
+		effect->setOffset(0, 0);
 		return effect;
 	}
 	CATCH_EXCEPTION("instruments::getMyCurrentIP()");

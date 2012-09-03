@@ -13,7 +13,7 @@
 #include "../common_functions/instruments.h"
 #include "../xmlreader/bitStrVal.h"
 #include <boost/circular_buffer.hpp>
-#include "proxy.h"
+
 #include <bitset>
 #include "../client_options.h"
 

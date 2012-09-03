@@ -4,6 +4,9 @@
 #include <QSortFilterProxyModel>
 #include <QtCore>
 
+#include <memory>
+
+class FilterText;
 /**
  *!\class MSortFilterProxyModel
  * \brief Модель сортировки и фильтрации элементов списка сообщений
@@ -17,7 +20,8 @@ public:
 	 * \brief Конструктор класса MSortFilterProxyModel
 	 *	\param parent - объект-родитель
 	 */
-	MSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
+	MSortFilterProxyModel(QObject* parent = NULL);
+	~MSortFilterProxyModel();
 public slots:
 	/**
 	 * \brief Добавление нового фильтра
@@ -44,6 +48,7 @@ protected:
 	 */
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
+	std::auto_ptr<FilterText> ft;
 	//Список включающих фильтров
 	QStringList inc_filters;
 	//Список исключающих фильтров

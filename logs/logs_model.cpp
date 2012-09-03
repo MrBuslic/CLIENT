@@ -438,24 +438,6 @@ void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
 	CATCH_EXCEPTION("Logs_Model::removeFilterFromSettings()");
 }
 
-/*void Logs_Model::clearLogs()
-{
-	try
-	{
-		journalModel->clearData();
-	}
-	CATCH_EXCEPTION("Logs_Model::clearLogs()");
-}
-
-void Logs_Model::clearProtocols()
-{
-	try
-	{
-		protocolsModel->clearData();
-	}
-	CATCH_EXCEPTION("Logs_Model::clearProtocols()");
-}*/
-
 void Logs_Model::setPause(bool pause)
 {
 	try

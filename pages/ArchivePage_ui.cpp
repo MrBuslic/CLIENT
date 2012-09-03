@@ -1,3 +1,4 @@
+#include "../logs/proxy.h"
 #include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
 #include "../logs/ProtocolDialog.h"

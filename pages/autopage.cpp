@@ -121,8 +121,8 @@ void AutoPage::executionFile()
 
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
-		QStringList errors = instruments::checkFile(filePath);
-		
+		//QStringList errors = instruments::checkFile(filePath);
+		QStringList errors;
 		proc_start_date_time = QDateTime::currentDateTime();
 		LOGSMODEL::Instance().addProtocol("Начало процесса выполнения: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
 		if(!errors.isEmpty())
@@ -634,7 +634,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			QList<BPInfo> bp_list =	ITCObject::Instance().getAutoExecThread().getBreakPoints();
 			foreach(BPInfo bp, bp_list)
 			{
-				QMetaObject::invokeMethod(&deb, "setBPDataToList", Qt::QueuedConnection, 
+				QMetaObject::invokeMethod(&deb, "setBPDataToList", Qt::DirectConnection, 
 					Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
 					Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
 				);

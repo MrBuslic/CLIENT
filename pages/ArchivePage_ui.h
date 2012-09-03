@@ -5,6 +5,8 @@
 #include "../logs/logs_model.h"
 #include "../client_options.h"
 
+class ProtSortFilterProxyModel;
+
 class ProtocolView : public QListView
 {
 	Q_OBJECT
