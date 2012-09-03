@@ -16,17 +16,40 @@
 typedef boost::unordered_multimap<std::string, std::vector<int> > FILTER_MAP;
 typedef strtk::std_string::tokenizer<strtk::multiple_char_delimiter_predicate> tokenizer;
 
+class Locker
+{
+public:
+	explicit Locker(LPCRITICAL_SECTION section)
+	{
+		lk = section;
+		EnterCriticalSection(lk);
+	}
+	~Locker()
+	{
+		LeaveCriticalSection(lk);
+	}
+private:
+	LPCRITICAL_SECTION lk;
+};
+
 class FilterText
 {
 public:
 	FilterText(const std::vector<std::string>& includes, const std::vector<std::string>& excludes) : cache(100), delim(",:; \"\'\n")
 	{
+		InitializeCriticalSection(&section);
 		//Формируем словарь фильтров
 		FormHashForVector(includes, hash_filters);
 		FormHashForVector(excludes, excl_hash_filters);
 	}
-	FilterText() : cache(100), delim(",:; \"\'\n"){}
-
+	FilterText() : cache(100), delim(",:; \"\'\n")
+	{
+		InitializeCriticalSection(&this->section);
+	}
+	~FilterText()
+	{
+		DeleteCriticalSection(&this->section);
+	}
 	bool operator () (const std::string& str) const
 	{
 		tokenizer::type tok(str, strtk::multiple_char_delimiter_predicate(delim));
@@ -126,6 +149,7 @@ private:
 		tokenizer::type tok(filter, strtk::multiple_char_delimiter_predicate(delim));
 		tokenizer::type::iterator itr = tok.begin();
 		
+		Locker(&this->section);
 		FILTER_MAP::iterator hash_ref = h_filters->insert(FILTER_MAP::value_type(itr.as_string(), std::vector<int>()));
 
 		std::transform(++itr, tok.end(), std::back_inserter(hash_ref->second), 
@@ -185,7 +209,10 @@ private:
 								});
 
 		if(res != ht.end())
+		{
+			Locker(&this->section);
 			ht.erase(res);
+		}
 	}
 private:
 	mutable FILTER_MAP hash_filters;
@@ -193,5 +220,6 @@ private:
 
 	mutable std::vector<int> cache;
 	const std::string delim;
+	mutable CRITICAL_SECTION section;
 };
 #endif
