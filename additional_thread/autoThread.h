@@ -438,7 +438,7 @@ private:
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
 	///Настройки хранения переменных
-	QSettings* vars_settings;
+	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
 	QMap<QString,QStringList> indicators;
 	/**

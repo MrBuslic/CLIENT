@@ -130,8 +130,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 {
 	DeviceMsgReader device_msg_reader;
 	
-	db  = new DBMClass(dynamic_cast<QObject*>(this));
-
+	db = std::shared_ptr<DBMClass>(new DBMClass);
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_map.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 

@@ -19,6 +19,16 @@ signals:
 	void removeProtocol();
 };
 
+class ArchiveMainSFPModel : public QSortFilterProxyModel
+{
+	Q_OBJECT
+public:
+	ArchiveMainSFPModel(QWidget* parent = 0) : QSortFilterProxyModel(parent)
+	{}
+protected:
+	bool lessThan(const QModelIndex &left, const QModelIndex &right ) const;
+};
+
 /**
  *!\class ArchivePage_ui
  *	\brief Реализация интерфейса пользователя страницы архива
@@ -121,8 +131,9 @@ private:
 	/**
 	*	\brief Добавление списка групп дерева
 	*	\param path_list - список групп
+	*	\param in_path - внутренний путь
 	*/
-	void appendPathToTree(QStringList path_list);
+	void appendPathToTree(QStringList path_list, QString in_path);
 	///Главное окно
 	QWidget* host_widget;
 };

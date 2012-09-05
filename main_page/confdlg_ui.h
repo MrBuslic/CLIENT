@@ -5,6 +5,17 @@
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
 
+
+class MyListWidget : public QListWidget
+{
+public:
+	MyListWidget(QWidget* parent = 0) : QListWidget(parent)
+	{}
+protected:
+	void mousePressEvent(QMouseEvent* ev);
+	void keyPressEvent(QKeyEvent* ev);
+};
+
 /**
  *!\class confdlg_ui
  *	\brief Реализация интерфейса пользователя главного окна
@@ -37,7 +48,7 @@ public:
 	 *	\param text - имя страницы пользовательского интерфейса
 	 *	\return Индекс страницы
 	 */
-	int findPageIndex(const QString& text);
+	int findPageIndex(pages page_type);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -100,13 +111,18 @@ public:
 	 *	\brief Перевод в активное состояние списока выбора режима
 	 */
 	void setFocusToStackWidget();
-	/**
-	 *	\brief Возвращает имя текущей страницы
-	 */
-	QString getPageName(pages page_ind) const; 
 private:
-	///Список индексов страниц и их имен
-	QMap<int, QString> pages_names;
+	ClientOptions* op;
+	///Кнопа аварийной остановки
+	QPushButton* emergency_btn;
+	///Указатель на главное окно приложения
+	QWidget* host_widget;
+	///Список режимов
+	MyListWidget *contentsWidget;
+	///Стэк иконок режимов
+    QStackedWidget *pagesWidget;
+	///Схема графических элементов страницы
+	QVBoxLayout* verticalLayout;
 	///Окно состояний устройств
 	Status_Group* s_gr;
 	/**
@@ -121,7 +137,7 @@ private:
 	 *	\param icon - строчный идентификатор ресурса (qrc) содержащего соответствующую пиктограмму
 	 */
 	template <class T>
-	void AddPage(const QString& name, const QString& icon, ClientOptions* options)
+	void AddPage(const QString& name, const QString& icon, ClientOptions* options, int page_type)
 	{
 		T* page = new T(options, host_widget);
 
@@ -129,20 +145,8 @@ private:
 		QListWidgetItem *configButton = new QListWidgetItem(contentsWidget);
 		configButton->setIcon(QIcon(icon));
 		configButton->setText(name);
+		configButton->setData(Qt::UserRole, page_type);
 		configButton->setTextAlignment(Qt::AlignHCenter);
 		configButton->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
-
 	}
-private:
-	ClientOptions* op;
-	///Кнопа аварийной остановки
-	QPushButton* emergency_btn;
-	///Указатель на главное окно приложения
-	QWidget* host_widget;
-	///Список режимов
-	QListWidget *contentsWidget;
-	///Стэк иконок режимов
-    QStackedWidget *pagesWidget;
-	///Схема графических элементов страницы
-	QVBoxLayout* verticalLayout;
 };

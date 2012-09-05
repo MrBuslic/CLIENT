@@ -148,19 +148,18 @@ public:
 		app_path(instruments::fullPath(mongo_path)) {}
 
 	/**
-	*	\brief Деструктор класса DBStartProcess
-	*	Закрывает процесс
-	*/
-
-    /**
-	*	\brief Запуск процесса арбитра БД
-	*	Удаляет файл блокировки изменений базы данных
-	*	\return Успешность запуска прроцесса
+	*	\brief Закрытие процесса БД
+	*	
 	*/
 	void closeProcess()
 	{
 		proc.close();
-	}
+	} 
+	/**
+	*	\brief Запуск процесса БД
+	*	Удаляет файл блокировки изменений базы данных
+	*	\return Успешность запуска прроцесса
+	*/
     bool startProcess()
     {
         QDir dir(db);
@@ -199,15 +198,19 @@ class DBMClass
 {
 public:
 	///Конструктор класса DBMClass
-	DBMClass(QObject* parent);
-	~DBMClass()
-	{
-		db_proc->closeProcess();
-		arb_proc->closeProcess();
-	}
+	DBMClass(QObject* parent = 0);
+	~DBMClass();
 	///Список серверов БД (id - ip)
 	typedef QMap<int, QString> srv_id_map;
-	///Функция выставления текущих настроек БД (из файла настроек клиента)
+	/**
+	 *	\brief Функция выставления текущих настроек БД (из файла настроек клиента)
+	 *	\param _db_path - имя репликационной группы
+	 *	\param mongo_app - имя БД
+	 *	\param port - порт
+	 *	\param protocolPath - путь к файлу протоколу ИОК
+	 *	\param log_path - путь к файлу журналу
+	 *	\param dv_path - путь к файлу состояний устройств
+	 */
 	void setOptions(QString _db_path, QString mongo_app, int port, QString protocolPath, QString log_path, QString dv_path);
 	/**
 	 *	\brief Подключение к БД

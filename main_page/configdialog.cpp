@@ -25,9 +25,6 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
 	}
 	ITCObject::Instance().getModulesStatus();
-	login_dialog = new LoginDialog();
-
-	connect(login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
 }
 /*ConfigDialog::~ConfigDialog()
 {
@@ -39,33 +36,31 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	{
 		if (!current)
 			current = previous;
-	
-		if(current->text() == ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
+		int cur_page = current->data(Qt::UserRole).toInt();
+		if(cur_page == confdlg_ui::ARCHIVE_PAGE)
 		{
-			if(askLogin)
+			///Диалоговое окно аутентификации оператора в для доступа в Архив
+			LoginDialog login_dialog;			
+			connect(&login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
+			if(askLogin && (QDialog::Rejected == login_dialog.exec()))
 			{
-				if(QDialog::Rejected == login_dialog->exec())
-				{
-					current = previous;
-					QMessageBox::information(0, "Информация", "Доступ к архиву запрещен.");
-				}
-				else
-					emit updateArchiveList();
+				current = previous;
+				cur_page = current->data(Qt::UserRole).toInt();
+				QMessageBox::information(0, "Информация", "Доступ к архиву запрещен.");
+
 			}
-			emit updateArchiveList();
+			disconnect(&login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
 		}
+
 		ui.SetPage(current);
-		if(current->text() == ui.getPageName(confdlg_ui::DIALOG_PAGE))
-			emit focusToTree();
+		switch(cur_page)
+		{
+			case confdlg_ui::DIALOG_PAGE:  emit focusToTree();		 break;
+			case confdlg_ui::AUTO_PAGE:	   emit updateTree();		 break;
+			case confdlg_ui::ARCHIVE_PAGE: emit updateArchiveList(); break;
+			case confdlg_ui::OPTIONS_PAGE: emit updateOptions();	 break;
 
-		if(current->text() == ui.getPageName(confdlg_ui::AUTO_PAGE))
-			emit updateTree();
-
-		if(current->text() == ui.getPageName(confdlg_ui::ARCHIVE_PAGE))
-			emit updateArchiveList();
-
-		if(current->text() == ui.getPageName(confdlg_ui::OPTIONS_PAGE))
-			emit updateOptions();
+		}
 	}
 	CATCH_EXCEPTION("ConfigDialog::changePage()");
 }
@@ -78,6 +73,7 @@ void ConfigDialog::changeMode(bool isAM)
 		if(!isAM)
 		{
 			emit retBtnStatus(true);
+			emit fromAMMode();
 			instruments::changeModeMsg("Переход в диалоговый режим");
 		}
 		ui.setAutoPageEnable(isAM);

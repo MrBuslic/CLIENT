@@ -3,6 +3,17 @@
 #include "../common_functions/instruments.h"
 #include "../logs/ProtocolDialog.h"
 
+
+bool ArchiveMainSFPModel::lessThan(const QModelIndex &left, const QModelIndex &right ) const
+{
+	bool left_is_dir = left.data(Qt::UserRole).toInt() == ArchivePage_ui::DIR;
+	bool right_is_dir = right.data(Qt::UserRole).toInt() == ArchivePage_ui::DIR;
+	if(left_is_dir && right_is_dir || (!left_is_dir && !right_is_dir))
+		return (left.data(Qt::DisplayRole).toString().compare(right.data(Qt::DisplayRole).toString(), Qt::CaseInsensitive) > 0);
+	else
+		return (!left_is_dir && right_is_dir);
+}
+
 void ProtocolView::keyPressEvent(QKeyEvent* ev)
 {
 	if(ev->key() == Qt::Key_Delete)
@@ -24,10 +35,11 @@ void ArchivePage_ui::setUpDialog()
 	//Главная "схема страницы"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 
-
 	main_tree_model = new QStandardItemModel;
+	ArchiveMainSFPModel* main_sort_model = new ArchiveMainSFPModel;
+	main_sort_model->setSourceModel(main_tree_model);
 	main_tree = new QTreeView(host_widget);
-	main_tree->setModel(main_tree_model);
+	main_tree->setModel(main_sort_model);
 	main_tree->setHeaderHidden(true);
 	main_tree->setFont(instruments::mainFont());
 
@@ -76,7 +88,9 @@ void ArchivePage_ui::updateFilesTree()
 			QStringList path_list;
 			if(!f_info.internalPath.isEmpty())
 				path_list = f_info.internalPath.split('/');
-			appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)));
+			
+			in_path = path_list.join("/");
+			appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)), in_path);
 		}
 		if(!name.isEmpty())
 		{
@@ -89,12 +103,13 @@ void ArchivePage_ui::updateFilesTree()
 				updateFilesList(item->text(), in_path);
 			}
 		}
+		main_tree->sortByColumn(0);
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::updateFilesTree()");
 }
-void ArchivePage_ui::appendPathToTree(QStringList path_list)
+void ArchivePage_ui::appendPathToTree(QStringList path_list, QString in_path)
 {
-	createTreeProcessInternalPath(path_list, main_tree_model->invisibleRootItem(), path_list.join("/"));
+	createTreeProcessInternalPath(path_list, main_tree_model->invisibleRootItem(), in_path);
 }
 void ArchivePage_ui::appendFileToList(QString in_path, QString fileName)
 {
@@ -128,19 +143,16 @@ void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QSt
 	try
 	{
 		QString itemName = internalPath.takeFirst();
-		for(int i = 0; i < parentItem->rowCount(); ++i)
+		for(int i = 0, end = parentItem->rowCount(); i < end; ++i)
 		{
-			QStandardItem* item = parentItem->child(i,0);
+			QStandardItem* item = parentItem->child(i, 0);
 			if((item->text() == itemName))
 				return (internalPath.count()) ?	createTreeProcessInternalPath(internalPath, item, in_path) : void(); 
 		}
 	
 		QStandardItem* item = new QStandardItem(itemName);
 		item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-		if((parentItem ==  main_tree_model->invisibleRootItem()) && in_path.contains('/'))
-			parentItem->setChild(0,item);
-		else
-			parentItem->appendRow(item);
+		parentItem->appendRow(item);
 
 
 		if(internalPath.isEmpty())
@@ -148,7 +160,7 @@ void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QSt
 		
 			item->setData(JSFILE, Qt::UserRole);
 			item->setIcon(QIcon(":/images/jsfile.png"));
-			item->setData(in_path.contains('/') ? in_path.left(in_path.lastIndexOf('/')) : "", InPathRole);
+			item->setData(in_path, InPathRole);
 		}
 		else
 		{

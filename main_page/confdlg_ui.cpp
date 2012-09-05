@@ -8,27 +8,45 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/execThread.h"
 
+void MyListWidget::mousePressEvent(QMouseEvent* ev)
+{
+	QListWidgetItem* cur_item = itemAt(ev->pos());
+	if(cur_item)
+	{
+		if(cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE)
+		{
+			int row = selectionModel()->selectedRows()[0].row();
+			return emit currentItemChanged(cur_item, item(row));
+		}
+	}
+	QListWidget::mousePressEvent(ev);
+}
+
+void MyListWidget::keyPressEvent(QKeyEvent* ev)
+{
+	int key = ev->key();
+	if((key == Qt::Key_Down) ||(key == Qt::Key_Up))
+	{
+		int row = selectionModel()->selectedRows()[0].row();
+		QListWidgetItem* cur_item = 0;
+
+		if((key == Qt::Key_Down) && (row < model()->rowCount()))
+			cur_item = item(row + 1);
+		else if((key == Qt::Key_Up) && (row > 0))
+			cur_item = item(row - 1);
+
+		if(cur_item && cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE)
+			return emit currentItemChanged(cur_item, item(row));
+	}
+	QListWidget::keyPressEvent(ev);
+}
+
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
 {
-	pages_names.insert(AUTO_PAGE, "Автомат");
-	pages_names.insert(DIALOG_PAGE, "Диалог");
-	pages_names.insert(ARCHIVE_PAGE, "Архив");
-	pages_names.insert(EDITOR_PAGE, "Редактор");
-	pages_names.insert(OPTIONS_PAGE, "Настройки");
 }
 
 confdlg_ui::~confdlg_ui()
 {
-}
-
-QString confdlg_ui::getPageName(pages page_ind) const
-{
-	try
-	{
-		return pages_names[page_ind];
-	}
-	CATCH_EXCEPTION("confdlg_ui::getPageName()");
-	return "";
 }
 
 void confdlg_ui::setUpDialog(ClientOptions* options)
@@ -36,7 +54,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	op = options;
     host_widget->setFont(instruments::mainFont());
 
-	contentsWidget = new QListWidget(host_widget);
+	contentsWidget = new MyListWidget(host_widget);
 
 	contentsWidget->setViewMode(QListView::IconMode);
     contentsWidget->setIconSize(QSize(96, 84));
@@ -58,13 +76,13 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	
 	QObject::connect(&MKPASTATE::Instance(),SIGNAL(modelReset()),s_gr,SLOT(updateTreeColumnSize()));
 
-	verticalLayout->addWidget(s_gr,0,Qt::AlignTop);
+	verticalLayout->addWidget(s_gr, 0, Qt::AlignTop);
 	
-	AddPage<AutoPage>	(getPageName(confdlg_ui::AUTO_PAGE),	":/images/auto.PNG",	op);
-	AddPage<DialogPage>	(getPageName(confdlg_ui::DIALOG_PAGE),	":/images/dialog.PNG",	op);
-	AddPage<ArchivePage>(getPageName(confdlg_ui::ARCHIVE_PAGE), ":/images/archive.PNG", op);
-	AddPage<EditorPage>	(getPageName(confdlg_ui::EDITOR_PAGE),	":/images/editor.PNG",	op);
-	AddPage<OptionsPage>(getPageName(confdlg_ui::OPTIONS_PAGE),	":/images/options.png", op);
+	AddPage<AutoPage>	("Автомат",	":/images/auto.PNG",	op, AUTO_PAGE);
+	AddPage<DialogPage>	("Диалог",	":/images/dialog.PNG",	op, DIALOG_PAGE);
+	AddPage<ArchivePage>("Архив", ":/images/archive.PNG", op, ARCHIVE_PAGE);
+	AddPage<EditorPage>	("Редактор",	":/images/editor.PNG",	op, EDITOR_PAGE);
+	AddPage<OptionsPage>("Настройки",	":/images/options.png", op, OPTIONS_PAGE);
 
 	QMainWindow* main = new QMainWindow;
 	main->setCentralWidget(pagesWidget);
@@ -101,7 +119,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
-	QObject::connect(contentsWidget,SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
+	QObject::connect(contentsWidget, SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
@@ -111,14 +129,13 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 	try
 	{
 		int row = contentsWidget->row(current);
-			
+		current->setSelected(true);
 		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
 		bp->RemoveWidgetsFromPanel();
 
 		pagesWidget->setCurrentIndex(row);	
 		bp = static_cast<base_page*>(pagesWidget->currentWidget());
 		bp->AddWidgetsToPanel();
-		contentsWidget->selectionModel()->select(contentsWidget->model()->index(row, 0), QItemSelectionModel::Select);
 	}
 	CATCH_EXCEPTION("confdlg_ui::SetPage()");
 }
@@ -138,12 +155,12 @@ QPushButton* confdlg_ui::getEmergencyButton()
 	return emergency_btn;
 }
 
-int confdlg_ui::findPageIndex(const QString& text)
+int confdlg_ui::findPageIndex(pages page_type)
 {
 	try
 	{
 		for(int i = 0, end = contentsWidget->count(); i < end; ++i)
-			if(contentsWidget->item(i)->text() == text)
+			if(contentsWidget->item(i)->data(Qt::UserRole).toInt() == page_type)
 				return i;
 	}
 	CATCH_EXCEPTION("confdlg_ui::findPageIndex()");
@@ -155,7 +172,7 @@ void confdlg_ui::goToPage(pages page_ind)
 {	
 	try
 	{
-		contentsWidget->setCurrentRow(findPageIndex(getPageName(page_ind)));
+		contentsWidget->setCurrentRow(findPageIndex(page_ind));
 	}
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
 }
@@ -164,7 +181,7 @@ void confdlg_ui::setAutoPageEnable(bool enabled)
 {
 	try
 	{
-		contentsWidget->item(findPageIndex(getPageName(confdlg_ui::AUTO_PAGE)))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
+		contentsWidget->item(findPageIndex(AUTO_PAGE))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
 	}
 	CATCH_EXCEPTION("confdlg_ui::setAutoPageEnable()");
 }

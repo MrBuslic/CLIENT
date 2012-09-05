@@ -61,15 +61,6 @@ public:
         setWindowFlags(Qt::SplashScreen);
         setModal(true);
     }
-    void setUsername(QString username)
-    {
-        editUsername->setText(username);
-        editPassword->setFocus();
-    }
-    void setPassword(QString password)
-    {
-        editPassword->setText(password);
-    }
 signals:
     void rememberPassword(bool remember_password);
 public slots:

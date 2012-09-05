@@ -81,14 +81,19 @@ void LogCopyThread::setOutPaths(QString _prot_path, QString _log_path, QString _
 }
 
 
-DBMClass::DBMClass(QObject* parent):
-	mainObject(parent),
-	local(false)
+DBMClass::DBMClass(QObject* parent) : local(false), mainObject(parent)
 {
-	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString,QString)),	parent,	SIGNAL(updateFilesList(QString,QString)));
-	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString,QString)),	parent, SLOT(removeFileFromDB(QString, QString)));
-
 	db_global_ip = instruments::getMyCurrentIP();
+	QObject::connect(&lc_th, SIGNAL(fileDownloadFinished(QString, QString)), parent, SIGNAL(updateFilesList(QString, QString)));
+	QObject::connect(&lc_th, SIGNAL(fileDownloadError(QString, QString)),	 parent, SLOT(removeFileFromDB(QString, QString)));
+}
+
+DBMClass::~DBMClass()
+{
+	//Завершает процессы БД
+	//db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
+	db_proc->closeProcess();
+	arb_proc->closeProcess();
 }
 
 DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
@@ -590,4 +595,3 @@ void DBMClass::createArbiter(QStringList& servers)
 		makeErrorMsg("НЕИЗВЕСТНАЯ ОШИБКА! в функции DBMClass::createArbiter()");
 	}
 }
-

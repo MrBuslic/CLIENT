@@ -59,7 +59,9 @@ HEADERS  = 	AppServer.h \
 			client_options.h \
 			common_widgets/QtCheckHeaderView.h \
 			xmlreader/bitStrVal.h \
-			logindialog.h
+			logindialog.h \
+			logs/FilterText.hpp \
+			logs/strtk.hpp 
 
 SOURCES  = 	main.cpp \
 			comapp1.cpp \
@@ -100,9 +102,7 @@ SOURCES  = 	main.cpp \
 			../mongodb/client/mongo_client_lib.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
-			common_widgets/rowDDTableView.cpp \
-			logs/FilterText.hpp \
-			logs/strtk.hpp 
+			common_widgets/rowDDTableView.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../QScintilla/Qt4

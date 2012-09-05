@@ -16,7 +16,7 @@
  *!\class InDialog
  *	\brief Диалоговое окно для ввода данных с проверкой вводимого значения
  */
-class InDialog : public QWidget
+class InDialog : public QDialog
 {
 	Q_OBJECT
 public:
@@ -245,6 +245,7 @@ public:
 	void setVisibleEPTree(bool visible);
 	void clearEPTree();
 private:
+	QStandardItem* rootItemEPTree;
 	QStandardItem* curEPparent;
 	///Диалоговое окно множественного выбора
 	QMessageBox* multipleChoceMsg;

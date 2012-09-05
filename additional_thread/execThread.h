@@ -241,7 +241,7 @@ public:
 	 *	\param _show_values - отображаемые значения параметров
   	 *	\param _logging - флаг протоколирования
 	 */
-	void readStructure(QString& _name,QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging);
+	void readStructure(QString& _name, QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла

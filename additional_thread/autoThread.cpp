@@ -19,7 +19,8 @@ void AutoExecThread::run()
 		returnFromDialog = false;
 		exception_msg = true;
 		user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
-		engine = new QScriptEngine();
+		QScriptEngine start_engine;
+		engine = &start_engine;
 
 		//Заполнение таблицы локальных операторов
 		fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
@@ -54,7 +55,7 @@ void AutoExecThread::run()
 		////////////////////////////////////////////////////////////////////////
 	
 		//Чтение значений сохраненных переменных
-		vars_settings = new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat);
+		vars_settings = std::shared_ptr<QSettings>(new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat));
 
 		time_map.insert("мс",	1);
 		time_map.insert("с",	1000);
@@ -83,6 +84,7 @@ void AutoExecThread::run()
 				editor_exec = false;
 				emit finishEditorExec();
 			}
+			local_engine.abortEvaluation();
 		}
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
@@ -141,17 +143,27 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 		QString name = params.property("name").toString();
 		QString head = params.property("head").toString();
 
+		QStringList tmp_list = head.split(",");
+		QList<int> ret_par_indexes;
+		for(int i = 0, end = tmp_list.count(); i < end; ++i)
+			if(tmp_list[i].contains("&"))
+				ret_par_indexes.push_back(i);
+
+		
 		int params_count = ctx->argumentCount();
-		int need_params = (head.contains("()")) ? 0 : head.split(",").count();
+		int need_params = (head.contains("()")) ? 0 : tmp_list.count();
 		QVariantList values;
 		QStringList show_values;
 
 		//Чтение аргументов функции
 		////////////////////////////////////////////////////////////////////////
-		for(int i = 0, end = ctx->argumentCount(); i < end; ++i)
+		for(int i = 0, end = params_count; i < end; ++i)
 		{
 			QVariant val = ctx->argument(i).toVariant();
-			values << val;
+			if(ret_par_indexes.contains(i))
+				values << QVariant();
+			else
+				values << val;
 			show_values << instruments::QVariantToString(val, true);
 		}
 		////////////////////////////////////////////////////////////////////////
@@ -162,16 +174,23 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 			errorToProtocol(params_count, need_params, name);
 			return 1;
 		}
+		
 		QVariant res = instruments::exe_com(name, head, values, show_values, true);
+		if(params_count != values.count())
+			LOGSMODEL::Instance().addProtocol("Привет с того света, DCOM нас кинул!");
+		else
+		{
 
-
+			foreach(int ind, ret_par_indexes)
+				ctx->thisObject().setProperty(ctx->argument(ind).toString(), instruments::QVariantToScriptValue(values[ind], eng));
+		}
 		return res.toInt();
 	}
 	CATCH_EXCEPTION("AutoExecThread::execFunction()");
 	return 1;
 }
 
-void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng,QString name,QString header,QScriptEngine::FunctionSignature fs,const QScriptValue::PropertyFlags &flags)
+void AutoExecThread::connectFunctionToEngine(QScriptEngine* eng, QString name, QString header, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags)
 {
 	try
 	{

@@ -4,6 +4,7 @@
 #include "confdlg_ui.h"
 #include "../logs/logs_model.h"
 #include "../logindialog.h"
+
 /**
  *!\class ConfigDialog
  *	\brief Главное окно приложения
@@ -27,8 +28,6 @@ public:
 private	:
 	///Флаг необходимости вывода окна аутентификации оператора
 	bool askLogin;
-	///Диалоговое окно аутентификации оператора в для доступа в Архив
-	LoginDialog* login_dialog;
 	/**
 	 *	\brief Указатель на текущего родителя всплывающих окон
 	 *	 Переключается с текущего окна на окно отладчика.
@@ -38,6 +37,7 @@ private	:
 protected:
 	void closeEvent(QCloseEvent *event);
 signals:
+	void fromAMMode();
 	/*
 	* \brief Сигнал закрытия диалоговых окон: ввода данных и множественного выбора
 	*/

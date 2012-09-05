@@ -154,8 +154,9 @@ void instruments::make_JSDescription()
 		arr.setProperty(1, QString("-t=%1templates/jsdoc").arg(path));
 		arr.setProperty(2, QString("-d=%1/doc/out)").arg(app_path));
 		arr.setProperty(3, app_path + "/doc/Операторы");
-
-		QScriptValue objectValue = engine.newQObject(&IO());
+		
+		IO obj;
+		QScriptValue objectValue = engine.newQObject(&obj);
 		objectValue.setProperty("encoding","UTF-8");
 
 		engine.globalObject().setProperty("arguments", arr);
@@ -253,13 +254,13 @@ QString instruments::readFile(const QString& fileName)
 	CATCH_EXCEPTION("instruments::readFile()");
 	return "";
 }
-QVariant instruments::exe_com(const QString& name, const QString& head, const QVariantList& values, const QStringList& show_values, bool logging) 
+QVariant instruments::exe_com(const QString& name, const QString& head, QVariantList& values, const QStringList& show_values, bool logging) 
 {	
 	try
 	{
 		ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
 		ITCObject::Instance().getMainExecThread()->exe();
-
+		ITCObject::Instance().readStructure(QString(), QString(), values, QStringList(), logging);
 		return ITCObject::Instance().readRes();
 	}
 	CATCH_EXCEPTION("instruments::exe_com()");

@@ -4,10 +4,11 @@
 #include "../delegates/table_for_delegate.h"
 
 DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
-	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), 
+	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), from_am(false),
 	currentEditCommandFromQueue(-1), alone_command(false)
 {
 	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
+	connect(parent, SIGNAL(fromAMMode()), this ,SLOT(setAmMModeFlag()));
 	installEventFilter(this);
 
 	ui.setUpDialog(options);
@@ -133,6 +134,8 @@ void DialogPage::finishComExec()
 		executed = false;
 		emit changeExeBtnStatus(false);
 		emit changeButtonsStatus(true);
+		if(from_am)
+			emit retBtnStatus(true);
 	}
 	CATCH_EXCEPTION("DialogPage::finishComExec()");
 }
@@ -141,6 +144,9 @@ void DialogPage::exe_btn_clicked()
 {	
 	try
 	{
+		if(from_am)
+			emit retBtnStatus(false);
+
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
 		QList<int> checked_rows;
@@ -154,6 +160,8 @@ void DialogPage::exe_btn_clicked()
 			ui.setCommandEnable(ec_ind);
 			emit changeExeBtnStatus(false);
 			emit changeButtonsStatus(true);
+			if(from_am)
+				emit retBtnStatus(true);
 			return;
 		}
 		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
@@ -421,6 +429,7 @@ void DialogPage::return_btn_clicked()
 			SetEvent(ITCObject::Instance().serverErrorEvent);
 			SetEvent(ITCObject::Instance().backToAM);
 		}
+		from_am = false;
 		emit retBtnStatus(false);
 	}
 	CATCH_EXCEPTION("DialogPage::return_btn_clicked()");

@@ -17,6 +17,7 @@ public:
 protected:
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	bool from_am;
 	///Указатель на главное окно приложения
 	QWidget* mainWidget;
 	/**
@@ -68,6 +69,10 @@ signals:
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
+	void setAmMModeFlag()
+	{
+		from_am = true;
+	}
 	/**
 	*	\brief Снятие подсветки команды из очереди
 	*/

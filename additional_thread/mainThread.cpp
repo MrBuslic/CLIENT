@@ -197,7 +197,12 @@ void mainExecThread::run()
 						else
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
-						srv->connect_to_monitor();
+
+						flag = srv->connect_to_monitor();
+						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+						if(!flag)
+							break;
+
 						ITCObject::Instance().setModules(srv->Modules());
 						ITCObject::Instance().setOptModules(srv->Modules());
 						ITCObject::Instance().setDepModules(srv->Modules());
@@ -352,6 +357,8 @@ void mainExecThread::run()
 							instruments::makeProtocolMessage(QString("%1%2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
 
 						ITCObject::Instance().writeRes(res);
+						QString dd = instruments::variantListToString(values);
+						ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
 					}
 				}
 				break;

@@ -29,8 +29,12 @@ void MyToastMsg::startShow(QString device,QString state)
 	{
 		opacity = 1.0;
 		label->setText("Устройство: "+device+"\nCостояние: "+state);
-		int x = QApplication::desktop()->width()/2 - label->width()/2;
-		move(QPoint(x, 0));
+		QRect frect = frameGeometry();
+		frect.moveCenter(QDesktopWidget().availableGeometry().center());
+		move(frect.topLeft());
+
+		/*int x = QApplication::desktop()->width()/2 - label->width()/2;
+		move(QPoint(x, 0));*/
 		show();
 		updateTimer->start(50);
 	}

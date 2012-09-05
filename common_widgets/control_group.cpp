@@ -79,6 +79,7 @@ control_group::control_group(QWidget *parent, const ClientOptions* options): con
 	connect(parent,SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
 	connect(parent->parent(),SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
 }	
+
 void control_group::updateHotKeys()
 {
 	try

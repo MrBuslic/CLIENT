@@ -4,7 +4,7 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
-InDialog::InDialog(QWidget *parent): QWidget(parent)
+InDialog::InDialog(QWidget *parent): QDialog(parent)
 {
 	setWindowTitle("Ввод значения переменной");
 	setWindowFlags(Qt::SubWindow);
@@ -33,7 +33,7 @@ void InDialog::finish()
 		ITCObject::Instance().writeRes(value_field->text());
 
 		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
-		close();
+		accept();
 	}
 	CATCH_EXCEPTION("InDialog::finish()");
 }
@@ -54,7 +54,7 @@ void InDialog::start(QString text, QString _name, QString _reg_limit)
 		discr_lab->setText(text);
 		name = _name;
 		reg_limit = _reg_limit;
-		show();
+		exec();
 	}
 	CATCH_EXCEPTION("InDialog::start()");
 }
@@ -204,7 +204,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	exec_process_tree->setSelectionMode(QAbstractItemView::NoSelection);
 	exec_process_tree->hide();
 
-	curEPparent = exec_process_tree_model->invisibleRootItem();
+	clearEPTree();
 
 	horizontalLayout_3->addWidget(chosen_table);
 	horizontalLayout_3->addWidget(exec_process_tree);
@@ -285,7 +285,7 @@ void AutoPage_ui::load_logs_auto()
 		processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
 		rli_list.clear();
 		process_tree_model->clear();
-		updateItem = new QStandardItem(QIcon(":images/refresh.jpeg"),"Обновить список");
+		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
 		updateItem->setFlags(Qt::ItemIsEnabled);
 		process_tree_model->invisibleRootItem()->appendRow(updateItem);
 		readDirWithFiles(processpath, process_tree_model->invisibleRootItem());
@@ -735,7 +735,7 @@ void AutoPage_ui::makeChoiceDlg(QString text, QStringList vals)
 			multipleChoceMsg->addButton(btn,QMessageBox::AcceptRole);
 
 		}
-		multipleChoceMsg->show();
+		multipleChoceMsg->exec();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::makeChoiceDlg()");
 }
@@ -760,40 +760,44 @@ void AutoPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
 
 void AutoPage_ui::returnToPreviousEP()
 {
-	///////////////////////////////////////////Тестовая///////////////////////////////////////////
-	QModelIndex rootIndex = exec_process_tree->rootIndex();
-	if(curEPparent->index() != rootIndex)
+	try
 	{
-		curEPparent->setBackground(QBrush(QColor(Qt::white)));
-		curEPparent = curEPparent->parent();
-		QModelIndex tmp_index = exec_process_tree_model->indexFromItem(curEPparent);
-		if(tmp_index != rootIndex)
-			curEPparent->setBackground(QBrush(QColor(Qt::green)));
+		if(curEPparent != rootItemEPTree)
+		{
+			curEPparent->setBackground(QBrush(QColor(Qt::white)));
+			curEPparent = curEPparent->parent();
+			if(curEPparent != rootItemEPTree)
+				curEPparent->setBackground(QBrush(QColor(Qt::green)));
+		}
 	}
-	/////////////////////////////////////////////////////////////////////////////////////////////
+	CATCH_EXCEPTION("AutoPage_ui::returnToPreviousEP()");
 }
 
 void AutoPage_ui::addProcessToEPTree(QString name)
 {
-	QStandardItem* item = findInEPTree(name);
-	curEPparent->setBackground(QBrush(QColor(Qt::white)));
-	if(item == NULL)
+	try
 	{
-		item = new QStandardItem(name + " [1]");
-		item->setData(1, Qt::UserRole);
-		item->setData(name, InPathRole);
-		item->setFlags(Qt::ItemIsEnabled);
-		curEPparent->appendRow(item);
+		QStandardItem* item = findInEPTree(name);
+		if(curEPparent != rootItemEPTree)
+			curEPparent->setBackground(QBrush(QColor(Qt::white)));
+		if(item == NULL)
+		{
+			item = new QStandardItem(name + " [1]");
+			item->setData(1, Qt::UserRole);
+			item->setData(name, InPathRole);
+			item->setFlags(Qt::ItemIsEnabled);
+			curEPparent->appendRow(item);
+		}
+		else
+		{
+			int cur_count = item->data(Qt::UserRole).toInt() + 1;
+			item->setText(QString("%1 [%2]").arg(item->data(InPathRole).toString()).arg(cur_count));
+			item->setData(cur_count, Qt::UserRole);
+		}
+		curEPparent = item;
+		curEPparent->setBackground(QBrush(QColor(Qt::green)));
 	}
-	else
-	{
-		int cur_count = item->data(Qt::UserRole).toInt() + 1;
-		item->setText(QString("%1 [%2]").arg(item->data(InPathRole).toString()).arg(cur_count));
-		item->setData(cur_count, Qt::UserRole);
-	}
-	curEPparent = item;
-	curEPparent->setBackground(QBrush(QColor(Qt::green)));
-	exec_process_tree->setCurrentIndex(item->index());
+	CATCH_EXCEPTION("AutoPage_ui::addProcessToEPTree()");
 }
 
 void AutoPage_ui::setVisibleEPTree(bool visible)
@@ -805,7 +809,10 @@ void AutoPage_ui::setVisibleEPTree(bool visible)
 void AutoPage_ui::clearEPTree()
 {
 	exec_process_tree_model->clear();
-	curEPparent = exec_process_tree_model->invisibleRootItem();
+
+	rootItemEPTree = new QStandardItem("Процессы");
+	exec_process_tree_model->invisibleRootItem()->setChild(0, rootItemEPTree);
+	curEPparent = rootItemEPTree;
 }
 
 QStandardItem* AutoPage_ui::findInEPTree(const QString& text)

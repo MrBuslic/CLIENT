@@ -121,8 +121,8 @@ void AutoPage::executionFile()
 
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
-		//QStringList errors = instruments::checkFile(filePath);
-		QStringList errors;
+		QStringList errors = instruments::checkFile(filePath);
+		
 		proc_start_date_time = QDateTime::currentDateTime();
 		LOGSMODEL::Instance().addProtocol("Начало процесса выполнения: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
 		if(!errors.isEmpty())
