@@ -40,6 +40,7 @@ public :
 	~LogListModel()
 	{
 		file.flush();
+		file.close();
 	}
 	/**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию

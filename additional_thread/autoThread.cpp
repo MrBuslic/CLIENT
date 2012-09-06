@@ -532,17 +532,22 @@ QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 		}
 
 		QString fname = ctx->argument(0).toString();
+		if(!fname.contains(":"))
+			fname = QString("%1/%2").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(fname);
 
 		QFile file(fname);
 		QDir file_dir = QFileInfo(file).absoluteDir();
+		QString str = file.exists() ? "\r\n" : "";
 		if(!file_dir.exists())
 			file_dir.mkpath(file_dir.path());
-		if(!file.open(QIODevice::WriteOnly))
+
+		if(!file.open(QIODevice::Append | QIODevice::Text))
 		{
 			LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
 			return 1;
 		}
-		file.write(ctx->argument(1).toString().toAscii());
+		str += ctx->argument(1).toString();
+		file.write(str.toLocal8Bit());
 		file.close();
 		return 0;
 	}
