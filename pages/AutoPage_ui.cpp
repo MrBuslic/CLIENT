@@ -769,6 +769,7 @@ void AutoPage_ui::returnToPreviousEP()
 			if(curEPparent != rootItemEPTree)
 				curEPparent->setBackground(QBrush(QColor(Qt::green)));
 		}
+		exec_process_tree->expandAll();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::returnToPreviousEP()");
 }
@@ -796,6 +797,7 @@ void AutoPage_ui::addProcessToEPTree(QString name)
 		}
 		curEPparent = item;
 		curEPparent->setBackground(QBrush(QColor(Qt::green)));
+		exec_process_tree->expandAll();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::addProcessToEPTree()");
 }
