@@ -47,7 +47,7 @@ public:
 	 *	\brief Исполнение директив
 	 *
 	 */
-	void exe();
+	void exe(bool unblockGUI = false);
 	/**
 	 *	\brief Завершение потока
 	 *
@@ -87,6 +87,7 @@ public:
 	 */
 	void reset_srv(Servers srv_num);
 private:
+	bool unblock_gui;
 	boost::shared_ptr<slotObject> slot_obj;
 	///Выборанное пользователем дальнейшее действие при отсутствии подключения к серверу
 	int ask_code;

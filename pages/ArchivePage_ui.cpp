@@ -220,7 +220,7 @@ QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString i
 	{
 		if(item->data(InPathRole).toString() == in_path && item->text() == name)
 			return item;
-		for(int i = 0, end = item->rowCount(); i < item->rowCount(); ++i)
+		for(int i = 0, end = item->rowCount(); i < end; ++i)
 		{
 			QStandardItem* tmp_item = findProtocolInTree(item->child(i,0), in_path, name);
 			if(tmp_item != NULL)

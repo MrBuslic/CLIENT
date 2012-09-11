@@ -7,8 +7,8 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), from_am(false),
 	currentEditCommandFromQueue(-1), alone_command(false)
 {
-	connect(parent,SIGNAL(focusToTree()),this,SLOT(focusToTree()));
-	connect(parent, SIGNAL(fromAMMode()), this ,SLOT(setAmMModeFlag()));
+	connect(parent, SIGNAL(focusToTree()), this, SLOT(focusToTree()));
+	connect(parent, SIGNAL(fromAMMode()),  this, SLOT(setAmMModeFlag()));
 	installEventFilter(this);
 
 	ui.setUpDialog(options);
@@ -460,13 +460,13 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 				ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
 
 			currentEditCommandFromQueue = row;
-			ui.chosen_table_item_doubleclicked(commandQueue.at(index.row()));
+			ui.chosen_table_item_doubleclicked(commandQueue[row]);
 			ui.highlightChosenEditingCommand(row, true);
 		}
 	}
 	CATCH_EXCEPTION("DialogPage::table_item_doubleclicked()");
 }
-void DialogPage::commandDataChange(QAbstractItemModel* model,const QModelIndex& index)
+void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex& index)
 {
 	try
 	{

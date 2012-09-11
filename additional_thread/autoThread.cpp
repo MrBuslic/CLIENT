@@ -175,7 +175,7 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 			return 1;
 		}
 		
-		QVariant res = instruments::exe_com(name, head, values, show_values, true);
+		QVariant res = instruments::exe_com(name, head, values, show_values, true, true);
 		if(params_count != values.count())
 			LOGSMODEL::Instance().addProtocol("Привет с того света, DCOM нас кинул!");
 		else
@@ -657,7 +657,7 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		foreach(QString name,ctx->argument(0).toVariant().toStringList())
 		{
 			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getVarValue(name), eng);
-			eng->globalObject().setProperty(name, sc_val);
+			ctx->parentContext()->activationObject().setProperty(name, sc_val);
 			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -692,7 +692,7 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 
 		foreach(QString name, ctx->argument(0).toVariant().toStringList())
 		{
-			QScriptValue sc_val = ctx->thisObject().property(name);
+			QScriptValue sc_val = ctx->parentContext()->activationObject().property(name);
 			if(!sc_val.isValid())
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else

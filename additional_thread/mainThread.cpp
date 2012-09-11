@@ -357,9 +357,9 @@ void mainExecThread::run()
 							instruments::makeProtocolMessage(QString("%1%2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
 
 						ITCObject::Instance().writeRes(res);
-						QString dd = instruments::variantListToString(values);
 						ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
 					}
+					unblock_gui = false;
 				}
 				break;
 				default:
@@ -409,13 +409,23 @@ void mainExecThread::startEventLoop()
 	CATCH_EXCEPTION("mainExecThread::startEventLoop()");
 }
 
-void mainExecThread::exe()
+void mainExecThread::exe(bool unblockGUI)
 {
 	try
 	{
 		ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::NORMAL);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
-		WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
+		if(unblockGUI)
+		{
+			unblock_gui = unblockGUI;
+			while(unblock_gui)
+			{
+				QApplication::processEvents();
+				Sleep(50);
+			}
+		}
+		else
+			WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 	}
 	CATCH_EXCEPTION("mainExecThread::exe()");
 }

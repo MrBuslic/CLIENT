@@ -42,7 +42,8 @@ void LogListModel::addStr(QString str)
 		if(++virtual_rows_count == limit_virtual_rows)
 		{
 			virtual_rows_count = 0;
-			file.flush();
+			file.close();
+			file.open(QIODevice::Append | QIODevice::Text);
 		}
 		
 		if(!pause)
@@ -55,7 +56,8 @@ void LogListModel::save()
 {
 	try
 	{
-		file.flush();
+		file.close();
+		file.open(QIODevice::Append | QIODevice::Text);
 	}
 	CATCH_EXCEPTION("LogListModel::save()");
 }

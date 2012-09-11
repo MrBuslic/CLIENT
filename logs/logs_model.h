@@ -39,7 +39,6 @@ public :
 	LogListModel(QObject* parent = 0);
 	~LogListModel()
 	{
-		file.flush();
 		file.close();
 	}
 	/**

@@ -254,12 +254,12 @@ QString instruments::readFile(const QString& fileName)
 	CATCH_EXCEPTION("instruments::readFile()");
 	return "";
 }
-QVariant instruments::exe_com(const QString& name, const QString& head, QVariantList& values, const QStringList& show_values, bool logging) 
+QVariant instruments::exe_com(const QString& name, const QString& head, QVariantList& values, const QStringList& show_values, bool logging, bool unblock_gui) 
 {	
 	try
 	{
 		ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
-		ITCObject::Instance().getMainExecThread()->exe();
+		ITCObject::Instance().getMainExecThread()->exe(unblock_gui);
 		ITCObject::Instance().readStructure(QString(), QString(), values, QStringList(), logging);
 		return ITCObject::Instance().readRes();
 	}

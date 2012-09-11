@@ -124,7 +124,7 @@ void AutoPage::executionFile()
 		QStringList errors = instruments::checkFile(filePath);
 		
 		proc_start_date_time = QDateTime::currentDateTime();
-		LOGSMODEL::Instance().addProtocol("Начало процесса выполнения: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
+		LOGSMODEL::Instance().addProtocol("Начало выполнения процесса управления: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
 		if(!errors.isEmpty())
 		{
 			isNormal = false;

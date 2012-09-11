@@ -88,7 +88,7 @@ namespace instruments{
  	*	\param logging - флаг протоколирования
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(const QString& name, const QString& head, QVariantList& values=QVariantList(),const QStringList& show_values=QStringList(), bool logging=false);
+	QVariant exe_com(const QString& name, const QString& head, QVariantList& values=QVariantList(),const QStringList& show_values=QStringList(), bool logging = false, bool unblock_gui = false);
 	/**
 	*	\brief Проверка параметров директивы
 	*	\param params - список параметров
