@@ -388,6 +388,7 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
 	bool need_restart;
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;

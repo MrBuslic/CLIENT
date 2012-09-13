@@ -181,6 +181,7 @@ private:
 	 */
 	bool doFind(QString text, bool from_start = false);
 public:
+	void changeTab();
 	/**
 	*	\brief Показ меню поиска и замены
 	*/

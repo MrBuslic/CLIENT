@@ -33,6 +33,7 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	void changeTab();
 	void print();
 	/**
 	*	\brief Завершение исполнения командного файла

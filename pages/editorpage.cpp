@@ -219,7 +219,7 @@ void EditorPage::print()
 		document.print(&printer);
 }
 
-
-
-
-
+void EditorPage::changeTab()
+{
+	ui.changeTab();
+}

@@ -207,26 +207,16 @@ signals:
 	*	\param new_filter - имя фильтра
 	*	\param state - состояние фильтра
 	*/
-	void addFilter(QString new_filter,bool state);
-	/**
-	*	\brief Сигнал добавления фильтра в файл настроек
-	*	\param new_filter - имя фильтра
-	*	\param state - состояние фильтра
-	*/
-	//void addFilterToSettings(QString new_filter,bool state);
+	void addFilter(QString new_filter, bool state);
 	/**
 	*	\brief Сигнал удаления фильтра
 	*	\param del_filter - имя фильтра
+	*	\param state - состояние фильтра
 	*/
-	void removeFilter(QString del_filter);
+	void removeFilter(QString del_filter, bool state);
 	/**
 	*	\brief Сигнал удаления фильтра из файла настроек
 	*	\param del_filter - имя фильтра
-	*/
-	//void removeFilterFromSettings(QString del_filter);
-	/**
-	*	\brief Высталения режима автоматической прокрутки сообщений
-	*	\param _scroll - флаг состояния
 	*/
 	void changeScroll(bool scroll);
 public slots: 
@@ -264,7 +254,7 @@ public slots:
 	*/
 	void removeFilterItem(QString name);
 	/**
-	*	\brief Функция добавления введенного в поле фильтра напрямую
+	*	\brief Функция добавления введенного оператором фильтра
 	*	Вызывается по изменению введенных данных и не добавляется в дерево и файл настроек
 	*	\param text - имя фильтра
 	*/
@@ -311,6 +301,7 @@ public:
 	///Конструктор класса LogWindow
 	LogWindow(const ClientOptions* options, QWidget *_parent = 0);
 	void makeInteraction(Log_Widget* l_widget);
+	void setShortcutContext(Qt::ShortcutContext context);
 private:
 	///Флаг текущего состояния отображдения сообщений
 	bool pause;

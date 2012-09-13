@@ -583,11 +583,11 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
 			return 1;
 		}
-		unsigned int step = 50, wait_time = map.value(k_str) * t;
+		unsigned int step = 49, wait_time = map.value(k_str) * t;
 
 		while((wait_time > 0) && !ITCObject::Instance().getAutoExecThread().getInterruptWaitTime())
 		{
-			QCoreApplication::processEvents();
+			QCoreApplication::processEvents(QEventLoop::AllEvents, 1);
 			if(wait_time < step)
 			{
 				Sleep(wait_time);
@@ -596,7 +596,7 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 			else
 			{
 				Sleep(step);
-				wait_time -= step;
+				wait_time -= (step + 1);
 			}
 		}
 		ITCObject::Instance().getAutoExecThread().setInterruptWaitTime(false);
@@ -657,7 +657,7 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		foreach(QString name,ctx->argument(0).toVariant().toStringList())
 		{
 			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getVarValue(name), eng);
-			ctx->parentContext()->activationObject().setProperty(name, sc_val);
+			findVar(ctx, name).setProperty(name, sc_val);
 			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -692,8 +692,8 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 
 		foreach(QString name, ctx->argument(0).toVariant().toStringList())
 		{
-			QScriptValue sc_val = ctx->parentContext()->activationObject().property(name);
-			if(!sc_val.isValid())
+			QScriptValue sc_val = findVar(ctx, name);
+			if(!sc_val.isValid())        
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else
 			{
@@ -711,6 +711,19 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	CATCH_EXCEPTION("AutoExecThread::storeVars()");
 	return 1;
+}
+
+QScriptValue AutoExecThread::findVar(QScriptContext* ctx, const QString& name)
+{
+	QScriptValue tmp_val = ctx->activationObject().property(name);
+	
+	if(!tmp_val.isValid())
+	{
+		QScriptContext* parent_ctx = ctx->parentContext();
+		return (parent_ctx) ? findVar(parent_ctx, name) : ctx->thisObject();
+	}
+	else
+		return  tmp_val;
 }
 
 QScriptValue AutoExecThread::chooseVal(QScriptContext* ctx, QScriptEngine*eng)

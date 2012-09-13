@@ -69,7 +69,7 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
 				scrollTimer->stop();
-			if((ev->modifiers() & Qt::ControlModifier) && (ev->key() ==Qt::Key_End ))
+			if((ev->modifiers() & Qt::ControlModifier) && (ev->key() == Qt::Key_End))
 				scrollTimer->start();
 		}
 		QListView::keyPressEvent(ev);
@@ -180,8 +180,13 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 	
 	sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
 	updateHotKeys();
-	
 }
+
+void LogWindow::setShortcutContext(Qt::ShortcutContext context)
+{
+	sc_change_log_type->setContext(context);
+}
+
 void LogWindow::makeInteraction(Log_Widget* l_widget)
 {
 	try
@@ -190,7 +195,7 @@ void LogWindow::makeInteraction(Log_Widget* l_widget)
 		{
 			QAbstractItemModel* model = static_cast<LogView*>(tb->widget(i))->model();
 			connect(l_widget, SIGNAL(addFilter(QString, bool)), model, SLOT(addFilter(QString, bool)));
-			connect(l_widget, SIGNAL(removeFilter(QString)), model, SLOT(removeFilter(QString)));
+			connect(l_widget, SIGNAL(removeFilter(QString, bool)), model, SLOT(removeFilter(QString, bool)));
 		}
 		l_widget->makeFilterTree();
 	}
@@ -319,13 +324,24 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 			return;
 		item->setData(0, PrevCheckStateRole,check_state);
 		QString text = item->text(column);
+
+		bool combo_state = (!combo->currentIndex());
+		bool item_state = item->data(0, IncludeRole).toBool();
+
 		if(check_state == Qt::Unchecked)
-			LOGSMODEL::Instance().removeChosenFilter(text);
+		{
+			if((filter_edit->text() != text) || (item_state != combo_state))
+				LOGSMODEL::Instance().removeChosenFilter(text);
+		}
 		else
 		{
 			if(item->data(0, IncludeRole).isNull())
 				item->setData(0, IncludeRole, true);
-			LOGSMODEL::Instance().addChosenFilter(text);
+			{
+
+				if((filter_edit->text() != text) || (item_state != combo_state))
+					LOGSMODEL::Instance().addChosenFilter(text);
+			}
 		}
 	}
 	CATCH_EXCEPTION("Log_Widget::filter_tree_itemChanged()");
@@ -434,20 +450,61 @@ void Log_Widget::makeFilterTree()
 	CATCH_EXCEPTION("Log_Widget::makeFilterTree()");
 }
 
+void Log_Widget::updateUserFilter(int index)
+{
+	try
+	{
+		bool state = !index;
+
+		QString text = filter_edit->text();
+		QTreeWidgetItem* item = findItem(rootItem, text);
+		if(item != NULL)
+		{
+			bool item_state = item->data(0, IncludeRole).toBool();
+			if((item->checkState(0) != Qt::Unchecked))
+				return (item_state == state) ? emit removeFilter(text, !state) : emit addFilter(text, state);
+		}
+		if(!text.isEmpty())
+		{
+			emit removeFilter(text, !state);
+			emit addFilter(text, state);
+		}
+	}
+	CATCH_EXCEPTION("Log_Widget::updateUserFilter()");
+}
+
 //Функция добавления фильтра
 void Log_Widget::addUserFilter(QString text)
 {	
 	try
 	{
 		bool state = (!combo->currentIndex());
-		if(!previousText.isEmpty())
+
+		QTreeWidgetItem* prev_item = findItem(rootItem, previousText);
+		if(prev_item != NULL)
 		{
-			QTreeWidgetItem* item = findItem(rootItem,previousText);
-			(item != NULL) ? emit addFilter(previousText,item->data(0, IncludeRole).toBool()) : emit removeFilter(previousText);
+			bool prev_item_state = prev_item->data(0, IncludeRole).toBool();
+			if(prev_item->checkState(0) == Qt::Unchecked)
+				emit removeFilter(previousText, state);
+			else if (prev_item_state != state)
+				emit removeFilter(previousText, state);
 		}
-		previousText = text;
-		if(!text.isEmpty())
+		else if(!previousText.isEmpty())
+			emit removeFilter(previousText, state);
+
+		QTreeWidgetItem* item = findItem(rootItem, text);
+		if(item != NULL)
+		{
+			bool item_state = item->data(0, IncludeRole).toBool();
+			if(item->checkState(0) == Qt::Unchecked)
+				emit addFilter(text, state);
+			else if (item_state != state)
+				emit addFilter(text, state);
+		}
+		else if(!text.isEmpty())
 			emit addFilter(text, state);
+
+		previousText = text;
 	}
 	CATCH_EXCEPTION("Log_Widget::addUserFilter()");
 }
@@ -464,7 +521,7 @@ void Log_Widget::addfilter_btn_clicked()
 		QTreeWidgetItem* item = rootItem;
 		if(filter_tree->currentIndex() != QModelIndex())
 			item = filter_tree->currentItem();	
-		if(findItem(rootItem,text) == NULL)
+		if(findItem(rootItem, text) == NULL)
 		{
 			QVariantList statusList;
 			QString parent_path = makeFilterPath(item, statusList);
@@ -503,10 +560,10 @@ void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool remo
 	try
 	{
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
-			removeFilterWithChildren(parentItem->child(i));
+			removeFilterWithChildren(parentItem->child(i), removeSettings);
 		if(removeSettings)
 			LOGSMODEL::Instance().removeFilterFromSettings(parentItem->text(0), makeFilterPath(parentItem, QVariantList()));
-		emit removeFilter(parentItem->text(0));
+		emit removeFilter(parentItem->text(0), parentItem->data(0, IncludeRole).toBool());
 	}
 	CATCH_EXCEPTION("Log_Widget::removeFilterWithChildren()");
 }
@@ -536,7 +593,7 @@ void Log_Widget::removeFilterItem(QString name)
 		if(item != NULL)
 		{
 			item->parent()->removeChild(item);
-			removeFilterWithChildren(item,false);
+			removeFilterWithChildren(item, false);
 		}
 	}
 	CATCH_EXCEPTION("Log_Widget::removeFilterItem()");
@@ -663,13 +720,3 @@ void Log_Widget::excludeItem()
 	CATCH_EXCEPTION("Log_Widget::excludeItem()");
 }
 
-void Log_Widget::updateUserFilter(int index)
-{
-	try
-	{
-		QString text = filter_edit->text();
-		if(!text.isEmpty())
-			emit addFilter(text, !index);
-	}
-	CATCH_EXCEPTION("Log_Widget::updateUserFilter()");
-}

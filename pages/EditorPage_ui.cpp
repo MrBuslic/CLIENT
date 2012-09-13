@@ -42,6 +42,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QWidget* log_main_widg = new QWidget();
 
 	log_w = new LogWindow(options);
+	log_w->setShortcutContext(Qt::WidgetShortcut);
 
 	Log_Widget* l_widget =  new Log_Widget();
 	log_w->makeInteraction(l_widget);
@@ -73,6 +74,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     createMenus();
     createToolBars();
     createStatusBar();
+	new QShortcut(QKeySequence("Ctrl+Tab"), host_widget, SLOT(changeTab()), 0, Qt::WidgetShortcut);
 
 	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w,  SLOT(updateHotKeys()));
 	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
@@ -572,12 +574,12 @@ void EditorPage_ui::setCursorErrorLine(int line, int column)
 }
 void EditorPage_ui::setConnectsToEditor()
 {
-	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),host_widget, SLOT(documentWasModified()));
-	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipShowed(QString)), main->statusBar(), SLOT(showMessage(QString)));
-	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()), main->statusBar(), SLOT(clearMessage()));
-	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),cutAct, SLOT(setEnabled(bool)));
-	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),copyAct, SLOT(setEnabled(bool)));
-	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()),host_widget,SLOT(make_function_desc()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),				 host_widget,		SLOT(documentWasModified()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipShowed(QString)),	 main->statusBar(), SLOT(showMessage(QString)));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()),			 main->statusBar(), SLOT(clearMessage()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 cutAct,			SLOT(setEnabled(bool)));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 copyAct,			SLOT(setEnabled(bool)));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()), host_widget,		SLOT(make_function_desc()));
 }
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
@@ -744,9 +746,20 @@ void EditorPage_ui::stop()
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");
 }
+
 void EditorPage_ui::enableExecAndDebug()
 {
 	execAct->setEnabled(true);
 	debugAct->setEnabled(true);
 	stopAct->setEnabled(false);
+}
+
+void EditorPage_ui::changeTab()
+{
+	int tabs_count = tab_widget->count();
+	if(tabs_count > 0)
+	{
+		int prev_ind = tab_widget->currentIndex();
+		tab_widget->setCurrentIndex((prev_ind == (tabs_count - 1)) ? 0 : prev_ind + 1);
+	}
 }

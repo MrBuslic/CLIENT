@@ -55,30 +55,28 @@ bool MSortFilterProxyModel::addFilter(const QString& fl, bool state)
 {
 	try
 	{
-		if(removeFilter(fl))
-		{
+		/*if(removeFilter(fl, state))
+		{*/
 			//state ? inc_filters.push_back(fl) : exc_filters.push_back(fl);
 			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			state ? ft->addIncludeFilter(codec->fromUnicode(fl).data()) : ft->addExcludeFilter(codec->fromUnicode(fl).data());
 			invalidateFilter();
 			return true;
-		}
+		//}
 	}
 	CATCH_EXCEPTION("MSortFilterProxyModel::addFilter()");
 	return false;
 }
 
-bool MSortFilterProxyModel::removeFilter(const QString& fl)
+bool MSortFilterProxyModel::removeFilter(const QString& fl, bool state)
 {
 	try
 	{
 		if(!fl.isEmpty())
 		{
 			static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			ft->removeExcludeFilter(codec->fromUnicode(fl).data());
-			ft->removeIncludeFilter(codec->fromUnicode(fl).data());
-			/*inc_filters.removeAll(fl);
-			exc_filters.removeAll(fl);*/
+			state ? ft->removeIncludeFilter(codec->fromUnicode(fl).data()) : ft->removeExcludeFilter(codec->fromUnicode(fl).data());
+			//state ? inc_filters.removeAll(fl) : exc_filters.removeAll(fl);
 			invalidateFilter();
 			return true;
 		}

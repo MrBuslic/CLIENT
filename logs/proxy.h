@@ -30,14 +30,15 @@ public slots:
 	 *	\param state - состояние фильтра(включающий/исключающий)
 	 *	\return Успешность операции добавления фильтра
 	 */
-	bool addFilter(const QString& fl,bool state);
+	bool addFilter(const QString& fl, bool state);
 	/**
 	 *	\brief Удаление фильтра
 	 *	Пустой фильтр не удаляется
 	 *	\param fl - фильтр
+	 *	\param state - состояние фильтра(включающий/исключающий)
 	 *	\return Успешность операции удаления фильтра
 	 */
-	bool removeFilter(const QString& fl);
+	bool removeFilter(const QString& fl, bool state);
 protected:
 	/**
 	 *	\brief Фильтрация данных
