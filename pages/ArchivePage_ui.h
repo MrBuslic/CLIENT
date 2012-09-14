@@ -96,7 +96,7 @@ public:
 	///Свойство элемента дерева групп - тип элемента
 	enum DataTypes {DIR = 0, JSFILE};
 	QStringList getCurrentProtocols();
-	QModelIndexList getSelectedProtocolIndex();
+	QModelIndex getSelectedProtocolIndex();
 private:
 	/**
 	*	\brief Поиск в дереве групп элемента по внутреннему пути и имени

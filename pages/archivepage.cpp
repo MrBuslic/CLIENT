@@ -123,8 +123,10 @@ void ArchivePage::removeFile()
 {
 	QModelIndex ind = ui.getMainTreeCurrentIndex();
 	QString prot_commnon = ind.data().toString();
-	foreach(QModelIndex index, ui.getSelectedProtocolIndex())
-		LOGSMODEL::Instance().removeFileFromDB("", QString("%1_%2.log").arg(prot_commnon).arg(index.data().toString()));
-	
-	ui.updateFilesList(prot_commnon, ind.data(ArchivePage_ui::InPathRole).toString());
+	QString full_name = QString("%1_%2.log").arg(prot_commnon).arg(ui.getSelectedProtocolIndex().data().toString());
+	if(instruments::showSimpleMsg("Подтверждение операции", QString("Вы действительно хотите удалить протокол\n%1?").arg(full_name)))
+	{
+		LOGSMODEL::Instance().removeFileFromDB("", full_name);
+		ui.updateFilesList(prot_commnon, ind.data(ArchivePage_ui::InPathRole).toString());
+	}
 }

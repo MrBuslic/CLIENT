@@ -108,6 +108,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	emergency_btn = new QPushButton(QIcon(":/images/emergency_pop.png"),"");
 	emergency_btn->setIconSize(QSize(100,100));
 	emergency_btn->setShortcut(QKeySequence("Ctrl+Shift+Del"));
+	emergency_btn->setToolTip("Аварийный останов(Ctrl+Shift+Del)");
 	
 	emergency_btn->setFont(font3);
 

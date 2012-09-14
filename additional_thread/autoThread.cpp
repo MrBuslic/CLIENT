@@ -689,7 +689,12 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 		QString param_values = "";
 		//Перевод данных скрипта с значениями переменных в данные файла
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+		QVariant val = ctx->argument(0).toVariant();
+		if(!val.canConvert<QStringList>())
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: неправильно задан входной параметр."));
+			return 1;
+		}
 		foreach(QString name, ctx->argument(0).toVariant().toStringList())
 		{
 			QScriptValue sc_val = findVar(ctx, name);

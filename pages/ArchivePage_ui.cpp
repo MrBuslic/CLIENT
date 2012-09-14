@@ -231,12 +231,12 @@ QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString i
 	return NULL;
 }
 
-QModelIndexList ArchivePage_ui::getSelectedProtocolIndex()
+QModelIndex ArchivePage_ui::getSelectedProtocolIndex()
 {
 	try
 	{
-		return prot_list->selectionModel()->selectedIndexes();
+		return prot_list->selectionModel()->currentIndex();//selectedIndexes();
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::getCurrentProtocolIndex()");
-	return QModelIndexList();
+	return QModelIndex();
 }
