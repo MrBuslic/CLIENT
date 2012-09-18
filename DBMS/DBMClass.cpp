@@ -91,9 +91,10 @@ DBMClass::DBMClass(QObject* parent) : local(false), mainObject(parent)
 DBMClass::~DBMClass()
 {
 	//Завершает процессы БД
-	//db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
-	db_proc->closeProcess();
-	arb_proc->closeProcess();
+	db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
+	delete db_connect;
+	db_client_rs->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
+	delete db_client_rs;
 }
 
 DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)
@@ -156,7 +157,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 				throw std::exception("Ошибка запуска процесса локальной базы данных");
 
 			std::string err_msg;
-			db_connect = std::shared_ptr<mongo::DBClientConnection>(new mn::DBClientConnection(true));
+			db_connect = new mn::DBClientConnection(true);
 
 
 			if(!db_connect->connect(mn::HostAndPort(QString("127.0.0.1:%1").arg(mongodb_port).toStdString()), err_msg))
@@ -189,12 +190,12 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 
 			std::string errmsg;
 
-			db_client_rs = std::shared_ptr<mongo::DBClientReplicaSet>(new mn::DBClientReplicaSet(_replSet.toStdString(), servers));
+			db_client_rs = new mn::DBClientReplicaSet(_replSet.toStdString(), servers);
 
 			QString addr_con;
 			QVector<std::string> available_servers;
 			if(db_client_rs->connect())
-				db_connect = std::shared_ptr<mn::DBClientConnection>(&db_client_rs->masterConn());
+				db_connect = &db_client_rs->masterConn();
 			else
 			{
 				mn::BSONObj config_obj = mn::fromjson(makeConfig(0, tmp_srv_map));
@@ -222,7 +223,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 						Sleep(interval);
 						tmp_connect.runCommand("admin",mn::fromjson("{replSetGetStatus:1}"), info_bo);
 					}
-					db_connect = std::shared_ptr<mongo::DBClientConnection>(&db_client_rs->masterConn());
+					db_connect = &db_client_rs->masterConn();
 					return true;
 				}
 				else
@@ -482,7 +483,7 @@ void DBMClass::reconfigRS(QStringList db_servers)
 		}
 
 		if(db_client_rs->connect())
-			db_connect = std::shared_ptr<mn::DBClientConnection>(&db_client_rs->masterConn());
+			db_connect = &db_client_rs->masterConn();
 		else
 			throw std::exception("Нет доступных серверов баз данных.");
 

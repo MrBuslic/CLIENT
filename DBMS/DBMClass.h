@@ -146,14 +146,14 @@ public:
     DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set="")
 		:port(db_port), repl_set(_repl_set), db(instruments::fullPath(db_path)),
 		app_path(instruments::fullPath(mongo_path)) {}
-
+	~DBStartProcess(){proc.terminate();}
 	/**
 	*	\brief Закрытие процесса БД
 	*	
 	*/
 	void closeProcess()
 	{
-		proc.close();
+		proc.terminate();
 	} 
 	/**
 	*	\brief Запуск процесса БД
@@ -314,7 +314,7 @@ private:
 	///Адрес арбитра БД
 	QString arbiter;
 	///Объект подключения и контроля БД
-	std::shared_ptr<mongo::DBClientReplicaSet> db_client_rs;
+	mongo::DBClientReplicaSet* db_client_rs;
 	///Процесс БД
 	std::shared_ptr<DBStartProcess> db_proc;
 	///Процесс арбитра БД
@@ -336,7 +336,7 @@ private:
 	///Поток загрузки файлов с удаленных компьютеров
 	LogCopyThread lc_th;
 	///Объект подключения к БД с репликацией данных
-	std::shared_ptr<mongo::DBClientConnection> db_connect;
+	mongo::DBClientConnection* db_connect;
 	/**
 	 *	\brief Создание конфигурации для репликации БД
 	 *	\param version - номер новой версии конфигурации

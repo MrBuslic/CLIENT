@@ -132,7 +132,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 {
 	DeviceMsgReader device_msg_reader;
 	
-	db = std::shared_ptr<DBMClass>(new DBMClass);
+	db = new DBMClass;
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_map.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 
@@ -150,6 +150,8 @@ Logs_Model::~Logs_Model()
 
 	if(consoleMode)
 		test_file.close();
+	
+	delete db;
 };
 void Logs_Model::makeOutPutFiles()
 {

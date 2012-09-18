@@ -173,6 +173,7 @@ namespace instruments{
 	*	\param path - исходный путь
 	*/
 	QString fullPath(QString path);
+	void showWaitMsg(QWidget* widg, QString text);
 }
 
 #endif

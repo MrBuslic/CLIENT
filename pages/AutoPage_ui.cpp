@@ -418,8 +418,12 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 			QStringList prot_list;
 			for(int i = 0, end = parent_item->rowCount(); i < end; ++i)
 				prot_list.push_back(parent_item->child(i)->text());
-	
-			ProtocolDialog(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op).exec();
+			
+			QWidget widg;
+			instruments::showWaitMsg(&widg, "Идет загрузка протокола...");
+			ProtocolDialog p_dlg(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op);
+			widg.close();
+			p_dlg.exec();
 		}
 	}
 	CATCH_EXCEPTION("AutoPage_ui::tree_item_doubleclicked()");
@@ -498,6 +502,8 @@ void AutoPage_ui::clearChosenModel()
 {
 	try
 	{
+		setVisibleEPTree(false);
+		clearEPTree();
 		chosen_model->clear();
 		set_chosen_header();
 	}

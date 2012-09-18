@@ -53,13 +53,14 @@ public slots:
 	void test_options_mkpa();
 	/**
 	 *	\brief Обработка сообщений от сервера о результатах тестирования модулей
-	 *
-	 *	Производится обработка сообщения от сервера и запись текщуего состояния модулей и устройств в Журнал
-	 *	\param module - идентификатор тестируемого модуля
-	 *	\param device - идентификатор тестируемого устройства
 	 *	\param Msg - сообщение с результатом тестирования устройства
 	 */
-	void test_result(QString module, QString device, QString Msg);
+	void test_result(QString Msg);
+	/**
+	 *	\brief Обработка сообщений от сервера о начале тестирования устройства
+	 *	\param msg - сообщение о начале тестирования устройства
+	 */
+	void test_start(QString msg);
 private:
 	///Диалог настройки состава тестируемых модулей
 	testOptionsDialog testDialog;

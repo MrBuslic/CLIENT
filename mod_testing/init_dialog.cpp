@@ -8,8 +8,9 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 											ui(this), N(0)
 {
 	ui.setUpDialog();
-	connect(&ITCObject::Instance(), SIGNAL(testRes(QString, QString, QString)), this, SLOT(test_result(QString, QString, QString)));
-	connect(&ITCObject::Instance(), SIGNAL(closeInit()), this, SLOT(accept()));
+	connect(&ITCObject::Instance(), SIGNAL(testRes(QString)),	this, SLOT(test_result(QString)));
+	connect(&ITCObject::Instance(), SIGNAL(testStart(QString)),	this, SLOT(test_start(QString)));
+	connect(&ITCObject::Instance(), SIGNAL(closeInit()),		this, SLOT(accept()));
 }
 
 void init_dialog::test_options_mkpa()
@@ -51,7 +52,7 @@ void init_dialog::no_test_mkpa()
 	accept();
 }
 ///Функция подтверждения окончания тестирования устройства.
-void init_dialog::test_result(QString module, QString device, QString Msg)
+void init_dialog::test_result(QString Msg)
 {
 	try
 	{
@@ -60,6 +61,16 @@ void init_dialog::test_result(QString module, QString device, QString Msg)
 
 		ui.NthTestFinished(++N, Msg);
 		LOGSMODEL::Instance().addLog(Msg);
+	}
+	CATCH_EXCEPTION("init_dialog::test_result()");
+}
+
+void init_dialog::test_start(QString msg)
+{
+	try
+	{
+		ui.setLogLabelText(msg);
+		LOGSMODEL::Instance().addLog(msg);
 	}
 	CATCH_EXCEPTION("init_dialog::test_result()");
 }

@@ -184,7 +184,6 @@ void AutoPage::finishComExec(bool stopped)
 			executed = false;
 			emit changeExeBtnStatus(false);
 			ui.saveRecentList();
-			ui.setVisibleEPTree(false);
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::finishComExec()");
@@ -393,6 +392,7 @@ void AutoPage::debug_btn_clicked()
 
 			foreach(auto i, int_list)
 			{
+				connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 				QScriptEngineDebugger deb;
 				addLogWindowToDebugger(&deb, op);
 				connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));

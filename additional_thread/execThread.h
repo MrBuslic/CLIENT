@@ -442,6 +442,11 @@ public slots:
 	}
 signals:
 	/**
+	*	\brief Сигнал о тестировании устройства
+	*	\param msg - сообщение о начале тестирования устройства
+	*/
+	void testStart(QString msg);
+	/**
 	*	\brief Запрос на переподключение к COM объекту
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
@@ -489,11 +494,9 @@ signals:
 	void inputValue(const QString& text,const QString& name,const QString& reg_limit);
 	/**
 	*	\brief Сигнал окончания тестирования устройства
-	*	\param module - имя модуля
-	*	\param device - имя устройства
 	*	\param Msg - сообщение о результатах тестирования
 	*/
-	void testRes(QString module, QString device, QString Msg);
+	void testRes(QString Msg);
 	/**
 	*	\brief Сигнал необходимости выбора значения из списка
 	*	\param text - описание

@@ -13,7 +13,7 @@ MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information, "Смена р
 	setText(QString("%1 \n будет выполнен через %2 секунды").arg(text).arg(i));
 	setWindowFlags(Qt::SubWindow);
 	setFont(instruments::mainFont());
-	connect(updateTimer,SIGNAL(timeout()),this,SLOT(updateText()));
+	connect(updateTimer, SIGNAL(timeout()), this, SLOT(updateText()));
 	updateTimer->start(1000);
 }
 

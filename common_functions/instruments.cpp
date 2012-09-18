@@ -224,13 +224,13 @@ void instruments::makeProtocolMessage(QString log_str,QVariant res)
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
-	QObject::connect(signal_obj, SIGNAL(changeStatus(QString,QString,QString)),		slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
-	QObject::connect(signal_obj, SIGNAL(SelfTestPassed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
-	QObject::connect(signal_obj, SIGNAL(SelfTestFailed(QString, QString, QString)), slot_obj, SIGNAL(testRes(QString, QString, QString)));
+	QObject::connect(signal_obj, SIGNAL(changeStatus(QString, QString, QString)), slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
+	QObject::connect(signal_obj, SIGNAL(SelfTestComplete(QString)),				  slot_obj, SIGNAL(testRes(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(SelfTestStart(QString)),				  slot_obj, SIGNAL(testStart(QString)), Qt::DirectConnection);
 
-	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),			  &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),				  &LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogsList(QVariantList)),		  &LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),		&LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),			&LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogsList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
 }
 
 void instruments::changeModeMsg(const QString& text)
@@ -440,4 +440,19 @@ QString instruments::getCurDT()
 QString instruments::fullPath(QString path)
 {
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
+}
+
+void instruments::showWaitMsg(QWidget* widg, QString text)
+{
+	if(widg)
+	{
+		widg->setWindowFlags(Qt::FramelessWindowHint);
+		widg->setAttribute(Qt::WA_TranslucentBackground);
+		QLabel* label = new QLabel(widg);
+		label->setText(text);
+		widg->setFixedSize(300, 300);
+		widg->setFont(instruments::mainFont());
+		widg->show();
+		QApplication::processEvents();
+	}
 }

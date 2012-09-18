@@ -69,7 +69,7 @@ void init_dlg_ui::TestStarted(int num_modules)
 	CATCH_EXCEPTION("init_dlg_ui::TestStarted()");
 }
 
-void init_dlg_ui::NthTestFinished(int N,QString msg)
+void init_dlg_ui::NthTestFinished(int N, QString msg)
 {
 	try
 	{

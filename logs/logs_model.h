@@ -374,7 +374,7 @@ private:
 	///Сокет базы данных
 	QString db_addr;
 	///Объект управления базой данных
-	std::shared_ptr<DBMClass> db;
+	DBMClass* db;
 	///Дата и время запуска
 	QDateTime start_date_time;
 	/**

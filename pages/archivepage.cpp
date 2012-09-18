@@ -101,7 +101,11 @@ void ArchivePage::list_item_dbl_clicked(const QModelIndex &index)
 	QString tmp_str = index.data().toString();
 	QString prot_commnon = ui.getMainTreeCurrentIndex().data().toString();
 	
-	ProtocolDialog(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(), op).exec();
+	QWidget widg;
+	instruments::showWaitMsg(&widg, "Идет загрузка протокола...");
+	ProtocolDialog p_dlg(QString("%1_%2.log").arg(prot_commnon).arg(tmp_str), ui.getCurrentProtocols(), op);
+	widg.close();
+	p_dlg.exec();
 }
 
 void ArchivePage::tree_item_clicked(const QModelIndex &index)

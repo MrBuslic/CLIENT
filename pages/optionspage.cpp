@@ -13,25 +13,18 @@ void ROMCBKLoader::load()
 	try
 	{
 		QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)");
-		QWidget inf_msg;
+		QWidget widg;
 		op->setPath(ClientOptions::ROM_LOAD_PATH, in_path);
-		inf_msg.setWindowFlags(Qt::FramelessWindowHint);
-		inf_msg.setAttribute(Qt::WA_TranslucentBackground);
-		QLabel* label = new QLabel(&inf_msg);
-		label->setText("Идет загрузка файла на сервер...");
-		inf_msg.setFixedSize(300, 300);
-		inf_msg.setFont(instruments::mainFont());
-		inf_msg.show();
-		QApplication::processEvents();
+		instruments::showWaitMsg(&widg, "Идет загрузка файла на сервер...");
 		CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
-		inf_msg.close();
+		widg.close();
 		DWORD dw = GetLastError();
 		if(dw != 0)
 		{
 			LPVOID lpMsgBuf = NULL;
 			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, dw, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),(LPTSTR) &lpMsgBuf, 0, NULL);
 			QString err_msg = QString("Ошибка копирования файла образа: %1").arg(QString().fromStdWString((LPCTSTR)lpMsgBuf));
-			QMessageBox::critical(0,"Операция копирования прервана", err_msg);
+			QMessageBox::critical(0, "Операция копирования прервана", err_msg);
 			LOGSMODEL::Instance().addProtocol(err_msg);
 		}
 	}
