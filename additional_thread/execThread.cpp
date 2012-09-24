@@ -42,40 +42,24 @@ QString DataStructure::readServerConnectParam(mainExecThread::Servers srv_num)
 	return (srv_num == mainExecThread::SRV1) ? serverConnectParam : server2ConnectParam;
 }
 
-void DataStructure::setUserThreadMode(th_mode md)
-{
-	LOGSMODEL::Instance().addProtocol(QString("Текущий режим: %1.").arg((md == AM) ? "автоматический" : "диалоговый" ));
-}
 
-void DataStructure::writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values, bool _logging)
+void DataStructure::writeStructure(ExecParams exe_params)
 {
 	try
 	{
 		mutex.lock();
-	
-		name = _name;
-		head = _head; 
-		values = _values;
-		show_values = _show_values;
-		logging = _logging;
-
+		e_params = exe_params;
 		mutex.unlock();
 	}
 	CATCH_EXCEPTION("DataStructure::writeStructure()");
 }
 
-void DataStructure::readStructure(QString& _name, QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging)
+void DataStructure::readStructure(ExecParams& exe_params)
 {
 	try
 	{
 		mutex.lock();
-	
-		_name			= name;
-		_head			= head;
-		_values			= values;
-		_show_values	= show_values;
-		_logging		= logging;
-
+		exe_params = e_params;
 		mutex.unlock();
 	}
 	CATCH_EXCEPTION("DataStructure::readStructure()");
@@ -97,9 +81,7 @@ void DataStructure::writeRes(QVariant _serverResult)
 	try
 	{
 		mutex.lock();
-
 		serverResult = _serverResult;
-
 		mutex.unlock();
 	}
 	CATCH_EXCEPTION("DataStructure::writeRes()");
@@ -187,8 +169,7 @@ void slotObject::queryOption(QString msg, int &flag)
 {
 	try
 	{
-		AutoExecThread& a_th = ITCObject::Instance().getAutoExecThread();
-		if(a_th.getEngine()->isEvaluating() || a_th.isDebug())
+		if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 			return;	
 
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));

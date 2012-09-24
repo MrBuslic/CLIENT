@@ -37,7 +37,7 @@ public:
 	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
 	*	\param enabled - флаг доступа
 	*/
-	void setAutoPageEnable(bool enabled);
+	void setEnableExecute(bool enabled);
 	/**
 	*	\brief Переход на страницу пользовательского интерфейса
 	*	\param page_ind - индекс страницы

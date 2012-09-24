@@ -20,6 +20,7 @@ HEADERS  = 	AppServer.h \
 			additional_thread/execThread.h \
 			additional_thread/autoThread.h \
 			additional_thread/mainThread.h \
+			additional_thread/exec_params.h \
 			start_image/startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \

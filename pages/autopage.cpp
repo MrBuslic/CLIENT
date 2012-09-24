@@ -87,6 +87,7 @@ void AutoPage::startExeProcess()
 {
 	try
 	{
+		ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 		ui.setVisibleEPTree(true);
 		
 		emit debugStatusChanged(false);
@@ -648,6 +649,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			connect(&deb, SIGNAL(removeBP(QString, int)), &ITCObject::Instance().getAutoExecThread(), SLOT(removeBreakPoint(QString, int)));
 			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
 
+			ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 			ITCObject::Instance().setFilePath(fileName);
 			ITCObject::Instance().getAutoExecThread().setEngine(&eng);
 

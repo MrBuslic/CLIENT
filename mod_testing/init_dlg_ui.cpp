@@ -38,17 +38,20 @@ void init_dlg_ui::setUpDialog()
 	h_layout->addWidget(test_options_button);
 	h_layout->addWidget(init_button);
 
-    status_lab = new QLabel("Тестирование МКПА...");
-	status_lab->setHidden(true);
-	status_lab->setGraphicsEffect(instruments::getTextShadowEffect());
-	status_lab->setWordWrap(true);
+	test_res_model = new QStandardItemModel;
+	test_res_view = new QListView;
+	test_res_view->setModel(test_res_model);
+	test_res_view->setFont(instruments::mainFont());
+	test_res_view->setWordWrap(true);
+	test_res_view->hide();
+	test_res_view->setFixedSize(625, 250);
 
 	progressBar = new QProgressBar;
     progressBar->setHidden(true);
 
-	v_layout->addItem(new QSpacerItem(100,200,QSizePolicy::Minimum,QSizePolicy::Expanding));
+	v_layout->addItem(new QSpacerItem(100, 200, QSizePolicy::Minimum,QSizePolicy::Expanding));
+	v_layout->addWidget(test_res_view);
 	v_layout->addWidget(progressBar);
-	v_layout->addWidget(status_lab);
 	v_layout->addLayout(h_layout);
 }
 
@@ -62,8 +65,8 @@ void init_dlg_ui::TestStarted(int num_modules)
 		test_button->hide();
 		init_button->hide();
 		test_options_button->hide();
-		status_lab->setText("Тестирование МКПА ...");
-		status_lab->show();
+		addTestLog("Тестирование МКПА...");
+		test_res_view->show();
 		QApplication::processEvents();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::TestStarted()");
@@ -75,17 +78,20 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 	{
 		if(N >= progressBar->maximum())
 		{
-			status_lab->hide();
+			test_res_view->hide();
 			progressBar->setHidden(true);
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
 		}
 		progressBar->setValue(N);
-		setLogLabelText(msg);
+		addTestLog(msg);
 		QApplication::processEvents();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::NthTestFinished()");
 }
-
+bool init_dlg_ui::initBtnIsHide()
+{
+	return init_button->isHidden();
+}
 void init_dlg_ui::deleteInitBtn()
 {
 	try

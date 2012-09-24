@@ -181,6 +181,9 @@ private:
 	 */
 	bool doFind(QString text, bool from_start = false);
 public:
+	bool previous_exec_state;
+	void availableExec(bool available);
+	void changeExecEnable(bool enabled);
 	void changeTab();
 	/**
 	*	\brief Показ меню поиска и замены

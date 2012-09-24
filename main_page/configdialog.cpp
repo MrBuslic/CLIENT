@@ -11,7 +11,7 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 {
 	ui.setUpDialog(options);
 	
-	connect(&ITCObject::Instance(),	 SIGNAL(changemode(bool)),				 this, SLOT(changeMode(bool)));
+	connect(&ITCObject::Instance(),	 SIGNAL(changemode(ExecParams::threadMode)), this, SLOT(changeMode(ExecParams::threadMode)));
 	connect(ui.getSGTestButton(),	 SIGNAL(clicked()),						 this, SLOT(initTest()));
 	connect(ui.getEmergencyButton(), SIGNAL(pressed()),						 this, SLOT(emergency_btn_pressed()));
 	connect(ui.getEmergencyButton(), SIGNAL(released()),					 this, SLOT(emergency_btn_released()));
@@ -65,19 +65,35 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	CATCH_EXCEPTION("ConfigDialog::changePage()");
 }
 
-void ConfigDialog::changeMode(bool isAM)
+void ConfigDialog::changeMode(ExecParams::threadMode exe_mode)
 {
 	try
 	{
 		QString text;
-		if(!isAM)
+		ITCObject::Instance().setCurrentThreadMode(exe_mode);
+		switch(exe_mode)
 		{
-			emit retBtnStatus(true);
-			emit fromAMMode();
-			instruments::changeModeMsg("Переход в диалоговый режим");
+			case ExecParams::DM:
+			{
+				emit retBtnStatus(true);
+				emit fromAMMode();
+				instruments::changeModeMsg("Переход в диалоговый режим");
+				ui.goToPage(confdlg_ui::DIALOG_PAGE);
+				ui.setEnableExecute(false);
+			}
+			break;
+			case ExecParams::AM :
+			{
+				ui.setEnableExecute(true);
+				ui.goToPage(confdlg_ui::AUTO_PAGE);
+			}
+			break;
+			case ExecParams::ED :
+			{
+				ui.setEnableExecute(true);
+				ui.goToPage(confdlg_ui::EDITOR_PAGE);
+			}
 		}
-		ui.setAutoPageEnable(isAM);
-		ui.goToPage(isAM ? confdlg_ui::AUTO_PAGE : confdlg_ui::DIALOG_PAGE);
 	}
 	CATCH_EXCEPTION("ConfigDialog::changeMode()");
 }
@@ -109,8 +125,7 @@ void ConfigDialog::emergency_btn_pressed()
 		bool confirm_msg = true;
 		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
 			return;
-
-		ITCObject::Instance().writeStructure("ОТКЛ_ИБП","OTKL_IBP()", QVariantList(), QStringList(), true);
+		ITCObject::Instance().writeStructure(ExecParams("ОТКЛ_ИБП","OTKL_IBP()", ExecParams::DM, QVariantList(), QStringList(), true));
 		ITCObject::Instance().getMainExecThread()->exe();
 	}
 	CATCH_EXCEPTION("ConfigDialog::emergency_btn_pressed()");

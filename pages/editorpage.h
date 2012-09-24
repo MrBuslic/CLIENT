@@ -33,6 +33,7 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	void changeExecute(bool enable);
 	void changeTab();
 	void print();
 	/**

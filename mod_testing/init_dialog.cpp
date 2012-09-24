@@ -30,7 +30,11 @@ void init_dialog::test_mkpa()
 
 		if(testDialog.needToAssign())
 		{
-			testDialog.refreshTree(0);
+			if(ui.initBtnIsHide())
+			{
+				ITCObject::Instance().updateModuleList();
+				testDialog.refreshTree(0);
+			}
 			testDialog.exec();
 		}
 		ITCObject::Instance().setDepModules(testDialog.GetDepModules());
@@ -69,7 +73,7 @@ void init_dialog::test_start(QString msg)
 {
 	try
 	{
-		ui.setLogLabelText(msg);
+		ui.addTestLog(msg);
 		LOGSMODEL::Instance().addLog(msg);
 	}
 	CATCH_EXCEPTION("init_dialog::test_result()");

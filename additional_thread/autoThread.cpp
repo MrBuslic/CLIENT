@@ -14,14 +14,13 @@ void AutoExecThread::run()
 		need_restart = false;
 		flag = true;
 		debug = false;
-		editor_exec = false;
 		user_ready = false;
 		returnFromDialog = false;
 		exception_msg = true;
 		user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
 		QScriptEngine start_engine;
 		engine = &start_engine;
-
+		
 		//Заполнение таблицы локальных операторов
 		fs_map.insert("ДИАЛОГ",			AutoExecThread::toDialog);
 		fs_map.insert("ВЫХОД",			AutoExecThread::exit);
@@ -76,14 +75,9 @@ void AutoExecThread::run()
 			stopped = false;
 			QString program = ITCObject::Instance().getFilePath();
 			evaluateFile(program, engine, true);
+			
+			(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM) ? emit execFinishAM(stopped) : emit finishEditorExec();
 
-			if(!editor_exec)
-				emit execFinishAM(stopped);
-			else
-			{
-				editor_exec = false;
-				emit finishEditorExec();
-			}
 			local_engine.abortEvaluation();
 		}
 	}
@@ -92,6 +86,8 @@ void AutoExecThread::run()
 
 void AutoExecThread::toDM()
 {
+	mode_before_dialog = ITCObject::Instance().getCurrentThreadMode();
+	last_at_com = last_com;
 	SetEvent(ITCObject::Instance().backToAM);
 	toDialog(NULL, 0);
 }
@@ -102,8 +98,7 @@ void AutoExecThread::resume()
 }
 void AutoExecThread::restartLC()
 {
-	
-	if(instruments::exe_com(last_com.value("name").toString(), last_com.value("head").toString(), last_com.value("values").toList(), last_com.value("show_values").toStringList(), true).toBool())
+	if(instruments::exe_com(ExecParams(last_com.value("name").toString(), last_com.value("head").toString(), ITCObject::Instance().getCurrentThreadMode(), last_com.value("values").toList(), last_com.value("show_values").toStringList(), true)).toBool())
 		need_restart = true;
 	resume();
 }
@@ -174,15 +169,15 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 			errorToProtocol(params_count, need_params, name);
 			return 1;
 		}
-		
-		QVariant res = instruments::exe_com(name, head, values, show_values, true, true);
-		if(params_count != values.count())
+		ExecParams e_params(name, head, ITCObject::Instance().getCurrentThreadMode(), values, show_values, true, true);
+		QVariant res = instruments::exe_com(e_params);
+		if(params_count != e_params.values.count())
 			LOGSMODEL::Instance().addProtocol("Привет с того света, DCOM нас кинул!");
 		else
 		{
 
 			foreach(int ind, ret_par_indexes)
-				ctx->thisObject().setProperty(ctx->argument(ind).toString(), instruments::QVariantToScriptValue(values[ind], eng));
+				ctx->thisObject().setProperty(ctx->argument(ind).toString(), instruments::QVariantToScriptValue(e_params.values[ind], eng));
 		}
 		return res.toInt();
 	}
@@ -233,7 +228,7 @@ QScriptValue AutoExecThread::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	
 	bool isDebug = ITCObject::Instance().getAutoExecThread().isDebug(); 
-	bool isEditorExec = ITCObject::Instance().getAutoExecThread().isEditorExec();
+	bool isEditorExec = (ITCObject::Instance().getCurrentThreadMode() == ExecParams::ED);
 	QFileInfo f_info(QString("%1/%2.js").arg(ITCObject::Instance().getAutoExecThread().getCurPath()).arg(ctx->argument(0).toString()));
 	QString fileName = f_info.canonicalFilePath();
 	
@@ -302,7 +297,7 @@ void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
 		else
 		{
 			bool& flag = to_dialog_mode ? returnFromDialog : user_ready;
-			while(!flag)
+			while(!user_ready)
 			{
 				QCoreApplication::processEvents();
 				Sleep(user_wait_time);
@@ -334,7 +329,7 @@ QScriptValue AutoExecThread::alternative(QScriptContext *ctx, QScriptEngine *eng
 		}
 		QVariantMap lc_map	= ITCObject::Instance().getAutoExecThread().getAutoModeLC();
 		QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
-	
+		LOGSMODEL::Instance().addProtocol("Вызов автоматического обработчика ошибок.");
 		//Вызов окна выбора альтернативы продолжения выполнения директивы
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
 	
@@ -414,9 +409,9 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 		if(ITCObject::Instance().getAutoExecThread().isDebug())
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode",Qt::DirectConnection,Q_ARG(bool,false));
-		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM,true);
-	
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(ExecParams::threadMode, ExecParams::DM));
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM/*,true*/);
+		
 		return 0;
 	}
 	CATCH_EXCEPTION("AutoExecThread::toDialog()");
@@ -478,6 +473,11 @@ void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 	CATCH_EXCEPTION("AutoExecThread::connectVarsToEngine()");
 }
 
+QScriptEngine* AutoExecThread::getEngine()
+{
+	return engine;
+}
+
 void AutoExecThread::setEngine(QScriptEngine* _engine)
 {
 	connectVarsToEngine(_engine);
@@ -497,7 +497,8 @@ QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng
 		QScriptValue params = ctx->callee().property("prototype");
 		QString name = params.property("name").toString();
 		QString head = params.property("head").toString();
-		return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(), params.property("head").toString()), eng);
+
+		return instruments::QVariantToScriptValue(instruments::exe_com(ExecParams(params.property("name").toString(), params.property("head").toString(), ITCObject::Instance().getCurrentThreadMode())), eng);
 	}
 	CATCH_EXCEPTION("AutoExecThread::readProperty()");
 	return 1;
@@ -510,7 +511,7 @@ QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*en
 		QScriptValue params = ctx->callee().property("prototype");
 		QVariantList values;
 		values.push_back(ctx->argument(0).toVariant());
-		return instruments::QVariantToScriptValue(instruments::exe_com(params.property("name").toString(), params.property("head").toString()), eng);
+		return instruments::QVariantToScriptValue(instruments::exe_com(ExecParams(params.property("name").toString(), params.property("head").toString(), ITCObject::Instance().getCurrentThreadMode())), eng);
 	}
 	CATCH_EXCEPTION("AutoExecThread::writeProperty()");
 	return 1;
@@ -583,21 +584,11 @@ QScriptValue AutoExecThread::waitTime(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ОЖИДАНИЕ: время не может быть отрицательным");
 			return 1;
 		}
-		unsigned int step = 49, wait_time = map.value(k_str) * t;
-
-		while((wait_time > 0) && !ITCObject::Instance().getAutoExecThread().getInterruptWaitTime())
+		DWORD wait_time = map.value(k_str) * t + GetTickCount();
+		while((GetTickCount() < wait_time) && !ITCObject::Instance().getAutoExecThread().getInterruptWaitTime())
 		{
-			QCoreApplication::processEvents(QEventLoop::AllEvents, 1);
-			if(wait_time < step)
-			{
-				Sleep(wait_time);
-				break;
-			}
-			else
-			{
-				Sleep(step);
-				wait_time -= (step + 1);
-			}
+			QCoreApplication::processEvents();
+			Sleep(10);
 		}
 		ITCObject::Instance().getAutoExecThread().setInterruptWaitTime(false);
 		return 0;
@@ -657,7 +648,8 @@ QScriptValue AutoExecThread::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		foreach(QString name,ctx->argument(0).toVariant().toStringList())
 		{
 			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getVarValue(name), eng);
-			findVar(ctx, name).setProperty(name, sc_val);
+			findAndSetVar(ctx, name, sc_val);
+			//ctx->parentContext()->activationObject().setProperty(name, sc_val);
 			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -716,6 +708,17 @@ QScriptValue AutoExecThread::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	CATCH_EXCEPTION("AutoExecThread::storeVars()");
 	return 1;
+}
+
+void AutoExecThread::findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue val)
+{
+	if(!ctx->activationObject().property(name).isValid())
+	{
+		QScriptContext* parent_ctx = ctx->parentContext();
+		(parent_ctx) ? findAndSetVar(parent_ctx, name, val) : ctx->thisObject().setProperty(name, val);
+	}
+	else
+		ctx->activationObject().setProperty(name, val);
 }
 
 QScriptValue AutoExecThread::findVar(QScriptContext* ctx, const QString& name)
@@ -793,12 +796,6 @@ void AutoExecThread::protocolEngineErrors(QScriptEngine* eng)
 	CATCH_EXCEPTION("AutoExecThread::protocolEngineErrors()");
 }
 
-void AutoExecThread::editorExec()
-{
-	editor_exec = true;
-	SetEvent(ITCObject::Instance().autoThreadExec);
-}
-
 void AutoExecThread::setBreakPoint(QString fileName, int lineNumber, int ignoreCount, QString condition, bool single_shot, bool enabled)
 {
 	BPInfo bpi = BPInfo(fileName, lineNumber, ignoreCount, condition, single_shot, enabled);
@@ -821,4 +818,24 @@ void AutoExecThread::removeBreakPoint(QString fileName, int lineNumber)
 			return ((bp.file_name == fileName) && (bp.line_num == lineNumber));
 		});
 	bp_list.removeAt(list_itr - bp_list.begin());
+}
+
+void AutoExecThread::toAM()
+{
+	last_com = last_at_com;
+	
+	if(debug)
+	{
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
+		ITCObject::Instance().getAutoExecThread().userDialogClosed();
+		//returnFromDialog = true;
+	}
+	else
+		SetEvent(ITCObject::Instance().backToAM);
+	
+	instruments::changeModeMsg((mode_before_dialog == ExecParams::ED) ? "Переход в редактор" : "Переход в автоматический режим");
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(ExecParams::threadMode, mode_before_dialog));
+
+	QString tmp_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toString());
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + tmp_lc));
 }

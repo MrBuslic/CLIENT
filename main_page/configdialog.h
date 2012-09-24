@@ -37,6 +37,7 @@ private	:
 protected:
 	void closeEvent(QCloseEvent *event);
 signals:
+	void changeEditorExec(bool enabled);
 	void fromAMMode();
 	/*
 	* \brief Сигнал закрытия диалоговых окон: ввода данных и множественного выбора
@@ -103,9 +104,8 @@ public slots:
 	void toPage(int page_ind);
 	/**
 	*	\brief Смена режима "Автомат"/"Диалог"
-	*	\param isAM - флаг текущего режима "Автомат"
 	*/
-	void changeMode(bool isAM);
+	void changeMode(ExecParams::threadMode exe_mode);
 	 /**
 	 *	\brief Тестирование МКПА после запуска
 	 *

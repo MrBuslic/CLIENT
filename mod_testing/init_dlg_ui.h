@@ -1,3 +1,4 @@
+
 #ifndef INIT_DLG_UI_H
 #define INIT_DLG_UI_H
 
@@ -43,8 +44,14 @@ public:
 	void deleteInitBtn();
 	/**
 	 *	\brief Отображает результат последнего теста устройства
+	 *	\param text - результат теста устройства
 	 */
-	void setLogLabelText(const QString& text){status_lab->setText(text);}
+	void addTestLog(const QString& text){test_res_model->appendRow(new QStandardItem(text));}
+	/**
+	 *	\brief Доступность функции настройки
+	 *	\return Доступность функции настройки
+	 */
+	bool initBtnIsHide();
 private:
 	///Кнопка начала тестирования
 	QPushButton* test_button;
@@ -53,7 +60,8 @@ private:
 	///Кнопка пропуска тестов
 	QPushButton* init_button;
 	///Поле отображения результатов тестов
-	QLabel *status_lab;
+	QListView* test_res_view;
+	QStandardItemModel* test_res_model;
 	///Индикатор процесса выполнения тестов
 	QProgressBar *progressBar;
 private:

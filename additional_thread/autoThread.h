@@ -6,19 +6,18 @@
 #include "../logs/logs_model.h"
 #include "../xmlreader/myxmlreader.h"
 #include "../client_options.h"
+#include "exec_params.h"
+#include <Windows.h>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
-
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Тип таблица связи имен функций с их заголовком
 typedef QMap<QString,QString> str_map;
-///Режимы исполнения директив (AM - автоматический режим, DM - диалоговый режим)
-enum th_mode {AM,DM};
 
 struct BPInfo
 {
@@ -71,7 +70,7 @@ public:
 	 *	\brief Возврат указателя на МИИП
  	 *	\return Указатель на МИИП
 	 */
-	QScriptEngine* getEngine(){return engine;}
+	QScriptEngine* getEngine();
 	/**
 	 *	\brief Подключение МИИП
  	 *	\param _engine - МИИП
@@ -101,11 +100,6 @@ public:
 	*	\param _debug  - состояние флага отладки
 	*/
 	void setDebug(bool _debug){debug = _debug;}
-	/**
-	*	\brief Возврат флага исполнения из редактора
-	*	\return Флаг исполнения из редактора
-	*/
-	bool isEditorExec(){return editor_exec;}
 	/**
 	*	\brief Возврат состояния режима отладки
 	*	\return Флаг отладки
@@ -275,10 +269,7 @@ public:
 	/**
 	*	\brief Выставление флага возвращения из диалогового режима
 	*/
-	void toAM()
-	{
-		returnFromDialog = true;
-	}
+	void toAM();
 	/**
 	*	\brief Возвращает текущей уровень вложенности исполнения ИОКов
 	*	\param fileName - имя файла
@@ -297,10 +288,6 @@ public:
 	{
 		op = options;
 	}
-	/**
-	*	\brief Выставляет флаг исполнения из редактора
-	*/
-	void editorExec();
 	/**
 	*	\brief Возвращает флаг прерывания оператора "ОЖИДАНИЕ"
 	*	\return Флаг прерывания оператора "ОЖИДАНИЕ"
@@ -388,6 +375,8 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	ExecParams::threadMode mode_before_dialog;
+	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue);
 	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
 	bool need_restart;
 	///Список точек останова отладчика
@@ -402,8 +391,6 @@ private:
 	QStringList include_files;
 	///Флаг прерывания оператора "ОЖИДАНИЕ"
 	bool int_wait;
-	///Флаг исполнения из редактора. Отключает создание файла результата ИОК. Автоматически сбрасывается.
-	bool editor_exec;
 	//Интервал опроса (в мсек) подтверждения окончания ввода данных оператором
 	int user_wait_time;
 	///Настройки программы
@@ -425,7 +412,7 @@ private:
 	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.
 	QScriptEngine* engine;
 	///Режим работы
-	th_mode mode;
+	ExecParams::threadMode mode;
 	///Флаг отмены исполнения ИКФ
 	bool stopped;
 	///Флаг отладки
@@ -436,6 +423,8 @@ private:
 	QString curPath;
 	///Последняя исполненная директива
 	QVariantMap last_com;
+	///Последняя исполненная директива
+	QVariantMap last_at_com;
 	///Список привязки имен функции перехвата директив из ИКФ с их реализацией
 	str_fs_map fs_map;
 	///Настройки хранения переменных

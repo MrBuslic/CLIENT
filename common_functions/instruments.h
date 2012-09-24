@@ -5,7 +5,7 @@
 #include <QStandardItem>
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
-
+#include "../additional_thread/exec_params.h"
 namespace instruments{
 	QString QVariantToString(const QVariant& val, bool hexformat);
 	/**
@@ -81,14 +81,10 @@ namespace instruments{
 	QString readFile(const QString& fileName);
 	/**
 	*	\brief Выполнение директивы в ГПИД
-	*	\param name - имя
-	*	\param head - заголовок
-	*	\param values - значения параметров
-	*	\param show_values - отображаемые значения параметров
- 	*	\param logging - флаг протоколирования
+
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(const QString& name, const QString& head, QVariantList& values=QVariantList(),const QStringList& show_values=QStringList(), bool logging = false, bool unblock_gui = false);
+	QVariant exe_com(ExecParams& e_params);
 	/**
 	*	\brief Проверка параметров директивы
 	*	\param params - список параметров

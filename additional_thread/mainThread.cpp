@@ -131,7 +131,7 @@ void mainExecThread::run()
 
 			switch (mode)
 			{
-				case mth_exe_mode::EVENT_LOOP:
+				case EVENT_LOOP:
 				{
 					while(event_flag)
 					{
@@ -141,7 +141,7 @@ void mainExecThread::run()
 					ev_flag = false;
 				}
 				break;
-				case mth_exe_mode::CONNECT_SERVER:
+				case CONNECT_SERVER:
 				{
 					ask_code=-1;
 
@@ -203,9 +203,11 @@ void mainExecThread::run()
 						if(!flag)
 							break;
 
-						ITCObject::Instance().setModules(srv->Modules());
-						ITCObject::Instance().setOptModules(srv->Modules());
-						ITCObject::Instance().setDepModules(srv->Modules());
+						QVariantList first_list = srv->Modules();
+						ITCObject::Instance().setModules(first_list);
+						ITCObject::Instance().setOptModules(first_list);
+						ITCObject::Instance().setDepModules(first_list);
+
 					}
 					
 					if(!srv->isNull() && !srv2->isNull())
@@ -219,35 +221,10 @@ void mainExecThread::run()
 						srv2_doc = srv2->generateDocumentation();
 
 						QVariantList first_list = ITCObject::Instance().getModulesAsVariantList(); //устройства от 1-го
-						QVariantList second_list = srv2->Modules();                                //устройства от 2-го
-						for (int i = 0; i < second_list.count(); ++i)
-						{
-							QVariantList& second_m_list = second_list.at(i).toList();
-							QVariantList& second_devices_list = second_m_list.at(1).toList();
+						QVariantList second_list = srv2->Modules();//устройства от 2-го
+						
+						mergeModulesList(first_list, second_list);
 
-							QVariantList tmp_list;
-							QVariantList tmp_list2;
-							tmp_list2 << QVariant() << QVariant();
-							int k=0;
-							for (; k<first_list.count(); k++)
-								if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
-								{
-									tmp_list = first_list.at(k).toList().at(1).toList();
-									tmp_list2 = first_list.at(k).toList();
-									break;
-								}
-							for (int j=0; j<second_devices_list.count(); j++)
-							{
-								tmp_list << QVariant(second_devices_list.at(j).toList());
-							}
-							
-							tmp_list2[1] = QVariant(tmp_list);
-							
-							if (k != first_list.count())
-								first_list[k] = tmp_list2;
-							else
-								first_list << tmp_list2;
-						}
 						ITCObject::Instance().setModules(first_list);
 						ITCObject::Instance().setOptModules(first_list);
 						ITCObject::Instance().setDepModules(first_list);
@@ -283,7 +260,14 @@ void mainExecThread::run()
 				break;
 				case UPDATE_MODULES_LIST:
 				{
-					ITCObject::Instance().setModules(srv->Modules());
+					QVariantList first_list = srv->Modules();
+					if(!srv2->isNull())
+					{
+						QVariantList second_list = srv2->Modules();
+						mergeModulesList(first_list, second_list);
+					}
+					ITCObject::Instance().setModules(first_list);
+					
 				}
 				break;
 				case TIME_MARK:
@@ -293,19 +277,15 @@ void mainExecThread::run()
 				break;
 				case NORMAL:
 				{
-					QString name = "";
-					QString head = "";
-					QVariantList values;
-					QStringList show_values;
+					ExecParams e_params;
+					ITCObject::Instance().readStructure(e_params);
 
-					bool logging = false;
-					ITCObject::Instance().readStructure(name, head, values, show_values, logging);
-
-					if(head != "")
+					if(e_params.header != "")
 					{
 						bool found1 = false;
 						bool found2 = false;
-						QString tmp_head =head;
+						QString tmp_head =e_params.header;
+
 						if (tmp_head.contains("()"))
 							tmp_head.chop(2);
 						QString time = srv->time_stamp();
@@ -334,12 +314,12 @@ void mainExecThread::run()
 						}
 						if(!found1&&!found2)
 						{
-							LOGSMODEL::Instance().addProtocol(time + QString("Директива %1 не найдена. Проверьте конфигурацию серверов").arg(name));
+							LOGSMODEL::Instance().addProtocol(time + QString("Директива %1 не найдена. Проверьте конфигурацию серверов").arg(e_params.name));
 							ITCObject::Instance().writeRes(1);
 							break;
 						}
-						if(logging)
-							LOGSMODEL::Instance().addProtocol(QString("%1Выполняется директива  %2(%3)").arg(time).arg(name).arg(show_values.join(",")));
+						if(e_params.logging)
+							LOGSMODEL::Instance().addProtocol(QString("%1Выполняется директива  %2(%3)").arg(time).arg(e_params.name).arg(e_params.showValues.join(",")));
 
 						QVariant alive_res;
 						QVariant res;
@@ -350,14 +330,14 @@ void mainExecThread::run()
 							slot_obj->server_reconnect((found1) ? SRV1 : SRV2);
 							cur_srv = (found1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
 						}
-						res = cur_srv->dynamicCall(head.toAscii(),values);
+						res = cur_srv->dynamicCall(e_params.header.toAscii(),e_params.values);
 
 						time = srv->time_stamp();
-						if(logging)
-							instruments::makeProtocolMessage(QString("%1%2(%3)").arg(time).arg(name).arg(show_values.join(",")),res);
+						if(e_params.logging)
+							instruments::makeProtocolMessage(QString("%1%2(%3)").arg(time).arg(e_params.name).arg(e_params.showValues.join(",")),res);
 
 						ITCObject::Instance().writeRes(res);
-						ITCObject::Instance().writeStructure(name, head, values, show_values, logging);
+						ITCObject::Instance().writeStructure(ExecParams(e_params.name, e_params.header, ITCObject::Instance().getCurrentThreadMode(), e_params.values, e_params.showValues, e_params.logging));
 					}
 					unblock_gui = false;
 				}
@@ -387,6 +367,34 @@ void mainExecThread::run()
 	CATCH_EXCEPTION("mainExecThread::run()");
 };
 
+void mainExecThread::mergeModulesList(QVariantList& first_list, QVariantList second_list)
+{
+	for (int i = 0, end = second_list.count(); i < end; ++i)
+	{
+		QVariantList& second_m_list = second_list.at(i).toList();
+		QVariantList& second_devices_list = second_m_list.at(1).toList();
+
+		QVariantList tmp_list;
+		QVariantList tmp_list2;
+		tmp_list2 << QVariant() << QVariant();
+		int k = 0;
+		for (int end2 = first_list.count(); k < end2; ++k)
+			if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
+			{
+				tmp_list = first_list.at(k).toList().at(1).toList();
+				tmp_list2 = first_list.at(k).toList();
+				break;
+			}
+		for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
+			tmp_list << QVariant(second_devices_list.at(j).toList());
+
+							
+		tmp_list2[1] = QVariant(tmp_list);
+							
+		(k != first_list.count()) ? first_list[k] = tmp_list2 : first_list << tmp_list2;
+	}
+
+}
 void mainExecThread::stopThread()
 {
 	try
@@ -403,7 +411,7 @@ void mainExecThread::startEventLoop()
 	try
 	{
 		event_flag = true;
-		mode = mth_exe_mode::EVENT_LOOP;
+		mode = EVENT_LOOP;
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 	}
 	CATCH_EXCEPTION("mainExecThread::startEventLoop()");
@@ -413,7 +421,7 @@ void mainExecThread::exe(bool unblockGUI)
 {
 	try
 	{
-		ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::NORMAL);
+		ITCObject::Instance().getMainExecThread()->setMode(NORMAL);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 		if(unblockGUI)
 		{
@@ -444,7 +452,7 @@ QString mainExecThread::getTimeMark()
 {
 	try
 	{
-		ITCObject::Instance().getMainExecThread()->setMode(mth_exe_mode::TIME_MARK);
+		ITCObject::Instance().getMainExecThread()->setMode(TIME_MARK);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 		WaitForSingleObject(ITCObject::Instance().mainThreadStopExe,INFINITE);
 		return srv_time;

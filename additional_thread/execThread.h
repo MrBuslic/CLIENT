@@ -17,6 +17,9 @@
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
+class DataStructure;
+///Опредение глобального объекта межпотокового взаимодействия
+typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
 
 /**
  *!\class ask_reconnect
@@ -96,10 +99,6 @@ public slots:
 	void updateText();
 };
 
-class DataStructure;
-///Опредение глобального объекта межпотокового взаимодействия
-typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
-
 /**
  *!\class slotObject
  * \brief Класс для обработки сигналов от сервера, требующих передачи данных по ссылке
@@ -154,16 +153,16 @@ class DataStructure: public QObject,public boost::noncopyable
 public:
 	friend struct Loki::CreateUsingNew<DataStructure>;
 	///Конструктор класса DataStructure
-	DataStructure(QObject* parent=0):QObject(parent),
-									mainThreadStopExe(CreateEventA(0,false,false,"MThreadStopExe")),
-									mainThreadStartExe(CreateEventA(0,false,false,"MThreadStartExe")),
-									autoThreadExec(CreateEventA(0,false,false,"AutoExecThread")),
-									dialogThreadExec(CreateEventA(0,false,false,"DialogExecThread")),
-									serverErrorEvent(CreateEventA(0,false,false,"ErrorEvent")),
-									devicesStatus(CreateEventA(0,false,false,"Status")),
-									inputDataEvent(CreateEventA(0,false,false,"InputDataEvent")),
-									backToAM(CreateEventA(0,false,false,"BackToAM")),
-									connectToServer(CreateEventA(0,false,false,"connectToServer")),
+	DataStructure(QObject* parent = 0):QObject(parent),
+									mainThreadStopExe(CreateEventA(0, false, false, "MThreadStopExe")),
+									mainThreadStartExe(CreateEventA(0, false, false, "MThreadStartExe")),
+									autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
+									dialogThreadExec(CreateEventA(0, false, false, "DialogExecThread")),
+									serverErrorEvent(CreateEventA(0, false, false, "ErrorEvent")),
+									devicesStatus(CreateEventA(0, false, false, "Status")),
+									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
+									backToAM(CreateEventA(0, false, false, "BackToAM")),
+									connectToServer(CreateEventA(0, false, false, "connectToServer")),
 									allConnections(false)
 	{
 	}
@@ -220,28 +219,13 @@ public:
 	*/
 	mainExecThread* getMainExecThread(){return &main_th;}
 	/**
-	 *	\brief Установка режима работы потока
-	 *	\param md - режим работы
-	 */
-	void setUserThreadMode(th_mode md);
-	/**
 	 *	\brief Загрузка директивы. Необходимо для обмена данными между потоками исполнения директив
- 	 *	\param _name - имя директивы
- 	 *	\param _head - заголовок директивы
-	 *	\param _values - значения параметров
-	 *	\param _show_values - отображаемые значения параметров
- 	 *	\param _logging - флаг протоколирования
 	 */
-	void writeStructure(QString _name, QString _head, QVariantList _values, QStringList _show_values, bool _logging);
+	void writeStructure(ExecParams exe_params);
 	/**
 	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
- 	 *	\param _name - имя директивы
- 	 *	\param _head - заголовок директивы
-	 *	\param _values - значения параметров
-	 *	\param _show_values - отображаемые значения параметров
-  	 *	\param _logging - флаг протоколирования
 	 */
-	void readStructure(QString& _name, QString& _head, QVariantList& _values, QStringList& _show_values, bool& _logging);
+	void readStructure(ExecParams& exe_params);
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -351,7 +335,17 @@ public:
 		a_th.setOptions(options);
 		main_th.setOptions(options);
 	}
+	void setCurrentThreadMode(ExecParams::threadMode th_mode)
+	{
+		cur_th_mode = th_mode;
+	}
+	ExecParams::threadMode getCurrentThreadMode()
+	{
+		return cur_th_mode;
+	}
 private:
+	ExecParams::threadMode cur_th_mode;
+	ExecParams e_params;
 	///Настройки программы
 	const ClientOptions* op;
 	/// Флаг завершения всех попыток подключений к серверу
@@ -427,7 +421,7 @@ public slots:
 	{
 		try
 		{
-			if(!a_th.getEngine()->isEvaluating())
+			if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
 			{
 				QMessageBox msgBox;
 				msgBox.addButton("Да",QMessageBox::AcceptRole);
@@ -479,7 +473,7 @@ signals:
 	*	\brief Сигнал смены режима работы
 	*	\param modeName - режим работы
 	*/
-	void changemode(bool toAM);
+	void changemode(ExecParams::threadMode new_mode);
 	/**
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке
@@ -494,9 +488,9 @@ signals:
 	void inputValue(const QString& text,const QString& name,const QString& reg_limit);
 	/**
 	*	\brief Сигнал окончания тестирования устройства
-	*	\param Msg - сообщение о результатах тестирования
+	*	\param msg - сообщение о результатах тестирования
 	*/
-	void testRes(QString Msg);
+	void testRes(QString msg);
 	/**
 	*	\brief Сигнал необходимости выбора значения из списка
 	*	\param text - описание

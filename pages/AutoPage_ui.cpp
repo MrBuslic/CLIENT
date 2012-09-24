@@ -578,7 +578,7 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 	try
 	{
 		chosen_model->setData(chosen_model->index(0, 0), "00:00:00:000");
-		QPushButton* repeat_but = new QPushButton("Повторить выполнение оператора");
+		QPushButton* repeat_but = new QPushButton("Повторное выполнение оператора");
 		QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
 		QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
 		QPushButton* abort_but = new QPushButton("Прекратить контроль");

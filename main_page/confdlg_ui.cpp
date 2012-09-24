@@ -178,13 +178,14 @@ void confdlg_ui::goToPage(pages page_ind)
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
 }
 
-void confdlg_ui::setAutoPageEnable(bool enabled)
+void confdlg_ui::setEnableExecute(bool enabled)
 {
 	try
 	{
+		QMetaObject::invokeMethod(host_widget, "changeEditorExec", Qt::DirectConnection, Q_ARG(bool, enabled));
 		contentsWidget->item(findPageIndex(AUTO_PAGE))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
 	}
-	CATCH_EXCEPTION("confdlg_ui::setAutoPageEnable()");
+	CATCH_EXCEPTION("confdlg_ui::setEnableExecute()");
 }
 
 void confdlg_ui::setFocusToStackWidget()

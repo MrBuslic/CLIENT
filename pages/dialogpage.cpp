@@ -89,8 +89,7 @@ void DialogPage::executionCommand(CCommand* command)
 		CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
 		if(!alone_command)
 			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
-
-		ITCObject::Instance().writeStructure(prc.com->name, prc.com->header, prc.values, prc.show_values, true);
+		ITCObject::Instance().writeStructure(ExecParams(prc.com->name, prc.com->header, ExecParams::DM, prc.values, prc.show_values, true));
 		SetEvent(ITCObject::Instance().dialogThreadExec);
 	}
 	CATCH_EXCEPTION("DialogPage::executionCommand()");
@@ -416,19 +415,8 @@ void DialogPage::return_btn_clicked()
 {
 	try
 	{
-		instruments::changeModeMsg("Переход в автоматический режим");
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::QueuedConnection, Q_ARG(bool, true));
-		if(ITCObject::Instance().getAutoExecThread().isDebug())
-		{
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
-			ITCObject::Instance().getAutoExecThread().userDialogClosed();
-			ITCObject::Instance().getAutoExecThread().toAM();
-		}
-		else
-		{
-			SetEvent(ITCObject::Instance().serverErrorEvent);
-			SetEvent(ITCObject::Instance().backToAM);
-		}
+		ITCObject::Instance().getAutoExecThread().toAM();
+
 		from_am = false;
 		emit retBtnStatus(false);
 	}

@@ -87,6 +87,9 @@ DBFileInfo CompareDialog::makeFilePaths(QString f_name)
 
 ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent):QDialog(parent)
 {
+	QWidget widg;
+	instruments::showWaitMsg(&widg, "Идет загрузка протокола...");
+
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
 
 	setFont(instruments::mainFont());

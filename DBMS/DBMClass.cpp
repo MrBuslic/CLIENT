@@ -91,9 +91,9 @@ DBMClass::DBMClass(QObject* parent) : local(false), mainObject(parent)
 DBMClass::~DBMClass()
 {
 	//Завершает процессы БД
-	db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
+	//db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
 	delete db_connect;
-	db_client_rs->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
+	//db_client_rs->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
 	delete db_client_rs;
 }
 
