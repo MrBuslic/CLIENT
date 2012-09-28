@@ -16,7 +16,8 @@ void MyListWidget::mousePressEvent(QMouseEvent* ev)
 		if(cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE)
 		{
 			int row = selectionModel()->selectedRows()[0].row();
-			return emit currentItemChanged(cur_item, item(row));
+			return setCurrentItem(cur_item);
+			//return emit currentItemChanged(cur_item, item(row));
 		}
 	}
 	QListWidget::mousePressEvent(ev);
@@ -64,8 +65,8 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
     contentsWidget->setFont(instruments::mainFont());
 
     pagesWidget = new QStackedWidget(host_widget);
-	if(verticalLayout)
-		delete verticalLayout;
+	/*if(verticalLayout)
+		delete verticalLayout;*/
 	
 	rightPanel = new QGroupBox;
 
@@ -120,7 +121,10 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
-	QObject::connect(contentsWidget, SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
+	QObject::connect(contentsWidget,		 SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
+	QObject::connect(s_gr->getTestButton(),	 SIGNAL(clicked()),												host_widget, SLOT(initTest()));
+	QObject::connect(emergency_btn,			 SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(emergency_btn,			 SIGNAL(released()),											host_widget, SLOT(emergency_btn_released()));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
@@ -131,6 +135,7 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 	{
 		int row = contentsWidget->row(current);
 		current->setSelected(true);
+		contentsWidget->setCurrentRow(row);
 		base_page* bp = static_cast<base_page*>(pagesWidget->currentWidget());
 		bp->RemoveWidgetsFromPanel();
 

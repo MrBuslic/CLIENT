@@ -46,13 +46,14 @@ public:
 	 *	\brief Отображает результат последнего теста устройства
 	 *	\param text - результат теста устройства
 	 */
-	void addTestLog(const QString& text){test_res_model->appendRow(new QStandardItem(text));}
+	void addTestLog(const QString& text);
 	/**
 	 *	\brief Доступность функции настройки
 	 *	\return Доступность функции настройки
 	 */
 	bool initBtnIsHide();
 private:
+	QLabel* center_label;
 	///Кнопка начала тестирования
 	QPushButton* test_button;
 	///Кнопка выбора устройств для тестирования

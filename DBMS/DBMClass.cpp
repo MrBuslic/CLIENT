@@ -92,9 +92,9 @@ DBMClass::~DBMClass()
 {
 	//Завершает процессы БД
 	//db_connect->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
-	delete db_connect;
+	//delete db_connect;
 	//db_client_rs->runCommand("admin", BSON("shutdown" << 1 << "force" << "true"), mn::BSONObj());
-	delete db_client_rs;
+	//delete db_client_rs;
 }
 
 DBFileInfo DBMClass::getFileInfo(QString col_name, QString f_name)

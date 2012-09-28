@@ -142,10 +142,11 @@ namespace instruments{
 	*/
 	QString getMyCurrentIP();
 	/**
-	*	\brief Создает графический эффект обводки текста белым цветом с тенью
-	*	\return Объект графического эффекта
+	*	\brief Создает графический эффект тени текста
+	*	\color - цвет тени
+	*	\return Объект графического эффекта 
 	*/
-	QGraphicsDropShadowEffect* getTextShadowEffect();
+	QGraphicsDropShadowEffect* getTextShadowEffect(const QColor& color);
 	/**
 	*	\brief Отображение строки
 	*	\param str - исходная строка

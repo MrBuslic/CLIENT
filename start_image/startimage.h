@@ -25,7 +25,7 @@ public:
 		lab = new QLabel(" Подключение к первому серверу...");
 		lab->setFont(instruments::mainFont());
 		lab->setAlignment(Qt::AlignHCenter);
-		lab->setGraphicsEffect(instruments::getTextShadowEffect());
+		lab->setGraphicsEffect(instruments::getTextShadowEffect(Qt::white));
 
 		QMovie* movie = new QMovie(":images/loading.gif");
 		QLabel *label = new QLabel();

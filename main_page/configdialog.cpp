@@ -12,9 +12,6 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 	ui.setUpDialog(options);
 	
 	connect(&ITCObject::Instance(),	 SIGNAL(changemode(ExecParams::threadMode)), this, SLOT(changeMode(ExecParams::threadMode)));
-	connect(ui.getSGTestButton(),	 SIGNAL(clicked()),						 this, SLOT(initTest()));
-	connect(ui.getEmergencyButton(), SIGNAL(pressed()),						 this, SLOT(emergency_btn_pressed()));
-	connect(ui.getEmergencyButton(), SIGNAL(released()),					 this, SLOT(emergency_btn_released()));
 	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 	
 	if(!QFile::exists(options->path_settings_fname))
@@ -125,6 +122,13 @@ void ConfigDialog::emergency_btn_pressed()
 		bool confirm_msg = true;
 		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
 			return;
+
+		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM)
+		{
+			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+			ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
+			emit closeUserDialogs();
+		}
 		ITCObject::Instance().writeStructure(ExecParams("ОТКЛ_ИБП","OTKL_IBP()", ExecParams::DM, QVariantList(), QStringList(), true));
 		ITCObject::Instance().getMainExecThread()->exe();
 	}

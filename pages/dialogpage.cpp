@@ -145,7 +145,7 @@ void DialogPage::exe_btn_clicked()
 	{
 		if(from_am)
 			emit retBtnStatus(false);
-
+		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
 		QList<int> checked_rows;

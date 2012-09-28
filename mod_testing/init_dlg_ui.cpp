@@ -21,6 +21,15 @@ void init_dlg_ui::setUpDialog()
 	
 	QHBoxLayout* h_layout = new QHBoxLayout;
 
+	QFont font;
+	font.setPointSize(32);
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+
+	center_label = new QLabel("<font color='white'>ОАО \"КОРПОРАЦИЯ \n\"КОМЕТА\"</font>");
+	center_label->setAttribute(Qt::WA_NoSystemBackground);
+	center_label->setFont(font);
+	
 	test_button = new QPushButton(host_widget);
 	test_button->setText("Протестировать МКПА");
 
@@ -44,27 +53,45 @@ void init_dlg_ui::setUpDialog()
 	test_res_view->setFont(instruments::mainFont());
 	test_res_view->setWordWrap(true);
 	test_res_view->hide();
-	test_res_view->setFixedSize(625, 250);
+	test_res_view->setFixedHeight(220);
+	test_res_view->setFixedWidth(660);
+	test_res_view->viewport()->setAttribute(Qt::WA_NoSystemBackground);
+	test_res_view->setStyleSheet("QTreeView{border : 0px}");
+	test_res_view->setAutoScroll(true);
 
 	progressBar = new QProgressBar;
     progressBar->setHidden(true);
-
-	v_layout->addItem(new QSpacerItem(100, 200, QSizePolicy::Minimum,QSizePolicy::Expanding));
-	v_layout->addWidget(test_res_view);
-	v_layout->addWidget(progressBar);
+	progressBar->setFixedWidth(660);
+	progressBar->setTextVisible(false);
+	QSpacerItem * spacer = new QSpacerItem(10, 20, QSizePolicy::Minimum,QSizePolicy::Expanding);
+	QSpacerItem * spacer2 = new QSpacerItem(10, 20, QSizePolicy::Minimum,QSizePolicy::Expanding);
+	v_layout->addItem(spacer);
+	v_layout->addWidget(center_label, 0 , Qt::AlignVCenter);
+	v_layout->addItem(spacer2);
+	v_layout->addWidget(test_res_view, 0, Qt::AlignBottom | Qt::AlignHCenter);
+	v_layout->addWidget(progressBar, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addLayout(h_layout);
 }
+
+void init_dlg_ui::addTestLog(const QString& text)
+{
+	QStandardItem* item = new QStandardItem(text);
+	item->setForeground(Qt::white);
+	test_res_model->appendRow(item);
+}
+
 
 void init_dlg_ui::TestStarted(int num_modules)
 {
 	try
 	{
 		progressBar->setMaximum(num_modules);
-	
 		progressBar->show();
 		test_button->hide();
 		init_button->hide();
 		test_options_button->hide();
+		center_label->clear();
+		QApplication::processEvents();
 		addTestLog("Тестирование МКПА...");
 		test_res_view->show();
 		QApplication::processEvents();
@@ -84,6 +111,7 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 		}
 		progressBar->setValue(N);
 		addTestLog(msg);
+		test_res_view->setGraphicsEffect(instruments::getTextShadowEffect(Qt::red));
 		QApplication::processEvents();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::NthTestFinished()");

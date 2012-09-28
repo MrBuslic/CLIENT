@@ -419,13 +419,13 @@ QString instruments::getMyCurrentIP()
 	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
 	return "";
 }
-QGraphicsDropShadowEffect * instruments::getTextShadowEffect()
+QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color)
 {
 	try
 	{
 		QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
-		effect->setBlurRadius(10);
-		effect->setColor(Qt::white);
+		effect->setBlurRadius(20);
+		effect->setColor(color);
 		effect->setOffset(0, 0);
 		return effect;
 	}
