@@ -7,26 +7,56 @@
 
 class ProtSortFilterProxyModel;
 
+/**
+ *!\class ProtocolView
+ *	\brief Графический элемент отображения списка протоколов ИОК
+ *	
+ */
 class ProtocolView : public QListView
 {
 	Q_OBJECT
 public:
+	/**
+	 *	\brief Конструктор класса ProtocolView
+	 *	\param parent - родительский графический элемент
+	 */
 	ProtocolView(QWidget* parent = 0) : QListView(parent)
 	{}
 protected:
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	\param ev - событие
+	*/
 	void keyPressEvent(QKeyEvent* ev);
 signals:
+	/**
+	*	\brief Сигнал об удалении протокла ИОК
+	*/
 	void removeProtocol();
 };
 
+/**
+ *!\class ArchiveMainSFPModel
+ *	\brief  Модель сортировки и фильтрации элементов дерева протоколов ИОК
+ *	
+ */
 class ArchiveMainSFPModel : public QSortFilterProxyModel
 {
 	Q_OBJECT
 public:
+	/**
+	 *	\brief Конструктор класса ArchiveMainSFPModel
+	 *	\param parent - родительский графический элемент
+	 */
 	ArchiveMainSFPModel(QWidget* parent = 0) : QSortFilterProxyModel(parent)
 	{}
 protected:
-	bool lessThan(const QModelIndex &left, const QModelIndex &right ) const;
+	/**
+	 *	\brief Функция сравнения элементов дерева
+	 *	\param left - первый элемент сравнения
+	 *	\param right - второй элемент сравнения
+	 */
+	bool lessThan(const QModelIndex &left, const QModelIndex &right) const;
 };
 
 /**
@@ -42,6 +72,7 @@ public:
 	 *	\param host - родительский графический элемент
 	 */
 	ArchivePage_ui(QWidget* host);
+	///Деструктор класса ArchivePage_ui
 	~ArchivePage_ui();
 	/**
 	 *	\brief Настройка графического интерфейса
@@ -95,7 +126,15 @@ public:
 	enum roles{InPathRole = Qt::UserRole+1};
 	///Свойство элемента дерева групп - тип элемента
 	enum DataTypes {DIR = 0, JSFILE};
+	/**
+	 *	\brief Возвращает текущий список протоколов ИОКов
+	 *	\return Текущий список протоколов ИОКов
+	 */
 	QStringList getCurrentProtocols();
+	/**
+	 *	\brief Возвращает текущий выделенный протокол ИОК из списка
+	 *	\return Текущий выделенный протокол ИОК из списка
+	 */
 	QModelIndex getSelectedProtocolIndex();
 private:
 	/**
@@ -109,7 +148,8 @@ private:
 	/**
 	*	\brief Создание списка групп дерева и задания свойства внутреннего пути для каждого нового элемента
 	*	\param parentItem - родительский элемент
-	*	\param internalPath - внутренний путь
+	*	\param internalPath - внутренний путь для текущего элемента вложенности
+	*	\param in_path - общий внутренний путь для всех элементов вложенности
 	*	\param name - имя группы
 	*/
 	void createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);

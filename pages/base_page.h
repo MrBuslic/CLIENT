@@ -32,7 +32,10 @@ class base_page : public QWidget
 {
 	Q_OBJECT
 public:
-	///Конструктор класса base_page
+	/**
+	*	\brief Конструктор класса base_page
+	*	\param parent - родительский графический объект
+	*/
 	base_page(QWidget* parent = NULL);
 	virtual ~base_page();
 public:

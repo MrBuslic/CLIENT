@@ -17,21 +17,40 @@
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Тип таблица связи имен функций с их заголовком
-typedef QMap<QString,QString> str_map;
-
+typedef QMap<QString, QString> str_map;
+/**
+ *!\class BPInfo
+ *	\brief Свойства точки останова
+ */
 struct BPInfo
 {
 public:
+	/**
+	*	\brief Конструктор класса BPInfo
+	*	\param fileName - имя файла
+	*	\param lineNumber - номер строки
+	*	\param ignoreCount - число пропусков
+	*	\param _condition - состояние
+	*	\param singleShot - флаг однократной реакции
+	*	\param _enabled - вкл/выкл
+	*/
 	BPInfo(QString fileName, int lineNumber, int ignoreCount, QString _condition, bool singleShot, bool _enabled)
 		: file_name(fileName), line_num(lineNumber), ignore(ignoreCount), condition(_condition), 
 		single_shot(singleShot), enabled(_enabled) {}
+	///Имя файла
 	QString file_name;
+	///Номер строки
 	int line_num;
+	///Число пропусков
 	int ignore;
+	///Состояние
 	QString condition;
+	///Флаг однократной реакции
 	bool single_shot;
+	///Вкл/Выкл
 	bool enabled;
 };
+
 /**
  *!\class AutoExecThread
  *	\brief Поток ИКФ
@@ -88,7 +107,7 @@ public:
 	 *	\param values - значения параметров
 	 *	\param show_values - отображаемые значения параметров
 	 */
-	void setAutoModeLC(QString name,QString head,QVariantList values,QStringList show_values);
+	void setAutoModeLC(QString name, QString head, QVariantList values, QStringList show_values);
 	/**
 	 *	\brief Выдает последнюю директиву посланную на исполнение
 	 *	\return Последнюю директиву посланную на исполнение
@@ -124,21 +143,21 @@ public:
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine*eng); 
+	static QScriptValue execFunction(QScriptContext* ctx, QScriptEngine* eng); 
 	/**
 	*	\brief Оператор инициализации режима ДИАЛОГ
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue toDialog(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue toDialog(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор окончания процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue exit(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue exit(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция прекращения выполнения текущего процесса и всех вызвавших его процессов. 
 	*	Управление передается в меню, из которого был вызван процесс верхнего уровня.
@@ -146,7 +165,7 @@ public:
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue stop(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue stop(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция запускает процесс с указанным именем, по окончании которого возвратить управление в текущий процесс.
 	*	Оператор инициализации процесса
@@ -154,7 +173,7 @@ public:
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue execScript(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue execScript(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Задание значения переменной(параметру) с заданными условиями
 	*	Оператор ввода
@@ -162,14 +181,14 @@ public:
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue inInform(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор вывода в протокол процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue printText(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue printText(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Вывод панели альтернативных решений продолжения исполнения командного файла
 	*	Выдает меню со списком альтернатив
@@ -177,80 +196,81 @@ public:
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue alternative(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция чтения уровеня вложенности процесса
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue readNestingLvl(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue readNestingLvl(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция чтения значения переменной
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция присвоения значения переменной
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue writeProperty(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue writeProperty(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор вывода в протокол испытаний
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue textToFile(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Функция ожидания
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue waitTime(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор пропуска НПК
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue skipNPK(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор преобразования формата времени
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue convertTime(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue convertTime(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор восстановления значений переменных
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue restoreVars(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue restoreVars(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор записи значений переменных на жесткий диск
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue storeVars(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор множественного выбора
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
-	static QScriptValue chooseVal(QScriptContext* ctx, QScriptEngine*eng);
+	static QScriptValue chooseVal(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Исполнение командного файла МИИПом
 	*	\param fileName - имя файла
+	*	\param _engine - МИИП
 	*	\param reset_nesting_level - флаг сброса текущего уровня вложенности
 	*/
 	void evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
@@ -272,7 +292,6 @@ public:
 	void toAM();
 	/**
 	*	\brief Возвращает текущей уровень вложенности исполнения ИОКов
-	*	\param fileName - имя файла
 	*	\return Текущей уровень вложенности исполнения ИОКов
 	*/
 	int getNestingLvl()
@@ -304,10 +323,18 @@ public:
 	{
 		return bp_list;
 	}
+	/**
+	*	\brief Выставление флага повторного запуска последней директивы
+	*	\param needRestart - флаг повторного запуска последней директивы
+	*/
 	void setRestartFlag(bool needRestart)
 	{
 		need_restart = needRestart;
 	}
+	/**	
+	*	\brief Возвращает флаг повторного запуска последней директивы
+	*	\return Флаг повторного запуска последней директивы
+	*/
 	bool getRestartFlag()
 	{
 		return need_restart;
@@ -363,7 +390,14 @@ public slots:
 		exception_msg = false;
 	}
 signals:
+	/**
+	*	\brief Сигнал о начале исполнения процесса
+	*	\param process_name - имя процесса
+	*/
 	void processExecuting(QString process_name);
+	/**
+	*	\brief Сигнал о возврате в родительский процесс
+	*/
 	void returnToPrevious();
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла из редактора
@@ -375,9 +409,24 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Текущий режим исполнения
 	ExecParams::threadMode mode_before_dialog;
-	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue);
+	/**
+	*	\brief Задание значения переменной процесса
+	*	\param ctx - контекст
+	*	\param name - имя переменной
+	*	\param val - значение
+	*	\return Результат выполнения в командный файл
+	*/
+	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue val);
+	/**
+	*	\brief Поиск переменной в процесса
+	*	\param ctx - контекст
+	*	\param name - имя переменной
+	*	\return Значение найденной переменной
+	*/
 	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
+	///Флаг повторного исполнения последней директивы
 	bool need_restart;
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
@@ -397,7 +446,11 @@ private:
 	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
 	bool exception_msg;
-	///Ожидание оператора
+	/**
+	*	\brief Ожидание пользователя
+	*	\param hHandle - дескриптор события
+	*	\param to_dialog_mode - флаг возвращения в диалоговый режим
+	*/
 	void waitUser(HANDLE hHandle, bool to_dialog_mode = false);
 	///Флаг необходимости возврата из диалогового режима
 	bool returnFromDialog;
@@ -406,12 +459,12 @@ private:
 	///Уровень вложенности
 	int nesting_lvl;
 	///Набор именных временных интервалов
-	QMap<QString,int> time_map;
+	QMap<QString, int> time_map;
 	///Таблица связи имен команд с их заголовками
 	str_map com_map; 
 	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.
 	QScriptEngine* engine;
-	///Режим работы
+	///Режим исполнения
 	ExecParams::threadMode mode;
 	///Флаг отмены исполнения ИКФ
 	bool stopped;
@@ -430,7 +483,7 @@ private:
 	///Настройки хранения переменных
 	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
-	QMap<QString,QStringList> indicators;
+	QMap<QString, QStringList> indicators;
 	/**
 	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
 	*	\param eng - МИИП

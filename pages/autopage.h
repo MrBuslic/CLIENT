@@ -23,7 +23,8 @@ public:
 	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
-	AutoPage(const ClientOptions* options, QWidget* parent=0);
+	AutoPage(const ClientOptions* options, QWidget* parent = 0);
+	/// Деструктор класса AutoPage
 	~AutoPage(){}
 	/**
 	*	\brief Отладка файла
@@ -47,6 +48,7 @@ private:
 	*	\return Текущей номер процесса в очереди
 	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
+	///Дата и время начала исполнения ИОК
 	QDateTime proc_start_date_time;
 	///Настройки программы
 	const ClientOptions* op;
@@ -76,7 +78,7 @@ private:
 	QWidget* mainWidget;
 	/**
 	 *	\brief Создание файла протокола ИОК
-	 *	\param processPathe - полное имя ИОК
+	 *	\param processPath - полное имя ИОК
 	 */
 	void makeAutoProtocolFile(const QString& processPath);
 	/**
@@ -103,7 +105,14 @@ signals:
 	*/
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	/**
+	*	\brief Выделение процесса как текущего в дереве отображения процессов исполнения
+	*	Если процесс отсутствует, то он добавляется в дереве как подпроцесс и выделяется как текущий
+	*/
 	void currentExecProcess(QString name);
+	/**
+	*	\brief Возвращение выделения на родительский элемент текущего выделенного процесса в дереве отображения процессов исполнения
+	*/
 	void returnToPreviousEP();
 	/**
 	*	\brief Закрытие диалоговый окон
@@ -153,7 +162,7 @@ public slots:
 	*	\param name - сокращенное имя ИОКа(без расширения)
 	*	\param path - полное имя ИОКа
 	*/
-	void makeProcess(QString name,QString path);
+	void makeProcess(QString name, QString path);
 	/**
 	*	\brief Запуск процесса(ИОК) на исполнение
 	*/
@@ -182,10 +191,12 @@ public slots:
 	void debuggerFileToEditor(const QString& fileName);
 	/**
 	*	\brief Функция обработки нажатия кнопки "Выполнить"
+	*	Запускает на выполнение процессы из очереди. Если очередь процессов пуста,
+	*	то выполняет выделенные в дереве процессов.
 	*/
 	void exe_btn_clicked();
 	/**
-	*	\brief Функция постановки директивы в очередь
+	*	\brief Функция постановки процесса в очередь
 	*/
 	void add_btn_clicked();
 	/**
@@ -193,7 +204,7 @@ public slots:
 	*/
 	void del_btn_clicked();
 	/**
-	*	\brief Функция удаления всех директив из очереди
+	*	\brief Функция удаления всех процессов из очереди
 	*/
 	void clear_btn_clicked();
 	/**
@@ -202,7 +213,7 @@ public slots:
 	*/
 	void check_btn_clicked();
 	/**
-	*	\brief Функция удаления директивы из очереди
+	*	\brief Функция удаления директивы в очереди
 	*/
 	void debug_btn_clicked();
 	/**

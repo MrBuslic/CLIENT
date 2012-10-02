@@ -28,7 +28,7 @@ public:
 	*/
 	void setVal(int bit_val, QString str)
 	{
-		int tmp_size = QString::number(bit_val,2).count();
+		int tmp_size = QString::number(bit_val, 2).count();
 		if(count < tmp_size)
 			count = tmp_size;
 		vals.insert(bit_val,str);
@@ -63,6 +63,7 @@ private:
 	///Список сообщений
 	QMap<int, QString> vals;
 };
+///Тип четырехмерный(адрес, подадрес, номер слова, номер байта) список объектов с информацией о расшифровке битов слова
 typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
 
 #endif // BITSTRVAL_H

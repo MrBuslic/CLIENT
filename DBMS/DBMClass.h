@@ -18,7 +18,7 @@ struct DBFileInfo
 	/**
 	*	\brief Конструктор структуры DBFileInfo
 	*	\param _fileName - имя запрашиваемого файла
-	*	\param _internalPath - внутренний путь к файлу протоколу ИОК
+	*	\param _internalPath - внутренний путь к протоколу ИОК
 	*	\param _logFile - имя файла журнала
 	*	\param _dvFile - имя файла состояния устройств
 	*/
@@ -41,7 +41,14 @@ struct DBFileInfo
  */
 struct MyRemoteFile : public DBFileInfo
 {
-	///Конструктор структуры MyRemoteFile
+
+	/**
+	*	\brief Конструктор класса MyRemoteFile
+	*	\param _col_name - имя коллекции(таблицы) БД
+	*	\param _host - Ip - адрес удаленного компьютера
+	*	\param fname - имя файла
+	*	\param in_path - внутренний путь к протоколу ИОК
+	*/
 	MyRemoteFile(QString _col_name, QString _host, QString fname, QString in_path) : DBFileInfo(fname, in_path, "", ""), col_name(_col_name), host(_host)
 	{}
 	///Ip - адрес удаленного компьютера
@@ -79,7 +86,8 @@ public:
 	 */
 	void run();
 	/**
-	 *	\brief Выдает путь до файла протокола ИОК(куда файл будет скопирован)
+	 *	\brief Выдает путь до протокола ИОК
+	 *	\return Путь до протокола ИОК(куда файл будет скопирован)
 	 *	
 	 */
 	QString protPath() const
@@ -87,7 +95,8 @@ public:
 		return prot_path;
 	}
 	/**
-	 *	\brief Выдает путь до файла журнала(куда файл будет скопирован)
+	 *	\brief Выдает путь до файла журнала
+	 *	\return Путь до файла журнала(куда файл будет скопирован)
 	 *
 	 */
 	QString logPath() const
@@ -95,7 +104,8 @@ public:
 		return log_path;
 	}
 	/**
-	 *	\brief Выдает путь до файла состояний устройств (куда файл будет скопирован)
+	 *	\brief Выдает путь до файла состояний устройств
+	 *	\return Путь до файла состояний устройств (куда файл будет скопирован)
 	 *
 	 */
 	QString dvPath() const
@@ -143,7 +153,14 @@ class DBStartProcess
 {
 public:
 	///Конструктор класса DBStartProcess
-    DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set="")
+	/**
+	*	\brief Конструктор класса DBStartProcess
+	*	\param mongo_path - путь до приложения БД
+	*	\param db_path - путь к БД
+	*	\param db_port - порт БД
+	*	\param _repl_set - имя группы репликации
+	*/
+    DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set = "")
 		:port(db_port), repl_set(_repl_set), db(instruments::fullPath(db_path)),
 		app_path(instruments::fullPath(mongo_path)) {}
 	~DBStartProcess(){proc.terminate();}
@@ -197,7 +214,10 @@ private:
 class DBMClass
 {
 public:
-	///Конструктор класса DBMClass
+	/**
+	*	\brief Конструктор класса DBMClass
+	*	\param parent - родительский графический объект
+	*/
 	DBMClass(QObject* parent = 0);
 	~DBMClass();
 	///Список серверов БД (id - ip)
@@ -292,11 +312,6 @@ public:
 private:
 	///Путь к фалам протоколам ИОК
 	QString protocol_path;
-	/**
-	 *	\brief Создание и запуск арбитра БД
- 	 *	\param servers - текущий список серверов БД
-	 */
-	void createArbiter(QStringList& servers);
 	///Номер порта БД
 	int mongodb_port;
 	///Путь к приложению БД
@@ -321,12 +336,6 @@ private:
 	std::shared_ptr<DBStartProcess> arb_proc ;
 	///Флаг локального запуска БД(без группы репликации)
 	bool local;
-	/**
-	 *	\brief Смена текущей коллекции
-	 *	\param col_name - имя коллекции
- 	 *  \return Флаг успешности смены коллекции
-	 */
-	bool setCurrentCollection(QString col_name);
 	///Список путей к директориям с файлами связанными с таблицами БД
 	QMap<QString,QString> path_map;
 	//Объект принимающий сообщения об ошибках
@@ -353,6 +362,17 @@ private:
 	{
 		QMetaObject::invokeMethod(mainObject, "addProtocol", Qt::DirectConnection, Q_ARG(QString, err_str));
 	}
+	/**
+	 *	\brief Создание и запуск арбитра БД
+ 	 *	\param servers - текущий список серверов БД
+	 */
+	void createArbiter(QStringList& servers);
+	/**
+	 *	\brief Смена текущей коллекции
+	 *	\param col_name - имя коллекции
+ 	 *  \return Флаг успешности смены коллекции
+	 */
+	bool setCurrentCollection(QString col_name);
 };
 
 #endif // DBMCLASS_H

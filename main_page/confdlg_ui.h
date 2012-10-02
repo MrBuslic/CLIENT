@@ -5,14 +5,31 @@
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
 
-
+/**
+ *!\class MyListWidget
+ *	\brief Графический элемент отображения списка режимов
+ */
 class MyListWidget : public QListWidget
 {
 public:
+	/**
+	*	\brief Конструктор класса MyListWidget
+	*	\param parent - родительский графический объект
+	*/
 	MyListWidget(QWidget* parent = 0) : QListWidget(parent)
 	{}
 protected:
+	/**
+	*	\brief Обработка нажатия кнопок мыши
+	*	Если нажат был элемент режима Архив то выставить его текущим, исключая остальные события
+	*	\param ev - событие
+	*/
 	void mousePressEvent(QMouseEvent* ev);
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	Если нажат был элемент режима Архив то выставить его текущим, исключая остальные события
+	*	\param ev - событие
+	*/
 	void keyPressEvent(QKeyEvent* ev);
 };
 
@@ -28,11 +45,21 @@ protected:
 class confdlg_ui
 {
 public:
-	///Конструктор класса confdlg_ui
+	/**
+	*	\brief Конструктор класса confdlg_ui
+	*	\param host - родительский графический объект
+	*/
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
-	///Список режимов
-	enum pages {AUTO_PAGE=0, DIALOG_PAGE, ARCHIVE_PAGE, EDITOR_PAGE, OPTIONS_PAGE};
+	/*
+	*	Список режимов:
+	*	AUTO_PAGE - автоматический режим
+	*	DIALOG_PAGE - диалоговый режим
+	*	ARCHIVE_PAGE - архив
+	*	EDITOR_PAGE - редактор
+	*	OPTIONS_PAGE - настройки
+	*/
+	enum pages {AUTO_PAGE = 0, DIALOG_PAGE, ARCHIVE_PAGE, EDITOR_PAGE, OPTIONS_PAGE};
 	/**
 	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
 	*	\param enabled - флаг доступа
@@ -44,11 +71,11 @@ public:
 	*/
 	void goToPage(pages page_ind);
 	/**
-	 *	\brief Поиск индекса страницы по имени
-	 *	\param text - имя страницы пользовательского интерфейса
+	 *	\brief Возвращает индекс страницы режима
+	 *	\param page_type - режим
 	 *	\return Индекс страницы
 	 */
-	int findPageIndex(pages page_type);
+	int getPageIndex(pages page_type);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -112,6 +139,7 @@ public:
 	 */
 	void setFocusToStackWidget();
 private:
+	///Настройки программы
 	ClientOptions* op;
 	///Кнопа аварийной остановки
 	QPushButton* emergency_btn;
@@ -131,10 +159,13 @@ private:
 	 *	Добавляются страницы режимов:
 	 *	- автоматический;
 	 *	- диалоговый;
-	 *	- редактор ИО;
-	 *	- редактор настроек.
+	 *	- архив
+	 *	- редактор;
+	 *	- настройки.
 	 *	\param name - название режима
 	 *	\param icon - строчный идентификатор ресурса (qrc) содержащего соответствующую пиктограмму
+	 *	\param options - настройки программы
+	 *	\param page_type - режим из списка
 	 */
 	template <class T>
 	void AddPage(const QString& name, const QString& icon, ClientOptions* options, int page_type)

@@ -7,15 +7,21 @@
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
 namespace instruments{
+	/**
+	*	\brief Преобразование данных в строку
+	*	\param val - данные
+	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде
+	*	\return Строка с данными
+	*/
 	QString QVariantToString(const QVariant& val, bool hexformat);
 	/**
-	*	\brief Перевод массива в строку
+	*	\brief Преобразование массива в строку
 	*	\param list - массив данных
 	*	\return Строка с данными массива
 	*/
 	QString variantListToString(const QVariantList& list, bool hexformat =false);
 	/**
-	*	\brief Перевод таблицы соответствия в список
+	*	\brief Преобразование таблицы соответствия в список
 	*	\param m_map - таблица соответствия
 	*	\return Список данных таблицы
 	*/
@@ -23,7 +29,6 @@ namespace instruments{
 	/**
 	*	\brief Проверка интерпретируемой программы на языке JS на ошибки
 	*	\param fileName - имя файла
-	*	\param errors - список ошибок
 	*	\return Результат проверки
 	*/
 	QStringList checkFile(const QString& fileName);
@@ -45,6 +50,7 @@ namespace instruments{
 	*	\brief Поиск элемента по имени в дереве
 	*	\param item - корневой элемент поиска
 	*	\param processName - имя элемента
+	*	\param role - роль данных элемента
 	*	\return Указатель на элемент
 	*/
 	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName, int role = Qt::DisplayRole);
@@ -60,9 +66,9 @@ namespace instruments{
 	*	- добавление строки в протокол
 	*	- добавление строки в журнал
 	*	- изменение состояния устройства
-	*	- вызов диалога оператору с выбором пути продолжения выполения
-	*	- тестирование устройства пройдено успешно
-	*	- тестирование устройства не пройдено
+	*	- вызов диалога оператору с выбором пути продолжения выполнения
+	*	- окончание тестирования устройства
+	*	- начало тестирования устройства
 	*	
 	*	\param signal_obj - источник сигналов(Сервер)
 	*	\param slot_obj - обработчик сигналов
@@ -109,7 +115,7 @@ namespace instruments{
 	*	\param item - элемент дерева фильтров
 	*	\param state - состояние фильтра
 	*/
-	void setFilterItemIcon(QTreeWidgetItem* item,bool state);
+	void setFilterItemIcon(QTreeWidgetItem* item, bool state);
 	/**
 	*	\brief Вывод упращенного диалога с алтернативами "Да","Нет"
 	*	\param title - титульная строка
@@ -150,11 +156,10 @@ namespace instruments{
 	/**
 	*	\brief Отображение строки
 	*	\param str - исходная строка
-	*	\param hexformat - флаг выдачи целых чисел в hex(по умолчанию отключено)
+	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде(по умолчанию отключено)
 	*	\return Строку в изменненном формате
 	*/
 	QString displayString(const QString& str, bool hexformat = false); 
-	//QString unicodeStrFromConsole();
 	/**
 	*	\brief Вывод в меню командной строки
 	*	\param str - исходная строка
@@ -170,6 +175,15 @@ namespace instruments{
 	*	\param path - исходный путь
 	*/
 	QString fullPath(QString path);
+	/**
+	*	\brief Отображение окна ожидания завершения операции
+	*
+	*	Изменяются настройки исходного графического элемента с целью отображения его в виде 
+	*	окна с сообщением об ожидании процесса завершения операции
+	*	
+	*	\param widg - исходный графический элемент
+	*	\param text - текст сообщения
+	*/
 	void showWaitMsg(QWidget* widg, QString text);
 }
 

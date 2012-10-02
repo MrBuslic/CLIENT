@@ -140,11 +140,11 @@ void ConfigDialog::emergency_btn_released()
 	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_pop.png"));
 }
 
-void ConfigDialog::closeEvent(QCloseEvent *event)
+void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
 	bool flag;
 	emit closeEditorFiles(flag);
-	(flag) ? event->accept() : event->ignore();
+	(flag) ? ev->accept() : ev->ignore();
 }
 
 void ConfigDialog::showToastMsg(QString device, QString state)

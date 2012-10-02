@@ -61,7 +61,20 @@ public:
 	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
 						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL, SYS_MAX_VISIBLE_ROWS};
 
-	///Список имен "горячих" клавиш
+	/*
+	*	Список имен "горячих" клавиш
+	*	АР - автоматический режим; ДР - диалоговый режим;
+	*	HK_EXE - запуск на исполнение(в АР и ДР)
+	*	HK_ADD - добавление в очередь(в АР и ДР)
+	*	HK_DEL - удаление выделенного элемента из очереди(АР и ДР)
+	*	HK_SAVE - сохранение очереди директив(ДР)
+	*	HK_LOAD - загрузка очереди(ДР)
+	*	HK_CLEAR - очистка очереди(АР и ДР)
+	*	HK_DEBUG - отладка выделенного в очереди процесса(АР)
+	*	HK_CHECK - проверка всех процессов очереди(АР)
+	*	HK_PLAY_PAUSE - запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)
+	*	HK_CHANGE_LOG_TYPE - переключение между журналом и протоколом(где отображается окно с сообщениями)
+	*/
 	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, \
 				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE};
 	/**

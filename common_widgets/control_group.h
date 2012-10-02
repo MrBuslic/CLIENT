@@ -13,8 +13,14 @@ class control_base : public QGroupBox
 {
 	Q_OBJECT
 public:
-	///Конструктор класса control_base
-	control_base(QWidget *parent,const ClientOptions* options, QString _exe_str="",QString _stop_str="");
+	/**
+	*	\brief Конструктор класса control_base
+	*	\param parent - родительский графический объект
+	*	\param options - настройки программы
+	*	\param _exe_str - название кнопки исполнения очереди
+	*	\param _stop_str - название кнопки останова исполнения
+	*/
+	control_base(QWidget *parent, const ClientOptions* options, QString _exe_str="", QString _stop_str="");
 	~control_base(){};
 protected:
 	/**
@@ -59,7 +65,8 @@ private:
 
 public slots:
 	/**
-	*	\brief Смена состояния клавиши исполнения
+	*	\brief Смена состояния кнопки исполнения
+	*	\param status - состояние кнопки(true - доступны, false - блокирована) 
 	*/
 	void changeExeBtnStatus(bool status);
 };
@@ -74,10 +81,15 @@ class control_group : public control_base
 {
 	Q_OBJECT
 public:
-	///Конструктор класса control_group
+	/**
+	*	\brief Конструктор класса control_group
+	*	\param parent - родительский графический объект
+	*	\param options - настройки программы
+	*/
 	control_group(QWidget *parent, const ClientOptions* options);
 	~control_group(){};
 private:
+	///Настройки программы
 	const ClientOptions* op;
 	///Кнопка возрата к процессу автоматического режима
     QPushButton *return_btn;
@@ -107,10 +119,15 @@ class control_group_auto : public control_base
 {
 	Q_OBJECT
 public:
-	///Конструктор класса control_group_auto
+	/**
+	*	\brief Конструктор класса control_group_auto
+	*	\param parent - родительский графический объект
+	*	\param options - настройки программы
+	*/
 	control_group_auto(QWidget *parent, const ClientOptions* options);
 	~control_group_auto(){};
 private:
+	///Настройки программы
 	const ClientOptions* op;
 	///Кнопка отладки выделенных процессов
 	QPushButton *debug_btn;
@@ -118,11 +135,13 @@ private:
 	QPushButton *check_btn;
 public slots:
 	/**
-	*	\brief Изменение статуса кнопки отладки
+	*	\brief Смена состояния кнопки отладки
+	*	\param enable - состояние кнопки(true - доступны, false - блокирована) 
 	*/
 	void setDebugEnabled(bool enable);
 	/**
-	*	\brief Изменения статуса кнопок исполнения и отладки
+	*	\brief Смена состояния кнопки исполнения и отладки
+	*	\param enable - состояние кнопки(true - доступны, false - блокирована) 
 	*/
 	void setQueueOptionsButtonsStatus(bool enable);
 	/**

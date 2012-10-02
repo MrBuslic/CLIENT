@@ -20,8 +20,14 @@ class InDialog : public QDialog
 {
 	Q_OBJECT
 public:
-	///Конструктор класса InDialog
-	InDialog(QWidget* parent=0);
+	/**
+	*	\brief Конструктор класса InDialog
+	*	\param parent - родительский графический объект
+	*/
+	InDialog(QWidget* parent = 0);
+	/**
+	*	\brief Закрытие окна ввода и передача введенных данных в процесс
+	*/
 	void finish();
 private:
 	///Настройка палитры поля ввода
@@ -67,7 +73,10 @@ public slots:
 class AutoPage_ui
 {
 public:
-	///Конструктор класса AutoPage_ui
+	/**
+	*	\brief Конструктор класса AutoPage_ui
+	*	\param host - родительский графический объект
+	*/
 	AutoPage_ui(QWidget* host);
 	~AutoPage_ui();
 	/**
@@ -95,7 +104,7 @@ public:
 	*	\param row - номер строки в таблице очереди
 	*	\param time - первоначальное время задержки исполнения процесса
 	*/
-	void resetProcessStatus(int row,int time);
+	void resetProcessStatus(int row, int time);
 	/**
 	*	\brief Разблокирование всех элементов таблицы очереди
 	*/
@@ -109,7 +118,7 @@ public:
 	 /**
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
 	 *	\param force - принудительное добавление(не учитывая активность списка ИОК)
-	 *	\return Список добавленных директив
+	 *	\return Список добавленных процессов
 	 */
 	QStringList addProcessToQueue(bool force = false);
 	 /**
@@ -154,11 +163,12 @@ public:
 	/**
 	*	\brief Добавление протокола,последнего выполненого процесса, в список ИОК 
 	*	\param processPath - полное имя процесса
-	*	\param protocolName - имя протокола
+	*	\param startTime - время начала процесса
+	*	\param prot_res - успешность выполнения
 	*/
-	void addProtocolToTree(const QString& processPath, QString shortTime, QString prot_res);
+	void addProtocolToTree(const QString& processPath, QString startTime, QString prot_res);
 	/**
-	*	\brief Возвращает количество строк таблицы очереди директив
+	*	\brief Возвращает количество строк таблицы очереди процессов
 	*	\return Количество строк таблицы
 	*/
 	int getChosenModelCount(){return chosen_model->rowCount();}
@@ -166,7 +176,7 @@ public:
 	*	\brief Возвращает указатель на таблицу очереди
 	*	\return Указатель на таблицу очереди
 	*/
-	QObject* getChosenTableModel(){	return static_cast<QObject*>(chosen_model);}
+	QObject* getChosenTableModel(){return static_cast<QObject*>(chosen_model);}
 	/**
 	*	\brief Возвращает указатель на модель выделения элементов таблицы очереди
 	*	\return Указатель на модель выделения элементов таблицы очереди
@@ -198,11 +208,15 @@ public:
 	*	\brief Создание списка ИОК
 	*/
 	void load_logs_auto();
+	/**
+	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
+	 *	\param l_widget - интерфейс фильтров
+	 */
 	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
-	 *	\brief Возвращает время задержки директивы
+	 *	\brief Возвращает время задержки до начала исполнения процесса
 	 *	\param row - номер строки в таблице очереди
-	 *	\return Время задержки директивы
+	 *	\return Время задержки процесса до начала исполнения
 	 */
 	QTime getTimeDelay(int row);
 	/**
@@ -211,25 +225,27 @@ public:
 	 *	\param executing - флаг исполнения текущего процесса
 	 *	\param time_delay - время задержки исполнения при следующем запуске
 	 */
-	void changeCommandstatus(int row,bool executing,int time_delay);
+	void changeCommandstatus(int row, bool executing, int time_delay);
 	/**
 	*	\brief Поиск процесса (по пути к файлу ИОК) в списке процессов
 	*	\param processPath - путь к файлу ИОК
-	*	\return Процесс
+	*	\return Процесс из списка
 	*/
 	Process* findProcessByPath(QString processPath);
 	///Свойство элемента списка ИОКов - внутренний путь
-	enum Roles {InPathRole = Qt::UserRole+1};
-	///Свойство элемента дерева ИОКов - тип элемента
+	enum Roles {InPathRole = Qt::UserRole + 1};
+	/*
+	*	Свойство элемента дерева ИОКов - тип элемента :
+	*	DIR - директория процессов
+	*	JSFILE - процесс
+	*	LOG - протокол процесса
+	*/
 	enum DataTypes {DIR = 0, JSFILE, LOG};
 	/**
 	*	\brief 	Возвращает указатель на диалоговое окно для ввода данных
 	*	\return Указатель на диалоговое окно для ввода данных
 	*/
-	const QWidget* inputDialog()
-	{
-		return static_cast<QWidget*>(in_dial);
-	}
+	const QWidget* inputDialog(){return static_cast<QWidget*>(in_dial);}
 	/**
 	*	\brief Закрывает диалоговое окно для ввода данных
 	*/
@@ -240,12 +256,28 @@ public:
 	*	\param vals - список значений
 	*/
 	void makeChoiceDlg(QString text, QStringList vals);
+	/**
+	*	\brief Добавление процесса в дерево отображения процессов исполнения
+	*	\param name - имя процесса
+	*/
 	void addProcessToEPTree(QString name);
+	/**
+	*	\brief Возвращение к продительскому процессу в дереве отображения процессов исполнения
+	*/
 	void returnToPreviousEP();
+	/**
+	*	\brief Отобажение(скрытие) дерева отображения процессов исполнения
+	*	\param visible - свойство отображения(true - отображается, false - скрыто)
+	*/
 	void setVisibleEPTree(bool visible);
+	/**
+	*	\brief Очистка дерева отображения процессов исполнения
+	*/
 	void clearEPTree();
 private:
+	///Корневой элемент дерева отображения процессов исполнения
 	QStandardItem* rootItemEPTree;
+	///Текущий элемент дерева отображения процессов исполнения
 	QStandardItem* curEPparent;
 	///Диалоговое окно множественного выбора
 	QMessageBox* multipleChoceMsg;
@@ -286,23 +318,22 @@ private:
 	/**
 	*	\brief Создание протокола
 	*	\param parentItem - элемент процесса в списке ИОК
-	*	\param process - процесс
-	*	\param protocolName - имя протокола
+	*	\param text - имя протокола
 	*/
 	void makeProtocol(QStandardItem* parentItem, QString text);
 	/**
 	*	\brief Поиск элемента процесса (по внутреннему пути) в списке ИОК
-	*	\param internalPath - внутреннй путь
+	*	\param internalPath - внутренний путь
 	*	\param parentItem - начальный(старший т.к. поиск сверху вниз по дереву) элемент поиска
 	*	\return Элемент процесса в списке ИОК
 	*/
 	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem);
 	/**
-	*	\brief Рекурсивная функция чтения процессовных файлов из директории и добавления их процессов в список ИОК вместе с их протоколами
+	*	\brief Рекурсивная функция чтения директорий и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории
 	*	\param parent - элемента процесса в списке ИОК
 	*/
-	void readDirWithFiles(QString path,QStandardItem* parent);
+	void readDirWithFiles(QString path, QStandardItem* parent);
 	/**
 	*	\brief Создание списка результатов выполнения
 	*/
@@ -315,6 +346,11 @@ private:
 	QListView* recent_list;
 	///Дерево с ИОКами
     QTreeView* process_tree;
+	///Дерево отображения процессов исполнения
 	QTreeView* exec_process_tree;
+	/**
+	*	\brief Поиск по имени в дереве отображения процессов исполнения
+	*	\param text - имя процесса
+	*/
 	QStandardItem* findInEPTree(const QString& text);
 };	

@@ -10,17 +10,17 @@
 
 /**
  *!\class HtmlDelegate
- *	\brief Элемент отображения html тегов в таблице
+ *	\brief Р­Р»РµРјРµРЅС‚ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ html С‚РµРіРѕРІ РІ С‚Р°Р±Р»РёС†Рµ
  *	
  */
 class HtmlDelegate : public QStyledItemDelegate
 {
 protected:
 	/**
-	*	\brief Функция стилевого изображения текста
-	*	\param painter - рисовальщик
-	*	\param option - стилевые настройки отображения
-	*	\param index - индекс модели данных
+	*	\brief Р¤СѓРЅРєС†РёСЏ СЃС‚РёР»РµРІРѕРіРѕ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ С‚РµРєСЃС‚Р°
+	*	\param painter - СЂРёСЃРѕРІР°Р»СЊС‰РёРє
+	*	\param option - СЃС‚РёР»РµРІС‹Рµ РЅР°СЃС‚СЂРѕР№РєРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\param index - РёРЅРґРµРєСЃ РјРѕРґРµР»Рё РґР°РЅРЅС‹С…
 	*/
     void paint ( QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index ) const
 	{
@@ -51,10 +51,10 @@ protected:
 		painter->restore();
 	}
 	/**
-	*	\brief Задание области применения стилей
-	*	\param option - стилевые настройки отображения
-	*	\param index - индекс модели данных
-	*	\return Размер области
+	*	\brief Р—Р°РґР°РЅРёРµ РѕР±Р»Р°СЃС‚Рё РїСЂРёРјРµРЅРµРЅРёСЏ СЃС‚РёР»РµР№
+	*	\param option - СЃС‚РёР»РµРІС‹Рµ РЅР°СЃС‚СЂРѕР№РєРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ
+	*	\param index - РёРЅРґРµРєСЃ РјРѕРґРµР»Рё РґР°РЅРЅС‹С…
+	*	\return Р Р°Р·РјРµСЂ РѕР±Р»Р°СЃС‚Рё
 	*/
 	QSize sizeHint ( const QStyleOptionViewItem & option, const QModelIndex & index ) const
 	{

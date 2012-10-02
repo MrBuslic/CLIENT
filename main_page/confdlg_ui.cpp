@@ -11,15 +11,9 @@
 void MyListWidget::mousePressEvent(QMouseEvent* ev)
 {
 	QListWidgetItem* cur_item = itemAt(ev->pos());
-	if(cur_item)
-	{
-		if(cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE)
-		{
-			int row = selectionModel()->selectedRows()[0].row();
-			return setCurrentItem(cur_item);
-			//return emit currentItemChanged(cur_item, item(row));
-		}
-	}
+	if(cur_item && (cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE))
+		return setCurrentItem(cur_item);
+
 	QListWidget::mousePressEvent(ev);
 }
 
@@ -37,7 +31,7 @@ void MyListWidget::keyPressEvent(QKeyEvent* ev)
 			cur_item = item(row - 1);
 
 		if(cur_item && cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE)
-			return emit currentItemChanged(cur_item, item(row));
+			return setCurrentItem(cur_item);
 	}
 	QListWidget::keyPressEvent(ev);
 }
@@ -161,7 +155,7 @@ QPushButton* confdlg_ui::getEmergencyButton()
 	return emergency_btn;
 }
 
-int confdlg_ui::findPageIndex(pages page_type)
+int confdlg_ui::getPageIndex(pages page_type)
 {
 	try
 	{
@@ -169,7 +163,7 @@ int confdlg_ui::findPageIndex(pages page_type)
 			if(contentsWidget->item(i)->data(Qt::UserRole).toInt() == page_type)
 				return i;
 	}
-	CATCH_EXCEPTION("confdlg_ui::findPageIndex()");
+	CATCH_EXCEPTION("confdlg_ui::getPageIndex()");
 	return 0;
 
 }
@@ -178,7 +172,7 @@ void confdlg_ui::goToPage(pages page_ind)
 {	
 	try
 	{
-		contentsWidget->setCurrentRow(findPageIndex(page_ind));
+		contentsWidget->setCurrentRow(getPageIndex(page_ind));
 	}
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
 }
@@ -188,7 +182,7 @@ void confdlg_ui::setEnableExecute(bool enabled)
 	try
 	{
 		QMetaObject::invokeMethod(host_widget, "changeEditorExec", Qt::DirectConnection, Q_ARG(bool, enabled));
-		contentsWidget->item(findPageIndex(AUTO_PAGE))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
+		contentsWidget->item(getPageIndex(AUTO_PAGE))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
 	}
 	CATCH_EXCEPTION("confdlg_ui::setEnableExecute()");
 }

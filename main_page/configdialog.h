@@ -22,7 +22,6 @@ public:
 	*	\param parent - родительский графический объект
 	*/
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
-	//~ConfigDialog();
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 private	:
@@ -35,16 +34,29 @@ private	:
 	 */
 	QWidget* parentForToastMsg;
 protected:
-	void closeEvent(QCloseEvent *event);
+	/**
+	*	\brief Обработка закрытия главного окна
+	*	При закрытии окна подается сигнал на закрытие всех файлов редактора
+	*	\param ev - событие
+	*/
+	void closeEvent(QCloseEvent *ev);
 signals:
+	/**
+	*	\brief Сигнал блокировки/разблокировки исполнения и отладки в редакторе
+	*	\param enabled - флаг доступа
+	*/
 	void changeEditorExec(bool enabled);
+	/*
+	* \brief Сигнал перехода из автоматического режима в диалоговый
+	*/
 	void fromAMMode();
 	/*
 	* \brief Сигнал закрытия диалоговых окон: ввода данных и множественного выбора
 	*/
 	void closeUserDialogs();
 	/*
-	* \brief Сигнал закрытия файлов редактора
+	* \brief Сигнал закрытия файлов редактора с возможностью отмены
+	* \param flag - возвращаемый флаг подтвержения закрытия(false - отменить закрытие)
 	*/
 	void closeEditorFiles(bool& flag);
 	/*
@@ -70,7 +82,7 @@ signals:
 	void retBtnStatus(bool status);
 	/**
 	*	\brief Сигнал принудительного перехода на страницу редактора с последующей проверкой переданных файлов на ошибки
-	*	\param files - список файлов
+	*	\param filesWithErrors - список файлов с ошибками
 	*/
 	void filesToEditor(QVariantMap filesWithErrors);
 	/**
@@ -78,7 +90,17 @@ signals:
 	*/
 	void hotkeysChanged();
 public slots:
+	/**
+	*	\brief Смена флага повторного вывода окна аутентицикации при переходе в Архив
+	*	\param login_flag - флага повторного вывода окна аутентицикации
+	*/
 	void changeLoginFlag(bool login_flag);
+	/**
+	*	\brief Отображение сообщения об изменении статуса устройства
+	*	\param device - устройство
+	*	\param state - состояние устройства
+	*/
+	
 	void showToastMsg(QString device, QString state);
 	/**
 	*	\brief Задание родительского графического объекта всплывающему окну со статусом устройств
@@ -103,7 +125,9 @@ public slots:
 	*/
 	void toPage(int page_ind);
 	/**
-	*	\brief Смена режима "Автомат"/"Диалог"
+	*	\brief Смена режима работы
+	*	Меняет режим исполнения и переходит на страницу с заданным режимом
+	*	\param exe_mode - режим работы
 	*/
 	void changeMode(ExecParams::threadMode exe_mode);
 	 /**
