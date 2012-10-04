@@ -67,6 +67,10 @@ protected:
 class ArchivePage_ui
 {
 public:
+	///Свойство элемента списка ИОКов - внутренний путь
+	enum roles{InPathRole = Qt::UserRole+1};
+	///Свойство элемента дерева групп - тип элемента
+	enum DataTypes {DIR = 0, JSFILE};
 	/**
 	 *	\brief Конструктор класса ArchivePage_ui
 	 *	\param host - родительский графический элемент
@@ -122,10 +126,6 @@ public:
 	{
 		prot_list_model->clear();
 	}
-	///Свойство элемента списка ИОКов - внутренний путь
-	enum roles{InPathRole = Qt::UserRole+1};
-	///Свойство элемента дерева групп - тип элемента
-	enum DataTypes {DIR = 0, JSFILE};
 	/**
 	 *	\brief Возвращает текущий список протоколов ИОКов
 	 *	\return Текущий список протоколов ИОКов
@@ -137,22 +137,8 @@ public:
 	 */
 	QModelIndex getSelectedProtocolIndex();
 private:
-	/**
-	*	\brief Поиск в дереве групп элемента по внутреннему пути и имени
-	*	\param item - родительский элемент
-	*	\param in_path - внутренний путь
-	*	\param name - имя группы
-	*	\return Элемент дерева групп ИОКов
-	*/
-	QStandardItem* findProtocolInTree(QStandardItem* item, QString in_path, QString name);
-	/**
-	*	\brief Создание списка групп дерева и задания свойства внутреннего пути для каждого нового элемента
-	*	\param parentItem - родительский элемент
-	*	\param internalPath - внутренний путь для текущего элемента вложенности
-	*	\param in_path - общий внутренний путь для всех элементов вложенности
-	*	\param name - имя группы
-	*/
-	void createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
+	///Главное окно
+	QWidget* host_widget;
 	///Список протоколов ИОК текущей группы
 	ProtocolView* prot_list;
 	///Дерево групп ИОКов
@@ -174,6 +160,20 @@ private:
 	*	\param in_path - внутренний путь
 	*/
 	void appendPathToTree(QStringList path_list, QString in_path);
-	///Главное окно
-	QWidget* host_widget;
+	/**
+	*	\brief Поиск в дереве групп элемента по внутреннему пути и имени
+	*	\param item - родительский элемент
+	*	\param in_path - внутренний путь
+	*	\param name - имя группы
+	*	\return Элемент дерева групп ИОКов
+	*/
+	QStandardItem* findProtocolInTree(QStandardItem* item, QString in_path, QString name);
+	/**
+	*	\brief Создание списка групп дерева и задания свойства внутреннего пути для каждого нового элемента
+	*	\param parentItem - родительский элемент
+	*	\param internalPath - внутренний путь для текущего элемента вложенности
+	*	\param in_path - общий внутренний путь для всех элементов вложенности
+	*	\param name - имя группы
+	*/
+	void createTreeProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, const QString& in_path);
 };

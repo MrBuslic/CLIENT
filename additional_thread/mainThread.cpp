@@ -44,11 +44,11 @@ bool mainExecThread::connect_srv(Servers srv_num)
 				ask_code = 2;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"slotAskReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-			if(!(flag =  (ask_code != QDialog::Rejected)))
+			if(!(execute =  (ask_code != QDialog::Rejected)))
 				break;
 			//Продолжить работу без подключения к серверу
 			if(ask_code == 2)
@@ -81,11 +81,11 @@ bool mainExecThread::connect_srv(Servers srv_num)
 				ask_code = 2;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"slotAskReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-			if(!(flag =  (ask_code != QDialog::Rejected)))
+			if(!(execute =  (ask_code != QDialog::Rejected)))
 				break;
 			//Продолжить работу без подключения к серверу
 			if(ask_code == 2)
@@ -111,9 +111,9 @@ void mainExecThread::run()
 		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 		
-		flag = true;
+		execute = true;
 		bool ev_flag = true;
-		while(flag)
+		while(execute)
 		{
 			WaitForSingleObject(ITCObject::Instance().mainThreadStartExe, INFINITE);
 			mutex.lock();
@@ -198,9 +198,9 @@ void mainExecThread::run()
 							connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
 
-						flag = srv->connect_to_monitor();
+						execute = srv->connect_to_monitor();
 						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-						if(!flag)
+						if(!execute)
 							break;
 
 						QVariantList first_list = srv->Modules();
@@ -400,7 +400,7 @@ void mainExecThread::stopThread()
 	try
 	{
 		event_flag = false;
-		flag = false;
+		execute = false;
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 	}
 	CATCH_EXCEPTION("mainExecThread::stopThread()");
@@ -504,12 +504,12 @@ void DialogExecThread::run()
 {	
 	try
 	{
-		flag = true;
-		while(flag)
+		execute = true;
+		while(execute)
 		{
 			WaitForSingleObject(ITCObject::Instance().dialogThreadExec,INFINITE);
 
-			if(!flag) break;
+			if(!execute) break;
 
 			ITCObject::Instance().getMainExecThread()->exe();
 
@@ -521,7 +521,7 @@ void DialogExecThread::run()
 
 void DialogExecThread::stopThread()
 {
-	flag = false;
+	execute = false;
 	SetEvent(ITCObject::Instance().dialogThreadExec);
 }
 

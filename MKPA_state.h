@@ -23,6 +23,10 @@ class MKPA_state : public QStandardItemModel, public boost::noncopyable
 	Q_OBJECT
 private:
 	friend struct Loki::CreateUsingNew<MKPA_state>;
+	/**
+	*	\brief Конструктор класса MKPA_state
+	*	\param parent - родительский графический объект
+	*/
 	MKPA_state(QObject* parent = NULL) : QStandardItemModel(parent){tested = false;}
 	~MKPA_state(){};
 public:

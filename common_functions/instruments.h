@@ -17,9 +17,10 @@ namespace instruments{
 	/**
 	*	\brief Преобразование массива в строку
 	*	\param list - массив данных
+	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде(по умолчанию отключено)
 	*	\return Строка с данными массива
 	*/
-	QString variantListToString(const QVariantList& list, bool hexformat =false);
+	QString variantListToString(const QVariantList& list, bool hexformat = false);
 	/**
 	*	\brief Преобразование таблицы соответствия в список
 	*	\param m_map - таблица соответствия
@@ -53,7 +54,7 @@ namespace instruments{
 	*	\param role - роль данных элемента
 	*	\return Указатель на элемент
 	*/
-	QStandardItem* findTreeItem(QStandardItem* item,const QString& processName, int role = Qt::DisplayRole);
+	QStandardItem* findTreeItem(QStandardItem* item, const QString& processName, int role = Qt::DisplayRole);
 	/**
 	*	\brief Создание сообщения протокола об успешности выполнения директивы и добавление его в протокол
 	*	\param log_str - строка с именем директивы и её значения параметров
@@ -73,7 +74,7 @@ namespace instruments{
 	*	\param signal_obj - источник сигналов(Сервер)
 	*	\param slot_obj - обработчик сигналов
 	*/
-	void makeConnectsToServer(QObject* signal_obj,QObject* slot_obj);
+	void makeConnectsToServer(QObject* signal_obj, QObject* slot_obj);
 	/**
 	*	\brief Вывод сообщени оператору о смене режима работы
 	*	\param text - режим в который осуществляется переход 
@@ -87,7 +88,7 @@ namespace instruments{
 	QString readFile(const QString& fileName);
 	/**
 	*	\brief Выполнение директивы в ГПИД
-
+	 *	\param e_params - параметры исполнения директивы
 	*	\return Результат выполнения директивы
 	*/
 	QVariant exe_com(ExecParams& e_params);
@@ -104,11 +105,6 @@ namespace instruments{
 	*/
 	bool makeParamInputCriticalMsg(const QVariantList& params);
 	/**
-	*	\brief Смена раскладки клавиатуры
-	*	\param lng - язык раскладки ("RUS" - русский, остальное - английский)
-	*/
-	//void setKeyBoardLanguage(QString lng);
-	/**
 	*	\brief Задание картинки элемента дерева фильтров
 	*	Выставляется картинка отвечающая новому состоянию
 	*	Меняется старое состояние элемента на новое
@@ -122,7 +118,7 @@ namespace instruments{
 	*	\param text - текст сообщения
 	*	\return Результат выбора
 	*/
-	bool showSimpleMsg(QString title,QString text);
+	bool showSimpleMsg(QString title, QString text);
 		/**
 	*	\brief Вывод диалога с алтернативами "Да","Нет",с возможностью отключения повторного вывода
 	*	и с информированием о проведении тестирования устройств
@@ -140,7 +136,7 @@ namespace instruments{
 	*	\param eng - МИИП
 	*	\return Данные в формате скрипта
 	*/
-	QScriptValue QVariantToScriptValue(QVariant val,QScriptEngine* eng);
+	QScriptValue QVariantToScriptValue(QVariant val, QScriptEngine* eng);
 	/**
 	*	\brief Перевод значения в формате скрипта в строку
 	*	\param val - данные

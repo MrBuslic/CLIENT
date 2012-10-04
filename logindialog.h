@@ -4,20 +4,22 @@
 #include <QtGui>
 #include "../common_functions/instruments.h"
 
+/**
+ *!\class LoginDialog
+ *	\brief Реализация интерфейса аутентификации пользователя при входе в архив
+ *	
+ *	
+ */
 class LoginDialog : public QDialog
 {
     Q_OBJECT
-private:
-    QLabel* labelUsername;
-    QLabel* labelPassword;
-	QLabel* labelError;
-    QLineEdit* editUsername;
-    QLineEdit* editPassword;
-    QDialogButtonBox* buttons;
-	QCheckBox* chbox;
-	QSettings login_settings;
 public:
-	LoginDialog(QWidget *parent = 0) : QDialog(parent),
+	/**
+	*	\brief Конструктор класса LoginDialog
+	*	Имя пользователя и пароль хранятся в реестре
+	*	\param parent - родительский графический объект
+	*/
+	LoginDialog(QWidget* parent = 0) : QDialog(parent),
 		login_settings("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ\\archive", QSettings::NativeFormat)
     {
         QGridLayout* formGridLayout = new QGridLayout(this);
@@ -25,14 +27,14 @@ public:
 
         editUsername = new QLineEdit(this);
 
-        labelUsername = new QLabel(this);
+        QLabel* labelUsername = new QLabel(this);
         labelUsername->setText("Имя пользователя");
         labelUsername->setBuddy(editUsername);
 
         editPassword = new QLineEdit(this);
         editPassword->setEchoMode(QLineEdit::Password);
 
-        labelPassword = new QLabel(this);
+        QLabel* labelPassword = new QLabel(this);
         labelPassword->setText("Пароль");
         labelPassword->setBuddy(editPassword);
 
@@ -40,7 +42,7 @@ public:
 
 		chbox = new QCheckBox("Запомнить", this);
 
-        buttons = new QDialogButtonBox(this);
+        QDialogButtonBox* buttons = new QDialogButtonBox(this);
         buttons->addButton(QDialogButtonBox::Ok);
         buttons->addButton(QDialogButtonBox::Cancel);
         buttons->button(QDialogButtonBox::Ok)->setText("Подтвердить");
@@ -61,9 +63,27 @@ public:
         setWindowFlags(Qt::SplashScreen);
         setModal(true);
     }
+private:
+	///Сообщения об ошибках
+	QLabel* labelError;
+	///Окно ввода имени пользователя
+    QLineEdit* editUsername;
+	///Окно ввода пароля
+    QLineEdit* editPassword;
+	///Флаг автоматического входа в архив без повторной аутентификации
+	QCheckBox* chbox;
+	///Хранилище списка доступных пользователей и их паролей
+	QSettings login_settings;
 signals:
+	/**
+	*	\brief Сигнал об изменении состояния флага автоматического входа в архив без повторной аутентификации
+	*	\param remember_password - состояние флага
+	*/
     void rememberPassword(bool remember_password);
 public slots:
+	/**
+	*	\brief Подтверждение окончания ввода данных пользователем появляется сообщение об ошибке
+	*/
     void slotAcceptLogin()
     {
         QString username = editUsername->text();

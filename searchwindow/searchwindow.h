@@ -5,26 +5,6 @@
 #include <QtCore>
 
 /**
- *!\class MyLineEdit
- * \brief Поле ввода данных с автоматическим выставление русской раскладки при фокусе мышкой
- */
-/*class MyLineEdit : public QLineEdit
-{
-  Q_OBJECT
-
-public:
-	///Конструктор класса MyLineEdit
-	MyLineEdit(QWidget *parent = 0);
-	~MyLineEdit();
-protected:
-	/**
-	 *	\brief Переключаение раскладки клавиатуры на русский язык по любому событию мышки
-	 *	\param e - событие мышки
-	 */
-	//virtual void mousePressEvent (QMouseEvent * e);
-//};
-enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8, FR_FORWARD = 16};
-/**
  *!\class SearchBox
  * \brief Меню поиска директив
  */
@@ -96,6 +76,17 @@ signals:
 	*/
     void finishSearch(QString text);
 };
+
+/**
+*	Настройки поиска и замены в тексте:
+*	FR_REGEXP - поиск по регульрному выражению
+*	FR_MATCHCASE - искать с учетом регистра
+*	FR_WHOLEWORD - искать слово целиком
+*	FR_FROMSTART - поиск с начала
+*	FR_FORWARD - направление поиска
+*/
+enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8, FR_FORWARD = 16};
+
 /**
  *!\class FindReplaceWidget
  * \brief Меню поиска и замены в тексте
@@ -105,7 +96,10 @@ class FindReplaceWidget : public QDialog
     Q_OBJECT
 
 public:
-	///Конструктор класса SearchBox
+	/**
+	*	\brief Конструктор класса SearchBox
+	*	\param parent - родительский графический объект
+	*/
     FindReplaceWidget(QWidget *parent = 0);
 	/**
 	 * \brief Выдает искомый текст

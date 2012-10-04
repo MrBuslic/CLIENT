@@ -8,10 +8,20 @@
 
 class MSortFilterProxyModel;
 
+/**
+ *!\class MyDockWidget
+ *	\brief Открепляемый графический элемент.
+ *	 Окно списка сообщений.
+ */
 class MyDockWidget : public QDockWidget
 {
 	Q_OBJECT
 public:
+	/*
+	*	\brief Конструктор класса MyDockWidget
+	*	\param input_widget - внутренний графический элемент
+	*	\param parent - родительский графический элемент
+	*/
 	MyDockWidget(QWidget* input_widget, QWidget* parent = 0) : QDockWidget("Окно сообщений", parent), firstUndock(true)
 	{
 		setWidget(input_widget);
@@ -20,9 +30,16 @@ public:
 		connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
 	}
 private:
+	///Флаг закрепления окна списка сообщений на главном окне
 	bool firstUndock;
+	///Предыдущие геометрические размеры и положение окна 
 	QRect prev_geometry;
 public slots:
+	/**
+	*	\brief Обработка перемещения окна
+	*	Сохряняются предыдущие размеры и положение окна
+	*	\param ev - событие
+	*/
 	void moveEvent(QMoveEvent* ev)
 	{
 		if(isWindow())
@@ -30,6 +47,11 @@ public slots:
 
 		QDockWidget::moveEvent(ev);
 	}
+	/**
+	*	\brief Обработка изменения размера окна
+	*	Сохряняются предыдущие размеры и положение окна
+	*	\param ev - событие
+	*/
 	void resizeEvent(QResizeEvent* ev)
 	{
 		if(isWindow())
@@ -64,17 +86,30 @@ class LogView: public QListView
 {
 	Q_OBJECT
 public:
-	///Конструктор класса LogView
-	LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent=0);
+	/**
+	*	\brief Конструктор класса LogView
+	*	\param options - настройки программы
+	*	\param model - модель со списком сообщений
+	*	\param _parent - родительский графический объект
+	*/
+	LogView(const ClientOptions* options, LogListModel* model, QWidget* _parent = 0);
 	///Таймер прокрутки списка сообщений
 	QTimer* scrollTimer;
 	///Таймер ожидания прихода сообщений(По истечении времени выключается прокрутка списка сообщений, а при сбросе снова включается)
 	QTime waitTime;
 	///Настройки программы
 	const ClientOptions* op;
+	/**
+	*	\brief Очистка сообщений
+	*/
 	void clearModel();
+	/**
+	*	\brief Установка и снятие паузы вывода новых сообщений на экран
+	*	\param _pause - флаг паузы(true - установить паузу, false - снять паузу)
+	*/
 	void setPause(bool _pause);
 private:
+	///Модель со списком сообщений
 	LogListModel* sourceModel;
 	///Флаг текущего состояния отображдения сообщений
 	bool pause;
@@ -107,7 +142,14 @@ protected:
 	*/
 	void focusOutEvent(QFocusEvent * ev);
 public slots:	
+	/**
+	*	\brief Обновление времени ожидания следующего сообщений
+	*	Если время ожидания превышает допустимый предел(устанавливается в файле настроек программы) останавливается прокрутка сообщений
+	*/
 	void updateWaitTimer();
+	/**
+	*	\brief Прокрутка списка сообщений
+	*/
 	void scrollText();
 	/**
 	*	\brief Сохранение сообщений в файл
@@ -126,8 +168,11 @@ class Log_Widget : public QGroupBox
 {
 	Q_OBJECT
 public:
-	///Конструктор класса Log_Widget
-	Log_Widget(QWidget* parent =0);
+	/**
+	*	\brief Конструктор класса Log_Widget
+	*	\param parent - родительский графический объект
+	*/
+	Log_Widget(QWidget* parent = 0);
 	/**
 	*	\brief Функция создания дерева фильтров
 	*/
@@ -135,7 +180,7 @@ public:
 private:
 	///Связь с окном управления списком сообщений
 	friend class LogWindow;
-	///Состояние фильтра(включающий, исключающий)
+	///Свойства элементов модели фильтров(IncludeRole - внутренний путь, PrevCheckStateRole - предыдущее состояние: влючающий, исключающий)
 	enum filter_properties {IncludeRole = Qt::UserRole, PrevCheckStateRole}; 
 	///Комбинированный управляющий элемент выбора состояния фильтра
 	QComboBox* combo;
@@ -162,14 +207,14 @@ private:
 	*	\param state - состояние фильтра(включающий/исключающий)
 	*	\return Указатель на созданный элемент
 	*/
-	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state);
+	QTreeWidgetItem* makeFilterTreeBranch(QTreeWidgetItem* parent, QString text, bool state);
 	/**
 	*	\brief Функция создания нового раздела дерева фильтров
 	*	\param parent - указатель на корневой раздел дерева фильтров
 	*	\param str_list - список строк имен фильтров раздела
 	*	\param status_list - список состояний фильтров
 	*/
-	void makelistbranch(QTreeWidgetItem* parent,QStringList str_list,QVariantList status_list);
+	void makelistbranch(QTreeWidgetItem* parent, QStringList str_list, QVariantList status_list);
 	/**
 	*	\brief Функция поиска элемента в дереве фильтров
 	*	\param item - указатель на раздела поиска
@@ -183,7 +228,7 @@ private:
 	*	\param statusList - текущий набор состояний фильтра и всех вложенных фильтров
 	*	\return Внутренний путь фильтра в дереве
 	*/
-	QString makeFilterPath(QTreeWidgetItem* item,QVariantList& statusList);
+	QString makeFilterPath(QTreeWidgetItem* item, QVariantList& statusList);
 	/**
 	*	\brief Раскрытие дерева до текущего элемента
 	*	\param item - элемент в дереве
@@ -214,11 +259,6 @@ signals:
 	*	\param state - состояние фильтра
 	*/
 	void removeFilter(QString del_filter, bool state);
-	/**
-	*	\brief Сигнал удаления фильтра из файла настроек
-	*	\param del_filter - имя фильтра
-	*/
-	void changeScroll(bool scroll);
 public slots: 
 	/**
 	*	\brief Изменение состояния текущего фильтра на включающий
@@ -298,9 +338,22 @@ class LogWindow: public QGroupBox
 {
 	Q_OBJECT
 public:
-	///Конструктор класса LogWindow
+	/**
+	*	\brief Конструктор класса LogWindow
+	*	\param options - настройки программы
+	*	\param _parent - родительский графический объект
+	*/
 	LogWindow(const ClientOptions* options, QWidget *_parent = 0);
+	/**
+	*	\brief Синхронизация фильтров моделей сообщений
+	*	Подключение всех моделей сообщений на вкладках окна управления списком сообщений к общим сигналам удаления и добавления фильтров.
+	*	\param l_widget - графический элемент синхронизации
+	*/
 	void makeInteraction(Log_Widget* l_widget);
+	/**
+	*	\brief Установление области действия клавиш быстрого вызова 
+	*	\param context - область действия клавиш быстрого вызова
+	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
 	///Флаг текущего состояния отображдения сообщений
@@ -318,8 +371,17 @@ private:
 	///Клавиша быстрой смены типа сообщений
 	QShortcut* sc_change_log_type;
 public slots:
+	/**
+	*	\brief Смена типа отображаемых сообщений(журнал/протокол)
+	*/
 	void changeTab();
+	/**
+	*	\brief Сохранение текущих сообщений в файл
+	*/
 	void save();
+	/**
+	*	\brief Очистка списка сообщений
+	*/
 	void clear();
 	/**
 	*	\brief Смена вида кнопки отключения/включения автоматической прокрутки сообщений

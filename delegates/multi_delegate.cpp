@@ -41,7 +41,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 		{
 			if(maskMode)
 				return createLineEditEditor(parent, static_mask.at(index.row())->getInputMask(), 
-								static_mask.at(index.row())->getValidator(), static_mask.at(index.row())->desc);
+			static_mask.at(index.row())->getValidator(), static_mask.at(index.row())->getDescription());
 			/*if(!paramSingleMode)
 				control_val = data->at(params->at(i)->dependence).toString();*/
 			if(!params->at(i)->mask.contains(rows_mask_map.value(index.row())))
@@ -57,7 +57,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 				emit needShowTable(params->at(i), data->at(index.row()) ,rows_mask_map.value(index.row()));
 				return NULL;
 			}
-			return createLineEditEditor(parent, dep_val[0]->getInputMask(), dep_val[0]->getValidator(), dep_val[0]->desc);
+			return createLineEditEditor(parent, dep_val[0]->getInputMask(), dep_val[0]->getValidator(), dep_val[0]->getDescription());
 		}
 		if(params->at(i)->matrix_params.count() > 0)
 		{
@@ -194,7 +194,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 
 			if(!QRegExp(dep_list.at(j)->getValidator()).exactMatch(lineedit->text()))
 			{
-				in_data = dep_list.at(j)->defaultValue;
+				in_data = dep_list.at(j)->getDefaultVal();
 				data->replace(index.row(), QVariant(in_data));
 			}
 			else
@@ -348,7 +348,7 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 			value = QString("0x%1").arg(data->at(dep_row_ind).toInt(), 0, 16);
 
 			if(!QRegExp(tmp_mask.at(0)->getValidator()).exactMatch(value))
-				value = tmp_mask.at(0)->defaultValue;
+				value = tmp_mask.at(0)->getDefaultVal();
 
 			model->setData(tmp_index, value);
 			data->replace(dep_row_ind, value.toInt(0, 16));

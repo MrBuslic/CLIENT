@@ -18,11 +18,13 @@
 class ParamMask
 {
 public:
-	///Значение по умолчанию
-	const QString defaultValue;
-	///Описание
-	const QString desc;
-	///Конструктор класса ParamMask
+	/**
+	*	\brief Конструктор класса ParamMask
+	*	\param _inputMask - маска ввода
+	*	\param _validator - валидатор введенных данных
+	*	\param _desc - описание параметра
+	*	\param _defaultValue - значение по умолчанию
+	*/
 	ParamMask(QString _inputMask = "", QString _validator = ".*", QString _desc = "", QString _defaultValue = "")
 		:inputMask(_inputMask), validator(_validator), desc(_desc), defaultValue(_defaultValue){}
 	/**
@@ -35,11 +37,25 @@ public:
 	*	\return Валидатор
 	*/
 	QString getValidator(){return validator;}
+	/**
+	*	\brief Возврат описания
+	*	\return Описание
+	*/
+	QString getDescription(){return desc;}
+	/**
+	*	\brief Возврат значения по умолчанию
+	*	\return Значение по умолчанию
+	*/
+	QString getDefaultVal(){return defaultValue;}
 private:
 	///Маска ввода
 	QString inputMask;
 	///Валидатор введенных данных
 	QString validator;
+	///Значение по умолчанию
+	const QString defaultValue;
+	///Описание параметра
+	const QString desc;
 };
 
 /**
@@ -50,7 +66,9 @@ private:
 struct com_param
 {
 public:
-	///Конструктор класса com_param
+	/**
+	*	\brief Конструктор класса com_param
+	*/
 	com_param(){
 		key = false;
 		left_include = true;
@@ -110,7 +128,9 @@ public:
 struct Command
 {
 public:
-	///Конструктор класса Command
+	/**
+	*	\brief Конструктор класса Command
+	*/
 	Command(){}
 	~Command()
 	{
@@ -138,8 +158,10 @@ public:
 struct Module
 {
 public:
+	/**
+	*	\brief Конструктор класса Module
+	*/
 	Module(){}
-	///Конструктор класса Module
 	~Module()
 	{
 		try
@@ -172,13 +194,15 @@ public:
 
 /**
 *!\class CCommand
-*	\brief Исполнительная директива со значениями параметров и временем задержки
+*	\brief Директива со значениями параметров и временем задержки
 *   Используется в диалоговом режиме
 */
 struct CCommand
 {
 public:
-	///Конструктор класса CCommand
+	/**
+	*	\brief Конструктор класса CCommand
+	*/
 	CCommand(){};
 	///Указатель на директиву
 	Command* com;
@@ -198,7 +222,9 @@ public:
 struct Process
 {
 public:
-	///Конструктор класса Process
+	/**
+	*	\brief Конструктор класса Process
+	*/
 	Process(){}
 	///Имя набора
 	QString name;
@@ -220,7 +246,9 @@ public:
 struct CProcess
 {
 public:
-	///Конструктор класса CProcess
+	/**
+	*	\brief Конструктор класса CProcess
+	*/
 	CProcess(){};
 	///Имя набора
 	QString name;

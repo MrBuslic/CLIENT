@@ -13,7 +13,10 @@
 class init_dlg_ui
 {
 public:
-	///Конструктор класса init_dlg_ui
+	/**
+	*	\brief Конструктор класса init_dlg_ui
+	*	\param host - родительский графический объект
+	*/
 	init_dlg_ui(QDialog* host);
 	~init_dlg_ui();
 	/**
@@ -53,6 +56,7 @@ public:
 	 */
 	bool initBtnIsHide();
 private:
+	///Название предприятия
 	QLabel* center_label;
 	///Кнопка начала тестирования
 	QPushButton* test_button;
@@ -62,6 +66,7 @@ private:
 	QPushButton* init_button;
 	///Поле отображения результатов тестов
 	QListView* test_res_view;
+	///Список сообщений с информацией о процессе тестирования устройств
 	QStandardItemModel* test_res_model;
 	///Индикатор процесса выполнения тестов
 	QProgressBar *progressBar;

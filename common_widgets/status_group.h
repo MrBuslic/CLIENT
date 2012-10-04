@@ -8,11 +8,14 @@
 /**
 *	\brief Реализация сообщения(исчезающего со временем) об изменении статуса устройства
 */
-
 class MyToastMsg : public QWidget
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief Конструктор класса MyToastMsg
+	*	\param parent - родительский графический объект
+	*/
 	MyToastMsg(QWidget* parent);
 private:
 	///Прозрачность сообщения
@@ -27,12 +30,13 @@ public slots:
 	*	\param device - имя устройства
 	*	\param state - статус устройства
 	*/
-	void startShow(QString device,QString state);
+	void startShow(QString device, QString state);
 	/**
 	*	\brief Изменение прозрачности сообщения
 	*/
 	void updateOpacity();
 };
+
 /**
  *	\brief Панель отображения результатов тестирования модулей МКПА
  *
@@ -45,9 +49,9 @@ class Status_Group : public QGroupBox
 public:
 	/**
 	 *	\brief Конструктор класса Status_Group
-	 *	\param host - родительский графический элемент
+	 *	\param _parent - родительский графический элемент
 	 */
-	Status_Group(QWidget *_parent);
+	Status_Group(QWidget* _parent);
 	/**
 	 *	\brief Установка режима доступа к кнопке "Протестировать МКПА"
 	 *	\param enable - разрешение на доступ к кнопке. true - доступ разрешен, false - доступ запрещен
@@ -63,14 +67,19 @@ public:
 	*	\param model - модель
 	*/
 	void setDefaultModel(QAbstractItemModel* model);
+	/**
+	*	\brief Раскрытие дерева состояний устройств
+	*/
 	void expandAll();
 private:
 	///Кнопка начала тестирования
     QPushButton *test_btn;
-	///Таблица состояний устройств
-	QTableView* states_tbl;
+	///Дерево состояний устройств
 	QTreeView* tree;
 public slots:
+	/**
+	*	\brief Обновление размера дерева
+	*/
 	void updateTreeColumnSize();
 };
 

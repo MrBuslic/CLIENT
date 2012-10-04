@@ -161,7 +161,7 @@ void DataStructure::startThreads()
 void slotObject::askReconnect(QString msg, int& code)
 {
 	code = 2;
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "slotAskReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 }
 
@@ -172,7 +172,7 @@ void slotObject::queryOption(QString msg, int &flag)
 		if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 			return;	
 
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "slotQueryOption", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
 		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 	}
 	CATCH_EXCEPTION("slotObject::queryOption()");
@@ -190,7 +190,7 @@ void slotObject::excp_cacher(int code, const QString & source, const QString & d
 {
 	int flag = 2;
 	QString msg = QString("Код исключения: %1. Сервер: %2. Описание: %3 %4").arg(code).arg(source).arg(desc).arg(help);
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "userAccept", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "slotQueryOption", Qt::DirectConnection, Q_ARG(int*, &flag), Q_ARG(QString, msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 
 }

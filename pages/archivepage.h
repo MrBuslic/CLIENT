@@ -14,7 +14,7 @@ class DateTimeFilterPanel: public QGroupBox
 	Q_OBJECT
 public:
 	/*
-	*	\brief	Конструктор структуры DateTimeFilterPanel
+	*	\brief Конструктор класса DateTimeFilterPanel
 	*	\param _parent - родительский графический элемент
 	*/
 	DateTimeFilterPanel(QWidget* _parent=0);
@@ -62,7 +62,7 @@ class ArchivePage: public base_page
 {
 	Q_OBJECT
 public:
-	/*
+	/**
 	*	\brief	Конструктор класса ArchivePage
 	*	\param options - настройки программы
 	*	\param parent - родительский графический элемент

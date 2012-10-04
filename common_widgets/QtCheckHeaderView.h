@@ -121,7 +121,7 @@ class QtCheckHeaderView: public QHeaderView
 		/**
 		 *	\brief Возвращает результат проверки на наличие выбранных элементов в строке
 		 *	\param row - номер строки
-		 *	\return Истину, если есть элементы, выбранные в строке.
+		 *	\return true, если есть элементы, выбранные в строке.
 		 */
         inline bool rowIntersectsSelection(int row) const
         {
@@ -135,7 +135,7 @@ class QtCheckHeaderView: public QHeaderView
 		/**
 		 *	\brief Возвращает результат проверки на наличие выбранных элементов в столбце
 		 *	\param column - номер строки
-		 *	\return Истину, если есть элементы, выбранные в столбце.
+		 *	\return true, если есть элементы, выбранные в столбце.
 		 */
         inline bool columnIntersectsSelection(int column) const
         {
@@ -150,7 +150,7 @@ class QtCheckHeaderView: public QHeaderView
 		 *	\brief Возвращает результат проверки на наличие выбранных элементов 
 		 *	в зависимости от ориентации таблицы
 		 *	\param logical - номер строки/столбца
-		 *	\return Истину, если есть элементы, выбранные в строке/столбце.
+		 *	\return true, если есть элементы, выбранные в строке/столбце.
 		 */
         inline bool sectionIntersectsSelection(int logical) const
         {
@@ -165,7 +165,7 @@ class QtCheckHeaderView: public QHeaderView
 		 *	\brief Возвращает результат проверки на наличие выделенных элементов в строке
 		 *	в зависимости от ориентации таблицы
 		 *	\param row - номер строки
-		 *	\return Истину, если есть элементы, выделенные в строке.
+		 *	\return true, если есть элементы, выделенные в строке.
 		 */
         inline bool isRowSelected(int row) const
         {
@@ -180,7 +180,7 @@ class QtCheckHeaderView: public QHeaderView
 		 *	\brief Возвращает результат проверки на наличие выделенных элементов в столбце
 		 *	в зависимости от ориентации таблицы
 		 *	\param column - номер столбца
-		 *	\return Истину, если есть элементы, выделенные в столбце.
+		 *	\return true, если есть элементы, выделенные в столбце.
 		 */
         inline bool isColumnSelected(int column) const
         {

@@ -22,7 +22,9 @@ class MyXMLReader:public boost::noncopyable
 {
 public:
 	friend struct Loki::CreateUsingNew<MyXMLReader>;
-	///Конструктор класса MyXMLReader
+	/**
+	*	\brief Конструктор класса MyXMLReader
+	*/
     MyXMLReader();
 	~MyXMLReader(){};
 	/**
@@ -56,7 +58,7 @@ public:
 	bool xmlValidate(QString fileName, QString& err_str);
 private:
 	///Таблица соотвествия имен команд и их заголовков
-	QMap<QString,QString> com_map;
+	QMap<QString, QString> com_map;
 	///Список модулей
 	QList<Module*> modules;
 	/**
@@ -64,7 +66,7 @@ private:
 	*	\param device - указатель на устройство ввода-вывода(файл)
 	*	\return Реультат успешности чтения документа
 	*/
-	bool read(QIODevice *device);
+	bool read(QIODevice* device);
 	/**
 	*	\brief Чтение данных документа
 	*/
@@ -88,7 +90,7 @@ private:
 	/**
 	*	\brief Чтение данных параметра команды
 	*	\param parent - указатель на текущий параметр команды
-	*	\param name - имя текщего элемента
+	*	\param _name - имя текщего элемента
 	*/
 	void readParamData(com_param* param, QString _name);
 	/**
@@ -114,19 +116,18 @@ public:
 	IndicatorsReader(){}
 	/**
 	*	\brief Выдает список индикаторов(счетчиков наработки и т.д.)
-	*	\param device - указатель на устройство ввода-вывода(файл)
-	*	\return Реультат успешности чтения документа
+	*	\return Список индикаторов
 	*/
-	QMap<QString,QStringList> getIndicators(){return indicators;}
+	QMap<QString, QStringList> getIndicators(){return indicators;}
 	/**
 	*	\brief Функция чтения документа
-	*	\param device - указатель на устройство ввода-вывода(файл)
+	*	\param fileName - имя файла
 	*	\return Реультат успешности чтения документа
 	*/
 	bool read(QString fileName);
 private:
 	///Список индикаторов(счетчиков наработки и т.д.)
-	QMap<QString,QStringList> indicators;
+	QMap<QString, QStringList> indicators;
 	///Синтаксический анализатор
     QXmlStreamReader xml;
 };
@@ -140,7 +141,9 @@ private:
 class DeviceMsgReader
 {
 public:
-	///Конструктор класса DeviceMsgReader
+	/**
+	*	\brief Конструктор класса DeviceMsgReader
+	*/
 	DeviceMsgReader();
 	/**
 	*	\brief Выдает сообщения от устройств  
@@ -153,7 +156,6 @@ public:
 	*	\return Реультат успешности чтения документа
 	*/
 	bool read(QString fileName);
-	
 private:
 	///Вспомогательная перменная - количество индексов равное 3(адрес, подадрес, слово)
 	const int indexes_count;

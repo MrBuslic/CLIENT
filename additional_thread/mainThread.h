@@ -5,13 +5,25 @@
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
-///Список сокращений
-///МИИП - мехнизм исполнения интерпретируемой программы
-///ГПИД - главный поток исполнения директив
-///ИКФ - исполняющийся командный файл
-///МКПА - многоцелевая контрольно-проверочная аппаратуры 
-
-enum mth_exe_mode {NORMAL,QUERY_MODULES_STATUS,UPDATE_MODULES_LIST,TEST_MODULES,SET_DEP_MODULES,CONNECT_SERVER,EVENT_LOOP,TIME_MARK};
+/**
+*	Список сокращений:
+*	МИИП - мехнизм исполнения интерпретируемой программы
+*	ГПИД - главный поток исполнения директив
+*	ИКФ - исполняющийся командный файл
+*	МКПА - многоцелевая контрольно-проверочная аппаратуры 
+*/
+/**
+*	Режимы работы ГПИД:
+*	NORMAL - обычный режим исполнения директив
+*	QUERY_MODULES_STATUS - запрос состояний устройств
+*	UPDATE_MODULES_LIST - обновление списка доступных устройств
+*	TEST_MODULES - тестирование устройств
+*	SET_DEP_MODULES - передача выбранных зависимостей устройств на сервер
+*	CONNECT_SERVER - подключение к северам
+*	EVENT_LOOP - ожидание событий
+*	TIME_MARK - запрос временной метки с сервера
+*/
+enum mth_exe_mode {NORMAL, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK};
 
 class slotObject;
 
@@ -45,7 +57,7 @@ public:
 	void run();
 	/**
 	 *	\brief Исполнение директив
-	 *
+	 *	\param unblockGUI - флаг необходимости разблокирования графического потока
 	 */
 	void exe(bool unblockGUI = false);
 	/**
@@ -87,8 +99,15 @@ public:
 	 */
 	void reset_srv(Servers srv_num);
 private:
+	/**
+	 *	\brief Создание общего списка устройств двух серверов
+	 *	\param first_list - список устройств первого сервера
+	 *	\param second_list - список устройств второго сервера
+	 */
 	void mergeModulesList(QVariantList& first_list, QVariantList second_list);
+	///Флаг необходимости разблокирования графического потока
 	bool unblock_gui;
+	///Обработчик сигналов от сервера, требующих передачи данных по ссылке
 	boost::shared_ptr<slotObject> slot_obj;
 	///Выборанное пользователем дальнейшее действие при отсутствии подключения к серверу
 	int ask_code;
@@ -104,11 +123,8 @@ private:
 	QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
-	/**
-	 *	\brief Флаг выполнения потока
-	 *  true - работать, false - завершить поток
-	 */
-	bool flag;
+	 ///Флаг продолжения работы потока(true - продолжить работу, false - завершить поток)
+	bool execute;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
 	///Режим работы главного поток исполнения директив
@@ -155,7 +171,7 @@ public:
 	 */
 	void stopThread();
 private:
-		///Флаг прекращения работы потока
-	bool flag;
+	///Флаг продолжения работы потока
+	bool execute;
 };
 #endif

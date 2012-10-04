@@ -12,7 +12,10 @@ class CommandExecutor : public QObject
 {
 	Q_OBJECT
 public:
-	///Конструктор класса CommandExecutor
+	/**
+	 *	\brief Конструктор класса CommandExecutor
+	 *	\param parent - родительский графический элемент
+	 */
 	CommandExecutor()
 	{
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLine(QString)));			

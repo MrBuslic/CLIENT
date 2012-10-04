@@ -29,8 +29,12 @@ class ask_reconnect : public QDialog
 {
 	Q_OBJECT
 public:
-	///Конструктор класса ask_reconnect
-	ask_reconnect(QWidget* parent = 0, QString msg = ""): QDialog(parent)
+	/**
+	*	\brief Конструктор класса ask_reconnect
+	*	\param host - родительский графический объект
+	*	\param msg - сообщение
+	*/
+	ask_reconnect(QWidget* parent = 0, QString msg = "") : QDialog(parent)
 	{	
 		try
 		{
@@ -85,7 +89,10 @@ class MyMsg : public QMessageBox
 {
 	Q_OBJECT
 public:
-	///Конструктор класса MyMsg
+	/**
+	*	\brief Конструктор класса MyMsg
+	*	\param  _text - текст сообщения
+	*/
 	MyMsg(QString _text);
 private:
 	///Время до закрытия
@@ -107,7 +114,10 @@ class slotObject: public QObject
 {
 	Q_OBJECT
 public:
-	///Конструктор класса slotObject
+	/**
+	*	\brief Конструктор класса slotObject
+	*	\param host - родительский графический объект
+	*/
 	slotObject(){}
 public slots:
 	/**
@@ -152,7 +162,10 @@ class DataStructure: public QObject,public boost::noncopyable
 	Q_OBJECT
 public:
 	friend struct Loki::CreateUsingNew<DataStructure>;
-	///Конструктор класса DataStructure
+	/**
+	*	\brief Конструктор класса DataStructure
+	*	\param parent - родительский графический объект
+	*/
 	DataStructure(QObject* parent = 0):QObject(parent),
 									mainThreadStopExe(CreateEventA(0, false, false, "MThreadStopExe")),
 									mainThreadStartExe(CreateEventA(0, false, false, "MThreadStartExe")),
@@ -219,11 +232,15 @@ public:
 	*/
 	mainExecThread* getMainExecThread(){return &main_th;}
 	/**
-	 *	\brief Загрузка директивы. Необходимо для обмена данными между потоками исполнения директив
+	 *	\brief Загрузка директивы. 
+	 *	Необходимо для обмена данными между потоками исполнения директив
+	 *	\param exe_params - параметры исполнения директивы
 	 */
 	void writeStructure(ExecParams exe_params);
 	/**
-	 *	\brief Выгрузка директивы. Необходимо для обмена данными между потоками исполнения директив
+	 *	\brief Выгрузка директивы. 
+	 *	Необходимо для обмена данными между потоками исполнения директив
+	 *	\param exe_params - параметры исполнения директивы
 	 */
 	void readStructure(ExecParams& exe_params);
 	/**
@@ -250,11 +267,13 @@ public:
 	 *	\brief Запись параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
 	 *	\param serverParam - параметр подключения
+	 *	\param srv_num - номер сервера
 	 */
 	void writeServerConnectParam(QString serverParam, mainExecThread::Servers srv_num);
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
+	 *	\param srv_num - номер сервера
 	 * 	\return Параметр подключения
 	 */
 	QString readServerConnectParam(mainExecThread::Servers srv_num);
@@ -277,7 +296,7 @@ public:
 	 /**
 	 *	\brief Сохранение списка устройств для назначения зависимых модулей
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
-	 *	\param _modules - данные по устройствам
+	 *	\param _dep_modules - данные по зависимостям устройств
 	 */
 	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
 	 /**
@@ -335,16 +354,26 @@ public:
 		a_th.setOptions(options);
 		main_th.setOptions(options);
 	}
+	/**
+	 *	\brief Задает текущий режим исполнения
+	 *	\param th_mode - режим исполнения(AM - автом., DM - диал., ED - исполн. из редактора)
+	 */
 	void setCurrentThreadMode(ExecParams::threadMode th_mode)
 	{
 		cur_th_mode = th_mode;
 	}
+	/**
+	 *	\brief Выдает текущий режим исполнения
+	 *	\return Режим исполнения
+	 */
 	ExecParams::threadMode getCurrentThreadMode()
 	{
 		return cur_th_mode;
 	}
 private:
+	///Текущий режим исполнения
 	ExecParams::threadMode cur_th_mode;
+	///Параметры исполнения текущей директивы
 	ExecParams e_params;
 	///Настройки программы
 	const ClientOptions* op;
@@ -366,9 +395,11 @@ private:
 	DialogExecThread d_th;
 	///Синхронизация запись и выдачи результата исполнения последней директивы
 	QMutex mutex;
-	///Набор данных межпотокового взаимодействия. 
-	///Используются для передачи из GUI потока в дополнительные потоки исполнения.
-	///Заголовок директивы
+	/**
+	*	Набор данных межпотокового взаимодействия. 
+	*	Используются для передачи из GUI потока в дополнительные потоки исполнения.
+	*	Заголовок директивы
+	*/
 	QString head;
 	///Имя директивы
 	QString name;
@@ -411,12 +442,18 @@ public slots:
 	/**
 	*	\brief Обработка запроса на переподключение
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*	\param ret_code - результат выбора пользователя
 	*/
 	void slotAskReconnect(int* ret_code, QString service_name)
 	{
 		*ret_code  = ask_reconnect(0,service_name).exec();
 		SetEvent(ITCObject::Instance().connectToServer);
 	}
+	/**
+	*	\brief Вывод окна дальнейшего подтверждения действий
+	*	\param flag - результат выбора пользователя
+	*	\param msg - сообщение
+	*/
 	void slotQueryOption(int* flag, QString msg)
 	{
 		try
@@ -441,16 +478,6 @@ signals:
 	*/
 	void testStart(QString msg);
 	/**
-	*	\brief Запрос на переподключение к COM объекту
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
-	*/
-	void askReconnect(int* ret_code, QString service_name);
-	/**
-	*	\brief Запрос на подтверждение действий
-	*	\param Msg - сообщение
-	*/
-	void userAccept(int* flag, QString Msg);
-	/**
 	*	\brief Сигнал о завершении выполнения команды в диалоговом режиме
 	*/
 	void execFinishDM();
@@ -464,7 +491,7 @@ signals:
 	*	\param device - имя устройства
 	*	\param state - статус устройства
 	*/
-	void makeToastMsg(QString device,QString state);
+	void makeToastMsg(QString device, QString state);
 	/**
 	*	\brief Сигнал закрытия окна инициализации
 	*/
@@ -485,7 +512,7 @@ signals:
 	*	\param name - имя параметра
 	*	\param reg_limit - ограничения допустимых значений для переменной(параметра),задается в виде мини программы понятной МИИПу
 	*/
-	void inputValue(const QString& text,const QString& name,const QString& reg_limit);
+	void inputValue(const QString& text, const QString& name, const QString& reg_limit);
 	/**
 	*	\brief Сигнал окончания тестирования устройства
 	*	\param msg - сообщение о результатах тестирования
@@ -496,7 +523,7 @@ signals:
 	*	\param text - описание
 	*	\param vals - список значений
 	*/
-	void chooseValue(const QString& text,const QStringList& vals);
+	void chooseValue(const QString& text, const QStringList& vals);
 };
 
 

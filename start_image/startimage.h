@@ -14,11 +14,9 @@ class MyLoadImage: public QDialog
 	Q_OBJECT
 public:
 	/**
-	 *	\brief Возврат указателя на главное диалоговое окно
-	 *	\return Указатель на главное диалоговое окно
-	 */
-	///Конструктор класса MyLoadImage
-	MyLoadImage():QDialog()
+	*	\brief Конструктор класса MyLoadImage
+	*/
+	MyLoadImage() : QDialog()
 	{		
 		QVBoxLayout * v_layout = new QVBoxLayout(this);
 

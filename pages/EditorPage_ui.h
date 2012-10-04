@@ -18,19 +18,142 @@
 class EditorPage_ui
 {
 public:
-	///Конструктор класса EditorPage_ui
+	/**
+	*	\brief Конструктор класса EditorPage_ui
+	*	\param parent - родительский графический объект
+	*/
 	EditorPage_ui(QWidget *parent = 0);
 	/**
-	 *	\brief Настройка графического и
-нтерфейса
-	 *
+	 *	\brief Настройка графического интерфейса
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 *	\param options - настройки программы
 	 */
 	void setUpDialog(const ClientOptions* options);
+	/**
+	 *	\brief Отладка текущего редактируемого файла
+	 */
 	void debug();
+	/**
+	 *	\brief Исполнение текущего редактируемого файла
+	 */
 	void execute();
+	/**
+	 *	\brief Прерывание исполнения текущего редактируемого файла
+	 */
 	void stop();
+	/**
+	 *	\brief Доступность исполнения и отладки редактируемых файлов
+	 */
 	void enableExecAndDebug();
+	///Флаг состояния исполнения и отладки до принудительной блокировки
+	bool previous_exec_state;
+	/**
+	 *	\brief Принудительное блокирование/разблокирование исполнения и отладки редактируемых файлов
+	 */
+	void availableExec(bool available);
+	/**
+	 *	\brief Смена вкладки с редактируемыми файлами
+	 */
+	void changeTab();
+	/**
+	*	\brief Показ меню поиска и замены
+	*/
+	void showFindReplaceWidget(){find_replace_w->show();}
+	/**
+	*	\brief Поиск в тексте
+	*/
+	void findText();
+	/**
+	*	\brief Одиночная замена текста
+	*/
+	void replaceText();
+	/**
+	*	\brief Замена текста по всему файлу
+	*/
+	void replaceAll();
+	/**
+	*	\brief Возвращает количество открытых файлов в редакторе
+	*	\return Количество открытых файлов в редакторе
+	*/
+	int getTextEditorsCount(){return textEditors.count();}
+	/**
+	*	\brief Смена текущей редактируемой вкладки редатора
+	*	\param i - номер вкладки
+	*	\return Флаг успешности смены вкладки
+	*/
+	bool setCurrentEditor(int i);
+	/**
+	 *	\brief Вывод сообщения с предложением сохранить файл,если файл не был сохранен после последних изменений
+	 *	\return Результат подтверждения
+	 */
+	bool maybeSave();
+	/**
+	 *	\brief Создание списка ошибок
+	 */
+	void makeErrorList();
+	/**
+	 *	\brief Привязка списка ошибок к имени файла
+	 *	\param fileName - имя файла
+ 	 *	\param errors - список ошибок
+	 */
+	void setFileErrors(const QString& fileName, const QStringList& errors){strMap.insert(fileName,errors);}
+	/**
+	 *	\brief Очистка списка ошибок файла
+	 *	\param fileName - имя файла
+	 */
+	void removeFileErrors(const QString& fileName){strMap.remove(fileName);}
+	/**
+	 *	\brief Возврат имени текущего редактируемого файла
+	 *	\return Имя текущего редактируемого файла
+	 */
+	QString getCurrentFileName();
+	/**
+	 *	\brief Создание пустого файла
+	 */
+	void newFile();
+	/**
+	 *	\brief Сохранение файла на диск
+	 */
+    bool save();
+	/**
+	 *	\brief Сохранение файла под новым именем
+	 */
+    bool saveAs();
+	/**
+	 *	\brief Загрузка содержимого файла в редактор
+	 *	\param file - указатель на объект файла
+	 */
+	void loadFile(QFile* file);
+	/**
+	*	\brief Подсветка изменения файла после последнего сохранения
+	*/
+    void documentWasModified();
+	/**
+	*	\brief Смена вкладки
+	*	\param index - номер вкладки
+	*/
+	void tabChanged(int index);
+	/**
+	 *	\brief Закрытие вкладки
+	 *	\param index - номер вкладки
+	 */
+	 bool closeTab(int index);
+	/**
+	 *	\brief Возврат указателя на текущий редактор
+	 *	\return Указатель на текущий редактор
+	 */
+	QsciScintilla* getCurrentTextEditor();
+	/**
+	 *	\brief Подключение обработчиков сигналов редактора
+	 */
+	void setConnectsToEditor();
+	/**
+	 *	\brief Перевод курсора на место ошибки
+	 *	Переход происходит после нажатия на строку из списка ошибок
+	 *	\param line - номер строки
+	 *	\param column - номер символа в строке
+	 */
+	void setCursorErrorLine(int line, int column);
 private:
 	///Окно упраления списком сообщений
 	LogWindow* log_w;
@@ -39,7 +162,7 @@ private:
 	///Главное окно
 	QWidget* host_widget;
 	///Тип таблица связи имен файлов и с ошибками
-	QMap<QString,QStringList> strMap;
+	QMap<QString, QStringList> strMap;
 	///Список ошибок
 	QListView* errorList;
     ///Модель элементов списка ошибок
@@ -114,8 +237,9 @@ private:
 	QAction *debugAct;
 	///Операция прерывания исполнения файла
 	QAction *stopAct;
+	///Операция печати файла
 	QAction *printAct;
-	///Гарфический элемент со вкладками графических элементов
+	///Вкладки с редактируемыми файлами
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора
     int cur_editor;
@@ -180,105 +304,4 @@ private:
 	 *	\return Флаг успешности поиска
 	 */
 	bool doFind(QString text, bool from_start = false);
-public:
-	bool previous_exec_state;
-	void availableExec(bool available);
-	void changeExecEnable(bool enabled);
-	void changeTab();
-	/**
-	*	\brief Показ меню поиска и замены
-	*/
-	void showFindReplaceWidget(){find_replace_w->show();}
-	/**
-	*	\brief Поиск в тексте
-	*/
-	void findText();
-	/**
-	*	\brief Одиночная замена текста
-	*/
-	void replaceText();
-	/**
-	*	\brief Замена текста по всему файлу
-	*/
-	void replaceAll();
-	/**
-	*	\brief Возвращает количество открытых файлов в редакторе
-	*	\return Количество открытых файлов в редакторе
-	*/
-	int getTextEditorsCount(){return textEditors.count();}
-	/**
-	*	\brief Смена текущей редактируемой вкладки редатора
-	*	\param i - номер вкладки
-	*	\return Флаг успешности смены вкладки
-	*/
-	bool setCurrentEditor(int i);
-	/**
-	 *	\brief Вывод сообщения с предложением сохранить файл,если файл не был сохранен после последних изменений
-	 *	\return Результат подтверждения
-	 */
-	bool maybeSave();
-	/**
-	 *	\brief Создание списка ошибок
-	 */
-	void makeErrorList();
-	/**
-	 *	\brief Привязка списка ошибок к имени файла
-	 *	\param fileName - имя файла
- 	 *	\param errors - список ошибок
-	 */
-	void setFileErrors(const QString& fileName,const QStringList& errors){strMap.insert(fileName,errors);}
-	/**
-	 *	\brief Очистка списка ошибок файла
-	 *	\param fileName - имя файла
-	 */
-	void removeFileErrors(const QString& fileName){strMap.remove(fileName);}
-	/**
-	 *	\brief Возврат имени текущего редактируемого файла
-	 *	\return Имя текущего редактируемого файла
-	 */
-	QString getCurrentFileName();
-	/**
-	 *	\brief Создание пустого файла
-	 */
-	void newFile();
-	/**
-	 *	\brief Сохранение файла на диск
-	 */
-    bool save();
-	/**
-	 *	\brief Сохранение файла под новым именем
-	 */
-    bool saveAs();
-	/**
-	 *	\brief Загрузка содержимого файла в редактор
-	 */
-	void loadFile(QFile* file);
-	/**
-	*	\brief Подсветка изменения файла после последнего сохранения
-	*/
-    void documentWasModified();
-	/**
-	*	\brief Смена вкладки
-	*	\param index - номер вкладки
-	*/
-	void tabChanged(int index);
-	/**
-	 *	\brief Закрытие вкладки
-	 *	\param index - номер вкладки
-	 */
-	 bool closeTab(int index);
-	/**
-	 *	\brief Возврат указателя на текущий редактор
-	 *	\return Указатель на текущий редактор
-	 */
-	QsciScintilla* getCurrentTextEditor();
-	/**
-	 *	\brief Подключение обработчиков сигналов редактора
-	 */
-	void setConnectsToEditor();
-	/**
-	 *	\brief Перевод курсора на место ошибки
-	 *	Переход происходит после нажатия на строку из списка ошибок
-	 */
-	void setCursorErrorLine(int line,int column);
 };

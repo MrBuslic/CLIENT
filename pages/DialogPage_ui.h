@@ -19,7 +19,10 @@
 class DialogPage_ui
 {
 public:
-	///Конструктор класса DialogPage_ui
+	/**
+	*	\brief Конструктор класса DialogPage_ui
+	*	\param host - родительский графический объект
+	*/
 	DialogPage_ui(QWidget* host);
 	~DialogPage_ui();
 	/**
@@ -35,7 +38,7 @@ public:
  	 *	\param row - номер строки в таблице очереди
 	 *	\param time - время до начала исполнения директивы
 	 */
-	void resetCommandStatus(int row,int time);
+	void resetCommandStatus(int row, int time);
 	/**
 	*	\brief Разблокирование текущего диективы, если её выполнение еще не началось
 	*	\param row - номер строки в таблице очереди
@@ -45,12 +48,15 @@ public:
 	*	\brief Формирование таблицы параметров, списком параметров текущей выбранной директивы
 	*	Создается заголовок талиы а также для каждого параметра заполняются следующие поля: имя параметра, тип, описание.
 	*	Поле значение для параметра автоматически заполняется при нажатии на директиву из очереди
+	*	\param values - список значений
+	*	\param show_values - список отображаемых значений
 	*/
 	void fillParamTable(const QVariantList& values, const QStringList& show_values);
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 *	\param options - настройки программы
 	 */
 	void setUpDialog(const ClientOptions* options);
 	 /**
@@ -71,6 +77,7 @@ public:
 	 /**
 	 *	\brief Добавление директивы в таблицу очереди
 	 *	\param name - имя директивы
+	 *	\param checked - флаг контроля исполнения(Qt::Checked - исполняется, Qt::Unchecked - пропускается)
 	 */
 	void addCommandToQueue(QString name, Qt::CheckState checked = Qt::Checked);
 	 /**
@@ -109,7 +116,7 @@ public:
 	 *	\brief Функция обновления времени задержки
 	 *	\param row - номер строки в таблице очереди
 	 */
-	void updateTime(int index);
+	void updateTime(int row);
 	 /**
 	 *	\brief Запрет изменения времени задержки директивы в процессе её выполнения
 	 *	\param row - номер строки в таблице очереди
@@ -185,14 +192,25 @@ public:
 	*	\return Имя модуля
 	*/
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
+	/**
+	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
+	 *	\param l_widget - интерфейс фильтров
+	 */
 	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
 	*   \brief Вывод на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
+	*	\param control_val - управляющее значение
 	*/
 	void showTable(com_param* param, QVariant value, QString control_val);
+	/**
+	*   \brief Выставление активного состояния дерева модулей
+	*/
 	void setFocusToTree(){modules_tree->setFocus();}
+	/**
+	*   \brief Выставление активного состояния списку модулей
+	*/
 	void setFocusToList(){modules_list->setFocus();}
 	/**
 	*   \brief Подсветка редактируемой команды из очереди
@@ -262,7 +280,7 @@ private:
 	void build_tree(Module* module, QStandardItem* _parent);
 	/**
 	*	\brief Функция поиска модуля
-	*	\param index - на индекс в модели средства отображения 
+	*	\param index - индекс в модели средства отображения 
 	*	\return Указатель на запрашиваемый модуль
 	*/
 	Module* find_module(const QModelIndex &index);
@@ -276,7 +294,7 @@ private:
 	*	\param text - отображаемы текст элемента
 	*	\param icon_path - путь к иконке
 	*/
-	void makeModulesListItem(QString text,QString icon_path);
+	void makeModulesListItem(QString text, QString icon_path);
 	///Список модулей
 	QListView* modules_list;
 	///Дерево модулей

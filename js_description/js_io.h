@@ -11,7 +11,10 @@ class IO: public QObject
 {
 	Q_OBJECT
 public:
-	///Конструктор класса IO
+	/**
+	*	\brief Конструктор класса IO
+	*	\param parent - родительский графический объект
+	*/
 	IO(QObject* parent =0){};
 public slots:
 	/**
@@ -42,7 +45,7 @@ public slots:
 	 *
  	 *	\return Список всех найденных файлов
 	*/
-	QStringList ls(const QString& dir,int recurse,QStringList _allFiles,QString _path);
+	QStringList ls(const QString& dir, int recurse, QStringList _allFiles, QString _path);
 };
 
 

@@ -486,14 +486,14 @@ void DialogPage_ui::enableChosenModel()
 	CATCH_EXCEPTION("DialogPage_ui::enableChosenModel()");
 }
 
-void DialogPage_ui::updateTime(int index)
+void DialogPage_ui::updateTime(int row)
 {
 	try
 	{
-		QTime time = chosen_model->data(chosen_model->index(index, 1), Qt::DisplayRole).toTime();
+		QTime time = chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
 		if(QTime(0, 0, 0, 0).secsTo(time) > 0)
 			time = time.addSecs(-1);
-		chosen_model->setData(chosen_model->index(index, 1), time.toString("hh:mm:ss:zzz"));
+		chosen_model->setData(chosen_model->index(row, 1), time.toString("hh:mm:ss:zzz"));
 	}
 	CATCH_EXCEPTION("DialogPage_ui::updateTime()");
 }

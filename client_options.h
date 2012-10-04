@@ -12,7 +12,7 @@ class ClientOptions
 public:
 	///Конструктор класса ClientOptions
 	ClientOptions(QSettings* _settings);/*надо описание всех настроек будет написать*/
-	/*
+	/**
 	*	Список имен настроечных параметров базы данных
 	*	DB_PORT - номер порта БД
 	*	DB_COL_NAME - имя коллекции(таблицы) БД
@@ -21,7 +21,7 @@ public:
 	*	DB_NAME - имя БД
 	*/
 	enum db_op_names {DB_PORT = 300, DB_COL_NAME, DB_APP_PATH, DB_PATH, DB_NAME};
-	/*
+	/**
 	*	Список имен основных настроечных параметров
 	*	PROTOCOLS - путь к директории с протоколами ИОК
 	*	LOGS - путь к директории с журналом и общим протоколом
@@ -31,7 +31,7 @@ public:
 	*	DIRECTIVES - путь к файлу со списком директив
 	*/
 	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP, DIRECTIVES};
-	/*
+	/**
 	*	Список имен параметров текущих выбранных путей диалоговых окон
 	*	CUR_IOK_PATH - текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)
 	*	CUR_PROT_PATH - текущий путь диалогового окна сохранения журнала и протокола
@@ -39,7 +39,7 @@ public:
 	*	ROM_LOAD_PATH - текущий путь диалогового окна открытия и загрузки прошивки ЦБК
 	*/
 	enum path_op_names {CUR_IOK_PATH = 100, CUR_PROT_PATH, CUR_DIALOG_PATH, ROM_LOAD_PATH};
-	/*
+	/**
 	*	Список имен параметров настройки графических элементов
 	*	LN_OK_WORD_WRAP - флаг переноса ОК в окне сообщений
 	*	LN_OK_SHOW_NAME - флаг отображения названия ОК в окне сообщений
@@ -47,7 +47,7 @@ public:
 	*	LN_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG};
-	/*
+	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)
 	*	SYS_IOK_DEL - интервал опроса(в мсек) подтверждения окончания исполнения ИОКа в тестовом(консольном) режиме
@@ -60,8 +60,7 @@ public:
 	*/
 	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
 						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL, SYS_MAX_VISIBLE_ROWS};
-
-	/*
+	/**
 	*	Список имен "горячих" клавиш
 	*	АР - автоматический режим; ДР - диалоговый режим;
 	*	HK_EXE - запуск на исполнение(в АР и ДР)

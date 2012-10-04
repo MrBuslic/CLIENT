@@ -69,7 +69,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	s_gr->setDefaultModel(&MKPASTATE::Instance());
 	s_gr->setObjectName("StatusGrid");
 	
-	QObject::connect(&MKPASTATE::Instance(),SIGNAL(modelReset()),s_gr,SLOT(updateTreeColumnSize()));
+	QObject::connect(&MKPASTATE::Instance(), SIGNAL(modelReset()), s_gr, SLOT(updateTreeColumnSize()));
 
 	verticalLayout->addWidget(s_gr, 0, Qt::AlignTop);
 	

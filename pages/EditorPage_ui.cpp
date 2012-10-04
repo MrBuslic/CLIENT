@@ -177,23 +177,20 @@ void EditorPage_ui::availableExec(bool available)
 {
 	if(available)
 	{
-		changeExecEnable(previous_exec_state);
+		execAct->setEnabled(previous_exec_state);
+		debugAct->setEnabled(previous_exec_state);
 		stopAct->setEnabled(!previous_exec_state);
 	}
 	else
 	{
 		previous_exec_state = execAct->isEnabled();
-		changeExecEnable(available);
+		execAct->setEnabled(available);
+		debugAct->setEnabled(available);
 		stopAct->setEnabled(!available);
 	}
 
 }
 
-void EditorPage_ui::changeExecEnable(bool enabled)
-{
-	execAct->setEnabled(enabled);
-	debugAct->setEnabled(enabled);
-}
 void EditorPage_ui::disableActs()
 {
 	try
@@ -206,7 +203,8 @@ void EditorPage_ui::disableActs()
 		pasteAct->setEnabled(false);
 		checkAct->setEnabled(false);
 		findAct->setEnabled(false);
-		changeExecEnable(false);
+		execAct->setEnabled(false);
+		debugAct->setEnabled(false);
 		stopAct->setEnabled(false);
 		printAct->setEnabled(false);
 	}
@@ -465,7 +463,8 @@ void EditorPage_ui::create_editor()
 		closeAct->setEnabled(true);
 		checkAct->setEnabled(true);
 		findAct->setEnabled(true);
-		changeExecEnable(true);
+		execAct->setEnabled(true);
+		debugAct->setEnabled(true);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::create_editor()");
 }
@@ -732,7 +731,8 @@ void EditorPage_ui::debug()
 {
 	try
 	{
-		changeExecEnable(true);
+		execAct->setEnabled(true);
+		debugAct->setEnabled(true);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::debug()");
 }
@@ -769,7 +769,8 @@ void EditorPage_ui::stop()
 
 void EditorPage_ui::enableExecAndDebug()
 {
-	changeExecEnable(true);
+		execAct->setEnabled(true);
+	debugAct->setEnabled(true);
 	stopAct->setEnabled(false);
 }
 

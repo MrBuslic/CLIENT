@@ -13,20 +13,23 @@
 class MyComboBox : public QComboBox
 {
 public:
-	///Конструктор класса MyComboBox
+	/**
+	*	\brief Конструктор класса MyComboBox
+	*	\param parent - родительский графический объект
+	*/
     MyComboBox(QWidget* parent = 0) : QComboBox(parent), search("") {}
 protected:
 	/**
 	*	\brief Обработка нажатия клавишы и ожидания продолжения ввода в течение 3 секунд
-	*	\param val - минимально допустимое значение
+	*	\param ev - событие
 	*/
-    void keyPressEvent (QKeyEvent* e)
+    void keyPressEvent (QKeyEvent* ev)
     {
 		try
 		{
-			const QString text = e->text();
-			if (text.isEmpty() || (e->key() == Qt::Key_Return) || (e->key() == Qt::Key_Enter))
-				QComboBox::keyPressEvent(e);
+			const QString text = ev->text();
+			if (text.isEmpty() || (ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter))
+				QComboBox::keyPressEvent(ev);
 			else
 			{
 				if(time.elapsed() > 3000)
@@ -66,7 +69,10 @@ class HexLineEdit : public QLineEdit
 {
 	Q_OBJECT;
 public: 
-	///Конструктор класса HexLineEdit
+	/**
+	*	\brief Конструктор класса HexLineEdit
+	*	\param parent - родительский графический объект
+	*/
 	HexLineEdit(QWidget *parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFFFFFF), isValid(true){}
 	/**
 	*	\brief Установление максимального допустимого значения
@@ -118,8 +124,11 @@ class MultiDelegate : public QItemDelegate
     Q_OBJECT
  
 public:
-	///Конструктор класса MultiDelegate
-	MultiDelegate(QObject *parent = 0) : QItemDelegate(parent), paramSingleMode(false), maskMode(false),
+	/**
+	*	\brief Конструктор класса MultiDelegate
+	*	\param parent - родительский графический объект
+	*/
+	MultiDelegate(QObject* parent = 0) : QItemDelegate(parent), paramSingleMode(false), maskMode(false),
 										 paramIndex(0) {data = std::shared_ptr<QVariantList>(new QVariantList);}
 	///Текущий индекс параметра
 	int i;
@@ -169,7 +178,7 @@ public:
 	*	\param singleMode - флаг установки режима
 	*	\param _paramIndex - индекс параметра команды, подлежищего редактированию в одиночном режиме
 	*/
-	void setParamSingleMode(bool singleMode,int _paramIndex=0)
+	void setParamSingleMode(bool singleMode, int _paramIndex = 0)
 	{
 		paramSingleMode = singleMode;
 		paramIndex = _paramIndex;

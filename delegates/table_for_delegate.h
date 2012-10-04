@@ -13,9 +13,9 @@ class TableForDelegate: public QDialog
 public:
 	/**
 	 *	\brief Конструктор класса TableForDelegate
-	 *	\param host - родительский графический элемент
+	 *	\param _parent - родительский графический элемент
 	 */
-	TableForDelegate(QWidget *_parent=0);
+	TableForDelegate(QWidget* _parent = 0);
 	/**
 	*	\brief Возврат реальных значений элементов матрицы
 	*	\return Реальные значения элементов матрицы
@@ -59,6 +59,7 @@ private:
 	*	\param var - параметр для которого создается новая таблица
 	*	\param newMDDataList - список значений элементов матрицы по умолчанию для новой таблицы
 	*	\param stditem_list - управляющее значение
+	*	\param ind - номер колонки
 	*/
 	void addDataToItem(QVariant var, QVariantList& newMDDataList, QList<QStandardItem*>& stditem_list, int ind = 0);
 	///Флаг подтверждения завершения ввода
@@ -69,7 +70,8 @@ private:
 	*/
 	bool checkValuesInMaskMode();
 	/**
-	*	\brief Перевод массива челых чисел в массив строк с числами в шестнадцатиричном виде
+	*	\brief Перевод массива целых чисел в массив строк с числами в шестнадцатиричном виде
+	*	\param in_list - массив целых чисел
 	*	\return Массив строк с числами в шестнадцатиричном виде
 	*/
 	QStringList convertIntToHexString(QVariantList in_list);

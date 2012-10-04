@@ -4,9 +4,17 @@
 #include <QDialog>
 #include "../common_functions/instruments.h"
 #include "../logs/logs_model.h"
+
+/**
+ *!\class ModuleDevice
+ *	\brief 
+ */
 class ModuleDevice
 {
 public:
+	/**
+	*	\brief Конструктор класса ModuleDevice
+	*/
 	ModuleDevice(){}
 	///имя устройства
 	QString dev_name;
@@ -52,20 +60,20 @@ public:
 	{
 		
 		host_widget->setWindowTitle("Список тестов МКПА");
-		host_widget->setFixedSize(522,435);
+		host_widget->setFixedSize(522, 435);
 		host_widget->setFont(instruments::mainFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(2);
 		tests_tree->header()->hide();
-		tests_tree->setColumnWidth(0,380);
+		tests_tree->setColumnWidth(0, 380);
 		tests_tree->setWindowTitle("Модули доступные для тестирования");
-		tests_tree->setFixedSize(500,370);
+		tests_tree->setFixedSize(500, 370);
 		tests_tree->setFont(instruments::mainFont());
 
-		acceptButton = new QPushButton("Подтвердить",host_widget);
-		checkButton = new QPushButton("Выбрать все",host_widget);
-		uncheckButton = new QPushButton("Очистить все",host_widget);
-		cancelButton = new QPushButton("Сброс",host_widget);
+		acceptButton = new QPushButton("Подтвердить", host_widget);
+		checkButton = new QPushButton("Выбрать все", host_widget);
+		uncheckButton = new QPushButton("Очистить все", host_widget);
+		cancelButton = new QPushButton("Сброс", host_widget);
 
 		acceptButton->setFont(instruments::mainFont());
 		checkButton->setFont(instruments::mainFont());

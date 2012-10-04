@@ -12,20 +12,25 @@ class DialogPage : public base_page
 {
 	Q_OBJECT
 public:
-	///Конструктор класса DialogPage
+	/**
+	*	\brief Конструктор класса DialogPage
+	*	\param options - настройки программы
+	*	\param parent - родительский графический объект
+	*/
     DialogPage(const ClientOptions* options, QWidget *parent = 0);
 protected:
+	/**
+	 *	\brief Фильтр событий
+	 *	\param obj - источник события
+	 *	\param ev - событие
+	 *	\return Флаг обработки события
+	 */
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	///Флаг перехода из автоматического режима
 	bool from_am;
 	///Указатель на главное окно приложения
 	QWidget* mainWidget;
-	/**
-	*	\brief Выдает текущий индекс директивы, подлежащей выполнению(выделенной в очереди)
-	*	\param ind_list - список всех подлежащих выполнению джиректив
-	*	\return Текущей номер директивы в очереди
-	*/
-	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 	///Настройки программы
 	const ClientOptions* op;
 	///Флаг выполнения одиночной директивы
@@ -53,6 +58,12 @@ private:
 	*	Параметры директивы доступны для редактирования в таблице.
 	*/
 	bool makeEmptyCommand(CCommand& command);
+	/**
+	*	\brief Выдает текущий индекс директивы, подлежащей выполнению(выделенной в очереди)
+	*	\param ind_list - список всех подлежащих выполнению джиректив
+	*	\return Текущей номер директивы в очереди
+	*/
+	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 signals:
 	/**
 	*	\brief Сигнал вкл/выкл кнопок "Сохранить", "Загрузить"
@@ -66,9 +77,13 @@ signals:
 	void retBtnStatus(bool status);
 	/**
 	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
+	*	\param status - флаг включения
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
+	/**
+	*	\brief Установка флага перехода из автоматического режима
+	*/
 	void setAmMModeFlag()
 	{
 		from_am = true;
@@ -91,6 +106,7 @@ public slots:
 	*	\brief Обаботка сигнала необходимости вывода на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
+	*	\param control_val - управляющее значение
 	*/
 	void showTable(com_param* param, QVariant value, QString control_val);
 	/**
@@ -125,6 +141,7 @@ public slots:
 	void clear_btn_clicked();
 	/**
 	*	\brief Функция исполнения директивы
+	*	\param command - директива
 	*/
 	void executionCommand(CCommand* command = NULL);
 	/**
@@ -161,6 +178,8 @@ public slots:
 	void table_item_doubleclicked(const QModelIndex &index);
 	/*
 	*	\brief Функция обработки изменений таблицы редактирования параметров
+	*	\param model - модель элементов
+	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void commandDataChange(QAbstractItemModel* model, const QModelIndex& index);
 	/*

@@ -8,6 +8,7 @@ ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* pa
 	setText("Запись файла образа СПО ЦБК");
 	connect(this, SIGNAL(clicked()), this, SLOT(load()));
 }
+
 void ROMCBKLoader::load()
 {
 	try
@@ -44,6 +45,7 @@ MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGrou
     connect(browse_btn, SIGNAL(clicked()), this, SLOT(browse()));
 	connect(line_edit, SIGNAL(editingFinished()), this, SLOT(validate()));
 }
+
 void MyPathEditor::setFilesFilter(QString filter)
 {
 	if(path_type == FILE_PATH)
@@ -81,11 +83,25 @@ void MyPathEditor::validate()
 	CATCH_EXCEPTION("MyPathEditor::validate()");
 }
 
+/**
+ *!\class GrabLineEdit
+ *	\brief Отображает комбинацию нажатых клавиш
+ *	Обарбатывает нажатия клавиш и выводит комбинацию клавиш в поле редактирования клавиши быстрого доступа.
+ */
 class GrabLineEdit : public QLineEdit
 {
 public:
+	/*
+	*	\brief	Конструктор класса GrabLineEdit
+	*	\param parent - родительский графический элемент
+	*/
 	GrabLineEdit(QWidget *parent) :	QLineEdit(parent) {	}
 protected :
+	/**
+	*	\brief Обработка нажатия клавиш
+	*	Формирует текстовую строку камбинации нажатых клавиш
+	*	\param ev - событие
+	*/
 	void keyPressEvent(QKeyEvent *ev)
 	{
 		try
@@ -131,17 +147,28 @@ protected :
 		CATCH_EXCEPTION("GrabLineEdit::keyPressEvent()");
 	}
 };
-
+/**
+ *!\class MainOptions
+ *	\brief Основная страница настроек клиента.
+ *	Настройки входных данных: путь к файлу со списком директив(название, параметры, ограничения ввода и т.д.), путь к корневой директории с пользовательскими процессами
+ *	Настройки выходной информации: путь до протоколов ИОК, путь к директории с общим журналом и протоколом, путь к директории с файлами состояний устройств
+ *	Обарбатывает нажатия клавиш и выводит комбинацию клавиш в поле редактирования клавиши быстрого доступа.
+ */
 class MainOptions: public MyOptions
 {
 public: 
-	MainOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	/*
+	*	\brief Конструктор класса MainOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
+	MainOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
 		prot_path_dial = new MyPathEditor("Протоколы ИОК");
 		logs_path_dial = new MyPathEditor("Журнал и Протокол");
-		db_path_dial = new MyPathEditor("Состояния устройств");
+		dv_path_dial = new MyPathEditor("Состояния устройств");
 		proc_path_dial = new MyPathEditor("Процессы (Информационное обеспечение контроля)");
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
@@ -152,54 +179,73 @@ public:
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
-		v_layout->addWidget(db_path_dial);
+		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
-		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 		load();
 	}
+	 /**
+	 *	\brief Сохранение настроек в файл
+	 */
 	void save()
 	{
 		try
 		{
 			op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
 			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
-			op->set(ClientOptions::DV_STATUS, db_path_dial->getPath());
+			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
 		}
 		CATCH_EXCEPTION("MainOptions::save()");
 	}
+	 /**
+	 *	\brief Загрузка настроек из файла
+	 */
 	void load()
 	{
 		try
 		{
 			prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
 			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
-			db_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
+			dv_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
 private:
+	///Редактор пути к файлу с директивами
 	MyPathEditor* directives_path_dial;
-	MyPathEditor* prot_path_dial;
-	MyPathEditor* logs_path_dial;
-	MyPathEditor* db_path_dial;
+	///Редактор пути к директории с пользовательскими процессами
 	MyPathEditor* proc_path_dial;
+	///Редактор пути к директории с протоколами ИОК
+	MyPathEditor* prot_path_dial;
+	///Редактор пути к директории с журналом и протоколом
+	MyPathEditor* logs_path_dial;
+	///Редактор пути к директории c файлами состояний устройств
+	MyPathEditor* dv_path_dial;
+	///Кнопка записи образа СПО ЦБК
 	ROMCBKLoader* load_rom_btn;
 };
 
+/**
+ *!\class DataBaseOptions
+ *	\brief Страница настроек БД.
+ *	Настройки: имя таблицы, порт БД 
+ */
 class DataBaseOptions: public MyOptions
 {
 public: 
-	DataBaseOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	/*
+	*	\brief Конструктор класса DataBaseOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
+	DataBaseOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
-
-		/*app_path_dial = new MyPathEditor("Путь к приложению БД");
-		db_path_dial = new MyPathEditor("Путь к БД");*/
 	
 		//////////////////////////////порт + имя коллекции//////////////////////////////
 		QHBoxLayout* h_layout = new QHBoxLayout;
@@ -220,44 +266,54 @@ public:
 		////////////////////////////////////////////////////////////////////////////////
 
 		v_layout->addLayout(h_layout);
-		/*v_layout->addWidget(app_path_dial);
-		v_layout->addWidget(db_path_dial);*/
 		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
 	}
+	/**
+	 *	\brief Сохранение настроек в файл
+	 */
 	void save()
 	{
 		try
 		{
-			/*op->set(ClientOptions::DB_APP_PATH, app_path_dial->getPath());
-			op->set(ClientOptions::DB_PATH, db_path_dial->getPath());*/
 			op->set(ClientOptions::DB_PORT, port_spinbox->value());
 			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
 		}
 		CATCH_EXCEPTION("DataBaseOptions::save()");
 	}
+	/**
+	 *	\brief Загрузка настроек из файла
+	 */
 	void load()
 	{
 		try
 		{
 			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
 			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
-			/*db_path_dial->setPath(op->get(ClientOptions::DB_PATH).toString());
-			app_path_dial->setPath(op->get(ClientOptions::DB_APP_PATH).toString());*/
 		}
 		CATCH_EXCEPTION("DataBaseOptions::load()");
 	}
 private:
+	///Редактор имени таблицы
 	QLineEdit* col_name_edit;
+	///Редактор номера порта БД
 	QSpinBox* port_spinbox;
-	/*MyPathEditor* app_path_dial;
-	MyPathEditor* db_path_dial;*/
 };
 
+/**
+ *!\class NetOptions
+ *	\brief Страница сетевых настроек.
+ *	Настройки: адрес первого сервера, адрес второго сервера
+ */
 class NetOptions: public MyOptions
 {
 public: 
+	/*
+	*	\brief Конструктор класса DataBaseOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
 	NetOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
@@ -281,6 +337,9 @@ public:
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
 	}
+	/**
+	 *	\brief Сохранение настроек в файл
+	 */
 	void save()
 	{
 		try
@@ -290,6 +349,9 @@ public:
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
 	}
+	/**
+	 *	\brief Загрузка настроек из файла
+	 */
 	void load()
 	{
 		try
@@ -300,8 +362,14 @@ public:
 		CATCH_EXCEPTION("NetOptions::load()");
 	}
 private:
+	///Редактор ip - адреса первого сервера
 	QLineEdit* first_srv_le;
+	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
+	/**
+	 *	\brief Создает графический элемент редактирования и валидации ip - адреса
+	 *	\return Графический элемент редактирования и валидации ip - адреса
+	 */
 	QLineEdit* createIPLineEdit(QString ip = "127.0.0.1")
 	{
 		try
@@ -317,10 +385,24 @@ private:
 	}
 };
 
+/**
+ *!\class LogAndNoticeOptions
+ *	\brief Страница настроек журнала и уведомлений.
+ *	Настройки: 
+ *	- флаг переноса ОКов
+ *	- флаг отображения имени ОКов
+ *	- максимальное количество результатов выполнения процессов(автоматический режим)
+ *	- флаг вывода сообщений подтверждения начала выполнения(авт. и диал. режимы)
+ */
 class LogAndNoticeOptions: public MyOptions
 {
 public: 
-	LogAndNoticeOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	/*
+	*	\brief Конструктор класса LogAndNoticeOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
+	LogAndNoticeOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
@@ -347,6 +429,9 @@ public:
 
 		load();
 	}	
+	/**
+	 *	\brief Сохранение настроек в файл
+	 */
 	void save()
 	{
 		try
@@ -358,6 +443,9 @@ public:
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
 	}
+	/**
+	 *	\brief Загрузка настроек из файла
+	 */
 	void load()
 	{
 		try
@@ -370,16 +458,30 @@ public:
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
 private:
+	///Редактор максимального количества результатов выполнения процессов
 	QSpinBox* recent_list_sp;
+	///Флаг переноса ОКов
 	QCheckBox* word_wrap_chb;
+	///Флаг отображения имени ОКов
 	QCheckBox* show_ok_name_chb;
+	//Флаг вывода сообщений подтверждения начала выполнения
 	QCheckBox* confirm_msg_chb;
 };
 
+/**
+ *!\class HotkeysOptions
+ *	\brief Страница настройки клавиш быстрого вызова
+ *	Настройки: выполнить/остановить, добавить, удалить, сохранить, загрузить, очистить очередь, отладить, проверка, запуск/пауза, смена типа сообщений
+ */
 class HotkeysOptions: public MyOptions
 {
 public: 
-	HotkeysOptions(ClientOptions* options, QWidget* parent=0): MyOptions(options, parent)
+	/*
+	*	\brief Конструктор класса HotkeysOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
+	HotkeysOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
 	{
 		grid_layout = new QGridLayout(this);
 		exe_btn_hk = new GrabLineEdit(this);
@@ -405,6 +507,9 @@ public:
 
 		load();
 	}	
+	/**
+	 *	\brief Сохранение настроек в файл
+	 */
 	void save()
 	{
 		try
@@ -422,6 +527,9 @@ public:
 		}
 		CATCH_EXCEPTION("HotkeysOptions::save()");
 	}
+	/**
+	 *	\brief Загрузка настроек из файла
+	 */
 	void load()
 	{
 		try
@@ -440,7 +548,14 @@ public:
 		CATCH_EXCEPTION("HotkeysOptions::load()");
 	}
 private:
+	///Схема расположение графический элементов на страницце
 	QGridLayout* grid_layout;
+	/**
+	 *	\brief Добавление клавиши на страницу
+	 *	\param btn_hk - кнопка
+	 *	\param row - номер строки схемы
+	 *	\param text - текст отображаемый на кнопке
+	 */
 	void addHK(GrabLineEdit* btn_hk, int row, QString text = "")
 	{
 		try
@@ -452,15 +567,25 @@ private:
 		}
 		CATCH_EXCEPTION("HotkeysOptions::addHK()");
 	}
+	///Редактор клавиш быстрого вызова для кнопки "Выполнить/Остановить"
 	GrabLineEdit* exe_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Добавить
 	GrabLineEdit* add_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Удалить"
 	GrabLineEdit* del_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Сохранить"
 	GrabLineEdit* save_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Загрузить"
 	GrabLineEdit* load_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Очистить очередь"
 	GrabLineEdit* clear_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Отладить"
 	GrabLineEdit* debug_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Проверка"
 	GrabLineEdit* check_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Запуск/Пауза"
 	GrabLineEdit* play_pause_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Смена типа сообщений"
 	GrabLineEdit* change_log_type_btn_hk;
 };
 

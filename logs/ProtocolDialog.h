@@ -24,7 +24,7 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	ComparePartWidget(QWidget* parent = 0);
-	///Тип сообщений
+	///Тип сообщений: LOGS - журнал, PROTOCOLS - протокол
 	enum log_type {LOGS, PROTOCOLS};
 	/**
 	*	\brief Задает список состояний устройств
@@ -147,7 +147,7 @@ class AdvancedCompareProtDialog: public QDialog
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор структуры DBFileInfo
+	*	\brief Конструктор класса AdvancedCompareProtDialog
 	*	Обеспечивает синхронное взаимодействие между двумя графическими элементами отображения журнала, протокола, и статуса устройвств.
 	*	Осуществляет сравнение всех данных.
 	*	\param l_info - информацию по первому файлу(слева)
@@ -208,7 +208,7 @@ public:
 	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
-	CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget *parent = 0);
+	CompareDialog(QString fileName, QString com_name, const ClientOptions* options, QWidget* parent = 0);
 	/**
 	*	\brief Задание списка всех имен файлов результатов данного ИОК
 	*	Из списка удаляется текущий задданый файл результат, оставшиеся выводятся в списке сравнения

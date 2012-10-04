@@ -13,8 +13,12 @@
 class JSDescW: public QGroupBox
 {
 public:
-	///Конструктор класса JSDescW
-	JSDescW(QWidget *_parent) : QGroupBox(_parent)
+	///Конструктор класса 
+	/**
+	*	\brief Конструктор класса JSDescW
+	*	\param _parent - родительский графический объект
+	*/
+	JSDescW(QWidget* _parent) : QGroupBox(_parent)
 	{
 		setMinimumHeight(310);
 		setTitle("Описание функции");

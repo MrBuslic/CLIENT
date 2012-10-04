@@ -14,9 +14,14 @@ class EditorPage: public base_page
 {
 	Q_OBJECT
 public:
-	///Конструктор класса EditorPage
+	/**
+	*	\brief Конструктор класса EditorPage
+	*	\param options - настройки программы
+	*	\param parent - родительский графический объект
+	*/
 	EditorPage(const ClientOptions* options, QWidget *parent = 0);
 private:
+	///Настройки программы
 	const ClientOptions* op;
 	///Настройка графического интерфейса страницы
 	EditorPage_ui ui;
@@ -33,8 +38,18 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	/**
+	*	\brief Изменение доступности исполнения и отладки из редактора
+	*	\param enable - флаг доступности
+	*/
 	void changeExecute(bool enable);
+	/**
+	*	\brief Смена текущей вкладки с редактируемым файлом
+	*/
 	void changeTab();
+	/**
+	*	\brief Печать текста текущего редактируемого файла
+	*/
 	void print();
 	/**
 	*	\brief Завершение исполнения командного файла
@@ -77,6 +92,7 @@ public slots:
 	/**
 	*	\brief Проверка текущего списка файлов на наличие синтаксических ошибок
 	*	Последовательно открывается каждый файл в редакторе при этом для каждого формируется список ошибок
+	*	\param filesWithErrors - список имен файлов с ошибками
 	*/
 	void openFilesAndShowErrors(QVariantMap filesWithErrors);
 	/**

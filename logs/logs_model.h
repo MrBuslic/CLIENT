@@ -16,7 +16,7 @@
 
 #include <bitset>
 #include "../client_options.h"
-
+///Макрос обработки исключений
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		LOGSMODEL::Instance().clientCatcherError(QString("%1 %2").arg(funcname).arg(exp.what()));\
@@ -36,6 +36,10 @@ class LogListModel : public QAbstractListModel
 {
 	Q_OBJECT
 public :
+	/*
+	*	\brief Конструктор класса LogListModel
+	*	\param parent - родительский графический элемент
+	*/
 	LogListModel(QObject* parent = 0);
 	~LogListModel()
 	{
@@ -67,6 +71,7 @@ public :
 	QString getFileName();
 	/**
 	 *	\brief Добавление сообщения в модель
+	 *	\param str - сообщение
 	 */
 	void addStr(QString str);
 	 /**
@@ -75,11 +80,12 @@ public :
 	void save();
 	/**
 	 *	\brief Задание максимального количества сообщений
+	 *	\param max - максимальное количество сообщений
 	 */
 	void setMaxRowCount(int max);
 	/**
 	 *	\brief Задание максимального количества виртуальных сообщений
-	 *	\param limit - мксимальное количество виртуальных сообщений
+	 *	\param limit - максимальное количество виртуальных сообщений
 	 */
 	void setLimitVirtualRows(int limit);
 	/**
@@ -123,7 +129,10 @@ class Logs_Model : public QObject, boost::noncopyable
 	Q_OBJECT
 public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
-	///Конструктор класса Logs_Model
+	/*
+	*	\brief Конструктор класса Logs_Model
+	*	\param _parent - родительский графический элемент
+	*/
 	Logs_Model(QObject* parent = NULL); 
 	~Logs_Model();
 	/**
@@ -146,11 +155,12 @@ public:
 	 *	\brief Инициализация подключения к БД
 	 *
 	 *	В качестве БД используется MongoDB
+	 *	\param db_servers - список серверов БД
 	 */
 	void Init(QStringList db_servers);
 	 /**
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
-	 *	\param settings - указатель на настройки
+	 *	\param settings - хранилише фильтров, включаемых сразу после запуска программы
 	 */
 	void makeDefaultFilterSettings(QSettings& settings);
 	/**
@@ -186,12 +196,14 @@ public:
 	void removeChosenFilter(QString name);
 	/**
 	*	\brief Записть изменение набора состояний фильтра в файл настроек
-	*	\param key - имя фильтра
+	*	\param cut_name - отображаемое имя фильтра
+	*	\param full_name - полное имя фильтра
 	*	\param value - набор состояний фильтра
 	*/
 	void setFilterValueToSettings(QString cut_name, QString full_name, QVariant value);
 	/**
 	*	\brief Удаление фильтра из файла настроек
+	*	\param cut_name - отображаемое имя фильтра
 	*	\param key - имя фильтра
 	*/
 	void removeFilterFromSettings(QString cut_name, QString key);
@@ -218,7 +230,7 @@ public:
 	*	\param query - запрос в формате JSON
 	*	\return Список файлов из базы данных
 	*/
-	QList<DBFileInfo> getDBFiles(QString query="{}");
+	QList<DBFileInfo> getDBFiles(QString query = "{}");
 	/**
 	*	\brief Подтверждение о том то файл что файл загружен и удаление его из списка загружаемых файлов
 	*	\param fileName - имя файла
@@ -257,8 +269,8 @@ public:
 		return journalModel.getFileName();
 	}
 	/**
-	 *	\brief Возвращает флаг режима работы: false - графический, true - консольный
-	 *	\return Флаг режима работы
+	 *	\brief Возвращает флаг графического режима работы: false - графический, true - консольный
+	 *	\return Флаг графического режима работы
 	 */
 	bool isConsoleMode()
 	{
@@ -278,8 +290,8 @@ public:
 	 */
 	void setOptions(ClientOptions* options);
 	/**
-	 *	\brief Задает режим работы
-	 *	\param enable - режим работы(false - графический, true - консольный)
+	 *	\brief Задает графический режим работы
+	 *	\param enable - графический режим работы(false - графический, true - консольный)
 	 */
 	void setConsoleMode(bool enable);
 	/**
@@ -295,6 +307,11 @@ public:
 	 */
 	void clientCatcherError(QString err, bool add_to_protocol = true);
 public slots:
+	/**
+	 *	\brief Появление окна с сообщением об ошибке в работе программы
+	 *	Появляется в случае возникновения серьезных ошибок во время работы программы
+	 *	\param err_msg - ссылка на данные
+	 */
 	void showError(QString err_msg)
 	{
 		QMessageBox::critical(0, "В программе возникла ошибка", QString("%1.\nОбратитесь к разработчику!").arg(err_msg));
@@ -353,7 +370,15 @@ public slots:
 		return col_name;
 	}
 private:
+	/**
+	 *	\brief Разбивает сообщение
+	 *	Если количество строк в сообщение превышает максимально допустимое количество(все строки видны, 
+	 *	когда программа на весь экран) происходит его разбиение на несколько сообщений
+	 *	\param str - сообщение
+	 *	\return Список сообщении
+	 */
 	QStringList cutMsg(QString str);
+	///Максимально допустимое количество строк в сообщении
 	const int max_prot_rows;
 	///Модель сообщений журнала
 	LogListModel journalModel;
@@ -369,7 +394,7 @@ private:
 	QString col_name;
 	///Путь до файлов с результатами тестовых запусков(консольный режим)
 	QString test_path;
-	///Флаг режима работы: true - консольный, false - графический
+	///Флаг графического режима работы: true - консольный, false - графический
 	bool consoleMode;
 	///Сокет базы данных
 	QString db_addr;

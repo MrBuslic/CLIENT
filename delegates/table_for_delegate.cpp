@@ -205,7 +205,7 @@ void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value
 		if(value == QVariant() || !value.toList().count())
 		{
 			for(int i = 0, end = tmp_param_list.count(); i < end; ++i)
-				tmp_list.push_back(tmp_param_list.at(i)->defaultValue);
+				tmp_list.push_back(tmp_param_list.at(i)->getDefaultVal());
 			addRowsWithDefaultData(tmp_list);
 		}
 		else

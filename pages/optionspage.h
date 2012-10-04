@@ -15,15 +15,19 @@
 class MyOptions: public QGroupBox
 {
 public:
-	///Конструктор класса MyOptions
-	MyOptions(ClientOptions* options, QWidget* parent=0): QGroupBox(parent), op(options)
+	/*
+	*	\brief	Конструктор класса MyOptions
+	*	\param options - настройки программы
+	*	\param parent - родительский графический элемент
+	*/
+	MyOptions(ClientOptions* options, QWidget* parent = 0): QGroupBox(parent), op(options)
 	{};
 	 /**
 	 *	\brief Сохранение настроек в файл
 	 */
 	virtual void save() = 0;
 	 /**
-	 *	\brief Загрузка натсроек из файла
+	 *	\brief Загрузка настроек из файла
 	 */
 	virtual void load() = 0;
 protected:
@@ -42,11 +46,16 @@ class MyPathEditor : public QGroupBox
 public:
 	///Тип пути
 	enum pathType {DIR_PATH = 0, FILE_PATH};
-	///Конструктор класса MyPathEditor
+	/**
+	*	\brief Конструктор класса MyPathEditor
+	*	\param msg - описание
+	*	\param m_type - тип пути(файл/директория)
+	*	\param parent - родительский графический объект
+	*/
     MyPathEditor(QString msg, pathType _type = DIR_PATH, QWidget* parent = 0);
 	/**
-	 *	\brief Задает путь
-	 *	\param path - путь
+	 *	\brief Задает путь до файла/директории
+	 *	\param path - путь до файла/директории
 	 */
 	void setPath(QString path)
 	{
@@ -57,8 +66,8 @@ public:
 		CATCH_EXCEPTION("MyPathEditor::setPath()");
 	}
 	/**
-	 *	\brief Выдает путь
-	 *	\return Путь
+	 *	\brief Выдает путь до файла/директории
+	 *	\return Путь до файла/директории
 	 */
     QString getPath()
     {
@@ -109,6 +118,7 @@ public:
 	/**
 	*	\brief Конструктор класса ROMCBKLoader
 	*	\param out_path - путь до директории сервера
+	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
 	ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent = 0);
@@ -119,6 +129,7 @@ private slots:
 	*/
 	void load();
 private:
+	///Настройки программы
 	ClientOptions* op;
 	///Путь до директории сервера
 	QString path;
