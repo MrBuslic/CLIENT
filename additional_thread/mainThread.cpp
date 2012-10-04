@@ -203,6 +203,13 @@ void mainExecThread::run()
 						if(!execute)
 							break;
 
+						QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к КПА МБК07..."));
+
+						execute = srv->connect_mbk07();
+						//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+						if(!execute)
+							break;
+
 						QVariantList first_list = srv->Modules();
 						ITCObject::Instance().setModules(first_list);
 						ITCObject::Instance().setOptModules(first_list);
