@@ -44,7 +44,7 @@ bool mainExecThread::connect_srv(Servers srv_num)
 				ask_code = 2;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"slotAskReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
@@ -81,7 +81,7 @@ bool mainExecThread::connect_srv(Servers srv_num)
 				ask_code = 2;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"slotAskReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу

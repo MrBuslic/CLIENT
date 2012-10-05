@@ -266,7 +266,8 @@ void AutoPage::exe_btn_clicked()
 		{
 			if(ui.selectedProcessesInTree().count() > 0)
 			{
-				ec_ind = 0;
+				int cm_count = ui.getChosenModelCount();
+				ec_ind = cm_count;
 				increment = 0;
 				QStringList proc_list = ui.addProcessToQueue(true);
 				for(int i = 0, end = proc_list.count(); i < end; i += 2)

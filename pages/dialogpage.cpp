@@ -312,12 +312,13 @@ void DialogPage::clear_btn_clicked()
 
 		if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 		{
+
 			exe_timer->stop();
 			update_timer->stop();
 			increment = 0;
+			clearCommandHighlighting();
 			ui.clearChosenModel();
 			commandQueue.clear();
-			currentEditCommandFromQueue = -1;
 
 			if(executed)
 			{
@@ -381,9 +382,9 @@ void DialogPage::load_btn_clicked()
 	{
 		QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",op->getPath(ClientOptions::CUR_DIALOG_PATH),"Файлы (*.mcf)");
 
-
 		if (!fileName.isEmpty())
 		{
+			clearCommandHighlighting();
 			commandQueue.clear();
 			ui.clearChosenModel();		
 

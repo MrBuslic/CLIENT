@@ -441,8 +441,8 @@ public slots:
 	}
 	/**
 	*	\brief Обработка запроса на переподключение
-	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*	\param ret_code - результат выбора пользователя
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
 	void slotAskReconnect(int* ret_code, QString service_name)
 	{
@@ -472,6 +472,17 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
+	/**	\brief Запрос на переподключение к COM объекту
+	*	\param ret_code - результат выбора пользователя
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void askReconnect(int* ret_code, QString service_name);
+	/**
+	*	\brief Запрос на подтверждение действий
+	*	\param flag - результат выбора пользователя
+	*	\param Msg - сообщение
+	*/
+	void userAccept(int* flag, QString Msg);
 	/**
 	*	\brief Сигнал о тестировании устройства
 	*	\param msg - сообщение о начале тестирования устройства
