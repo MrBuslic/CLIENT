@@ -124,7 +124,11 @@ public:
 	}
 
 
-
+	/**
+	*	\brief Конструктор класса testOptionsDialog
+	*	\param parent - родительский графический объект
+	*   \param _full - режим работы
+	*/
 	testOptionsDialog(QWidget* parent = 0, int _full=1);
 
 	/**
@@ -152,7 +156,9 @@ public:
 		QHashToQVariantList(modules_list, res); 
 		return res;
 	}
+	///Загрузка зависимостей из файла
 	void loadDepModules();
+	///Определение необходимости задания зависимостей
 	bool needToAssign()
 	{
 		try
@@ -168,6 +174,13 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::needToAssign()");
 		return false;
 	}
+	/**
+	* \brief Обработчик изменения зависимости
+	* \param _module - имя модуля
+	* \param _device - имя устройства
+	* \param _option - выбранная опция
+	* \param added - признак добавлено/удалено
+	*/
 	void depChanged(QString _module, QString _device, QString _option, bool added);
 private:
 	/**
@@ -289,12 +302,22 @@ private:
 	QStringList may_be_inactive_lst;
 };
 
-
+/**
+* \class ComboDelegate
+* \brief Редактор зависимостей в виде выпадающего списка
+*
+*/
 class ComboDelegate : public QItemDelegate
 {
     Q_OBJECT
 
 public:
+	/**
+	*	\brief Конструктор класса ComboDelegate
+	*	\param parent - родительский графический объект
+	*   \param _modules_list - список модулей
+	*   \param _parent - указатель на объект родительского окна
+	*/
 	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULE_LIST &_modules_list, testOptionsDialog* _parent)
 	    : QItemDelegate(parent), modules_list(_modules_list), dialog_parent(_parent)
 	{
@@ -389,32 +412,59 @@ private:
 	testOptionsDialog* dialog_parent;
 };
 
-
+/**
+* \class DevDelegate
+* \brief Заглушка редактора для нередактируемых элементов таблицы
+*/
 class DevDelegate : public QItemDelegate
 {
     Q_OBJECT
 
 public:
+	/**
+	*	\brief Конструктор класса DevDelegate
+	*	\param parent - родительский графический объект
+	*/
     DevDelegate(QObject *parent = 0)
 	    : QItemDelegate(parent)
 	{
 	}
-
+	/**
+	*	\brief Функция создания редактора
+	*	\param parent - указатель на родителя компонента
+	*	\param option - стилевые опции отображения
+	*	\param index - ссылка на индекс в модели средства отображения
+	*	\return Редактор
+	*/
 	QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
                           const QModelIndex &index) const
 	{
 		return NULL;
 	}
-
+	/**
+	*	\brief Функция задания исходных данных редактору
+	*	\param editor - указатель редактор
+	*	\param index - ссылка на индекс в модели средства отображения
+	*/
 	void setEditorData(QWidget *editor, const QModelIndex &index) const
 	{	
 	}
-
+	/**
+	*	\brief Функция передачи данных в модель
+	*	\param editor - указатель на редактор
+	*	\param model - указатель на модель данных
+	*	\param index - ссылка на индекс в модели средства отображения
+	*/
 	void setModelData(QWidget *editor, QAbstractItemModel *model,
                       const QModelIndex &index) const
 	{
 	}
-
+	/**
+	*	\brief Функция стилевого отображения
+	*	\param editor - указатель на редактор
+	*	\param option - стилевые опции отображения
+	*	\param index - ссылка на индекс в модели средства отображения
+	*/
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const
 	{

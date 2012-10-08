@@ -45,10 +45,17 @@ public:
 };
 
 template <class T>
+/**
+* \class testOptionsDlg_ui
+* \brief Графическая часть диалога настройки списка тестируеых устройств
+*/
 class testOptionsDlg_ui
 {
 public:
-
+	/**
+	*	\brief Конструктор класса testOptionsDlg_ui
+	*	\param host - родительский объект
+	*/
 	testOptionsDlg_ui(T* host) : host_widget(host){};
 	~testOptionsDlg_ui(){};
 	/**
@@ -189,15 +196,24 @@ public:
 		CATCH_EXCEPTION("testOptionsDlg_ui::makeTree()");
 	}
 public:
+	///Дерево для отображения списка модулей
 	QTreeWidget* tests_tree;
+	///Общий шаблон размещения элементов
 	QVBoxLayout* v_layout;
+	///Шаблон размещения управляющих кнопок
 	QHBoxLayout* h_layout;
+	///Кнопка подтверждения
 	QPushButton* acceptButton;
+	///Кнопка "Очистить все"
 	QPushButton* uncheckButton;
+	///Кнопка "Выбрать все"
 	QPushButton* checkButton;
+	///Кнопка "Сброс"
 	QPushButton* cancelButton;
+	///Список элементов дерева
 	QList<QTreeWidgetItem *> items;
 private:
+	///Родительский объект
 	T* host_widget;
 
 };
