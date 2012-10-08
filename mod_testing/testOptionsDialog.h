@@ -16,10 +16,14 @@ class testOptionsDialog : public QDialog
 private:
 	friend testOptionsDlg_ui<testOptionsDialog>;
 public:
-	///Тип хранилища данных модулях и устройствах внутри модулей
+	///Тип хранилища данных для списка тестируемых модулей
 	typedef QHash<QString, QStringList> MODULES_LIST;
-	typedef QHash<QString, QHash<QString, QString> > DEP_LIST;
+	///Тип хранилища данных для общего массива модулей
 	typedef QHash<QString, ModuleT> MODULE_LIST;
+	/**
+	* \brief Обновление списка модулей
+	* \param _full - если true, то формируется полный список с возможностью выбора модулей для тестирования, иначе - только не проставленные зависимости
+	*/
 	void refreshTree(int _full)
 	{
 		try
@@ -41,6 +45,7 @@ public:
 		}
 		CATCH_EXCEPTION("testOptionsDialog::refreshTree()");
 	}
+	///Преобразование хэша строк в массив
 	void QHashToQVariantList(const QHash <QString, QString>& _hash, QVariantList& m_list)
 	{
 		try
@@ -55,23 +60,11 @@ public:
 		}
 		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const QHash <QString, QString>& _hash, QVariantList& m_list)");
 	}
-	void QHashToQVariantList(const DEP_LIST& m_map, QVariantList& v_list)
-	{
-		try
-		{
-			v_list.clear();
-			for(DEP_LIST::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
-			{
-				QVariantList m_list;
-				m_list.append(itr.key());
-
-				QHashToQVariantList(itr.value(), m_list);
-
-				v_list.push_back(m_list);
-			}
-		}
-		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const DEP_LIST& m_map, QVariantList& v_list)");
-	}
+	/**
+	* \brief Получение списка зависимостей из общего списка модулей
+	* \param m_list - входной список модулей
+	* \param v_list = выходной список зависимостей
+	*/
 	void QHashToQVariantList(const MODULE_LIST& m_list, QVariantList& v_list)
 	{
 		try
@@ -90,6 +83,11 @@ public:
 		}
 		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const MODULE_LIST& m_list, QVariantList& v_list)");
 	}
+	/**
+	* \brief Преобразование списка тестируемых модулей в массив
+	* \param m_map - входной список модулей
+	* \param v_list = выходной массив
+	*/
 	int QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)
 	{
 		try
@@ -111,7 +109,7 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::QHashToQVariantList(const MODULES_LIST& m_map, QVariantList& v_list)");
 		return 0;
 	}
-
+	///Преобразование массива в хэш строк
 	void QVariantListToQHash(const QVariantList& v_list, QHash <QString, QString>& _hash)
 	{
 		try
@@ -281,10 +279,13 @@ private:
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
 	MODULES_LIST tmp_opt_modules;
 
+	///полный список модулей, сформированный на основе массива от сервера
 	MODULE_LIST modules_list;
-
+	///флаг, используемый для определения режима работы: полный или только недостающие зависимости
 	int full;
+	///указатель на объект с сохраненными в файле зависимостями
 	QSettings* dep_settings;
+	///список устройств, которым необходимы другие для возможности тестирования
 	QStringList may_be_inactive_lst;
 };
 
