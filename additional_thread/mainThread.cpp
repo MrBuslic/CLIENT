@@ -274,7 +274,7 @@ void mainExecThread::run()
 						mergeModulesList(first_list, second_list);
 					}
 					ITCObject::Instance().setModules(first_list);
-					
+					SetEvent(ITCObject::Instance().updateModules);
 				}
 				break;
 				case TIME_MARK:

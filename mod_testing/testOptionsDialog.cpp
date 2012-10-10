@@ -23,7 +23,7 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 	return 0;
 }
 
-testOptionsDialog::testOptionsDialog(QWidget *parent, int _full) : QDialog(parent), ui(this), full(_full)
+testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) : QDialog(parent), ui(this), full(_full)
 {
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");

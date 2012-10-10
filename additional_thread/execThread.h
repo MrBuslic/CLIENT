@@ -176,6 +176,7 @@ public:
 									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
 									backToAM(CreateEventA(0, false, false, "BackToAM")),
 									connectToServer(CreateEventA(0, false, false, "connectToServer")),
+									updateModules(CreateEventA(0, false, false, "updateModules")),
 									allConnections(false)
 	{
 	}
@@ -199,6 +200,8 @@ public:
 	HANDLE mainThreadStopExe;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
+	///Событие обновления списка устройств
+	HANDLE updateModules;
 	/**
 	*	\brief Остановка всех потоков исполнения
 	*/

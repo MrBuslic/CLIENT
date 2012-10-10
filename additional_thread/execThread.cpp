@@ -98,6 +98,7 @@ void DataStructure::updateModuleList()
 	{
 		main_th.setMode(UPDATE_MODULES_LIST);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
+		WaitForSingleObject(ITCObject::Instance().updateModules, INFINITE);
 	}
 	CATCH_EXCEPTION("DataStructure::updateModuleList()");
 }

@@ -104,9 +104,9 @@ void ConfigDialog::initTest()
 {
 	try
 	{
+		ITCObject::Instance().updateModuleList();
 		init_dialog iniDlg;
 		iniDlg.hideInitBtn();
-		ITCObject::Instance().updateModuleList();
 		iniDlg.exec();
 		ITCObject::Instance().getModulesStatus();
 	}
