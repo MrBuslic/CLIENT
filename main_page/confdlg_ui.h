@@ -52,7 +52,7 @@ public:
 	confdlg_ui(QWidget* host);
 	~confdlg_ui();
 	/*
-	*	Список режимов:
+	*	Список страниц режимов:
 	*	AUTO_PAGE - автоматический режим
 	*	DIALOG_PAGE - диалоговый режим
 	*	ARCHIVE_PAGE - архив
@@ -61,18 +61,13 @@ public:
 	*/
 	enum pages {AUTO_PAGE = 0, DIALOG_PAGE, ARCHIVE_PAGE, EDITOR_PAGE, OPTIONS_PAGE};
 	/**
-	*	\brief Блокировка/Разблокировка перехода на страницу автоматического режима
-	*	\param enabled - флаг доступа
-	*/
-	void setEnableExecute(bool enabled);
-	/**
 	*	\brief Переход на страницу пользовательского интерфейса
 	*	\param page_ind - индекс страницы
 	*/
 	void goToPage(pages page_ind);
 	/**
 	 *	\brief Возвращает индекс страницы режима
-	 *	\param page_type - режим
+	 *	\param page_type - страница режима
 	 *	\return Индекс страницы
 	 */
 	int getPageIndex(pages page_type);
@@ -138,6 +133,21 @@ public:
 	 *	\brief Перевод в активное состояние списока выбора режима
 	 */
 	void setFocusToStackWidget();
+	/**
+	 *	\brief Выдает текущий индекс страницы
+	 *	\return Индекс страницы
+	 */
+	pages getCurrentPage();
+	/**
+	 *	\brief Блокирование кнопок исполнения страницы режима
+	 *	\param page_ind - страница режима
+	 *	\param enabled - флаг блокировки страницы режима(true - заблокирован запуск исполнения, false - разблокирован)
+	 */
+	template <class T>
+	void blockPageExe(pages page_ind, bool enabled)
+	{
+		static_cast<T*>(pagesWidget->widget(getPageIndex(page_ind)))->blockExe(enabled);
+	}
 private:
 	///Настройки программы
 	ClientOptions* op;

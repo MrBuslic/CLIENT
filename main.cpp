@@ -169,7 +169,10 @@ int main(int argc, char *argv[])
 				QApplication::processEvents();
 				Sleep(start_image_delay);//todo В настройки
 				if(ITCObject::Instance().getMainExecThread()->isFinished())
+				{
+					ITCObject::Instance().stopThreads();
 					return 0;
+				}
 			}
 			//////////////////////////////////////////////////////
 

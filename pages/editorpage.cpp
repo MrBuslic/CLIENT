@@ -8,7 +8,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent, SIGNAL(closeEditorFiles(bool&)),	this, SLOT(closeFiles(bool&)));
-	connect(parent, SIGNAL(changeEditorExec(bool)),		this, SLOT(changeExecute(bool)));
+	//connect(parent, SIGNAL(changeEditorExec(bool)),		this, SLOT(changeExecute(bool)));
 	ui.setUpDialog(options);
 
 	w_list.push_back(WIDGETS_POS());
@@ -170,6 +170,7 @@ void EditorPage::debug()
 {
 	try
 	{
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
@@ -179,6 +180,7 @@ void EditorPage::debug()
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		AutoPage::addLogWindowToDebugger(&deb, op);
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
+
 		ui.enableExecAndDebug();
 	}
 	CATCH_EXCEPTION("EditorPage::debug()");
@@ -187,6 +189,7 @@ void EditorPage::execute()
 {
 	try
 	{
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
@@ -200,6 +203,7 @@ void EditorPage::stop()
 	try
 	{
 		ui.stop();
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");
@@ -208,6 +212,7 @@ void EditorPage::stop()
 void EditorPage::finishExec()
 {
 	ui.enableExecAndDebug();
+	static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 }
 
 void EditorPage::print()
@@ -226,7 +231,12 @@ void EditorPage::changeTab()
 	ui.changeTab();
 }
 
-void EditorPage::changeExecute(bool enabled)
+/*void EditorPage::changeExecute(bool enabled)
+{
+	ui.availableExec(enabled);
+}*/
+
+void EditorPage::blockExe(bool enabled)
 {
 	ui.availableExec(enabled);
 }

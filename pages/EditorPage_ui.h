@@ -44,7 +44,9 @@ public:
 	/**
 	 *	\brief Доступность исполнения и отладки редактируемых файлов
 	 */
-	void enableExecAndDebug();
+	void enableExecAndDebug(bool enable = true);
+	//Флаг состояния остановки исполнения до принудительной блокировки
+	bool previous_stop_state;
 	///Флаг состояния исполнения и отладки до принудительной блокировки
 	bool previous_exec_state;
 	/**
@@ -155,6 +157,8 @@ public:
 	 */
 	void setCursorErrorLine(int line, int column);
 private:
+	///Флаг блокировки исполнения
+	bool block_exe;
 	///Окно упраления списком сообщений
 	LogWindow* log_w;
 	///Настройки программы

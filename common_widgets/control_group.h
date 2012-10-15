@@ -22,6 +22,11 @@ public:
 	*/
 	control_base(QWidget *parent, const ClientOptions* options, QString _exe_str="", QString _stop_str="");
 	~control_base(){};
+	/**
+	*	\brief Смена состояния кнопки исполнения
+	*	\param status - состояние кнопки(true - доступны, false - блокирована) 
+	*/
+	void changeExeBtnStatus(bool status);
 protected:
 	/**
 	*	\brief Возвращает указатель на кнопку запуска/остановки исполнения
@@ -62,13 +67,18 @@ private:
 	QString exe_str;
 	///Название кнопки остановки
 	QString stop_str;
-
 public slots:
 	/**
-	*	\brief Смена состояния кнопки исполнения
-	*	\param status - состояние кнопки(true - доступны, false - блокирована) 
+	*	\brief Блокирование кнопок исполнения
+	*	Зашита от повторного запуска исполнения из другого режима.
+	*	\param enable - состояние кнопок(true - доступны, false - блокирована) 
 	*/
-	void changeExeBtnStatus(bool status);
+	void blockExeButtons(bool enable);
+	/**
+	*	\brief Врерменное блокирование кнопки исполнения
+	*	Зашита от повторного нажатия.
+	*/
+	void temporaryDisableExeBtn();
 };
 
 /**
@@ -134,6 +144,12 @@ private:
 	///Кнопка проверки на наличие синтаксических ошибок 
 	QPushButton *check_btn;
 public slots:
+	/**
+	*	\brief Блокирование кнопок исполнения
+	*	Зашита от повторного запуска исполнения из другого режима.
+	*	\param enable - состояние кнопок(true - доступны, false - блокирована) 
+	*/
+	void blockExeButtons(bool enable);
 	/**
 	*	\brief Смена состояния кнопки отладки
 	*	\param enable - состояние кнопки(true - доступны, false - блокирована) 

@@ -163,36 +163,18 @@ public:
     DBStartProcess(QString mongo_path, QString db_path, int db_port, QString _repl_set = "")
 		:port(db_port), repl_set(_repl_set), db(instruments::fullPath(db_path)),
 		app_path(instruments::fullPath(mongo_path)) {}
-	~DBStartProcess(){proc.terminate();}
+	//~DBStartProcess(){proc.terminate();}
 	/**
 	*	\brief Закрытие процесса БД
 	*	
 	*/
-	void closeProcess()
-	{
-		proc.terminate();
-	} 
+	void closeProcess(); 
 	/**
 	*	\brief Запуск процесса БД
 	*	Удаляет файл блокировки изменений базы данных
 	*	\return Успешность запуска прроцесса
 	*/
-    bool startProcess()
-    {
-        QDir dir(db);
-		if(dir.exists())
-		{
-			dir.remove("mongod.LOCK");
-			foreach(QString f_name, dir.entryList(QStringList() << "local.*", QDir::Files))
-				dir.remove(f_name);
-		}
-		else
-			dir.mkpath(db);
-
-		QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\"  --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
-		proc.start(commandStr);
-        return proc.waitForStarted(3000);
-    }
+    bool startProcess();
 private:
 		///Путь до приложения БД
 		QString app_path;
@@ -331,9 +313,9 @@ private:
 	///Объект подключения и контроля БД
 	mongo::DBClientReplicaSet* db_client_rs;
 	///Процесс БД
-	std::shared_ptr<DBStartProcess> db_proc;
+	DBStartProcess* db_proc;
 	///Процесс арбитра БД
-	std::shared_ptr<DBStartProcess> arb_proc ;
+	DBStartProcess* arb_proc;
 	///Флаг локального запуска БД(без группы репликации)
 	bool local;
 	///Список путей к директориям с файлами связанными с таблицами БД

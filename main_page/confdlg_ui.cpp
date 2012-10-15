@@ -1,7 +1,6 @@
 #include "configdialog.h"
 #include "../pages/autopage.h"
 #include "../pages/dialogpage.h"
-#include "../pages/base_page.h"
 #include "../pages/editorpage.h"
 #include "../pages/archivepage.h"
 #include "../pages/optionspage.h"
@@ -177,16 +176,6 @@ void confdlg_ui::goToPage(pages page_ind)
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
 }
 
-void confdlg_ui::setEnableExecute(bool enabled)
-{
-	try
-	{
-		QMetaObject::invokeMethod(host_widget, "changeEditorExec", Qt::DirectConnection, Q_ARG(bool, enabled));
-		contentsWidget->item(getPageIndex(AUTO_PAGE))->setFlags(enabled ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable) : Qt::NoItemFlags);
-	}
-	CATCH_EXCEPTION("confdlg_ui::setEnableExecute()");
-}
-
 void confdlg_ui::setFocusToStackWidget()
 {
 	try
@@ -235,4 +224,14 @@ QWidget* confdlg_ui::GetControlPanelWidget(const QString& widget) const
 	}
 	CATCH_EXCEPTION("confdlg_ui::GetControlPanelWidget()");
 	return 0;
+}
+
+confdlg_ui::pages confdlg_ui::getCurrentPage()
+{
+	try
+	{
+		return static_cast<pages>(contentsWidget->currentItem()->data(Qt::UserRole).toInt());
+	}
+	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
+	return OPTIONS_PAGE;
 }

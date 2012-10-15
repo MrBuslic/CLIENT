@@ -1,4 +1,7 @@
 #include "configdialog.h"
+#include "../pages/autopage.h"
+#include "../pages/dialogpage.h"
+#include "../pages/editorpage.h"
 #include "../AppServer.h"
 #include "../MKPA_state.h"
 #include "../mod_testing/init_dialog.h"
@@ -11,7 +14,7 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 {
 	ui.setUpDialog(options);
 	
-	connect(&ITCObject::Instance(),	 SIGNAL(changemode(ExecParams::threadMode)), this, SLOT(changeMode(ExecParams::threadMode)));
+	connect(&ITCObject::Instance(),	 SIGNAL(changemode(int)), this, SLOT(changeMode(int)));
 	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 	
 	if(!QFile::exists(options->path_settings_fname))
@@ -62,12 +65,13 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	CATCH_EXCEPTION("ConfigDialog::changePage()");
 }
 
-void ConfigDialog::changeMode(ExecParams::threadMode exe_mode)
+void ConfigDialog::changeMode(int exe_mode)
 {
 	try
 	{
 		QString text;
-		ITCObject::Instance().setCurrentThreadMode(exe_mode);
+		ExecParams::threadMode prev_mode = ITCObject::Instance().getCurrentThreadMode();
+		ITCObject::Instance().setCurrentThreadMode(static_cast<ExecParams::threadMode>(exe_mode));
 		switch(exe_mode)
 		{
 			case ExecParams::DM:
@@ -76,18 +80,19 @@ void ConfigDialog::changeMode(ExecParams::threadMode exe_mode)
 				emit fromAMMode();
 				instruments::changeModeMsg("Переход в диалоговый режим");
 				ui.goToPage(confdlg_ui::DIALOG_PAGE);
-				ui.setEnableExecute(false);
+				(prev_mode == ExecParams::AM) ? ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, false) 
+											  :	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, false);
 			}
 			break;
 			case ExecParams::AM :
 			{
-				ui.setEnableExecute(true);
+				ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, true);
 				ui.goToPage(confdlg_ui::AUTO_PAGE);
 			}
 			break;
 			case ExecParams::ED :
 			{
-				ui.setEnableExecute(true);
+				ui.blockPageExe<AutoPage>(confdlg_ui::EDITOR_PAGE, true);
 				ui.goToPage(confdlg_ui::EDITOR_PAGE);
 			}
 		}
@@ -166,4 +171,28 @@ void ConfigDialog::changeToastMsgParent(QWidget* _parent)
 void ConfigDialog::changeLoginFlag(bool login_flag)
 {
 	askLogin = login_flag;
+}
+
+void ConfigDialog::blockPages(bool enabled)
+{
+	switch(ui.getCurrentPage())
+	{
+		case confdlg_ui::DIALOG_PAGE :
+		{
+			ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, enabled);
+			ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, enabled);
+		}
+		break;
+		case confdlg_ui::AUTO_PAGE :
+		{
+			ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, enabled);
+			ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, enabled);
+		}
+		break;
+		case confdlg_ui::EDITOR_PAGE :
+		{
+			ui.blockPageExe<DialogPage>(confdlg_ui::AUTO_PAGE, enabled);
+			ui.blockPageExe<AutoPage>(confdlg_ui::DIALOG_PAGE, enabled);
+		}
+	}
 }

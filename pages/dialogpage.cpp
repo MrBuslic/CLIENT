@@ -13,8 +13,9 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 
 	ui.setUpDialog(options);
 
-	control_group* cg = new control_group(this, options);
+	cg = new control_group(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
+
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = cg;
@@ -131,8 +132,8 @@ void DialogPage::finishComExec()
 			ui.enableChosenModel();
 
 		executed = false;
-		emit changeExeBtnStatus(false);
-		emit changeButtonsStatus(true);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+		cg->changeButtonsStatus(true);
 		if(from_am)
 			emit retBtnStatus(true);
 	}
@@ -153,12 +154,12 @@ void DialogPage::exe_btn_clicked()
 
 		if(!executed && (checked_rows.count() > 0))
 		{
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 			exe_timer->stop();
 			update_timer->stop();
 			LOGSMODEL::Instance().addProtocol("Выполнение директивы было прервано.");
 			ui.setCommandEnable(ec_ind);
-			emit changeExeBtnStatus(false);
-			emit changeButtonsStatus(true);
+			cg->changeButtonsStatus(true);
 			if(from_am)
 				emit retBtnStatus(true);
 			return;
@@ -201,10 +202,10 @@ void DialogPage::exe_btn_clicked()
 						ui.disableCommandTimeDelay(i);
 					}
 				}
-				emit changeButtonsStatus(false);
-				emit changeExeBtnStatus(true);
+				cg->changeButtonsStatus(false);
 				ui.disableCommandTimeDelay(ec_ind);
 				update_timer->start(1000);
+				static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			}
 			else
@@ -221,11 +222,11 @@ void DialogPage::exe_btn_clicked()
 				{
 					ec_ind = 0;
 					increment = 0;
-					emit changeButtonsStatus(false);
-					emit changeExeBtnStatus(true);
+					cg->changeButtonsStatus(false);
 					command.values = tmp_list;
 					command.show_values = ui.getCommandShowValues();
 					command.time_delay = 0;
+					static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 					executionCommand(&command);
 				}
 				else
@@ -240,8 +241,8 @@ void DialogPage::exe_btn_clicked()
 		else
 		{
 			ui.disableCommandTimeDelay(currentEditCommandFromQueue);
-			emit changeButtonsStatus(false);
-			emit changeExeBtnStatus(true);
+			cg->changeButtonsStatus(false);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			executionCommand(commandQueue[currentEditCommandFromQueue]);
 		}
 	}
@@ -323,8 +324,7 @@ void DialogPage::clear_btn_clicked()
 			if(executed)
 			{
 				executed = false;
-				emit changeButtonsStatus(true);
-				emit changeExeBtnStatus(false);
+				cg->changeButtonsStatus(true);
 			}
 		}
 	}
@@ -549,3 +549,7 @@ int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
 }
 
+void DialogPage::blockExe(bool enabled)
+{
+	cg->blockExeButtons(enabled);
+}

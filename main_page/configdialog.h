@@ -24,6 +24,12 @@ public:
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
+	/**
+	 *	\brief Блокировка исполнения из страниц режимов
+	 *	 При запуске исполнения(отладки) в одном из режимов блочится исполнение(отладка) в других.
+	 *	\param enabled - флаг блокировки исполнения
+	 */
+	void blockPages(bool enabled);
 private	:
 	///Флаг необходимости вывода окна аутентификации оператора
 	bool askLogin;
@@ -41,11 +47,6 @@ protected:
 	*/
 	void closeEvent(QCloseEvent *ev);
 signals:
-	/**
-	*	\brief Сигнал блокировки/разблокировки исполнения и отладки в редакторе
-	*	\param enabled - флаг доступа
-	*/
-	void changeEditorExec(bool enabled);
 	/*
 	* \brief Сигнал перехода из автоматического режима в диалоговый
 	*/
@@ -129,7 +130,7 @@ public slots:
 	*	Меняет режим исполнения и переходит на страницу с заданным режимом
 	*	\param exe_mode - режим работы
 	*/
-	void changeMode(ExecParams::threadMode exe_mode);
+	void changeMode(int exe_mode);
 	 /**
 	 *	\brief Тестирование МКПА после запуска
 	 *

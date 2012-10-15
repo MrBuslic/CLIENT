@@ -13,7 +13,7 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
 	w_list.push_back(WIDGETS_POS());
-	control_group_auto* cga = new control_group_auto(this, options);
+	cga = new control_group_auto(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cga, SLOT(updateHotKeys()));
 
 	Loki::Field<0>(w_list.back()) = cga;
@@ -87,16 +87,17 @@ void AutoPage::startExeProcess()
 {
 	try
 	{
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 		ui.setVisibleEPTree(true);
 		
-		emit debugStatusChanged(false);
+		cga->setDebugEnabled(false);
 
 		ui.disableProcessTimeDelay(ec_ind);
 		
 		ITCObject::Instance().setFilePath("");
 	
-		emit changeExeBtnStatus(true);
+		cga->changeExeBtnStatus(true);
 		update_timer->start(1000);
 
 		exe_timer->start(processQueue.at(0)->time_delay);
@@ -151,15 +152,14 @@ void AutoPage::finishComExec(bool stopped)
 		if(!ITCObject::Instance().getFilePath().isEmpty())
 			makeAutoProtocolFile(ITCObject::Instance().getFilePath());
 
-		if(processQueue.isEmpty())
+		if(processQueue.isEmpty() || !executed)
+		{
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 			return ui.saveRecentList();
-	
+		}
 		int m = processQueue.count();
 		if(ec_ind < m)
 			ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
-
-		if(!executed)
-			return ui.saveRecentList();
 
 		int prev_ind = ec_ind;
 		++increment;
@@ -183,7 +183,8 @@ void AutoPage::finishComExec(bool stopped)
 			increment = 0;
 			ui.enableChosenModel();
 			executed = false;
-			emit changeExeBtnStatus(false);
+			cga->changeExeBtnStatus(false);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 			ui.saveRecentList();
 		}
 	}
@@ -206,6 +207,7 @@ void AutoPage::exe_btn_clicked()
 
 		if(!executed)
 		{
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 			ui.closeUserDialogs();
 			exe_timer->stop();
@@ -213,7 +215,7 @@ void AutoPage::exe_btn_clicked()
 			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 			exeTimeChanged(ec_ind);
 			ui.setProcessEnable(ec_ind);
-			emit changeExeBtnStatus(false);
+			cga->changeExeBtnStatus(false);
 			return;
 		}
 
@@ -337,13 +339,13 @@ void AutoPage::clear_btn_clicked()
 			increment = 0;
 			ui.clearChosenModel();
 			processQueue.clear();
-			emit debugStatusChanged(false);
+			cga->setDebugEnabled(false);
 
 			if(executed)
 			{
 				ITCObject::Instance().getAutoExecThread().stopEvaluate();
 				executed = false;
-				emit changeExeBtnStatus(false);
+				cga->changeExeBtnStatus(false);
 			}
 		}
 	}
@@ -381,7 +383,8 @@ void AutoPage::debug_btn_clicked()
 {
 	try
 	{
-		emit chgQueueOptionsButtonsStatus(false);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+		cga->setQueueOptionsButtonsStatus(false);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
@@ -403,9 +406,9 @@ void AutoPage::debug_btn_clicked()
 				makeAutoProtocolFile(fileName);
 			}
 		}
-
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		ITCObject::Instance().getAutoExecThread().setDebug(false);
-		emit chgQueueOptionsButtonsStatus(true);
+		cga->setQueueOptionsButtonsStatus(true);
 	}
 	CATCH_EXCEPTION("AutoPage::debug_btn_clicked()");
 }
@@ -465,7 +468,7 @@ void AutoPage::setDebugStatus()
 {
 	try
 	{
-		executed ? emit debugStatusChanged(false) : emit debugStatusChanged(ui.getChosenSelectionModel()->selectedIndexes().count()!=0);
+		cga->setDebugEnabled(executed ? false : ui.getChosenSelectionModel()->selectedIndexes().count() != 0);
 	}
 	CATCH_EXCEPTION("AutoPage::setDebugStatus()");
 }
@@ -696,4 +699,9 @@ void AutoPage::returnToPreviousEP()
 		ui.returnToPreviousEP();
 	}
 	CATCH_EXCEPTION("AutoPage::returnToPreviousEP()");
+}
+
+void AutoPage::blockExe(bool enabled)
+{
+	cga->blockExeButtons(enabled);
 }

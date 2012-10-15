@@ -512,9 +512,9 @@ signals:
 	void closeInit();
 	/**
 	*	\brief Сигнал смены режима работы
-	*	\param modeName - режим работы
+	*	\param new_mode - режим работы
 	*/
-	void changemode(ExecParams::threadMode new_mode);
+	void changemode(int new_mode);
 	/**
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке

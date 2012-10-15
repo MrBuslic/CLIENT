@@ -389,6 +389,14 @@ public slots:
 	{
 		exception_msg = false;
 	}
+	/**
+	*	\brief Выставление флага перехвате последней директивы оператором выбора альтернативных решений продолжения исполнения
+	*	\param srv_err - флаг перехвата последней директивы в которой предполагается что произошла ошибка
+	*/
+	void setServerError(bool srv_err)
+	{
+		server_error = srv_err;
+	}
 signals:
 	/**
 	*	\brief Сигнал о начале исполнения процесса
@@ -409,6 +417,8 @@ signals:
 	*/
 	void execFinishAM(bool stopped);
 private:
+	///Флаг перехвата последней директивы в которой, предполагается что произошла ошибка
+	bool server_error;
 	///Текущий режим исполнения
 	ExecParams::threadMode mode_before_dialog;
 	/**

@@ -298,7 +298,7 @@ public slots:
 	*	Вызывается по изменению введенных данных и не добавляется в дерево и файл настроек
 	*	\param text - имя фильтра
 	*/
-	void addUserFilter(QString text);
+	//void addUserFilter(QString text);
 	/**
 	*	\brief Обновление списка по нажатию чекбокса 
 	*	\param item - указатель на раздела поиска
@@ -322,7 +322,7 @@ public slots:
 	*	Добавляет фильтр напрямую, если поле не пустое
 	*	\param index - текущий комбинированного управляющего элемента выбора состояния фильтра 
 	*/
-	void updateUserFilter(int index);
+	//void updateUserFilter(int index);
 };
 
 /**

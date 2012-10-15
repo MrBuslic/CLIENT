@@ -49,6 +49,7 @@ protected:
 	 */
      bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
 private:
+	///Фильтр сообщений
 	std::auto_ptr<FilterText> ft;
 	///Список включающих фильтров
 	QStringList inc_filters;

@@ -16,11 +16,11 @@ control_base::control_base(QWidget *parent, const ClientOptions* options, QStrin
 	clear_btn = new QPushButton("Очистить");
 	clear_btn->setToolTip("Удаление всех директив/ИОК из очереди.");
 
-	connect(exe_btn, SIGNAL(clicked()),parent,SLOT(exe_btn_clicked()));
-	connect(add_btn, SIGNAL(clicked()),parent,SLOT(add_btn_clicked()));
-	connect(del_btn, SIGNAL(clicked()),parent,SLOT(del_btn_clicked()));
-	connect(clear_btn, SIGNAL(clicked()),parent,SLOT(clear_btn_clicked()));
-	connect(parent, SIGNAL(changeExeBtnStatus(bool)),this,SLOT(changeExeBtnStatus(bool)));
+	connect(exe_btn, SIGNAL(pressed()),   this,	  SLOT(temporaryDisableExeBtn()));
+	connect(exe_btn, SIGNAL(released()),  parent, SLOT(exe_btn_clicked()));
+	connect(add_btn, SIGNAL(clicked()),   parent, SLOT(add_btn_clicked()));
+	connect(del_btn, SIGNAL(clicked()),   parent, SLOT(del_btn_clicked()));
+	connect(clear_btn, SIGNAL(clicked()), parent, SLOT(clear_btn_clicked()));
 }
 
 void control_base::updateBaseHotKeys()
@@ -42,10 +42,28 @@ void control_base::changeExeBtnStatus(bool status)
 		exe_btn->setText(status ? stop_str : exe_str);
 		exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
 								   : "Выполнение директив/ИОК из очереди.");
-		exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
 	}
 	CATCH_EXCEPTION("control_base::changeExeBtnStatus()");
 }
+
+void control_base::temporaryDisableExeBtn()
+{
+	exe_btn->setEnabled(false);
+	int wait_time = 2000;
+	while(wait_time > 0)
+	{
+		QCoreApplication::processEvents();
+		wait_time -= 50;	
+	}
+	exe_btn->setEnabled(true);
+	QMetaObject::invokeMethod(exe_btn, "released");
+}
+
+void control_base::blockExeButtons(bool enable)
+{
+	exe_btn->setEnabled(enable);
+}
+
 control_group::control_group(QWidget *parent, const ClientOptions* options): control_base(parent,options,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ"), op(options)
 {
 	setObjectName(QString::fromUtf8("control_group"));
@@ -72,12 +90,10 @@ control_group::control_group(QWidget *parent, const ClientOptions* options): con
 	
 	updateHotKeys();
  
-	connect(save_btn,SIGNAL(clicked()),parent,SLOT(save_btn_clicked()));
-	connect(load_btn,SIGNAL(clicked()),parent,SLOT(load_btn_clicked()));
-	connect(return_btn,SIGNAL(clicked()),parent,SLOT(return_btn_clicked()));
-	connect(parent,SIGNAL(changeButtonsStatus(bool)),this,SLOT(changeButtonsStatus(bool)));
-	connect(parent,SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
-	connect(parent->parent(),SIGNAL(retBtnStatus(bool)),return_btn,SLOT(setEnabled(bool)));
+	connect(save_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(save_btn_clicked()));
+	connect(load_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(load_btn_clicked()));
+	connect(return_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(return_btn_clicked()));
+	connect(parent->parent(), SIGNAL(retBtnStatus(bool)), return_btn, SLOT(setEnabled(bool)));
 }	
 
 void control_group::updateHotKeys()
@@ -97,6 +113,7 @@ void control_group::changeButtonsStatus(bool status)
 	{
 		save_btn->setEnabled(status);
 		load_btn->setEnabled(status);
+		changeExeBtnStatus(!status);
 	}
 	CATCH_EXCEPTION("control_group::changeButtonsStatus()");
 }
@@ -129,10 +146,10 @@ control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* opt
 
 	updateHotKeys();
 
-	connect(parent,SIGNAL(debugStatusChanged(bool)),this,SLOT(setDebugEnabled(bool)));
-	connect(parent,SIGNAL(chgQueueOptionsButtonsStatus(bool)),this,SLOT(setQueueOptionsButtonsStatus(bool)));
-	connect(debug_btn, SIGNAL(clicked()),parent,SLOT(debug_btn_clicked()));
-	connect(check_btn, SIGNAL(clicked()),parent,SLOT(check_btn_clicked()));
+	connect(parent,	   SIGNAL(debugStatusChanged(bool)),		   this,   SLOT(setDebugEnabled(bool)));
+	connect(parent,	   SIGNAL(chgQueueOptionsButtonsStatus(bool)), this,   SLOT(setQueueOptionsButtonsStatus(bool)));
+	connect(debug_btn, SIGNAL(clicked()),						   parent, SLOT(debug_btn_clicked()));
+	connect(check_btn, SIGNAL(clicked()),						   parent, SLOT(check_btn_clicked()));
 }
 void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
 {
@@ -153,4 +170,10 @@ void control_group_auto::updateHotKeys()
 		check_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CHECK).toString()));
 	}
 	CATCH_EXCEPTION("control_group_auto::updateHotKeys()");
+}
+
+void control_group_auto::blockExeButtons(bool enable)
+{
+	get_exe_btn()->setEnabled(enable);
+	debug_btn->setEnabled(enable);
 }

@@ -42,6 +42,8 @@ public:
 	 */
 	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
 private:
+	///Панель управления
+	control_group_auto* cga;
 	/**
 	*	\brief Выдает текущий индекс процесса, подлежащей выполнению(выделенной в очереди)
 	*	\param ind_list - список всех подлежащих выполнению процессов
@@ -105,6 +107,11 @@ signals:
 	*/
 	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
+	/**
+	*	\brief Блокирование запуска исполнения(отладки)
+	*	\param enabled - флаг блокировки исполнения(отладки)
+	*/
+	void blockExe(bool enabled);
 	/**
 	*	\brief Выделение процесса как текущего в дереве отображения процессов исполнения
 	*	Если процесс отсутствует, то он добавляется в дереве как подпроцесс и выделяется как текущий

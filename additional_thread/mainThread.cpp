@@ -5,99 +5,107 @@
 
 void mainExecThread::reset_srv(Servers srv_num)
 {
-	if (srv_num == SRV1)
+	try
 	{
-		srv.reset();
-		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+		if (srv_num == SRV1)
+		{
+			srv.reset();
+			srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+		}
+		else
+		{
+			srv2.reset();
+			srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+		}
 	}
-	else
-	{
-		srv2.reset();
-		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
-	}
+	CATCH_EXCEPTION("mainExecThread::reset_srv()");
 }
 
 bool mainExecThread::connect_srv(Servers srv_num)
 {
-	bool is_alive = false;
-	QString con_str = QString("%1%2").arg(ITCObject::Instance().readServerConnectParam(srv_num))
-									 .arg((srv_num == SRV1)? "{b50a71db-c4a7-4551-8d14-49983566afee}" : "{3158df8d-954e-407f-a6ab-ae135f387102}");
-
-	if(srv_num == SRV1)
+	try
 	{
-		srv.reset();
-		srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-		#ifdef FAST_CONNECT_SERVER
-			srv->setControl(con_str);
-		#else
-		if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || srv->dynamicCall("is_alive()", QVariant()).isNull())
+		bool is_alive = false;
+		QString con_str = QString("%1%2").arg(ITCObject::Instance().readServerConnectParam(srv_num))
+										 .arg((srv_num == SRV1)? "{b50a71db-c4a7-4551-8d14-49983566afee}" : "{3158df8d-954e-407f-a6ab-ae135f387102}");
+
+		if(srv_num == SRV1)
+		{
+			srv.reset();
+			srv = boost::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+			#ifdef FAST_CONNECT_SERVER
 				srv->setControl(con_str);
-		#endif
-		is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
-		//Пытаемся подключиться к серверу
-		//////////////////////////////////////////////////////////////////
-		while(!is_alive)
-		{
-			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
-			{
-				LOGSMODEL::Instance().strToTestFile("Первый сервер недоступен");
-				ask_code = 2;
-				break;
-			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
-			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
-						
-			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-			if(!(execute =  (ask_code != QDialog::Rejected)))
-				break;
-			//Продолжить работу без подключения к серверу
-			if(ask_code == 2)
-				break;
-
-			srv->setControl(con_str);
+			#else
+			if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || srv->dynamicCall("is_alive()", QVariant()).isNull())
+					srv->setControl(con_str);
+			#endif
 			is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
-		}
-		//////////////////////////////////////////////////////////////////
-	}
-	else
-	{
-		srv2.reset();
-		srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
-
-		#ifdef FAST_CONNECT_SERVER
-			srv2->setControl(con_str);
-		#else
-		if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || srv2->dynamicCall("is_alive()", QVariant()).isNull())
-				srv2->setControl(con_str);
-		#endif
-		is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
-		//Пытаемся подключиться к серверу
-		//////////////////////////////////////////////////////////////////
-		while(!is_alive)
-		{
-			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+			//Пытаемся подключиться к серверу
+			//////////////////////////////////////////////////////////////////
+			while(!is_alive)
 			{
-				LOGSMODEL::Instance().strToTestFile("Второй сервер недоступен");
-				ask_code = 2;
-				break;
-			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
-			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+				if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+				{
+					LOGSMODEL::Instance().strToTestFile("Первый сервер недоступен");
+					ask_code = 2;
+					break;
+				}
+				QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString,"сервер"));
+				WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
-			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-			if(!(execute =  (ask_code != QDialog::Rejected)))
-				break;
-			//Продолжить работу без подключения к серверу
-			if(ask_code == 2)
-				break;
+				//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+				if(!(execute =  (ask_code != QDialog::Rejected)))
+					break;
+				//Продолжить работу без подключения к серверу
+				if(ask_code == 2)
+					break;
 
-			srv2->setControl(con_str);
-			is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
+				srv->setControl(con_str);
+				is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
+			}
+			//////////////////////////////////////////////////////////////////
 		}
-		//////////////////////////////////////////////////////////////////
-	}
+		else
+		{
+			srv2.reset();
+			srv2 = boost::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 
-	return is_alive;
+			#ifdef FAST_CONNECT_SERVER
+				srv2->setControl(con_str);
+			#else
+			if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || srv2->dynamicCall("is_alive()", QVariant()).isNull())
+					srv2->setControl(con_str);
+			#endif
+			is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
+			//Пытаемся подключиться к серверу
+			//////////////////////////////////////////////////////////////////
+			while(!is_alive)
+			{
+				if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+				{
+					LOGSMODEL::Instance().strToTestFile("Второй сервер недоступен");
+					ask_code = 2;
+					break;
+				}
+				QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, "вторым сервер"));
+				WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+						
+				//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+				if(!(execute =  (ask_code != QDialog::Rejected)))
+					break;
+				//Продолжить работу без подключения к серверу
+				if(ask_code == 2)
+					break;
+
+				srv2->setControl(con_str);
+				is_alive = !srv2->dynamicCall("is_alive()", QVariant()).isNull();
+			}
+			//////////////////////////////////////////////////////////////////
+		}
+
+		return is_alive;
+	}
+	CATCH_EXCEPTION("mainExecThread::connect_srv()");
 }
 
 void mainExecThread::run()
@@ -376,31 +384,34 @@ void mainExecThread::run()
 
 void mainExecThread::mergeModulesList(QVariantList& first_list, QVariantList second_list)
 {
-	for (int i = 0, end = second_list.count(); i < end; ++i)
+	try
 	{
-		QVariantList& second_m_list = second_list.at(i).toList();
-		QVariantList& second_devices_list = second_m_list.at(1).toList();
+		for (int i = 0, end = second_list.count(); i < end; ++i)
+		{
+			QVariantList& second_m_list = second_list.at(i).toList();
+			QVariantList& second_devices_list = second_m_list.at(1).toList();
 
-		QVariantList tmp_list;
-		QVariantList tmp_list2;
-		tmp_list2 << QVariant() << QVariant();
-		int k = 0;
-		for (int end2 = first_list.count(); k < end2; ++k)
-			if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
-			{
-				tmp_list = first_list.at(k).toList().at(1).toList();
-				tmp_list2 = first_list.at(k).toList();
-				break;
-			}
-		for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
-			tmp_list << QVariant(second_devices_list.at(j).toList());
+			QVariantList tmp_list;
+			QVariantList tmp_list2;
+			tmp_list2 << QVariant() << QVariant();
+			int k = 0;
+			for (int end2 = first_list.count(); k < end2; ++k)
+				if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
+				{
+					tmp_list = first_list.at(k).toList().at(1).toList();
+					tmp_list2 = first_list.at(k).toList();
+					break;
+				}
+			for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
+				tmp_list << QVariant(second_devices_list.at(j).toList());
 
 							
-		tmp_list2[1] = QVariant(tmp_list);
+			tmp_list2[1] = QVariant(tmp_list);
 							
-		(k != first_list.count()) ? first_list[k] = tmp_list2 : first_list << tmp_list2;
+			(k != first_list.count()) ? first_list[k] = tmp_list2 : first_list << tmp_list2;
+		}
 	}
-
+	CATCH_EXCEPTION("mainExecThread::mergeModulesList()");
 }
 void mainExecThread::stopThread()
 {
@@ -498,13 +509,17 @@ void mainExecThread::RemoteCallsrv2(QString name, QVariantList args, int& res)
 
 void mainExecThread::signals_srv(Servers srv_num)
 {
-	QObject* srv_obj = (srv_num == SRV1) ? static_cast<QObject*>(srv.get()) : static_cast<QObject*>(srv2.get());
+	try
+	{
+		QObject* srv_obj = (srv_num == SRV1) ? static_cast<QObject*>(srv.get()) : static_cast<QObject*>(srv2.get());
 	
-	connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-	connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-	if (srv_num == SRV2)
-		connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
-	instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
+		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+		if (srv_num == SRV2)
+			connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
+		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
+	}
+	CATCH_EXCEPTION("mainExecThread::signals_srv()");
 }
 
 void DialogExecThread::run()

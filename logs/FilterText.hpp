@@ -109,11 +109,11 @@ private:
 			//Проверяем если хэши в кэше полностью совпадают, а в фильтре остались элементы, идем дальше по строке, заполняя кэш
 			if(!cache.empty())
 			{
+				Locker(&this->section);
 				auto mism = std::mismatch(cur_flt.first->second.begin(), cur_flt.first->second.end(), cache.begin(), std::equal_to<int>());
 				//Если кэш полностью не пройден, фильтр не подходит
 				if(mism.second != cache.end())
 					break;
-
 				//Дошли до конца фильтра - выходим
 				if(mism.first == cur_flt.first->second.end())
 					return false;

@@ -39,10 +39,15 @@ signals:
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
 	/**
+	*	\brief Блокирование запуска исполнения(отладки)
+	*	\param enabled - флаг блокировки исполнения(отладки)
+	*/
+	void blockExe(bool enabled);
+	/**
 	*	\brief Изменение доступности исполнения и отладки из редактора
 	*	\param enable - флаг доступности
 	*/
-	void changeExecute(bool enable);
+	//void changeExecute(bool enable);
 	/**
 	*	\brief Смена текущей вкладки с редактируемым файлом
 	*/

@@ -2,7 +2,8 @@
 #include "../logs/logs_model.h"
 #include "../additional_thread/execThread.h"
 
-EditorPage_ui::EditorPage_ui(QWidget* host) : host_widget(host),cur_editor(-1), previous_exec_state(false)
+EditorPage_ui::EditorPage_ui(QWidget* host) 
+	: host_widget(host), cur_editor(-1), previous_exec_state(false), previous_stop_state(false), block_exe(false)
 {
 }
 void EditorPage_ui::setUpDialog(const ClientOptions* options)
@@ -177,16 +178,19 @@ void EditorPage_ui::availableExec(bool available)
 {
 	if(available)
 	{
+		block_exe = false;
 		execAct->setEnabled(previous_exec_state);
 		debugAct->setEnabled(previous_exec_state);
-		stopAct->setEnabled(!previous_exec_state);
+		stopAct->setEnabled(previous_stop_state);
 	}
 	else
 	{
+		block_exe = true;
 		previous_exec_state = execAct->isEnabled();
+		previous_stop_state = stopAct->isEnabled();
 		execAct->setEnabled(available);
 		debugAct->setEnabled(available);
-		stopAct->setEnabled(!available);
+		stopAct->setEnabled(available);
 	}
 
 }
@@ -207,6 +211,9 @@ void EditorPage_ui::disableActs()
 		debugAct->setEnabled(false);
 		stopAct->setEnabled(false);
 		printAct->setEnabled(false);
+
+		previous_exec_state = false;
+		previous_stop_state = false;
 	}
 	CATCH_EXCEPTION("EditorPage_ui::disableActs()");
 }
@@ -463,8 +470,12 @@ void EditorPage_ui::create_editor()
 		closeAct->setEnabled(true);
 		checkAct->setEnabled(true);
 		findAct->setEnabled(true);
-		execAct->setEnabled(true);
-		debugAct->setEnabled(true);
+
+		if(!block_exe)
+		{
+			execAct->setEnabled(true);
+			debugAct->setEnabled(true);
+		}
 	}
 	CATCH_EXCEPTION("EditorPage_ui::create_editor()");
 }
@@ -731,8 +742,8 @@ void EditorPage_ui::debug()
 {
 	try
 	{
-		execAct->setEnabled(true);
-		debugAct->setEnabled(true);
+		execAct->setEnabled(false);
+		debugAct->setEnabled(false);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::debug()");
 }
@@ -745,9 +756,7 @@ void EditorPage_ui::execute()
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		ITCObject::Instance().setFilePath(fileName);
 		ITCObject::Instance().getAutoExecThread().setDebug(false);
-		stopAct->setEnabled(true);
-		debugAct->setEnabled(false);
-		execAct->setEnabled(false);
+		enableExecAndDebug(false);
 		SetEvent(ITCObject::Instance().autoThreadExec);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::execute()");
@@ -767,11 +776,11 @@ void EditorPage_ui::stop()
 	CATCH_EXCEPTION("EditorPage::stop()");
 }
 
-void EditorPage_ui::enableExecAndDebug()
+void EditorPage_ui::enableExecAndDebug(bool enable)
 {
-		execAct->setEnabled(true);
-	debugAct->setEnabled(true);
-	stopAct->setEnabled(false);
+	execAct->setEnabled(enable);
+	debugAct->setEnabled(enable);
+	stopAct->setEnabled(!enable);
 }
 
 void EditorPage_ui::changeTab()

@@ -27,6 +27,8 @@ protected:
 	 */
 	bool eventFilter(QObject *obj, QEvent *ev);
 private:
+	///Панель управления
+	control_group* cg;
 	///Флаг перехода из автоматического режима
 	bool from_am;
 	///Указатель на главное окно приложения
@@ -81,6 +83,11 @@ signals:
 	*/
 	void changeExeBtnStatus(bool status);
 public slots:
+	/**
+	*	\brief Блокирование запуска исполнения
+	*	\param enabled - флаг блокировки исполнения
+	*/
+	void blockExe(bool enabled);
 	/**
 	*	\brief Установка флага перехода из автоматического режима
 	*/

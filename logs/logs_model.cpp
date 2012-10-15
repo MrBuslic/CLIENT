@@ -419,7 +419,6 @@ void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, Q
 
 		filters_settings.setValue(full_name,value);
 		filters_settings.sync();
-		emit filterStateChanged(cut_name, value.toList().last().toBool());
 	}
 	CATCH_EXCEPTION("Logs_Model::setFilterValueToSettings()");
 }
