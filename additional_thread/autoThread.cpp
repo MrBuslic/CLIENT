@@ -46,13 +46,22 @@ void AutoExecThread::run()
 		////////////////////////////////////////////////////////////////////////
 		//Чтение списка счетчиков наработки
 		////////////////////////////////////////////////////////////////////////
-		IndicatorsReader ind_reader;
-
-		if(!ind_reader.read(QCoreApplication::applicationDirPath()+"/indicators.xml"))
-			LOGSMODEL::Instance().addProtocol("Ошибка чтения файла признаков!");
+		QFile file(QCoreApplication::applicationDirPath() + "/indicators.txt");
+		if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+			LOGSMODEL::Instance().addProtocol("Ошибка открытия файла признаков!");
 		else
-			indicators = ind_reader.getIndicators();
-
+		{
+			QTextStream in(&file);
+			in.setCodec("UTF-8");
+			QString line;
+			while(!in.atEnd())
+			{
+				QStringList line_el = in.readLine().split(QRegExp("(\\s+)"));
+				if(line_el.count() >= 2)
+					indicators.insert(line_el[0], line_el[1]);
+			} 
+			file.close();
+		}
 		////////////////////////////////////////////////////////////////////////
 	
 		//Чтение значений сохраненных переменных
@@ -173,14 +182,9 @@ QScriptValue AutoExecThread::execFunction(QScriptContext* ctx, QScriptEngine*eng
 		}
 		ExecParams e_params(name, head, ITCObject::Instance().getCurrentThreadMode(), values, show_values, true, true);
 		QVariant res = instruments::exe_com(e_params);
-		if(params_count != e_params.values.count())
-			LOGSMODEL::Instance().addProtocol("Привет с того света, DCOM нас кинул!");
-		else
-		{
+		foreach(int ind, ret_par_indexes)
+			ctx->thisObject().setProperty(ctx->argument(ind).toString(), instruments::QVariantToScriptValue(e_params.values[ind], eng));
 
-			foreach(int ind, ret_par_indexes)
-				ctx->thisObject().setProperty(ctx->argument(ind).toString(), instruments::QVariantToScriptValue(e_params.values[ind], eng));
-		}
 		return res.toInt();
 	}
 	CATCH_EXCEPTION("AutoExecThread::execFunction()");
@@ -454,13 +458,11 @@ void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 		_engine->globalObject().setProperty("УРОВЕНЬ_ПУ",_engine->newFunction(AutoExecThread::readNestingLvl), QScriptValue::PropertyGetter);
 
 		//Подключение всех счетчиков наработки к МИИП для отображения и использования их в скриптах
-		for(QMap<QString,QStringList>::iterator i = indicators.begin(); i != indicators.end(); ++i)
+		for(QMap<QString, QString>::iterator i = indicators.begin(); i != indicators.end(); ++i)
 		{
-			QStringList tmp_list = indicators.value(i.key());
-				connectFunctionToEngine(_engine, i.key(), tmp_list.takeFirst(),AutoExecThread::readProperty, QScriptValue::PropertyGetter);
-	
-			if(!tmp_list.isEmpty())
-				connectFunctionToEngine(_engine, i.key(), tmp_list.takeFirst(),AutoExecThread::writeProperty, QScriptValue::PropertySetter);
+			QScriptValue proto = _engine->newObject();
+			proto.setProperty("head", i.value());
+			_engine->globalObject().setProperty(i.key(), _engine->newFunction(AutoExecThread::readProperty, proto), QScriptValue::PropertyGetter);
 		}
 	
 		//Подключение всех локальных директив к МИИП для использования их в скриптах
@@ -498,26 +500,15 @@ QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng
 {
 	try
 	{
-		QScriptValue params = ctx->callee().property("prototype");
-		QString name = params.property("name").toString();
-		QString head = params.property("head").toString();
+		QScriptValue prot = ctx->callee().property("prototype");
+		QString head = prot.property("head").toString();
 
-		return instruments::QVariantToScriptValue(instruments::exe_com(ExecParams(params.property("name").toString(), params.property("head").toString(), ITCObject::Instance().getCurrentThreadMode())), eng);
+		ExecParams e_params = ExecParams("", head, ITCObject::Instance().getCurrentThreadMode());
+		ITCObject::Instance().writeStructure(e_params);
+		ITCObject::Instance().getMainExecThread()->exe(e_params.unblockGui, mth_exe_mode::PROPERTY);
+		return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
 	}
 	CATCH_EXCEPTION("AutoExecThread::readProperty()");
-	return 1;
-}
-
-QScriptValue AutoExecThread::writeProperty(QScriptContext* ctx, QScriptEngine*eng)
-{
-	try
-	{
-		QScriptValue params = ctx->callee().property("prototype");
-		QVariantList values;
-		values.push_back(ctx->argument(0).toVariant());
-		return instruments::QVariantToScriptValue(instruments::exe_com(ExecParams(params.property("name").toString(), params.property("head").toString(), ITCObject::Instance().getCurrentThreadMode())), eng);
-	}
-	CATCH_EXCEPTION("AutoExecThread::writeProperty()");
 	return 1;
 }
 

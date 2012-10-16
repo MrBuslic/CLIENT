@@ -104,35 +104,6 @@ private:
 };
 
 /**
- *!\class IndicatorsReader
- *	\brief Синтаксический анализатор
- *
- *	Считывается XML документ со списком индикаторов(счетчиков наработки и т.д.)
- */
-class IndicatorsReader
-{
-public:
-	///Конструктор класса IndicatorsReader
-	IndicatorsReader(){}
-	/**
-	*	\brief Выдает список индикаторов(счетчиков наработки и т.д.)
-	*	\return Список индикаторов
-	*/
-	QMap<QString, QStringList> getIndicators(){return indicators;}
-	/**
-	*	\brief Функция чтения документа
-	*	\param fileName - имя файла
-	*	\return Реультат успешности чтения документа
-	*/
-	bool read(QString fileName);
-private:
-	///Список индикаторов(счетчиков наработки и т.д.)
-	QMap<QString, QStringList> indicators;
-	///Синтаксический анализатор
-    QXmlStreamReader xml;
-};
-
-/**
  *!\class DeviceMsgReader
  *	\brief Синтаксический анализатор
  *

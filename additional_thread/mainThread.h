@@ -23,7 +23,7 @@
 *	EVENT_LOOP - ожидание событий
 *	TIME_MARK - запрос временной метки с сервера
 */
-enum mth_exe_mode {NORMAL, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK};
+enum mth_exe_mode {NORMAL, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK, PROPERTY};
 
 class slotObject;
 
@@ -59,7 +59,7 @@ public:
 	 *	\brief Исполнение директив
 	 *	\param unblockGUI - флаг необходимости разблокирования графического потока
 	 */
-	void exe(bool unblockGUI = false);
+	void exe(bool unblockGUI = false, mth_exe_mode md = NORMAL);
 	/**
 	 *	\brief Завершение потока
 	 *
@@ -131,6 +131,16 @@ private:
 	mth_exe_mode mode;
 	///Флаг перехода в режим ожидания
 	bool event_flag;
+		/**
+	 *	\brief Поиск функции/свойства на серверах
+	 *	Возвращает true - если функция найдена на одном из серверов.
+	 *	Если найдена на двух северах(или не найдена вообще) то вернет false т.к. это запрещено.
+	 *	\param head - заголовок функции/свойства
+	 *	\param msg_head - описание искомого параметра
+	 *	\param cur_srv - номер сервера на котором была найдена функция/свойство.
+	 *	\return Результат успешности нахождения функции/своства на серверах
+	 */
+	bool findDirectiveInServer(const QString& head, const QString& msg_head, Servers& cur_srv);
 public slots:
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера

@@ -212,13 +212,6 @@ public:
 	*/
 	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine* eng);
 	/**
-	*	\brief Функция присвоения значения переменной
-	*	\param ctx - контекст
-	*	\param eng - МИИП
-	*	\return Результат выполнения в командный файл
-	*/
-	static QScriptValue writeProperty(QScriptContext* ctx, QScriptEngine* eng);
-	/**
 	*	\brief Оператор вывода в протокол испытаний
 	*	\param ctx - контекст
 	*	\param eng - МИИП
@@ -493,7 +486,7 @@ private:
 	///Настройки хранения переменных
 	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
-	QMap<QString, QStringList> indicators;
+	QMap<QString, QString> indicators;
 	/**
 	*	\brief Подключение функции перехвата директив из ИКФ к МИИП
 	*	\param eng - МИИП

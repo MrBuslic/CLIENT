@@ -21,7 +21,6 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		//QMessageBox::warning(0,"ГРАНИТ ОТЛАДКИ!","_|____|____|____|____|____|\n___|____|____|____|____|__\n_|____|____|____|____|____|\n___|____|бицца|____|____|\n_|____| галавой |____|____|\n___|____|сюда|____|____|__\n_|____|____|____|____|____|\n___|____|____|____|____|__\n_|____|____|____|____|____|\n___|____|____|____|____|__\n_|____|____|____|____|____|"); 
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);

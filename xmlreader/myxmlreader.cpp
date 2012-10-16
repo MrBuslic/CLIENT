@@ -253,42 +253,13 @@ QMap<QString,QString> MyXMLReader::getCommands()
 	return com_map;
 }
 
-bool IndicatorsReader::read(QString fileName)
-{
-	try
-	{
-		QFile file(fileName);
-		if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
-		{
-			xml.setDevice(&file);
-			while (!xml.atEnd())
-			{
-				xml.readNext();
-				if (xml.name() == "indicator" && xml.isStartElement())
-				{
-					QStringList functions;
-					QString name = xml.attributes().value("name").toString();	
-					functions.push_back(xml.attributes().value("head").toString());
-					QString set_func_head = xml.readElementText();
-					if(set_func_head!="")
-						functions.push_back(set_func_head);
-					indicators.insert(name,functions);
-				}
-			}
-			file.close();
-			return !xml.error();
-		}
-		file.close();
-	}
-	CATCH_EXCEPTION("IndicatorsReader::read()");
-	return false;
-}
 DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
 {
 	indexes = QVector<int>(indexes_count);
 	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
 	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 32), 32), 32);
 }
+
 bool DeviceMsgReader::read(QString fileName)
 {
 	try

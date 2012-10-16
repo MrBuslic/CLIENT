@@ -106,6 +106,7 @@ bool mainExecThread::connect_srv(Servers srv_num)
 		return is_alive;
 	}
 	CATCH_EXCEPTION("mainExecThread::connect_srv()");
+	return false;
 }
 
 void mainExecThread::run()
@@ -290,6 +291,27 @@ void mainExecThread::run()
 					srv_time = srv->time_stamp();
 				}
 				break;
+				case PROPERTY:
+				{
+					Servers tmp_server;
+					ExecParams e_params;
+					ITCObject::Instance().readStructure(e_params);
+
+					if(!e_params.header.isEmpty())
+					{
+						if(!findDirectiveInServer(e_params.header, "Свойство " + e_params.header, tmp_server))
+							break;
+
+						QAxObject* cur_srv = (tmp_server == SRV1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+						if (cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
+						{
+							slot_obj->server_reconnect(tmp_server);
+							cur_srv = (tmp_server == SRV1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+						}
+						ITCObject::Instance().writeRes(cur_srv->property(e_params.header.toLocal8Bit()));
+					}
+				}
+				break;
 				case NORMAL:
 				{
 					ExecParams e_params;
@@ -297,55 +319,29 @@ void mainExecThread::run()
 
 					if(e_params.header != "")
 					{
-						bool found1 = false;
-						bool found2 = false;
 						QString tmp_head =e_params.header;
 
 						if (tmp_head.contains("()"))
 							tmp_head.chop(2);
 						QString time = srv->time_stamp();
-						found1 = !srv->isNull()&&srv_doc.contains(tmp_head);
-						found2 = !srv2->isNull()&&srv2_doc.contains(tmp_head);
-						////////////////////////////////////////////////
-						//if (found1)
-						//{
-						//	LOGSMODEL::Instance().addProtocol(time + " первый");
-						//	SetEvent(ITCObject::Instance().mainThreadStopExe);
-						//	break;
-						//}
-						//if (found2)
-						//{
-						//	LOGSMODEL::Instance().addProtocol(time + " второй");
-						//	SetEvent(ITCObject::Instance().mainThreadStopExe);
-						//	break;
-						//}
-						////////////////////////////////////////////////
 						
-						if(found1 && found2)
-						{
-							LOGSMODEL::Instance().addProtocol(time + "Директива обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
-							ITCObject::Instance().writeRes(1);
+						Servers tmp_server;
+
+						if(!findDirectiveInServer(tmp_head, "Директива " + e_params.name, tmp_server))
 							break;
-						}
-						if(!found1&&!found2)
-						{
-							LOGSMODEL::Instance().addProtocol(time + QString("Директива %1 не найдена. Проверьте конфигурацию серверов").arg(e_params.name));
-							ITCObject::Instance().writeRes(1);
-							break;
-						}
+
 						if(e_params.logging)
 							LOGSMODEL::Instance().addProtocol(QString("%1Выполняется директива  %2(%3)").arg(time).arg(e_params.name).arg(e_params.showValues.join(",")));
 
-						QVariant alive_res;
 						QVariant res;
-						QAxObject* cur_srv = (found1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
-
+						QAxObject* cur_srv = (tmp_server == SRV1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+					
 						if (cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
 						{
-							slot_obj->server_reconnect((found1) ? SRV1 : SRV2);
-							cur_srv = (found1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+							slot_obj->server_reconnect(tmp_server);
+							cur_srv = (tmp_server == SRV1) ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
 						}
-						res = cur_srv->dynamicCall(e_params.header.toAscii(),e_params.values);
+						res = cur_srv->dynamicCall(e_params.header.toAscii(), e_params.values);
 
 						time = srv->time_stamp();
 						if(e_params.logging)
@@ -435,11 +431,11 @@ void mainExecThread::startEventLoop()
 	CATCH_EXCEPTION("mainExecThread::startEventLoop()");
 }
 
-void mainExecThread::exe(bool unblockGUI)
+void mainExecThread::exe(bool unblockGUI, mth_exe_mode md)
 {
 	try
 	{
-		ITCObject::Instance().getMainExecThread()->setMode(NORMAL);
+		ITCObject::Instance().getMainExecThread()->setMode(md);
 		SetEvent(ITCObject::Instance().mainThreadStartExe);
 		if(unblockGUI)
 		{
@@ -520,6 +516,31 @@ void mainExecThread::signals_srv(Servers srv_num)
 		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
 	}
 	CATCH_EXCEPTION("mainExecThread::signals_srv()");
+}
+
+bool mainExecThread::findDirectiveInServer(const QString& head, const QString& msg_head, Servers& cur_srv)
+{
+	try
+	{
+		bool found1 = !srv->isNull() && srv_doc.contains(head);
+		bool found2 = !srv2->isNull() && srv2_doc.contains(head);
+		if(found1 && found2)
+		{
+			LOGSMODEL::Instance().addProtocol(msg_head +" обнаружена в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
+			ITCObject::Instance().writeRes(1);
+			return false;
+		}
+		if(!found1&&!found2)
+		{
+			LOGSMODEL::Instance().addProtocol(msg_head + " не найдена. Проверьте конфигурацию серверов");
+			ITCObject::Instance().writeRes(1);
+			return false;
+		}
+		cur_srv = found1 ? SRV1 : SRV2;
+		return true;
+	}
+	CATCH_EXCEPTION("mainExecThread::findDirectiveInServer()");
+	return false;
 }
 
 void DialogExecThread::run()
