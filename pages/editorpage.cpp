@@ -8,7 +8,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent, SIGNAL(closeEditorFiles(bool&)),	this, SLOT(closeFiles(bool&)));
-	//connect(parent, SIGNAL(changeEditorExec(bool)),		this, SLOT(changeExecute(bool)));
+
 	ui.setUpDialog(options);
 
 	w_list.push_back(WIDGETS_POS());
@@ -231,10 +231,10 @@ void EditorPage::changeTab()
 	ui.changeTab();
 }
 
-/*void EditorPage::changeExecute(bool enabled)
+void EditorPage::focusToTB()
 {
-	ui.availableExec(enabled);
-}*/
+	ui.setFocusTB();
+}
 
 void EditorPage::blockExe(bool enabled)
 {

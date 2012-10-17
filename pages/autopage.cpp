@@ -9,7 +9,6 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	confirm_msg(true), increment(0), proc_start_date_time(QDateTime::currentDateTime())
 {
 	ui.setUpDialog(options);
-	connect(parent, SIGNAL(updateTree()), this, SLOT(updateTree()));
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
 	w_list.push_back(WIDGETS_POS());

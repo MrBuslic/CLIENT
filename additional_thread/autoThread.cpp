@@ -462,7 +462,9 @@ void AutoExecThread::connectVarsToEngine(QScriptEngine* _engine)
 		{
 			QScriptValue proto = _engine->newObject();
 			proto.setProperty("head", i.value());
+			proto.setProperty("name", i.key());
 			_engine->globalObject().setProperty(i.key(), _engine->newFunction(AutoExecThread::readProperty, proto), QScriptValue::PropertyGetter);
+			_engine->globalObject().setProperty(i.key(), _engine->newFunction(AutoExecThread::writePropertyErrorCatch, proto), QScriptValue::PropertySetter);
 		}
 	
 		//Подключение всех локальных директив к МИИП для использования их в скриптах
@@ -509,8 +511,20 @@ QScriptValue AutoExecThread::readProperty(QScriptContext* ctx, QScriptEngine*eng
 		return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
 	}
 	CATCH_EXCEPTION("AutoExecThread::readProperty()");
-	return 1;
+	return false;
 }
+
+QScriptValue AutoExecThread::writePropertyErrorCatch(QScriptContext* ctx, QScriptEngine*eng)
+{
+	QScriptContextInfo sci(ctx->parentContext());
+	QString msg = QString("Ошибка присвоения значения переменной %1 - только для чтения(строка: %2 символ: %3)")
+					.arg(ctx->callee().property("prototype").property("name").toString())
+					.arg(sci.lineNumber())
+					.arg(sci.columnNumber());
+	LOGSMODEL::Instance().addProtocol(msg);
+	return false;
+}
+
 
 QScriptValue AutoExecThread::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 {

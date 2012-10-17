@@ -76,8 +76,7 @@ ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_p
 {
 	ui.setUpDialog();
 	
-	connect(&LOGSMODEL::Instance(),	   SIGNAL(updateFilesList(QString,QString)),	this, SLOT(appendFileToList(QString,QString/*,QString,QString*/)));
-	connect(parent,					   SIGNAL(updateArchiveList()),					this, SLOT(updateFilesTree()));
+	connect(&LOGSMODEL::Instance(), SIGNAL(updateFilesList(QString, QString)), this, SLOT(appendFileToList(QString, QString)));
 	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);

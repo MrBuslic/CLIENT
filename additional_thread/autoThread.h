@@ -212,6 +212,12 @@ public:
 	*/
 	static QScriptValue readProperty(QScriptContext* ctx, QScriptEngine* eng);
 	/**
+	*	\brief Функция обработки ошибки записи в переменную только для чтения
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*/
+	static QScriptValue writePropertyErrorCatch(QScriptContext* ctx, QScriptEngine* eng);
+	/**
 	*	\brief Оператор вывода в протокол испытаний
 	*	\param ctx - контекст
 	*	\param eng - МИИП

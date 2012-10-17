@@ -7,7 +7,6 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), from_am(false),
 	currentEditCommandFromQueue(-1), alone_command(false)
 {
-	connect(parent, SIGNAL(focusToTree()), this, SLOT(focusToTree()));
 	connect(parent, SIGNAL(fromAMMode()),  this, SLOT(setAmMModeFlag()));
 	installEventFilter(this);
 

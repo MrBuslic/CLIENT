@@ -55,11 +55,12 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 		ui.SetPage(current);
 		switch(cur_page)
 		{
-			case confdlg_ui::DIALOG_PAGE:  emit focusToTree();		 break;
-			case confdlg_ui::AUTO_PAGE:	   emit updateTree();		 break;
-			case confdlg_ui::ARCHIVE_PAGE: emit updateArchiveList(); break;
-			case confdlg_ui::OPTIONS_PAGE: emit updateOptions();	 break;
-
+			
+			case confdlg_ui::DIALOG_PAGE:  ui.pageSlot(confdlg_ui::DIALOG_PAGE, "focusToTree");		  break;
+			case confdlg_ui::AUTO_PAGE:	   ui.pageSlot(confdlg_ui::AUTO_PAGE, "updateTree");		  break;
+			case confdlg_ui::ARCHIVE_PAGE: ui.pageSlot(confdlg_ui::ARCHIVE_PAGE, "updateFilesTree");  break;
+			case confdlg_ui::EDITOR_PAGE:  ui.pageSlot(confdlg_ui::EDITOR_PAGE, "focusToTB");		  break;
+			case confdlg_ui::OPTIONS_PAGE: ui.pageSlot(confdlg_ui::OPTIONS_PAGE, "updateAllOptions"); break;
 		}
 	}
 	CATCH_EXCEPTION("ConfigDialog::changePage()");

@@ -148,6 +148,10 @@ public:
 	{
 		static_cast<T*>(pagesWidget->widget(getPageIndex(page_ind)))->blockExe(enabled);
 	}
+	void pageSlot(pages page_ind, QString slot_name)
+	{
+		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), slot_name.toLocal8Bit());
+	}
 private:
 	///Настройки программы
 	ClientOptions* op;

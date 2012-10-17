@@ -591,7 +591,6 @@ private:
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)
 {
-	connect(parent, SIGNAL(updateOptions()), this, SLOT(updateAllOptions()));
 	connect(this, SIGNAL(hotkeysChanged()), parent, SIGNAL(hotkeysChanged()));
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 

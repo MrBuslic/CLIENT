@@ -106,7 +106,7 @@ public slots:
 	*/
 	void shiftCommands(int old_ind, int new_ind);
 	/**
-	*	\brief Изменения активного состояния дерева модулей
+	*	\brief Переключение активного состояния страницы на дерево модулей
 	*/
 	void focusToTree(){ui.setFocusToTree();}
 	/**

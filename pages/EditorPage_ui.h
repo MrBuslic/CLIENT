@@ -156,6 +156,13 @@ public:
 	 *	\param column - номер символа в строке
 	 */
 	void setCursorErrorLine(int line, int column);
+	/**
+	 *	\brief Выставление активного состояния панели интсрументов
+	 */
+	void setFocusTB()
+	{
+		tab_widget->setFocus();
+	}
 private:
 	///Флаг блокировки исполнения
 	bool block_exe;
