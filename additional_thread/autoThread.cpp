@@ -15,7 +15,6 @@ void AutoExecThread::run()
 		flag = true;
 		debug = false;
 		user_ready = false;
-		returnFromDialog = false;
 		exception_msg = true;
 		server_error = false;
 		user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
@@ -32,7 +31,7 @@ void AutoExecThread::run()
 		fs_map.insert("ВЫВЕСТИ",		AutoExecThread::printText);
 		fs_map.insert("ALT",			AutoExecThread::alternative);
 		fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",	AutoExecThread::textToFile);
-		fs_map.insert("ОЖИДАНИЕ",		AutoExecThread::waitTime);
+		//fs_map.insert("ОЖИДАНИЕ",		AutoExecThread::waitTime);
 		fs_map.insert("ПРОПУСТИТЬ_НПК",	AutoExecThread::skipNPK);
 		fs_map.insert("ПРЕОБРАЗОВАТЬ",	AutoExecThread::convertTime);
 		fs_map.insert("ВОССТАНОВИТЬ",	AutoExecThread::restoreVars);
@@ -294,22 +293,18 @@ QScriptValue AutoExecThread::inInform(QScriptContext* ctx, QScriptEngine*eng)
 }
 
 
-void AutoExecThread::waitUser(HANDLE hHandle, bool to_dialog_mode)
+void AutoExecThread::waitUser(HANDLE hHandle)
 {
 	try
 	{
 		if(!debug)
 			WaitForSingleObject(hHandle, INFINITE);
 		else
-		{
-			bool& flag = to_dialog_mode ? returnFromDialog : user_ready;
 			while(!user_ready)
 			{
 				QCoreApplication::processEvents();
 				Sleep(user_wait_time);
 			}
-			flag = false;
-		}
 	}
 	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
@@ -418,7 +413,7 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
 
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, ExecParams::DM));
-		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM/* true*/);
+		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM);
 		
 		return 0;
 	}
@@ -840,12 +835,10 @@ void AutoExecThread::toAM()
 	{
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
 		ITCObject::Instance().getAutoExecThread().userDialogClosed();
-		//returnFromDialog = true;
 	}
 	else
 		SetEvent(ITCObject::Instance().backToAM);
 
-	
 	
 	if(server_error)
 	{

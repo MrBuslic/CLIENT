@@ -125,7 +125,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 void confdlg_ui::SetPage(QListWidgetItem *current)
 {
 	try
-	{
+	{	
 		int row = contentsWidget->row(current);
 		current->setSelected(true);
 		contentsWidget->setCurrentRow(row);
@@ -234,4 +234,10 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 	}
 	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
 	return OPTIONS_PAGE;
+}
+
+void confdlg_ui::changeLogsVisiable(pages page_ind, bool visiable)
+{
+	if((page_ind == AUTO_PAGE) || (page_ind == DIALOG_PAGE) || (page_ind == EDITOR_PAGE))
+		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), "showLogs", Q_ARG(bool, visiable));
 }

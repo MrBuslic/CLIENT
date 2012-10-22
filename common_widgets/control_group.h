@@ -53,6 +53,8 @@ protected:
 	*/
 	void updateBaseHotKeys();
 private:
+	///Родительский графический элемент
+	QWidget* main_widget;
 	///Настройки программы
 	const ClientOptions* op;
 	///Кнопка запуска/остановки исполнения

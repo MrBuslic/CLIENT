@@ -3,7 +3,7 @@
 #include "../xmlreader/myxmlreader.h"
 
 LogListModel::LogListModel(QObject* parent) : QAbstractListModel(parent), max_row_count(1000), \
-	limit_virtual_rows(100), virtual_rows_count(0), all_strs_count(0), pause(false)
+	limit_virtual_rows(100), virtual_rows_count(0), all_strs_count(0), pause(false), hide_logs(true)
 {
 	 str_list = boost::circular_buffer<QString>(max_row_count);
 	 pause_str_list = boost::circular_buffer<QString>(max_row_count);
@@ -32,7 +32,7 @@ void LogListModel::addStr(QString str)
 	{
 		QString tmp_str(QString("%1 : %2").arg(++all_strs_count).arg(str));
 	
-		if(!pause)
+		if(!pause && !hide_logs)
 			emit layoutAboutToBeChanged();
 
 		str_list.push_back(tmp_str);
@@ -46,7 +46,7 @@ void LogListModel::addStr(QString str)
 			file.open(QIODevice::Append | QIODevice::Text);
 		}
 		
-		if(!pause)
+		if(!pause && !hide_logs)
 			emit layoutChanged();
 	}
 	CATCH_EXCEPTION("LogListModel::addStr()");
@@ -124,9 +124,14 @@ void LogListModel::setPause(bool flag)
 	CATCH_EXCEPTION("LogListModel::setPause()");
 }
 
+void LogListModel::hide(bool _hide)
+{
+	hide_logs = _hide;
+	emit layoutChanged();
+}
 
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false),
-	filters_settings(QCoreApplication::applicationDirPath()+"/filter_settings.ini",QSettings::IniFormat),
+	filters_settings(QCoreApplication::applicationDirPath() + "/filter_settings.ini",QSettings::IniFormat),
 	start_date_time(QDateTime::currentDateTime()), consoleMode(false), ch_filter_name("chosen_filters"),
 	max_prot_rows(std::div((QApplication::desktop()->height() / 1.5), QFontMetrics(instruments::journalFont()).height()).quot)
 {

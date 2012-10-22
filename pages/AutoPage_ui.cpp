@@ -837,3 +837,8 @@ QStandardItem* AutoPage_ui::findInEPTree(const QString& text)
 	CATCH_EXCEPTION("AutoPage_ui::findInEPTree()");
 	return NULL;
 }
+
+void AutoPage_ui::showLogs(bool show)
+{
+	log_w->updateTab(show);
+}

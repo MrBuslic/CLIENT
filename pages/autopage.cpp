@@ -178,7 +178,6 @@ void AutoPage::finishComExec(bool stopped)
 		}
 		else
 		{
-			//update_timer->stop();
 			increment = 0;
 			ui.enableChosenModel();
 			executed = false;
@@ -350,6 +349,7 @@ void AutoPage::clear_btn_clicked()
 	}
 	CATCH_EXCEPTION("AutoPage::clear_btn_clicked()");
 }
+
 void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options)
 {
 	try
@@ -378,6 +378,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 	}
 	CATCH_EXCEPTION("AutoPage::addLogWindowToDebugger()");
 }
+
 void AutoPage::debug_btn_clicked()
 {
 	try
@@ -450,6 +451,7 @@ void AutoPage::check_btn_clicked()
 	}
 	CATCH_EXCEPTION("AutoPage::check_btn_clicked()");
 }
+
 void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
 	try
@@ -463,6 +465,7 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 	}
 	CATCH_EXCEPTION("AutoPage::debuggerFileToEditor()");
 }
+
 void AutoPage::setDebugStatus()
 {
 	try
@@ -535,6 +538,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	}
 	CATCH_EXCEPTION("AutoPage::makeAutoProtocolFile()");
 }
+
 void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 {
 	QString query_str = QString("{datetime: \"%1\", fileName: \"%2\", host: \"%3\", in_path: \"%4\", logfile: \"%5\", dv_status: \"%6\"}")
@@ -608,10 +612,12 @@ void AutoPage::makeChoiceDlg(QString text, QStringList vals)
 {
 	ui.makeChoiceDlg(text, vals);
 }
+
 void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidget* parent, QScriptEngineDebugger& deb, const ClientOptions* op, bool& restart)
 {
 	try
 	{
+		QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, false));
 		if(!fileName.isEmpty())
 		{
 			ITCObject::Instance().getAutoExecThread().setDebug(true);
@@ -667,6 +673,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
 			ITCObject::Instance().getAutoExecThread().setDebug(false);
+			QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, true));
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::debugFile()");
@@ -703,4 +710,9 @@ void AutoPage::returnToPreviousEP()
 void AutoPage::blockExe(bool enabled)
 {
 	cga->blockExeButtons(enabled);
+}
+
+void AutoPage::showLogs(bool show)
+{
+	ui.showLogs(show);
 }

@@ -1,7 +1,8 @@
 #include "control_group.h"
 #include "../logs/logs_model.h"
 
-control_base::control_base(QWidget *parent, const ClientOptions* options, QString _exe_str, QString _stop_str): QGroupBox(parent), op(options), exe_str(_exe_str), stop_str(_stop_str)
+control_base::control_base(QWidget *parent, const ClientOptions* options, QString _exe_str, QString _stop_str)
+	: QGroupBox(parent), op(options), exe_str(_exe_str), stop_str(_stop_str), main_widget(parent)
 {
 	setTitle("Управление");
 	exe_btn = new QPushButton(exe_str);
@@ -16,8 +17,8 @@ control_base::control_base(QWidget *parent, const ClientOptions* options, QStrin
 	clear_btn = new QPushButton("Очистить");
 	clear_btn->setToolTip("Удаление всех директив/ИОК из очереди.");
 
-	connect(exe_btn, SIGNAL(pressed()),   this,	  SLOT(temporaryDisableExeBtn()));
-	connect(exe_btn, SIGNAL(released()),  parent, SLOT(exe_btn_clicked()));
+	//connect(exe_btn, SIGNAL(clicked()),   parent, SLOT(exe_btn_clicked()));
+	connect(exe_btn, SIGNAL(clicked()),   this, SLOT(temporaryDisableExeBtn()));
 	connect(add_btn, SIGNAL(clicked()),   parent, SLOT(add_btn_clicked()));
 	connect(del_btn, SIGNAL(clicked()),   parent, SLOT(del_btn_clicked()));
 	connect(clear_btn, SIGNAL(clicked()), parent, SLOT(clear_btn_clicked()));
@@ -42,6 +43,7 @@ void control_base::changeExeBtnStatus(bool status)
 		exe_btn->setText(status ? stop_str : exe_str);
 		exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
 								   : "Выполнение директив/ИОК из очереди.");
+		exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
 	}
 	CATCH_EXCEPTION("control_base::changeExeBtnStatus()");
 }
@@ -49,14 +51,15 @@ void control_base::changeExeBtnStatus(bool status)
 void control_base::temporaryDisableExeBtn()
 {
 	exe_btn->setEnabled(false);
-	int wait_time = 2000;
+	int wait_time = 250;
 	while(wait_time > 0)
 	{
 		QCoreApplication::processEvents();
-		wait_time -= 50;	
+		wait_time -= 50;
+		Sleep(50);
 	}
 	exe_btn->setEnabled(true);
-	QMetaObject::invokeMethod(exe_btn, "released");
+	QMetaObject::invokeMethod(main_widget, "exe_btn_clicked");
 }
 
 void control_base::blockExeButtons(bool enable)

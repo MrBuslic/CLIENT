@@ -182,6 +182,7 @@ void EditorPage::debug()
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
 
 		ui.enableExecAndDebug();
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 	}
 	CATCH_EXCEPTION("EditorPage::debug()");
 }
@@ -239,4 +240,9 @@ void EditorPage::focusToTB()
 void EditorPage::blockExe(bool enabled)
 {
 	ui.availableExec(enabled);
+}
+
+void EditorPage::showLogs(bool show)
+{
+	ui.showLogs(show);
 }

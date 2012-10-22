@@ -108,6 +108,12 @@ public:
 	*	\param _pause - флаг паузы(true - установить паузу, false - снять паузу)
 	*/
 	void setPause(bool _pause);
+	/**
+	*	\brief Скрывает/отображение сообщений
+	*	Скрывает когда вкладка не активна.
+	*	\param hide_logs - флаг отображения сообщений(true - сообщения не отображаются, false - отображаются)
+	*/
+	void hideLogs(bool hide_logs = true);
 private:
 	///Модель со списком сообщений
 	LogListModel* sourceModel;
@@ -178,6 +184,8 @@ public:
 	*/
 	void makeFilterTree();
 private:
+	///Родительский графический элемент
+	QWidget* main_widget;
 	///Связь с окном управления списком сообщений
 	friend class LogWindow;
 	///Свойства элементов модели фильтров(IncludeRole - внутренний путь, PrevCheckStateRole - предыдущее состояние: влючающий, исключающий)
@@ -356,6 +364,7 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	int prev_tb_ind;
 	///Флаг текущего состояния отображдения сообщений
 	bool pause;
 	///Настройки программы
@@ -371,6 +380,8 @@ private:
 	///Клавиша быстрой смены типа сообщений
 	QShortcut* sc_change_log_type;
 public slots:
+	void setCurrentTab(int tb_ind);
+	void updateTab(bool show_logs);
 	/**
 	*	\brief Смена типа отображаемых сообщений(журнал/протокол)
 	*/

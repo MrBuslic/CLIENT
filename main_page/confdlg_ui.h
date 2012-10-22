@@ -148,10 +148,16 @@ public:
 	{
 		static_cast<T*>(pagesWidget->widget(getPageIndex(page_ind)))->blockExe(enabled);
 	}
+	/**
+	 *	\brief Вызов функции страницы режима
+	 *	\param page_ind - страница режима
+	 *	\param slot_name - имя функции
+	 */
 	void pageSlot(pages page_ind, QString slot_name)
 	{
 		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), slot_name.toLocal8Bit());
 	}
+	void changeLogsVisiable(pages page_ind, bool visiable = true);
 private:
 	///Настройки программы
 	ClientOptions* op;

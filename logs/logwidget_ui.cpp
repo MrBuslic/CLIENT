@@ -135,8 +135,13 @@ void LogView::saveLogs()
 	CATCH_EXCEPTION("LogWindow::saveLogs()");
 }
 
+void LogView::hideLogs(bool hide_logs)
+{
+	sourceModel->hide(hide_logs);
+}
+
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pause(false), op(options)
+LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0)
 {
 	setToolTip("Панель управления списком сообщений.");
 	setAttribute(Qt::WA_DeleteOnClose);
@@ -154,9 +159,9 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 	tb = new QTabWidget();
 	tb->setFont(instruments::mainFont());
 	tb->setToolTip("Смена режима вывода сообщений.");
-	tb->addTab(new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
-	tb->addTab(new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
-	tb->widget(1)->hide();
+	tb->insertTab(0, new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
+	tb->insertTab(1, new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
+	LOGSMODEL::Instance().getProtocolsModel()->hide(true);
 
 	QGroupBox* grb = new QGroupBox();
 
@@ -180,6 +185,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 	connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
 	
 	sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
+	connect(tb, SIGNAL(currentChanged(int)), this, SLOT(setCurrentTab(int)));
 	updateHotKeys();
 }
 
@@ -203,7 +209,6 @@ void LogWindow::makeInteraction(Log_Widget* l_widget)
 	CATCH_EXCEPTION("LogWindow::makeInteraction()");
 }
 
-
 void LogWindow::save()
 {
 	try
@@ -213,13 +218,32 @@ void LogWindow::save()
 	CATCH_EXCEPTION("LogWindow::save()");
 }
 
-void LogWindow::changeTab()
+void LogWindow::setCurrentTab(int tb_ind)
 {
 	try
 	{
-		tb->currentWidget()->hide();
-		tb->setCurrentIndex(!tb->currentIndex());
-		tb->currentWidget()->show();
+		static_cast<LogView*>(tb->widget(tb_ind))->hideLogs(false);
+		static_cast<LogView*>(tb->widget(prev_tb_ind))->hideLogs(true);
+		prev_tb_ind = tb_ind;
+	}
+	CATCH_EXCEPTION("LogWindow::setCurrentTab()");
+}
+
+void LogWindow::updateTab(bool show_logs)
+{
+	try
+	{
+		static_cast<LogView*>(tb->currentWidget())->hideLogs(!show_logs);
+	}
+	CATCH_EXCEPTION("LogWindow::updateTab()");
+}
+
+void LogWindow::changeTab()
+{
+	try
+	{	
+		int cur_tb = (prev_tb_ind == (tb->count() - 1)) ? 0 : prev_tb_ind + 1;
+		tb->setCurrentIndex(cur_tb);
 	}
 	CATCH_EXCEPTION("LogWindow::changeTab()");
 }

@@ -662,3 +662,8 @@ void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
 {
 	log_w->makeInteraction(l_widget);
 }
+
+void DialogPage_ui::showLogs(bool show)
+{
+	log_w->updateTab(show);
+}

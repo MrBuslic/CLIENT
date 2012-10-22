@@ -236,7 +236,16 @@ int main(int argc, char *argv[])
 	{
 		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(boost::diagnostic_information(exp).c_str()));
 	}
-	CATCH_EXCEPTION("main()");
+	catch(std::exception exp) 
+	{ 
+		LOGSMODEL::Instance().clientCatcherError(QString("main() %1").arg(exp.what()));
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().showError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
+		throw;
+	}
+	
 	////////////////////////////////////////////////////////////
 	return -1;
 }

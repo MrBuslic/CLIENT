@@ -792,3 +792,8 @@ void EditorPage_ui::changeTab()
 		tab_widget->setCurrentIndex((prev_ind == (tabs_count - 1)) ? 0 : prev_ind + 1);
 	}
 }
+
+void EditorPage_ui::showLogs(bool show)
+{
+	log_w->updateTab(show);
+}

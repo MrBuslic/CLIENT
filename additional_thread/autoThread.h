@@ -458,11 +458,8 @@ private:
 	/**
 	*	\brief Ожидание пользователя
 	*	\param hHandle - дескриптор события
-	*	\param to_dialog_mode - флаг возвращения в диалоговый режим
 	*/
-	void waitUser(HANDLE hHandle, bool to_dialog_mode = false);
-	///Флаг необходимости возврата из диалогового режима
-	bool returnFromDialog;
+	void waitUser(HANDLE hHandle);
 	///Флаг завершения ввода данных оператором
 	bool user_ready;
 	///Уровень вложенности

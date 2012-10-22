@@ -25,10 +25,8 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
 	}
 	ITCObject::Instance().getModulesStatus();
+	ui.changeLogsVisiable(confdlg_ui::AUTO_PAGE, true);
 }
-/*ConfigDialog::~ConfigDialog()
-{
-}*/
 
 void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previous)
 {
@@ -36,6 +34,7 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 	{
 		if (!current)
 			current = previous;
+		int prev_page = (previous) ? previous->data(Qt::UserRole).toInt() : confdlg_ui::AUTO_PAGE;
 		int cur_page = current->data(Qt::UserRole).toInt();
 		if(cur_page == confdlg_ui::ARCHIVE_PAGE)
 		{
@@ -51,8 +50,12 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 			}
 			disconnect(&login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
 		}
-
 		ui.SetPage(current);
+		if(current != previous)
+		{
+			ui.changeLogsVisiable(confdlg_ui::pages(prev_page), false);
+			ui.changeLogsVisiable(confdlg_ui::pages(cur_page), true);
+		}
 		switch(cur_page)
 		{
 			
@@ -70,7 +73,6 @@ void ConfigDialog::changeMode(int exe_mode)
 {
 	try
 	{
-		QString text;
 		ExecParams::threadMode prev_mode = ITCObject::Instance().getCurrentThreadMode();
 		ITCObject::Instance().setCurrentThreadMode(static_cast<ExecParams::threadMode>(exe_mode));
 		switch(exe_mode)
@@ -81,6 +83,7 @@ void ConfigDialog::changeMode(int exe_mode)
 				emit fromAMMode();
 				instruments::changeModeMsg("Переход в диалоговый режим");
 				ui.goToPage(confdlg_ui::DIALOG_PAGE);
+				ui.blockPageExe<AutoPage>(confdlg_ui::DIALOG_PAGE, true);
 				(prev_mode == ExecParams::AM) ? ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, false) 
 											  :	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, false);
 			}

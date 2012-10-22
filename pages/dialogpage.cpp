@@ -552,3 +552,8 @@ void DialogPage::blockExe(bool enabled)
 {
 	cg->blockExeButtons(enabled);
 }
+
+void DialogPage::showLogs(bool show)
+{
+	ui.showLogs(show);
+}
