@@ -76,6 +76,15 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
 
+void DataStructure::clearDeviceStatus(QString device)
+{
+	try
+	{
+		MKPASTATE::Instance().ClearModuleState(device);
+	}
+	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
+}
+
 void DataStructure::writeRes(QVariant _serverResult)
 {
 	try

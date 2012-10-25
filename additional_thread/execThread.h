@@ -418,6 +418,12 @@ public slots:
 	 *  \param time - временная метка
 	 */
 	void changeDeviceStatus(QString device, QString Msg,QString time);
+	 /**
+	 *	\brief Очистка состояния устройства
+	 *
+	 *	\param device - идентификатор устройства
+	 */
+	void clearDeviceStatus(QString device);
 		/**
 	 *	\brief Перехватывает сигнал о недоступности монитора. 
 	 *

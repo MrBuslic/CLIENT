@@ -8,11 +8,9 @@ void MKPA_state::defaultData()
 		SetModuleState("БКУПИ"	  , "НЕ ОПРЕДЕЛЕНО");
 		SetModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
 		SetModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("АСН-Е"	  , "СОЕД. РАЗОРВАНО");
+		SetModuleState("КПА АСН-Е"	  , "СОЕД. РАЗОРВАНО");
 		SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("КПРМ"	  , "НЕ ОПРЕДЕЛЕНО");
-	
-		reset();
+		SetModuleState("КПА МБК07"	  , "НЕ ОПРЕДЕЛЕНО");
 	}
 	CATCH_EXCEPTION("MKPA_state::defaultData()");
 }
@@ -53,6 +51,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 		{
 			QStandardItem* status_item = new QStandardItem(status);
 			status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+			status_item->setToolTip(status);
 			parent->setChild(rows, 1, status_item);
 		}
 		else
@@ -60,6 +59,26 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 	}
 	CATCH_EXCEPTION("MKPA_state::addDevice()");
 }
+void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
+{
+	try
+	{
+		QString tmp_str = keys_list.takeFirst();
+		QStandardItem* tmp_item = findChild(parent,tmp_str);
+		int rows = parent->rowCount();
+
+		if((keys_list.count() == 0) && (tmp_item != NULL))
+			return parent->child(tmp_item->row(), 0)->removeRows(0, rows);
+
+		if(tmp_item == NULL)
+			return;
+
+		if(!keys_list.isEmpty())
+			clearDevice(tmp_item, keys_list);
+	}
+	CATCH_EXCEPTION("MKPA_state::clearDevice()");
+}
+
 QString MKPA_state::getStates()
 {
 	try
@@ -98,4 +117,13 @@ void MKPA_state::SetModuleState(const QString& device, const QString& state)
 		reset();
 	}
 	CATCH_EXCEPTION("MKPA_state::SetModuleState()");
+}
+void MKPA_state::ClearModuleState(const QString& device)
+{
+	try
+	{
+		clearDevice(invisibleRootItem(), device.split("/"));
+		reset();
+	}
+	CATCH_EXCEPTION("MKPA_state::ClearModuleState()");
 }

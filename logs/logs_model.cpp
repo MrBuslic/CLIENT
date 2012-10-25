@@ -1,4 +1,5 @@
 #include "logs_model.h"
+#include "../additional_thread/execThread.h"
 #include "../MKPA_state.h"
 #include "../xmlreader/myxmlreader.h"
 
@@ -146,6 +147,14 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 		makeDefaultFilterSettings(filters_settings);
 
 	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
+
+	dev_names.insert(2, "МБК02");
+	dev_names.insert(3, "АСН-Е");
+	dev_names.insert(4, "МБК04");
+	dev_names.insert(5, "БЭЧ-Е");
+	dev_names.insert(6, "14Р733");
+	dev_names.insert(7, "МБК07М");
+	dev_names.insert(9, "БУП-Е");
 };
 
 Logs_Model::~Logs_Model()
@@ -259,7 +268,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.count() == 5)
+				if(tmp_vals.count() == 6)
 				{
 					tmp_str += tmp_vals[1].toString();
 					
@@ -268,13 +277,42 @@ void Logs_Model::addLogList(QVariantList message_list)
 					if(tmp_vals[4].canConvert<QVariantList>())
 					{
 						QVariantList tmp_words_list = tmp_vals[4].toList();
-
+						int n = 0;
+						QString tmp_dev_name = "";
+						QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
+						if (dev_itr != dev_names.end())
+						{
+							tmp_dev_name = dev_itr.value();
+							if ((addr == 2) && (sub_addr == 17))
+								tmp_dev_name = "14Р732";
+							if ((addr == 4) && (sub_addr == 17))
+								tmp_dev_name = "ЛКА-05";
+							ITCObject::Instance().clearDeviceStatus(QString("%1").arg(tmp_dev_name));
+						}
 						for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
 						{
 							int word = tmp_words_list[i].toInt();
-							QString decode_str = tmp_vals[0].toBool() ? decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name) : "";
-							tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper()
-										: QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str);
+							QString decode_str = "";
+							if (tmp_vals[0].toBool())
+							{
+								decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name);
+								if (!decode_str.isEmpty())
+								{
+									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
+									if (tmp_dev_name != "")
+									{
+										QString status_decode_str = decodeSrvWord(addr, sub_addr, i, word, true, false);
+										if (!status_decode_str.isEmpty())
+										{
+											status_decode_str.remove("\t");
+											QStringList tmp_st_list = status_decode_str.split(";\n", QString::SkipEmptyParts);
+											for (int j = 0;j<tmp_st_list.count(); j++, n++)
+												ITCObject::Instance().changeDeviceStatus(QString("%1/%2").arg(tmp_dev_name).arg(n+1), tmp_st_list[j], tmp_vals[5].toString());
+										}
+									}
+								}
+							}
+							tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper() : "";
 						}
 					}
 				}

@@ -52,13 +52,18 @@ public:
 	 */
 	void defaultData();
 	/**
-	*	\brief Запись данных о результатах тестирования модуля
+	*	\brief Запись данных о состоянии модуля
 	*
-	*	После получения сообщения от сервера, модель заполняется результатами тестирования. 
 	*	\param device - идентификатор устройства
-	*	\param state - текстовое сообщение о результате тестирования
+	*	\param state - текстовое сообщение
 	*/
     void SetModuleState(const QString& device, const QString& state);
+	/**
+	*	\brief Очистка данных о состоянии модуля
+	*
+	*	\param device - идентификатор устройства
+	*/
+	void ClearModuleState(const QString& device);
 	/**
 	*	\brief Выдает строку с состояниями устройств
 	*	\return Cтроку с состояниями устройств
@@ -75,6 +80,13 @@ private:
 	*	\param status - состояние устройства
 	*/
     void addDevice(QStandardItem* parent, QStringList keys_list, QString status);
+	/**
+	*	\brief Очищает статус устройства
+	*   По списку имен определяет элемент в дереве и иерархически из списка добавляет элементы в дерево
+	*	\param parent - элемент дерева устройств
+	*	\param keys_list - иерархический список имен устройств
+	*/
+	void clearDevice(QStandardItem* parent, QStringList keys_list);
 	/**
 	*	\brief Ищет элемент в дереве устройств
 	*	\param parent - корневой элемент поиска

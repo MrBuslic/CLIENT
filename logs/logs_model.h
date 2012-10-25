@@ -434,6 +434,8 @@ private:
 	QTimer timer;
 	///Настройки режима фильтрации
 	QSettings filters_settings;
+	///Список соответствий имен устройств на шине МКО их адресам
+	QMap<int,QString> dev_names;
 signals:
 	/**
 	 *	\brief Сигнал о добавлении нового фильтра
