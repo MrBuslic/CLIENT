@@ -15,7 +15,6 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	cg = new control_group(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
 
-
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = cg;
 	Loki::Field<1>(w_list.back()) = 1;
@@ -131,10 +130,10 @@ void DialogPage::finishComExec()
 			ui.enableChosenModel();
 
 		executed = false;
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 		cg->changeButtonsStatus(true);
 		if(from_am)
-			emit retBtnStatus(true);
+			cg->enableRetBtn(true);
 	}
 	CATCH_EXCEPTION("DialogPage::finishComExec()");
 }
@@ -144,7 +143,8 @@ void DialogPage::exe_btn_clicked()
 	try
 	{
 		if(from_am)
-			emit retBtnStatus(false);
+			cg->enableRetBtn(false);
+
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
@@ -153,14 +153,14 @@ void DialogPage::exe_btn_clicked()
 
 		if(!executed && (checked_rows.count() > 0))
 		{
-			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			exe_timer->stop();
 			update_timer->stop();
-			LOGSMODEL::Instance().addProtocol("Выполнение директивы было прервано.");
+			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readStructure().name));
 			ui.setCommandEnable(ec_ind);
 			cg->changeButtonsStatus(true);
 			if(from_am)
-				emit retBtnStatus(true);
+				cg->enableRetBtn(true);
 			return;
 		}
 		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
@@ -204,7 +204,7 @@ void DialogPage::exe_btn_clicked()
 				cg->changeButtonsStatus(false);
 				ui.disableCommandTimeDelay(ec_ind);
 				update_timer->start(1000);
-				static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+				static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 				exe_timer->start(commandQueue.at(ec_ind)->time_delay);
 			}
 			else
@@ -225,7 +225,7 @@ void DialogPage::exe_btn_clicked()
 					command.values = tmp_list;
 					command.show_values = ui.getCommandShowValues();
 					command.time_delay = 0;
-					static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+					static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 					executionCommand(&command);
 				}
 				else
@@ -241,7 +241,7 @@ void DialogPage::exe_btn_clicked()
 		{
 			ui.disableCommandTimeDelay(currentEditCommandFromQueue);
 			cg->changeButtonsStatus(false);
-			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 			executionCommand(commandQueue[currentEditCommandFromQueue]);
 		}
 	}
@@ -415,10 +415,10 @@ void DialogPage::return_btn_clicked()
 {
 	try
 	{
-		ITCObject::Instance().getAutoExecThread().toAM();
-
 		from_am = false;
-		emit retBtnStatus(false);
+		cg->enableRetBtn(false);
+		blockExe(true);
+		ITCObject::Instance().getAutoExecThread().toAM();
 	}
 	CATCH_EXCEPTION("DialogPage::return_btn_clicked()");
 }
@@ -548,9 +548,15 @@ int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
 }
 
-void DialogPage::blockExe(bool enabled)
+void DialogPage::setAmMModeFlag()
 {
-	cg->blockExeButtons(enabled);
+	from_am = true;
+	cg->enableRetBtn(true);
+}
+
+void DialogPage::blockExe(bool block)
+{
+	cg->blockExeButtons(block);
 }
 
 void DialogPage::showLogs(bool show)

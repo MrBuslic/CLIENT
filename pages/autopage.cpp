@@ -86,17 +86,13 @@ void AutoPage::startExeProcess()
 {
 	try
 	{
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 		ui.setVisibleEPTree(true);
-		
-		cga->setDebugEnabled(false);
 
 		ui.disableProcessTimeDelay(ec_ind);
 		
 		ITCObject::Instance().setFilePath("");
-	
-		cga->changeExeBtnStatus(true);
 		update_timer->start(1000);
 
 		exe_timer->start(processQueue.at(0)->time_delay);
@@ -153,7 +149,7 @@ void AutoPage::finishComExec(bool stopped)
 
 		if(processQueue.isEmpty() || !executed)
 		{
-			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			return ui.saveRecentList();
 		}
 		int m = processQueue.count();
@@ -181,8 +177,8 @@ void AutoPage::finishComExec(bool stopped)
 			increment = 0;
 			ui.enableChosenModel();
 			executed = false;
-			cga->changeExeBtnStatus(false);
-			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+			//cga->changeExeBtnStatus(false);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			ui.saveRecentList();
 		}
 	}
@@ -205,7 +201,7 @@ void AutoPage::exe_btn_clicked()
 
 		if(!executed)
 		{
-			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
 			ui.closeUserDialogs();
 			exe_timer->stop();
@@ -213,7 +209,7 @@ void AutoPage::exe_btn_clicked()
 			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 			exeTimeChanged(ec_ind);
 			ui.setProcessEnable(ec_ind);
-			cga->changeExeBtnStatus(false);
+			//cga->changeExeBtnStatus(false);
 			return;
 		}
 
@@ -383,11 +379,10 @@ void AutoPage::debug_btn_clicked()
 {
 	try
 	{
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-		cga->setQueueOptionsButtonsStatus(false);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
 	
 		if(int_list.count() > 0)
@@ -406,9 +401,8 @@ void AutoPage::debug_btn_clicked()
 				makeAutoProtocolFile(fileName);
 			}
 		}
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		ITCObject::Instance().getAutoExecThread().setDebug(false);
-		cga->setQueueOptionsButtonsStatus(true);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 	}
 	CATCH_EXCEPTION("AutoPage::debug_btn_clicked()");
 }
@@ -707,9 +701,9 @@ void AutoPage::returnToPreviousEP()
 	CATCH_EXCEPTION("AutoPage::returnToPreviousEP()");
 }
 
-void AutoPage::blockExe(bool enabled)
+void AutoPage::blockExe(bool blocked)
 {
-	cga->blockExeButtons(enabled);
+	cga->blockExeButtons(blocked);
 }
 
 void AutoPage::showLogs(bool show)

@@ -6,6 +6,7 @@ EditorPage_ui::EditorPage_ui(QWidget* host)
 	: host_widget(host), cur_editor(-1), previous_exec_state(false), previous_stop_state(false), block_exe(false)
 {
 }
+
 void EditorPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
@@ -20,28 +21,38 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	errorList->setMinimumHeight(100);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
+
+	QGroupBox* gb = new QGroupBox();
+	QVBoxLayout* gb_lay = new QVBoxLayout(gb);
+	gb_lay->setSpacing(0);
+	gb_lay->setMargin(0);
+	gb_lay->addWidget(errorList);
+
+	tbr = new QTabBar;
+	tbr->addTab("Список ошибок");
+	tbr->addTab("Окно сообщений");
+
+	tab_widget = new QTabWidget;
+    tab_widget->setTabsClosable(true);
 	
 	QWidget	*centralWidget = new QWidget();
-
-    QGridLayout *gridLayout = new QGridLayout(centralWidget);
-
-    tab_widget = new QTabWidget;
-    tab_widget->setTabsClosable(true);
-    gridLayout->addWidget(tab_widget, 0, 0, 2, 1);
-
-    gridLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding), 1, 1, 1, 1);
+    QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
+	v_lay->setMargin(0);
+   	v_lay->addWidget(tab_widget);
+	v_lay->addWidget(tbr, 0, Qt::AlignLeft | Qt::AlignBottom);
 
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
 	
-	QDockWidget* error_dock = new QDockWidget(main);
+	error_dock = new QDockWidget(main);
 	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
 	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	error_dock->setWidget(errorList);
-	error_dock->setWindowTitle("Список ошибок");
+	error_dock->setWidget(gb);
+	error_dock->setTitleBarWidget(new QWidget());
+	error_dock->titleBarWidget()->close();
 
 	QWidget* log_main_widg = new QWidget();
-
+	
 	log_w = new LogWindow(options);
 	log_w->setShortcutContext(Qt::WidgetShortcut);
 
@@ -52,12 +63,15 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	h_layout->addWidget(log_w);
 	h_layout->addWidget(l_widget, 0, Qt::AlignRight);
 
-	MyDockWidget* log_dock = new MyDockWidget(log_main_widg);
+	log_dock = new MyDockWidget(log_main_widg);
+	log_dock->setTitleBarWidget(new QWidget());
+	log_dock->titleBarWidget()->close();
 
 	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
 	main->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
-	main->tabifyDockWidget(error_dock, log_dock);
-	error_dock->raise();
+
+	log_dock->hide();
+
 
 	v_layout->addWidget(main);
 
@@ -101,6 +115,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
 	QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
+	QObject::connect(tbr, SIGNAL(currentChanged(int)), host_widget, SLOT(changeLogTB(int)));
 }
 
 
@@ -479,6 +494,7 @@ void EditorPage_ui::create_editor()
 	}
 	CATCH_EXCEPTION("EditorPage_ui::create_editor()");
 }
+
 QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {
 	try
@@ -488,6 +504,7 @@ QString EditorPage_ui::formDisplayFile(const QString &fileName)
 	CATCH_EXCEPTION("EditorPage_ui::formDisplayFile()");
 	return "";
 }
+
 void EditorPage_ui::newFile()
 {
 	try
@@ -531,6 +548,7 @@ bool EditorPage_ui::closeTab(int index)
 	CATCH_EXCEPTION("EditorPage_ui::closeTab()");
 	return false;
 }
+
 bool EditorPage_ui::save()
 {
 	try
@@ -559,6 +577,7 @@ bool EditorPage_ui::saveAs()
 	CATCH_EXCEPTION("EditorPage_ui::saveAs()");
 	return false;
 }
+
 void EditorPage_ui::makeErrorList()
 {
 	try
@@ -587,12 +606,14 @@ void EditorPage_ui::makeErrorList()
 	}
 	CATCH_EXCEPTION("EditorPage_ui::makeErrorList()");
 }
+
 void EditorPage_ui::tabChanged(int index)
 {
 	cur_editor = index;
 	makeErrorList();
 	
 }
+
 void EditorPage_ui::setCursorErrorLine(int line, int column)
 {
 	try
@@ -602,6 +623,7 @@ void EditorPage_ui::setCursorErrorLine(int line, int column)
 	}
 	CATCH_EXCEPTION("EditorPage_ui::setCursorErrorLine()");
 }
+
 void EditorPage_ui::setConnectsToEditor()
 {
 	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),				 host_widget,		SLOT(documentWasModified()));
@@ -611,6 +633,7 @@ void EditorPage_ui::setConnectsToEditor()
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 copyAct,			SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()), host_widget,		SLOT(make_function_desc()));
 }
+
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
 	try
@@ -620,6 +643,7 @@ QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 	CATCH_EXCEPTION("EditorPage_ui::getCurrentTextEditor()");
 	return 0;
 }
+
 QString EditorPage_ui::getCurrentFileName()
 {
 	try
@@ -643,6 +667,7 @@ bool EditorPage_ui::setCurrentEditor(int i)
 	CATCH_EXCEPTION("EditorPage_ui::getCurrentFileName()");
 	return false;
 }
+
 bool EditorPage_ui::doFind(QString text,bool from_start)
 {
 	try
@@ -682,6 +707,7 @@ void EditorPage_ui::findText()
 	}
 	CATCH_EXCEPTION("EditorPage_ui::findText()");
 }
+
 void EditorPage_ui::replaceText()
 {
 	try
@@ -706,6 +732,7 @@ void EditorPage_ui::replaceText()
 	}
 	CATCH_EXCEPTION("EditorPage_ui::replaceText()");
 }
+
 void EditorPage_ui::replaceAll()
 {
 	try
@@ -761,6 +788,7 @@ void EditorPage_ui::execute()
 	}
 	CATCH_EXCEPTION("EditorPage_ui::execute()");
 }
+
 void EditorPage_ui::stop()
 {
 	try
@@ -795,5 +823,23 @@ void EditorPage_ui::changeTab()
 
 void EditorPage_ui::showLogs(bool show)
 {
-	log_w->updateTab(show);
+	if(log_dock->isVisible())
+		log_w->updateTab(show);
+}
+
+void EditorPage_ui::logTabChanged(int index)
+{
+	if(index)
+	{
+		log_dock->show();
+		log_w->setFocus();
+		log_w->updateTab(true);
+		error_dock->hide();
+	}
+	else
+	{
+		log_w->updateTab(false);
+		log_dock->hide();
+		error_dock->show();
+	}
 }

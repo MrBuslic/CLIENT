@@ -319,10 +319,7 @@ public slots:
 	 *	Появляется в случае возникновения серьезных ошибок во время работы программы
 	 *	\param err_msg - ссылка на данные
 	 */
-	void showError(QString err_msg)
-	{
-		QMessageBox::critical(0, "В программе возникла ошибка", QString("%1.\nОбратитесь к разработчику!").arg(err_msg));
-	}
+	void showError(QString err_msg);
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные

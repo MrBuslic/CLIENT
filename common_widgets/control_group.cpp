@@ -62,9 +62,9 @@ void control_base::temporaryDisableExeBtn()
 	QMetaObject::invokeMethod(main_widget, "exe_btn_clicked");
 }
 
-void control_base::blockExeButtons(bool enable)
+void control_base::blockExeButtons(bool block)
 {
-	exe_btn->setEnabled(enable);
+	exe_btn->setDisabled(block);
 }
 
 control_group::control_group(QWidget *parent, const ClientOptions* options): control_base(parent,options,"ВЫПОЛНИТЬ","ОСТАНОВИТЬ"), op(options)
@@ -93,10 +93,9 @@ control_group::control_group(QWidget *parent, const ClientOptions* options): con
 	
 	updateHotKeys();
  
-	connect(save_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(save_btn_clicked()));
-	connect(load_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(load_btn_clicked()));
-	connect(return_btn,		  SIGNAL(clicked()),		  parent,	  SLOT(return_btn_clicked()));
-	connect(parent->parent(), SIGNAL(retBtnStatus(bool)), return_btn, SLOT(setEnabled(bool)));
+	connect(save_btn,	SIGNAL(clicked()),		    parent,	  SLOT(save_btn_clicked()));
+	connect(load_btn,	SIGNAL(clicked()),		    parent,	  SLOT(load_btn_clicked()));
+	connect(return_btn, SIGNAL(clicked()),		    parent,	  SLOT(return_btn_clicked()));
 }	
 
 void control_group::updateHotKeys()
@@ -120,6 +119,12 @@ void control_group::changeButtonsStatus(bool status)
 	}
 	CATCH_EXCEPTION("control_group::changeButtonsStatus()");
 }
+
+void control_group::enableRetBtn(bool enabled)
+{
+	return_btn->setEnabled(enabled);
+}
+
 
 control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* options): control_base(parent, options, "ЗАПУСК","СТОП"), op(options)
 {
@@ -149,16 +154,10 @@ control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* opt
 
 	updateHotKeys();
 
-	connect(parent,	   SIGNAL(debugStatusChanged(bool)),		   this,   SLOT(setDebugEnabled(bool)));
-	connect(parent,	   SIGNAL(chgQueueOptionsButtonsStatus(bool)), this,   SLOT(setQueueOptionsButtonsStatus(bool)));
-	connect(debug_btn, SIGNAL(clicked()),						   parent, SLOT(debug_btn_clicked()));
-	connect(check_btn, SIGNAL(clicked()),						   parent, SLOT(check_btn_clicked()));
+	connect(debug_btn, SIGNAL(clicked()), parent, SLOT(debug_btn_clicked()));
+	connect(check_btn, SIGNAL(clicked()), parent, SLOT(check_btn_clicked()));
 }
-void control_group_auto::setQueueOptionsButtonsStatus(bool enable)
-{
-	get_exe_btn()->setEnabled(enable);
-	debug_btn->setEnabled(enable);
-}
+
 void control_group_auto::setDebugEnabled(bool enable)
 {
 	debug_btn->setEnabled(enable);
@@ -175,8 +174,8 @@ void control_group_auto::updateHotKeys()
 	CATCH_EXCEPTION("control_group_auto::updateHotKeys()");
 }
 
-void control_group_auto::blockExeButtons(bool enable)
+void control_group_auto::blockExeButtons(bool blocked)
 {
-	get_exe_btn()->setEnabled(enable);
-	debug_btn->setEnabled(enable);
+	get_exe_btn()->setDisabled(blocked);
+	debug_btn->setDisabled(blocked);
 }

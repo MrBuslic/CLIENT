@@ -141,12 +141,12 @@ public:
 	/**
 	 *	\brief Блокирование кнопок исполнения страницы режима
 	 *	\param page_ind - страница режима
-	 *	\param enabled - флаг блокировки страницы режима(true - заблокирован запуск исполнения, false - разблокирован)
+	 *	\param block - флаг блокировки страницы режима(true - заблокирован запуск исполнения, false - разблокирован)
 	 */
 	template <class T>
-	void blockPageExe(pages page_ind, bool enabled)
+	void blockPageExe(pages page_ind, bool blocked)
 	{
-		static_cast<T*>(pagesWidget->widget(getPageIndex(page_ind)))->blockExe(enabled);
+		static_cast<T*>(pagesWidget->widget(getPageIndex(page_ind)))->blockExe(blocked);
 	}
 	/**
 	 *	\brief Вызов функции страницы режима
@@ -157,6 +157,11 @@ public:
 	{
 		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), slot_name.toLocal8Bit());
 	}
+	/**
+	 *	\brief Смена состояния отображения текущих сообщений
+	 *	\param page_ind - страница режима
+	 *	\param visiable - флаг состояния отображения
+	 */
 	void changeLogsVisiable(pages page_ind, bool visiable = true);
 private:
 	///Настройки программы

@@ -90,22 +90,6 @@ private:
 	 *	\param in_path - внутренний путь
 	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
-signals:
-	/**
-	*	\brief Сигнал вкл/выкл кнопки "Отладить"
-	*	\param status - флаг включения
-	*/
-	void debugStatusChanged(bool status);
-	/**
-	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
-	*/
-	void changeExeBtnStatus(bool status);
-	/**
-	*	\brief Сигнал изменения статуса кнопок исполнения и отладки
-	*	Во время отладки кнопки блокируются.
-	*	\param status - флаг включения
-	*/
-	void chgQueueOptionsButtonsStatus(bool status);
 public slots:
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
@@ -115,9 +99,9 @@ public slots:
 	void showLogs(bool show);
 	/**
 	*	\brief Блокирование запуска исполнения(отладки)
-	*	\param enabled - флаг блокировки исполнения(отладки)
+	*	\param blocked - флаг блокировки исполнения(отладки)
 	*/
-	void blockExe(bool enabled);
+	void blockExe(bool blocked);
 	/**
 	*	\brief Выделение процесса как текущего в дереве отображения процессов исполнения
 	*	Если процесс отсутствует, то он добавляется в дереве как подпроцесс и выделяется как текущий

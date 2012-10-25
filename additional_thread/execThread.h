@@ -243,9 +243,12 @@ public:
 	/**
 	 *	\brief Выгрузка директивы. 
 	 *	Необходимо для обмена данными между потоками исполнения директив
-	 *	\param exe_params - параметры исполнения директивы
+	 *	\return exe_params - параметры исполнения директивы
 	 */
-	void readStructure(ExecParams& exe_params);
+	ExecParams readStructure() const
+	{
+		return e_params;
+	}
 	/**
 	 *	\brief Задание полного имени командного файла
  	 *	\param _filePath - полное имя командного файла
@@ -369,7 +372,7 @@ public:
 	 *	\brief Выдает текущий режим исполнения
 	 *	\return Режим исполнения
 	 */
-	ExecParams::threadMode getCurrentThreadMode()
+	ExecParams::threadMode getCurrentThreadMode() const
 	{
 		return cur_th_mode;
 	}

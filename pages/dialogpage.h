@@ -66,22 +66,6 @@ private:
 	*	\return Текущей номер директивы в очереди
 	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
-signals:
-	/**
-	*	\brief Сигнал вкл/выкл кнопок "Сохранить", "Загрузить"
-	*	\param status - флаг включения
-	*/
-	void changeButtonsStatus(bool status);
-	/**
-	*	\brief Сигнал вкл/выкл кнопки "Возврат к процессу"
-	*	\param status - флаг включения
-	*/
-	void retBtnStatus(bool status);
-	/**
-	*	\brief Сигнал смены режима работы кнопки запуска(запустить/остановить исполнение)
-	*	\param status - флаг включения
-	*/
-	void changeExeBtnStatus(bool status);
 public slots:
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
@@ -91,16 +75,13 @@ public slots:
 	void showLogs(bool show);
 	/**
 	*	\brief Блокирование запуска исполнения
-	*	\param enabled - флаг блокировки исполнения
+	*	\param blocked - флаг блокировки исполнения
 	*/
-	void blockExe(bool enabled);
+	void blockExe(bool blocked);
 	/**
 	*	\brief Установка флага перехода из автоматического режима
 	*/
-	void setAmMModeFlag()
-	{
-		from_am = true;
-	}
+	void setAmMModeFlag();
 	/**
 	*	\brief Снятие подсветки команды из очереди
 	*/

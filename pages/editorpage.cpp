@@ -237,9 +237,9 @@ void EditorPage::focusToTB()
 	ui.setFocusTB();
 }
 
-void EditorPage::blockExe(bool enabled)
+void EditorPage::blockExe(bool blocked)
 {
-	ui.availableExec(enabled);
+	ui.availableExec(!blocked);
 }
 
 void EditorPage::showLogs(bool show)

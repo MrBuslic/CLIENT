@@ -261,7 +261,7 @@ QVariant instruments::exe_com(ExecParams& e_params)
 		ITCObject::Instance().writeStructure(e_params);
 		ITCObject::Instance().setCurrentThreadMode(e_params.mode);
 		ITCObject::Instance().getMainExecThread()->exe(e_params.unblockGui);
-		ITCObject::Instance().readStructure(e_params);
+		e_params = ITCObject::Instance().readStructure();
 		return ITCObject::Instance().readRes();
 	}
 	CATCH_EXCEPTION("instruments::exe_com()");

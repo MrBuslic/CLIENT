@@ -50,9 +50,9 @@ public slots:
 	void focusToTB();
 	/**
 	*	\brief Блокирование запуска исполнения(отладки)
-	*	\param enabled - флаг блокировки исполнения(отладки)
+	*	\param blocked - флаг блокировки исполнения(отладки)
 	*/
-	void blockExe(bool enabled);
+	void blockExe(bool blocked);
 	/**
 	*	\brief Смена текущей вкладки с редактируемым файлом
 	*/
@@ -213,7 +213,18 @@ public slots:
 	*	также при переходе на др. закладку и обновляет список ошибок
 	*	\param index - номер закладки
 	*/
-    void tabChanged(int index){ui.tabChanged(index);}
+    void tabChanged(int index)
+	{
+		ui.tabChanged(index);
+	}
+	/**
+	*	\brief Смена вкладки нижней панели отображения ошибок и сообщений
+	*	\param index - номер вкладки
+	*/
+	void changeLogTB(int index)
+	{
+		ui.logTabChanged(index);
+	}
 };
 
 #endif

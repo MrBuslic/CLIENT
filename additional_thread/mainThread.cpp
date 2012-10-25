@@ -294,8 +294,7 @@ void mainExecThread::run()
 				case PROPERTY:
 				{
 					Servers tmp_server;
-					ExecParams e_params;
-					ITCObject::Instance().readStructure(e_params);
+					ExecParams e_params = ITCObject::Instance().readStructure();
 
 					if(!e_params.header.isEmpty())
 					{
@@ -314,8 +313,7 @@ void mainExecThread::run()
 				break;
 				case NORMAL:
 				{
-					ExecParams e_params;
-					ITCObject::Instance().readStructure(e_params);
+					ExecParams e_params = ITCObject::Instance().readStructure();
 
 					if(e_params.header != "")
 					{

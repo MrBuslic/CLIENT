@@ -79,24 +79,24 @@ void ConfigDialog::changeMode(int exe_mode)
 		{
 			case ExecParams::DM:
 			{
-				emit retBtnStatus(true);
 				emit fromAMMode();
 				instruments::changeModeMsg("Переход в диалоговый режим");
 				ui.goToPage(confdlg_ui::DIALOG_PAGE);
-				ui.blockPageExe<AutoPage>(confdlg_ui::DIALOG_PAGE, true);
-				(prev_mode == ExecParams::AM) ? ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, false) 
-											  :	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, false);
+				ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, false);
+				(prev_mode == ExecParams::AM) ? ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, true) 
+											  :	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, true);
 			}
 			break;
 			case ExecParams::AM :
 			{
-				ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, true);
+				if(!ITCObject::Instance().getAutoExecThread().isDebug())
+					ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, false);
 				ui.goToPage(confdlg_ui::AUTO_PAGE);
 			}
 			break;
 			case ExecParams::ED :
 			{
-				ui.blockPageExe<AutoPage>(confdlg_ui::EDITOR_PAGE, true);
+				ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, false);
 				ui.goToPage(confdlg_ui::EDITOR_PAGE);
 			}
 		}
@@ -177,26 +177,19 @@ void ConfigDialog::changeLoginFlag(bool login_flag)
 	askLogin = login_flag;
 }
 
-void ConfigDialog::blockPages(bool enabled)
+void ConfigDialog::blockPages(bool blocked)
 {
-	switch(ui.getCurrentPage())
+	std::bitset<3> block_flags = 0;
+	if(blocked)
 	{
-		case confdlg_ui::DIALOG_PAGE :
+		switch(ui.getCurrentPage())
 		{
-			ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, enabled);
-			ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, enabled);
-		}
-		break;
-		case confdlg_ui::AUTO_PAGE :
-		{
-			ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, enabled);
-			ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, enabled);
-		}
-		break;
-		case confdlg_ui::EDITOR_PAGE :
-		{
-			ui.blockPageExe<DialogPage>(confdlg_ui::AUTO_PAGE, enabled);
-			ui.blockPageExe<AutoPage>(confdlg_ui::DIALOG_PAGE, enabled);
+			case confdlg_ui::DIALOG_PAGE : block_flags = 5; break;//101
+			case confdlg_ui::AUTO_PAGE	 : block_flags = 6;	break;//110
+			case confdlg_ui::EDITOR_PAGE : block_flags = 3;	break;//011
 		}
 	}
+	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(0));
+	ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, block_flags.at(1));
+	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(2));
 }

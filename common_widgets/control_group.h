@@ -73,9 +73,9 @@ public slots:
 	/**
 	*	\brief Блокирование кнопок исполнения
 	*	Зашита от повторного запуска исполнения из другого режима.
-	*	\param enable - состояние кнопок(true - доступны, false - блокирована) 
+	*	\param block - состояние кнопок(true - заблокированы, false - доступны) 
 	*/
-	void blockExeButtons(bool enable);
+	void blockExeButtons(bool block);
 	/**
 	*	\brief Врерменное блокирование кнопки исполнения
 	*	Зашита от повторного нажатия.
@@ -110,6 +110,7 @@ private:
 	///Кнопка загрузки таблицы очереди директив из файла
     QPushButton *load_btn;
 public slots:
+	void enableRetBtn(bool enabled);
 	/**
 	*	\brief Вкл/выкл кнопок загрузки и сохранения
 	*	\param status - флаг включения
@@ -149,19 +150,14 @@ public slots:
 	/**
 	*	\brief Блокирование кнопок исполнения
 	*	Зашита от повторного запуска исполнения из другого режима.
-	*	\param enable - состояние кнопок(true - доступны, false - блокирована) 
+	*	\param blocked - состояние кнопок(true  - заблокированы, false - доступны) 
 	*/
-	void blockExeButtons(bool enable);
+	void blockExeButtons(bool blocked);
 	/**
 	*	\brief Смена состояния кнопки отладки
 	*	\param enable - состояние кнопки(true - доступны, false - блокирована) 
 	*/
 	void setDebugEnabled(bool enable);
-	/**
-	*	\brief Смена состояния кнопки исполнения и отладки
-	*	\param enable - состояние кнопки(true - доступны, false - блокирована) 
-	*/
-	void setQueueOptionsButtonsStatus(bool enable);
 	/**
 	*	\brief Обновление комбинаций "горячих" клавиш специальных кнопок
 	*/

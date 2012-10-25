@@ -300,11 +300,14 @@ void AutoExecThread::waitUser(HANDLE hHandle)
 		if(!debug)
 			WaitForSingleObject(hHandle, INFINITE);
 		else
+		{
 			while(!user_ready)
 			{
 				QCoreApplication::processEvents();
 				Sleep(user_wait_time);
 			}
+			user_ready = false;
+		}
 	}
 	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
@@ -410,7 +413,7 @@ QScriptValue AutoExecThread::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 			return 1;
 		}
 		if(ITCObject::Instance().getAutoExecThread().isDebug())
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::QueuedConnection,Q_ARG(bool,true));
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::DirectConnection,Q_ARG(bool,true));
 
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, ExecParams::DM));
 		ITCObject::Instance().getAutoExecThread().waitUser(ITCObject::Instance().backToAM);

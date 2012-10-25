@@ -54,17 +54,6 @@ void DataStructure::writeStructure(ExecParams exe_params)
 	CATCH_EXCEPTION("DataStructure::writeStructure()");
 }
 
-void DataStructure::readStructure(ExecParams& exe_params)
-{
-	try
-	{
-		mutex.lock();
-		exe_params = e_params;
-		mutex.unlock();
-	}
-	CATCH_EXCEPTION("DataStructure::readStructure()");
-}
-
 void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {
 	try

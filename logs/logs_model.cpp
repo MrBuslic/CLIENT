@@ -127,7 +127,10 @@ void LogListModel::setPause(bool flag)
 
 void LogListModel::hide(bool _hide)
 {
+	emit layoutAboutToBeChanged();
+
 	hide_logs = _hide;
+
 	emit layoutChanged();
 }
 
@@ -596,15 +599,15 @@ void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 			addProtocol("В программе возникла ошибка: " + str_err);
 
 		errors_file.close();
-		QMetaObject::invokeMethod(this, "showError", Qt::QueuedConnection, Q_ARG(QString, str_err));
+		showError(str_err);
 	}
 	catch(std::exception exp) 
 	{ 
-		QMetaObject::invokeMethod(this, "showError", Qt::QueuedConnection, Q_ARG(QString, QString("Ошибка обработки ошибки ").arg(exp.what())));
+		showError(QString("Ошибка обработки ошибки ").arg(exp.what()));
 	}
 	catch(...)
 	{
-		QMetaObject::invokeMethod(this, "showError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка обработки ошибки НЕИЗВЕСТНАЯ ОШИБКА!"));
+		showError("Ошибка обработки ошибки НЕИЗВЕСТНАЯ ОШИБКА!");
 	}
 }
 
@@ -629,4 +632,10 @@ void Logs_Model::logFileIsDownLoaded(QString fileName)
 			db->fileDownLoaded(fileName);
 	}
 	CATCH_EXCEPTION("Logs_Model::logFileIsDownLoaded()");
+}
+
+void Logs_Model::showError(QString err_msg)
+{
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	MessageBoxA(NULL, codec->fromUnicode(err_msg + ".\nОбратитесь к разработчику!"), codec->fromUnicode("В программе возникла ошибка"), MB_ICONERROR);
 }
