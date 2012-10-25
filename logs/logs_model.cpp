@@ -310,7 +310,18 @@ void Logs_Model::addLogList(QVariantList message_list)
 											status_decode_str.remove("\t");
 											QStringList tmp_st_list = status_decode_str.split(";\n", QString::SkipEmptyParts);
 											for (int j = 0;j<tmp_st_list.count(); j++, n++)
-												ITCObject::Instance().changeDeviceStatus(QString("%1/%2").arg(tmp_dev_name).arg(n+1), tmp_st_list[j], tmp_vals[5].toString());
+											{
+												QString tmp_device = QString("%1/%2").arg(tmp_dev_name).arg(n+1);
+												QString tmp_Msg = tmp_st_list[j];
+												//emit makeToastMsg(tmp_dev_name,tmp_Msg);
+												MKPASTATE::Instance().SetModuleState(tmp_device, tmp_Msg, false);
+											}
+											if (!tmp_st_list.isEmpty())
+											{
+												MKPASTATE::Instance().ResetModel();
+												LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
+											}
+
 										}
 									}
 								}

@@ -56,14 +56,22 @@ public:
 	*
 	*	\param device - идентификатор устройства
 	*	\param state - текстовое сообщение
+	*	\param _reset - признак обновления модели
 	*/
-    void SetModuleState(const QString& device, const QString& state);
+    void SetModuleState(const QString& device, const QString& state, bool _reset = true);
 	/**
 	*	\brief Очистка данных о состоянии модуля
 	*
 	*	\param device - идентификатор устройства
 	*/
 	void ClearModuleState(const QString& device);
+	/**
+	*	\brief Сброс модели
+	*/
+	void ResetModel()
+	{
+		reset();
+	}
 	/**
 	*	\brief Выдает строку с состояниями устройств
 	*	\return Cтроку с состояниями устройств

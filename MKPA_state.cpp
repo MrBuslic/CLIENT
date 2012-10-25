@@ -11,6 +11,7 @@ void MKPA_state::defaultData()
 		SetModuleState("КПА АСН-Е"	  , "СОЕД. РАЗОРВАНО");
 		SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
 		SetModuleState("КПА МБК07"	  , "НЕ ОПРЕДЕЛЕНО");
+		reset();
 	}
 	CATCH_EXCEPTION("MKPA_state::defaultData()");
 }
@@ -65,10 +66,12 @@ void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
 	{
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
-		int rows = parent->rowCount();
 
 		if((keys_list.count() == 0) && (tmp_item != NULL))
+		{
+			int rows = parent->child(tmp_item->row(), 0)->rowCount();
 			return parent->child(tmp_item->row(), 0)->removeRows(0, rows);
+		}
 
 		if(tmp_item == NULL)
 			return;
@@ -109,12 +112,13 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
 	CATCH_EXCEPTION("MKPA_state::getModuleStatesStr()");
 	return "";
 }
-void MKPA_state::SetModuleState(const QString& device, const QString& state)
+void MKPA_state::SetModuleState(const QString& device, const QString& state, bool _reset)
 {
 	try
 	{
 		addDevice(invisibleRootItem(), device.split("/"), state);
-		reset();
+		if (_reset)
+			reset();
 	}
 	CATCH_EXCEPTION("MKPA_state::SetModuleState()");
 }
