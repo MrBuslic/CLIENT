@@ -41,6 +41,7 @@ public :
 	*	\param parent - родительский графический элемент
 	*/
 	LogListModel(QObject* parent = 0);
+	/// Деструктор класса LogListModel
 	~LogListModel()
 	{
 		file.close();
@@ -141,6 +142,7 @@ public:
 	*	\param _parent - родительский графический элемент
 	*/
 	Logs_Model(QObject* parent = NULL); 
+	/// Деструктор класса Logs_Model
 	~Logs_Model();
 	/**
 	*	\brief Выдает указатель на модель с сообщениями протокола
@@ -432,7 +434,7 @@ private:
 	///Настройки режима фильтрации
 	QSettings filters_settings;
 	///Список соответствий имен устройств на шине МКО их адресам
-	QMap<int,QString> dev_names;
+	QMap<int, QString> dev_names;
 signals:
 	/**
 	 *	\brief Сигнал о добавлении нового фильтра
@@ -445,7 +447,7 @@ signals:
 	/**
 	 *	\brief Сигнал о смене выбранных фильтров
 	 *	\param name - имя фильтра
-	 *	\param _checkState - выбран ли фильтр
+	 *	\param checkState - выбран ли фильтр
 	*/
 	void filterChosenChanged(QString name, Qt::CheckState checkState);
 	/**
@@ -474,7 +476,7 @@ signals:
 	*	\param path - путь до файла на удаленном компьютере
 	*	\param fileName - имя файла
 	*/
-	void updateFilesList(QString path,QString fileName);
+	void updateFilesList(QString path, QString fileName);
 };
 
 

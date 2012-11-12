@@ -1,5 +1,5 @@
 #include <QtCore>
-#include "additional_thread/execThread.h"
+#include "additional_thread/itc_object.h"
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 
 /**
@@ -19,7 +19,7 @@ public:
 	CommandExecutor()
 	{
 		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLine(QString)));			
-		connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)), this, SLOT(writeToFile()));
+		connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(writeToFile()));
 	}
 	/**
 	 *	\brief Запуск тестового исполнения ИОКа в консольном режиме
@@ -49,9 +49,8 @@ public:
 			}
 			else
 			{
-				ITCObject::Instance().setFilePath(f_name);
-				ITCObject::Instance().getAutoExecThread().setDebug(false);
-				SetEvent(ITCObject::Instance().autoThreadExec);
+				ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
+				ITCObject::Instance().evalFile(f_name);
 			}
 		}
 		CATCH_EXCEPTION("CommandExecutor::start()");

@@ -33,7 +33,10 @@ public:
 	/**
 	*	\brief Возвращает указатель на текстовое поле
 	*/
-	QWidget* getTextEdit(){return static_cast<QWidget*>(text_edit);}
+	QWidget* getTextEdit()
+	{
+		return static_cast<QWidget*>(text_edit);
+	}
 private:
 	///Текстовое поле с описанием(в формате html) функции
 	QTextEdit* text_edit;

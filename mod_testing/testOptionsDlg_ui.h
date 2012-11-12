@@ -107,6 +107,7 @@ public:
 	 *
 	 *	Дерево модулей строится на основе задаваемого списка v_list
 	 *	\param v_list - список доступных модулей и устройств МКПА
+	 *	\param full - флаг полного обновления списка
 	 */
 	void makeTree(const QVariantList& v_list, bool full)
 	{
@@ -134,13 +135,13 @@ public:
 						ModuleDevice tmp_device;
 						QVariantList& tmp_list = devices_list.at(j).toList();
 						tmp_device.dev_name = tmp_list.at(0).toString();
-						tmp_device.wanted_list = tmp_list.at(1).toStringList();//полный список устройств, требуемыех для работы модуля
-						tmp_device.still_wanted_list = tmp_list.at(1).toStringList();//текущий список устройств, требуемыех для работы модуля
+						tmp_device.wanted_list = tmp_list.at(1).toStringList();//полный список устройств, требуемых для работы модуля
+						tmp_device.still_wanted_list = tmp_list.at(1).toStringList();//текущий список устройств, требуемых для работы модуля
 						t_module.device_list[tmp_list.at(0).toString()] = tmp_device;
 					}
 					t_module.dep_list = m_list.at(2).toStringList();
 					t_module.ini_dep_list = m_list.at(2).toStringList();
-					t_module.instr = (t_module.dep_list.count()==0);//признак необходимости выбора вариантов использования
+					t_module.instr = (t_module.dep_list.count() == 0);//признак необходимости выбора вариантов использования
 					tmp_module = t_module;
 					host_widget->modules_list[m_list.at(0).toString()] = tmp_module;
 				}

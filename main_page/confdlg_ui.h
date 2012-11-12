@@ -50,7 +50,6 @@ public:
 	*	\param host - родительский графический объект
 	*/
 	confdlg_ui(QWidget* host);
-	~confdlg_ui();
 	/*
 	*	Список страниц режимов:
 	*	AUTO_PAGE - автоматический режим
@@ -75,6 +74,7 @@ public:
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 *	\param options - настройки программы
 	 */
 	void setUpDialog(ClientOptions* options);
 	/**
@@ -106,8 +106,10 @@ public:
 	 *	Добавляется панель в конец списка панелей управляющей панели главного окна (отображается справа при любом текущем режиме работы СПО).
 	 *	\param widget - Панель, добавляемая на управляющую панель
 	 */
-	void AddPanelWidget(QWidget* widget){verticalLayout->addWidget(widget);}
-
+	void AddPanelWidget(QWidget* widget)
+	{
+		verticalLayout->addWidget(widget);
+	}
 	/**
 	 *	\brief Получение указателя на панель с указанным идентификатором
 	 *
@@ -141,7 +143,7 @@ public:
 	/**
 	 *	\brief Блокирование кнопок исполнения страницы режима
 	 *	\param page_ind - страница режима
-	 *	\param block - флаг блокировки страницы режима(true - заблокирован запуск исполнения, false - разблокирован)
+	 *	\param blocked - флаг блокировки страницы режима(true - заблокирован запуск исполнения, false - разблокирован)
 	 */
 	template <class T>
 	void blockPageExe(pages page_ind, bool blocked)
@@ -160,7 +162,7 @@ public:
 	/**
 	 *	\brief Смена состояния отображения текущих сообщений
 	 *	\param page_ind - страница режима
-	 *	\param visiable - флаг состояния отображения
+	 *	\param visiable - флаг состояния отображения(по умолчанию включено)
 	 */
 	void changeLogsVisiable(pages page_ind, bool visiable = true);
 private:

@@ -32,7 +32,7 @@ void InDialog::finish()
 	{
 		ITCObject::Instance().writeRes(value_field->text());
 
-		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
+		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
 		accept();
 	}
 	CATCH_EXCEPTION("InDialog::finish()");
@@ -313,7 +313,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		QStringList fileslist = parentDir.entryList(filters,QDir::NoDotAndDotDot|QDir::Files);
 		foreach(QString fileName,fileslist)
 		{
-			boost::shared_ptr<Process> process(new Process);
+			std::shared_ptr<Process> process(new Process);
 			process->path = path + "/" + fileName;
 			fileName.chop(3);
 			process->name = fileName;
@@ -586,14 +586,13 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 		QDialog* controlDialog = new QDialog;
 		controlDialog->setFont(instruments::mainFont());
 		controlDialog->setWindowFlags(Qt::SubWindow);
-		controlDialog->setWindowTitle("Ошибка на сервере. Выберите действие");
-		controlDialog->setMinimumSize(300, 250);
+		controlDialog->setWindowTitle("Выберите действие");
 		QVBoxLayout* v_layout = new QVBoxLayout(controlDialog);
-		QTextEdit* text_edit = new QTextEdit;
-		text_edit->setFont(instruments::mainFont());
-		text_edit->setFixedHeight(100);
-		text_edit->setText(error);
-		v_layout->addWidget(text_edit);
+		QTextBrowser* text_br = new QTextBrowser;
+		text_br->setFont(instruments::mainFont());
+		text_br->setFixedHeight(100);
+		text_br->setText(error);
+		v_layout->addWidget(text_br);
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
 	
@@ -603,14 +602,14 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 		v_layout->addWidget(resume_but);
 		v_layout->addLayout(h_layout);
 
-		QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-		QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-		QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
-		QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog,								SLOT(accept()));
+		QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog, SLOT(accept()));
+		QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog, SLOT(accept()));
+		QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog, SLOT(accept()));
+		QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog, SLOT(accept()));
 
+		QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
 		QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
 		QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluate()));
-		QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
 		QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
 
 		controlDialog->exec();

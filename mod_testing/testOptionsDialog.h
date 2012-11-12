@@ -2,7 +2,7 @@
 #define TESTOPTIONS_DLG_H
 
 #include "testOptionsDlg_ui.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 
 /**
  *!\class testOptionsDialog
@@ -129,7 +129,7 @@ public:
 	*	\param parent - родительский графический объект
 	*   \param _full - режим работы
 	*/
-	testOptionsDialog(QWidget* parent = 0, bool _full=1);
+	testOptionsDialog(QWidget* parent = 0, bool _full = true);
 
 	/**
 	 *	\brief Возврат списка тестируемых модулей и устройств
@@ -229,7 +229,7 @@ public slots:
 	{
 		try
 		{
-			if(tmp_opt_modules.count()==0)
+			if(tmp_opt_modules.count() == 0)
 				return;
 		
 			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
@@ -263,8 +263,6 @@ public slots:
 		}
 		CATCH_EXCEPTION("testOptionsDialog::RestoreModules()");
 	}
-
-
 	/**
 	 *	\brief Обработчик события изменения состояния элемента дерева модулей
 	 *
@@ -272,7 +270,7 @@ public slots:
 	 *	\param item - укзатель на изменившийся элемент дерева
 	 *	\column - номер столбца дерева, в котором произошло изменение
 	 */
-	void checkItem( QTreeWidgetItem * item, int column );
+	void checkItem( QTreeWidgetItem * item, int column);
 	/**
 	 *	\brief Обработчик события нажатия кнопки "Отменить все"
 	 *
@@ -291,7 +289,6 @@ private:
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
 	MODULES_LIST tmp_opt_modules;
-
 	///полный список модулей, сформированный на основе массива от сервера
 	MODULE_LIST modules_list;
 	///флаг, используемый для определения режима работы: полный или только недостающие зависимости
@@ -320,8 +317,7 @@ public:
 	*/
 	ComboDelegate(QObject *parent, 	testOptionsDialog::MODULE_LIST &_modules_list, testOptionsDialog* _parent)
 	    : QItemDelegate(parent), modules_list(_modules_list), dialog_parent(_parent)
-	{
-	}
+	{}
 	/**
 	*	\brief Функция создания редактора
 	*	\param parent - указатель на родителя компонента
@@ -408,7 +404,9 @@ public:
 		CATCH_EXCEPTION("ComboDelegate::updateEditorGeometry()");
 	}
 private:
+	///Список модулей
 	testOptionsDialog::MODULE_LIST &modules_list;
+	///Родительский графический объект
 	testOptionsDialog* dialog_parent;
 };
 
@@ -427,8 +425,7 @@ public:
 	*/
     DevDelegate(QObject *parent = 0)
 	    : QItemDelegate(parent)
-	{
-	}
+	{}
 	/**
 	*	\brief Функция создания редактора
 	*	\param parent - указатель на родителя компонента
@@ -447,8 +444,7 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void setEditorData(QWidget *editor, const QModelIndex &index) const
-	{	
-	}
+	{}
 	/**
 	*	\brief Функция передачи данных в модель
 	*	\param editor - указатель на редактор
@@ -457,8 +453,7 @@ public:
 	*/
 	void setModelData(QWidget *editor, QAbstractItemModel *model,
                       const QModelIndex &index) const
-	{
-	}
+	{}
 	/**
 	*	\brief Функция стилевого отображения
 	*	\param editor - указатель на редактор
@@ -467,8 +462,7 @@ public:
 	*/
     void updateEditorGeometry(QWidget *editor,
         const QStyleOptionViewItem &option, const QModelIndex &index) const
-	{
-	}
+	{}
 };
 
 

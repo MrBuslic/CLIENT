@@ -69,7 +69,7 @@ private:
 	///Список сообщений протокола за время исполнения ИОК
 	QStringList dataListForProtocol;
 	///Очередь процессов на исполнение
-	QList<boost::shared_ptr<CProcess> > processQueue;
+	QList<std::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
 	AutoPage_ui ui;
 	///Таймер запуска исполнения ИОКа
@@ -105,6 +105,7 @@ public slots:
 	/**
 	*	\brief Выделение процесса как текущего в дереве отображения процессов исполнения
 	*	Если процесс отсутствует, то он добавляется в дереве как подпроцесс и выделяется как текущий
+	*	\param name - имя процесса
 	*/
 	void currentExecProcess(QString name);
 	/**
@@ -240,7 +241,7 @@ public slots:
 	void addLineToProtocolList(QString line);
 	/**
 	*	\brief Завершение выбора в окне множественного выбора
-	*	\param btn - указатель на кнопку
+	*	\param btn - указатель на нажатую кнопку
 	*/
 	void finishChoiceDlg(QAbstractButton* btn);
 };

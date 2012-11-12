@@ -26,7 +26,6 @@ public:
 	*	\brief Конструктор класса MyXMLReader
 	*/
     MyXMLReader();
-	~MyXMLReader(){};
 	/**
 	*	\brief Функция формирования сообщения об ошибках
 	*	\return Строку с информацией об ошибках
@@ -120,10 +119,13 @@ public:
 	*	\brief Выдает сообщения от устройств  
 	*	\return Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств  
 	*/
-	DecodeX4Vector getDevicesMsg(){return devices_msg;}
+	DecodeX4Vector getDevicesMsg()
+	{
+		return devices_msg;
+	}
 	/**
 	*	\brief Функция чтения документа
-	*	\param device - указатель на устройство ввода-вывода(файл)
+	*	\param fileName - имя документа
 	*	\return Реультат успешности чтения документа
 	*/
 	bool read(QString fileName);

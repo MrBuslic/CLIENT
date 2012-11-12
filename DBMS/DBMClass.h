@@ -4,7 +4,10 @@
 
 #include <QtCore>
 #include <QMessageBox>
+#pragma warning(push)
+#pragma warning(disable: 4100)
 #include "client/dbclient.h"
+#pragma warning(pop)
 #include "../common_functions/instruments.h"
 
 ///БД - база данных
@@ -201,8 +204,9 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	DBMClass(QObject* parent = 0);
+	/// Деструктор класса DBMClass
 	~DBMClass();
-	///Список серверов БД (id - ip)
+	///Список серверов БД (id, ip)
 	typedef QMap<int, QString> srv_id_map;
 	/**
 	 *	\brief Функция выставления текущих настроек БД (из файла настроек клиента)

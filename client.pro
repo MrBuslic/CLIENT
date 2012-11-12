@@ -17,9 +17,9 @@ HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
 			MKPA_state.h \
-			additional_thread/execThread.h \
-			additional_thread/autoThread.h \
-			additional_thread/mainThread.h \
+			additional_thread/itc_object.h \
+			additional_thread/exec_thread.h \
+			additional_thread/srvcontroller.h \
 			additional_thread/exec_params.h \
 			start_image/startimage.h \
 			main_page/confdlg_ui.h \
@@ -68,9 +68,9 @@ SOURCES  = 	main.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
 			MKPA_state.cpp \
-			additional_thread/execThread.cpp \
-			additional_thread/autoThread.cpp \
-			additional_thread/mainThread.cpp \
+			additional_thread/itc_object.cpp \
+			additional_thread/exec_thread.cpp \
+			additional_thread/srvcontroller.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \

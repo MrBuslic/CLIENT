@@ -3,7 +3,7 @@
 #include "mod_testing/init_dialog.h"
 #include "start_image/startimage.h"
 #include "tmp/modcompar.h"
-#include "additional_thread/execThread.h"
+#include "additional_thread/itc_object.h"
 #include "xmlreader/myxmlreader.h"
 #include <boost/regex.hpp>
 #include <boost/program_options.hpp>
@@ -21,7 +21,6 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
 
@@ -87,8 +86,8 @@ int main(int argc, char *argv[])
 			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
 			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::SECOND_SERVER_IP).toString());
 
-			ITCObject::Instance().writeServerConnectParam(con_str_srv1, mainExecThread::SRV1);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv2, mainExecThread::SRV2);
+			ITCObject::Instance().writeServerConnectParam(con_str_srv1, ServerController::SRV1);
+			ITCObject::Instance().writeServerConnectParam(con_str_srv2, ServerController::SRV2);
 		}
 		if(vm.count("run"))
 		{
@@ -100,7 +99,7 @@ int main(int argc, char *argv[])
 			else
 			{
 				ITCObject::Instance().startThreads();
-				ITCObject::Instance().getAutoExecThread().setDebug(false);
+				ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
 				ITCObject::Instance().setConnectToServer();
 				int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
@@ -167,7 +166,7 @@ int main(int argc, char *argv[])
 			{
 				QApplication::processEvents();
 				Sleep(start_image_delay);//todo В настройки
-				if(ITCObject::Instance().getMainExecThread()->isFinished())
+				if(ITCObject::Instance().getAutoExecThread().isFinished())
 				{
 					ITCObject::Instance().stopThreads();
 					return 0;
@@ -200,6 +199,7 @@ int main(int argc, char *argv[])
 		{
 			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
 			LOGSMODEL::Instance().Init(QStringList());
+			ITCObject::Instance().startThreads();
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}
 
@@ -225,7 +225,7 @@ int main(int argc, char *argv[])
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
-		while(ITCObject::Instance().getMainExecThread()->isRunning())
+		while(ITCObject::Instance().getAutoExecThread().isRunning())
 		{
 			Sleep(200);	
 			QApplication::processEvents();
@@ -249,3 +249,15 @@ int main(int argc, char *argv[])
 	////////////////////////////////////////////////////////////
 	return -1;
 }
+
+
+
+
+
+
+
+
+
+
+
+

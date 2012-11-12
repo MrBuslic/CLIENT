@@ -1,0 +1,352 @@
+
+#include "srvcontroller.h"
+#include "itc_object.h"
+#include "../xmlreader/myxmlreader.h"
+
+ServerController::ServerController(const ClientOptions* options, QObject* parent) : op(options), QObject(parent)
+{
+	slot_obj = std::shared_ptr<slotObject>(new slotObject());
+
+	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+}
+
+QAxObject* ServerController::getServerContainsDirective(QString header, QString name, bool is_property)
+{
+	try
+	{
+		bool found1 = !srv->isNull() && srv_doc.contains(header);
+		bool found2 = !srv2->isNull() && srv2_doc.contains(header);
+		if(found1 && found2)
+		{
+			QString msg_head = QString(is_property ? "Свойство %1 обнаружено" : "Директива %1 обнаружена").arg(name);
+			LOGSMODEL::Instance().addProtocol(msg_head + " в ОБОИХ серверах!!!! Проверьте конфигурацию серверов");
+			ITCObject::Instance().writeRes(1);
+			return NULL;
+		}
+		if(!found1 && !found2)
+		{
+			QString msg_head = QString(is_property ? "Свойство %1 не найдено" : "Директива %1 не найдена").arg(name);
+			LOGSMODEL::Instance().addProtocol(msg_head + ". Проверьте конфигурацию серверов");
+			ITCObject::Instance().writeRes(1);
+			return NULL;
+		}
+
+		return found1 ? (QAxObject*)srv.get() : (QAxObject*)srv2.get();
+	}
+	CATCH_EXCEPTION("ServerController::getServerContainsDirective()");
+	return NULL;
+}
+
+QString ServerController::getTimeMark()
+{
+	return srv->time_stamp();
+}
+
+bool ServerController::connect_srv(Servers srv_num)
+{
+	try
+	{
+		bool is_alive = false;
+		QString con_str = QString("%1%2").arg(ITCObject::Instance().readServerConnectParam(static_cast<Servers>(srv_num)))
+										 .arg((srv_num == SRV1)? "{b50a71db-c4a7-4551-8d14-49983566afee}" : "{3158df8d-954e-407f-a6ab-ae135f387102}");
+		
+		QAxObject* cur_srv = reset_srv(srv_num);
+		
+		#ifdef FAST_CONNECT_SERVER
+			cur_srv->setControl(con_str);
+		#else
+		if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
+				cur_srv->setControl(con_str);
+		#endif
+		is_alive = !cur_srv->dynamicCall("is_alive()", QVariant()).isNull();
+		//Пытаемся подключиться к серверу
+		//////////////////////////////////////////////////////////////////
+		while(!is_alive)
+		{
+			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+			{
+				LOGSMODEL::Instance().strToTestFile((srv_num == SRV1) ? "Первый сервер недоступен" : "Второй сервер недоступен");
+				ask_code = 2;
+				break;
+			}
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, ((srv_num == SRV1) ? "сервер" : "вторым сервер")));
+			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+						
+			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+			if(ask_code == QDialog::Rejected)
+				break;
+
+			//Продолжить работу без подключения к серверу
+			if(ask_code == 2)
+				break;
+
+			cur_srv->setControl(con_str);
+			is_alive = !cur_srv->dynamicCall("is_alive()", QVariant()).isNull();
+		}
+		//////////////////////////////////////////////////////////////////
+		return is_alive;
+	}
+	CATCH_EXCEPTION("ServerController::connect_srv()");
+	return false;
+}
+
+void ServerController::signals_srv(Servers srv_num)
+{
+	try
+	{
+		QObject* srv_obj = (srv_num == SRV1) ? static_cast<QObject*>(srv.get()) : static_cast<QObject*>(srv2.get());
+	
+		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
+		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+		if (srv_num == SRV2)
+			connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
+		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
+	}
+	CATCH_EXCEPTION("ServerController::signals_srv()");
+}
+
+QAxObject* ServerController::reset_srv(Servers srv_num)
+{
+	try
+	{
+		QAxObject* ret_srv;
+		if (srv_num == SRV1)
+		{
+			srv.reset();
+			srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+			ret_srv = static_cast<QAxObject*>(srv.get());
+		}
+		else
+		{
+			srv2.reset();
+			srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+			ret_srv = static_cast<QAxObject*>(srv2.get());
+		}
+		return ret_srv;
+	}
+	CATCH_EXCEPTION("ServerController::reset_srv()");
+	return 0;
+}
+
+void ServerController::mergeModulesList(QVariantList& first_list, QVariantList second_list)
+{
+	try
+	{
+		for (int i = 0, end = second_list.count(); i < end; ++i)
+		{
+			QVariantList& second_m_list = second_list.at(i).toList();
+			QVariantList& second_devices_list = second_m_list.at(1).toList();
+
+			QVariantList tmp_list;
+			QVariantList tmp_list2;
+			tmp_list2 << QVariant() << QVariant();
+			int k = 0;
+			for (int end2 = first_list.count(); k < end2; ++k)
+				if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
+				{
+					tmp_list = first_list.at(k).toList().at(1).toList();
+					tmp_list2 = first_list.at(k).toList();
+					break;
+				}
+			for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
+				tmp_list << QVariant(second_devices_list.at(j).toList());
+
+							
+			tmp_list2[1] = QVariant(tmp_list);
+							
+			(k != first_list.count()) ? first_list[k] = tmp_list2 : first_list << tmp_list2;
+		}
+	}
+	CATCH_EXCEPTION("ServerController::mergeModulesList()");
+}
+
+void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
+{
+	try
+	{
+		QString time = srv->time_stamp();
+		QString show_values = instruments::variantListToString(args);
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		time = srv->time_stamp();
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	}
+	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
+}
+
+void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
+{
+	try
+	{
+		QString time = srv2->time_stamp();
+		QString show_values = instruments::variantListToString(args);
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		time = srv2->time_stamp();
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	}
+	CATCH_EXCEPTION("ServerController::RemoteCallsrv2()");
+}
+
+bool ServerController::connect_to_servers()
+{
+	try
+	{
+		ask_code=-1;
+
+		connect_srv(SRV1);
+
+		if(ask_code == QDialog::Rejected)
+			return false;
+		if(ask_code != 2)
+		{
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение ко второму серверу..."));
+			ask_code = -1;
+			connect_srv(SRV2);
+		}
+		if(ask_code == QDialog::Rejected)
+			return false;
+		/* 
+			* Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
+			* Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
+			* Он принимает сигналы от QAxObject и перенаправляет их в поток графики в ITCObject с помощью QMetaObject::invokeMethod
+			*/
+					
+		if(srv->isNull())
+		{
+			QString msg = "Сервер не доступен. Работа только с локальной базой данных.";
+			LOGSMODEL::Instance().addProtocol(msg);
+			if(!LOGSMODEL::Instance().isConsoleMode())//Если графический режим запускаем базу
+				LOGSMODEL::Instance().Init(QStringList());
+		}
+		else
+		{
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
+			connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
+						
+			instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+			LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
+						
+			srv_doc = srv->generateDocumentation();
+						
+			if(!LOGSMODEL::Instance().isConsoleMode())
+			{	
+				slot_obj->connectToServers(srv.get());
+				//Передача IP клиента серверу для репликации БД
+				srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
+				connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
+	
+				LOGSMODEL::Instance().Init(srv->get_client_IP_list());
+
+				//false - если только пользователь подтвердил выход из программы, при ошибке подключения к монитору
+			}
+			else
+				connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
+
+			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
+			if(!srv->connect_to_monitor())
+				return false;
+
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к КПА МБК07..."));
+
+			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу МБК07
+			if(!srv->connect_mbk07())
+				return false;
+
+			QVariantList first_list = srv->Modules();
+			ITCObject::Instance().setModules(first_list);
+			ITCObject::Instance().setOptModules(first_list);
+			ITCObject::Instance().setDepModules(first_list);
+		}
+					
+		if(!srv->isNull() && !srv2->isNull())
+		{
+			slot_obj->connectToServers(srv2.get());
+			instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
+
+			connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+			connect(srv2.get(), SIGNAL(timeStamp(QString&)),						 srv.get(),	SLOT(time_stamp_for_2(QString&)), Qt::DirectConnection);
+	
+			srv2_doc = srv2->generateDocumentation();
+
+			QVariantList first_list = ITCObject::Instance().getModulesAsVariantList(); //устройства от 1-го
+			QVariantList second_list = srv2->Modules();//устройства от 2-го
+						
+			mergeModulesList(first_list, second_list);
+
+			ITCObject::Instance().setModules(first_list);
+			ITCObject::Instance().setOptModules(first_list);
+			ITCObject::Instance().setDepModules(first_list);
+		}
+
+		ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
+		return true;
+	}
+	CATCH_EXCEPTION("ServerController::connect_to_servers()");
+	return false;
+}
+
+void ServerController::test_modules()
+{		
+	try
+	{
+		srv->TestModules(ITCObject::Instance().getOptModules());
+		if(!srv2->isNull())
+			srv2->TestModules(ITCObject::Instance().getOptModules());
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка тестирования оборудования");
+		QMessageBox::critical(0,"Ошибка","Ошибка тестирования оборудования");
+	}
+}
+
+void ServerController::set_dep_modules()
+{
+	try
+	{
+		srv->SetDepModules(ITCObject::Instance().getDepModules());
+		if (!srv2->isNull())
+			srv2->SetDepModules(ITCObject::Instance().getDepModules());
+	}
+	CATCH_EXCEPTION("ServerController::set_dep_modules()");
+}
+
+void ServerController::query_modules_status()
+{
+	try
+	{
+		srv->getStatus();
+		if(!srv2->isNull())
+			srv2->getStatus();
+	}
+	CATCH_EXCEPTION("ServerController::query_modules_status()");
+}
+
+void ServerController::update_modules_list()
+{
+	try
+	{
+		QVariantList first_list = srv->Modules();
+		if(!srv2->isNull())
+		{
+			QVariantList second_list = srv2->Modules();
+			mergeModulesList(first_list, second_list);
+		}
+		ITCObject::Instance().setModules(first_list);
+		SetEvent(ITCObject::Instance().updateModules);
+	}
+	CATCH_EXCEPTION("ServerController::update_modules_list()");
+}
+
+void ServerController::disconnect_servers()
+{
+	try
+	{
+		disconnect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
+		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
+	}
+	CATCH_EXCEPTION("ServerController::disconnect_servers()");
+}

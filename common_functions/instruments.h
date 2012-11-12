@@ -8,6 +8,12 @@
 #include "../additional_thread/exec_params.h"
 namespace instruments{
 	/**
+	*	Список параметров проверки: 
+	*	UNDEF - неиспользуемые переменные
+	*	UNUSED - необъявленные переменные 
+	*/
+	enum CheckOptions {UNDEF = 1, UNUSED = 2};
+	/**
 	*	\brief Преобразование данных в строку
 	*	\param val - данные
 	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде
@@ -30,9 +36,10 @@ namespace instruments{
 	/**
 	*	\brief Проверка интерпретируемой программы на языке JS на ошибки
 	*	\param fileName - имя файла
+	*	\param flags - флаги параметров проверки
 	*	\return Результат проверки
 	*/
-	QStringList checkFile(const QString& fileName);
+	QStringList checkFile(const QString& fileName, int flags = 0);
 	/**
 	*	\brief Создание описания функций
 	*/
@@ -91,7 +98,7 @@ namespace instruments{
 	 *	\param e_params - параметры исполнения директивы
 	*	\return Результат выполнения директивы
 	*/
-	QVariant exe_com(ExecParams& e_params);
+	//QVariant exe_com(ExecParams& e_params);
 	/**
 	*	\brief Проверка параметров директивы
 	*	\param params - список параметров
@@ -127,6 +134,7 @@ namespace instruments{
 	*	\param tested - флаг проведения тестирования
 	*	\param noNotification - флаг отказа от повторного уведомления
 	*	\param text - текст сообщения
+	*	\param checkBox - флаг отображения кнопки подтверждения(по умолчанию включен)
 	*	\return Результат выбора
 	*/
 	bool showAdvanceMsg(bool tested, bool& confirm_msg, QString text, bool checkBox = true);

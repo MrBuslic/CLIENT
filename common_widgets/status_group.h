@@ -56,12 +56,18 @@ public:
 	 *	\brief Установка режима доступа к кнопке "Протестировать МКПА"
 	 *	\param enable - разрешение на доступ к кнопке. true - доступ разрешен, false - доступ запрещен
 	 */
-	void enable_testing(bool enable){test_btn->setEnabled(enable);}
+	void enable_testing(bool enable)
+	{
+		test_btn->setEnabled(enable);
+	}
 	/**
 	*	\brief Возвращает указатель на кнопку начала тестирования
 	*	\return Указатель на кнопку начала тестирования
 	*/
-	QPushButton* getTestButton(){return test_btn;}
+	QPushButton* getTestButton()
+	{
+		return test_btn;
+	}
 	/**
 	*	\brief Подключение модели к средству отображения(таблице состояний утсройств)
 	*	\param model - модель

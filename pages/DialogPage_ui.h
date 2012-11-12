@@ -23,8 +23,8 @@ public:
 	*	\brief Конструктор класса DialogPage_ui
 	*	\param host - родительский графический объект
 	*/
-	DialogPage_ui(QWidget* host);
-	~DialogPage_ui();
+	DialogPage_ui(QWidget* host)  : host_widget(host)
+	{}
 	/**
 	 *	\brief Возвращает флаг активного состояния дерева модулей
 	 */
@@ -207,11 +207,17 @@ public:
 	/**
 	*   \brief Выставление активного состояния дерева модулей
 	*/
-	void setFocusToTree(){modules_tree->setFocus();}
+	void setFocusToTree()
+	{
+		modules_tree->setFocus();
+	}
 	/**
 	*   \brief Выставление активного состояния списку модулей
 	*/
-	void setFocusToList(){modules_list->setFocus();}
+	void setFocusToList()
+	{
+		modules_list->setFocus();
+	}
 	/**
 	*   \brief Подсветка редактируемой команды из очереди
 	*	При редактировании из очереди подсвечивается текущее имя команды.

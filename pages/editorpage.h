@@ -19,7 +19,7 @@ public:
 	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
-	EditorPage(const ClientOptions* options, QWidget *parent = 0);
+	EditorPage(const ClientOptions* options, QWidget* parent = 0);
 private:
 	///Настройки программы
 	const ClientOptions* op;
@@ -118,19 +118,31 @@ public slots:
 	*	Если файл не был сохранен после последних изменений выводится сообщение с предложением сохраненить файл
 	*	\param index - номер закладки
 	*/
-    void closeTab(int index){ui.closeTab(index);}
+    void closeTab(int index)
+	{
+		ui.closeTab(index);
+	}
 	/**
 	*	\brief Закрытие вкладки с файлом в редакторе при нажатии действия из меню редактора
 	*/
-	void actionCloseTab(){ui.closeTab(-1);}
+	void actionCloseTab()
+	{
+		ui.closeTab(-1);
+	}
 	/**
 	*	\brief Сохранение текущего открытого  в редакторе файла
 	*/
-	void save(){ui.save();}
+	void save()
+	{
+		ui.save();
+	}
 	/**
 	*	\brief Сохранение текущего открытого в редакторе файла под новым именем
 	*/
-    void saveAs(){ui.saveAs();}
+    void saveAs()
+	{
+		ui.saveAs();
+	}
 	/**
 	*	\brief Проверка текущего открытого в редакторе файла на наличие синтаксических ошибок
 	*/
@@ -198,7 +210,10 @@ public slots:
 	/**
 	*	\brief Обработка сигнала изменения файла после последнего сохранения
 	*/
-	void documentWasModified(){ui.documentWasModified();}
+	void documentWasModified()
+	{
+		ui.documentWasModified();
+	}
 	/**
 	*	\brief Принудительный вызов подсказки
 	*	Вызывается по Ctrl+ "->", если каретка внутри скобок функции

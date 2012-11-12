@@ -6,7 +6,7 @@
 #include "../MKPA_state.h"
 #include "../mod_testing/init_dialog.h"
 #include <QScriptEngine>
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../logindialog.h"
 
 ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) 
@@ -73,7 +73,6 @@ void ConfigDialog::changeMode(int exe_mode)
 {
 	try
 	{
-		ExecParams::threadMode prev_mode = ITCObject::Instance().getCurrentThreadMode();
 		ITCObject::Instance().setCurrentThreadMode(static_cast<ExecParams::threadMode>(exe_mode));
 		switch(exe_mode)
 		{
@@ -82,24 +81,12 @@ void ConfigDialog::changeMode(int exe_mode)
 				emit fromAMMode();
 				instruments::changeModeMsg("Переход в диалоговый режим");
 				ui.goToPage(confdlg_ui::DIALOG_PAGE);
-				ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, false);
-				(prev_mode == ExecParams::AM) ? ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, true) 
-											  :	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, true);
 			}
 			break;
-			case ExecParams::AM :
-			{
-				if(!ITCObject::Instance().getAutoExecThread().isDebug())
-					ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, false);
-				ui.goToPage(confdlg_ui::AUTO_PAGE);
-			}
-			break;
-			case ExecParams::ED :
-			{
-				ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, false);
-				ui.goToPage(confdlg_ui::EDITOR_PAGE);
-			}
+			case ExecParams::AM : ui.goToPage(confdlg_ui::AUTO_PAGE);  break;
+			case ExecParams::ED :ui.goToPage(confdlg_ui::EDITOR_PAGE); break;
 		}
+		blockPages(true);
 	}
 	CATCH_EXCEPTION("ConfigDialog::changeMode()");
 }
@@ -135,12 +122,10 @@ void ConfigDialog::emergency_btn_pressed()
 
 		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM)
 		{
-			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
-			ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->getEngine()->abortEvaluation();
 			emit closeUserDialogs();
 		}
-		ITCObject::Instance().writeStructure(ExecParams("ОТКЛ_ИБП","OTKL_IBP()", ExecParams::DM, QVariantList(), QStringList(), true));
-		ITCObject::Instance().getMainExecThread()->exe();
+		ITCObject::Instance().evalProgram("ОТКЛ_ИБП");
 	}
 	CATCH_EXCEPTION("ConfigDialog::emergency_btn_pressed()");
 }
@@ -184,12 +169,12 @@ void ConfigDialog::blockPages(bool blocked)
 	{
 		switch(ui.getCurrentPage())
 		{
+			case confdlg_ui::AUTO_PAGE	 : block_flags = 3;	break;//011
 			case confdlg_ui::DIALOG_PAGE : block_flags = 5; break;//101
-			case confdlg_ui::AUTO_PAGE	 : block_flags = 6;	break;//110
-			case confdlg_ui::EDITOR_PAGE : block_flags = 3;	break;//011
+			case confdlg_ui::EDITOR_PAGE : block_flags = 7;	break;//111
 		}
 	}
-	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(0));
+	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(2));
 	ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, block_flags.at(1));
-	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(2));
+	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(0));
 }

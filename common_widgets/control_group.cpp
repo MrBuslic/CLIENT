@@ -177,5 +177,4 @@ void control_group_auto::updateHotKeys()
 void control_group_auto::blockExeButtons(bool blocked)
 {
 	get_exe_btn()->setDisabled(blocked);
-	debug_btn->setDisabled(blocked);
 }

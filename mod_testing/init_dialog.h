@@ -28,7 +28,10 @@ public:
 	/**
 	 *	\brief Скрыть функцию настройки при повторном вызове(с панель управления) диалога 
 	 */
-	void hideInitBtn(){ui.deleteInitBtn();}
+	void hideInitBtn()
+	{
+		ui.deleteInitBtn();
+	}
 public slots:
 	/**
 	 *	\brief Обработчик нажатия кнопки "Протестировать МКПА"

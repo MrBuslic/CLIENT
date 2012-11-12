@@ -127,8 +127,8 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(LOGS, app_path + "/Архив/Журнал и Протокол");
 		make(DV_STATUS, app_path + "/Архив/Состояния устройств");
 		make(PROCESSES, app_path + "/processes");
-		make(FIRST_SERVER_IP, "192.168.0.101");
-		make(SECOND_SERVER_IP, "192.168.0.201");
+		make(FIRST_SERVER_IP, "192.168.1.101");
+		make(SECOND_SERVER_IP, "192.168.1.201");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 
 		make(LN_OK_WORD_WRAP, true);

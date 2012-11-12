@@ -44,7 +44,9 @@ class MyPathEditor : public QGroupBox
 {
     Q_OBJECT
 public:
-	///Тип пути
+	/** 
+	*	Тип пути: DIR_PATH - директория; FILE_PATH - файл.
+	*/
 	enum pathType {DIR_PATH = 0, FILE_PATH};
 	/**
 	*	\brief Конструктор класса MyPathEditor
@@ -150,7 +152,6 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	OptionsPage(ClientOptions* options, QWidget* parent = 0);
-	~OptionsPage(){}
 private:
 	///Настройки программы
 	ClientOptions* op;

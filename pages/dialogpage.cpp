@@ -1,6 +1,6 @@
 #include "dialogpage.h"
 #include "../MKPA_state.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../delegates/table_for_delegate.h"
 
 DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
@@ -88,8 +88,16 @@ void DialogPage::executionCommand(CCommand* command)
 		CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
 		if(!alone_command)
 			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
-		ITCObject::Instance().writeStructure(ExecParams(prc.com->name, prc.com->header, ExecParams::DM, prc.values, prc.show_values, true));
-		SetEvent(ITCObject::Instance().dialogThreadExec);
+
+		QString program = QString("%1(%2);\n").arg(prc.com->name).arg(prc.show_values.join(","));
+		
+		if(from_am)
+		{
+			ITCObject::Instance().writeExecStr(program);
+			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+		}
+		else
+			ITCObject::Instance().evalProgram(program);
 	}
 	CATCH_EXCEPTION("DialogPage::executionCommand()");
 }
@@ -156,7 +164,7 @@ void DialogPage::exe_btn_clicked()
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			exe_timer->stop();
 			update_timer->stop();
-			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readStructure().name));
+			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
 			ui.setCommandEnable(ec_ind);
 			cg->changeButtonsStatus(true);
 			if(from_am)

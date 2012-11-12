@@ -24,8 +24,7 @@ public:
 	 *	\param _values - значения параметров
 	 *	\param show_values - отображаемые значения параметров
 	 *	\param logging - флаг протоколирования
-	 *	\param unblock_gui - флаг блокировки графического потока(true- разблокирован, false - заблокирован). 
-	 *	По умолчанию заблокирован.
+	 *	\param unblock_gui - флаг блокировки графического потока(true- разблокирован, false - заблокирован). По умолчанию заблокирован.
 	 */
 	ExecParams(QString _name = "", QString _header = "", threadMode _mode = AM, QVariantList _values = QVariantList(), QStringList show_values = QStringList(), bool _logging = false, bool unblock_gui = false) :
 		name(_name), header(_header), mode(_mode), values(_values), showValues(show_values), logging(_logging), unblockGui(unblock_gui)

@@ -1,6 +1,6 @@
 #include "testOptionsDialog.h"
 #include "../AppServer.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& v_list)
 {
 	try

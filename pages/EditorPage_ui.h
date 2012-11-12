@@ -43,14 +43,12 @@ public:
 	void stop();
 	/**
 	 *	\brief Доступность исполнения и отладки редактируемых файлов
+	 *	\param enable - флаг доступности(по умолчанию включен)
 	 */
 	void enableExecAndDebug(bool enable = true);
-	//Флаг состояния остановки исполнения до принудительной блокировки
-	bool previous_stop_state;
-	///Флаг состояния исполнения и отладки до принудительной блокировки
-	bool previous_exec_state;
 	/**
 	 *	\brief Принудительное блокирование/разблокирование исполнения и отладки редактируемых файлов
+	 *	\param available - флаг блокировки
 	 */
 	void availableExec(bool available);
 	/**
@@ -60,7 +58,10 @@ public:
 	/**
 	*	\brief Показ меню поиска и замены
 	*/
-	void showFindReplaceWidget(){find_replace_w->show();}
+	void showFindReplaceWidget()
+	{
+		find_replace_w->show();
+	}
 	/**
 	*	\brief Поиск в тексте
 	*/
@@ -77,7 +78,10 @@ public:
 	*	\brief Возвращает количество открытых файлов в редакторе
 	*	\return Количество открытых файлов в редакторе
 	*/
-	int getTextEditorsCount(){return textEditors.count();}
+	int getTextEditorsCount()
+	{
+		return textEditors.count();
+	}
 	/**
 	*	\brief Смена текущей редактируемой вкладки редатора
 	*	\param i - номер вкладки
@@ -98,12 +102,18 @@ public:
 	 *	\param fileName - имя файла
  	 *	\param errors - список ошибок
 	 */
-	void setFileErrors(const QString& fileName, const QStringList& errors){strMap.insert(fileName,errors);}
+	void setFileErrors(const QString& fileName, const QStringList& errors)
+	{
+		strMap.insert(fileName,errors);
+	}
 	/**
 	 *	\brief Очистка списка ошибок файла
 	 *	\param fileName - имя файла
 	 */
-	void removeFileErrors(const QString& fileName){strMap.remove(fileName);}
+	void removeFileErrors(const QString& fileName)
+	{
+		strMap.remove(fileName);
+	}
 	/**
 	 *	\brief Возврат имени текущего редактируемого файла
 	 *	\return Имя текущего редактируемого файла
@@ -174,6 +184,15 @@ public:
 	*	\param index - номер вкладки
 	*/
 	void logTabChanged(int index);
+	/**
+	*	\brief Возваращает флаги параметров проверки
+	*	\return Флаги параметров проверки
+	*/
+	int getCheckerFlags();
+	//Флаг состояния остановки исполнения до принудительной блокировки
+	bool previous_stop_state;
+	///Флаг состояния исполнения и отладки до принудительной блокировки
+	bool previous_exec_state;
 private:
 	//Вкладки нижней панели отображения ошибок и сообщений
 	QTabBar* tbr;
@@ -267,6 +286,10 @@ private:
 	QAction *stopAct;
 	///Операция печати файла
 	QAction *printAct;
+	///Параметр проверки на неиспользуемые переменные
+	QAction* unusedAct;
+	///Параметр проверки на необъявленные переменные
+	QAction* undefAct;
 	///Вкладки с редактируемыми файлами
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора
@@ -328,7 +351,7 @@ private:
 	/**
 	 *	\brief Начало поиска искомого текста
 	 *	\param text - искомый текст
-	 *	\param from_start - флаг начала поиска с начала файла
+	 *	\param from_start - флаг начала поиска с начала файла(по умолчанию выключен)
 	 *	\return Флаг успешности поиска
 	 */
 	bool doFind(QString text, bool from_start = false);

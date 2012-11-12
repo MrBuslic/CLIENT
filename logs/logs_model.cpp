@@ -1,5 +1,5 @@
 #include "logs_model.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../MKPA_state.h"
 #include "../xmlreader/myxmlreader.h"
 
@@ -271,7 +271,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.count() == 6)
+				if(tmp_vals.count() == 5)
 				{
 					tmp_str += tmp_vals[1].toString();
 					
@@ -290,7 +290,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 								tmp_dev_name = "14Р732";
 							if ((addr == 4) && (sub_addr == 17))
 								tmp_dev_name = "ЛКА-05";
-							ITCObject::Instance().clearDeviceStatus(QString("%1").arg(tmp_dev_name));
+							//ITCObject::Instance().clearDeviceStatus(QString("%1").arg(tmp_dev_name));
 						}
 						for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
 						{
@@ -314,12 +314,12 @@ void Logs_Model::addLogList(QVariantList message_list)
 												QString tmp_device = QString("%1/%2").arg(tmp_dev_name).arg(n+1);
 												QString tmp_Msg = tmp_st_list[j];
 												//emit makeToastMsg(tmp_dev_name,tmp_Msg);
-												MKPASTATE::Instance().SetModuleState(tmp_device, tmp_Msg, false);
+												//MKPASTATE::Instance().SetModuleState(tmp_device, tmp_Msg, false);
 											}
 											if (!tmp_st_list.isEmpty())
 											{
-												MKPASTATE::Instance().ResetModel();
-												LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
+												//MKPASTATE::Instance().ResetModel();
+												//LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
 											}
 
 										}

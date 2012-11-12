@@ -1,10 +1,9 @@
-#ifndef EXECTHREAD_H
-#define EXECTHREAD_H
+#ifndef ITC_OBJECT_H
+#define ITC_OBJECT_H
 #include <QtGui>
 #include <QtCore>
 
-#include "autoThread.h"
-#include "mainThread.h"
+#include "exec_thread.h"
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <windows.h>
@@ -12,7 +11,7 @@
 #include "../client_options.h"
 
 ///Список сокращений
-///МИИП - мехнизм исполнения интерпретируемой программы
+///МИИП - механизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
@@ -68,7 +67,10 @@ public slots:
 	/**
 	*	\brief Обработка нажатия кнопки "пропустить". Закрывает диалоговое окно с результатом завершения, кодом 2.
 	*/
-	void continue_btn_clicked(){done(2);}
+	void continue_btn_clicked()
+	{
+		done(2);
+	}
 private:
 	///Кнопка переподключения
 	QPushButton* reconnect_btn;
@@ -116,9 +118,13 @@ class slotObject: public QObject
 public:
 	/**
 	*	\brief Конструктор класса slotObject
-	*	\param host - родительский графический объект
 	*/
 	slotObject(){}
+	/**
+	 *	\brief Подключение сигналов к серверу
+	 *	\param srv - сервер
+	 */
+	void connectToServers(QObject* srv);
 public slots:
 	/**
 	 *	\brief Обработка запроса на переподключение устройства
@@ -138,16 +144,7 @@ public slots:
 	 *	и при отсутствии выводится сообщение о переподключении
 	 *	\param srv_num - индекс сервера
 	 */
-	void server_reconnect(mainExecThread::Servers srv_num);
-	/**
-	 *	\brief Реагирование на исключения на одном из серверов
-	 *	и при отсутствии выводится сообщение о переподключении
-	 *	\param code - код исключения
-	 *	\param source - имя сервера
-	 *	\param desc - описание исключения
-	 *	\param help - помощь
-	 */
-	void excp_cacher(int code, const QString & source, const QString & desc, const QString & help);
+	void server_reconnect(ServerController::Servers srv_num);
 };
 
 /**
@@ -166,38 +163,15 @@ public:
 	*	\brief Конструктор класса DataStructure
 	*	\param parent - родительский графический объект
 	*/
-	DataStructure(QObject* parent = 0):QObject(parent),
-									mainThreadStopExe(CreateEventA(0, false, false, "MThreadStopExe")),
-									mainThreadStartExe(CreateEventA(0, false, false, "MThreadStartExe")),
-									autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
-									dialogThreadExec(CreateEventA(0, false, false, "DialogExecThread")),
-									serverErrorEvent(CreateEventA(0, false, false, "ErrorEvent")),
-									devicesStatus(CreateEventA(0, false, false, "Status")),
-									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
-									backToAM(CreateEventA(0, false, false, "BackToAM")),
-									connectToServer(CreateEventA(0, false, false, "connectToServer")),
-									updateModules(CreateEventA(0, false, false, "updateModules")),
-									allConnections(false)
-	{
-	}
-	///Деструктор класса DataStructure
-	~DataStructure(){}
-	///Событие "размораживания" потока ИКФ
+	DataStructure(QObject* parent = 0);
+	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
-	///Событие "размораживания" потока ИКФ
+	///Событие "размораживания" потока ИКФ для исполнения
 	HANDLE autoThreadExec;
-	///Событие возвращения из диалогового режима в автоматический
-	HANDLE backToAM;
-	///Событие "размораживания" потока исполнения директив в диалоговом режиме
-	HANDLE dialogThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
 	///Событие завершения ввода оператором значения переменной(параметра)
 	HANDLE inputDataEvent;
-	///Событие "размораживания" главного потока исполнения директив
-	HANDLE mainThreadStartExe;
-	///Событие завершения исполнения директивы главным потоком
-	HANDLE mainThreadStopExe;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
 	///Событие обновления списка устройств
@@ -214,12 +188,18 @@ public:
 	*	\brief Функция выдачи результата о подключении к серверу.
 	*	\return Результат подключения к серверу
 	*/
-	bool getServerConnectionResult(){return scResult;}
+	bool getServerConnectionResult()
+	{
+		return scResult;
+	}
 	/**
 	*	\brief Функция возвращает флаг завершения всех попыток подключений
 	*	\return Флаг завершения всех попыток подключений
 	*/
-	bool isConnectedToServer(){return allConnections;}
+	bool isConnectedToServer()
+	{
+		return allConnections;
+	}
 	/**
 	*	\brief функция выставления флага завершения всех попыток подключений 
 	*/
@@ -228,37 +208,18 @@ public:
 	*	\brief функция возврата указателя на поток ИКФ
 	*	\return Указатель на поток ИКФ
 	*/
-	AutoExecThread& getAutoExecThread(){return a_th;}
-	/**
-	*	\brief функция возврата указателя на главный поток
-	*	\return Указатель на главный поток
-	*/
-	mainExecThread* getMainExecThread(){return &main_th;}
-	/**
-	 *	\brief Загрузка директивы. 
-	 *	Необходимо для обмена данными между потоками исполнения директив
-	 *	\param exe_params - параметры исполнения директивы
-	 */
-	void writeStructure(ExecParams exe_params);
-	/**
-	 *	\brief Выгрузка директивы. 
-	 *	Необходимо для обмена данными между потоками исполнения директив
-	 *	\return exe_params - параметры исполнения директивы
-	 */
-	ExecParams readStructure() const
+	AutoExecThread& getAutoExecThread()
 	{
-		return e_params;
+		return a_th;
 	}
-	/**
-	 *	\brief Задание полного имени командного файла
- 	 *	\param _filePath - полное имя командного файла
-	 */
-	void setFilePath(QString _filePath){filePath = _filePath;}
 	/**
 	 *	\brief Возврат полного имени командного файла
  	 *	\return Полное имя командного файла
 	 */
-	QString getFilePath(){return filePath;}
+	QString getExeFileName()
+	{
+		return filePath;
+	}
 	 /**
 	 *	\brief Запись результата выполнения директивы
  	 *	\param _serverResult - результат выполнения директивы
@@ -275,14 +236,14 @@ public:
 	 *	\param serverParam - параметр подключения
 	 *	\param srv_num - номер сервера
 	 */
-	void writeServerConnectParam(QString serverParam, mainExecThread::Servers srv_num);
+	void writeServerConnectParam(QString serverParam, ServerController::Servers srv_num);
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
 	 *	\param srv_num - номер сервера
 	 * 	\return Параметр подключения
 	 */
-	QString readServerConnectParam(mainExecThread::Servers srv_num);
+	QString readServerConnectParam(ServerController::Servers srv_num);
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
 	 */
@@ -292,19 +253,28 @@ public:
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\param _modules - данные по устройствам
 	 */
-	void setModules(QVariantList _modules){all_modules = _modules;}
+	void setModules(QVariantList _modules)
+	{
+		all_modules = _modules;
+	}
 	 /**
 	 *	\brief Сохранение списка устройств для тестирования
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\param _modules - данные по устройствам
 	 */
-	void setOptModules(QVariantList _modules){test_modules = _modules;}
+	void setOptModules(QVariantList _modules)
+	{
+		test_modules = _modules;
+	}
 	 /**
 	 *	\brief Сохранение списка устройств для назначения зависимых модулей
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\param _dep_modules - данные по зависимостям устройств
 	 */
-	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
+	void setDepModules(QVariantList _dep_modules)
+	{
+		dep_modules = _dep_modules;
+	}
 	 /**
 	 *	\brief Получение общего списка устройств
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
@@ -327,13 +297,19 @@ public:
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\return Данные по устройствам
 	 */
-	QVariantList getOptModules(){return test_modules;}
+	QVariantList getOptModules()
+	{
+		return test_modules;
+	}
 	 /**
 	 *	\brief Получение списка устройств для назначения зависимых модулей
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
 	 *	\return Данные по устройствам
 	 */
-	QVariantList getDepModules(){return dep_modules;}
+	QVariantList getDepModules()
+	{
+		return dep_modules;
+	}
 	///Обновление  списков устройств
 	void updateModuleList();
 	///Получение статусов устройтв
@@ -344,22 +320,15 @@ public:
 	void setConnectToServer();
 	 /**
 	 *	\brief Выдает серверную метку времени на сервере
+	 *	\param remote_eng - флаг запроса времени через удаленный МИИП 
 	 *	\return Серверную метку времени на сервере
 	 */
-	QString getServerTime()
-	{
-		return main_th.getTimeMark();
-	}
+	QString getServerTime(bool remote_eng = false);
 	/**
 	 *	\brief Выставляет настройки потоков
 	 *	\param options - настройки программы
 	 */
-	void setOptions(const ClientOptions* options)
-	{
-		op = options;
-		a_th.setOptions(options);
-		main_th.setOptions(options);
-	}
+	void setOptions(const ClientOptions* options);
 	/**
 	 *	\brief Задает текущий режим исполнения
 	 *	\param th_mode - режим исполнения(AM - автом., DM - диал., ED - исполн. из редактора)
@@ -376,7 +345,90 @@ public:
 	{
 		return cur_th_mode;
 	}
+	/**
+	 *	\brief Выдает значение параметра исполнителя
+	 *	\param param - параметр исполнителя
+	 *	\return Значение параметра
+	 */
+	QVariant getEvalParam(Evaluator::PARAMS atev_prop);
+	/**
+	 *	\brief Устанавливает значение параметра исполнителя
+	 *	\param param - параметр исполнителя
+	 *	\param val - значение параметра
+	 */
+	void setEvalParam(Evaluator::PARAMS atev_prop, QVariant val);
+	/**
+	 *	\brief Возвращает механизм исполнения интерпретируемой программы
+	 *	\return Механизм исполнения интерпретируемой программы
+	 */
+	QScriptEngine* getEngine();
+	/**
+	 *	\brief Сквозное исполненение файла
+	 *	Используется для отладки ИОК
+	 *	\param fileName - имя файла
+	 *	\param engine - механизм исполнения интерпретируемой программы
+	 */
+	void directEvalFile(QString fileName, QScriptEngine* engine);
+	/**
+	*	\brief Ожидание пользователя
+	*	\param hHandle - дескриптор события
+	*/
+	void waitUser(HANDLE hHandle);
+	/**
+	*	\brief Выставление флага подтверждения окончания действий пользователя
+	*/
+	void userReady();
+	/**
+	 *	\brief Подключение к серверу
+	 *	\param srv_num - номер сервера
+	 */
+	bool connectSrv(ServerController::Servers srv_num);
+	/**
+	 *	\brief Присоединение обработчиков сигналов сервера
+	 *	\param srv_num - номер сервера
+	 */
+	void signalsSrv(ServerController::Servers srv_num);
+	/**
+	 *	\brief Запись в переменную кода исполняемого напрямую
+	 *	Используется для исполнения в другом(не графическом) потоке
+	 *	\param exeStr - код для исполнения
+	 */
+	void writeExecStr(QString exeStr);
+	/**
+	 *	\brief Чтение из переменной кода исполняемого напрямую
+	 *	Используется для исполнения в другом(не графическом) потоке
+	 *	\return exeStr - код для исполнения
+	 */
+	QString readExecStr();
+	/**
+	 *	\brief Установка флага блокировки графического потока
+	 *	\param unblockGui - флаг блокировки графического потока
+	 */
+	void setGuiFlag(bool unblockGui);
+	/**
+	 *	\brief Выдача состояния флага блокировки графического потока
+	 *	\return Флаг блокировки графического потока
+	 */
+	bool getGuiFlag();
+	/**
+	 *	\brief Функция настройки параметров и запуска исполнения программы(директивы) из режима "Диалог"
+	 *	\param program - программа(директива)
+	 */
+	void evalProgram(QString program);
+	/**
+	 *	\brief Функция настройки параметров и запуска исполнения файла ИОК
+	 *	\param fileName - имя файла
+	 */
+	void evalFile(QString fileName);
 private:
+	///Флаг блокировки графического потока программы
+	bool unblock_gui;
+	///Текст кода исполняемого напрямую
+	QString exe_str;
+	//Интервал опроса (в мсек) подтверждения окончания ввода данных оператором
+	int user_wait_time;
+	///Флаг завершения ввода данных оператором
+	bool user_ready;
 	///Текущий режим исполнения
 	ExecParams::threadMode cur_th_mode;
 	///Параметры исполнения текущей директивы
@@ -393,12 +445,8 @@ private:
 	QString server2ConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
-	///ГПИД
-	mainExecThread main_th;
 	///Поток ИКФ
 	AutoExecThread a_th;
-	///Поток исполнения директив в диалоговом режиме
-	DialogExecThread d_th;
 	///Синхронизация запись и выдачи результата исполнения последней директивы
 	QMutex mutex;
 	///Полное имя командного файла
@@ -420,7 +468,7 @@ public slots:
 	 *	\param Msg - сообщение с результатом тестирования устройства
 	 *  \param time - временная метка
 	 */
-	void changeDeviceStatus(QString device, QString Msg,QString time);
+	void changeDeviceStatus(QString device, QString Msg, QString time);
 	 /**
 	 *	\brief Очистка состояния устройства
 	 *
@@ -431,8 +479,8 @@ public slots:
 	 *	\brief Перехватывает сигнал о недоступности монитора. 
 	 *
 	 *	Только в консольном режиме.
-	 *	\param code - код состояния
 	 *	\param msg - сообщение
+	 *	\param code - код состояния
 	 */
 	void trap(QString msg, int& code)
 	{

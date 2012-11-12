@@ -7,10 +7,6 @@ MSortFilterProxyModel::MSortFilterProxyModel(QObject* parent) : QSortFilterProxy
 	ft = std::auto_ptr<FilterText>(new FilterText());
 }
 
-MSortFilterProxyModel::~MSortFilterProxyModel()
-{
-}
-
 bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
 	try

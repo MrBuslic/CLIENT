@@ -17,7 +17,8 @@ public:
 	*	\brief Конструктор класса MyComboBox
 	*	\param parent - родительский графический объект
 	*/
-    MyComboBox(QWidget* parent = 0) : QComboBox(parent), search("") {}
+    MyComboBox(QWidget* parent = 0) : QComboBox(parent), search("")
+	{}
 protected:
 	/**
 	*	\brief Обработка нажатия клавишы и ожидания продолжения ввода в течение 3 секунд
@@ -73,17 +74,24 @@ public:
 	*	\brief Конструктор класса HexLineEdit
 	*	\param parent - родительский графический объект
 	*/
-	HexLineEdit(QWidget *parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFFFFFF), isValid(true){}
+	HexLineEdit(QWidget* parent = 0) : QLineEdit(parent), minVal(0x0000), maxVal(0xFFFFFFFF), isValid(true)
+	{}
 	/**
 	*	\brief Установление максимального допустимого значения
 	*	\param val - максимально допустимое значение
 	*/
-	void setMaxValue(long long val){maxVal = val;}
+	void setMaxValue(long long val)
+	{
+		maxVal = val;
+	}
 	/**
 	*	\brief Установление минимального допустимого значения
 	*	\param val - минимально допустимое значение
 	*/
-	void setMinValue(long long val){minVal = val;}
+	void setMinValue(long long val)
+	{
+		minVal = val;
+	}
 	/**
 	*	\brief Возврат текущего значения
 	*	\return Текущее значение
@@ -129,9 +137,8 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	MultiDelegate(QObject* parent = 0) : QItemDelegate(parent), paramSingleMode(false), maskMode(false),
-										 paramIndex(0) {data = std::shared_ptr<QVariantList>(new QVariantList);}
-	///Текущий индекс параметра
-	int i;
+										 paramIndex(0), data(std::shared_ptr<QVariantList>(new QVariantList))
+	{}
 	/**
 	 *	\brief Добавление параметра команды в список редактора
 	 *

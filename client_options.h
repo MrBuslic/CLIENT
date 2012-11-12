@@ -10,8 +10,11 @@
 class ClientOptions
 {
 public:
-	///Конструктор класса ClientOptions
-	ClientOptions(QSettings* _settings);/*надо описание всех настроек будет написать*/
+	/**
+	*	\brief Конструктор класса ClientOptions
+	*	\param _settings - объект управления настройками
+	*/
+	ClientOptions(QSettings* _settings);
 	/**
 	*	Список имен настроечных параметров базы данных
 	*	DB_PORT - номер порта БД
@@ -57,6 +60,7 @@ public:
 	*	SYS_WAIT_USER_DEL - интервал опроса (в мсек) подтверждения окончания ввода данных оператором (Автоматический режим)
 	*	SYS_EVENT_LOOP_DELL - интервал ожидания событий на сервере
 	*	SYS_SCROLL_DEL - интервал прокрутки(в мсек) списка сообщений
+	*	SYS_MAX_VISIBLE_ROWS - максимальное количество отображаемых строк в журнале
 	*/
 	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
 						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL, SYS_MAX_VISIBLE_ROWS};
@@ -93,7 +97,7 @@ public:
 	*	\param ind - индекс параметра из именного списка текущих выбранных путей диалоговых окон
 	*	\param path - путь до директории
 	*/
-	void setPath(int ind, QString val) const;
+	void setPath(int ind, QString path) const;
 	/**
 	*	\brief Возвращает путь до директории по имени
 	*	\param ind - индекс параметра из именного списка текущих выбранных путей диалоговых окон

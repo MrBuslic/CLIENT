@@ -27,8 +27,8 @@ private:
 	*	\brief Конструктор класса MKPA_state
 	*	\param parent - родительский графический объект
 	*/
-	MKPA_state(QObject* parent = NULL) : QStandardItemModel(parent){tested = false;}
-	~MKPA_state(){};
+	MKPA_state(QObject* parent = NULL) : QStandardItemModel(parent), tested(false)
+	{}
 public:
 	/**
 	 *	\brief Вовращает флаг окончания тестирования

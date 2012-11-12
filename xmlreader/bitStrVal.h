@@ -10,7 +10,11 @@
 class BitStrVal
 {
 public:
-	///Конструктор класса BitStrVal
+	/**
+	*	\brief Конструктор класса BitStrVal
+	*	\param st_bit - номер стартового бита
+	*	\param bit_name - расшифровка
+	*/
 	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(1), name(bit_name) {}
 	/**
 	*	\brief Выдает сообщение, соответствующее номеру бита
@@ -37,22 +41,34 @@ public:
 	*	\brief Возвращает количество используемых бит
 	*	\return Количество используемых бит
 	*/
-	int getBitsCount(){return count;}
+	int getBitsCount()
+	{
+		return count;
+	}
 	/**
 	*	\brief Возвращает номер стартового бита
 	*	\return Номер стартового бита
 	*/
-	int getStartBitNum(){return bit;}
+	int getStartBitNum()
+	{
+		return bit;
+	}
 	/**
 	*	\brief Задает номер стартового бита слова
 	*	\param start_bit - Номер стартового бита
 	*/
-	void setStartBitNum(int start_bit){bit = start_bit;}
+	void setStartBitNum(int start_bit)
+	{
+		bit = start_bit;
+	}
 	/**
 	*	\brief Выдает обозначение битов
 	*	\return Обозначение битов
 	*/
-	QString getName(){return name;}
+	QString getName()
+	{
+		return name;
+	}
 private:
 	///Обозначение битов
 	QString name;

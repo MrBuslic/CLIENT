@@ -3,7 +3,7 @@
 #include <QtGui>
 #include <QtCore>
 #include "../common_functions/instruments.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 
 /**
  *!\class MyLoadImage

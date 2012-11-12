@@ -100,7 +100,7 @@ public:
 	*	\brief Конструктор класса SearchBox
 	*	\param parent - родительский графический объект
 	*/
-    FindReplaceWidget(QWidget *parent = 0);
+    FindReplaceWidget(QWidget* parent = 0);
 	/**
 	 * \brief Выдает искомый текст
 	 * \return Искомый текст
@@ -110,27 +110,42 @@ public:
 	 * \brief Выдает текст замены
 	 * \return Текст замены
 	 */
-	QString getReplaceText() {return replaceLineEdit->text();}
+	QString getReplaceText()
+	{
+		return replaceLineEdit->text();
+	}
 	/**
 	 * \brief Выдает указатель на кнопку поиска
 	 * \return Указатель на кнопку поиска
 	 */
-	QPushButton* getSearchBtn() const{return searchButton;}
+	QPushButton* getSearchBtn() const
+	{
+		return searchButton;
+	}
 	/**
 	 * \brief Выдает указатель на кнопку замены
 	 * \return Указатель на кнопку замены
 	 */
-	QPushButton* getReplaceBtn() const{return replaceButton;}
+	QPushButton* getReplaceBtn() const
+	{
+		return replaceButton;
+	}
 	/**
 	 * \brief Выдает указатель на кнопку "заменить все"
 	 * \return Указатель на кнопку "заменить все"
 	 */
-	QPushButton* getReplaceAllBtn() const{return replaceAllButton;}
+	QPushButton* getReplaceAllBtn() const
+	{
+		return replaceAllButton;
+	}
 	/**
 	 * \brief Выдает текущие установленные флаги
 	 * \return Битовыми флаги
 	 */
-	int getFlags(){return flags;}
+	int getFlags()
+	{
+		return flags;
+	}
 private:
 	///Битовыми флаги
 	int flags;
@@ -165,6 +180,9 @@ public slots:
 	 * \brief Изменение текста кнопки расширения настроек поиска
 	 * \param toggled - флаг раскрытия меню дополнительных настроек
 	 */
-    void changeMoreButtonText(bool toggled){moreButton->setText((toggled) ? "-" : "+");}
+    void changeMoreButtonText(bool toggled)
+	{
+		moreButton->setText((toggled) ? "-" : "+");
+	}
 };
 #endif

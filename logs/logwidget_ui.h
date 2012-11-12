@@ -80,7 +80,6 @@ public slots:
  *!\class LogView
  *	\brief Средство отображения списка сообщений
  *	
- *	
  */
 class LogView: public QListView
 {
@@ -246,6 +245,7 @@ private:
 	*	\brief Удаление фильтра
 	*	 Фильтр удаляется из дерева, а следовательно из файла настроек
 	*	\param parentItem - элемент в дереве
+	*	\param removeFromSettings - удаление из файла со списком фильтров(по умолчанию включено)
 	*/
 	void removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeFromSettings = true);
 	/**
@@ -325,12 +325,6 @@ public slots:
 	*	\brief Обработка нажатия клавиши удаления фильтра из дерева
 	*/
 	void removefilter_btn_clicked();
-	/**
-	*	\brief Обновление поля ввода фильтра при изменении состояния фильтра
-	*	Добавляет фильтр напрямую, если поле не пустое
-	*	\param index - текущий комбинированного управляющего элемента выбора состояния фильтра 
-	*/
-	//void updateUserFilter(int index);
 };
 
 /**
@@ -383,6 +377,7 @@ private:
 public slots:
 	/**
 	*	\brief Задание текущей вкладки графического элемента с вкладками списков сообщений
+	*	\param tb_ind - номер вкладки
 	*/
 	void setCurrentTab(int tb_ind);
 	/**

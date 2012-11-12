@@ -1,6 +1,6 @@
 #include "EditorPage_ui.h"
 #include "../logs/logs_model.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 
 EditorPage_ui::EditorPage_ui(QWidget* host) 
 	: host_widget(host), cur_editor(-1), previous_exec_state(false), previous_stop_state(false), block_exe(false)
@@ -114,8 +114,9 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
-	QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
+
 	QObject::connect(tbr, SIGNAL(currentChanged(int)), host_widget, SLOT(changeLogTB(int)));
+	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
 }
 
 
@@ -186,6 +187,12 @@ void EditorPage_ui::createActions()
     printAct->setShortcut(QString("Ctrl+P"));
     printAct->setStatusTip("Печать файла");
 	
+	undefAct = new QAction("Необъявленные переменные", main);
+	undefAct->setCheckable(true);
+
+	unusedAct = new QAction("Неиспользуемые переменные", main);
+	unusedAct->setCheckable(true);
+
 	disableActs();
 }
 
@@ -253,9 +260,14 @@ void EditorPage_ui::createMenus()
 		editMenu->addAction(cutAct);
 		editMenu->addAction(copyAct);
 		editMenu->addAction(pasteAct);
-		editMenu->addAction(checkAct);
 		editMenu->addAction(findAct);
 		editMenu->setFont(instruments::mainFont());
+		QMenu* extraMenu = editMenu->addMenu(QIcon(":/images/check.png"), "Проверка");
+		extraMenu->addAction(checkAct);
+		extraMenu->addAction(undefAct);
+		extraMenu->addAction(unusedAct);
+		extraMenu->setFont(instruments::mainFont());
+	
 	}
 	CATCH_EXCEPTION("EditorPage_ui::createMenus()");
 }
@@ -781,10 +793,8 @@ void EditorPage_ui::execute()
 	{
 		QString fileName = getCurrentFileName();
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
-		ITCObject::Instance().setFilePath(fileName);
-		ITCObject::Instance().getAutoExecThread().setDebug(false);
-		enableExecAndDebug(false);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
+		ITCObject::Instance().evalFile(fileName);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::execute()");
 }
@@ -793,10 +803,10 @@ void EditorPage_ui::stop()
 {
 	try
 	{
-		if(!ITCObject::Instance().getAutoExecThread().getEngine())
+		if(!ITCObject::Instance().getEngine())
 			return;
 
-		ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+		ITCObject::Instance().getEngine()->abortEvaluation();
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		
 		enableExecAndDebug();
@@ -842,4 +852,14 @@ void EditorPage_ui::logTabChanged(int index)
 		log_dock->hide();
 		error_dock->show();
 	}
+}
+
+int EditorPage_ui::getCheckerFlags()
+{
+	int ret_val = 0;
+	if(undefAct->isChecked())
+		ret_val |= instruments::UNDEF;
+	if(unusedAct->isChecked())
+		ret_val |= instruments::UNUSED;
+	return ret_val;
 }

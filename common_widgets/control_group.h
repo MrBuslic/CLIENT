@@ -20,8 +20,7 @@ public:
 	*	\param _exe_str - название кнопки исполнения очереди
 	*	\param _stop_str - название кнопки останова исполнения
 	*/
-	control_base(QWidget *parent, const ClientOptions* options, QString _exe_str="", QString _stop_str="");
-	~control_base(){};
+	control_base(QWidget *parent, const ClientOptions* options, QString _exe_str = "", QString _stop_str = "");
 	/**
 	*	\brief Смена состояния кнопки исполнения
 	*	\param status - состояние кнопки(true - доступны, false - блокирована) 
@@ -32,22 +31,34 @@ protected:
 	*	\brief Возвращает указатель на кнопку запуска/остановки исполнения
 	*	\return Указатель на кнопку запуска/остановки исполнения
 	*/
-	QPushButton* get_exe_btn() const{return exe_btn;}
+	QPushButton* get_exe_btn() const
+	{
+		return exe_btn;
+	}
 	/**
 	*	\brief Возвращает указатель на кнопку добавления выделенных элементов в очередь
 	*	\return Указатель на кнопку добавления выделенных элементов в очередь
 	*/
-	QPushButton* get_add_btn() const{return add_btn;}
+	QPushButton* get_add_btn() const
+	{
+		return add_btn;
+	}
 	/**
 	*	\brief Возвращает указатель на кнопку удаления выделенных элементов из очереди
 	*	\return Указатель на кнопку удаления выделенных элементов из очереди
 	*/
-	QPushButton* get_del_btn() const{return del_btn;}
+	QPushButton* get_del_btn() const
+	{
+		return del_btn;
+	}
 	/**
 	*	\brief Возвращает указатель на кнопку очистки очереди
 	*	\return Указатель на кнопку очистки очереди
 	*/
-	QPushButton* get_clear_btn() const{return clear_btn;}
+	QPushButton* get_clear_btn() const
+	{
+		return clear_btn;
+	}
 	/**
 	*	\brief Обновление комбинаций "горячих" клавиш базовых кнопок
 	*/
@@ -99,7 +110,6 @@ public:
 	*	\param options - настройки программы
 	*/
 	control_group(QWidget *parent, const ClientOptions* options);
-	~control_group(){};
 private:
 	///Настройки программы
 	const ClientOptions* op;
@@ -110,6 +120,10 @@ private:
 	///Кнопка загрузки таблицы очереди директив из файла
     QPushButton *load_btn;
 public slots:
+	/**
+	*	\brief Вкл/выкл кнопки возврата в процесс
+	*	\param enabled - флаг включения
+	*/
 	void enableRetBtn(bool enabled);
 	/**
 	*	\brief Вкл/выкл кнопок загрузки и сохранения
@@ -138,7 +152,6 @@ public:
 	*	\param options - настройки программы
 	*/
 	control_group_auto(QWidget *parent, const ClientOptions* options);
-	~control_group_auto(){};
 private:
 	///Настройки программы
 	const ClientOptions* op;

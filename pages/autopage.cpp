@@ -34,8 +34,8 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	update_timer = new QTimer(this);
 	connect(update_timer, SIGNAL(timeout()), this, SLOT(updateCommandDelayTime()));
 
+	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)),	  this,				SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(processExecuting(QString)),			  this,				SLOT(currentExecProcess(QString)));
-	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(execFinishAM(bool)),					  this,				SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(returnToPrevious()),					  this,				SLOT(returnToPreviousEP()));
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				  this,				SLOT(serverError(QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
@@ -69,7 +69,7 @@ void AutoPage::makeProcess(QString name, QString path)
 {
 	try
 	{
-		boost::shared_ptr<CProcess> cproc(new CProcess);
+		std::shared_ptr<CProcess> cproc(new CProcess);
 		cproc->name = name;
 		cproc->path = path;
 		cproc->time_delay = 0;
@@ -86,13 +86,13 @@ void AutoPage::startExeProcess()
 {
 	try
 	{
+		cga->changeExeBtnStatus(true);
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 		ui.setVisibleEPTree(true);
 
 		ui.disableProcessTimeDelay(ec_ind);
 		
-		ITCObject::Instance().setFilePath("");
 		update_timer->start(1000);
 
 		exe_timer->start(processQueue.at(0)->time_delay);
@@ -114,8 +114,6 @@ void AutoPage::executionFile()
 		if(ui.getChosenModelCount() > 0)
 			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
 		
-		ITCObject::Instance().setFilePath(filePath);
-
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
 		QStringList errors = instruments::checkFile(filePath);
@@ -133,7 +131,7 @@ void AutoPage::executionFile()
 			finishComExec(false);
 		}
 		else
-			SetEvent(ITCObject::Instance().autoThreadExec);
+			ITCObject::Instance().evalFile(filePath);
 	}
 	CATCH_EXCEPTION("AutoPage::executionFile()");
 }
@@ -144,17 +142,19 @@ void AutoPage::finishComExec(bool stopped)
 	{
 		ui.returnToPreviousEP();
 
-		if(!ITCObject::Instance().getFilePath().isEmpty())
-			makeAutoProtocolFile(ITCObject::Instance().getFilePath());
+		QString file_path = ITCObject::Instance().getExeFileName();
+		if(!file_path.isEmpty())
+			makeAutoProtocolFile(file_path);
 
 		if(processQueue.isEmpty() || !executed)
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+			cga->changeExeBtnStatus(false);
 			return ui.saveRecentList();
 		}
 		int m = processQueue.count();
 		if(ec_ind < m)
-			ui.changeCommandstatus(ec_ind,false,processQueue[ec_ind]->time_delay);
+			ui.changeCommandstatus(ec_ind, false, processQueue[ec_ind]->time_delay);
 
 		int prev_ind = ec_ind;
 		++increment;
@@ -177,7 +177,7 @@ void AutoPage::finishComExec(bool stopped)
 			increment = 0;
 			ui.enableChosenModel();
 			executed = false;
-			//cga->changeExeBtnStatus(false);
+			cga->changeExeBtnStatus(false);
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			ui.saveRecentList();
 		}
@@ -194,22 +194,22 @@ void AutoPage::exe_btn_clicked()
 {	
 	try
 	{
-		ITCObject::Instance().getAutoExecThread().setDebug(false);
+		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 		executed = !executed;
 		QList<int> checked_rows;
 		ec_ind = getCurrentCommandIndex(checked_rows);
-
+		cga->setDebugEnabled(false);
 		if(!executed)
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-			ITCObject::Instance().getAutoExecThread().getEngine()->abortEvaluation();
+			ITCObject::Instance().getEngine()->abortEvaluation();
 			ui.closeUserDialogs();
 			exe_timer->stop();
 			update_timer->stop();
 			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 			exeTimeChanged(ec_ind);
 			ui.setProcessEnable(ec_ind);
-			//cga->changeExeBtnStatus(false);
+			cga->changeExeBtnStatus(false);
 			return;
 		}
 
@@ -337,7 +337,7 @@ void AutoPage::clear_btn_clicked()
 
 			if(executed)
 			{
-				ITCObject::Instance().getAutoExecThread().stopEvaluate();
+				ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
 				executed = false;
 				cga->changeExeBtnStatus(false);
 			}
@@ -353,6 +353,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 		if(_debugger)
 		{
 			QMainWindow* win = _debugger->standardWindow();
+
 			win->setFont(instruments::mainFont());
 			QWidget* main_widg = new QWidget();
 			QHBoxLayout* h_layout = new QHBoxLayout(main_widg);
@@ -360,6 +361,10 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 			QDockWidget *log_window = new QDockWidget(win);
 			log_window->setWindowTitle(tr("Журнал и протокол"));
 			
+			
+			QMenu* extra_menu = win->menuBar()->addMenu("Доп. настройки");
+			extra_menu->addAction(log_window->toggleViewAction());
+
 			LogWindow* log_w = new LogWindow(options);
 			Log_Widget* l_widget = new Log_Widget();
 			log_w->makeInteraction(l_widget);
@@ -383,6 +388,7 @@ void AutoPage::debug_btn_clicked()
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+		cga->blockExeButtons(true);
 		QList<int> int_list = ui.getIndexFocusCommandFromChosenModel();
 	
 		if(int_list.count() > 0)
@@ -401,7 +407,7 @@ void AutoPage::debug_btn_clicked()
 				makeAutoProtocolFile(fileName);
 			}
 		}
-		ITCObject::Instance().getAutoExecThread().setDebug(false);
+		cga->blockExeButtons(false);
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 	}
 	CATCH_EXCEPTION("AutoPage::debug_btn_clicked()");
@@ -614,8 +620,10 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 		QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, false));
 		if(!fileName.isEmpty())
 		{
-			ITCObject::Instance().getAutoExecThread().setDebug(true);
-
+			AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
+			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, true);
 			QStringList errors = instruments::checkFile(fileName);
 
 			if(!errors.isEmpty())
@@ -635,7 +643,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
 
-			QList<BPInfo> bp_list =	ITCObject::Instance().getAutoExecThread().getBreakPoints();
+			QList<BPInfo> bp_list =	aet.getEvaluator()->getBreakPoints();
 			foreach(BPInfo bp, bp_list)
 			{
 				QMetaObject::invokeMethod(&deb, "setBPDataToList", Qt::DirectConnection, 
@@ -644,19 +652,16 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 				);
 			}
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
-			connect(&deb, SIGNAL(interrupt()), &ITCObject::Instance().getAutoExecThread(), SLOT(setInterruptWaitTime()));
 			connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
 			connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
-			connect(&deb, SIGNAL(disableExceptionMsg()), &ITCObject::Instance().getAutoExecThread(), SLOT(disableExceptionMsg()));
-			connect(&deb, SIGNAL(addBP(QString, int, int, QString, bool, bool)), &ITCObject::Instance().getAutoExecThread(), SLOT(setBreakPoint(QString, int, int, QString, bool, bool)));
-			connect(&deb, SIGNAL(removeBP(QString, int)), &ITCObject::Instance().getAutoExecThread(), SLOT(removeBreakPoint(QString, int)));
+			connect(&deb, SIGNAL(disableExceptionMsg()), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(disableExceptionMsg()));
+			connect(&deb, SIGNAL(addBP(QString, int, int, QString, bool, bool)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(setBreakPoint(QString, int, int, QString, bool, bool)));
+			connect(&deb, SIGNAL(removeBP(QString, int)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(removeBreakPoint(QString, int)));
 			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
 
-			ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
-			ITCObject::Instance().setFilePath(fileName);
-			ITCObject::Instance().getAutoExecThread().setEngine(&eng);
+			aet.getEvaluator()->setEngine(&eng);
 
-			ITCObject::Instance().getAutoExecThread().evaluateFile(fileName, &eng, true);
+			ITCObject::Instance().directEvalFile(fileName, &eng);
 			deb.detach();
 
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
@@ -666,7 +671,9 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 				LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
-			ITCObject::Instance().getAutoExecThread().setDebug(false);
+			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
+			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 			QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, true));
 		}
 	}
@@ -678,7 +685,7 @@ void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 	try
 	{
 		ITCObject::Instance().writeRes(btn->property("my_btn_role").toInt());
-		(ITCObject::Instance().getAutoExecThread().isDebug()) ? ITCObject::Instance().getAutoExecThread().userDialogClosed() : SetEvent(ITCObject::Instance().inputDataEvent);
+		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
 	}
 	CATCH_EXCEPTION("AutoPage::finishChoiceDlg()");
 }

@@ -106,7 +106,10 @@ public slots:
 	/**
 	*	\brief Установление активного состояния в графический объект выбора страницы
 	*/
-	void setFocusToStackWidget(){ui.setFocusToStackWidget();}
+	void setFocusToStackWidget()
+	{
+		ui.setFocusToStackWidget();
+	}
 	/**
 	*	\brief Зажать кнопку аварийной остановки
 	*/

@@ -1,7 +1,7 @@
 #include "Status_Group.h"
 #include "../MKPA_state.h"
 #include "../common_functions/instruments.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 
 MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
 {	
@@ -41,7 +41,7 @@ void MyToastMsg::updateOpacity()
 {
 	try
 	{
-		opacity -= 0.025;
+		opacity -= float(0.025);
 		if(opacity <= 0)
 		{
 			updateTimer->stop();

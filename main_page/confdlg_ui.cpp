@@ -5,7 +5,7 @@
 #include "../pages/archivepage.h"
 #include "../pages/optionspage.h"
 #include "../MKPA_state.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 
 void MyListWidget::mousePressEvent(QMouseEvent* ev)
 {
@@ -36,10 +36,6 @@ void MyListWidget::keyPressEvent(QKeyEvent* ev)
 }
 
 confdlg_ui::confdlg_ui(QWidget* host) : host_widget(host), verticalLayout(NULL)
-{
-}
-
-confdlg_ui::~confdlg_ui()
 {
 }
 

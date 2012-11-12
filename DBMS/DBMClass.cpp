@@ -114,6 +114,7 @@ DBMClass::~DBMClass()
 	if(db_proc)
 		db_proc->closeProcess();
 	if(arb_proc)
+
 		arb_proc->closeProcess();
 }
 

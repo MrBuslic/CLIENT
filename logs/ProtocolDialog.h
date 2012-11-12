@@ -44,7 +44,7 @@ public:
 	*	\brief Устанавливает вертикальный графический элемент прокрутки сообщений
 	*	\param l_type - тип сообщений
 	*	\param scroll_bar - вертикальный графический элемент прокрутки сообщений
-	*	\param visible - флаг отображения
+	*	\param visible - флаг отображения(по умолчанию включен)
 	*/
 	void setVScrollBar(log_type l_type, QScrollBar* scroll_bar, bool visible = true);
 	/**
@@ -76,8 +76,8 @@ public:
 	*	\param parent - родительский графический объект
 	*	\param keys_list - список иерархии устройства
 	*	\param status - состояние устройства
-	*	\param st_flag - флаг не совпадения состояния устройства с состоянием этого же устройства в соседнем сравниваемом файле
-	*	\param dev_flag - флаг отсутствия устройства для заданной временной метки в соседнем сравниваемом файле
+	*	\param st_flag - флаг не совпадения состояния устройства с состоянием этого же устройства в соседнем сравниваемом файле(по умолчанию выключен)
+	*	\param dev_flag - флаг отсутствия устройства для заданной временной метки в соседнем сравниваемом файле(по умолчанию выключен)
 	*/
 	void createDeviceStatus(QStandardItem *parent, QStringList keys_list, QString status, bool st_flag = false, bool dev_flag = false);
 	/**
@@ -148,7 +148,7 @@ class AdvancedCompareProtDialog: public QDialog
 public:
 	/**
 	*	\brief Конструктор класса AdvancedCompareProtDialog
-	*	Обеспечивает синхронное взаимодействие между двумя графическими элементами отображения журнала, протокола, и статуса устройвств.
+	*	Обеспечивает синхронное взаимодействие между двумя графическими элементами отображения журнала, протокола, и статуса устройств.
 	*	Осуществляет сравнение всех данных.
 	*	\param l_info - информацию по первому файлу(слева)
 	*	\param r_info - информацию по второму файлу(справа)
@@ -268,7 +268,6 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	ProtocolDialog(QString fileName, QStringList prot_list, const ClientOptions* options, QWidget* parent = 0);
-	~ProtocolDialog(){}
 	/**
 	*	\brief Формирование списка состояний устройств по временным меткам в заданном интервале
 	*	\param fileName - имя файла результата ИОКа

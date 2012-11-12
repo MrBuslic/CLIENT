@@ -5,7 +5,7 @@
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../logs/logwidget_ui.h"
 #include "../delegates/time_edit_delegate.h"
 #include "../common_widgets/rowDDTableView.h"
@@ -51,7 +51,7 @@ protected:
 public slots:
 	/**
 	*	\brief Отображение ввода переменной окна
-	*	\param text- описание
+	*	\param text - описание
 	*	\param _name - имя переменной
 	*	\param _reg_limit - алгоритм проверки валидности введенной перменной
 	*/
@@ -78,6 +78,7 @@ public:
 	*	\param host - родительский графический объект
 	*/
 	AutoPage_ui(QWidget* host);
+	///Деструктор класса AutoPage_ui
 	~AutoPage_ui();
 	/**
 	*	\brief Сохранение списка результатов выполнения в файл
@@ -111,13 +112,13 @@ public:
 	void enableChosenModel();
 	/**
 	 *	\brief Настройка графического интерфейса
-	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
+	 *	\param options - настройки программы
 	 */
 	void setUpDialog(const ClientOptions* options);
 	 /**
 	 *	\brief Функция добавления выделенных в списке ИОК процессов в очередь
-	 *	\param force - принудительное добавление(не учитывая активность списка ИОК)
+	 *	\param force - принудительное добавление(не учитывая активность списка ИОК). По умолчанию отключено.
 	 *	\return Список добавленных процессов
 	 */
 	QStringList addProcessToQueue(bool force = false);
@@ -171,17 +172,26 @@ public:
 	*	\brief Возвращает количество строк таблицы очереди процессов
 	*	\return Количество строк таблицы
 	*/
-	int getChosenModelCount(){return chosen_model->rowCount();}
+	int getChosenModelCount()
+	{
+		return chosen_model->rowCount();
+	}
 	/**
 	*	\brief Возвращает указатель на таблицу очереди
 	*	\return Указатель на таблицу очереди
 	*/
-	QObject* getChosenTableModel(){return static_cast<QObject*>(chosen_model);}
+	QObject* getChosenTableModel()
+	{
+		return static_cast<QObject*>(chosen_model);
+	}
 	/**
 	*	\brief Возвращает указатель на модель выделения элементов таблицы очереди
 	*	\return Указатель на модель выделения элементов таблицы очереди
 	*/
-	QItemSelectionModel* getChosenSelectionModel(){return chosen_table->selectionModel();}
+	QItemSelectionModel* getChosenSelectionModel()
+	{
+		return chosen_table->selectionModel();
+	}
 	/**
 	*	\brief Обработка нажатия на элемент списка ИОК
 	*	Обновляет список ИОК
@@ -245,7 +255,10 @@ public:
 	*	\brief 	Возвращает указатель на диалоговое окно для ввода данных
 	*	\return Указатель на диалоговое окно для ввода данных
 	*/
-	const QWidget* inputDialog(){return static_cast<QWidget*>(in_dial);}
+	const QWidget* inputDialog()
+	{
+		return static_cast<QWidget*>(in_dial);
+	}
 	/**
 	*	\brief Закрывает диалоговое окно для ввода данных
 	*/
@@ -310,7 +323,7 @@ private:
 	///Текущий процесс
 	Process* current_process;
 	///Список процессов
-	QVector<boost::shared_ptr<Process>> processes;
+	QVector<std::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
     RowDDTableView *chosen_table;
 	///Окно упраления списком сообщений

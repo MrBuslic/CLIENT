@@ -37,6 +37,7 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	base_page(QWidget* parent = NULL);
+	/// Деструктор класса base_page
 	virtual ~base_page();
 public:
 	 /**

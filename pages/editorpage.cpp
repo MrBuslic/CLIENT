@@ -55,8 +55,9 @@ void EditorPage::check()
 {
 	try
 	{
+		
 		ui.maybeSave();
-		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName()));
+		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName(),  ui.getCheckerFlags()));
 		ui.makeErrorList();
 	}
 	CATCH_EXCEPTION("EditorPage::check()");
@@ -77,6 +78,7 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 	}
 	CATCH_EXCEPTION("EditorPage::openFilesAndShowErrors()");
 }
+
 void EditorPage::errorListItemClick(const QModelIndex &index)
 {
 	try
@@ -124,10 +126,12 @@ void EditorPage::make_function_desc()
 	}
 	CATCH_EXCEPTION("EditorPage::make_function_desc()");
 }
+
 void EditorPage::showFindReplaceWidget()
 {
 	ui.showFindReplaceWidget();
 }
+
 void EditorPage::findNext()
 {
 	try
@@ -141,14 +145,17 @@ void EditorPage::findText()
 {
 	ui.findText();
 }
+
 void EditorPage::replaceAll()
 {
 	ui.replaceAll();
 }
+
 void EditorPage::replaceText()
 {
 	ui.replaceText();
 }
+
 void EditorPage::closeFiles(bool& flag)
 {
 	try
@@ -166,11 +173,12 @@ void EditorPage::closeFiles(bool& flag)
 	}
 	CATCH_EXCEPTION("EditorPage::closeFiles()");
 }
+
 void EditorPage::debug()
 {
 	try
 	{
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
@@ -181,8 +189,7 @@ void EditorPage::debug()
 		AutoPage::addLogWindowToDebugger(&deb, op);
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
 
-		ui.enableExecAndDebug();
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 	}
 	CATCH_EXCEPTION("EditorPage::debug()");
 }
@@ -190,7 +197,7 @@ void EditorPage::execute()
 {
 	try
 	{
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
@@ -213,7 +220,7 @@ void EditorPage::stop()
 void EditorPage::finishExec()
 {
 	ui.enableExecAndDebug();
-	static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
+	static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 }
 
 void EditorPage::print()

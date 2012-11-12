@@ -21,7 +21,6 @@ public:
 	 *	\param parent - родительский графический объект
 	 */
 	MSortFilterProxyModel(QObject* parent = NULL);
-	~MSortFilterProxyModel();
 public slots:
 	/**
 	 * \brief Добавление нового фильтра
@@ -68,7 +67,8 @@ public:
 	 * \brief Конструктор класса ProtSortFilterProxyModel
 	 *	\param parent - родительский графический объект
 	 */
-	ProtSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent){}
+	ProtSortFilterProxyModel(QObject* parent = NULL) : QSortFilterProxyModel(parent)
+	{}
 	/**
 	 * \brief Установка диапазона фильтрации по дате и времени
 	 *	\param startDateTime - дата и время начала

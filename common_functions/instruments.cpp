@@ -3,7 +3,7 @@
 #include <QtGui>
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../xmlreader/myxmlreader.h"
 #include <boost/asio.hpp>
 #include <windows.h>
@@ -99,7 +99,7 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 	return QVariantList();
 };
 
-QStringList instruments::checkFile(const QString& fileName)
+QStringList instruments::checkFile(const QString& fileName, int flags)
 {
 	try
 	{
@@ -125,7 +125,14 @@ QStringList instruments::checkFile(const QString& fileName)
 
 		v_in.setCodec("utf-8");
 		engine.evaluate(v_in.readAll(), v_file.fileName());
-		QString option = "{devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, undef: true, node: false, unparam: true, debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}";
+
+		QString extra_options = "";
+		if(!(flags & UNDEF))
+			extra_options += "undef: true, ";
+		if(!(flags & UNUSED))
+			extra_options += "unparam: true, ";
+
+		QString option = QString("{%1devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, node: false,  debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}").arg(extra_options);
 		engine.globalObject().setProperty("my_program",in.readAll());
 		QString program = "JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 		QScriptValue val = engine.evaluate(program).toString();
@@ -254,19 +261,6 @@ QString instruments::readFile(const QString& fileName)
 	CATCH_EXCEPTION("instruments::readFile()");
 	return "";
 }
-QVariant instruments::exe_com(ExecParams& e_params)
-{	
-	try
-	{
-		ITCObject::Instance().writeStructure(e_params);
-		ITCObject::Instance().setCurrentThreadMode(e_params.mode);
-		ITCObject::Instance().getMainExecThread()->exe(e_params.unblockGui);
-		e_params = ITCObject::Instance().readStructure();
-		return ITCObject::Instance().readRes();
-	}
-	CATCH_EXCEPTION("instruments::exe_com()");
-	return QVariant();
-}
 
 bool instruments::checkCommandParams(const QVariantList& params)
 {
@@ -323,6 +317,7 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 	}
 	CATCH_EXCEPTION("instruments::setFilterItemIcon()");
 }
+
 bool instruments::showSimpleMsg(QString title,QString text)
 {
 	QMessageBox msg(QMessageBox::Information, title, text);
@@ -331,6 +326,7 @@ bool instruments::showSimpleMsg(QString title,QString text)
 	msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
 	return !msg.exec();
 }
+
 bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, bool checkBox)
 {
 	try
@@ -419,6 +415,7 @@ QString instruments::getMyCurrentIP()
 	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
 	return "";
 }
+
 QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color)
 {
 	try

@@ -6,10 +6,6 @@ init_dlg_ui::init_dlg_ui(QDialog* host) : host_widget(host)
 
 }
 
-init_dlg_ui::~init_dlg_ui()
-{
-}
-
 void init_dlg_ui::setUpDialog()
 {
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
@@ -71,12 +67,14 @@ void init_dlg_ui::setUpDialog()
 	v_layout->addWidget(test_res_view, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addWidget(progressBar, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addLayout(h_layout);
+	test_res_view->setGraphicsEffect(instruments::getTextShadowEffect(Qt::red));
 }
 
 void init_dlg_ui::addTestLog(const QString& text)
 {
 	QStandardItem* item = new QStandardItem(text);
 	item->setForeground(Qt::white);
+	item->setEditable(false);
 	test_res_model->appendRow(item);
 }
 
@@ -111,7 +109,6 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 		}
 		progressBar->setValue(N);
 		addTestLog(msg);
-		test_res_view->setGraphicsEffect(instruments::getTextShadowEffect(Qt::red));
 		QApplication::processEvents();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::NthTestFinished()");

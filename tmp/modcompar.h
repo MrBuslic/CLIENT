@@ -31,22 +31,34 @@ public:
 	*	\brief Возврат маски ввода
 	*	\return Маска ввода
 	*/
-	QString getInputMask(){return inputMask;}
+	QString getInputMask()
+	{
+		return inputMask;
+	}
 	/**
 	*	\brief Возврат валидатора
 	*	\return Валидатор
 	*/
-	QString getValidator(){return validator;}
+	QString getValidator()
+	{
+		return validator;
+	}
 	/**
 	*	\brief Возврат описания
 	*	\return Описание
 	*/
-	QString getDescription(){return desc;}
+	QString getDescription()
+	{
+		return desc;
+	}
 	/**
 	*	\brief Возврат значения по умолчанию
 	*	\return Значение по умолчанию
 	*/
-	QString getDefaultVal(){return defaultValue;}
+	QString getDefaultVal()
+	{
+		return defaultValue;
+	}
 private:
 	///Маска ввода
 	QString inputMask;
@@ -69,7 +81,8 @@ public:
 	/**
 	*	\brief Конструктор класса com_param
 	*/
-	com_param(){
+	com_param()
+	{
 		key = false;
 		left_include = true;
 		right_include = true;
@@ -131,7 +144,8 @@ public:
 	/**
 	*	\brief Конструктор класса Command
 	*/
-	Command(){}
+	Command() : name(""), header("")
+	{}
 	~Command()
 	{
 		try
@@ -161,7 +175,8 @@ public:
 	/**
 	*	\brief Конструктор класса Module
 	*/
-	Module(){}
+	Module() : parent(0), status(""), name(""), path(""), type("")
+	{}
 	~Module()
 	{
 		try
@@ -203,7 +218,8 @@ public:
 	/**
 	*	\brief Конструктор класса CCommand
 	*/
-	CCommand(){};
+	CCommand() : time_delay(0)
+	{};
 	///Указатель на директиву
 	Command* com;
 	///Список значений параметров
@@ -225,7 +241,8 @@ public:
 	/**
 	*	\brief Конструктор класса Process
 	*/
-	Process(){}
+	Process() : name(""), path(""), internalPath(""), description(""), time_delay(0)
+	{}
 	///Имя набора
 	QString name;
 	///Путь к файлу с набором директив
@@ -249,7 +266,8 @@ public:
 	/**
 	*	\brief Конструктор класса CProcess
 	*/
-	CProcess(){};
+	CProcess() : name(""), path(""), time_delay(0)
+	{};
 	///Имя набора
 	QString name;
 	///Путь к файлу с набором директив

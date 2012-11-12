@@ -3,16 +3,9 @@
 #include "../xmlreader/myxmlreader.h"
 #include "../logs/logs_model.h"
 
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 #include "../delegates/table_for_delegate.h"
-DialogPage_ui::DialogPage_ui(QWidget* host) : host_widget(host)
-{
-}
 
-DialogPage_ui::~DialogPage_ui(void)
-{
-
-}
 void DialogPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;

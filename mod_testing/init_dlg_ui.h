@@ -4,7 +4,7 @@
 
 #include <QtGui>
 #include <QDialog>
-#include "../additional_thread/execThread.h"
+#include "../additional_thread/itc_object.h"
 /**
  *	\brief Реализация интерфейса пользователя диалога инициализации устройств МКПА 
  *	
@@ -18,7 +18,6 @@ public:
 	*	\param host - родительский графический объект
 	*/
 	init_dlg_ui(QDialog* host);
-	~init_dlg_ui();
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
