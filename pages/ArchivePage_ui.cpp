@@ -78,10 +78,10 @@ void ArchivePage_ui::updateFilesTree()
 {
 	try
 	{
-		QString in_path = main_tree->currentIndex().data(InPathRole).toString();
-		QString name = main_tree->currentIndex().data(Qt::DisplayRole).toString();
+		QModelIndex ind = main_tree->currentIndex();
+		QString in_path = ind.data(InPathRole).toString();
+		QString name = ind.data(Qt::DisplayRole).toString();
 
-		main_tree_model->clear();
 		QList<DBFileInfo > dbfiles_list = LOGSMODEL::Instance().getDBFiles();
 		foreach(DBFileInfo f_info, dbfiles_list)
 		{
@@ -89,20 +89,13 @@ void ArchivePage_ui::updateFilesTree()
 			if(!f_info.internalPath.isEmpty())
 				path_list = f_info.internalPath.split('/');
 			
-			in_path = path_list.join("/");
-			appendPathToTree(path_list << f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName)), in_path);
-		}
-		if(!name.isEmpty())
-		{
-			QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), in_path, name);
+			QString f_name = f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName));
+			QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), f_info.internalPath, f_name);
 			if(item == NULL)
-				prot_list_model->clear();
-			else
-			{
-				main_tree->setCurrentIndex(item->index());
-				updateFilesList(item->text(), in_path);
-			}
+				appendPathToTree(path_list << f_name , f_info.internalPath);
 		}
+		if(ind.isValid())
+			QMetaObject::invokeMethod(host_widget, "tree_item_clicked", Qt::DirectConnection, Q_ARG(QModelIndex, ind));
 		main_tree->sortByColumn(0);
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::updateFilesTree()");

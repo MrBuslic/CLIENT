@@ -69,7 +69,7 @@ public slots:
 			if(firstUndock)
 			{
 				firstUndock = false;
-				setGeometry(x(), QApplication::desktop()->y(), width(), QApplication::desktop()->height() - 20);
+				setGeometry(x(), QApplication::desktop()->y(), width(), QApplication::desktop()->height() - 50);
 			}
 			else
 				setGeometry(prev_geometry);
@@ -113,7 +113,14 @@ public:
 	*	\param hide_logs - флаг отображения сообщений(true - сообщения не отображаются, false - отображаются)
 	*/
 	void hideLogs(bool hide_logs = true);
+	/**
+	*	\brief Задание панели вкладок
+	*	\param tabBar - панель вкладок
+	*/
+	void setTabBar(QTabBar* tabBar);
 private:
+	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
+	QTabBar* tb;
 	///Модель со списком сообщений
 	LogListModel* sourceModel;
 	///Флаг текущего состояния отображдения сообщений
@@ -146,7 +153,12 @@ protected:
 	*	\param ev - событие изменения активного состояния
 	*/
 	void focusOutEvent(QFocusEvent * ev);
-public slots:	
+public slots:
+	/**
+	*	\brief Обработчик события измененния состояния открепления окна от главной
+	*	\param toplvl - флаг состояния открепления окна(true - окно откреплено от главной формы, false - закреплено)
+	*/
+	void topLvlChange(bool toplvl);
 	/**
 	*	\brief Обновление времени ожидания следующего сообщений
 	*	Если время ожидания превышает допустимый предел(устанавливается в файле настроек программы) останавливается прокрутка сообщений
@@ -358,14 +370,28 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	///Поле отображения списка сообщений журнала
+	LogView* log_lw;
+	///Поле отображения списка сообщений протокола
+	LogView* prot_lw;
+	///Открепляемый графический элемент-закладка с сообщениями журнала
+	MyDockWidget* log_dw;
+	///Открепляемый графический элемент-закладка с сообщениями протокола
+	MyDockWidget* prot_dw;
+	///Открепляемый графический элемент-закладка с состояниями устройств БКУПИ
+	MyDockWidget* devices_dw;
+	///Дерево отображения состояний устройств БКУПИ
+	QTreeView* device_tree;
+	///Список типов закладок
+	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS};
+	///Таблица связи названий закладок с их типом
+	QMap<tab_types, QString> tabs_names;
 	///Предыдущий индекс графического элемента с вкладками списков сообщений
 	int prev_tb_ind;
 	///Флаг текущего состояния отображения сообщений
 	bool pause;
 	///Настройки программы
 	const ClientOptions* op;
-	///Графический элемент с вкладками списков сообщений
-	QTabWidget* tb;
 	///Кнопка отключения/включения автоматической прокрутки сообщений
 	QPushButton* pause_btn;
 	///Кнопка сохранения сообщений в файл
@@ -374,7 +400,19 @@ private:
 	QPushButton* clear_btn;
 	///Клавиша быстрой смены типа сообщений
 	QShortcut* sc_change_log_type;
+	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
+	QTabBar *tabBar;
 public slots:
+	/**
+	*	\brief Выставляет параметр элемента дерева состояний устройств БКУПИ о необходимости отображения вложенных элементов
+	*	\param index - индекс в модели состояний устройств БКУПИ
+	*/
+	void ItemIsExpanded(const QModelIndex& index);
+	/**
+	*	\brief Выставляет параметр элемента дерева состояний устройств БКУПИ о необходимости скрытия вложенных элементов
+	*	\param index - индекс в модели состояний устройств БКУПИ
+	*/
+	void ItemIsCollapsed(const QModelIndex& index);
 	/**
 	*	\brief Задание текущей вкладки графического элемента с вкладками списков сообщений
 	*	\param tb_ind - номер вкладки

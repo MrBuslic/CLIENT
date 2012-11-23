@@ -15,21 +15,36 @@ class MKPA_state;
 
 ///Опредение глобального объекта содержащего текущее состояние модулей МКПА
 typedef Loki::SingletonHolder<MKPA_state> MKPASTATE;
+
 /**
  *	\brief Описание состояния устройств МКПА и БКУПИ в виде модели MVC архитектуры
  */
-class MKPA_state : public QStandardItemModel, public boost::noncopyable
+class MKPA_state : public QObject, boost::noncopyable
 {
-	Q_OBJECT
+Q_OBJECT
 private:
 	friend struct Loki::CreateUsingNew<MKPA_state>;
 	/**
 	*	\brief Конструктор класса MKPA_state
 	*	\param parent - родительский графический объект
 	*/
-	MKPA_state(QObject* parent = NULL) : QStandardItemModel(parent), tested(false)
+	MKPA_state(QObject* parent = 0) : QObject(parent), tested(false)
 	{}
+	///Модель состояний устройств МКПА
+	QStandardItemModel mkpa_devices_model;
+	///Модель состояний устройств БКУПИ
+	QStandardItemModel bkupi_devices_model;
 public:
+	/**
+	*	\brief Возвращает модель состояний устройств МКПА
+	*	\return parent - Модель состояний устройств МКПА
+	*/
+	QStandardItemModel* getMKPADevicesModel();
+	/**
+	*	\brief Возвращает модель состояний устройств БКУПИ
+	*	\return parent - Модель состояний устройств БКУПИ
+	*/
+	QStandardItemModel* getBKUPIDevicesModel();
 	/**
 	 *	\brief Вовращает флаг окончания тестирования
 	 *	\return Флаг окончания тестирования
@@ -52,26 +67,25 @@ public:
 	 */
 	void defaultData();
 	/**
-	*	\brief Запись данных о состоянии модуля
+	*	\brief Запись данных о состоянии устройства МКПА
 	*
 	*	\param device - идентификатор устройства
 	*	\param state - текстовое сообщение
-	*	\param _reset - признак обновления модели
 	*/
-    void SetModuleState(const QString& device, const QString& state, bool _reset = true);
+    void SetMKPAModuleState(const QString& device, const QString& state);
+	/**
+	*	\brief Запись данных о состоянии устройства БКУПИ
+	*
+	*	\param device - идентификатор устройства
+	*	\param state - текстовое сообщение
+	*/
+	void SetBKUPIModuleState(const QString& device, const QString& state);
 	/**
 	*	\brief Очистка данных о состоянии модуля
 	*
 	*	\param device - идентификатор устройства
 	*/
-	void ClearModuleState(const QString& device);
-	/**
-	*	\brief Сброс модели
-	*/
-	void ResetModel()
-	{
-		reset();
-	}
+	void ClearBKUPIDevicesModuleState(const QString& device);
 	/**
 	*	\brief Выдает строку с состояниями устройств
 	*	\return Cтроку с состояниями устройств
@@ -108,4 +122,10 @@ private:
 	*	\param text - имя устройства
 	*/
 	QString getModuleStatesStr(QStandardItem* item, QString text);
+signals:
+	/**
+	*	\brief Сигнал необходимости раскрытия вложенных элементов
+	*	\param index - индекс в модели состояний устройств БКУПИ
+	*/
+	void needExpand(const QModelIndex& index);
 };

@@ -94,12 +94,6 @@ namespace instruments{
 	*/
 	QString readFile(const QString& fileName);
 	/**
-	*	\brief Выполнение директивы в ГПИД
-	 *	\param e_params - параметры исполнения директивы
-	*	\return Результат выполнения директивы
-	*/
-	//QVariant exe_com(ExecParams& e_params);
-	/**
 	*	\brief Проверка параметров директивы
 	*	\param params - список параметров
 	*	\return Результат проверки

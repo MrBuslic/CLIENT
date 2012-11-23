@@ -40,6 +40,8 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 	try
 	{
 		QVariantList list = val.toList();
+		if(val.isNull())
+			return "0";
 		if(list.count() > 0)
 			return instruments::variantListToString(list, hexformat);
 		else
@@ -366,7 +368,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 	return false;
 }
 
-QScriptValue instruments::QVariantToScriptValue(QVariant val,QScriptEngine* eng)
+QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng)
 {
 	try
 	{

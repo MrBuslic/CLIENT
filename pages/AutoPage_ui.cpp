@@ -213,8 +213,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 
 	log_w = new LogWindow(options);
 	
-	MyDockWidget* log_dock = new MyDockWidget(log_w);
-	horizontalLayout_4->addWidget(log_dock);
+	horizontalLayout_4->addWidget(log_w);
 	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 	pageLayout->addLayout(horizontalLayout);

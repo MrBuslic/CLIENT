@@ -158,14 +158,17 @@ void DialogPage::exe_btn_clicked()
 		executed = !executed;
 		QList<int> checked_rows;
 		ec_ind = (ui.getChosenModelCount() > 0) ? getCurrentCommandIndex(checked_rows) : 0;
-
-		if(!executed && (checked_rows.count() > 0))
+		int ch_rows = checked_rows.count();
+		if(!executed && ((ch_rows > 0) || (!ch_rows && (ui.getParamModelCount() > 0))))
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+			//QMetaObject::invokeMethod(ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller, "stopWorking");
 			exe_timer->stop();
 			update_timer->stop();
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
-			ui.setCommandEnable(ec_ind);
+			if(ch_rows > 0)
+				ui.setCommandEnable(ec_ind);
 			cg->changeButtonsStatus(true);
 			if(from_am)
 				cg->enableRetBtn(true);

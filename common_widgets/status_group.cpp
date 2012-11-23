@@ -58,12 +58,13 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	setTitle("Статус");
 	setFixedHeight(280);
 	tree = new QTreeView(this);
-	//tree->setWordWrap(true);
-    tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+	//tree->setWordWrap(true);    
+	tree->header()->setResizeMode(QHeaderView::ResizeToContents);
     tree->header()->hide();
 	tree->setTextElideMode(Qt::ElideNone);
-	tree->setToolTip("Древовидная схема состояний устройств");
+	tree->setToolTip("Древовидная схема состояний устройств МКПА");
 	tree->setFont(instruments::mainFont());
+
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 	

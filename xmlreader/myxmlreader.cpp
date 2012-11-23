@@ -291,7 +291,7 @@ void DeviceMsgReader::readTag(int parent_ind)
 			indexes[parent_ind] = tmp_num;
 
 		if(parent_ind == indexes_count)
-			devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString()));
+			devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString(), xml.attributes().value("descr").toString()));
 
 		while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
 		{

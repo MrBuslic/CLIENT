@@ -31,6 +31,7 @@ public:
 	 */
 	void blockPages(bool blocked);
 private	:
+	bool confirm_msg;
 	///Флаг необходимости вывода окна аутентификации оператора
 	bool askLogin;
 	/**
@@ -111,13 +112,9 @@ public slots:
 		ui.setFocusToStackWidget();
 	}
 	/**
-	*	\brief Зажать кнопку аварийной остановки
+	*	\brief Зажата кнопка аварийной остановки
 	*/
 	void emergency_btn_pressed();
-	/**
-	*	\brief Отпустить кнопку аварийной остановки
-	*/
-	void emergency_btn_released();
 	/**
 	*	\brief Смена страницы пользовательского интерфейса
 	*	\param page_ind - индекс страницы

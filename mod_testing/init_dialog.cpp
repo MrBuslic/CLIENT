@@ -31,7 +31,9 @@ void init_dialog::test_mkpa()
 		if(testDialog.needToAssign())
 		{
 			testDialog.refreshTree(false);
+			testDialog.setWindowTitle("Окно соответствий устройств");
 			testDialog.exec();
+			testDialog.setWindowTitle("Список тестов МКПА");
 		}
 		ITCObject::Instance().setDepModules(testDialog.GetDepModules());
 		ITCObject::Instance().sendDepModules();

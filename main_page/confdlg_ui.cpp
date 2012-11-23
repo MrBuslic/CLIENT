@@ -54,17 +54,15 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
     contentsWidget->setFont(instruments::mainFont());
 
     pagesWidget = new QStackedWidget(host_widget);
-	/*if(verticalLayout)
-		delete verticalLayout;*/
 	
 	rightPanel = new QGroupBox;
 
 	verticalLayout = new QVBoxLayout(rightPanel);
 	s_gr = new Status_Group(host_widget);
-	s_gr->setDefaultModel(&MKPASTATE::Instance());
+	s_gr->setDefaultModel(MKPASTATE::Instance().getMKPADevicesModel());
 	s_gr->setObjectName("StatusGrid");
 	
-	QObject::connect(&MKPASTATE::Instance(), SIGNAL(modelReset()), s_gr, SLOT(updateTreeColumnSize()));
+	QObject::connect(MKPASTATE::Instance().getMKPADevicesModel(), SIGNAL(modelReset()), s_gr, SLOT(updateTreeColumnSize()));
 
 	verticalLayout->addWidget(s_gr, 0, Qt::AlignTop);
 	
@@ -113,7 +111,6 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	QObject::connect(contentsWidget,		 SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),	 SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(emergency_btn,			 SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
-	QObject::connect(emergency_btn,			 SIGNAL(released()),											host_widget, SLOT(emergency_btn_released()));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }

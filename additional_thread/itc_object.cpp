@@ -57,7 +57,7 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 	try
 	{
 		emit makeToastMsg(device,Msg);
-		MKPASTATE::Instance().SetModuleState(device, Msg);
+		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
 		LOGSMODEL::Instance().statusChangeToFile(time);
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
@@ -67,7 +67,7 @@ void DataStructure::clearDeviceStatus(QString device)
 {
 	try
 	{
-		MKPASTATE::Instance().ClearModuleState(device);
+		MKPASTATE::Instance().ClearBKUPIDevicesModuleState(device);
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }

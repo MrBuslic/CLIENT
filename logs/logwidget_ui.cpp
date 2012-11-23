@@ -3,6 +3,7 @@
 #include <QTextStream>
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
+#include "../MKPA_state.h"
 
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
 	: QListView(_parent), op(options), sourceModel(model), pause(false)
@@ -25,6 +26,24 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	connect(model, SIGNAL(layoutChanged()), this, SLOT(updateWaitTimer()));
 	scrollTimer->start();
 	waitTime.start();
+}
+
+void LogView::setTabBar(QTabBar* tabBar)
+{
+	tb = tabBar;
+}
+
+void LogView::topLvlChange(bool toplvl)
+{
+	try
+	{
+		if(toplvl)
+			sourceModel->hide(false);
+
+		else if(tb->count())
+				sourceModel->hide(true);
+	}
+	CATCH_EXCEPTION("LogView::topLvlChange()")
 }
 
 void LogView::clearModel()
@@ -143,67 +162,130 @@ void LogView::hideLogs(bool hide_logs)
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0)
 {
-	setToolTip("Панель управления списком сообщений.");
-	setAttribute(Qt::WA_DeleteOnClose);
+	try
+	{
+		tabs_names.insert(PROTOCOL, "Протокол");
+		tabs_names.insert(LOGS, "Журнал");
+		tabs_names.insert(DEVICE_STATUS, "Устройства БКУПИ");
 
-	QVBoxLayout* v_layout = new QVBoxLayout(this);
-	pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
-	pause_btn->setIconSize(QSize(40, 40));
-	pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений");
-	save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
-	save_btn->setIconSize(QSize(40, 40));
-	clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
-	clear_btn->setIconSize(QSize(40, 40));
-	clear_btn->setToolTip("Очистить окно сообщений");
+		setToolTip("Панель управления списком сообщений.");
+		setAttribute(Qt::WA_DeleteOnClose);
 
-	tb = new QTabWidget();
-	tb->setFont(instruments::mainFont());
-	tb->setToolTip("Смена режима вывода сообщений.");
-	tb->insertTab(0, new LogView(options, LOGSMODEL::Instance().getLogsModel()), "Журнал");
-	tb->insertTab(1, new LogView(options, LOGSMODEL::Instance().getProtocolsModel()), "Протокол");
-	LOGSMODEL::Instance().getProtocolsModel()->hide(true);
+		QVBoxLayout* v_layout = new QVBoxLayout(this);
+		pause_btn = new QPushButton(QIcon(":images/log_pause.png"),"");
+		pause_btn->setIconSize(QSize(40, 40));
+		pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений");
+		save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
+		save_btn->setIconSize(QSize(40, 40));
+		clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
+		clear_btn->setIconSize(QSize(40, 40));
+		clear_btn->setToolTip("Очистить окно сообщений");
 
-	QGroupBox* grb = new QGroupBox();
+		QMainWindow* main = new QMainWindow;
+		QWidget* main_widg = new QWidget();
+		main->setCentralWidget(main_widg);
+		main_widg->hide();
 
-	QHBoxLayout* h_layout2 = new QHBoxLayout(grb);
+		log_lw = new LogView(options, LOGSMODEL::Instance().getLogsModel());
+		log_dw = new MyDockWidget(log_lw);
+		log_dw->setWindowTitle(tabs_names.value(LOGS));
+		connect(log_dw, SIGNAL(topLevelChanged(bool)), log_lw, SLOT(topLvlChange(bool)));
 
-	QVBoxLayout* v_layout2 = new QVBoxLayout;
-
-	v_layout2->addWidget(pause_btn);
-	v_layout2->addWidget(save_btn);
-	v_layout2->addWidget(clear_btn);
-	v_layout2->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
-
-	h_layout2->addWidget(tb);
-	h_layout2->addLayout(v_layout2);
+		prot_lw = new LogView(options, LOGSMODEL::Instance().getProtocolsModel());
+		prot_dw = new MyDockWidget(prot_lw);
+		prot_dw->setWindowTitle(tabs_names.value(PROTOCOL));
+		connect(prot_dw, SIGNAL(topLevelChanged(bool)), prot_lw, SLOT(topLvlChange(bool)));
 	
-	v_layout->addWidget(grb);
-	v_layout->setSpacing(0);
+		device_tree = new QTreeView(this);
+		device_tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+		device_tree->header()->hide();
+		device_tree->setTextElideMode(Qt::ElideNone);
+		device_tree->setToolTip("Древовидная схема состояний устройств БКУПИ");
+		device_tree->setFont(instruments::mainFont());
+		device_tree->setModel(MKPASTATE::Instance().getBKUPIDevicesModel());
+		device_tree->expandAll();
 
-	connect(pause_btn, SIGNAL(clicked()), this, SLOT(changePauseMode()));
-	connect(save_btn,  SIGNAL(clicked()), this, SLOT(save()));
-	connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
+		devices_dw = new MyDockWidget(device_tree);
+		devices_dw->setWindowTitle(tabs_names.value(DEVICE_STATUS));
+		main->addDockWidget(Qt::BottomDockWidgetArea, log_dw);
+		main->addDockWidget(Qt::BottomDockWidgetArea, prot_dw);
+		main->addDockWidget(Qt::BottomDockWidgetArea, devices_dw);
+		main->tabifyDockWidget(log_dw, prot_dw);
+		main->tabifyDockWidget(prot_dw, devices_dw);
+
+		QList<QTabBar *> tabList = main->findChildren<QTabBar *>();
+		if(!tabList.isEmpty())
+		{
+			tabBar = tabList.at(0);
+			tabBar->setCurrentIndex(0);
+			connect(tabBar, SIGNAL(currentChanged(int)), this, SLOT(setCurrentTab(int)));
+			log_lw->setTabBar(tabBar);
+			prot_lw->setTabBar(tabBar);
+		}
+		else
+			throw std::exception("Ошибка создания меню вкладок(журнал, протокол и статус устройств).");
+
+		tabBar->setToolTip("Смена режима вывода сообщений.");
+
+		LOGSMODEL::Instance().getProtocolsModel()->hide(true);
+
+		QHBoxLayout* h_layout = new QHBoxLayout;
+
+		QVBoxLayout* v_layout2 = new QVBoxLayout;
+
+		v_layout2->addWidget(pause_btn);
+		v_layout2->addWidget(save_btn);
+		v_layout2->addWidget(clear_btn);
+		v_layout2->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+
+		h_layout->addWidget(main);
+		h_layout->addLayout(v_layout2);
 	
-	sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
-	connect(tb, SIGNAL(currentChanged(int)), this, SLOT(setCurrentTab(int)));
-	updateHotKeys();
+		v_layout->addLayout(h_layout);
+		v_layout->setSpacing(0);
+
+		connect(pause_btn, SIGNAL(clicked()), this, SLOT(changePauseMode()));
+		connect(save_btn,  SIGNAL(clicked()), this, SLOT(save()));
+		connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
+		connect(device_tree, SIGNAL(collapsed(QModelIndex)), this , SLOT(ItemIsCollapsed(QModelIndex)));
+		connect(device_tree, SIGNAL(expanded(QModelIndex)), this , SLOT(ItemIsExpanded(QModelIndex)));
+		connect(&MKPASTATE::Instance(), SIGNAL(needExpand(QModelIndex)), device_tree, SLOT(expand(QModelIndex)));
+		sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
+
+		updateHotKeys();
+	}
+	CATCH_EXCEPTION("LogWindow::LogWindow()");
+}
+
+
+void LogWindow::ItemIsExpanded(const QModelIndex& index)
+{
+	device_tree->model()->setData(index, true, Qt::UserRole);
+}
+
+void LogWindow::ItemIsCollapsed(const QModelIndex& index)
+{
+	device_tree->model()->setData(index, false, Qt::UserRole);
 }
 
 void LogWindow::setShortcutContext(Qt::ShortcutContext context)
 {
-	sc_change_log_type->setContext(context);
+	try
+	{
+		sc_change_log_type->setContext(context);
+	}
+	CATCH_EXCEPTION("LogWindow::setShortcutContext()");
 }
 
 void LogWindow::makeInteraction(Log_Widget* l_widget)
 {
 	try
 	{
-		for(int i = 0, end = tb->count(); i < end; ++i)
-		{
-			QAbstractItemModel* model = static_cast<LogView*>(tb->widget(i))->model();
-			connect(l_widget, SIGNAL(addFilter(QString, bool)), model, SLOT(addFilter(QString, bool)));
-			connect(l_widget, SIGNAL(removeFilter(QString, bool)), model, SLOT(removeFilter(QString, bool)));
-		}
+		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   prot_lw->model(), SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString, bool)), prot_lw->model(), SLOT(removeFilter(QString, bool)));
+		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   log_lw->model(),  SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString, bool)), log_lw->model(),  SLOT(removeFilter(QString, bool)));
+		
 		l_widget->makeFilterTree();
 	}
 	CATCH_EXCEPTION("LogWindow::makeInteraction()");
@@ -213,7 +295,11 @@ void LogWindow::save()
 {
 	try
 	{
-		static_cast<LogView*>(tb->currentWidget())->saveLogs();
+		if(log_lw->hasFocus())
+			log_lw->saveLogs();
+
+		if(prot_lw->hasFocus())
+			prot_lw->saveLogs();
 	}
 	CATCH_EXCEPTION("LogWindow::save()");
 }
@@ -222,9 +308,27 @@ void LogWindow::setCurrentTab(int tb_ind)
 {
 	try
 	{
-		static_cast<LogView*>(tb->widget(tb_ind))->hideLogs(false);
-		static_cast<LogView*>(tb->widget(prev_tb_ind))->hideLogs(true);
-		prev_tb_ind = tb_ind;
+		switch(tabs_names.key(tabBar->tabText(tb_ind)))
+		{
+			case PROTOCOL :
+			{
+				prot_lw->hideLogs(false);
+				log_lw->hideLogs(!log_dw->isTopLevel());
+			}
+			break;
+			case LOGS :
+			{
+				log_lw->hideLogs(false);
+				prot_lw->hideLogs(!prot_dw->isTopLevel());
+			}
+			break;
+			case DEVICE_STATUS :
+			{
+				log_lw->hideLogs(!log_dw->isTopLevel());
+				prot_lw->hideLogs(!prot_dw->isTopLevel());
+			}
+			break;
+		}
 	}
 	CATCH_EXCEPTION("LogWindow::setCurrentTab()");
 }
@@ -233,7 +337,26 @@ void LogWindow::updateTab(bool show_logs)
 {
 	try
 	{
-		static_cast<LogView*>(tb->currentWidget())->hideLogs(!show_logs);
+		prot_dw->setVisible(show_logs);
+		log_dw->setVisible(show_logs);
+		devices_dw->setVisible(show_logs);
+
+		if(show_logs)
+		{
+			prot_lw->hideLogs(!prot_dw->isTopLevel());
+			log_lw->hideLogs(!log_dw->isTopLevel());
+
+			if(tabBar->count() > 0)
+			{
+				tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
+
+				if(cur_tab == PROTOCOL)
+					return prot_lw->hideLogs(false);
+
+				if(cur_tab == LOGS)
+					return prot_lw->hideLogs(false);
+			}
+		}
 	}
 	CATCH_EXCEPTION("LogWindow::updateTab()");
 }
@@ -242,8 +365,35 @@ void LogWindow::changeTab()
 {
 	try
 	{	
-		int cur_tb = (prev_tb_ind == (tb->count() - 1)) ? 0 : prev_tb_ind + 1;
-		tb->setCurrentIndex(cur_tb);
+		if(tabBar->count() > 1)
+		{
+			int tb_ind = tabBar->currentIndex();
+			switch(tabs_names.key(tabBar->tabText(tb_ind)))
+			{
+				case PROTOCOL :
+				{
+					prot_lw->hideLogs(false);
+					log_lw->hideLogs(!log_dw->isTopLevel());
+				}
+				break;
+				case LOGS :
+				{
+					log_lw->hideLogs(false);
+					prot_lw->hideLogs(!prot_dw->isTopLevel());
+				}
+				break;
+				case DEVICE_STATUS :
+				{
+					log_lw->hideLogs(!log_dw->isTopLevel());
+					prot_lw->hideLogs(!prot_dw->isTopLevel());
+				}
+				break;
+			}
+			if((++tb_ind) >= tabBar->count())
+				tabBar->setCurrentIndex(0);
+			else
+				tabBar->setCurrentIndex(tb_ind);
+		}
 	}
 	CATCH_EXCEPTION("LogWindow::changeTab()");
 }
@@ -252,7 +402,22 @@ void LogWindow::clear()
 {
 	try
 	{
-		static_cast<LogView*>(tb->currentWidget())->clearModel();
+		if(prot_dw->isTopLevel())
+			prot_lw->clearModel();
+
+		if(log_dw->isTopLevel())
+			log_lw->clearModel();
+
+		if(tabBar->count() > 0)
+		{
+			tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
+
+			if(cur_tab == PROTOCOL)
+				return prot_lw->clearModel();
+
+			if(cur_tab == LOGS)
+				return log_lw->clearModel();
+		}
 	}
 	CATCH_EXCEPTION("LogWindow::clear()");
 }
@@ -273,21 +438,29 @@ void LogWindow::changePauseMode()
 	try
 	{
 		pause = !pause;
-		static_cast<LogView*>(tb->currentWidget())->setPause(pause);
-		if(pause)
-		{	
-			pause_btn->setIcon(QIcon(":images/log_play.png"));
-			pause_btn->setToolTip("Включить отображение новых сообщений.");
-		}
-		else
+
+		if(prot_dw->isTopLevel())
+			prot_lw->setPause(pause);
+
+		if(log_dw->isTopLevel())
+			log_lw->setPause(pause);
+
+		if(tabBar->count() > 0)
 		{
-			pause_btn->setIcon(QIcon(":images/log_pause.png"));
-			pause_btn->setToolTip("Отключить отображение новых сообщений.");
-		}
+			tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
+
+			if(cur_tab == PROTOCOL)
+				prot_lw->setPause(pause);
+			else
+				if(cur_tab == LOGS)
+					log_lw->setPause(pause);
+		}	
+		pause_btn->setIcon(QIcon(pause ? ":images/log_play.png" : ":images/log_pause.png"));
+		pause_btn->setToolTip(QString(pause ? "Включить " : "Отключить ") + "отображение новых сообщений.");
+
 	}
 	CATCH_EXCEPTION("LogWindow::changePauseMode()");
 }
-
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 {
@@ -494,7 +667,7 @@ void Log_Widget::addfilter_btn_clicked()
 																									 Q_ARG(Qt::CheckState, Qt::Checked),
 																									 Q_ARG(bool, state));
 
-			//LOGSMODEL::Instance().addChosenFilter(text);
+			LOGSMODEL::Instance().addChosenFilter(text);
 			LOGSMODEL::Instance().setFilterValueToSettings(text, path, statusList);
 		}
 	}

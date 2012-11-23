@@ -76,7 +76,7 @@ public:
 	*	CURRENT_PATH - путь к текущему исполняемому файлу
 	*	DIRECTIVE_SIGNAL - флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	*/
-	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL};
+	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE};
 	/**
 	 *	\brief Выдает набор именных временных интервалов
 	 *	\return Набор именных временных интервалов
@@ -154,6 +154,10 @@ public:
 	*	\brief Останавливает процесс исполнения
 	*/
 	void stopEvaluate();
+	/**	
+	*	\brief Останавливает все процессы исполнения
+	*/
+	void abortAll();
 	///Контроллер доступа к функциям серверов
 	ServerController* srv_controller;
 public slots:
@@ -243,6 +247,8 @@ private :
 	bool stopped;
 	///Флаг отладки
 	bool debug;
+	///Флаг исполнения из окна выбора альтернативных действий
+	bool from_alternative;
 	///Путь (папка)текущего ИКФ
 	QString curPath;
 	///Список привязки имен функции сервисных директив с их реализацией
@@ -390,6 +396,20 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue chooseVal(QScriptContext* ctx, QScriptEngine* eng);
+	/**
+	*	\brief Оператор выставления длины автоматического отступа
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue setPadding(QScriptContext* ctx, QScriptEngine* eng);
+		/**
+	*	\brief Оператор получения длины автоматического отступа
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue getPadding(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
@@ -425,7 +445,7 @@ public:
 	*	RETURN_PARAMS - параметры директивы после её исполнения(ради возвращаемых параметров)
 	*	LAST_IND_NAME - имя запрашиваемого индикатора(счетчика наработки)
 	*/
-	enum exec_params { SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME};
+	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME};
 	/**
 	*	Режимы работы:
 	*	NORMAL - обычный режим исполнения директив
@@ -438,7 +458,7 @@ public:
 	*	TIME_MARK - запрос временной метки с серверов
 	*	PROPERTY - запрос свойств серверов
 	*/
-	enum exe_mode {NORMAL = 0, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK, PROPERTY};
+	enum exe_mode {NORMAL = 0, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK, PROPERTY, STOP_WORKING};
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы

@@ -31,7 +31,9 @@ void LogListModel::addStr(QString str)
 {
 	try
 	{
-		QString tmp_str(QString("%1 : %2").arg(++all_strs_count).arg(str));
+		QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
+		str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
+		QString tmp_str(QString("%1%2").arg(row_count_str).arg(str));
 	
 		if(!pause && !hide_logs)
 			emit layoutAboutToBeChanged();
@@ -137,7 +139,8 @@ void LogListModel::hide(bool _hide)
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false),
 	filters_settings(QCoreApplication::applicationDirPath() + "/filter_settings.ini",QSettings::IniFormat),
 	start_date_time(QDateTime::currentDateTime()), consoleMode(false), ch_filter_name("chosen_filters"),
-	max_prot_rows(std::div((QApplication::desktop()->height() / 1.5), QFontMetrics(instruments::journalFont()).height()).quot)
+	max_prot_rows(std::div((QApplication::desktop()->height() / 1.5), QFontMetrics(instruments::journalFont()).height()).quot),
+	padding(0)
 {
 	DeviceMsgReader device_msg_reader;
 	
@@ -271,7 +274,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.count() == 5)
+				if(tmp_vals.count() == 6)
 				{
 					tmp_str += tmp_vals[1].toString();
 					
@@ -290,7 +293,6 @@ void Logs_Model::addLogList(QVariantList message_list)
 								tmp_dev_name = "14Р732";
 							if ((addr == 4) && (sub_addr == 17))
 								tmp_dev_name = "ЛКА-05";
-							//ITCObject::Instance().clearDeviceStatus(QString("%1").arg(tmp_dev_name));
 						}
 						for(int i = 0, end = tmp_words_list.count(); i < end; ++i)
 						{
@@ -298,31 +300,17 @@ void Logs_Model::addLogList(QVariantList message_list)
 							QString decode_str = "";
 							if (tmp_vals[0].toBool())
 							{
-								decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name);
-								if (!decode_str.isEmpty())
+								QHash<QString, QString> params;
+								decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name, params);
+								if(!decode_str.isEmpty())
 								{
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
 									if (tmp_dev_name != "")
 									{
-										QString status_decode_str = decodeSrvWord(addr, sub_addr, i, word, true, false);
-										if (!status_decode_str.isEmpty())
-										{
-											status_decode_str.remove("\t");
-											QStringList tmp_st_list = status_decode_str.split(";\n", QString::SkipEmptyParts);
-											for (int j = 0;j<tmp_st_list.count(); j++, n++)
-											{
-												QString tmp_device = QString("%1/%2").arg(tmp_dev_name).arg(n+1);
-												QString tmp_Msg = tmp_st_list[j];
-												//emit makeToastMsg(tmp_dev_name,tmp_Msg);
-												//MKPASTATE::Instance().SetModuleState(tmp_device, tmp_Msg, false);
-											}
-											if (!tmp_st_list.isEmpty())
-											{
-												//MKPASTATE::Instance().ResetModel();
-												//LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
-											}
-
-										}
+										for(QHash<QString, QString>::iterator par_itr(params.begin()), end(params.end()); par_itr != end; ++par_itr)
+											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(par_itr.key()), par_itr.value());
+										if(!params.isEmpty())
+											LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
 									}
 								}
 							}
@@ -375,21 +363,22 @@ void Logs_Model::addProtocol(const QString& value)
 {
 	try
 	{
+		QString padding_str = QString().fill(' ', padding);
 		if(value.count("\n") > max_prot_rows)
 		{
 			QStringList msg_parts = cutMsg(value);
 			int i = 1;
-			protocolsModel.addStr("Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin());
+			protocolsModel.addStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 			{
-				protocolsModel.addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
+				protocolsModel.addStr(QString("%1 Часть № %2%3").arg(padding_str).arg(++i).arg(*itr));
 				emit protocolsLineAdded(*itr);
 			}
 		}
 		else
 		{
-			protocolsModel.addStr(value);
-			emit protocolsLineAdded(value);
+			protocolsModel.addStr(padding_str + value);
+			emit protocolsLineAdded(padding_str + value);
 		}
 	}
 	CATCH_EXCEPTION("Logs_Model::addProtocol()");
@@ -507,10 +496,12 @@ void Logs_Model::setPause(bool pause)
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
 
-QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name)
+QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QHash<QString, QString>& params)
 {
 	try
 	{
+		//Надо вернуть QMap<QString, QString> description, state
+
 		if(msg_decoding_mask.isEmpty())
 			return "";
 
@@ -528,6 +519,10 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			key_val = key_val >> (16 - max_val + i->getStartBitNum());
 
 			QString str_val = i->getStrVal(key_val);
+
+			if(!str_val.isEmpty())
+				params.insert(i->getDesc(), str_val);
+
 			QString name = i->getName();
 
 			QString tmp_str = QString("%1 = %2(%3)")
@@ -649,4 +644,14 @@ void Logs_Model::showError(QString err_msg)
 {
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	MessageBoxA(NULL, codec->fromUnicode(err_msg + ".\nОбратитесь к разработчику!"), codec->fromUnicode("В программе возникла ошибка"), MB_ICONERROR);
+}
+
+void Logs_Model::setPadding(int _padding)
+{
+	padding = _padding;
+}
+
+int Logs_Model::getPadding()
+{
+	return padding;
 }

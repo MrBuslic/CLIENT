@@ -8,6 +8,7 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
 	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+	connect(this, SIGNAL(stopWorking()), srv.get(), SLOT(stopWorking()));
 	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 }
 
@@ -249,7 +250,7 @@ bool ServerController::connect_to_servers()
 			if(!srv->connect_to_monitor())
 				return false;
 
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к КПА МБК07..."));
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к РМ МБК07..."));
 
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу МБК07
 			if(!srv->connect_mbk07())

@@ -15,7 +15,7 @@ public:
 	*	\param st_bit - номер стартового бита
 	*	\param bit_name - расшифровка
 	*/
-	BitStrVal(int st_bit = 0, QString bit_name = "") : bit(st_bit), count(1), name(bit_name) {}
+	BitStrVal(int st_bit = 0, QString bit_name = "", QString description = "") : bit(st_bit), count(1), name(bit_name), desc(description) {}
 	/**
 	*	\brief Выдает сообщение, соответствующее номеру бита
 	*	\param bit_val - номер бита
@@ -69,7 +69,12 @@ public:
 	{
 		return name;
 	}
+	QString getDesc()
+	{
+		return desc;
+	}
 private:
+	QString desc;
 	///Обозначение битов
 	QString name;
 	///Номер стартового бита

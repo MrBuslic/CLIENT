@@ -5,13 +5,12 @@ void MKPA_state::defaultData()
 {
 	try
 	{
-		SetModuleState("БКУПИ"	  , "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("КПА АСН-Е"	  , "СОЕД. РАЗОРВАНО");
-		SetModuleState("КПРД"	  , "НЕ ОПРЕДЕЛЕНО");
-		SetModuleState("КПА МБК07"	  , "НЕ ОПРЕДЕЛЕНО");
-		reset();
+		bkupi_devices_model.setColumnCount(2);
+		SetMKPAModuleState("БКУПИ",		"НЕ ОПРЕДЕЛЕНО");
+		SetMKPAModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
+		SetMKPAModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
+		SetMKPAModuleState("КПА АСН-Е", "СОЕД. РАЗОРВАНО");
+		SetMKPAModuleState("КПРД",		"НЕ ОПРЕДЕЛЕНО");
 	}
 	CATCH_EXCEPTION("MKPA_state::defaultData()");
 }
@@ -45,6 +44,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 		{
 			tmp_item = new QStandardItem(tmp_str);
 			tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+			tmp_item->setData(false, Qt::UserRole);
 			parent->setChild(rows, 0, tmp_item);
 		}
 
@@ -53,6 +53,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 			QStandardItem* status_item = new QStandardItem(status);
 			status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			status_item->setToolTip(status);
+			status_item->setData(false, Qt::UserRole);
 			parent->setChild(rows, 1, status_item);
 		}
 		else
@@ -86,14 +87,16 @@ QString MKPA_state::getStates()
 {
 	try
 	{
-		QString ret_str = getModuleStatesStr(invisibleRootItem(), "");
+		QString ret_str = getModuleStatesStr(mkpa_devices_model.invisibleRootItem(), "");
+		ret_str += getModuleStatesStr(bkupi_devices_model.invisibleRootItem(), "");
 		ret_str.chop(1);
 		return ret_str;
 	}
 	CATCH_EXCEPTION("MKPA_state::getStates()");
 	return "";
 }
-QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
+
+QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 {
 	try
 	{
@@ -104,30 +107,53 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item,QString text)
 
 			QString tmp_str = tmp_item->text();
 			QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
-			ret_str+= (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
-												 : getModuleStatesStr(tmp_item, child_text);
+			ret_str += (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
+												  : getModuleStatesStr(tmp_item, child_text);
 		}
 		return ret_str;
 	}
 	CATCH_EXCEPTION("MKPA_state::getModuleStatesStr()");
 	return "";
 }
-void MKPA_state::SetModuleState(const QString& device, const QString& state, bool _reset)
+
+void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state)
 {
 	try
 	{
-		addDevice(invisibleRootItem(), device.split("/"), state);
-		if (_reset)
-			reset();
+		QStringList devices_arr = device.split("/");
+
+		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
+		addDevice(bkupi_devices_model.invisibleRootItem(), devices_arr, state);
+		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutChanged");
+		QStandardItem* item = findChild(bkupi_devices_model.invisibleRootItem(), devices_arr.first());
+		if(item)
+			emit needExpand(item->index());
 	}
 	CATCH_EXCEPTION("MKPA_state::SetModuleState()");
 }
-void MKPA_state::ClearModuleState(const QString& device)
+
+void MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
+{
+	addDevice(mkpa_devices_model.invisibleRootItem(), device.split("/"), state);
+}
+
+void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)
 {
 	try
 	{
-		clearDevice(invisibleRootItem(), device.split("/"));
-		reset();
+		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
+		clearDevice(bkupi_devices_model.invisibleRootItem(), device.split("/"));
+		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutChanged");
 	}
 	CATCH_EXCEPTION("MKPA_state::ClearModuleState()");
+}
+
+QStandardItemModel* MKPA_state::getMKPADevicesModel()
+{
+	return &mkpa_devices_model;
+}
+
+QStandardItemModel* MKPA_state::getBKUPIDevicesModel()
+{
+	return &bkupi_devices_model;
 }

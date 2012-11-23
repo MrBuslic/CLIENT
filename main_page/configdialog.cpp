@@ -10,7 +10,7 @@
 #include "../logindialog.h"
 
 ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) 
-	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true)
+	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true), confirm_msg(true)
 {
 	ui.setUpDialog(options);
 	
@@ -113,26 +113,37 @@ void ConfigDialog::emergency_btn_pressed()
 {
 	try
 	{
-		ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_push.png"));
+		QPushButton* em_btn = ui.getEmergencyButton();
+		em_btn->setIcon(QIcon(":images/emergency_push.png"));
 		QApplication::processEvents();
 
-		bool confirm_msg = true;
 		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
 			return;
 
-		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM)
-		{
-			ITCObject::Instance().getAutoExecThread().getEvaluator()->getEngine()->abortEvaluation();
+		em_btn->setEnabled(false);
+		ExecParams::threadMode cur_th_mode = ITCObject::Instance().getCurrentThreadMode();
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
+
+		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
 			emit closeUserDialogs();
+
+		while(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
+		{
+			Sleep(10);
+			QCoreApplication::processEvents();
 		}
-		ITCObject::Instance().evalProgram("ОТКЛ_ИБП");
+		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+		ITCObject::Instance().evalProgram("ОТКЛ_ИБП()");
+		while(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
+		{
+			Sleep(10);
+			QCoreApplication::processEvents();
+		}
+		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+		em_btn->setEnabled(true);
+		em_btn->setIcon(QIcon(":images/emergency_pop.png"));
 	}
 	CATCH_EXCEPTION("ConfigDialog::emergency_btn_pressed()");
-}
-
-void ConfigDialog::emergency_btn_released()
-{
-	ui.getEmergencyButton()->setIcon(QIcon(":images/emergency_pop.png"));
 }
 
 void ConfigDialog::closeEvent(QCloseEvent *ev)

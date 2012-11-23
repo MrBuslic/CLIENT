@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-
+	
 		bool need_make_config = false;
 
 		if(!QFile::exists(settings->fileName()))

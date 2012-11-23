@@ -835,6 +835,8 @@ void EditorPage_ui::showLogs(bool show)
 {
 	if(log_dock->isVisible())
 		log_w->updateTab(show);
+	else
+		log_w->updateTab(false);
 }
 
 void EditorPage_ui::logTabChanged(int index)

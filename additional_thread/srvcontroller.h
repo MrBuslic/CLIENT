@@ -94,6 +94,11 @@ private:
 	QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
+signals:
+	/**
+	 *	\brief Остановка исполнения директивы
+	 */
+	void stopWorking();
 public slots:
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера

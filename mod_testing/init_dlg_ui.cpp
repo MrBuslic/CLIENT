@@ -13,7 +13,7 @@ void init_dlg_ui::setUpDialog()
     host_widget->setFont(instruments::mainFont());
 	host_widget->setStyleSheet("QDialog {background-image: url(\":/images/splash.png\");}");
 	
-	host_widget->setFixedSize(690,430);
+	host_widget->setFixedSize(690, 430);
 	
 	QHBoxLayout* h_layout = new QHBoxLayout;
 
@@ -47,13 +47,11 @@ void init_dlg_ui::setUpDialog()
 	test_res_view = new QListView;
 	test_res_view->setModel(test_res_model);
 	test_res_view->setFont(instruments::mainFont());
-	test_res_view->setWordWrap(true);
-	test_res_view->hide();
 	test_res_view->setFixedHeight(220);
 	test_res_view->setFixedWidth(660);
-	test_res_view->viewport()->setAttribute(Qt::WA_NoSystemBackground);
-	test_res_view->setStyleSheet("QTreeView{border : 0px}");
 	test_res_view->setAutoScroll(true);
+	test_res_view->setSelectionMode(QAbstractItemView::SingleSelection);
+	test_res_view->hide();
 
 	progressBar = new QProgressBar;
     progressBar->setHidden(true);
@@ -67,13 +65,11 @@ void init_dlg_ui::setUpDialog()
 	v_layout->addWidget(test_res_view, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addWidget(progressBar, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addLayout(h_layout);
-	test_res_view->setGraphicsEffect(instruments::getTextShadowEffect(Qt::red));
 }
 
 void init_dlg_ui::addTestLog(const QString& text)
 {
 	QStandardItem* item = new QStandardItem(text);
-	item->setForeground(Qt::white);
 	item->setEditable(false);
 	test_res_model->appendRow(item);
 }

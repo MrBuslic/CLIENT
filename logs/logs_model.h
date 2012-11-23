@@ -375,7 +375,18 @@ public slots:
 	{
 		return col_name;
 	}
+	/**
+	 *	\brief Задание длины автоматического отступа в сообщениях
+	 *	\param _padding - длина отступа в символах
+	 */
+	void setPadding(int _padding);
+	/**
+	 *	\brief Вовращает длину автоматического отступа в сообщениях
+	 *	\return - Длину отступа в символах
+	 */
+	int getPadding();
 private:
+	int padding;
 	/**
 	 *	\brief Разбивает сообщение
 	 *	Если количество строк в сообщение превышает максимально допустимое количество(все строки видны, 
@@ -418,7 +429,7 @@ private:
 	 *	\param show_name - флаг отображения названия
 	 *	\return Декодированную информацию
 	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name);
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QHash<QString, QString>& params);
 	/**
 	 *	\brief Создает выходные файлы
 	 */
