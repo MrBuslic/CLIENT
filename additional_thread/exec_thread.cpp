@@ -111,11 +111,6 @@ void AutoExecThread::run()
 					ITCObject::Instance().setGuiFlag(false);
 				}
 				break;
-				case STOP_WORKING :
-				{
-					//atev->srv_controller->stopWorking();
-				}
-				break;
 				//Неизвестный режим
 				default:
 				{
@@ -230,12 +225,12 @@ void Evaluator::evaluate()
 		evaluateDirective();
 	else
 	{
+		curPath.clear();
 		QScriptEngine local_engine;
 		QScriptEngineAgent agent(&local_engine);
 		local_engine.setAgent(&agent);
 		if(!debug) 
 			setEngine(&local_engine);
-		
 		
 		stopped = false;
 		evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
@@ -604,18 +599,21 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 	{
 		(reset_nesting_level) ? nesting_lvl = 0 : ++nesting_lvl;
 		
-		QString previousPath = curPath;
-		curPath = fileName.left(fileName.lastIndexOf('/'));
 		if(!QFile::exists(fileName))
 			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
 
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
-		LOGSMODEL::Instance().addProtocol(QString("%1Начато %2 файла %3")
-			.arg(ITCObject::Instance().getServerTime(rem_eng))
-			.arg(tmp_str)
-			.arg(fileName)
-		);
+		if(!curPath.isEmpty())
+		{
+			LOGSMODEL::Instance().addProtocol(QString("%1Начато %2 файла %3")
+				.arg(ITCObject::Instance().getServerTime(rem_eng))
+				.arg(tmp_str)
+				.arg(fileName)
+			);
+		}
+		QString previousPath = curPath;
+		curPath = QFileInfo(fileName).canonicalPath();
 		QString program = instruments::readFile(fileName);
 		findIncludes(program, curPath);
 		_engine->evaluate(program,fileName);

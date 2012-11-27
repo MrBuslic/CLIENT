@@ -8,7 +8,6 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
 	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-	connect(this, SIGNAL(stopWorking()), srv.get(), SLOT(stopWorking()));
 	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 }
 
@@ -100,6 +99,7 @@ void ServerController::signals_srv(Servers srv_num)
 	
 		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+		connect(this,	 SIGNAL(testSignal()),								  srv_obj,		  SLOT(stopWorking()), Qt::DirectConnection);
 		if (srv_num == SRV2)
 			connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
 		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
@@ -350,4 +350,9 @@ void ServerController::disconnect_servers()
 		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
 	}
 	CATCH_EXCEPTION("ServerController::disconnect_servers()");
+}
+
+void ServerController::stopWorking()
+{
+	QMetaObject::invokeMethod(srv.get(), "stopWorking");
 }

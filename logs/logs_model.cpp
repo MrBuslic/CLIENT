@@ -283,7 +283,6 @@ void Logs_Model::addLogList(QVariantList message_list)
 					if(tmp_vals[4].canConvert<QVariantList>())
 					{
 						QVariantList tmp_words_list = tmp_vals[4].toList();
-						int n = 0;
 						QString tmp_dev_name = "";
 						QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
 						if (dev_itr != dev_names.end())

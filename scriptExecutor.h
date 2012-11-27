@@ -36,7 +36,7 @@ public:
 			f_name = (fileName.contains(":")) ? fileName : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fileName); 
 		
 			path = out_dir;
-			start_dt = instruments::getCurDT();
+			start_dt = ITCObject::Instance().getServerTime();
 
 			QStringList err_list = instruments::checkFile(f_name);
 			if(err_list.count()!= 0)

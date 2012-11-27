@@ -152,7 +152,7 @@ void DialogPage::exe_btn_clicked()
 	{
 		if(from_am)
 			cg->enableRetBtn(false);
-
+		
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
@@ -162,7 +162,7 @@ void DialogPage::exe_btn_clicked()
 		if(!executed && ((ch_rows > 0) || (!ch_rows && (ui.getParamModelCount() > 0))))
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-			//QMetaObject::invokeMethod(ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller, "stopWorking");
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->stopWorking();
 			exe_timer->stop();
 			update_timer->stop();
 			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();

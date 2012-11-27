@@ -11,9 +11,10 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	installEventFilter(this);
 	setFont(instruments::journalFont());
 	setWordWrap(true);
-	setToolTip("Окно сообщений.");
 	setMinimumSize(400, 100);
 	setResizeMode(QListView::Adjust);
+	setToolTip("Окно сообщений.");
+
 	proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
@@ -136,7 +137,7 @@ void LogView::saveLogs()
 	try
 	{
 		QString cur_path = op->getPath(ClientOptions::CUR_PROT_PATH);
-		QString fileName = QFileDialog::getSaveFileName(this, "Сохранение сообщений", cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
+		QString fileName = QFileDialog::getSaveFileName(this, QString("%1. Сохранение сообщений").arg(windowTitle()), cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
 		if(fileName.isEmpty())
 			fileName = cur_path;
 		op->setPath(ClientOptions::CUR_PROT_PATH, QFileInfo(fileName).absoluteDir().path());
@@ -164,10 +165,6 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 {
 	try
 	{
-		tabs_names.insert(PROTOCOL, "Протокол");
-		tabs_names.insert(LOGS, "Журнал");
-		tabs_names.insert(DEVICE_STATUS, "Устройства БКУПИ");
-
 		setToolTip("Панель управления списком сообщений.");
 		setAttribute(Qt::WA_DeleteOnClose);
 
@@ -187,13 +184,16 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 		main_widg->hide();
 
 		log_lw = new LogView(options, LOGSMODEL::Instance().getLogsModel());
-		log_dw = new MyDockWidget(log_lw);
-		log_dw->setWindowTitle(tabs_names.value(LOGS));
+		log_lw->setWindowTitle("Журнал");
+		log_dw = new MyDockWidget(log_lw, log_lw->windowTitle());
+		
+
 		connect(log_dw, SIGNAL(topLevelChanged(bool)), log_lw, SLOT(topLvlChange(bool)));
 
 		prot_lw = new LogView(options, LOGSMODEL::Instance().getProtocolsModel());
-		prot_dw = new MyDockWidget(prot_lw);
-		prot_dw->setWindowTitle(tabs_names.value(PROTOCOL));
+		prot_lw->setWindowTitle("Протокол");
+		prot_dw = new MyDockWidget(prot_lw, prot_lw->windowTitle());
+
 		connect(prot_dw, SIGNAL(topLevelChanged(bool)), prot_lw, SLOT(topLvlChange(bool)));
 	
 		device_tree = new QTreeView(this);
@@ -206,7 +206,12 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 		device_tree->expandAll();
 
 		devices_dw = new MyDockWidget(device_tree);
-		devices_dw->setWindowTitle(tabs_names.value(DEVICE_STATUS));
+		devices_dw->setWindowTitle("Устройства БКУПИ");
+
+		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
+		tabs_names.insert(LOGS, log_dw->windowTitle());
+		tabs_names.insert(DEVICE_STATUS, devices_dw->windowTitle());
+
 		main->addDockWidget(Qt::BottomDockWidgetArea, log_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, prot_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, devices_dw);
@@ -218,7 +223,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 		{
 			tabBar = tabList.at(0);
 			tabBar->setCurrentIndex(0);
-			connect(tabBar, SIGNAL(currentChanged(int)), this, SLOT(setCurrentTab(int)));
+			connect(tabBar, SIGNAL(currentChanged(int)), this, SLOT(changeLogsHide(int)));
 			log_lw->setTabBar(tabBar);
 			prot_lw->setTabBar(tabBar);
 		}
@@ -226,8 +231,6 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 			throw std::exception("Ошибка создания меню вкладок(журнал, протокол и статус устройств).");
 
 		tabBar->setToolTip("Смена режима вывода сообщений.");
-
-		LOGSMODEL::Instance().getProtocolsModel()->hide(true);
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
 
@@ -251,7 +254,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 		connect(device_tree, SIGNAL(expanded(QModelIndex)), this , SLOT(ItemIsExpanded(QModelIndex)));
 		connect(&MKPASTATE::Instance(), SIGNAL(needExpand(QModelIndex)), device_tree, SLOT(expand(QModelIndex)));
 		sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
-
+		
 		updateHotKeys();
 	}
 	CATCH_EXCEPTION("LogWindow::LogWindow()");
@@ -295,16 +298,26 @@ void LogWindow::save()
 {
 	try
 	{
-		if(log_lw->hasFocus())
+		if(log_dw->isTopLevel())
 			log_lw->saveLogs();
 
-		if(prot_lw->hasFocus())
+		if(prot_dw->isTopLevel())
 			prot_lw->saveLogs();
+
+		if((tabBar->count() > 0) && !log_dw->isTopLevel() && !prot_dw->isTopLevel())
+		{
+			switch(tabs_names.key(tabBar->tabText(tabBar->currentIndex())))
+			{
+				case PROTOCOL : prot_lw->saveLogs(); break;
+				case LOGS : log_lw->saveLogs(); break;
+				case DEVICE_STATUS : QMessageBox::information(0, "Операция сохранения не требуется", "Состояния устройств сохраняются атоматически."); break;
+			}
+		}
 	}
 	CATCH_EXCEPTION("LogWindow::save()");
 }
 
-void LogWindow::setCurrentTab(int tb_ind)
+void LogWindow::changeLogsHide(int tb_ind)
 {
 	try
 	{
@@ -330,7 +343,7 @@ void LogWindow::setCurrentTab(int tb_ind)
 			break;
 		}
 	}
-	CATCH_EXCEPTION("LogWindow::setCurrentTab()");
+	CATCH_EXCEPTION("LogWindow::changeLogsHide()");
 }
 
 void LogWindow::updateTab(bool show_logs)
@@ -354,7 +367,7 @@ void LogWindow::updateTab(bool show_logs)
 					return prot_lw->hideLogs(false);
 
 				if(cur_tab == LOGS)
-					return prot_lw->hideLogs(false);
+					return log_lw->hideLogs(false);
 			}
 		}
 	}

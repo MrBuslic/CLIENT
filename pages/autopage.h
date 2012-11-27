@@ -51,7 +51,7 @@ private:
 	*/
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 	///Дата и время начала исполнения ИОК
-	QDateTime proc_start_date_time;
+	QString proc_start_date_time;
 	///Настройки программы
 	const ClientOptions* op;
 	///Флаг необходимости перезапуска отладчика

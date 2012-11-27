@@ -6,8 +6,9 @@
 
 AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0), proc_start_date_time(QDateTime::currentDateTime())
+	confirm_msg(true), increment(0) 
 {
+	proc_start_date_time = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
@@ -118,8 +119,11 @@ void AutoPage::executionFile()
 
 		QStringList errors = instruments::checkFile(filePath);
 		
-		proc_start_date_time = QDateTime::currentDateTime();
-		LOGSMODEL::Instance().addProtocol("Начало выполнения процесса управления: " + proc_start_date_time.toString("HH:mm:ss dd.MM.yyyy"));
+		proc_start_date_time = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
+		QFileInfo fi(filePath);
+		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2\nДиректория процесса: %3")
+			.arg(fi.baseName()).arg(proc_start_date_time).arg(fi.canonicalPath()));
+		
 		if(!errors.isEmpty())
 		{
 			isNormal = false;
@@ -491,8 +495,8 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
-		QString proc_finish_date_time = QDateTime::currentDateTime().toString("HH:mm:ss dd.MM.yyyy");
-		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_date_time);
+		QString proc_finish_dt = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
+		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
 		disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
 		
@@ -511,8 +515,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 		processName.chop(3);
 		QString prot_res = isNormal ? "Успешно": "Ошибка";
-		QString str_start_dt = proc_start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
-		QString tmp_str = QString("%1_%2").arg(str_start_dt).arg(prot_res);
+		QString tmp_str = QString("%1_%2").arg(proc_start_date_time).arg(prot_res);
 		/////////////////////////////////////////////////////////////////////////////////////////////////
 
 		//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
@@ -532,9 +535,9 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		file.close();
 
 		/////////////////////////////////////////////////////////////////////////////////////////////////
-		ui.addProtocolToTree(processPath, str_start_dt, prot_res); 
+		ui.addProtocolToTree(processPath, proc_start_date_time, prot_res); 
 	
-		makeInputQueryToDB(str_start_dt, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
+		makeInputQueryToDB(proc_start_date_time, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
 	}
 	CATCH_EXCEPTION("AutoPage::makeAutoProtocolFile()");
 }

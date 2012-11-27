@@ -22,7 +22,7 @@ public:
 	*	\param input_widget - внутренний графический элемент
 	*	\param parent - родительский графический элемент
 	*/
-	MyDockWidget(QWidget* input_widget, QWidget* parent = 0) : QDockWidget("Окно сообщений", parent), firstUndock(true)
+	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0) : QDockWidget(title, parent), firstUndock(true)
 	{
 		setWidget(input_widget);
 		setAllowedAreas(Qt::AllDockWidgetAreas);
@@ -417,7 +417,7 @@ public slots:
 	*	\brief Задание текущей вкладки графического элемента с вкладками списков сообщений
 	*	\param tb_ind - номер вкладки
 	*/
-	void setCurrentTab(int tb_ind);
+	void changeLogsHide(int tb_ind);
 	/**
 	*	\brief Обновление состояния отображения текущей вкладки режимов вывода сообщений
 	*	\param show_logs - флаг вывода сообщений

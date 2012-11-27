@@ -98,8 +98,9 @@ signals:
 	/**
 	 *	\brief Остановка исполнения директивы
 	 */
-	void stopWorking();
+	void testSignal();
 public slots:
+	void stopWorking();
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера
 	 *	\param name - имя функции(оператора)

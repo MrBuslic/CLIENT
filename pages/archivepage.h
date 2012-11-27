@@ -37,7 +37,7 @@ public slots:
 	 */
 	void updateSearchDT();
 	/**
-	 *	\brief Обновление строки поиска в именах фалйов
+	 *	\brief Обновление строки поиска в именах файлов
 	 */
 	void updateSearchName();
 signals: 

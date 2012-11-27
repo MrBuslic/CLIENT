@@ -62,7 +62,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
     param_table->setModel(param_model);
  	param_table->setFont(instruments::mainFont());
 	param_table->setMinimumHeight(150);
-	param_table->setToolTip("Таблица задания параметров выбранной из спика директивы.");
+	param_table->setToolTip("Таблица задания параметров выбранной из спиcка директивы.");
 	set_param_header();
 
 	chosen_model = new QStandardItemModel;
@@ -71,7 +71,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
     chosen_table->setObjectName(QString::fromUtf8("chosen_table"));
     chosen_table->setModel(chosen_model);
 	chosen_table->setMinimumHeight(150);
-	chosen_table->setToolTip("Список директив ожидающих выполнения.\nВремя до выполнения задается в левой столбце в соотвествующем формате.");
+	chosen_table->setToolTip("Список директив ожидающих выполнения.\nВремя до выполнения задается в левом столбце в соответствующем формате.");
 	set_chosen_header();
 	chosen_table->makeHeaderCheckable();
 
