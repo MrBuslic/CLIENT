@@ -777,20 +777,11 @@ void EditorPage_ui::replaceAll()
 	CATCH_EXCEPTION("EditorPage_ui::replaceAll()");
 }
 
-void EditorPage_ui::debug()
-{
-	try
-	{
-		execAct->setEnabled(false);
-		debugAct->setEnabled(false);
-	}
-	CATCH_EXCEPTION("EditorPage_ui::debug()");
-}
-
 void EditorPage_ui::execute()
 {
 	try
 	{
+		enableExecAndDebug(false);
 		QString fileName = getCurrentFileName();
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);

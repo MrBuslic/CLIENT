@@ -6,9 +6,11 @@
 #include "../MKPA_state.h"
 
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
-	: QListView(_parent), op(options), sourceModel(model), pause(false)
+	: QListView(_parent), op(options), sourceModel(model), pause(false), rowsWithoutScroll(0)
 {
 	installEventFilter(this);
+	maxRowsWithoutScroll = options->get(ClientOptions::SYS_MAX_ROW_WITHOUT_SCROLL).toInt();
+
 	setFont(instruments::journalFont());
 	setWordWrap(true);
 	setMinimumSize(400, 100);
@@ -21,12 +23,12 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	proxyModel->setSourceModel(sourceModel);
 
 	setModel(proxyModel);
-	scrollTimer = new QTimer();
-	scrollTimer->setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
-	connect(scrollTimer, SIGNAL(timeout()),	this, SLOT(scrollText()));
-	connect(model, SIGNAL(layoutChanged()), this, SLOT(updateWaitTimer()));
-	scrollTimer->start();
-	waitTime.start();
+
+	waitTimer.setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
+	waitTimer.setSingleShot(true);
+
+	connect(&waitTimer, SIGNAL(timeout()),	this, SLOT(scrollToBottom()));
+	connect(model, SIGNAL(layoutChanged()), this, SLOT(rowAdded()));
 }
 
 void LogView::setTabBar(QTabBar* tabBar)
@@ -55,19 +57,21 @@ void LogView::clearModel()
 	}
 	CATCH_EXCEPTION("LogView::clearModel()")
 }
-void LogView::updateWaitTimer()
+void LogView::rowAdded()
 {
-	waitTime.restart();
-}
+	if(pause)
+		return;
+	
+	waitTimer.stop();
 
-void LogView::scrollText()
-{
-	try
+	if((++rowsWithoutScroll) == maxRowsWithoutScroll)
 	{
-		if(!pause && (waitTime.elapsed() < 5000))
-			scrollToBottom();
+		rowsWithoutScroll = 0;
+		if(!scrollTimer.isActive())
+			scrollTimer.singleShot(500, this, SLOT(scrollToBottom()));
 	}
-	CATCH_EXCEPTION("LogView::scrollText()")
+
+	waitTimer.start();
 }
 
 void LogView::mousePressEvent(QMouseEvent * ev)
@@ -75,7 +79,7 @@ void LogView::mousePressEvent(QMouseEvent * ev)
 	try
 	{
 		if(!pause && (ev->button() == Qt::LeftButton))
-			scrollTimer->stop();
+			scrollTimer.stop();
 		QListView::mousePressEvent(ev);
 	}
 	CATCH_EXCEPTION("LogView::mousePressEvent()");
@@ -88,9 +92,9 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 		if(!pause)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
-				scrollTimer->stop();
+				scrollTimer.stop();
 			if((ev->modifiers() & Qt::ControlModifier) && (ev->key() == Qt::Key_End))
-				scrollTimer->start();
+				scrollTimer.start();
 		}
 		QListView::keyPressEvent(ev);
 	}
@@ -102,7 +106,7 @@ void LogView::focusOutEvent(QFocusEvent * ev)
 	try
 	{
 		if(!pause)
-			scrollTimer->start();
+			scrollTimer.start();
 		QListView::focusOutEvent(ev);
 	}
 	CATCH_EXCEPTION("LogView::focusOutEvent()");
@@ -113,7 +117,7 @@ void LogView::wheelEvent(QWheelEvent * ev)
 	try
 	{
 		if(!pause)
-			scrollTimer->stop();
+			scrollTimer.stop();
 
 		QListView::wheelEvent(ev);
 	}
@@ -126,7 +130,13 @@ void LogView::setPause(bool _pause)
 	{
 		pause = _pause;
 		LOGSMODEL::Instance().setPause(pause);
-		(pause) ? scrollTimer->stop() : scrollTimer->start();
+		if(pause)
+		{
+			scrollTimer.stop();
+			rowsWithoutScroll = 0;
+		}
+		else
+			scrollToBottom();
 	}
 	CATCH_EXCEPTION("LogView::setPause()");
 }
@@ -350,10 +360,6 @@ void LogWindow::updateTab(bool show_logs)
 {
 	try
 	{
-		prot_dw->setVisible(show_logs);
-		log_dw->setVisible(show_logs);
-		devices_dw->setVisible(show_logs);
-
 		if(show_logs)
 		{
 			prot_lw->hideLogs(!prot_dw->isTopLevel());

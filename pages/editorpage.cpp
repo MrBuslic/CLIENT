@@ -182,7 +182,7 @@ void EditorPage::debug()
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
-		ui.debug();
+		ui.enableExecAndDebug(false);
 
 		QScriptEngineDebugger deb;
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);

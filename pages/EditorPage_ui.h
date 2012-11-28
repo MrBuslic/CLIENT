@@ -30,10 +30,6 @@ public:
 	 */
 	void setUpDialog(const ClientOptions* options);
 	/**
-	 *	\brief Отладка текущего редактируемого файла
-	 */
-	void debug();
-	/**
 	 *	\brief Исполнение текущего редактируемого файла
 	 */
 	void execute();
