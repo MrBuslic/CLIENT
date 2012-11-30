@@ -28,7 +28,7 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	waitTimer.setSingleShot(true);
 
 	connect(&waitTimer, SIGNAL(timeout()),	this, SLOT(scrollToBottom()));
-	connect(model, SIGNAL(layoutChanged()), this, SLOT(rowAdded()));
+	connect(model, SIGNAL(rowAdded()), this, SLOT(rowAdded()));
 }
 
 void LogView::setTabBar(QTabBar* tabBar)
@@ -70,8 +70,8 @@ void LogView::rowAdded()
 		if(!scrollTimer.isActive())
 			scrollTimer.singleShot(500, this, SLOT(scrollToBottom()));
 	}
-
-	waitTimer.start();
+	else
+		waitTimer.start();
 }
 
 void LogView::mousePressEvent(QMouseEvent * ev)

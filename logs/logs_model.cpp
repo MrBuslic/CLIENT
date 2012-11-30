@@ -42,7 +42,7 @@ void LogListModel::addStr(QString str)
 
 		file.write(QString("%1\n").arg(tmp_str).toUtf8());
 
-		if(++virtual_rows_count == limit_virtual_rows)
+		if(++virtual_rows_count >= limit_virtual_rows)
 		{
 			virtual_rows_count = 0;
 			file.close();
@@ -51,6 +51,8 @@ void LogListModel::addStr(QString str)
 		
 		if(!pause && !hide_logs)
 			emit layoutChanged();
+		
+		emit rowAdded(tmp_str);
 	}
 	CATCH_EXCEPTION("LogListModel::addStr()");
 }
@@ -74,7 +76,7 @@ void LogListModel::setMaxRowCount(int max)
 
 void LogListModel::setLimitVirtualRows(int limit)
 {
-	virtual_rows_count = limit;
+	limit_virtual_rows = limit;
 }
 
 int LogListModel::rowCount(const QModelIndex& parent) const
@@ -369,16 +371,10 @@ void Logs_Model::addProtocol(const QString& value)
 			int i = 1;
 			protocolsModel.addStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
-			{
 				protocolsModel.addStr(QString("%1 Часть № %2%3").arg(padding_str).arg(++i).arg(*itr));
-				emit protocolsLineAdded(*itr);
-			}
 		}
 		else
-		{
 			protocolsModel.addStr(padding_str + value);
-			emit protocolsLineAdded(padding_str + value);
-		}
 	}
 	CATCH_EXCEPTION("Logs_Model::addProtocol()");
 }

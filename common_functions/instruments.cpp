@@ -42,7 +42,8 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 		QVariantList list = val.toList();
 		if(val.isNull())
 			return "0";
-		if(list.count() > 0)
+		if(val.canConvert<QVariantList>())
+		//if(list.count() > 0)
 			return instruments::variantListToString(list, hexformat);
 		else
 		{

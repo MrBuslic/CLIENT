@@ -122,6 +122,12 @@ private :
 	int all_strs_count;
 	///Флаг паузы
 	bool pause;
+signals : 
+	/**
+	*	\brief Сигнал добавления строки в модель
+	*	\param row - добавленная строка
+	*/
+	void rowAdded(QString row = "");
 };
 
 class Logs_Model;
@@ -477,11 +483,6 @@ signals:
 	 *	\param imageText - текст сообщения
 	*/
 	void setImageText(QString imageText);
-	/**
-	*	\brief Сигнал добавления строки в протокол
-	*	\param line - добавленная строка
-	*/
-	void protocolsLineAdded(QString line);
 	/**
 	*	\brief Сигнал об обновлении списка доступных файлов
 	*	\param path - путь до файла на удаленном компьютере

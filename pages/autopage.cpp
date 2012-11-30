@@ -107,7 +107,7 @@ void AutoPage::executionFile()
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+		connect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 		
 		isNormal = true;
 		CProcess prc = *processQueue.at(ec_ind).get();
@@ -402,7 +402,7 @@ void AutoPage::debug_btn_clicked()
 
 			foreach(auto i, int_list)
 			{
-				connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+				connect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 				QScriptEngineDebugger deb;
 				addLogWindowToDebugger(&deb, op);
 				connect(&deb, SIGNAL(editor(QString)), this, SLOT(debuggerFileToEditor(QString)));
@@ -497,7 +497,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 	{
 		QString proc_finish_dt = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
 		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
-		disconnect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+		disconnect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
 		
 

@@ -381,6 +381,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				return res.toInt();
 			}
 		}
+		QCoreApplication::processEvents();
 		return 1;
 	}
 	CATCH_EXCEPTION("Evaluator::execFunction()");
@@ -1081,7 +1082,13 @@ void Evaluator::evaluateDirective()
 		QString program = ITCObject::Instance().readExecStr();
 		dial_engine->evaluate(program);
 		if(dial_engine->hasUncaughtException())
-			LOGSMODEL::Instance().addProtocol("Ошибка в при выполнении оператора: " + program);																			
+		{
+			QScriptValue exp = dial_engine->uncaughtException();
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка при выполнении оператора: %1 - %2")
+				.arg(program)
+				.arg(exp.property(QLatin1String("message")).toString()));
+		}
+																					
 		if(directiveSignal)
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "execFinishDM");
 	}
