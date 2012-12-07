@@ -210,8 +210,8 @@ void EditorPage::stop()
 {
 	try
 	{
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		ui.stop();
+		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");

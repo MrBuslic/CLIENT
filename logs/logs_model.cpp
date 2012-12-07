@@ -301,15 +301,16 @@ void Logs_Model::addLogList(QVariantList message_list)
 							QString decode_str = "";
 							if (tmp_vals[0].toBool())
 							{
-								QHash<QString, QString> params;
+								QStringList params;
 								decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name, params);
 								if(!decode_str.isEmpty())
 								{
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
 									if (tmp_dev_name != "")
 									{
-										for(QHash<QString, QString>::iterator par_itr(params.begin()), end(params.end()); par_itr != end; ++par_itr)
-											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(par_itr.key()), par_itr.value());
+										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(*itr), *(++itr));
+
 										if(!params.isEmpty())
 											LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
 									}
@@ -341,23 +342,28 @@ void Logs_Model::addLogList(QVariantList message_list)
 }
 QStringList Logs_Model::cutMsg(QString str)
 {
-	QStringList ret_list;
-	QRegExp rx("\n");
-	int pos = 0, line_counter = 0, st_pos = 0;
-	while((pos = rx.indexIn(str, pos)) != -1)
+	try
 	{
-		++line_counter;
-		if(line_counter == max_prot_rows)
+		QStringList ret_list;
+		QRegExp rx("\n");
+		int pos = 0, line_counter = 0, st_pos = 0;
+		while((pos = rx.indexIn(str, pos)) != -1)
 		{
-			ret_list.push_back(str.mid(st_pos, pos - st_pos));
-			st_pos = pos;
-			line_counter = 0;
+			++line_counter;
+			if(line_counter == max_prot_rows)
+			{
+				ret_list.push_back(str.mid(st_pos, pos - st_pos));
+				st_pos = pos;
+				line_counter = 0;
+			}
+			pos += rx.matchedLength();
 		}
-		pos += rx.matchedLength();
+		if(str.length() != (st_pos + 1))
+			ret_list.push_back(str.right(str.length() - st_pos));
+		return ret_list;
 	}
-	if(str.length() != (st_pos + 1))
-		ret_list.push_back(str.right(str.length() - st_pos));
-	return ret_list;
+	CATCH_EXCEPTION("Logs_Model::cutMsg()");
+	return QStringList();
 }
 
 void Logs_Model::addProtocol(const QString& value)
@@ -444,6 +450,7 @@ void Logs_Model::removeChosenFilter(QString name)
 	{
 		QStringList vals = filters_settings.value(ch_filter_name).toStringList();
 		vals.removeOne(name);
+
 		filters_settings.setValue(ch_filter_name, vals);
 		filters_settings.sync();
 		emit filterChosenChanged(name, Qt::Unchecked);
@@ -491,7 +498,7 @@ void Logs_Model::setPause(bool pause)
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
 
-QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QHash<QString, QString>& params)
+QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QStringList params)
 {
 	try
 	{
@@ -516,7 +523,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			QString str_val = i->getStrVal(key_val);
 
 			if(!str_val.isEmpty())
-				params.insert(i->getDesc(), str_val);
+				params << i->getDesc() << str_val;
 
 			QString name = i->getName();
 

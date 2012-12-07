@@ -42,18 +42,22 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 		QVariantList list = val.toList();
 		if(val.isNull())
 			return "0";
+
 		if(val.canConvert<QVariantList>())
-		//if(list.count() > 0)
 			return instruments::variantListToString(list, hexformat);
 		else
 		{
-			if(val.toMap().count() > 0)
+			if(val.canConvert<QVariantMap>())
 			{
-				return QString("[%1,%2]").arg(val.toMap().keys().at(0))
-										 .arg((list.count() > 0) 
-											? variantListToString(list, hexformat) 
-											: val.toMap().values().at(0).toString()
-											);
+				QVariantMap v_map = val.toMap();
+			
+				QString ret_str = "[";
+				for(QVariantMap::iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
+					ret_str += QString("%1 : %2, ").arg(itr.key()).arg(instruments::QVariantToString(itr.value(), false));
+				ret_str.chop(2);
+				ret_str += "]";
+
+				return ret_str;
 			}
 			else
 				return displayString(val.toString(), hexformat);
@@ -374,23 +378,36 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 	try
 	{
 		QScriptValue result;
-		QVariantList tmp_list = val.toList();
-		if(tmp_list.count() > 0)
+		
+		if(val.canConvert<QVariantList>())
 		{
+			QVariantList tmp_list = val.toList();
 			result = eng->newArray(tmp_list.count());
 			for(int i = 0, end = tmp_list.count(); i < end; ++i)
 				result.setProperty(i, QVariantToScriptValue(tmp_list[i], eng));
 		}
 		else
 		{
-			bool isValid = false;
-			QString str_val = val.toString();
-			result = str_val.toDouble(&isValid);
-			if(!isValid)
+			if(val.canConvert<QVariantMap>())
 			{
-				result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
+				QScriptValue obj = eng->newObject();
+				QVariantMap v_map = val.toMap();
+				for(QVariantMap::const_iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
+					obj.setProperty( itr.key(), instruments::QVariantToScriptValue(itr.value(), eng));
+
+				result = obj;
+			}
+			else
+			{
+				bool isValid = false;
+				QString str_val = val.toString();
+				result = str_val.toDouble(&isValid);
 				if(!isValid)
-					result = eng->newVariant(val);
+				{
+					result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
+					if(!isValid)
+						result = eng->newVariant(val);
+				}
 			}
 		}
 		return result;

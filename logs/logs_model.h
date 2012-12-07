@@ -435,7 +435,7 @@ private:
 	 *	\param show_name - флаг отображения названия
 	 *	\return Декодированную информацию
 	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QHash<QString, QString>& params);
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QStringList params);
 	/**
 	 *	\brief Создает выходные файлы
 	 */

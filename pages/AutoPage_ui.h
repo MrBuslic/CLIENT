@@ -235,7 +235,7 @@ public:
 	 *	\param executing - флаг исполнения текущего процесса
 	 *	\param time_delay - время задержки исполнения при следующем запуске
 	 */
-	void changeCommandstatus(int row, bool executing, int time_delay);
+	void changeCommandstatus(int row, QString status, int time_delay);
 	/**
 	*	\brief Поиск процесса (по пути к файлу ИОК) в списке процессов
 	*	\param processPath - путь к файлу ИОК

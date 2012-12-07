@@ -111,7 +111,7 @@ public:
 	 *	\param executing - флаг исполнения текущей директивы 
 	 *	\param time_delay - время задержки выполнения при следующем запуске
 	 */
-	void changeCommandstatus(int row, bool executing, int time_delay);
+	void changeCommandstatus(int row, QString status, int time_delay);
 	 /**
 	 *	\brief Функция обновления времени задержки
 	 *	\param row - номер строки в таблице очереди

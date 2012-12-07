@@ -194,7 +194,7 @@ void DataStructure::waitUser(HANDLE hHandle)
 		if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
 		{
 			WaitForSingleObject(hHandle, INFINITE);
-			ResetEvent(hHandle);
+			//ResetEvent(hHandle);
 		}
 		else
 		{

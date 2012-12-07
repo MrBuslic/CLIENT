@@ -113,6 +113,7 @@ void AutoPage_ui::saveRecentList()
 			recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
 			QString name = ind.data(Qt::UserRole).toString();
 			int pos = name.lastIndexOf('_');
+
 			recent_list_settings.setValue(name.left(pos),name.mid(pos));
 			recent_list_settings.endGroup();
 		}
@@ -626,15 +627,14 @@ QTime AutoPage_ui::getTimeDelay(int row)
 	CATCH_EXCEPTION("AutoPage_ui::getTimeDelay()");
 	return QTime(0, 0, 0, 0);
 }
-void AutoPage_ui::changeCommandstatus(int row, bool executing, int time_delay)
+void AutoPage_ui::changeCommandstatus(int row, QString status, int time_delay)
 {
 	try
 	{
 		if((row >= 0) && (row < chosen_model->rowCount()))
 		{
-			QString str_status = executing ? "Выполняется" : "Завершено";
 			chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-			chosen_model->setData(chosen_model->index(row, 2), str_status);
+			chosen_model->setData(chosen_model->index(row, 2), status);
 		}
 	}
 	CATCH_EXCEPTION("AutoPage_ui::changeCommandstatus()");

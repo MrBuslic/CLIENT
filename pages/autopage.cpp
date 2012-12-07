@@ -8,7 +8,7 @@ AutoPage::AutoPage(const ClientOptions* options, QWidget *parent) : mainWidget(p
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
 	confirm_msg(true), increment(0) 
 {
-	proc_start_date_time = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
+	proc_start_date_time = "";
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
@@ -100,6 +100,17 @@ void AutoPage::startExeProcess()
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
 }
+QString AutoPage::getTime()
+{
+	QString ret_str = "";
+	bool need_set = ITCObject::Instance().getGuiFlag();
+
+	ITCObject::Instance().setGuiFlag(!need_set);
+	ret_str = ITCObject::Instance().getServerTime(true);
+	ITCObject::Instance().setGuiFlag(need_set);
+
+	return ret_str;
+}
 
 void AutoPage::executionFile()
 {
@@ -108,21 +119,24 @@ void AutoPage::executionFile()
 		exe_timer->stop();
 		update_timer->stop();
 		connect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
-		
+
 		isNormal = true;
 		CProcess prc = *processQueue.at(ec_ind).get();
 		QString filePath = prc.path;
 		if(ui.getChosenModelCount() > 0)
-			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
+			ui.changeCommandstatus(ec_ind, "Выполняется", prc.time_delay);
 		
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
 		QStringList errors = instruments::checkFile(filePath);
 		
-		proc_start_date_time = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
+		QString time = getTime().replace(':','.');
+		time.chop(9);
+		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + time;
+		ITCObject::Instance().setGuiFlag(false);
 		QFileInfo fi(filePath);
 		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2\nДиректория процесса: %3")
-			.arg(fi.baseName()).arg(proc_start_date_time).arg(fi.canonicalPath()));
+			.arg(fi.baseName()).arg(QDate::currentDate().toString("yyyy.MM.dd ") + getTime()).arg(fi.canonicalPath()));
 		
 		if(!errors.isEmpty())
 		{
@@ -158,7 +172,7 @@ void AutoPage::finishComExec(bool stopped)
 		}
 		int m = processQueue.count();
 		if(ec_ind < m)
-			ui.changeCommandstatus(ec_ind, false, processQueue[ec_ind]->time_delay);
+			ui.changeCommandstatus(ec_ind, "Завершено", processQueue[ec_ind]->time_delay);
 
 		int prev_ind = ec_ind;
 		++increment;
@@ -213,6 +227,7 @@ void AutoPage::exe_btn_clicked()
 			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 			exeTimeChanged(ec_ind);
 			ui.setProcessEnable(ec_ind);
+			ui.changeCommandstatus(ec_ind, "Прервано", processQueue[ec_ind]->time_delay);
 			cga->changeExeBtnStatus(false);
 			return;
 		}
@@ -495,11 +510,9 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
-		QString proc_finish_dt = ITCObject::Instance().getServerTime() + QDate::currentDate().toString(" dd.MM.yyyy");
+		QString proc_finish_dt = getTime() + QDate::currentDate().toString("yyyy.MM.dd ");
 		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
 		disconnect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
-
-		
 
 		Process* proc  = ui.findProcessByPath(processPath);
 		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))

@@ -212,6 +212,8 @@ public slots:
 				itr.value().tmp_assigned_modules = itr.value().assigned_modules;
 				QVariantList tmp_list;
 				QHashToQVariantList(itr.value().assigned_modules, tmp_list);
+				if(itr.key().isEmpty())
+					QMessageBox::critical(0, "ОШИБКА!", "пустое имя параметра в функции testOptionsDialog::SaveModules()");
 				dep_settings->setValue(itr.key(), tmp_list);
 			}
 		

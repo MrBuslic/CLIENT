@@ -87,7 +87,7 @@ void DialogPage::executionCommand(CCommand* command)
 		alone_command = (command != NULL);
 		CCommand prc  = (alone_command) ? *command : *commandQueue.at(ec_ind);
 		if(!alone_command)
-			ui.changeCommandstatus(ec_ind, true, prc.time_delay);
+			ui.changeCommandstatus(ec_ind, "Выполняется", prc.time_delay);
 
 		QString program = QString("%1(%2);\n").arg(prc.com->name).arg(prc.show_values.join(","));
 		
@@ -110,7 +110,7 @@ void DialogPage::finishComExec()
 		{
 			int m = commandQueue.count();
 			if(ec_ind < m)
-				ui.changeCommandstatus(ec_ind, false, commandQueue.at(ec_ind)->time_delay);
+				ui.changeCommandstatus(ec_ind, "Завершено", commandQueue.at(ec_ind)->time_delay);
 	
 			/*if(!executed)
 				return;*/
@@ -121,7 +121,6 @@ void DialogPage::finishComExec()
 
 			if((ec_ind > 0) && (m > 0) && (ec_ind < m))
 			{	
-				ui.disableCommandTimeDelay(prev_ind + 1);
 				for(int i = prev_ind + 1; i < ec_ind; ++i)
 				{
 					ui.commandIsMissed(i);
@@ -168,7 +167,11 @@ void DialogPage::exe_btn_clicked()
 			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
 			if(ch_rows > 0)
+			{
+				exeTimeChanged(ec_ind);
 				ui.setCommandEnable(ec_ind);
+				ui.changeCommandstatus(ec_ind, "Прервано", commandQueue.at(ec_ind)->time_delay);
+			}
 			cg->changeButtonsStatus(true);
 			if(from_am)
 				cg->enableRetBtn(true);
@@ -377,6 +380,7 @@ void DialogPage::save_btn_clicked()
 					time_and_values.insert("values", commandQueue.at(i)->values);
 					time_and_values.insert("show_values",commandQueue.at(i)->show_values);
 					time_and_values.insert("checked", (bool)checked_list.contains(i));
+
 					saves.setValue(QString("%1%2").arg(i).arg(commandQueue.at(i)->com->name), time_and_values);
 				}
 

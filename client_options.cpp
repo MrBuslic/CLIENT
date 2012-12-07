@@ -57,6 +57,7 @@ void ClientOptions::setPath(int ind, QString val) const
 	{
 		QSettings path_settings(path_settings_fname, QSettings::IniFormat);
 		path_settings.setIniCodec("UTF-8");
+
 		path_settings.setValue(names_map[ind],val);
 		path_settings.sync();
 	}

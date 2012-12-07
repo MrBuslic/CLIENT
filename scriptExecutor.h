@@ -18,7 +18,7 @@ public:
 	 */
 	CommandExecutor()
 	{
-		connect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLine(QString)));			
+		connect(&LOGSMODEL::Instance(), SIGNAL(protocolsLineAdded(QString)), this, SLOT(addLine(QString)));			
 		connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(writeToFile()));
 	}
 	/**

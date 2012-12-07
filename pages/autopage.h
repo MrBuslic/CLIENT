@@ -42,6 +42,7 @@ public:
 	 */
 	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
 private:
+	QString getTime();
 	///Панель управления
 	control_group_auto* cga;
 	/**

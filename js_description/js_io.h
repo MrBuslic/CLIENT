@@ -15,8 +15,7 @@ public:
 	*	\brief Конструктор класса IO
 	*	\param parent - родительский графический объект
 	*/
-	IO(QObject* parent = 0) : QObject(parent)
-	{}
+	IO(QObject* parent =0){};
 public slots:
 	/**
 	 *	\brief Сохранение собранной информации в файл
@@ -24,7 +23,7 @@ public slots:
 	 *	\param fileName - имя выходного файла
  	 *	\param content - данные
 	*/
-	void saveFile(const QString& outDir, const QString& fileName, const QString& content);
+	void saveFile(const QString& outDir,const QString& fileName, const QString& content);
 	/**
 	 *	\brief Чтение файла с данными
 	 *	\param path - путь к файлу

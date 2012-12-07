@@ -370,6 +370,7 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	int blocked_tab;
 	///Поле отображения списка сообщений журнала
 	LogView* log_lw;
 	///Поле отображения списка сообщений протокола

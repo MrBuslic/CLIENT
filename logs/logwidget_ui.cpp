@@ -41,8 +41,10 @@ void LogView::topLvlChange(bool toplvl)
 	try
 	{
 		if(toplvl)
+		{
 			sourceModel->hide(false);
-
+			QMetaObject::invokeMethod(tb, "currentChanged", Q_ARG(int, tb->currentIndex()));
+		}
 		else if(tb->count())
 				sourceModel->hide(true);
 	}
@@ -171,7 +173,8 @@ void LogView::hideLogs(bool hide_logs)
 }
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
-LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0)
+LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): 
+	QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0), blocked_tab(-1)
 {
 	try
 	{
@@ -213,6 +216,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): QGroupBox(
 		device_tree->setToolTip("Древовидная схема состояний устройств БКУПИ");
 		device_tree->setFont(instruments::mainFont());
 		device_tree->setModel(MKPASTATE::Instance().getBKUPIDevicesModel());
+		//device_tree->setSortingEnabled(false);
 		device_tree->expandAll();
 
 		devices_dw = new MyDockWidget(device_tree);
@@ -331,26 +335,46 @@ void LogWindow::changeLogsHide(int tb_ind)
 {
 	try
 	{
-		switch(tabs_names.key(tabBar->tabText(tb_ind)))
+		tab_types curtab = tabs_names.key(tabBar->tabText(tb_ind));
+		bool need_block_tab = (tabBar->count() == 1);
+		switch(curtab)
 		{
 			case PROTOCOL :
 			{
 				prot_lw->hideLogs(false);
 				log_lw->hideLogs(!log_dw->isTopLevel());
+				if(need_block_tab)
+					prot_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
 			break;
 			case LOGS :
 			{
 				log_lw->hideLogs(false);
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
+				if(need_block_tab)
+					log_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
 			break;
 			case DEVICE_STATUS :
 			{
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
+				if(need_block_tab)
+					devices_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
 			break;
+		}
+		if(need_block_tab)
+			blocked_tab = curtab; 
+		else if(blocked_tab != -1)
+		{
+			switch(blocked_tab)
+			{
+				case PROTOCOL      : prot_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);	break;
+				case LOGS		   : log_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);		break;
+				case DEVICE_STATUS : devices_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable); break;
+			}
+			blocked_tab = -1;
 		}
 	}
 	CATCH_EXCEPTION("LogWindow::changeLogsHide()");

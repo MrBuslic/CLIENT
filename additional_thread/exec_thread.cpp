@@ -187,6 +187,7 @@ void AutoExecThread::stopThread()
 {
 	if(atev->getEngine())
 		atev->stopEvaluate();
+
 	execute = false;
 	event_flag = false;
 	SetEvent(ITCObject::Instance().autoThreadExec);
@@ -263,7 +264,8 @@ void Evaluator::stopEvaluate()
 {
 	stopped = true;
 	engine->clearExceptions();
-	engine->abortEvaluation();
+	if(engine->isEvaluating())
+		engine->abortEvaluation();
 }
 void AutoExecThread::stopEvaluate()
 {
@@ -381,7 +383,6 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				return res.toInt();
 			}
 		}
-		QCoreApplication::processEvents();
 		return 1;
 	}
 	CATCH_EXCEPTION("Evaluator::execFunction()");
@@ -497,7 +498,7 @@ QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
 	try
 	{
-		QString msg = ctx->argument(0).isDate() ? ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]")) : ctx->argument(0).toString();
+		QString msg = ctx->argument(0).isDate() ? ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]")) : instruments::QVariantToString(ctx->argument(0).toVariant(), false);
 
 		LOGSMODEL::Instance().addProtocol(msg);
 	}
@@ -684,7 +685,7 @@ QScriptValue Evaluator::stop(QScriptContext* ctx, QScriptEngine*eng)
 {
 	try
 	{
-		ITCObject::Instance().getAutoExecThread().stopEvaluate();
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
 	}
 	CATCH_EXCEPTION("Evaluator::stop()");
 	return 0;
@@ -1168,11 +1169,11 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 {
 	switch(param)
 	{
-		case DEBUG :			debug = val.toBool();			break;
-		case NESTING_LVL :		nesting_lvl = val.toBool();		break;
-		case CURRENT_PATH :		curPath = val.toString();		break;
-		case DIRECTIVE_SIGNAL : directiveSignal = val.toBool(); break;
-		case FROM_ALTERNATIVE : from_alternative = val.toBool();break;
+		case DEBUG :			debug = val.toBool();			 break;
+		case NESTING_LVL :		nesting_lvl = val.toBool();		 break;
+		case CURRENT_PATH :		curPath = val.toString();		 break;
+		case DIRECTIVE_SIGNAL : directiveSignal = val.toBool();  break;
+		case FROM_ALTERNATIVE : from_alternative = val.toBool(); break;
 	}
 }
 

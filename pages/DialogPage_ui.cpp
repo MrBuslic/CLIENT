@@ -263,20 +263,23 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 		multidelegate->setParam(&current_command->params);
 		for (int i = 0, end = current_command->params.count(); i < end; ++i)
 		{
-			QStandardItem *tmpParamType = new QStandardItem;
+			QString param_type = current_command->params[i]->param_type;
+			QStandardItem *tmpParamType = new QStandardItem(param_type);
 			tmpParamType->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 
 			QStandardItem *tmpParamName = new QStandardItem(current_command->params[i]->name);
 			tmpParamName->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-			tmpParamType->setText(current_command->params[i]->param_type);
+
 
 			QStandardItem *tmpDescrValue = new QStandardItem(current_command->params[i]->description);
 			tmpDescrValue->setToolTip(current_command->params[i]->description);
 			tmpDescrValue->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
 
+			QString str_val = show_values[i];
+			str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
 			param_model->setItem(i, 0, tmpParamName);
 			param_model->setItem(i, 1, tmpParamType);
-			param_model->setItem(i, 2, new QStandardItem(show_values[i]));
+			param_model->setItem(i, 2, new QStandardItem(str_val));
 			param_model->setItem(i, 3, tmpDescrValue);
 
 			int dep = current_command->params.at(i)->dependence;
@@ -453,7 +456,7 @@ void DialogPage_ui::commandIsMissed(int row)
 	CATCH_EXCEPTION("DialogPage_ui::commandIsMissed()");
 }
 
-void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
+void DialogPage_ui::changeCommandstatus(int row, QString status, int time_delay)
 {
 	try
 	{
@@ -461,7 +464,7 @@ void DialogPage_ui::changeCommandstatus(int row,bool executing,int time_delay)
 			return;
 
 		chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
-		chosen_model->setData(chosen_model->index(row, 2), executing ? "Выполняется" : "Завершено");
+		chosen_model->setData(chosen_model->index(row, 2), status);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::changeCommandstatus()");
 }
@@ -493,8 +496,9 @@ void DialogPage_ui::disableCommandTimeDelay(int row)
 {	
 	try
 	{
-		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-			chosen_model->item(row, i)->setEnabled(false);
+		if((row >= 0) && row < chosen_model->rowCount())
+			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
+				chosen_model->item(row, i)->setEnabled(false);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::disableCommandTimeDelay()");
 }
