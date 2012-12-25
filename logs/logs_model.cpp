@@ -309,7 +309,10 @@ void Logs_Model::addLogList(QVariantList message_list)
 									if (tmp_dev_name != "")
 									{
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
-											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(*itr), *(++itr));
+										{
+											QString tmp_str = *itr;
+											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(tmp_str), *(++itr));
+										}
 
 										if(!params.isEmpty())
 											LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
