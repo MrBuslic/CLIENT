@@ -38,7 +38,11 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 		int rows = parent->rowCount();
 
 		if((keys_list.count() == 0) && (tmp_item != NULL))
-			return parent->child(tmp_item->row(), 1)->setText(status);
+		{
+			parent->child(tmp_item->row(), 1)->setText(status);
+			parent->child(tmp_item->row(), 1)->setToolTip(status);
+			return;
+		}
 
 		if(tmp_item == NULL)
 		{
@@ -46,6 +50,13 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 			tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			tmp_item->setData(false, Qt::UserRole);
 			parent->setChild(rows, 0, tmp_item);
+			if (!keys_list.isEmpty())
+			{
+				QStandardItem* tmp_right_item = new QStandardItem();
+				tmp_right_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+				tmp_right_item->setData(false, Qt::UserRole);
+				parent->setChild(rows, 1, tmp_right_item);
+			}
 		}
 
 		if(!keys_list.count())

@@ -498,7 +498,7 @@ void Logs_Model::setPause(bool pause)
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
 
-QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QStringList params)
+QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QStringList& params)
 {
 	try
 	{
@@ -524,7 +524,8 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 
 			if(!str_val.isEmpty())
 				params << i->getDesc() << str_val;
-
+			if (!str_val.isEmpty())
+				str_val = i->getDesc() + " " + str_val;
 			QString name = i->getName();
 
 			QString tmp_str = QString("%1 = %2(%3)")
