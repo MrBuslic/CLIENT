@@ -291,14 +291,12 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		QString head = params.property("head").toString();
 
 		QStringList tmp_list = head.split(",");
+		int need_params = 0;
 		QList<int> ret_par_indexes;
 		for(int i = 0, end = tmp_list.count(); i < end; ++i)
-			if(tmp_list[i].contains("&"))
-				ret_par_indexes.push_back(i);
+			tmp_list[i].contains("&") ? ret_par_indexes.push_back(i) : (need_params = i);
 
-		
 		int params_count = ctx->argumentCount();
-		int need_params = (head.contains("()")) ? 0 : tmp_list.count();
 		QVariantList values;
 		QStringList show_values;
 
@@ -311,7 +309,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			show_values << instruments::QVariantToString(val, true);
 		}
 
-		if(params_count != need_params)
+		if(!ret_par_indexes.count() && (params_count != need_params))
 		{
 			errorToProtocol(params_count, need_params, name);
 			ITCObject::Instance().writeRes(1);
@@ -952,6 +950,9 @@ void Evaluator::findAndSetVar(QScriptContext* ctx, const QString& name, QScriptV
 {
 	try
 	{
+		if(name.isEmpty())
+			return;
+
 		if(!ctx->activationObject().property(name).isValid())
 		{
 			QScriptContext* parent_ctx = ctx->parentContext();
