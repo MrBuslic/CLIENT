@@ -226,10 +226,14 @@ int main(int argc, char *argv[])
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
+		int max_wait_time = 5000, step = 200;
 		while(ITCObject::Instance().getAutoExecThread().isRunning())
 		{
-			Sleep(200);	
+			Sleep(step);	
 			QApplication::processEvents();
+			max_wait_time -= step;
+			if(max_wait_time <= 0)
+				ITCObject::Instance().getAutoExecThread().quit();
 		}
 		return ret_exe;
 	}

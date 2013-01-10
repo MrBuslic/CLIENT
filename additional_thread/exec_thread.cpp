@@ -185,9 +185,10 @@ void AutoExecThread::toAM()
 
 void AutoExecThread::stopThread()
 {
-	if(atev->getEngine())
-		atev->stopEvaluate();
-
+	/*QScriptEngine* eng = atev->getEngine();
+	if(eng && eng->isEvaluating())
+		return terminate();//atev->stopEvaluate();*/
+	
 	execute = false;
 	event_flag = false;
 	SetEvent(ITCObject::Instance().autoThreadExec);
@@ -282,6 +283,16 @@ QString AutoExecThread::getSrvTime()
 	return srv_time;
 }
 
+QVariant Evaluator::createEmptyVal(QString val_type)
+{
+	if(val_type.contains("QVariantList"))
+		return QVariantList();
+	if(val_type.contains("QString"))
+		return QString();
+
+	return 0;
+}
+
 QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
 	try
@@ -294,22 +305,37 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		int need_params = 0;
 		QList<int> ret_par_indexes;
 		for(int i = 0, end = tmp_list.count(); i < end; ++i)
-			tmp_list[i].contains("&") ? ret_par_indexes.push_back(i) : (need_params = i);
-
-		int params_count = ctx->argumentCount();
+		{
+			if(tmp_list[i].contains("&"))
+				ret_par_indexes.push_back(i);
+			else
+				need_params = i + 1;
+		}
+		int script_params_count = ctx->argumentCount(), params_count = 0;
 		QVariantList values;
 		QStringList show_values;
 
 		//Чтение аргументов функции
 		////////////////////////////////////////////////////////////////////////
-		for(int i = 0, end = params_count; i < end; ++i)
+		for(int i = 0, end = tmp_list.count(); i <end; ++i)
 		{
-			QVariant val = ctx->argument(i).toVariant();
-			values << ((ret_par_indexes.contains(i)) ? QVariant() : val);
-			show_values << instruments::QVariantToString(val, true);
-		}
+			if(i > script_params_count)
+			{
+				if(!ret_par_indexes.contains(i) && (ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
+					break;
 
-		if(!ret_par_indexes.count() && (params_count != need_params))
+				values << Evaluator::createEmptyVal(tmp_list[i]);
+				++params_count;
+			}
+			else
+			{
+				QVariant val = ctx->argument(i).toVariant();
+				values << (ret_par_indexes.contains(i) ? createEmptyVal(tmp_list[i]) : val);
+				show_values << instruments::QVariantToString(values.last(), true);
+				++params_count;
+			}
+		}
+		if((params_count < need_params) && (params_count != ret_par_indexes.count()))
 		{
 			errorToProtocol(params_count, need_params, name);
 			ITCObject::Instance().writeRes(1);
@@ -619,7 +645,9 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		_engine->evaluate(program,fileName);
 		if(exception_msg)
 			protocolEngineErrors(_engine);
-		exception_msg = true;
+
+		if(!nesting_lvl)
+			exception_msg = true;
 
 		if(!reset_nesting_level)
 			--nesting_lvl;
@@ -1040,6 +1068,7 @@ void Evaluator::protocolEngineErrors(QScriptEngine* eng)
 				.arg(exp.property(QLatin1String("fileName")).toString())
 				.arg(exp.property(QLatin1String("lineNumber")).toInt32())
 				.arg(exp.property(QLatin1String("message")).toString()));
+			eng->clearExceptions();
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::protocolEngineErrors()");

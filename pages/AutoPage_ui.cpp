@@ -113,8 +113,12 @@ void AutoPage_ui::saveRecentList()
 			recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
 			QString name = ind.data(Qt::UserRole).toString();
 			int pos = name.lastIndexOf('_');
+			QString tmp_str = name.left(pos);
+			if(tmp_str.isEmpty())
+				LOGSMODEL::Instance().addProtocol("Ошибка при сохранении списка последних запущенных процессов : неправильное имя файла " + name);
+			else
+				recent_list_settings.setValue(tmp_str, name.mid(pos));
 
-			recent_list_settings.setValue(name.left(pos),name.mid(pos));
 			recent_list_settings.endGroup();
 		}
 		recent_list_settings.sync();

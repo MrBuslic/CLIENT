@@ -89,7 +89,7 @@ void ArchivePage_ui::updateFilesTree()
 			if(!f_info.internalPath.isEmpty())
 				path_list = f_info.internalPath.split('/');
 			
-			QString f_name = f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(f_info.fileName));
+			QString f_name = f_info.fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_(\\d+\\.\\d+\\.\\d+)?").lastIndexIn(f_info.fileName));
 			QStandardItem* item = findProtocolInTree(main_tree_model->invisibleRootItem(), f_info.internalPath, f_name);
 			if(item == NULL)
 				appendPathToTree(path_list << f_name , f_info.internalPath);
@@ -177,7 +177,7 @@ void ArchivePage_ui::addItemToProtocolList(QString protocolFile)
 
 		protocolFile.chop(4);
 
-		tmp_item->setText(protocolFile.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").indexIn(protocolFile)));
+		tmp_item->setText(protocolFile.mid(QRegExp("\\d+\\.\\d+\\.\\d+\\_(\\d+\\.\\d+\\.\\d+)?").indexIn(protocolFile)));
 		tmp_item->setIcon(QIcon(":/images/journal.gif"));
 		tmp_item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 

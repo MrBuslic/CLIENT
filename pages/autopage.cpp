@@ -100,7 +100,7 @@ void AutoPage::startExeProcess()
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::findProtocolInTree()");
 }
-QString AutoPage::getTime()
+QString AutoPage::getTime(bool shorten)
 {
 	QString ret_str = "";
 	bool need_set = ITCObject::Instance().getGuiFlag();
@@ -108,7 +108,13 @@ QString AutoPage::getTime()
 	ITCObject::Instance().setGuiFlag(!need_set);
 	ret_str = ITCObject::Instance().getServerTime(true);
 	ITCObject::Instance().setGuiFlag(need_set);
+	if(shorten)
+	{
+		if(ret_str.count() > 9)
+			ret_str.chop(9);
 
+		ret_str.replace(':','.');
+	}
 	return ret_str;
 }
 
@@ -130,9 +136,7 @@ void AutoPage::executionFile()
 
 		QStringList errors = instruments::checkFile(filePath);
 		
-		QString time = getTime().replace(':','.');
-		time.chop(9);
-		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + time;
+		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + getTime(true);
 		ITCObject::Instance().setGuiFlag(false);
 		QFileInfo fi(filePath);
 		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2\nДиректория процесса: %3")

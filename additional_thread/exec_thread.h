@@ -193,7 +193,8 @@ signals :
 	*	\param stopped - флаг принудительного завершения исполнения
 	*/
 	void execFinishAM(bool stopped);
-private : 
+private :
+	static QVariant createEmptyVal(QString val_type);
 	///Флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	bool directiveSignal;
 	/**

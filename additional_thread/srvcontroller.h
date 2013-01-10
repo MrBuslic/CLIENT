@@ -76,6 +76,8 @@ private:
 	 *	\param second_list - список устройств второго сервера
 	 */
 	void mergeModulesList(QVariantList& first_list, QVariantList second_list);
+	///Флаг текущей временной метки(true - временная метка сервера, false - локальное время)
+	bool server_time_used;
 	///Флаг необходимости разблокирования графического потока
 	bool unblock_gui;
 	///Обработчик сигналов от сервера, требующих передачи данных по ссылке

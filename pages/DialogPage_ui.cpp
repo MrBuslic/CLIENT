@@ -359,9 +359,28 @@ QStringList DialogPage_ui::getCommandShowValues()
 		if(current_command != NULL)
 		{
 			for(int i = 0, end = param_model->rowCount(); i < end; ++i)
-				show_values.push_back(QString("%1%2%1")
-										.arg(param_model->item(i, 1)->text() == "строка" ? "\"" : "")
-										.arg(param_model->item(i, 2)->text()));
+			{
+				QString val = param_model->item(i, 2)->text();
+				QString type = param_model->item(i, 1)->text();
+				
+				if(val.isEmpty())
+				{
+					if(type.contains("строка"))
+						show_values.push_back(QString("%1").arg(param_model->item(i, 2)->text()));
+					if(type.contains("целое"))
+						show_values.push_back("0");
+					if(type.contains("вещественное"))
+						show_values.push_back("0.0");
+					if(type.contains("массив"))
+						show_values.push_back("[]");
+				}
+				else
+				{
+					show_values.push_back(QString("%1%2%1")
+										.arg(type == "строка" ? "\"" : "")
+										.arg(val));
+				}
+			}
 		}
 		return show_values;
 	}

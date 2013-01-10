@@ -3,7 +3,7 @@
 #include "itc_object.h"
 #include "../xmlreader/myxmlreader.h"
 
-ServerController::ServerController(const ClientOptions* options, QObject* parent) : op(options), QObject(parent)
+ServerController::ServerController(const ClientOptions* options, QObject* parent) : op(options), QObject(parent), server_time_used(true)
 {
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
@@ -40,7 +40,17 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 
 QString ServerController::getTimeMark()
 {
-	return srv->time_stamp();
+	QString tmp_time = srv->time_stamp();
+	if(tmp_time.isEmpty())
+	{
+		if(server_time_used)
+			LOGSMODEL::Instance().addProtocol("Внимание: используется локальное время(отсутствует временная метка сервера)");
+
+		tmp_time = QTime::currentTime().toString("HH.mm.ss");
+	}
+	server_time_used = !tmp_time.isEmpty();
+
+	return tmp_time;
 }
 
 bool ServerController::connect_srv(Servers srv_num)
