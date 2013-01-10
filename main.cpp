@@ -86,7 +86,9 @@ int main(int argc, char *argv[])
 		{
 			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
 			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::SECOND_SERVER_IP).toString());
+			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 
+			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
 			ITCObject::Instance().writeServerConnectParam(con_str_srv1, ServerController::SRV1);
 			ITCObject::Instance().writeServerConnectParam(con_str_srv2, ServerController::SRV2);
 		}

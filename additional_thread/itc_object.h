@@ -237,6 +237,12 @@ public:
 	 *	\param srv_num - номер сервера
 	 */
 	void writeServerConnectParam(QString serverParam, ServerController::Servers srv_num);
+	 /**
+	 *	\brief Запись параметра подключения к монитору. 
+	 *	Используется в ГПИД при подключении к монитору.
+	 *	\param monitorParam - параметр подключения
+	 */
+	void writeMonitorConnectParam(QString monitorParam);
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
@@ -244,6 +250,13 @@ public:
 	 * 	\return Параметр подключения
 	 */
 	QString readServerConnectParam(ServerController::Servers srv_num);
+	/**
+	 *	\brief Чтение параметра подключения к монитору. 
+	 *	Используется в ГПИД при подключении к монитору.
+	 * 	\return Параметр подключения
+	 */
+	QString readMonitorConnectParam();
+
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
 	 */
@@ -443,6 +456,8 @@ private:
 	QString serverConnectParam;
 	///Параметр подключения к серверу 2
 	QString server2ConnectParam;
+	///Параметр подключения к монитору
+	QString monitorConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///Поток ИКФ

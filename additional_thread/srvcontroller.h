@@ -34,6 +34,10 @@ public:
 	 */
 	bool connect_srv(Servers srv_num);
 	/**
+	 *	\brief Подключение к монитору
+	 */
+	bool connect_mon();
+	/**
 	 *	\brief Присоединение обработчиков сигналов сервера
 	 *	\param srv_num - номер сервера
 	 */
@@ -88,6 +92,8 @@ private:
 	const ClientOptions* op;
 	///Время на сервере
 	QString srv_time;
+	///Указатель на монитор
+	std::shared_ptr<commonLib::MonAppl> mon;
 	///Указатель на сервер
 	std::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2

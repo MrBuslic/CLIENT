@@ -31,9 +31,10 @@ public:
 	*	PROCESSES - путь к директории с файлами ИОК
 	*	FIRST_SERVER_IP - ip адрес первого сервера
 	*	SECOND_SERVER_IP - ip адрес второго сервера
+	*	MONITOR_IP - ip адрес монитора
 	*	DIRECTIVES - путь к файлу со списком директив
 	*/
-	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP, DIRECTIVES};
+	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, SECOND_SERVER_IP, MONITOR_IP, DIRECTIVES};
 	/**
 	*	Список имен параметров текущих выбранных путей диалоговых окон
 	*	CUR_IOK_PATH - текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)

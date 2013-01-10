@@ -47,10 +47,21 @@ void DataStructure::writeServerConnectParam(QString serverParam, ServerControlle
 	((srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam) = serverParam;
 }
 
+void DataStructure::writeMonitorConnectParam(QString monitorParam)
+{
+	monitorConnectParam = monitorParam;
+}
+
 QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
 {
 	return (srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam;
 }
+
+QString DataStructure::readMonitorConnectParam()
+{
+	return monitorConnectParam;
+}
+
 
 void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {

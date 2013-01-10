@@ -7,6 +7,7 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 {
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
+	mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
 	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 }
@@ -40,7 +41,8 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 
 QString ServerController::getTimeMark()
 {
-	QString tmp_time = srv->time_stamp();
+	QString tmp_time;
+	mon->timeStamp(tmp_time);
 	if(tmp_time.isEmpty())
 	{
 		if(server_time_used)
@@ -101,6 +103,52 @@ bool ServerController::connect_srv(Servers srv_num)
 	return false;
 }
 
+bool ServerController::connect_mon()
+{
+	try
+	{
+		QString con_str = QString("%1%2").arg(ITCObject::Instance().readMonitorConnectParam())
+										 .arg("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
+		
+		mon.reset();
+		mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
+		
+		#ifdef FAST_CONNECT_MONITOR
+			mon->setControl(con_str);
+		#else
+		if (!ITCObject::Instance().readMonitorConnectParam().isEmpty())
+				mon->setControl(con_str);
+		#endif
+
+		while(mon->isNull())
+		{
+			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+			{
+				LOGSMODEL::Instance().strToTestFile("Монитор недоступен");
+				ask_code = 2;
+				break;
+			}
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, ("монитор")));
+			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+						
+			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
+			if(ask_code == QDialog::Rejected)
+				break;
+
+			//Продолжить работу без подключения к серверу
+			if(ask_code == 2)
+				break;
+
+			mon->setControl(con_str);
+		}
+		//////////////////////////////////////////////////////////////////
+		return !mon->isNull();
+	}
+	CATCH_EXCEPTION("ServerController::connect_mon()");
+	return false;
+}
+
+
 void ServerController::signals_srv(Servers srv_num)
 {
 	try
@@ -110,8 +158,6 @@ void ServerController::signals_srv(Servers srv_num)
 		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		connect(this,	 SIGNAL(testSignal()),								  srv_obj,		  SLOT(stopWorking()), Qt::DirectConnection);
-		if (srv_num == SRV2)
-			connect(srv2.get(), SIGNAL(timeStamp(QString&)), srv.get(), SIGNAL(timeStamp(QString&)));
 		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
 	}
 	CATCH_EXCEPTION("ServerController::signals_srv()");
@@ -176,11 +222,12 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
 {
 	try
 	{
-		QString time = srv->time_stamp();
+		QString time;
+		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
 		res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
-		time = srv->time_stamp();
+		mon->timeStamp(time);
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
@@ -190,11 +237,12 @@ void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 {
 	try
 	{
-		QString time = srv2->time_stamp();
+		QString time;
+		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
 		res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
-		time = srv2->time_stamp();
+		mon->timeStamp(time);
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv2()");
@@ -237,7 +285,9 @@ bool ServerController::connect_to_servers()
 			connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 						
 			instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-			LOGSMODEL::Instance().statusChangeToFile(srv->time_stamp());
+			QString tmp_time;
+			mon->timeStamp(tmp_time);
+			LOGSMODEL::Instance().statusChangeToFile(tmp_time);
 						
 			srv_doc = srv->generateDocumentation();
 						
@@ -256,9 +306,17 @@ bool ServerController::connect_to_servers()
 				connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
 
+			connect_mon();
+			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
+
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
 			if(!srv->connect_to_monitor())
 				return false;
+
+			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
+			if(!srv2->isNull() && !srv2->connect_to_monitor())
+				return false;
+
 
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к РМ МБК07..."));
 
@@ -278,7 +336,6 @@ bool ServerController::connect_to_servers()
 			instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
 
 			connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-			connect(srv2.get(), SIGNAL(timeStamp(QString&)),						 srv.get(),	SLOT(time_stamp_for_2(QString&)), Qt::DirectConnection);
 	
 			srv2_doc = srv2->generateDocumentation();
 
