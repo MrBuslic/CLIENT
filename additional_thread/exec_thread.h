@@ -75,8 +75,9 @@ public:
 	*	NESTING_LVL - уровень вложенности процессов
 	*	CURRENT_PATH - путь к текущему исполняемому файлу
 	*	DIRECTIVE_SIGNAL - флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
+	*	STOP_EVALUATE - флаг отмены исполнения ИКФ
 	*/
-	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE};
+	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE};
 	/**
 	 *	\brief Выдает набор именных временных интервалов
 	 *	\return Набор именных временных интервалов
@@ -521,7 +522,7 @@ public slots:
 		/**
 	*	\brief Прекратить выполнение текущего процесса управления с возвратом в меню, из которого был вызван процесс
 	*/
-	void stopEvaluate();
+	void stopEvaluateAlt();
 	/**
 	*	\brief Повторение выполнения оператора СПО, выставившего признак ошибки
 	*/

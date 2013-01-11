@@ -268,7 +268,7 @@ void Evaluator::stopEvaluate()
 	if(engine->isEvaluating())
 		engine->abortEvaluation();
 }
-void AutoExecThread::stopEvaluate()
+void AutoExecThread::stopEvaluateAlt()
 {
 	try
 	{
@@ -469,6 +469,9 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	
 		if(!isDebug && !isEditorExec)
 			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", Qt::DirectConnection);
+
+		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+			ITCObject::Instance().getEngine()->abortEvaluation();
 	}
 	CATCH_EXCEPTION("Evaluator::getVarValue()");
 	return 0;
@@ -652,7 +655,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		if(!reset_nesting_level)
 			--nesting_lvl;
 
-		LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime()).arg(tmp_str).arg(fileName));
+		LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime(rem_eng)).arg(tmp_str).arg(fileName));
 
 		curPath = previousPath;
 		include_files.clear();
@@ -1191,6 +1194,7 @@ QVariant Evaluator::getParam(Evaluator::PARAMS param)
 		case CURRENT_PATH :		return curPath;
 		case DIRECTIVE_SIGNAL : return directiveSignal;
 		case FROM_ALTERNATIVE : return from_alternative;
+		case STOP_EVALUATE	:	return stopped;
 		default :				return QVariant();
 	}
 }
@@ -1204,6 +1208,7 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 		case CURRENT_PATH :		curPath = val.toString();		 break;
 		case DIRECTIVE_SIGNAL : directiveSignal = val.toBool();  break;
 		case FROM_ALTERNATIVE : from_alternative = val.toBool(); break;
+		case STOP_EVALUATE :	stopped = val.toBool();			 break;
 	}
 }
 
@@ -1224,7 +1229,7 @@ void Evaluator::abortAll()
 	try
 	{
 		if(from_alternative)
-			ITCObject::Instance().getAutoExecThread().stopEvaluate();//Функция потока
+			ITCObject::Instance().getAutoExecThread().stopEvaluateAlt();//Функция потока
 
 		if(engine)
 			stopEvaluate();

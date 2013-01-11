@@ -224,7 +224,7 @@ void AutoPage::exe_btn_clicked()
 		if(!executed)
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-			ITCObject::Instance().getEngine()->abortEvaluation();
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
 			ui.closeUserDialogs();
 			exe_timer->stop();
 			update_timer->stop();
