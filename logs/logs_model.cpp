@@ -187,7 +187,7 @@ void Logs_Model::makeOutPutFiles()
 		if(!appDir.exists(dv_dir))
 			appDir.mkpath(dv_dir);
 
-		status_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(start_date_time.date().toString("yyyy.MM.dd")).arg("_statusLog.txt"));
+		status_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_statusLog.txt"));
 
 		status_file.open(QIODevice::Append | QIODevice::Text);
 
@@ -282,6 +282,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 					
 					int addr = tmp_vals[2].toInt();
 					int sub_addr = tmp_vals[3].toInt();
+					QString time_dev_changed = tmp_vals[5].toString();
 					if(tmp_vals[4].canConvert<QVariantList>())
 					{
 						QVariantList tmp_words_list = tmp_vals[4].toList();
@@ -303,6 +304,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 							{
 								QStringList params;
 								decode_str = decodeSrvWord(addr, sub_addr, i, word, ok_word_wrap, show_name, params);
+								int n = params.count();
 								if(!decode_str.isEmpty())
 								{
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
@@ -310,18 +312,17 @@ void Logs_Model::addLogList(QVariantList message_list)
 									{
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 										{
-											QString tmp_str = *itr;
-											MKPASTATE::Instance().SetBKUPIModuleState(QString("%1/%2").arg(tmp_dev_name).arg(tmp_str), *(++itr));
+											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
+											QString state = *(++itr);
+											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state);
 										}
-
-										if(!params.isEmpty())
-											LOGSMODEL::Instance().statusChangeToFile(tmp_vals[5].toString());
 									}
 								}
 							}
 							tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word,4,16,QChar('0')).toUpper() : "";
 						}
 					}
+					LOGSMODEL::Instance().statusChangeToFile(time_dev_changed);
 				}
 				else
 					addProtocol("Неправильный формат сообщения: расшифровка невозможна.");
@@ -551,7 +552,12 @@ void Logs_Model::statusChangeToFile(const QString& time)
 {
 	try
 	{
-		status_file.write(QString("Дата: %1; Время: %2\n %3\n").arg(QDate::currentDate().toString("dd.MM.yyyy")).arg(time).arg(MKPASTATE::Instance().getStates()).toUtf8());
+		status_file.write(QString("\n%1_%2 %3")
+			.arg(QDate::currentDate().toString("yyyy.MM.dd"))
+			.arg(time.isEmpty() ? QTime::currentTime().toString("HH.mm.ss") : time)
+			.arg(MKPASTATE::Instance().getStates())
+		.toUtf8());
+		status_file.flush();
 	}
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }

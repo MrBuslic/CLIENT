@@ -274,7 +274,7 @@ public:
 	*	\param start_time - временная метка начала ИОКа
 	*	\param end_time - временная метка завершения ИОКа
 	*/
-	static QMap<QString, QStringList> makeTimeMap(QString fileName, QString start_time, QString end_time);
+	static QMap<QString, QStringList> makeTimeMap(QString fileName, QString start_dt, QString end_dt);
 	/**
 	*	\brief Формирование списка сообщений протокола, а также определение временных меток 
 	*	начала исполнения ИОКа и его завершения
@@ -282,14 +282,14 @@ public:
 	*	\param start_time - временная метка начала ИОКа
 	*	\param end_time - временная метка завершения ИОКа
 	*/
-	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_time, QString& end_time);
+	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_dt, QString& end_dt);
 	/**
 	*	\brief Формирование списка сообщений журнала исходя из заданного интервала
 	*	\param fileName - имя файла результата ИОКа
 	*	\param start_time - временная метка начала ИОКа
 	*	\param end_time - временная метка завершения ИОКа
 	*/
-	static QList<QStandardItem*> loadLogData(QString fileName, QString start_time, QString end_time);
+	static QList<QStandardItem*> loadLogData(QString fileName, QString start_dt, QString end_dt);
 private:
 	///Графический элемент для отображения журнала, протокола и статуса устройств.
 	ComparePartWidget* main_widg;
@@ -299,6 +299,8 @@ private:
 	QLineEdit* search_field;
 	///Диалоговое окно сравнения фалйов результатов ИОКов
 	CompareDialog* compare_dialog;
+	static QString findDT(const QString& start, const QString& end, const QString& str, int& pos, QStringList& data);
+	static QList<QStandardItem*> makeItemWithDT(QTextStream& in, QString start_dt, QString& end_dt);
 public slots:	
 	/**
 	*	\brief Обновление дерева отображения состояний устройств

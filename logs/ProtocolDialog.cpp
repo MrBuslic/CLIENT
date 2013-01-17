@@ -90,20 +90,27 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 	QWidget widg;
 	instruments::showWaitMsg(&widg, "Идет загрузка протокола...");
 
-	QHBoxLayout* h_layout = new QHBoxLayout(this);
+	QVBoxLayout* main_layout = new QVBoxLayout(this);
 
 	setFont(instruments::mainFont());
 
 	QGroupBox* grb = new QGroupBox("Управление протоколом");
-	QGridLayout* grid_layout = new QGridLayout(grb);
+	QVBoxLayout* grb_lay = new QVBoxLayout(grb);
 	
 	QPushButton* compare_btn = new QPushButton("Сравнить с...");
 	
+	QHBoxLayout* h1_grb_lay = new QHBoxLayout;
 	search_field = new QLineEdit();
-	grid_layout->addItem(new QSpacerItem(40,20,QSizePolicy::Expanding,QSizePolicy::Expanding),0,0);
-	grid_layout->addWidget(compare_btn,0,1);
-	grid_layout->addWidget(new QLabel("Содержит"),1,0);
-	grid_layout->addWidget(search_field,1,1);
+	h1_grb_lay->addItem(new QSpacerItem(40, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+	h1_grb_lay->addWidget(compare_btn);
+
+	QHBoxLayout* h2_grb_lay = new QHBoxLayout;
+	h2_grb_lay->addWidget(new QLabel("Содержит"));
+	h2_grb_lay->addWidget(search_field);
+
+	grb_lay->addLayout(h1_grb_lay);
+	grb_lay->addLayout(h2_grb_lay);
+	grb_lay->addItem(new QSpacerItem(10, 40, QSizePolicy::Expanding, QSizePolicy::Expanding));
 
 	QString com_name = fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+\\_").lastIndexIn(fileName));
 	compare_dialog = new CompareDialog(fileName, com_name, options);
@@ -117,23 +124,96 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 	main_widg->setModelData(ComparePartWidget::LOGS, loadLogData(f_info.logFile, startTime, endTime));
 	main_widg->setStatusMap(ProtocolDialog::makeTimeMap(f_info.dvFile, startTime, endTime));
 	
-	QVBoxLayout* v_layout = new QVBoxLayout(this);
+	QWidget* right_panel_widg = new QWidget;
+	QVBoxLayout* v_layout = new QVBoxLayout(right_panel_widg);
 	v_layout->addWidget(main_widg->getStatusWidg());
 	v_layout->addWidget(grb);
 
-	h_layout->addWidget(main_widg->getMainWidg());
-	h_layout->addLayout(v_layout);
-	h_layout->setStretchFactor(main_widg->getMainWidg(), 1);
+	QMainWindow* mw = new QMainWindow;
+	mw->setCentralWidget(main_widg->getMainWidg());
+	QDockWidget* dw = new QDockWidget;
+	dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
+	dw->setWidget(right_panel_widg);
+	dw->setTitleBarWidget(new QWidget());
+	dw->titleBarWidget()->hide();
+	mw->addDockWidget(Qt::RightDockWidgetArea, dw);
+
+	main_layout->addWidget(mw);
 
 	setWindowTitle(fileName);
-	
+	setWindowFlags(windowFlags() | Qt::WindowMinMaxButtonsHint);
 	compare_dialog->setDataList(prot_list);
 
 	connect(compare_btn,	SIGNAL(clicked()),				compare_dialog, SLOT(exec()));
 	connect(search_field,	SIGNAL(textChanged(QString)),	this,			SLOT(renewList(QString)));
 }
 
-QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString start_time, QString end_time)
+QString ProtocolDialog::findDT(const QString& start, const QString& end, const QString& str, int& pos, QStringList& data)
+{
+
+	class 
+	{
+		public:
+			QStringList operator()(int start_pos, int& end_pos, const QString& str)
+			{
+				QStringList data;
+				end_pos = str.indexOf("\n", start_pos);
+			
+				if(end_pos == -1)
+					end_pos = str.count() - 1;
+
+				foreach(QString val, str.mid(start_pos, end_pos - start_pos).split("|"))
+					data.append(val.split("="));
+
+				return data;
+			}
+	} makeDevicesDataByStr;
+
+	data.clear();
+
+	int end_pos = 0, prev_start_pos = -1;
+
+	QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");
+	QString cur_dt = "", prev_dt = "";
+	while((pos = rx.indexIn(str, pos)) != -1)
+	{
+		cur_dt = rx.cap(0);
+		int start_dev_pos = pos + rx.matchedLength() + 1;
+
+		if(cur_dt >= start)
+		{
+			if(data.isEmpty() && (prev_start_pos != -1))
+			{
+				int prev_end_pos = -1;
+				data.append(makeDevicesDataByStr(prev_start_pos, prev_end_pos, str));
+				
+				return prev_dt;
+			}
+			if((cur_dt <= end) || (start == end))
+			{
+				data.append(makeDevicesDataByStr(start_dev_pos, end_pos, str));
+
+				pos = (start == end) ? str.count() : end_pos;
+
+				return cur_dt;
+			}
+		}
+
+		prev_start_pos = start_dev_pos;
+		pos = start_dev_pos;
+		prev_dt = cur_dt;
+	}
+
+	if(data.isEmpty() && (prev_start_pos != -1))
+	{
+		int prev_end_pos = -1;
+		data.append(makeDevicesDataByStr(prev_start_pos, prev_end_pos, str));
+		return cur_dt;
+	}
+
+	return "";
+}
+QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString start_dt, QString end_dt)
 {
 	try
 	{
@@ -145,65 +225,109 @@ QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString 
 		{
 			QTextStream in(&file);
 			QString prev_time = "";
-			QString prev_values = "";
-			int prev_pos =0;
-			QRegExp rx("^.*Время: ");
+			QStringList values;
+			int pos = 0;
+			QString str = in.readAll(); 
 
-			if(!start_time.isEmpty())
+			bool cont = true;
+			do
 			{
-				while(!in.atEnd())
-				{
-					QString str = in.readLine(); 
-					if(str.contains(QString("Время")))
-					{
-						QString cur_time = str.remove(rx);
-						if(cur_time >= start_time)
-							break;
-						prev_time = cur_time;
-						prev_values = in.readLine();
-						prev_pos = in.pos();
-					}
-				}
-				in.seek(prev_pos);
+				start_dt = findDT(start_dt, end_dt, str, pos, values);
+				cont = !start_dt.isEmpty();
+				if(cont)
+					ret_map.insert(start_dt, values);
 			}
-			if(!prev_time.isEmpty())
-			{
-				QStringList values;
-				foreach(QString val, prev_values.split("|"))
-					values.append(val.split("="));
-				
-				ret_map.insert(prev_time,values);
-			}
-			while(!in.atEnd())
-			{
-				QString str = in.readLine(); 
-
-				if(str.contains(QString("Время")))
-				{
-					QStringList values;
-					QString cur_time = str.remove(rx);
-				
-					if(cur_time <= end_time)
-					{
-						foreach(QString val, in.readLine().split("|"))
-							values.append(val.split("="));
-
-						ret_map.insert(cur_time,values);
-					}
-					else
-						break;
-				}
-			}
+			while(cont);
 
 			file.close();
 		}
 		return ret_map;
 	}
 	CATCH_EXCEPTION("ProtocolDialog::makeTimeMap()");
+
 	return QMap<QString,QStringList>();
 }
 
-QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString& start_time, QString& end_time)
+QList<QStandardItem*> ProtocolDialog::makeItemWithDT(QTextStream& in, QString start_dt, QString& end_dt)
+{
+	try
+	{
+		QList<QStandardItem*> ret_list;
+		QString str = "";
+		int pos = -1;
+		QRegExp time_rx("\\d+\\:\\d+\\:\\d+");//Регулярное выражение метки времени
+		time_rx.indexIn(start_dt);
+		QString cur_time = time_rx.cap(0);
+		QString cur_date = start_dt.left(11);
+
+		QDate date = QDate::fromString(cur_date, "yyyy.MM.dd_");
+
+		in.seek(0);
+		while(!in.atEnd())
+		{ 
+			str = in.readLine(); 
+			pos = time_rx.indexIn(str);
+				
+			if (pos > -1) //Проверяем есть ли метка времени в строке
+			{
+				QString tmp_str = time_rx.cap(0);
+				if(tmp_str < cur_time)//определяем не сменился ли день
+				{
+					date.addDays(1);
+					cur_date = date.toString("yyyy.MM.dd_");
+				}
+				cur_time = tmp_str;
+
+				if(!end_dt.isEmpty() && (cur_date + cur_time) > end_dt)
+					break;
+			}
+			QStandardItem* item = new QStandardItem(str);
+			item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			item->setData(cur_date + cur_time, Qt::UserRole);
+			ret_list.push_back(item);
+		}
+		end_dt = cur_date + cur_time;
+		return ret_list;
+	}
+	CATCH_EXCEPTION("ProtocolDialog::makeItemWithDT()");
+	return QList<QStandardItem*>();
+}
+
+QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString& start_dt, QString& end_dt)
+{
+	try
+	{
+		QList<QStandardItem*>  ret_list;
+
+		QFile file(fileName);
+
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QRegExp dt_rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");//Регулярное выражение метки даты и времени
+			int pos = -1;
+			QTextStream in(&file);
+
+			while(!in.atEnd() && (pos == -1))
+				pos = dt_rx.indexIn(in.readLine());
+
+			if(pos != -1)
+				start_dt = dt_rx.cap(0);
+			
+			end_dt.clear();
+
+			ret_list = makeItemWithDT(in, start_dt, end_dt);
+
+			file.close();
+		}
+		return ret_list;
+	}
+	CATCH_EXCEPTION("ProtocolDialog::loadProtocolData()");
+	return QList<QStandardItem*>();
+}
+
+
+
+QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString start_dt, QString end_dt)
 {
 	try
 	{
@@ -215,72 +339,8 @@ QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString
 		{
 			QTextStream in(&file);
 
-			QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени
-		
-			int pos = -1;
-			while(!in.atEnd() && (pos == -1))
-				pos = time_rx.indexIn(in.readLine());
+			ret_list = makeItemWithDT(in, start_dt, end_dt);
 
-			start_time = (pos != -1) ? time_rx.cap(0) : "";
-		
-			in.seek(0);
-			QString cur_time = start_time;
-			while(!in.atEnd())
-			{ 
-				QString str = in.readLine(); 
-				pos = time_rx.indexIn(str);
-
-				if (pos > -1) //Проверяем есть ли метка времени в строке
-					cur_time = time_rx.cap(0);
-				
-				QStandardItem* item = new QStandardItem(str);
-				item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-				item->setData(cur_time,Qt::UserRole);
-				ret_list.push_back(item);
-			}
-			file.close();
-
-			end_time = cur_time;
-		}
-			return ret_list;
-	}
-	CATCH_EXCEPTION("ProtocolDialog::loadProtocolData()");
-	return QList<QStandardItem*>();
-}
-
-	QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString start_time, QString end_time)
-	{
-	try
-	{
-		QList<QStandardItem*>  ret_list;
-
-		QFile file(fileName);
-
-		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-		{
-			QTextStream in(&file);
-
-			QRegExp time_rx("\\d+\\:\\d+\\:\\d+\\.\\d+");//Регулярное выражение метки даты и времени//Регулярное выражение метки времени
-			QString cur_time = "";
-
-			while(!in.atEnd())
-			{
-				QString str = in.readLine(); 
-				int pos = time_rx.indexIn(str);
-
-				if (pos > -1) //Проверяем есть ли метка времени в строке
-					cur_time = time_rx.cap(0).remove('_');
-
-				if((cur_time >= start_time) && (cur_time <= end_time))
-				{
-					QStandardItem* item = new QStandardItem(str);
-					item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-					item->setData(cur_time,Qt::UserRole);
-				
-					ret_list.push_back(item);
-				}
-
-			}
 			file.close();
 		}
 		return ret_list;
@@ -382,7 +442,7 @@ QMap<QString, QString> ComparePartWidget::getStatusValues(QString cur_time)
 		}
 		return ret_map;
 	}
-	CATCH_EXCEPTION("ProtocolDialog::changeStatus()");
+	CATCH_EXCEPTION("ComparePartWidget::getStatusValues()");
 	return QMap<QString, QString>();
 }
 

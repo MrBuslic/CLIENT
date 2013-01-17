@@ -48,7 +48,7 @@ QString ServerController::getTimeMark()
 		if(server_time_used)
 			LOGSMODEL::Instance().addProtocol("Внимание: используется локальное время(отсутствует временная метка сервера)");
 
-		tmp_time = QTime::currentTime().toString("HH.mm.ss");
+		tmp_time = QTime::currentTime().toString("HH:mm:ss");
 	}
 	server_time_used = !tmp_time.isEmpty();
 

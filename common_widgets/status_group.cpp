@@ -59,7 +59,9 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	setFixedHeight(280);
 	tree = new QTreeView(this);
 	//tree->setWordWrap(true);    
-	tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+	tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+    tree->header()->setStretchLastSection(false); 
     tree->header()->hide();
 	tree->setTextElideMode(Qt::ElideNone);
 	tree->setToolTip("Древовидная схема состояний устройств МКПА");

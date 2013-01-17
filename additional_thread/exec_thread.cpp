@@ -50,7 +50,7 @@ void AutoExecThread::run()
 		::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-		
+		LOGSMODEL::Instance().statusChangeToFile(atev->srv_controller->getTimeMark());
 		bool ev_flag = true;
 		while(execute)
 		{
@@ -300,44 +300,37 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		QScriptValue params = ctx->callee().property("prototype");
 		QString name = params.property("name").toString();
 		QString head = params.property("head").toString();
-
-		QStringList tmp_list = head.split(",");
-		int need_params = 0;
-		QList<int> ret_par_indexes;
-		for(int i = 0, end = tmp_list.count(); i < end; ++i)
-		{
-			if(tmp_list[i].contains("&"))
-				ret_par_indexes.push_back(i);
-			else
-				need_params = i + 1;
-		}
+		int par_count = params.property("par_count").toInt32();
+		int min_par = params.property("min_par").toInt32();
+		QVariantList ret_par_indexes = params.property("ret_params").toVariant().toList();
+		QScriptValue par_types = params.property("par_types");
 		int script_params_count = ctx->argumentCount(), params_count = 0;
 		QVariantList values;
 		QStringList show_values;
-
 		//Чтение аргументов функции
 		////////////////////////////////////////////////////////////////////////
-		for(int i = 0, end = tmp_list.count(); i <end; ++i)
+		for(int i = 0, end = par_count; i <end; ++i)
 		{
 			if(i > script_params_count)
 			{
 				if(!ret_par_indexes.contains(i) && (ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
 					break;
 
-				values << Evaluator::createEmptyVal(tmp_list[i]);
+				values << Evaluator::createEmptyVal(par_types.property(i).toString());
 				++params_count;
 			}
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
-				values << (ret_par_indexes.contains(i) ? createEmptyVal(tmp_list[i]) : val);
-				show_values << instruments::QVariantToString(values.last(), true);
+				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_types.property(i).toString()) : val);
+				show_values << instruments::QVariantToString(val, true);
 				++params_count;
 			}
 		}
-		if((params_count < need_params) && (params_count != ret_par_indexes.count()))
+		QString hh2 = show_values.join(", ");
+		if((params_count > par_count) || (params_count < min_par))
 		{
-			errorToProtocol(params_count, need_params, name);
+			errorToProtocol(params_count, min_par, name);
 			ITCObject::Instance().writeRes(1);
 			return 1;
 		}
@@ -361,8 +354,8 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			ITCObject::Instance().setCurrentThreadMode(mode_before);
 			values = aet.getParam(AutoExecThread::RETURN_PARAMS).toList();
 			
-			foreach(int ind, ret_par_indexes)
-				findAndSetVar(ctx, ctx->argument(ind).toString(), instruments::QVariantToScriptValue(values[ind], eng));
+			foreach(QVariant ind, ret_par_indexes)
+				findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
 
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			QVariant res = ITCObject::Instance().readRes();
@@ -387,17 +380,17 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name);
 			if(obj)
 			{
-				LOGSMODEL::Instance().addProtocol(QString("%1Выполняется директива  %2(%3)").arg(time).arg(name).arg(showValuesStr));
+				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(showValuesStr));
 
 				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
 
 
-				instruments::makeProtocolMessage(QString("%1%2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(showValuesStr), res);
+				instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(showValuesStr), res);
 
 				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				{
-					foreach(int ind, ret_par_indexes)
-						findAndSetVar(ctx, ctx->argument(ind).toString(), instruments::QVariantToScriptValue(values[ind], eng));
+					foreach(QVariant ind, ret_par_indexes)
+						findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
 				}
 				if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
 					aet.setParam(AutoExecThread::RETURN_PARAMS, values);
@@ -418,10 +411,28 @@ void Evaluator::connectFunctionToEngine(QScriptEngine* eng, QString name, QStrin
 	try
 	{
 		QScriptValue paramProto = eng->newObject();
-	
+
+		QStringList tmp_list = QStringList();
+		if(!header.contains("()"))
+			tmp_list = header.remove(QRegExp("\\^*(")).split(',');
+
+		QVariantList ret_par_indexes;
+		QScriptValue par_types = eng->newArray();
+		int min_params = 0;
+		for(QStringList::const_iterator start(tmp_list.begin()), itr(start), end(tmp_list.end()); itr != end; ++itr)
+		{
+			int i = itr - start;
+			itr->contains("&") ? ret_par_indexes.push_back(i) : min_params = i + 1;
+			par_types.setProperty(i, *itr);
+		}
+		
 		paramProto.setProperty("name", name);
 		paramProto.setProperty("head", header);
-	
+		paramProto.setProperty("par_count", tmp_list.count());
+		paramProto.setProperty("min_par", min_params);
+		paramProto.setProperty("ret_params", instruments::QVariantToScriptValue(ret_par_indexes, eng));
+		paramProto.setProperty("par_types", par_types);
+
 		eng->globalObject().setProperty(name,eng->newFunction(fs, paramProto),flags);
 	}
 	CATCH_EXCEPTION("Evaluator::connectFunctionToEngine()");
@@ -471,9 +482,10 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", Qt::DirectConnection);
 
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
-			ITCObject::Instance().getEngine()->abortEvaluation();
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->getEngine()->abortEvaluation();
 	}
-	CATCH_EXCEPTION("Evaluator::getVarValue()");
+	CATCH_EXCEPTION("Evaluator::execScript()");
+
 	return 0;
 }
 
@@ -633,6 +645,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
+		
 		if(!curPath.isEmpty())
 		{
 			LOGSMODEL::Instance().addProtocol(QString("%1Начато %2 файла %3")
@@ -655,7 +668,17 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		if(!reset_nesting_level)
 			--nesting_lvl;
 
-		LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime(rem_eng)).arg(tmp_str).arg(fileName));
+		QFileInfo fi(fileName);
+		if(curPath.isEmpty())
+			LOGSMODEL::Instance().addProtocol(QString("Завершено %1 процесса управления: %2 %3_%4\nДиректория процесса: %5")
+				.arg(tmp_str)
+				.arg(fi.baseName())
+				.arg(QDate::currentDate().toString("yyyy.MM.dd"))
+				.arg(ITCObject::Instance().getServerTime(rem_eng))
+				.arg(fi.canonicalPath())
+			);
+		else
+			LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime(rem_eng)).arg(tmp_str).arg(fileName));
 
 		curPath = previousPath;
 		include_files.clear();

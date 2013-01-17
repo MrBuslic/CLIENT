@@ -139,8 +139,8 @@ void AutoPage::executionFile()
 		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + getTime(true);
 		ITCObject::Instance().setGuiFlag(false);
 		QFileInfo fi(filePath);
-		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2\nДиректория процесса: %3")
-			.arg(fi.baseName()).arg(QDate::currentDate().toString("yyyy.MM.dd ") + getTime()).arg(fi.canonicalPath()));
+		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2_%3\nДиректория процесса: %4")
+			.arg(fi.baseName()).arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(getTime()).arg(fi.canonicalPath()));
 		
 		if(!errors.isEmpty())
 		{
@@ -514,7 +514,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
-		QString proc_finish_dt = getTime() + QDate::currentDate().toString("yyyy.MM.dd ");
+		QString proc_finish_dt = QString("%1_%2").arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(getTime(true));
 		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
 		disconnect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
 
@@ -547,7 +547,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		file.open(QIODevice::WriteOnly | QIODevice::Text);
 
 		while(dataListForProtocol.count() > 0)
-			file.write("\n" + dataListForProtocol.takeFirst().toUtf8());
+			file.write(dataListForProtocol.takeFirst().toUtf8() + "\n");
 
 		file.close();
 
