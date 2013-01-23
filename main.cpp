@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
 	try
 	{
 		QApplication app(argc, argv);
-	
+		Sleep(5000);
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
@@ -102,6 +102,7 @@ int main(int argc, char *argv[])
 			else
 			{
 				ITCObject::Instance().startThreads();
+				Sleep(1000);
 				ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
 				ITCObject::Instance().setConnectToServer();

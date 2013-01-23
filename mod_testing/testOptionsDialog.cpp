@@ -56,9 +56,10 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 					item->setCheckState(0,Qt::Unchecked);
 				}
 				if(item->checkState(0) == Qt::Unchecked)
-					cur_opt_modules[root->text(0)].removeOne(item->text(0));
+					cur_opt_modules[root->text(0)].removeAll(item->text(0));
 				else
-					cur_opt_modules[root->text(0)].append(item->text(0));
+					if(!cur_opt_modules[root->text(0)].contains(item->text(0)))
+						cur_opt_modules[root->text(0)].append(item->text(0));
 			}
 			else
 			{
@@ -273,7 +274,8 @@ void testOptionsDialog::checkStates()
 				if (!item->isDisabled())
 				{
 					for(int j = 0; j < item->childCount(); ++j)
-						cur_opt_modules[item->text(0)].push_back(item->child(j)->text(0));
+						if(!cur_opt_modules[item->text(0)].contains(item->child(j)->text(0)))
+							cur_opt_modules[item->text(0)].push_back(item->child(j)->text(0));
 
 					item->setCheckState(0, Qt::Checked);
 				}

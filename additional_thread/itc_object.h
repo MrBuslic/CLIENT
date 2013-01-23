@@ -40,12 +40,12 @@ public:
 			QVBoxLayout* main_layout = new QVBoxLayout(this);
 
 			setFont(instruments::mainFont());
-			setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
+			setWindowTitle(QString("Нет соединения с %1").arg(msg));
 
 			reconnect_btn = new QPushButton("Переподключиться",this);
 			continue_btn = new QPushButton("Продолжить",this);
 			cancel_btn = new QPushButton("Выход из программы",this);
-			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
+			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString(". Нажмите продолжить для локальной работы"),this);
 		
 			QHBoxLayout* btns_layout = new QHBoxLayout;
 			btns_layout->addWidget(reconnect_btn);
