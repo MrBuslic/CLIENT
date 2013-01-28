@@ -92,9 +92,6 @@ public:
 	*	\param _parent - родительский графический объект
 	*/
 	LogView(const ClientOptions* options, LogListModel* model, QWidget* _parent = 0);
-	///Таймер прокрутки списка сообщений
-	QTimer scrollTimer;
-	QTimer waitTimer;
 	///Настройки программы
 	const ClientOptions* op;
 	/**
@@ -118,6 +115,7 @@ public:
 	*/
 	void setTabBar(QTabBar* tabBar);
 private:
+	bool scrolling;
 	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
 	QTabBar* tb;
 	///Модель со списком сообщений
@@ -126,10 +124,6 @@ private:
 	bool pause;
 	///Модель фильтрации списка сообщений
 	MSortFilterProxyModel* proxyModel;
-	///Количество сообщений до принудительной прокрутки
-	short rowsWithoutScroll;
-	///Максимально допустимое количество принятых сообщений без принудительной прокрутки
-	unsigned int maxRowsWithoutScroll;
 protected:
 	/**
 	*	\brief Обработка нажатия кнопок мыши
@@ -162,12 +156,7 @@ public slots:
 	*	\param toplvl - флаг состояния открепления окна(true - окно откреплено от главной формы, false - закреплено)
 	*/
 	void topLvlChange(bool toplvl);
-	/**
-	*	\brief Перехват добавления строки
-	*	Если добавлено более определного количества сообщений происходит прокрутка сообщений, 
-	*	а также включение таймера ожидания новых сообщений при отсутствии которых за определенный промежуток времени произойдет прокрутка.
-	*/
-	void rowAdded();
+	void scrollList();
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
@@ -252,7 +241,7 @@ private:
 	*	\brief Раскрытие дерева до текущего элемента
 	*	\param item - элемент в дереве
 	*/
-	void expandeFilterTree(QTreeWidgetItem* item);
+	void expandFilterTree(QTreeWidgetItem* item);
 	/**
 	*	\brief Удаление фильтра
 	*	 Фильтр удаляется из дерева, а следовательно из файла настроек

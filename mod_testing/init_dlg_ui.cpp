@@ -1,5 +1,6 @@
 #include "init_dlg_ui.h"
 #include "../common_functions/instruments.h"
+#include "../MKPA_state.h"
 
 init_dlg_ui::init_dlg_ui(QDialog* host) : host_widget(host)
 {
@@ -102,6 +103,10 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 			test_res_view->hide();
 			progressBar->setHidden(true);
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
+			test_button->show();
+			test_options_button->show();
+			if(ITCObject::Instance().hasDevices())
+				MKPASTATE::Instance().setTestState(true);
 		}
 		progressBar->setValue(N);
 		addTestLog(msg);

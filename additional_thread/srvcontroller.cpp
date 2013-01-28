@@ -41,7 +41,7 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 
 QString ServerController::getTimeMark()
 {
-	QString tmp_time;
+	QString tmp_time = "";
 	mon->timeStamp(tmp_time);
 	if(tmp_time.isEmpty())
 	{
@@ -285,7 +285,7 @@ bool ServerController::connect_to_servers()
 			connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 						
 			instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
-			QString tmp_time;
+			QString tmp_time = "";
 			mon->timeStamp(tmp_time);
 			LOGSMODEL::Instance().statusChangeToFile(tmp_time);
 						
@@ -307,7 +307,7 @@ bool ServerController::connect_to_servers()
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
 
 			connect_mon();
-			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(addLogList(QVariantList)), Qt::DirectConnection);
+			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
 			if(!srv->connect_to_monitor())

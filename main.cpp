@@ -10,18 +10,17 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include "scriptExecutor.h"
 #include "client_options.h"
-
+#include "../MKPA_state.h"
 
 int main(int argc, char *argv[])
 {
 	try
 	{
 		QApplication app(argc, argv);
-		Sleep(5000);
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-
+		//QMessageBox::critical(0, "", "");
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
 	
@@ -102,17 +101,20 @@ int main(int argc, char *argv[])
 			else
 			{
 				ITCObject::Instance().startThreads();
-				Sleep(1000);
-				ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
 				ITCObject::Instance().setConnectToServer();
 				int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
-				while(!ITCObject::Instance().isConnectedToServer())//ждем пока сервера с монитором подключатся
+				while(!ITCObject::Instance().isConnectedToServer())
 				{
 					QApplication::processEvents();
-					Sleep(sys_mon_delay);//todo В настройки
+					Sleep(sys_mon_delay);
+					if(ITCObject::Instance().getAutoExecThread().isFinished())
+					{
+						ITCObject::Instance().stopThreads();
+						return 0;
+					}
 				}
-				if(ITCObject::Instance().getServerConnectionResult())
+				if(ITCObject::Instance().getServerConnectionResult() && ITCObject::Instance().hasDevices())
 				{
 					CommandExecutor comexecutor;
 					int sys_iok_delay = options.get(ClientOptions::SYS_IOK_DEL).toInt();
@@ -257,6 +259,8 @@ int main(int argc, char *argv[])
 	////////////////////////////////////////////////////////////
 	return -1;
 }
+
+
 
 
 

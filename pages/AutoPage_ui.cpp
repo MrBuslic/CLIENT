@@ -90,10 +90,11 @@ void InDialog::checkValue()
 }
 
 AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
-										recent_list_settings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat),
 										curEPparent(0)
 {
-	recent_list_settings.setIniCodec("UTF-8");
+
+	recent_list_settings = new QSettings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat);
+	recent_list_settings->setIniCodec("UTF-8");
 
 }
 
@@ -106,22 +107,22 @@ void AutoPage_ui::saveRecentList()
 {
 	try
 	{
-		recent_list_settings.clear();
+		recent_list_settings->clear();
 		for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
 		{
 			QModelIndex ind = recent_list_model->index(i, 0);
-			recent_list_settings.beginGroup(ind.data(InPathRole).toString().replace('/','|'));
+			recent_list_settings->beginGroup(ind.data(InPathRole).toString().replace('/','|'));
 			QString name = ind.data(Qt::UserRole).toString();
 			int pos = name.lastIndexOf('_');
 			QString tmp_str = name.left(pos);
 			if(tmp_str.isEmpty())
 				LOGSMODEL::Instance().addProtocol("Ошибка при сохранении списка последних запущенных процессов : неправильное имя файла " + name);
 			else
-				recent_list_settings.setValue(tmp_str, name.mid(pos));
+				recent_list_settings->setValue(tmp_str, name.mid(pos));
 
-			recent_list_settings.endGroup();
+			recent_list_settings->endGroup();
 		}
-		recent_list_settings.sync();
+		recent_list_settings->sync();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::saveRecentList()");
 }
@@ -334,11 +335,11 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 			parent->appendRow(tmp_item);	
 
-			recent_list_settings.beginGroup(in_path.replace('/','|'));
-			foreach(QString key, recent_list_settings.allKeys())
-				makeProtocol(tmp_item, key + recent_list_settings.value(key).toString());
+			recent_list_settings->beginGroup(in_path.replace('/','|'));
+			foreach(QString key, recent_list_settings->allKeys())
+				makeProtocol(tmp_item, key + recent_list_settings->value(key).toString());
 
-			recent_list_settings.endGroup();
+			recent_list_settings->endGroup();
 
 			processes.push_back(process);
 		}
@@ -351,12 +352,12 @@ void AutoPage_ui::load_recent_list()
 	try
 	{
 		recent_list_model->clear();
-		foreach(QString group, recent_list_settings.childGroups())
+		foreach(QString group, recent_list_settings->childGroups())
 		{
-			recent_list_settings.beginGroup(group);
-			foreach(QString key, recent_list_settings.allKeys())
+			recent_list_settings->beginGroup(group);
+			foreach(QString key, recent_list_settings->allKeys())
 			{
-				QString val = key + recent_list_settings.value(key).toString();
+				QString val = key + recent_list_settings->value(key).toString();
 				group.replace('|', '/');
 				QString full_name = QString("%1_%2").arg(group).arg(val);
 				if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
@@ -368,9 +369,9 @@ void AutoPage_ui::load_recent_list()
 					recent_list_model->appendRow(tmp_item);
 				}
 				else
-					recent_list_settings.remove(key);
+					recent_list_settings->remove(key);
 			}
-			recent_list_settings.endGroup();
+			recent_list_settings->endGroup();
 		}
 		recent_list_model->sort(0, Qt::DescendingOrder);
 	}

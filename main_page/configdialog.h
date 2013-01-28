@@ -4,7 +4,7 @@
 #include "confdlg_ui.h"
 #include "../logs/logs_model.h"
 #include "../logindialog.h"
-
+#include "../mod_testing/init_dialog.h"
 /**
  *!\class ConfigDialog
  *	\brief Главное окно приложения
@@ -24,13 +24,8 @@ public:
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
-	/**
-	 *	\brief Блокировка исполнения из страниц режимов
-	 *	 При запуске исполнения(отладки) в одном из режимов блочится исполнение(отладка) в других.
-	 *	\param blocked - флаг блокировки исполнения
-	 */
-	void blockPages(bool blocked);
 private	:
+	bool block_testing;
 	bool confirm_msg;
 	///Флаг необходимости вывода окна аутентификации оператора
 	bool askLogin;
@@ -87,6 +82,12 @@ signals:
 	*/
 	void hotkeysChanged();
 public slots:
+	/**
+	 *	\brief Блокировка исполнения из страниц режимов
+	 *	 При запуске исполнения(отладки) в одном из режимов блочится исполнение(отладка) в других.
+	 *	\param blocked - флаг блокировки исполнения
+	 */
+	void blockPages(bool blocked);
 	/**
 	*	\brief Смена флага повторного вывода окна аутентицикации при переходе в Архив
 	*	\param login_flag - флага повторного вывода окна аутентицикации

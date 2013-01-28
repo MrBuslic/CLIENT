@@ -306,7 +306,8 @@ QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString
 			QRegExp dt_rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");//Регулярное выражение метки даты и времени
 			int pos = -1;
 			QTextStream in(&file);
-
+			
+			in.seek(0);
 			while(!in.atEnd() && (pos == -1))
 				pos = dt_rx.indexIn(in.readLine());
 

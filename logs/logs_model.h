@@ -44,7 +44,7 @@ public :
 	/// Деструктор класса LogListModel
 	~LogListModel()
 	{
-		file.close();
+		file->close();
 	}
 	/**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -103,11 +103,12 @@ public :
 	*	\param _hide - флаг отображения сообщений(true - сообщения не отображаются, false - отображаются)
 	*/
 	void hide(bool _hide = true);
+	void updateStrs();
 private :
 	///Флаг отображения сообщений
 	bool hide_logs;
 	///Имя файла в который записываются сообщения
-	QFile file;
+	QFile* file;
 	///Список выводимых сообщений
 	boost::circular_buffer<QString> str_list;
 	///Список выводимых сообщений во время паузы
@@ -122,17 +123,25 @@ private :
 	int all_strs_count;
 	///Флаг паузы
 	bool pause;
-signals : 
-	/**
-	*	\brief Сигнал добавления строки в модель
-	*	\param row - добавленная строка
-	*/
-	void rowAdded(QString row = "");
 };
 
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
+
+class MonitorLogsThread : public QThread
+{
+public:
+	MonitorLogsThread(QObject* parent = 0);
+	void run();
+	void stopThread();
+	void addLogsList(QVariantList log_list);
+private:
+	QMutex mutex;
+	Logs_Model* model;
+	QVariantList logs;
+	bool th_running;
+};
 
 /**
  *!\class Logs_Model
@@ -143,6 +152,7 @@ class Logs_Model : public QObject, boost::noncopyable
 	Q_OBJECT
 public:
 	friend struct Loki::CreateUsingNew<Logs_Model>;
+	enum fileTypes {JOURNAL = 0, PROTOCOL};
 	/*
 	*	\brief Конструктор класса Logs_Model
 	*	\param _parent - родительский графический элемент
@@ -156,7 +166,7 @@ public:
 	*/
 	LogListModel* getProtocolsModel()
 	{
-		return &protocolsModel;
+		return protocolsModel;
 	}
 	/**
 	*	\brief Выдает указатель на модель с сообщениями журнала
@@ -164,7 +174,7 @@ public:
 	*/
 	LogListModel* getLogsModel()
 	{
-		return &journalModel;
+		return journalModel;
 	}
 	/**
 	 *	\brief Инициализация подключения к БД
@@ -177,7 +187,7 @@ public:
 	 *	\brief Функция инициализации настроек режима фильтрации по умолчанию
 	 *	\param settings - хранилише фильтров, включаемых сразу после запуска программы
 	 */
-	void makeDefaultFilterSettings(QSettings& settings);
+	void makeDefaultFilterSettings(QSettings* settings);
 	/**
 	*	\brief Функция включения режима фильтрации
 	*	\param enable - флаг включения
@@ -273,7 +283,7 @@ public:
 	 */
 	QString getStatusFileName()
 	{
-		return QFileInfo(status_file.fileName()).fileName();
+		return QFileInfo(status_file->fileName()).fileName();
 	}
 	/**
 	 *	\brief Возвращает имя текущего файла журнала
@@ -281,7 +291,7 @@ public:
 	 */
 	QString getLogFileName()
 	{
-		return journalModel.getFileName();
+		return journalModel->getFileName();
 	}
 	/**
 	 *	\brief Возвращает флаг графического режима работы: false - графический, true - консольный
@@ -321,7 +331,28 @@ public:
 	 *	\param add_to_protocol - флаг добавления сообщения в протокол
 	 */
 	void clientCatcherError(QString err, bool add_to_protocol = true);
+	/**
+	 *	\brief Функция добавления списка сообщений в журнал
+	 *	\param message_list - список сообщений
+	 */
+	void addLogList(QVariantList message_list);
+	/**
+	 *	\brief Выдает имя коллекции(таблицы) базы данных
+	 *	\return - Имя коллекции(таблицы)
+	 */
+	QString getDBColName()
+	{
+		return col_name;
+	}
+	QString getPJDBColName()
+	{
+		 return pj_col_name;
+	}
+	QStringList getFJFilesFromDB(fileTypes type);
+	void setFJFilesToDB(QString f_name, fileTypes type);
 public slots:
+	void updateModel();
+	void logsFromMonitor(QVariantList message_list);
 	/**
 	 *	\brief Появление окна с сообщением об ошибке в работе программы
 	 *	Появляется в случае возникновения серьезных ошибок во время работы программы
@@ -338,11 +369,6 @@ public slots:
 	 *	\param value - ссылка на данные
 	 */
 	void addProtocol(const QString& value);
-	/**
-	 *	\brief Функция добавления списка сообщений в журнал
-	 *	\param message_list - список сообщений
-	 */
-	void addLogList(QVariantList message_list);
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
@@ -362,24 +388,17 @@ public slots:
 	 */
 	void removeFileFromDB(QString err_msg, QString fileName)
 	{
-		db->removeFile(col_name, err_msg, fileName);
+		if(!col_name.isEmpty())
+			db->removeFile(col_name, err_msg, fileName);
 	}
 	/**
 	 *	\brief Добавление файла в базу данных
 	 *	\param query - запрос в формате JSON
 	 */
-	void insertDataToDB(QString query)
+	void insertDataToDB(QString collectionName, QString query)
 	{
-		if(db_is_connected)
-			db->insertData(col_name, query);
-	}
-	/**
-	 *	\brief Выдает имя коллекции(таблицы) базы данных
-	 *	\return - Имя коллекции(таблицы)
-	 */
-	QString getDBColName()
-	{
-		return col_name;
+		if(db_is_connected && !collectionName.isEmpty())
+			db->insertData(collectionName, query);
 	}
 	/**
 	 *	\brief Задание длины автоматического отступа в сообщениях
@@ -391,7 +410,21 @@ public slots:
 	 *	\return - Длину отступа в символах
 	 */
 	int getPadding();
+	void updateLogOptions();
+	void setIokFlag(bool iok_flag);
+	QStringList getIokData()
+	{
+		return iok_data_list;
+	}
 private:
+	bool save_for_iok;
+	QStringList iok_data_list;
+	QString pj_col_name;
+	int void_updates;
+	QTimer* updateTimer;
+	bool ok_word_wrap;
+	bool show_name;
+	MonitorLogsThread* monLogsThread;
 	int padding;
 	/**
 	 *	\brief Разбивает сообщение
@@ -404,9 +437,9 @@ private:
 	///Максимально допустимое количество строк в сообщении
 	const int max_prot_rows;
 	///Модель сообщений журнала
-	LogListModel journalModel;
+	LogListModel* journalModel;
 	///Модель сообщений протокола
-	LogListModel protocolsModel;
+	LogListModel* protocolsModel;
 	///Флаг подключения к бае данных
 	bool db_is_connected;
 	///Имя разщдела со списком выбранных фильтров в файле настроек фильтров
@@ -424,18 +457,16 @@ private:
 	///Объект управления базой данных
 	DBMClass* db;
 	///Дата и время запуска
-	QDateTime start_date_time;
+	QDateTime* start_date_time;
 	/**
 	 *	\brief Декодирование входных слов
 	 *	\param addr - адрес
 	 *	\param sub_addr - подадрес
 	 *	\param word_num - номер слова
 	 *	\param word - слово
-	 *	\param word_wrap - флаг переноса
-	 *	\param show_name - флаг отображения названия
 	 *	\return Декодированную информацию
 	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, bool word_wrap, bool show_name, QStringList& params);
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
 	/**
 	 *	\brief Создает выходные файлы
 	 */
@@ -443,13 +474,13 @@ private:
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DecodeX4Vector msg_decoding_mask;
 	///Файл с результатами тестовых запусков(консольный режим)
-	QFile test_file;
+	QFile* test_file;
 	//Файл содержащий информацию об изменении состояний устройств
-	QFile status_file;
+	QFile* status_file;
 	///Таймер синхронного сброса сообщений в файл
-	QTimer timer;
+	QTimer* timer;
 	///Настройки режима фильтрации
-	QSettings filters_settings;
+	QSettings* filters_settings;
 	///Список соответствий имен устройств на шине МКО их адресам
 	QMap<int, QString> dev_names;
 signals:

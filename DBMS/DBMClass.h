@@ -295,6 +295,7 @@ public:
 	 *	\return Информация по файлу протоколу ИОК
 	 */
 	DBFileInfo getFileInfo(QString col_name, QString f_name);
+	QStringList getLocalFilesNames(QString col_name, const QString& query);
 private:
 	///Путь к фалам протоколам ИОК
 	QString protocol_path;

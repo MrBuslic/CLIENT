@@ -6,10 +6,9 @@
 #include "../MKPA_state.h"
 
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
-	: QListView(_parent), op(options), sourceModel(model), pause(false), rowsWithoutScroll(0)
+	: QListView(_parent), op(options), sourceModel(model), pause(false),  scrolling(true)
 {
 	installEventFilter(this);
-	maxRowsWithoutScroll = options->get(ClientOptions::SYS_MAX_ROW_WITHOUT_SCROLL).toInt();
 
 	setFont(instruments::journalFont());
 	setWordWrap(true);
@@ -24,16 +23,16 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 
 	setModel(proxyModel);
 
-	waitTimer.setInterval(options->get(ClientOptions::SYS_SCROLL_DEL).toInt());
-	waitTimer.setSingleShot(true);
-
-	connect(&waitTimer, SIGNAL(timeout()),	this, SLOT(scrollToBottom()));
-	connect(model, SIGNAL(rowAdded()), this, SLOT(rowAdded()));
+	connect(model, SIGNAL(modelReset()), this, SLOT(scrollList()));
 }
 
 void LogView::setTabBar(QTabBar* tabBar)
 {
-	tb = tabBar;
+	try
+	{
+		tb = tabBar;
+	}
+	CATCH_EXCEPTION("LogView::setTabBar()")
 }
 
 void LogView::topLvlChange(bool toplvl)
@@ -59,21 +58,17 @@ void LogView::clearModel()
 	}
 	CATCH_EXCEPTION("LogView::clearModel()")
 }
-void LogView::rowAdded()
-{
-	if(pause)
-		return;
-	
-	waitTimer.stop();
 
-	if((++rowsWithoutScroll) == maxRowsWithoutScroll)
+void LogView::scrollList()
+{
+	try
 	{
-		rowsWithoutScroll = 0;
-		if(!scrollTimer.isActive())
-			scrollTimer.singleShot(500, this, SLOT(scrollToBottom()));
+		if(pause || !scrolling)
+			return;
+	
+		scrollToBottom();
 	}
-	else
-		waitTimer.start();
+	CATCH_EXCEPTION("LogView::scrollList()")
 }
 
 void LogView::mousePressEvent(QMouseEvent * ev)
@@ -81,7 +76,7 @@ void LogView::mousePressEvent(QMouseEvent * ev)
 	try
 	{
 		if(!pause && (ev->button() == Qt::LeftButton))
-			scrollTimer.stop();
+			scrolling = false;
 		QListView::mousePressEvent(ev);
 	}
 	CATCH_EXCEPTION("LogView::mousePressEvent()");
@@ -94,9 +89,9 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 		if(!pause)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
-				scrollTimer.stop();
+				scrolling = false;
 			if((ev->modifiers() & Qt::ControlModifier) && (ev->key() == Qt::Key_End))
-				scrollTimer.start();
+				scrolling = true;
 		}
 		QListView::keyPressEvent(ev);
 	}
@@ -108,7 +103,8 @@ void LogView::focusOutEvent(QFocusEvent * ev)
 	try
 	{
 		if(!pause)
-			scrollTimer.start();
+			scrolling = true;
+
 		QListView::focusOutEvent(ev);
 	}
 	CATCH_EXCEPTION("LogView::focusOutEvent()");
@@ -119,7 +115,7 @@ void LogView::wheelEvent(QWheelEvent * ev)
 	try
 	{
 		if(!pause)
-			scrollTimer.stop();
+			scrolling = false;
 
 		QListView::wheelEvent(ev);
 	}
@@ -132,13 +128,8 @@ void LogView::setPause(bool _pause)
 	{
 		pause = _pause;
 		LOGSMODEL::Instance().setPause(pause);
-		if(pause)
-		{
-			scrollTimer.stop();
-			rowsWithoutScroll = 0;
-		}
-		else
-			scrollToBottom();
+		if(!pause)
+			scrolling = true;
 	}
 	CATCH_EXCEPTION("LogView::setPause()");
 }
@@ -567,7 +558,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 		int check_state = item->checkState(0);
 		if(item->data(0, PrevCheckStateRole).toInt() == check_state)
 			return;
-		item->setData(0, PrevCheckStateRole,check_state);
+		item->setData(0, PrevCheckStateRole, check_state);
 		QString text = item->text(column);
 
 		if(check_state == Qt::Unchecked)
@@ -641,7 +632,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QStrin
 			{
 				item->setCheckState(0,Qt::Checked);
 				item->setData(0,PrevCheckStateRole,Qt::Checked);
-				expandeFilterTree(parent);
+				expandFilterTree(parent);
 				emit addFilter(text,state);
 				LOGSMODEL::Instance().addChosenFilter(text);
 			}
@@ -705,10 +696,11 @@ void Log_Widget::addfilter_btn_clicked()
 			bool state = !combo->currentIndex();
 			statusList.push_back(state);
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), " makeNewFilter", Qt::DirectConnection, 
-																									 Q_ARG(QString, text),
-																									 Q_ARG(QString, item->text(0)),
-																									 Q_ARG(Qt::CheckState, Qt::Checked),
-																									 Q_ARG(bool, state));
+										Q_ARG(QString, text),
+										Q_ARG(QString, item->text(0)),
+										Q_ARG(Qt::CheckState, Qt::Checked),
+										Q_ARG(bool, state)
+									 );
 
 			LOGSMODEL::Instance().addChosenFilter(text);
 			LOGSMODEL::Instance().setFilterValueToSettings(text, path, statusList);
@@ -717,7 +709,7 @@ void Log_Widget::addfilter_btn_clicked()
 	CATCH_EXCEPTION("Log_Widget::addfilter_btn_clicked()");
 }
 
-void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
+void Log_Widget::expandFilterTree(QTreeWidgetItem* item)
 {
 	try
 	{
@@ -727,9 +719,9 @@ void Log_Widget::expandeFilterTree(QTreeWidgetItem* item)
 			return;
 
 		QTreeWidgetItem* parent = item->parent();
-		expandeFilterTree(parent);
+		expandFilterTree(parent);
 	}
-	CATCH_EXCEPTION("Log_Widget::expandeFilterTree()");
+	CATCH_EXCEPTION("Log_Widget::expandFilterTree()");
 }
 
 void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeSettings)
@@ -848,7 +840,7 @@ void Log_Widget::makeNewFilter(QString name, QString parent_name, Qt::CheckState
 		new_item->setCheckState(0, check_state);
 		new_item->setData(0, PrevCheckStateRole, check_state);
 		instruments::setFilterItemIcon(new_item, state);
-		expandeFilterTree(parentItem);
+		expandFilterTree(parentItem);
 
 	}
 	CATCH_EXCEPTION("Log_Widget::makeNewFilter()");

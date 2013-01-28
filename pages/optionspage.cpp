@@ -440,6 +440,7 @@ public:
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
 			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
+			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
 	}

@@ -106,6 +106,14 @@ public:
 	 * \return Искомый текст
 	 */
 	QString getSearchText();
+	 /**
+	 * \brief Выдает указатель на поиска
+	 * \return Указатель на поиска
+	 */
+	QLineEdit* getFindField()
+	{
+		return searchLineEdit;
+	}
 	/**
 	 * \brief Выдает текст замены
 	 * \return Текст замены
@@ -153,8 +161,6 @@ private:
     QLineEdit *searchLineEdit;
 	///Поле ввода текста замены
     QLineEdit *replaceLineEdit;
-	//Флаг поиска с учетом регистра
-   // QCheckBox *caseCheckBox;
 	///Флаг поиска регулярного выражения
     QCheckBox *regExpCheckBox;
 	///Флаг поиска слова целиком

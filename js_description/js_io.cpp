@@ -27,6 +27,7 @@ QString IO::readFile(const QString& path)
 		return in.readAll();
 	}
 	CATCH_EXCEPTION("IO::readFile()");
+	return "";
 }
 void IO::mkPath(QString path)
 {
@@ -75,4 +76,5 @@ QStringList IO::ls(const QString& dir, int recurse, QStringList _allFiles, QStri
 		return _allFiles;
 	}
 	CATCH_EXCEPTION("IO::ls()");
+	return QStringList();
 }

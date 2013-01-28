@@ -856,3 +856,9 @@ int EditorPage_ui::getCheckerFlags()
 		ret_val |= instruments::UNUSED;
 	return ret_val;
 }
+
+void EditorPage_ui::showFindReplaceWidget()
+{
+	find_replace_w->getFindField()->selectAll();
+	find_replace_w->show();
+}

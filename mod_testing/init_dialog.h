@@ -5,7 +5,6 @@
 #include "testOptionsDialog.h"
 
 #include "../AppServer.h"
-#include "../MKPA_state.h"
 
 
 /**

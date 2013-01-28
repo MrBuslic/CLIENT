@@ -5,6 +5,20 @@
 #include "../logs/logs_model.h"
 #include "../client_options.h"
 
+class FileDataWidget : public QDialog
+{
+	Q_OBJECT
+public:
+	FileDataWidget(QString fileName, QWidget* parent = 0);
+	QString getFileName() const;
+protected:
+	void closeEvent(QCloseEvent* ev);
+private :
+	QString f_name;
+signals:
+	void closed(QString f_name);
+};
+
 class ProtSortFilterProxyModel;
 
 /**
@@ -76,8 +90,6 @@ public:
 	 *	\param host - родительский графический элемент
 	 */
 	ArchivePage_ui(QWidget* host);
-	///Деструктор класса ArchivePage_ui
-	~ArchivePage_ui();
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -136,7 +148,17 @@ public:
 	 *	\return Текущий выделенный протокол ИОК из списка
 	 */
 	QModelIndex getSelectedProtocolIndex();
+	void addFileToPJ(QString f_name,  Logs_Model::fileTypes type);
+	void showFileData(QString f_name);
+	void removeVisibleWidg(QString f_name);
 private:
+	int cur_widg_ind;
+	QString widgetNamePrefix;
+	QMap<QString, QString> obj_names_map;
+	QListView* journal_view;
+	QListView* protocol_view;
+	QStandardItemModel* journal_model;
+	QStandardItemModel* protocol_model;
 	///Главное окно
 	QWidget* host_widget;
 	///Список протоколов ИОК текущей группы

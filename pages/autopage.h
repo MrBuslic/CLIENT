@@ -67,8 +67,6 @@ private:
 	int ec_ind;
 	///Индекс инкрементирования процессов, подлежащих выполению 
 	int increment;
-	///Список сообщений протокола за время исполнения ИОК
-	QStringList dataListForProtocol;
 	///Очередь процессов на исполнение
 	QList<std::shared_ptr<CProcess> > processQueue;
 	///Настройка графического интерфейса страницы
@@ -235,11 +233,6 @@ public slots:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
 	void tree_item_clicked(const QModelIndex &index);
-	/**
-	*	\brief Добавление сообщения протокола в список сообщений протокола за время исполнения одного ИОКа
-	*	\param line - сообщение протокола
-	*/
-	void addLineToProtocolList(QString line);
 	/**
 	*	\brief Завершение выбора в окне множественного выбора
 	*	\param btn - указатель на нажатую кнопку

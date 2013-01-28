@@ -61,6 +61,7 @@ private:
     QString search;
 };
 
+
 /**
  *!\class HexLineEdit
  *	\brief Реализация редактора целых чисел

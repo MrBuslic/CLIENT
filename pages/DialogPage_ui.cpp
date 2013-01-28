@@ -276,7 +276,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 			tmpDescrValue->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
 
 			QString str_val = show_values[i];
-			str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
+			//str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
 			param_model->setItem(i, 0, tmpParamName);
 			param_model->setItem(i, 1, tmpParamType);
 			param_model->setItem(i, 2, new QStandardItem(str_val));
@@ -365,20 +365,26 @@ QStringList DialogPage_ui::getCommandShowValues()
 				
 				if(val.isEmpty())
 				{
-					if(type.contains("строка"))
-						show_values.push_back(QString("%1").arg(param_model->item(i, 2)->text()));
-					if(type.contains("целое"))
-						show_values.push_back("0");
-					if(type.contains("вещественное"))
-						show_values.push_back("0.0");
-					if(type.contains("массив"))
-						show_values.push_back("[]");
+					if(type.contains("запись") || type.contains("строка"))
+						show_values.push_back("\"\"");
+					else
+					{
+						if(type.contains("целое"))
+							show_values.push_back("0");
+
+						if(type.contains("вещественное"))
+							show_values.push_back("0.0");
+
+						if(type.contains("массив"))
+							show_values.push_back("[]");
+					}
 				}
 				else
 				{
-					show_values.push_back(QString("%1%2%1")
-										.arg(type == "строка" ? "\"" : "")
-										.arg(val));
+					if(type.contains("строка")/* && val != "\"\""*/)
+						show_values.push_back(QString("\"%1\"").arg(val));
+					else
+						show_values.push_back(val);
 				}
 			}
 		}

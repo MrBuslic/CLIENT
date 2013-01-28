@@ -3,6 +3,38 @@
 #include "../common_functions/instruments.h"
 #include "../logs/ProtocolDialog.h"
 
+FileDataWidget::FileDataWidget(QString fileName, QWidget* parent) 
+	: QDialog(parent), f_name(fileName)
+{
+	QVBoxLayout* v_lay = new QVBoxLayout(this);
+	setFont(instruments::mainFont());
+	setMinimumSize(300, 400);
+	setAttribute(Qt::WA_DeleteOnClose);
+	QTextEdit* te = new QTextEdit(this);
+	setWindowFlags(Qt::Window);
+	te->setReadOnly(true);
+	QFile file(fileName);
+	if(file.exists() && file.open(QIODevice::Text | QIODevice::ReadOnly))
+	{
+		v_lay->addWidget(te);
+		te->setText(file.readAll());
+		te->setWordWrapMode(QTextOption::NoWrap);
+		file.close();
+		connect(this, SIGNAL(closed(QString)), parent, SLOT(removeVisibleWidg(QString)));
+	}
+	setWindowTitle(fileName);
+}
+
+QString FileDataWidget::getFileName() const
+{
+	return f_name;
+}
+
+void FileDataWidget::closeEvent(QCloseEvent* ev)
+{
+	emit closed(f_name);
+	ev->accept();
+}
 
 bool ArchiveMainSFPModel::lessThan(const QModelIndex &left, const QModelIndex &right ) const
 {
@@ -22,14 +54,11 @@ void ProtocolView::keyPressEvent(QKeyEvent* ev)
 	QListView::keyPressEvent(ev);
 }
 
-ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host)
+ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host), widgetNamePrefix("pj_widget-"), cur_widg_ind(-1)
 {
 
 }
 
-ArchivePage_ui::~ArchivePage_ui(void)
-{
-}
 void ArchivePage_ui::setUpDialog()
 {
 	//Главная "схема страницы"
@@ -42,6 +71,7 @@ void ArchivePage_ui::setUpDialog()
 	main_tree->setModel(main_sort_model);
 	main_tree->setHeaderHidden(true);
 	main_tree->setFont(instruments::mainFont());
+	main_tree->setMinimumWidth(200);
 
 	prot_list_model = new QStandardItemModel;
 	sfp_prot_list_model = new ProtSortFilterProxyModel();
@@ -53,23 +83,54 @@ void ArchivePage_ui::setUpDialog()
 	prot_list->setModel(sfp_prot_list_model);
 	prot_list->setFont(instruments::mainFont());
 
+	QGroupBox* prot_gb = new QGroupBox;
+	QVBoxLayout* prot_lay = new QVBoxLayout(prot_gb);
+	prot_lay->addWidget(prot_list);
+	prot_lay->setMargin(0);
+	
+	QWidget* cwidget = new QWidget;
+	QVBoxLayout* c_lay = new QVBoxLayout(cwidget);
+	journal_model = new QStandardItemModel;
+	journal_view = new QListView;
+	journal_view->setModel(journal_model);
+	journal_view->setFont(instruments::mainFont());
+	journal_view->setMaximumHeight(220);
+
+	protocol_model = new QStandardItemModel;
+	protocol_view = new QListView;
+	protocol_view->setModel(protocol_model);
+	protocol_view->setFont(instruments::mainFont());
+	protocol_view->setMaximumHeight(220);
+	c_lay->addWidget(new QLabel("Список ИОК"));
+	c_lay->addWidget(main_tree);
+	c_lay->addWidget(new QLabel("Журналы"));
+	c_lay->addWidget(journal_view);
+	c_lay->addWidget(new QLabel("Протоколы"));
+	c_lay->addWidget(protocol_view);
+	c_lay->setMargin(0);
+
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(prot_list);
-	QGroupBox* cwidget = new QGroupBox();
-	QVBoxLayout* c_layout = new QVBoxLayout(cwidget);
-	c_layout->addWidget(main_tree);
-	c_layout->setMargin(0);
+	main->setCentralWidget(cwidget);
 
-	QDockWidget* dock = new QDockWidget(main);
-	dock->setWidget(cwidget);
+	QDockWidget* dock = new QDockWidget("Список протоколов ИОК", main);
+	dock->setWidget(prot_gb);
 	dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	dock->setMinimumWidth(300);
+	dock->setMinimumWidth(200);
 
-	dock->setTitleBarWidget(new QWidget());
-	dock->titleBarWidget()->hide();
+	main->addDockWidget(Qt::RightDockWidgetArea,dock);
 
-	main->addDockWidget(Qt::LeftDockWidgetArea,dock);
 	pageLayout->addWidget(main);
+
+	foreach(QString f_name, LOGSMODEL::Instance().getFJFilesFromDB(Logs_Model::JOURNAL))
+		addFileToPJ(f_name, Logs_Model::JOURNAL);
+	journal_model->sort(0, Qt::DescendingOrder);
+
+	foreach(QString f_name, LOGSMODEL::Instance().getFJFilesFromDB(Logs_Model::PROTOCOL))
+		addFileToPJ(f_name, Logs_Model::PROTOCOL);
+	protocol_model->sort(0, Qt::DescendingOrder);
+
+	QObject::connect(journal_view, SIGNAL(doubleClicked(QModelIndex)), host_widget, SLOT(pjListsItemDoubleClicked(QModelIndex)));
+	QObject::connect(protocol_view, SIGNAL(doubleClicked(QModelIndex)), host_widget, SLOT(pjListsItemDoubleClicked(QModelIndex)));
 	QObject::connect(main_tree, SIGNAL(clicked(QModelIndex)), host_widget, SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(prot_list, SIGNAL(doubleClicked(QModelIndex)), host_widget, SLOT(list_item_dbl_clicked(QModelIndex)));
 	QObject::connect(prot_list, SIGNAL(removeProtocol()), host_widget, SLOT(removeFile()));
@@ -233,4 +294,38 @@ QModelIndex ArchivePage_ui::getSelectedProtocolIndex()
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::getCurrentProtocolIndex()");
 	return QModelIndex();
+}
+
+
+void ArchivePage_ui::addFileToPJ(QString f_name, Logs_Model::fileTypes type)
+{
+	QStandardItem* item = new QStandardItem(f_name.remove(".txt"));
+	item->setEditable(false);
+	(type == Logs_Model::JOURNAL) ? journal_model->appendRow(item) : protocol_model->appendRow(item);
+}
+
+void ArchivePage_ui::showFileData(QString f_name)
+{
+	if(obj_names_map.contains(f_name))
+	{
+		FileDataWidget* fdw = host_widget->findChild<FileDataWidget*>(obj_names_map.value(f_name));
+		if(fdw)
+		{
+			fdw->raise();
+			fdw->setFocus();
+		}
+	}
+	else
+	{
+		FileDataWidget* fdw = new FileDataWidget(f_name, host_widget);
+		QString obj_name = widgetNamePrefix + QString::number(++cur_widg_ind);
+		fdw->setObjectName(obj_name);
+		obj_names_map.insert(f_name, obj_name);
+		fdw->show();
+	}
+}
+
+void ArchivePage_ui::removeVisibleWidg(QString f_name)
+{
+	obj_names_map.remove(f_name);
 }

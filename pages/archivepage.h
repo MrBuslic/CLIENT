@@ -74,6 +74,8 @@ private:
 	///Настройки программы
 	const ClientOptions* op;
 public slots:
+	void removeVisibleWidg(QString f_name);
+	void pjListsItemDoubleClicked(const QModelIndex& index);
 	/**
 	*	\brief Удаление протокола ИОК из списка
 	*/

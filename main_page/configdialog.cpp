@@ -4,13 +4,12 @@
 #include "../pages/editorpage.h"
 #include "../AppServer.h"
 #include "../MKPA_state.h"
-#include "../mod_testing/init_dialog.h"
 #include <QScriptEngine>
 #include "../additional_thread/itc_object.h"
 #include "../logindialog.h"
 
 ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) 
-	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true), confirm_msg(true)
+	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true), confirm_msg(true), block_testing(false)
 {
 	ui.setUpDialog(options);
 	
@@ -100,10 +99,21 @@ void ConfigDialog::initTest()
 {
 	try
 	{
+		if(block_testing)
+		{
+			QMessageBox::critical(0, "Ошибка тестирования устройтсв", "Тестирование устройств во время исполнения заперещено");
+			return;
+		}
 		ITCObject::Instance().updateModuleList();
 		init_dialog iniDlg;
 		iniDlg.hideInitBtn();
 		iniDlg.exec();
+		
+		while(!MKPASTATE::Instance().isTested())
+		{
+			Sleep(20);
+			QApplication::processEvents();
+		}
 		ITCObject::Instance().getModulesStatus();
 	}
 	CATCH_EXCEPTION("ConfigDialog::initTest()");
@@ -176,6 +186,7 @@ void ConfigDialog::changeLoginFlag(bool login_flag)
 void ConfigDialog::blockPages(bool blocked)
 {
 	std::bitset<3> block_flags = 0;
+	block_testing = blocked;
 	if(blocked)
 	{
 		switch(ui.getCurrentPage())

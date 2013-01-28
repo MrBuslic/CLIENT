@@ -293,7 +293,6 @@ void FindReplaceWidget::updateFlags()
 	try
 	{
 		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)|
-	//			(caseCheckBox->isChecked() ? FR_Flags::FR_MATCHCASE : 0)|
 				(wholeWordsCheckBox->isChecked() ? FR_WHOLEWORD : 0)|
 				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0) |
 				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD);

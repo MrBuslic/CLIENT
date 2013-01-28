@@ -251,7 +251,7 @@ private:
 	///Модель выделения элементов дерева модулей
 	QItemSelectionModel* modules_tree_selection_model;
 	///Имя текущей команды
-	QLabel *name_lab;
+	QLabel* name_lab;
 	///Указатель на текущую директиву
 	Command* current_command;
 	///Вектор указателей на модули

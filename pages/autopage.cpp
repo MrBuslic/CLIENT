@@ -124,7 +124,7 @@ void AutoPage::executionFile()
 	{
 		exe_timer->stop();
 		update_timer->stop();
-		connect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+		LOGSMODEL::Instance().setIokFlag(true);
 
 		isNormal = true;
 		CProcess prc = *processQueue.at(ec_ind).get();
@@ -498,25 +498,17 @@ void AutoPage::setDebugStatus()
 	CATCH_EXCEPTION("AutoPage::setDebugStatus()");
 }
 
-void AutoPage::addLineToProtocolList(QString line)
-{
-	try
-	{
-		if(line.contains("Ошибка") || line.contains("НЕ НОРМА") || line.contains("Нет доступа к серверу"))
-			isNormal = false;
-
-		dataListForProtocol.append(line);
-	}
-	CATCH_EXCEPTION("AutoPage::addLineToProtocolList()");
-}
-
 void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
-		QString proc_finish_dt = QString("%1_%2").arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(getTime(true));
+		QString proc_finish_dt = QString("%1_%2").arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(getTime());
 		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
-		disconnect(LOGSMODEL::Instance().getProtocolsModel(), SIGNAL(rowAdded(QString)), this, SLOT(addLineToProtocolList(QString)));
+		
+		QStringList iok_data = LOGSMODEL::Instance().getIokData();
+		LOGSMODEL::Instance().setIokFlag(false);
+		if(iok_data.contains("Ошибка") || iok_data.contains("НЕ НОРМА") || iok_data.contains("Нет доступа к серверу"))
+			isNormal = false;
 
 		Process* proc  = ui.findProcessByPath(processPath);
 		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
@@ -546,8 +538,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 		file.open(QIODevice::WriteOnly | QIODevice::Text);
 
-		while(dataListForProtocol.count() > 0)
-			file.write(dataListForProtocol.takeFirst().toUtf8() + "\n");
+		file.write(iok_data.join("\n").toUtf8());
 
 		file.close();
 
@@ -569,7 +560,7 @@ void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 								.arg(LOGSMODEL::Instance().getLogFileName()) 
 								.arg(LOGSMODEL::Instance().getStatusFileName());
 
-	LOGSMODEL::Instance().insertDataToDB(query_str);
+	LOGSMODEL::Instance().insertDataToDB(LOGSMODEL::Instance().getDBColName(), query_str);
 }
 
 void AutoPage::updateTree()

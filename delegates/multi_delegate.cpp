@@ -239,7 +239,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		{
 			QDoubleSpinBox *spinbox = static_cast<QDoubleSpinBox*>(editor);
 			data->replace(index.row(), spinbox->value());
-			model->setData(index, spinbox->text(), Qt::EditRole);
+			model->setData(index, spinbox->text().replace(QRegExp("\\D"), "."), Qt::EditRole);
 			return emit changeData(model, index);
 		}
 

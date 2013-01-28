@@ -57,9 +57,9 @@ public:
 	 *	\brief Окончание тестирования устройств
 	 *
 	 */
-	void testComplete()
+	void setTestState(bool test_state)
 	{
-		tested = true;
+		tested = test_state;
 	}
 	 /**
 	 *	\brief Задание начального состояния устройств

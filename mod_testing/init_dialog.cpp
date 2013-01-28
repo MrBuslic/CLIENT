@@ -1,5 +1,6 @@
 #include "init_dialog.h"
 #include "../logs/logs_model.h"
+#include "../MKPA_state.h"
 
 //*******************************************************************
 //*************************init_dialog*******************************
@@ -27,7 +28,7 @@ void init_dialog::test_mkpa()
 	{
 		N = 0;
 		int count = 0;
-
+		MKPASTATE::Instance().setTestState(false);
 		if(testDialog.needToAssign())
 		{
 			testDialog.refreshTree(false);
@@ -58,8 +59,8 @@ void init_dialog::test_result(QString Msg)
 {
 	try
 	{
-		if(ITCObject::Instance().hasDevices())
-			MKPASTATE::Instance().testComplete();
+		/*if(ITCObject::Instance().hasDevices())
+			MKPASTATE::Instance().setTestState(true);*/
 
 		ui.NthTestFinished(++N, Msg);
 		LOGSMODEL::Instance().addLog(Msg);

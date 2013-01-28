@@ -54,10 +54,7 @@ public:
 	/**
 	*	\brief Показ меню поиска и замены
 	*/
-	void showFindReplaceWidget()
-	{
-		find_replace_w->show();
-	}
+	void showFindReplaceWidget();
 	/**
 	*	\brief Поиск в тексте
 	*/

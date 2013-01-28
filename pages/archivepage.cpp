@@ -19,7 +19,7 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	until_edit->setDisplayFormat("yyyy.MM.dd HH.mm.ss");
 	until_edit->setDate(QDate::currentDate());
 
-	include_box	 = new QCheckBox("содержит",this);
+	include_box	 = new QCheckBox("название",this);
 	search_field = new QLineEdit(this);
 	
 	g_layout->addWidget(from_box,	  0, 0);
@@ -55,6 +55,7 @@ void DateTimeFilterPanel::updateSearchName()
 	}
 	CATCH_EXCEPTION("DateTimeFilterPanel::updateSearchName()");
 }
+
 void DateTimeFilterPanel::updateSearchDT()
 {
 	try
@@ -132,4 +133,19 @@ void ArchivePage::removeFile()
 		LOGSMODEL::Instance().removeFileFromDB("", full_name);
 		ui.updateFilesList(prot_commnon, ind.data(ArchivePage_ui::InPathRole).toString());
 	}
+}
+
+void ArchivePage::pjListsItemDoubleClicked(const QModelIndex& index)
+{
+	QString f_name = index.data().toString();
+	QString file_path = QString("%1/%2.txt").arg(op->get(ClientOptions::LOGS).toString()).arg(f_name);
+	if(QFile::exists(file_path))
+		ui.showFileData(file_path);
+	else
+		LOGSMODEL::Instance().removeFileFromDB(QString("Файл %1 был удален в процессе работы программы").arg(f_name),  f_name + ".txt"); 
+}
+
+void ArchivePage::removeVisibleWidg(QString f_name)
+{
+	ui.removeVisibleWidg(f_name);
 }

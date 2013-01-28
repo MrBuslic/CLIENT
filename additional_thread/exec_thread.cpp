@@ -311,23 +311,24 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		////////////////////////////////////////////////////////////////////////
 		for(int i = 0, end = par_count; i <end; ++i)
 		{
+			QString par_type = par_types.property(i).toString();
 			if(i > script_params_count)
 			{
 				if(!ret_par_indexes.contains(i) && (ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
 					break;
 
-				values << Evaluator::createEmptyVal(par_types.property(i).toString());
+				values << Evaluator::createEmptyVal(par_type);
 				++params_count;
 			}
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
-				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_types.property(i).toString()) : val);
-				show_values << instruments::QVariantToString(val, true);
+				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type) : val);
+				show_values << instruments::QVariantToString(val, par_type.contains("int"));
 				++params_count;
 			}
 		}
-		QString hh2 = show_values.join(", ");
+
 		if((params_count > par_count) || (params_count < min_par))
 		{
 			errorToProtocol(params_count, min_par, name);

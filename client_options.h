@@ -18,12 +18,13 @@ public:
 	/**
 	*	Список имен настроечных параметров базы данных
 	*	DB_PORT - номер порта БД
-	*	DB_COL_NAME - имя коллекции(таблицы) БД
+	*	DB_COL_NAME - имя главной коллекции(таблицы) БД
+	*	PJ_COL_NAME - имя коллекции(таблицы) журналов и протоколов
 	*	DB_APP_PATH - путь к приложению БД
 	*	DB_PATH - путь к БД
 	*	DB_NAME - имя БД
 	*/
-	enum db_op_names {DB_PORT = 300, DB_COL_NAME, DB_APP_PATH, DB_PATH, DB_NAME};
+	enum db_op_names {DB_PORT = 300, DB_COL_NAME, PJ_COL_NAME, DB_APP_PATH, DB_PATH, DB_NAME};
 	/**
 	*	Список имен основных настроечных параметров
 	*	PROTOCOLS - путь к директории с протоколами ИОК
@@ -60,13 +61,11 @@ public:
 	*	SYS_WRITE_LOG_DEL - интервал (в мсек) таймера сброса "виртуальных строк в файл
 	*	SYS_WAIT_USER_DEL - интервал опроса (в мсек) подтверждения окончания ввода данных оператором (Автоматический режим)
 	*	SYS_EVENT_LOOP_DELL - интервал ожидания событий на сервере
-	*	SYS_SCROLL_DEL - интервал прокрутки(в мсек) списка сообщений
 	*	SYS_MAX_VISIBLE_ROWS - максимальное количество отображаемых строк в журнале
-	*	SYS_MAX_ROW_WITHOUT_SCROLL - максимально допустимое количество принятых сообщений без принудительной прокрутки
 	*/
 	enum system_op_names {SYS_START_IMAGE_DEL = 400, SYS_IOK_DEL, SYS_MON_DEL, SYS_LIMIT_VIRTUAL_ROWS, \
-						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, SYS_SCROLL_DEL, \
-						 SYS_MAX_VISIBLE_ROWS, SYS_MAX_ROW_WITHOUT_SCROLL};
+						 SYS_WRITE_LOG_DEL, SYS_WAIT_USER_DEL, SYS_EVENT_LOOP_DEL, \
+						 SYS_MAX_VISIBLE_ROWS};
 	/**
 	*	Список имен "горячих" клавиш
 	*	АР - автоматический режим; ДР - диалоговый режим;
@@ -133,7 +132,7 @@ private:
 	///Флаг сброса к настройкам по уполчанию
 	bool default_values;
 	///Таблица соотношения индексов параметра из именного списка с реальным именем
-	QMap<int, QString> names_map;
+	QMap<int, QString>* names_map;
 	///Объект управления настройками
 	QSettings* settings;
 };

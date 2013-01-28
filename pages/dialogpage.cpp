@@ -109,7 +109,7 @@ void DialogPage::finishComExec()
 		if(!alone_command)
 		{
 			int m = commandQueue.count();
-			if(ec_ind < m)
+			if((ec_ind >= 0) && (ec_ind < m))
 				ui.changeCommandstatus(ec_ind, "Завершено", commandQueue.at(ec_ind)->time_delay);
 	
 			/*if(!executed)
@@ -137,7 +137,8 @@ void DialogPage::finishComExec()
 			ui.enableChosenModel();
 
 		executed = false;
-		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
+		QMetaObject::invokeMethod(mainWidget, "blockPages", Qt::DirectConnection, Q_ARG(bool, false));
+		//static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 		cg->changeButtonsStatus(true);
 		if(from_am)
 			cg->enableRetBtn(true);

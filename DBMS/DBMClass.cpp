@@ -387,10 +387,45 @@ bool DBMClass::insertData(QString col_name, QString data)
 	return false;
 }
 
+
+QStringList DBMClass::getLocalFilesNames(QString col_name, const QString& query)
+{
+	QStringList ret_list;
+	try
+	{
+		if(setCurrentCollection(col_name))
+		{
+
+			mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(), mn::fromjson(query.toStdString()));
+
+			while(cursor->more())
+			{
+				QString f_name = cursor->next().getStringField("fileName");
+				QString fullFileName = QString("%1/%2").arg(instruments::fullPath(lc_th.logPath())).arg(f_name);
+				
+				if(QFile::exists(fullFileName))
+					ret_list.push_back(f_name);
+				else
+					removeFile(col_name, "Не найден файл " + f_name, f_name);
+			}
+		}
+	}
+	catch(boost::exception& exp)
+	{
+		makeErrorMsg("Ошибка запроса списка имен файлов из БД. " + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch(std::exception& exp)
+	{
+		makeErrorMsg("Ошибка запроса списка имен файлов из БД. " + QString(exp.what()));
+	}
+	return ret_list;
+}
+
 QList<DBFileInfo> DBMClass::getFiles(QString col_name, const QString& query)
 {
 	QList<DBFileInfo>ret_list;
-	try{
+	try
+	{
 		if(setCurrentCollection(col_name))
 		{
 			checkFiles(col_name);
@@ -406,11 +441,11 @@ QList<DBFileInfo> DBMClass::getFiles(QString col_name, const QString& query)
 	}
 	catch(boost::exception& exp)
 	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(boost::diagnostic_information(exp).c_str()));
+		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception& exp)
 	{
-		makeErrorMsg("Ошибка запроса списка файлов из БД. "+QString(exp.what()));
+		makeErrorMsg("Ошибка запроса списка файлов из БД. " + QString(exp.what()));
 	}
 	return ret_list;
 }
@@ -418,6 +453,7 @@ QList<DBFileInfo> DBMClass::getFiles(QString col_name, const QString& query)
 void DBMClass::checkFiles(const QString& col_name)
 {
 	try{
+		setCurrentCollection(col_name);
 		mn::auto_ptr<mn::DBClientCursor> cursor = db_connect->query(ns.toStdString(),mn::Query());
 
 		while(cursor->more())
