@@ -558,7 +558,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 		int check_state = item->checkState(0);
 		if(item->data(0, PrevCheckStateRole).toInt() == check_state)
 			return;
-		item->setData(0, PrevCheckStateRole, check_state);
+		item->setData(0, PrevCheckStateRole,check_state);
 		QString text = item->text(column);
 
 		if(check_state == Qt::Unchecked)
@@ -837,9 +837,9 @@ void Log_Widget::makeNewFilter(QString name, QString parent_name, Qt::CheckState
 		new_item->setFlags(new_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
 		QTreeWidgetItem* parentItem = (!parent_name.isEmpty() && parent_name != rootItem->text(0)) ? findItem(rootItem, parent_name) : rootItem;
 		parentItem->addChild(new_item);
-		new_item->setCheckState(0, check_state);
+		instruments::setFilterItemIcon(new_item, state);//порядок действий важен :)
 		new_item->setData(0, PrevCheckStateRole, check_state);
-		instruments::setFilterItemIcon(new_item, state);
+		new_item->setCheckState(0, check_state);
 		expandFilterTree(parentItem);
 
 	}
