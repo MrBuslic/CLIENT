@@ -5,6 +5,7 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
+
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
@@ -23,7 +24,7 @@ public:
 	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
-	AutoPage(const ClientOptions* options, QWidget* parent = 0);
+	AutoPage(ClientOptions* options, QWidget* parent = 0);
 	/// Деструктор класса AutoPage
 	~AutoPage(){}
 	/**
@@ -41,8 +42,10 @@ public:
 	 *	\param options - настройки программы
 	 */
 	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
+	bool startExec();
+	bool stopExec();
+	bool addProcess(QString path, int timeDelay);
 private:
-	QString getTime(bool shorten = false);
 	///Панель управления
 	control_group_auto* cga;
 	/**
@@ -54,7 +57,7 @@ private:
 	///Дата и время начала исполнения ИОК
 	QString proc_start_date_time;
 	///Настройки программы
-	const ClientOptions* op;
+	ClientOptions* op;
 	///Флаг необходимости перезапуска отладчика
 	bool needRestart;
 	///Подтверждение выполнения очереди ИОК
@@ -63,6 +66,7 @@ private:
 	bool executed;
 	///Флаг ошибок при исполнении
 	bool isNormal;
+	bool needClearAfterExec;
 	///Текущий индекс ИКФ
 	int ec_ind;
 	///Индекс инкрементирования процессов, подлежащих выполению 
@@ -90,6 +94,12 @@ private:
 	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 public slots:
+	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
+	void remoteStartExec(int& res);
+	void remoteContinueExec(int& res);
+	void remotePauseExec(int& res);
+	void remoteStopExec(int& res);
+	void remoteAddProcess(QString path, int timeDelay, int& res);
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
 	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
@@ -121,7 +131,7 @@ public slots:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	void makeChoiceDlg(QString text, QStringList vals);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
 	/**
 	*	\brief Смена позиций ИОКов в очереди исполнения
 	*	\param old_ind - индекс предыдущей позиции
@@ -153,13 +163,13 @@ public slots:
 	*	Выдает меню со списком альтернатив.
 	*	\param error - сообщение об ошибке
 	*/
-	void serverError(const QString& error);
+	void serverError(const QString& error, bool hide_btn);
 	/**
 	*	\brief Создает объект процесса и добавляет его в очередь процессов
 	*	\param name - сокращенное имя ИОКа(без расширения)
 	*	\param path - полное имя ИОКа
 	*/
-	void makeProcess(QString name, QString path);
+	void makeProcess(QString name, QString path, int time_delay = 0);
 	/**
 	*	\brief Запуск процесса(ИОК) на исполнение
 	*/
@@ -191,7 +201,7 @@ public slots:
 	*	Запускает на выполнение процессы из очереди. Если очередь процессов пуста,
 	*	то выполняет выделенные в дереве процессов.
 	*/
-	void exe_btn_clicked();
+	bool exe_btn_clicked();
 	/**
 	*	\brief Функция постановки процесса в очередь
 	*/
@@ -203,7 +213,7 @@ public slots:
 	/**
 	*	\brief Функция удаления всех процессов из очереди
 	*/
-	void clear_btn_clicked();
+	bool clear_btn_clicked();
 	/**
 	*	\brief Функция проверки скриптов
 	*	Передает список файлов редактору и переходит на страницу с ним
@@ -239,7 +249,5 @@ public slots:
 	*/
 	void finishChoiceDlg(QAbstractButton* btn);
 };
-
-
 
 #endif

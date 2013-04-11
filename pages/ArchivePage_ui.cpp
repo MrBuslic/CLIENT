@@ -58,14 +58,22 @@ ArchivePage_ui::ArchivePage_ui(QWidget* host) : host_widget(host), widgetNamePre
 {
 
 }
-
+ArchivePage_ui::~ArchivePage_ui()
+{
+	delete main_tree_model;
+	delete prot_list_model;
+	delete sfp_prot_list_model;
+	delete journal_model;
+	delete protocol_model;
+	delete main_sort_model;
+}
 void ArchivePage_ui::setUpDialog()
 {
 	//Главная "схема страницы"
 	QVBoxLayout *pageLayout = new QVBoxLayout(host_widget);
 
 	main_tree_model = new QStandardItemModel;
-	ArchiveMainSFPModel* main_sort_model = new ArchiveMainSFPModel;
+	main_sort_model = new ArchiveMainSFPModel;
 	main_sort_model->setSourceModel(main_tree_model);
 	main_tree = new QTreeView(host_widget);
 	main_tree->setModel(main_sort_model);

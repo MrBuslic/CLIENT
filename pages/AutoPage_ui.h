@@ -10,6 +10,57 @@
 #include "../delegates/time_edit_delegate.h"
 #include "../common_widgets/rowDDTableView.h"
 #include "../client_options.h"
+class ChooseDialog : public QMessageBox
+{
+	Q_OBJECT
+public:
+	ChooseDialog(QWidget* parent = 0) : QMessageBox(parent), time_off(false)
+	{
+		setIcon(QMessageBox::Information);
+		setWindowTitle("Выберите значение");
+	}
+	int start(QString text, QStringList vals, int wait_time)
+	{
+		time_off = false;
+		foreach(QAbstractButton* btn, buttons())
+			removeButton(btn);
+
+		setText(text);
+		
+		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+		{
+			QString val = *itr;
+			if(QRegExp("^\".*\"$").exactMatch(val))
+			{
+				val.chop(1);
+				val.remove(0, 1);
+			}
+			QPushButton* btn = new QPushButton(val);
+			btn->setProperty("my_btn_role", itr - begin);
+			addButton(btn, QMessageBox::RejectRole);
+		}
+		if(wait_time > 0)
+		{
+			timer.start(wait_time * 1000);
+			connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
+		}
+		exec();
+		timer.stop();
+		disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
+		QAbstractButton* btn = clickedButton();
+		return (time_off) ?  -1 : btn->property("my_btn_role").toInt();
+	}
+private:
+	bool time_off;
+	QTimer timer;
+public slots:
+	void timeout()
+	{
+		timer.stop();
+		time_off = true;
+		accept();
+	}
+};
 
 //ИОК - программа \"Информационное обеспечение контроля (испытаний) БКУПИ\"
 /**
@@ -121,7 +172,8 @@ public:
 	 *	\param force - принудительное добавление(не учитывая активность списка ИОК). По умолчанию отключено.
 	 *	\return Список добавленных процессов
 	 */
-	QStringList addProcessToQueue(bool force = false);
+	QStringList addProcessFromTree(bool force = false);
+	bool addProcessToQueue(Process* proc, QString filePath = "", int time = 0);
 	 /**
 	 *	\brief Функция возвращает список полных имен выделенных в списке ИОК процессов 
 	 *	\return Список добавленных процессов
@@ -160,7 +212,7 @@ public:
 	*		- Прекратить контроль (завершение исполнения ИКФ)
 	*	\param error - сообщение об ошибке
 	*/
-	void serverErrorDialogInAutoMode(QString error);
+	void serverErrorDialogInAutoMode(QString error, bool hide_btn);
 	/**
 	*	\brief Добавление протокола,последнего выполненого процесса, в список ИОК 
 	*	\param processPath - полное имя процесса
@@ -268,7 +320,7 @@ public:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	void makeChoiceDlg(QString text, QStringList vals);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
 	/**
 	*	\brief Добавление процесса в дерево отображения процессов исполнения
 	*	\param name - имя процесса
@@ -299,7 +351,7 @@ private:
 	///Текущий элемент дерева отображения процессов исполнения
 	QStandardItem* curEPparent;
 	///Диалоговое окно множественного выбора
-	QMessageBox* multipleChoceMsg;
+	ChooseDialog* multipleChoceMsg;
 	///Диалоговое окно для ввода данных
 	InDialog* in_dial;
 	///Настройки программы

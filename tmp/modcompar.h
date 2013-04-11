@@ -218,7 +218,7 @@ public:
 	/**
 	*	\brief Конструктор класса CCommand
 	*/
-	CCommand() : time_delay(0)
+	CCommand() : time_delay(0), com(NULL)
 	{};
 	///Указатель на директиву
 	Command* com;

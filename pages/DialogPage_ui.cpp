@@ -6,6 +6,18 @@
 #include "../additional_thread/itc_object.h"
 #include "../delegates/table_for_delegate.h"
 
+DialogPage_ui::~DialogPage_ui()
+{
+	for(int i = 0, end = modules.count(); i < end; ++i)
+		delete modules[i];
+
+	delete modules_list_model;
+    delete modules_tree_model;
+	delete param_model;
+    delete chosen_model;
+	delete multidelegate;
+}
+
 void DialogPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
@@ -147,8 +159,8 @@ void DialogPage_ui::load_logs_dialog()
 	{
 		modules = XMLReader::Instance().getModules();
 
-		for(auto itr = modules.begin(); itr != modules.end(); ++itr)
-			build_tree(*itr, modules_tree_model->invisibleRootItem());
+		foreach(Module* module, modules)
+			build_tree(module, modules_tree_model->invisibleRootItem());
 	}
 	CATCH_EXCEPTION("DialogPage_ui::load_logs_dialog()");
 }
@@ -165,7 +177,7 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 		tmp_item->setIcon(QIcon(":/images/archive.PNG"));
 
 		for(int i = 0, end = module->children.count(); i < end; ++i)
-			build_tree(module->children[i],tmp_item);
+			build_tree(module->children.at(i), tmp_item);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::build_tree()");
 }
@@ -197,9 +209,12 @@ void DialogPage_ui::renew_list(Module* module)
 		current_command = NULL;
 		name_lab->setText("Текущая команда: ");
 		set_param_header();
+		
+
 		foreach(Module* cur_mod, module->children)
 			makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
-		foreach(Command* cur_com,module->commands)
+
+		foreach(Command* cur_com, module->commands)
 			makeModulesListItem(cur_com->name, ":/images/file.PNG");
 	}
 	CATCH_EXCEPTION("DialogPage_ui::renew_list()");
@@ -277,6 +292,9 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 
 			QString str_val = show_values[i];
 			//str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
+			if((param_type == "строка") && !QRegExp("^\".*\"$").exactMatch(str_val))
+				str_val = QString("\"%1\"").arg(str_val);
+
 			param_model->setItem(i, 0, tmpParamName);
 			param_model->setItem(i, 1, tmpParamType);
 			param_model->setItem(i, 2, new QStandardItem(str_val));
@@ -382,7 +400,7 @@ QStringList DialogPage_ui::getCommandShowValues()
 				else
 				{
 					if(type.contains("строка")/* && val != "\"\""*/)
-						show_values.push_back(QString("\"%1\"").arg(val));
+						show_values.push_back(val);//QString("\"%1\"").arg(val));
 					else
 						show_values.push_back(val);
 				}

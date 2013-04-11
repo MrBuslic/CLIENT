@@ -28,9 +28,8 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) : QDialog(pare
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
 	ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
-	ComboDelegate* tmp_combo_delegate = new ComboDelegate(NULL, modules_list, this);
-	ui.tests_tree->setItemDelegateForColumn(1, tmp_combo_delegate);
-	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate);
+	ui.tests_tree->setItemDelegateForColumn(1, new ComboDelegate(NULL, modules_list, this));
+	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate(this));
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
 	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
 	connect(ui.cancelButton,SIGNAL(clicked()),this,SLOT(RestoreModules()));

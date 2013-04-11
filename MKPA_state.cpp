@@ -19,6 +19,8 @@ QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
 {
 	try
 	{
+		Trace T("MKPA_state::findChild");
+		T << "Start with " << text.toStdString() << std::endl;
 		for(int i = 0, end = parent->rowCount(); i < end; ++i)
 		{
 			if(parent->child(i, 0)->text() == text)
@@ -33,10 +35,12 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 {
 	try
 	{
+		Trace T("MKPA_state::addDevice");
+		T << "Start with " << keys_list.join(",").toStdString() << " " << status.toStdString() << std::endl;
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
 		int rows = parent->rowCount();
-
+		T << "children" << rows << std::endl;
 		if((keys_list.count() == 0) && (tmp_item != NULL))
 		{
 			parent->child(tmp_item->row(), 1)->setText(status);
@@ -46,6 +50,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 
 		if(tmp_item == NULL)
 		{
+			T << "new child" << std::endl;
 			tmp_item = new QStandardItem(tmp_str);
 			tmp_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			tmp_item->setData(false, Qt::UserRole);
@@ -61,6 +66,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 
 		if(!keys_list.count())
 		{
+			T << "create item" << std::endl;
 			QStandardItem* status_item = new QStandardItem(status);
 			status_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			status_item->setToolTip(status);
@@ -76,6 +82,8 @@ void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
 {
 	try
 	{
+		Trace T("MKPA_state::clearDevice");
+		T << "Start with " << keys_list.join(",").toStdString() << std::endl;
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
 
@@ -98,6 +106,8 @@ QString MKPA_state::getStates()
 {
 	try
 	{
+		Trace T("MKPA_state::getStates");
+		T << "Start" << std::endl;
 		QString ret_str = getModuleStatesStr(mkpa_devices_model.invisibleRootItem(), "");
 		ret_str += getModuleStatesStr(bkupi_devices_model.invisibleRootItem(), "");
 		ret_str.chop(1);
@@ -111,6 +121,8 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 {
 	try
 	{
+		Trace T("MKPA_state::getModuleStatesStr");
+		T << "Start with " << text.toStdString() << std::endl;
 		QString ret_str = "";
 		for(int i = 0, end = item->rowCount(); i < end; ++i)
 		{
@@ -131,6 +143,8 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 {
 	try
 	{
+		Trace T("MKPA_state::SetBKUPIModuleState");
+		T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 		QStringList devices_arr = device.split("/");
 
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
@@ -145,6 +159,8 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 
 void MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
 {
+	Trace T("MKPA_state::SetMKPAModuleState");
+	T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 	addDevice(mkpa_devices_model.invisibleRootItem(), device.split("/"), state);
 }
 
@@ -152,6 +168,8 @@ void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)
 {
 	try
 	{
+		Trace T("MKPA_state::ClearBKUPIDevicesModuleState");
+		T << "Start with " << device.toStdString() << std::endl;
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
 		clearDevice(bkupi_devices_model.invisibleRootItem(), device.split("/"));
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutChanged");
@@ -161,10 +179,14 @@ void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)
 
 QStandardItemModel* MKPA_state::getMKPADevicesModel()
 {
+	Trace T("MKPA_state::getMKPADevicesModel");
+	T << "Start " << std::endl;
 	return &mkpa_devices_model;
 }
 
 QStandardItemModel* MKPA_state::getBKUPIDevicesModel()
 {
+	Trace T("MKPA_state::getBKUPIDevicesModel");
+	T << "Start " << std::endl;
 	return &bkupi_devices_model;
 }

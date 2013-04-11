@@ -318,9 +318,9 @@ private:
 	///Объект подключения и контроля БД
 	mongo::DBClientReplicaSet* db_client_rs;
 	///Процесс БД
-	DBStartProcess* db_proc;
+	std::shared_ptr<DBStartProcess> db_proc;
 	///Процесс арбитра БД
-	DBStartProcess* arb_proc;
+	std::shared_ptr<DBStartProcess> arb_proc;
 	///Флаг локального запуска БД(без группы репликации)
 	bool local;
 	///Список путей к директориям с файлами связанными с таблицами БД

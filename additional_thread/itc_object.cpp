@@ -103,8 +103,7 @@ void DataStructure::updateModuleList()
 {
 	try
 	{
-		a_th.setMode(AutoExecThread::UPDATE_MODULES_LIST);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		a_th.addMode(AutoExecThread::UPDATE_MODULES_LIST);
 		WaitForSingleObject(ITCObject::Instance().updateModules, INFINITE);
 	}
 	CATCH_EXCEPTION("DataStructure::updateModuleList()");
@@ -113,16 +112,14 @@ void DataStructure::updateModuleList()
 void DataStructure::evalFile(QString fileName)
 {
 	filePath = fileName;
-	a_th.setMode(AutoExecThread::NORMAL);
-	SetEvent(ITCObject::Instance().autoThreadExec);
+	a_th.addMode(AutoExecThread::NORMAL);
 }
 
 void DataStructure::testModules()
 {
 	try
 	{
-		a_th.setMode(AutoExecThread::TEST_MODULES);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		a_th.addMode(AutoExecThread::TEST_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::testModules()");
 }
@@ -131,8 +128,7 @@ void DataStructure::getModulesStatus()
 {
 	try
 	{
-		a_th.setMode(AutoExecThread::QUERY_MODULES_STATUS);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		a_th.addMode(AutoExecThread::QUERY_MODULES_STATUS);
 	}
 	CATCH_EXCEPTION("DataStructure::getModulesStatus()");
 }
@@ -141,16 +137,14 @@ void DataStructure::sendDepModules()
 {
 	try
 	{
-		a_th.setMode(AutoExecThread::SET_DEP_MODULES);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		a_th.addMode(AutoExecThread::SET_DEP_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::sendDepModules()");
 }
 
 void DataStructure::setConnectToServer()
 {
-	a_th.setMode(AutoExecThread::CONNECT_SERVER);
-	SetEvent(ITCObject::Instance().autoThreadExec);
+	a_th.addMode(AutoExecThread::CONNECT_SERVER);
 }
 
 void DataStructure::acceptConnectionToServer(bool _result)
@@ -223,9 +217,8 @@ void DataStructure::waitUser(HANDLE hHandle)
 void DataStructure::evalProgram(QString program)
 {
 	cur_th_mode = ExecParams::DM;
-	if(a_th.getMode() != AutoExecThread::NORMAL)
-		a_th.setMode(AutoExecThread::NORMAL);
 	writeExecStr(program);
+	a_th.addMode(AutoExecThread::NORMAL);
 
 	SetEvent(autoThreadExec);
 }
@@ -240,37 +233,41 @@ bool DataStructure::connectSrv(ServerController::Servers srv_num)
 	return a_th.getEvaluator()->srv_controller->connect_srv(srv_num);
 }
 
-void DataStructure::signalsSrv(ServerController::Servers srv_num)
-{
-	a_th.getEvaluator()->srv_controller->signals_srv(srv_num);
-}
-
 void DataStructure::writeExecStr(QString exeStr)
 {
+	mutex.lock();
 	exe_str = exeStr;
+	mutex.unlock();
 }
 
 QString DataStructure::readExecStr()
 {
-	return exe_str;
+	mutex.lock();
+	QString tmp =  exe_str;
+	mutex.unlock();
+	return tmp;
 }
 
 void DataStructure::setGuiFlag(bool unblockGui)
 {
+	mutex.lock();
 	unblock_gui = unblockGui;
+	mutex.unlock();
 }
 
 bool DataStructure::getGuiFlag()
 {
-	return unblock_gui;
+	mutex.lock();
+	bool tmp = unblock_gui;
+	mutex.unlock();
+	return tmp;
 }
 
 QString DataStructure::getServerTime(bool remote_eng)
 {	
 	if(remote_eng)
 	{
-		a_th.setMode(AutoExecThread::TIME_MARK);
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		a_th.addMode(AutoExecThread::TIME_MARK);
 		while(unblock_gui)
 		{
 			Sleep(20);
@@ -280,6 +277,39 @@ QString DataStructure::getServerTime(bool remote_eng)
 	}
 	else
 		return a_th.getEvaluator()->srv_controller->getTimeMark();
+}
+
+QVariant DataStructure::execCommand(QString str)
+{
+	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+	cur_th_mode = ExecParams::DM;
+	writeExecStr(str);
+	a_th.addMode(AutoExecThread::NORMAL);
+	while(unblock_gui)
+	{
+		Sleep(20);
+		QApplication::processEvents();
+	}
+	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+	return ITCObject::Instance().readRes();
+}
+
+QString DataStructure::getTime(bool shorten)
+{
+	QString ret_str = "";
+	bool need_set = ITCObject::Instance().getGuiFlag();
+
+	ITCObject::Instance().setGuiFlag(!need_set);
+	ret_str = ITCObject::Instance().getServerTime(true);
+	ITCObject::Instance().setGuiFlag(need_set);
+	if(shorten)
+	{
+		if(ret_str.count() > 9)
+			ret_str.chop(9);
+
+		ret_str.replace(':','.');
+	}
+	return ret_str;
 }
 
 void slotObject::askReconnect(QString msg, int& code)
@@ -305,7 +335,6 @@ void slotObject::queryOption(QString msg, int& flag)
 void slotObject::server_reconnect(ServerController::Servers srv_num)
 {
 	ITCObject::Instance().connectSrv(srv_num);
-	ITCObject::Instance().signalsSrv(srv_num);
 }
 
 void slotObject::connectToServers(QObject* srv)
@@ -313,3 +342,4 @@ void slotObject::connectToServers(QObject* srv)
 	connect(srv, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
 }
+

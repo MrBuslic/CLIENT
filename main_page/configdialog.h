@@ -24,6 +24,7 @@ public:
     ConfigDialog(ClientOptions* options, QWidget* parent = 0);
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
+	void makeConnectsToRemoteController(QObject* rem_ctrl);
 private	:
 	bool block_testing;
 	bool confirm_msg;
@@ -82,6 +83,7 @@ signals:
 	*/
 	void hotkeysChanged();
 public slots:
+	void returnSrvSettings();
 	/**
 	 *	\brief Блокировка исполнения из страниц режимов
 	 *	 При запуске исполнения(отладки) в одном из режимов блочится исполнение(отладка) в других.

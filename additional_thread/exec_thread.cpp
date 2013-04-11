@@ -12,12 +12,20 @@ Evaluator* AutoExecThread::getEvaluator()
 
 AutoExecThread::AutoExecThread(QObject* parent) : QThread(parent), 
 	cur_alt(RESUME), execute(true),  mode_before_dialog(ExecParams::AM), 
-	server_error(false), remote_engine(false)
+	server_error(false), remote_engine(false), atev(NULL)
 	
 {}
 
+AutoExecThread::~AutoExecThread()
+{
+	if(atev)
+		delete atev;
+}
+
 QVariant AutoExecThread::getParam(exec_params param)
 {
+	Trace T("AutoExecThread::getParam");
+	T << "Start with " << param << std::endl;
 	switch(param)
 	{
 		case SERVER_ERROR :		return server_error;
@@ -26,12 +34,15 @@ QVariant AutoExecThread::getParam(exec_params param)
 		case REMOTE_ENGINE :	return remote_engine;
 		case RETURN_PARAMS :	return ret_vals;
 		case LAST_IND_NAME :	return last_ind_name;
+		case NPK_ERROR :        return npk_err;
 		default :				return QVariant();
 	}
 }
 
 void AutoExecThread::setParam(exec_params param, QVariant val)
 {
+	Trace T("AutoExecThread::setParam");
+	T << "Start with " << QString::number(param).toStdString() << " " << instruments::QVariantToString(val, false).toStdString() << std::endl;
 	switch(param)
 	{
 		case SERVER_ERROR :		server_error = val.toBool();		 break;
@@ -40,6 +51,7 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 		case REMOTE_ENGINE:     remote_engine = val.toBool();		 break;
 		case RETURN_PARAMS :	ret_vals = val.toList();			 break;
 		case LAST_IND_NAME :	last_ind_name = val.toString();		 break;
+		case NPK_ERROR :        npk_err = val.toList();              break;
 	}
 }
 
@@ -47,16 +59,17 @@ void AutoExecThread::run()
 {
 	try
 	{
+		Trace T("AutoExecThread::run");
+		T << "Start " << std::endl;
 		::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-		LOGSMODEL::Instance().statusChangeToFile(atev->srv_controller->getTimeMark());
-		bool ev_flag = true;
+
 		while(execute)
 		{
-			WaitForSingleObject(ITCObject::Instance().autoThreadExec, INFINITE);
-			mutex.lock();
-			ev_flag = true;
+			
+			/*WaitForSingleObject(ITCObject::Instance().autoThreadExec, INFINITE);
+			ResetEvent(ITCObject::Instance().autoThreadExec);*/
 			/*Переключение режимов работы: 
 			 * 1) Ожидание сигналов от сервера
 			 * 2) Подключение к серверу
@@ -66,49 +79,89 @@ void AutoExecThread::run()
 			 * 6) Запуск повторного тестирования оборудования из панели управления + запрет на любые действия до окончания 
 			 * 7) Нормальный - исполнение директивы
 			 */
+			T << "event loop" << std::endl;
+			do
+			{
+				Sleep(event_loop_time_delay);
+				QApplication::processEvents(QEventLoop::EventLoopExec);
+			}while(exec_queue.isEmpty() && execute);
+
+			if(exec_queue.isEmpty())//Если вышел из ожидания  сигналов и очередь пуста значит требуется завершить поток
+				break;
+
+			T << "out event loop" << std::endl;
+			mutex.lock();
+			exe_mode mode = exec_queue.takeFirst();
+			mutex.unlock();
 
 			switch(mode)
 			{
-				//Режим ожидания сигналов
-				case EVENT_LOOP:
-				{
-					while(event_flag)
-					{
-						Sleep(event_loop_time_delay);
-						QApplication::processEvents(QEventLoop::EventLoopExec);
-					}
-					ev_flag = false;
-				}
-				break;
 				//Основной режим исполнения
 				case NORMAL :
 				{
+					T << "normal" << std::endl;
 					atev->evaluate();	
 					ITCObject::Instance().setGuiFlag(false);
+					T << "out normal" << std::endl;
 				}
 				break;
 				//Дополнительные режимы
-				case CONNECT_SERVER :	 	execute = atev->srv_controller->connect_to_servers(); break;
-				case TEST_MODULES :		    atev->srv_controller->test_modules();				  break;
-				case SET_DEP_MODULES :	    atev->srv_controller->set_dep_modules();			  break;
-				case QUERY_MODULES_STATUS : atev->srv_controller->query_modules_status();		  break;
-				case UPDATE_MODULES_LIST :  atev->srv_controller->update_modules_list();		  break;
+				case CONNECT_SERVER :	 	
+				{
+					T << "connect server" << std::endl;
+					execute = atev->srv_controller->connect_to_servers(); 
+					T << "out connect server" << std::endl;
+				}
+				break;
+				case TEST_MODULES :		   
+				{
+					T << "test modules" << std::endl;
+					atev->srv_controller->test_modules();			  
+					T << "out test modules" << std::endl;
+				}
+				break;
+				case SET_DEP_MODULES :	   
+				{
+					T << "set dep modules" << std::endl;
+					atev->srv_controller->set_dep_modules();
+					T << "out set dep modules" << std::endl;
+				}
+				break;
+				case QUERY_MODULES_STATUS : 
+				{
+					T << "query modules status" << std::endl;
+					atev->srv_controller->query_modules_status();
+					T << "out query modules status" << std::endl;
+				}
+				break;
+				case UPDATE_MODULES_LIST :  
+				{
+					T << "update module list" << std::endl;
+					atev->srv_controller->update_modules_list();
+					T << "out module list" << std::endl;
+				}
+				break;
 				case PROPERTY :
 				{
+					T << "property" << std::endl;
 					if(last_ind_name.isEmpty())
 						ITCObject::Instance().writeRes(QVariant());
 					else
 					{
+						T << "call property" << std::endl;
 						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name);
 						ITCObject::Instance().writeRes(obj->property(last_ind_name.toLocal8Bit()));
 						last_ind_name.clear();
 					}
+					T << "out property" << std::endl;
 					ITCObject::Instance().setGuiFlag(false);
 				}
 				case TIME_MARK :			
 				{
+					T << "time_mark" << std::endl;
 					srv_time = atev->srv_controller->getTimeMark();
 					ITCObject::Instance().setGuiFlag(false);
+					T << "out time_mark" << std::endl;
 				}
 				break;
 				//Неизвестный режим
@@ -118,87 +171,87 @@ void AutoExecThread::run()
 					QMessageBox::critical(0, "Ошибка", "Неизвестный режим работы");
 				}
 			}//end switch
-
 			//Переходим на обработку сообщений
-			if(ev_flag)
-				startEventLoop();
-
-			mutex.unlock();
+			/*if(ev_flag)
+				startEventLoop();*/
+	
 		}//end while
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
 };
 
-void AutoExecThread::setMode(exe_mode md)
+void AutoExecThread::addMode(exe_mode md)
 {
-	event_flag = false;
+	Trace T("AutoExecThread::addMode");
+	T << "Start " << std::endl;
+
 	mutex.lock();
 
-	mode = md;
+	exec_queue.push_back(md);
 
 	mutex.unlock();
-}
-
-int AutoExecThread::getMode()
-{
-	return mode;
-}
-
-void AutoExecThread::startEventLoop()
-{
-	try
-	{
-		event_flag = true;
-		mode = EVENT_LOOP;
-		SetEvent(ITCObject::Instance().autoThreadExec);
-	}
-	CATCH_EXCEPTION("mainExecThread::startEventLoop()");
+	
+	T << "Finish " << std::endl;
 }
 
 void AutoExecThread::toDM()
 {
-	mode_before_dialog = ITCObject::Instance().getCurrentThreadMode();
-	cur_alt = MOVE_TO_DM;
-	atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+	try
+	{
+		Trace T("AutoExecThread::toDM");
+		T << "Start " << std::endl;
+		savePreviousExecMode();
+		cur_alt = MOVE_TO_DM;
+		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+	}
+	CATCH_EXCEPTION("AutoExecThread::toDM()");
 }
 
 void AutoExecThread::toAM()
 {
-	instruments::changeModeMsg((mode_before_dialog == ExecParams::ED) ? "Переход в редактор" : "Переход в автоматический режим");
-	QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, mode_before_dialog));
-	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
-	ITCObject::Instance().setCurrentThreadMode(mode_before_dialog);
-	if(atev->getParam(Evaluator::DEBUG).toBool())
+	try
 	{
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
-		ITCObject::Instance().userReady();
-	}
-	else
-		SetEvent(ITCObject::Instance().autoThreadExec);
+		Trace T("AutoExecThread::toAM");
+		T << "Start " << std::endl;
+		instruments::changeModeMsg((mode_before_dialog == ExecParams::ED) ? "Переход в редактор" : "Переход в автоматический режим");
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, mode_before_dialog));
+		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+		ITCObject::Instance().setCurrentThreadMode(mode_before_dialog);
+		if(atev->getParam(Evaluator::DEBUG).toBool())
+		{
+			T << "unblock debugger " << std::endl;
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
+			ITCObject::Instance().userReady();
+		}
+		else
+			SetEvent(ITCObject::Instance().autoThreadExec);
 
-	if(server_error)
-	{
-		QString str_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toStringList().join(","));
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + str_lc));
+		if(server_error)
+		{
+			T << "return via server error " << std::endl;
+			QString str_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toStringList().join(","));
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + str_lc));
+		}
 	}
+	CATCH_EXCEPTION("AutoExecThread::toAM()");
 }
 
 void AutoExecThread::stopThread()
 {
-	/*QScriptEngine* eng = atev->getEngine();
-	if(eng && eng->isEvaluating())
-		return terminate();//atev->stopEvaluate();*/
-	
 	execute = false;
-	event_flag = false;
-	SetEvent(ITCObject::Instance().autoThreadExec);
+}
+
+void AutoExecThread::savePreviousExecMode()
+{
+	mode_before_dialog = ITCObject::Instance().getCurrentThreadMode();
 }
 
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : 
-	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), from_alternative(false)
+	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), from_alternative(false), stopped(false)
 {
 	::CoInitialize(0);
 	srv_controller = new ServerController(op);
+	connect(srv_controller, SIGNAL(NPKError(int, QString)), this, SLOT(npkError(int, QString)));
 
 	setServiceDirectives();
 	readIndicators();
@@ -218,29 +271,46 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) :
 Evaluator::~Evaluator()
 {
 	srv_controller->disconnect_servers();
+	delete srv_controller;
+	delete dial_engine;
+	if(engine)
+		delete engine;
 	::CoUninitialize();
 }
 
 void Evaluator::evaluate()
 {
-	if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
-		evaluateDirective();
-	else
+	try
 	{
-		curPath.clear();
-		QScriptEngine local_engine;
-		QScriptEngineAgent agent(&local_engine);
-		local_engine.setAgent(&agent);
-		if(!debug) 
-			setEngine(&local_engine);
-		
-		stopped = false;
-		evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
+		Trace T("Evaluator::evaluate");
+		T << "Start " << std::endl;
+		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+			evaluateDirective();
+		else
+		{
+			T << "evaluate in AM " << std::endl;
+			curPath.clear();
+			QScriptEngine local_engine;
+			QScriptEngineAgent agent(&local_engine);
+			local_engine.setAgent(&agent);
+			if(!debug) 
+			{
+				if(engine)
+					delete engine;
 
-		(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM) ? emit execFinishAM(stopped) : emit finishEditorExec();
-
-		local_engine.abortEvaluation();
+				setEngine(&local_engine);
+			}
+			stopped = false;
+			evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
+			(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM) ? emit execFinishAM(stopped) : emit finishEditorExec();
+			if(!debug)
+				local_engine.abortEvaluation();
+			else
+				engine->abortEvaluation();
+		}
 	}
+	CATCH_EXCEPTION("Evaluator::evaluate()");
+	include_files.clear();
 	engine = NULL;
 }
 
@@ -263,10 +333,20 @@ void AutoExecThread::restartLC()
 
 void Evaluator::stopEvaluate()
 {
-	stopped = true;
-	engine->clearExceptions();
-	if(engine->isEvaluating())
-		engine->abortEvaluation();
+	try
+	{
+		Trace T("Evaluator::stopEvaluate");
+		T << "Start " << std::endl;
+		stopped = true;
+		engine->clearExceptions();
+		T << "after clear " << std::endl;
+		if(engine->isEvaluating())
+		{
+			T << "before abort" << std::endl;
+			engine->abortEvaluation();
+		}
+	}
+	CATCH_EXCEPTION("Evaluator::stopEvaluate()");
 }
 void AutoExecThread::stopEvaluateAlt()
 {
@@ -275,7 +355,7 @@ void AutoExecThread::stopEvaluateAlt()
 		cur_alt = STOP;
 		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
 	}
-	CATCH_EXCEPTION("AutoExecThread::stopEvaluate()");
+	CATCH_EXCEPTION("AutoExecThread::stopEvaluateAlt()");
 }
 
 QString AutoExecThread::getSrvTime()
@@ -289,6 +369,8 @@ QVariant Evaluator::createEmptyVal(QString val_type)
 		return QVariantList();
 	if(val_type.contains("QString"))
 		return QString();
+	if(val_type.contains("double") || val_type.contains("float"))
+		return 0.0;
 
 	return 0;
 }
@@ -297,6 +379,8 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
 	try
 	{
+		Trace T("Evaluator::execFunction");
+		T << "Start with " << ctx->toString().toLocal8Bit().data() << std::endl;
 		QScriptValue params = ctx->callee().property("prototype");
 		QString name = params.property("name").toString();
 		QString head = params.property("head").toString();
@@ -304,11 +388,14 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		int min_par = params.property("min_par").toInt32();
 		QVariantList ret_par_indexes = params.property("ret_params").toVariant().toList();
 		QScriptValue par_types = params.property("par_types");
+		T << "start read arguments " << std::endl;
 		int script_params_count = ctx->argumentCount(), params_count = 0;
+		T << "input arguments count " << script_params_count << std::endl;
 		QVariantList values;
 		QStringList show_values;
 		//Чтение аргументов функции
 		////////////////////////////////////////////////////////////////////////
+		T << "build arguments " << std::endl;
 		for(int i = 0, end = par_count; i <end; ++i)
 		{
 			QString par_type = par_types.property(i).toString();
@@ -328,7 +415,8 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				++params_count;
 			}
 		}
-
+		T << "func params " << show_values.join(", ").toStdString() << std::endl;
+		T << "check arguments count" << std::endl;
 		if((params_count > par_count) || (params_count < min_par))
 		{
 			errorToProtocol(params_count, min_par, name);
@@ -343,30 +431,43 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		QString showValuesStr = show_values.join(",");
 		if(rem_eng)
 		{
+			T << "remote exec" << std::endl;
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setGuiFlag(true);
 			ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
 			ITCObject::Instance().evalProgram(QString("%1(%2);\n").arg(name).arg(showValuesStr));
+			T << "start wait exec in another thread" << std::endl;
 			while(ITCObject::Instance().getGuiFlag())
 			{
 				Sleep(20);
 				QApplication::processEvents();
 			}
+			T << "finish wait exec in another thread" << std::endl;
 			ITCObject::Instance().setCurrentThreadMode(mode_before);
 			values = aet.getParam(AutoExecThread::RETURN_PARAMS).toList();
-			
-			foreach(QVariant ind, ret_par_indexes)
-				findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
+			T << "need build return values " << ret_par_indexes.count() << std::endl;
+			std::sort(ret_par_indexes.begin(), ret_par_indexes.end(), [](QVariant a, QVariant b){return a.toInt() < b.toInt();});
+			if(!ret_par_indexes.isEmpty() && (values.count() > ret_par_indexes.last().toInt()))
+				foreach(QVariant ind, ret_par_indexes)
+					findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
 
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
+			T << "read res and return it" << std::endl;
 			QVariant res = ITCObject::Instance().readRes();
+			QVariantList npk_val = aet.getParam(AutoExecThread::NPK_ERROR).toList();
+			if(npk_val.count() == 3)
+			{
+				eng->evaluate(QString("ALT(\"%1\", false)").arg(npk_val[1].toString()));
+				npk_val.clear();
+			}
+			
 			return res.toInt();
 		}
 		else
 		{
 			////////////////////////////////////////////////////////////////////////
 			//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)
-			 
+			T << "build params for exec" << std::endl;
 			if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
 			{
 				QVariantMap lc;
@@ -378,24 +479,30 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				aet.setParam(AutoExecThread::LAST_COMMAND, lc);
 			}
 			QString time = ITCObject::Instance().getServerTime();
+			T << "lok for directive in server" << std::endl;
 			QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name);
 			if(obj)
 			{
+				T << "directive find in server" << std::endl;
 				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(showValuesStr));
-
+				
+				T << "start exec directive " << head.toStdString() <<  " " << instruments::variantListToString(values).toStdString() <<std::endl;
 				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
 
+				T << "finish exec directive" << std::endl;
 
 				instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(showValuesStr), res);
-
+				T << "check mode" << std::endl;
 				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				{
+
+					T << "set return vals" << std::endl;
 					foreach(QVariant ind, ret_par_indexes)
 						findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
 				}
 				if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
 					aet.setParam(AutoExecThread::RETURN_PARAMS, values);
-
+				T << "write res and return" << std::endl;
 				ITCObject::Instance().writeRes(res);
 
 				return res.toInt();
@@ -443,7 +550,10 @@ void Evaluator::setVarValue(const QString& name,QVariant value)
 {
 	try
 	{
+		Trace T("Evaluator::setVarValue");
+		T << "Start " << std::endl;
 		vars_settings->setValue(name, value);
+		T << "sync data " << std::endl;
 		vars_settings->sync();
 	}
 	CATCH_EXCEPTION("Evaluator::setVarValue()");
@@ -453,6 +563,8 @@ QVariant Evaluator::getVarValue(const QString& name)
 {
 	try
 	{
+		Trace T("Evaluator::getVarValue");
+		T << "Start " << std::endl;
 		return vars_settings->value(name, 0);
 	}
 	CATCH_EXCEPTION("Evaluator::getVarValue()");
@@ -463,27 +575,30 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 {
 	try
 	{
+		Trace T("Evaluator::execScript");
+		T << "Start " << std::endl;
 		if(ctx->argumentCount() == 0)
 		{
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
 			return 1;
 		}
-	
+		
 		bool isDebug = ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool(); 
 		bool isEditorExec = (ITCObject::Instance().getCurrentThreadMode() == ExecParams::ED);
-		QFileInfo f_info(QString("%1/%2.js").arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString()).arg(ctx->argument(0).toString()));
+		QString f_name = (ctx->argument(0).toString().right(3) == ".js") ? ctx->argument(0).toString() : ctx->argument(0).toString() + ".js";
+		QFileInfo f_info(QString("%1/%2").arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString()).arg(f_name));
 		QString fileName = f_info.canonicalFilePath();
 	
 		if(!isDebug && !isEditorExec)
 			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "processExecuting", Qt::DirectConnection, Q_ARG(QString, f_info.fileName()));
-
+		T << "start evaluate " << std::endl;
 		ITCObject::Instance().getAutoExecThread().getEvaluator()->evaluateFile(fileName, eng);
-	
+		T << "finish evaluate " << std::endl;
 		if(!isDebug && !isEditorExec)
 			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", Qt::DirectConnection);
-
+		T << "check for stop" << std::endl;
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
-			ITCObject::Instance().getAutoExecThread().getEvaluator()->getEngine()->abortEvaluation();
+			eng->abortEvaluation();
 	}
 	CATCH_EXCEPTION("Evaluator::execScript()");
 
@@ -538,8 +653,10 @@ QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine *eng)
 {
 	try
 	{
-		QString msg = ctx->argument(0).isDate() ? ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]")) : instruments::QVariantToString(ctx->argument(0).toVariant(), false);
-
+		Trace T("Evaluator::printText");
+		T << "create msg " << std::endl;
+		QString msg = ctx->argument(0).isDate() ? ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]")) : instruments::QVariantToString(ctx->argument(0).toVariant(), true);
+		T << "add to protocol " << std::endl;
 		LOGSMODEL::Instance().addProtocol(msg);
 	}
 	CATCH_EXCEPTION("Evaluator::printText()");
@@ -550,6 +667,8 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 {
 	try
 	{
+		Trace T("Evaluator::alternative");
+		T << "Start " << std::endl;
 		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 
 		aet.setParam(AutoExecThread::SERVER_ERROR, true);
@@ -563,19 +682,27 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 		QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toStringList().join(",")+")";
 		LOGSMODEL::Instance().addProtocol("Вызов автоматического обработчика ошибок.");
 		//Вызов окна выбора альтернативы продолжения выполнения директивы
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
+		T << "emit show window " << std::endl;
+		QString msg = ctx->argumentCount() ?  ctx->argument(0).toString() : "Ошибка оператора: " + tmp_lc;
+		bool hide_btn = (ctx->argumentCount() >= 2) ? ctx->argument(1).toBool() : false;
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(bool, hide_btn));
 		ITCObject::Instance().setEvalParam(Evaluator::FROM_ALTERNATIVE, true);
 		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
 		{
+			T << "start wait user " << std::endl;
 			ITCObject::Instance().waitUser(ITCObject::Instance().autoThreadExec);
 
 			switch(aet.getParam(AutoExecThread::ALTERNATIVE).toInt())
 			{
 				case AutoExecThread::RESUME :
+				{
+					T << "resume " << std::endl;
 					aet.setParam(AutoExecThread::SERVER_ERROR, false);
+				}
 				break;
 				case AutoExecThread::RESTART :
 				{
+					T << "restart " << std::endl;
 					ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 					ITCObject::Instance().writeExecStr(tmp_lc);
 					aet.getEvaluator()->evaluateDirective();
@@ -587,12 +714,14 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 				break;
 				case AutoExecThread::MOVE_TO_DM :
 				{
+					T << "to DM " << std::endl;
 					aet.getEvaluator()->toDialog(NULL, 0);
 					ITCObject::Instance().writeExecStr(tmp_lc);
 				}
 				break;
 				case AutoExecThread::STOP : 
 				{	
+					T << "stop " << std::endl;
 					aet.getEvaluator()->stopEvaluate();
 					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
 					aet.setParam(AutoExecThread::SERVER_ERROR, false);
@@ -600,6 +729,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 				break;
 			}
 		}
+		T << "set param " << std::endl;
 		ITCObject::Instance().setEvalParam(Evaluator::FROM_ALTERNATIVE, false);
 		aet.setParam(AutoExecThread::ALTERNATIVE, AutoExecThread::RESUME);
 		return ITCObject::Instance().readRes().toInt();
@@ -612,22 +742,32 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 {
 	try
 	{
-		QRegExp rx("\\W*@include[\\t\\s]*\"([а-яА-ЯЁёa-zA-Z0-9_/\\(\\.\\.)]+\\.js)\"\\W");
+		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_/\\(\\.\\.)]+\\.[a-zA-Z]{1,5}\"?)\\W");
 		int pos = 0;
 		while ((pos = rx.indexIn(program, pos)) != -1)
 		{
-			QString fileName = QFileInfo(QString("%1/%2").arg(cur_dir).arg(rx.cap(1))).canonicalFilePath();
-
-			if(!QFile::exists(fileName))
-				return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(fileName));
-
-			if(!include_files.contains(fileName))
+			QString format = rx.cap(0);
+			QString f_name = rx.cap(1);
+			if(f_name.contains(QRegExp("^[\"|\']")))
 			{
-				include_files << fileName;
-				QString inc_program = instruments::readFile(fileName);
-				findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
-				engine->evaluate(inc_program, fileName);
+				QString tmp_fname = QString("%1/%2").arg(cur_dir).arg(f_name).replace(QRegExp("[\"\']"), "");
+				QString fileName = QFileInfo(tmp_fname).canonicalFilePath();
+
+				if(!QFile::exists(fileName))
+					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
+
+				if(!include_files.contains(fileName))
+				{
+					include_files << fileName;
+					QString inc_program = instruments::readFile(fileName);
+					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
+					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
+					engine->evaluate(inc_program, fileName);
+				}
 			}
+			else
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправельный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
+
 			pos += rx.matchedLength();
 		}
 	}
@@ -639,7 +779,16 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 {
 	try
 	{
-		(reset_nesting_level) ? nesting_lvl = 0 : ++nesting_lvl;
+		stopped = false;
+		Trace T("Evaluator::evaluateFile");
+		T << "inc nesting level " << std::endl;
+		if(reset_nesting_level) 
+		{
+			nesting_lvl = 0;
+			include_files.clear();
+		}
+		else
+			++nesting_lvl;
 		
 		if(!QFile::exists(fileName))
 			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
@@ -647,7 +796,8 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
 		
-		if(!curPath.isEmpty())
+		T << "check path " << std::endl;
+		if(debug || !curPath.isEmpty())
 		{
 			LOGSMODEL::Instance().addProtocol(QString("%1Начато %2 файла %3")
 				.arg(ITCObject::Instance().getServerTime(rem_eng))
@@ -657,18 +807,22 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		}
 		QString previousPath = curPath;
 		curPath = QFileInfo(fileName).canonicalPath();
+		T << "read file " << std::endl;
 		QString program = instruments::readFile(fileName);
 		findIncludes(program, curPath);
+		T << "start evaluate " << std::endl;
+		program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
 		_engine->evaluate(program,fileName);
+		T << "finish evaluate " << std::endl;
 		if(exception_msg)
 			protocolEngineErrors(_engine);
-
+		_engine->clearExceptions();
 		if(!nesting_lvl)
 			exception_msg = true;
 
 		if(!reset_nesting_level)
 			--nesting_lvl;
-
+		T << "make msg " << std::endl;
 		QFileInfo fi(fileName);
 		if(curPath.isEmpty())
 			LOGSMODEL::Instance().addProtocol(QString("Завершено %1 процесса управления: %2 %3_%4\nДиректория процесса: %5")
@@ -682,7 +836,6 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime(rem_eng)).arg(tmp_str).arg(fileName));
 
 		curPath = previousPath;
-		include_files.clear();
 	}
 	CATCH_EXCEPTION("Evaluator::evaluateFile()");
 }
@@ -698,8 +851,10 @@ QScriptValue Evaluator::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 		}
 		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 		if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool())
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock",Qt::DirectConnection,Q_ARG(bool,true));
-
+			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::DirectConnection, Q_ARG(bool,true));
+		
+		ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
+		
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, ExecParams::DM));
 		while(true)
@@ -725,8 +880,9 @@ QScriptValue Evaluator::exit(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().strToTestFile("Оператор окончания процесса (остановки исполнения очереди) в консольном режиме игнорируется.");
 		else
 		{
-			eng->clearExceptions();
-			eng->abortEvaluation();
+			/*eng->clearExceptions();
+			eng->abortEvaluation();*/
+			eng->evaluate("throw 'exit';");
 		}
 		return 0;
 	}
@@ -781,19 +937,25 @@ void Evaluator::connectVarsToEngine(QScriptEngine* _engine)
 
 QScriptEngine* Evaluator::getEngine()
 {
+	Trace T("Evaluator::getEngine");
+	T << "get engine " << std::endl;
 	return engine;
 }
 
 void Evaluator::setEngine(QScriptEngine* _engine, bool need_connect)
 {
+	Trace T("Evaluator::setEngine");
+	T << "check function connects" << std::endl;
 	if(need_connect)
 		connectVarsToEngine(_engine);
-
+	T << "replace engine" << std::endl;
 	engine = _engine;
 }
 
 QScriptValue Evaluator::readNestingLvl(QScriptContext* ctx, QScriptEngine*eng)
 {
+	Trace T("Evaluator::readNestingLvl");
+	T << "read nesting lvl" << std::endl;
 	return ITCObject::Instance().getEvalParam(NESTING_LVL).toInt();
 }
 
@@ -802,33 +964,37 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 {
 	try
 	{
+		Trace T("Evaluator::readProperty");
+		T << "read prototype data" << std::endl;
 		QScriptValue prot = ctx->callee().property("prototype");
 		QString head = prot.property("head").toString();
 		QString name = prot.property("name").toString();
-
+		T << "check head" << std::endl;
 		if(head.isEmpty())
 			return QScriptValue();
 
 
 		if(ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool())
 		{
-
+			T << "remote property call" << std::endl;
 			AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
-			//aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setGuiFlag(true);
 			aet.setParam(AutoExecThread::LAST_IND_NAME, head);
-			aet.setMode(AutoExecThread::PROPERTY);
-			SetEvent(ITCObject::Instance().autoThreadExec);
+			aet.addMode(AutoExecThread::PROPERTY);
+			T << "start wait property call" << std::endl;
 			while(ITCObject::Instance().getGuiFlag())
 			{
 				Sleep(20);
 				QApplication::processEvents();
 			}
+			T << "finish wait property call" << std::endl;
 			return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
 		}
 		else
 		{
+			T << "direct property call" << std::endl;
 			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head);
+			T << "finish direct property call" << std::endl;
 			return obj ? instruments::QVariantToScriptValue(obj->property(head.toLocal8Bit()), eng) : QScriptValue();
 		}
 	}
@@ -838,12 +1004,18 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 
 QScriptValue Evaluator::writePropertyErrorCatch(QScriptContext* ctx, QScriptEngine*eng)
 {
-	QScriptContextInfo sci(ctx->parentContext());
-	QString msg = QString("Ошибка присвоения значения переменной %1 - только для чтения(строка: %2 символ: %3)")
-					.arg(ctx->callee().property("prototype").property("name").toString())
-					.arg(sci.lineNumber())
-					.arg(sci.columnNumber());
-	LOGSMODEL::Instance().addProtocol(msg);
+	try
+	{
+		Trace T("Evaluator::writePropertyErrorCatch");
+		T << "Start " << std::endl;
+		QScriptContextInfo sci(ctx->parentContext());
+		QString msg = QString("Ошибка присвоения значения переменной %1 - только для чтения(строка: %2 символ: %3)")
+						.arg(ctx->callee().property("prototype").property("name").toString())
+						.arg(sci.lineNumber())
+						.arg(sci.columnNumber());
+		LOGSMODEL::Instance().addProtocol(msg);
+	}
+	CATCH_EXCEPTION("Evaluator::writePropertyErrorCatch()");
 	return QScriptValue();
 }
 
@@ -985,8 +1157,9 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else
 			{
-				ITCObject::Instance().getAutoExecThread().getEvaluator()->setVarValue(name,sc_val.toVariant());
-				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+				QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
+				ITCObject::Instance().getAutoExecThread().getEvaluator()->setVarValue(name, tmp_val);
+				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 			}
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1005,16 +1178,22 @@ void Evaluator::findAndSetVar(QScriptContext* ctx, const QString& name, QScriptV
 {
 	try
 	{
+		Trace T("Evaluator::findAndSetVar");
+		T << "check name " << std::endl;
 		if(name.isEmpty())
 			return;
-
+		T << "find variable " << std::endl;
 		if(!ctx->activationObject().property(name).isValid())
 		{
+			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			(parent_ctx) ? findAndSetVar(parent_ctx, name, val) : ctx->thisObject().setProperty(name, val);
 		}
 		else
+		{
+			T << "found variable" << std::endl;
 			ctx->activationObject().setProperty(name, val);
+		}
 	}
 	CATCH_EXCEPTION("Evaluator::findAndSetVar()");
 }
@@ -1023,15 +1202,21 @@ QScriptValue Evaluator::findVar(QScriptContext* ctx, const QString& name)
 {
 	try
 	{
+		Trace T("Evaluator::findVar");
+		T << "check name " << std::endl;
 		QScriptValue tmp_val = ctx->activationObject().property(name);
-	
+		T << "check variable " << std::endl;
 		if(!tmp_val.isValid())
 		{
+			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			return (parent_ctx) ? findVar(parent_ctx, name) : ctx->thisObject();
 		}
 		else
+		{
+			T << "found variable" << std::endl;
 			return  tmp_val;
+		}
 	}
 	CATCH_EXCEPTION("Evaluator::findVar()");
 	return QScriptValue();
@@ -1043,13 +1228,16 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 	{
 		short n = ctx->argumentCount();
 
-		if(n != 2)
+		if((n < 2) || (n > 4))
 		{
-			errorToProtocol(n, 2, "ВЫБРАТЬ");
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВЫБРАТЬ: неверное количество входных параметров(%1 вместо 2 или 4(с таймером ожидания и значением по умолчанию)").arg(n));
 			return 1;  
 		}        
 		QString text = ctx->argument(0).toString();
 		QVariantList vals = ctx->argument(1).toVariant().toList();
+		int wait_time = (n > 2) ? ctx->argument(2).toInt32() : -1;
+		int default_val = (n > 2) ? ctx->argument(3).toInt32() : 0;
+		
 		QStringList str_vals;
 
 		for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
@@ -1066,7 +1254,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals));
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
 		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind = ITCObject::Instance().readRes().toInt();
@@ -1137,10 +1325,15 @@ void Evaluator::evaluateDirective()
 {
 	try
 	{
+		Trace T("Evaluator::evaluateDirective");
+		T << "check name " << std::endl;
 		QString program = ITCObject::Instance().readExecStr();
+		T << "start evaluate directive" << std::endl;
 		dial_engine->evaluate(program);
+		T << "finish evaluate directive" << std::endl;
 		if(dial_engine->hasUncaughtException())
 		{
+			T << "evaluate directive error" << std::endl;
 			QScriptValue exp = dial_engine->uncaughtException();
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка при выполнении оператора: %1 - %2")
 				.arg(program)
@@ -1211,6 +1404,8 @@ void Evaluator::errorToProtocol(int params_count, int need_params, QString name)
 
 QVariant Evaluator::getParam(Evaluator::PARAMS param)
 {
+	Trace T("Evaluator::getParam");
+	T << "get param " << param << std::endl;
 	switch(param)
 	{
 		case DEBUG :			return debug;
@@ -1225,6 +1420,9 @@ QVariant Evaluator::getParam(Evaluator::PARAMS param)
 
 void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 {
+	
+	Trace T("Evaluator::setParam");
+	T << "set param " << (int)param << " " << instruments::QVariantToString(val, false).toStdString() << std::endl;
 	switch(param)
 	{
 		case DEBUG :			debug = val.toBool();			 break;
@@ -1252,13 +1450,30 @@ void Evaluator::abortAll()
 {
 	try
 	{
+		Trace T("Evaluator::abortAll");
+		T << "check is alternative" << std::endl;
 		if(from_alternative)
 			ITCObject::Instance().getAutoExecThread().stopEvaluateAlt();//Функция потока
-
+		T << "check engine is alive" << std::endl;
 		if(engine)
 			stopEvaluate();
+		T << "abort" << std::endl;
 		dial_engine->abortEvaluation();
 		dial_engine->clearExceptions();
 	}
 	CATCH_EXCEPTION("Evaluator::abortAll()");
 }
+
+void Evaluator::npkError(int code, QString msg)
+{
+	if(!engine)
+		dial_engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+	else
+	{
+		if(engine->isEvaluating())
+			ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::NPK_ERROR, QVariantList() << true << msg << false);
+		else
+			engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+	}
+}
+

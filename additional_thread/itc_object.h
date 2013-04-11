@@ -397,11 +397,6 @@ public:
 	 */
 	bool connectSrv(ServerController::Servers srv_num);
 	/**
-	 *	\brief Присоединение обработчиков сигналов сервера
-	 *	\param srv_num - номер сервера
-	 */
-	void signalsSrv(ServerController::Servers srv_num);
-	/**
 	 *	\brief Запись в переменную кода исполняемого напрямую
 	 *	Используется для исполнения в другом(не графическом) потоке
 	 *	\param exeStr - код для исполнения
@@ -433,6 +428,7 @@ public:
 	 *	\param fileName - имя файла
 	 */
 	void evalFile(QString fileName);
+	QString getTime(bool shorten = false);
 private:
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
@@ -475,6 +471,7 @@ private:
 	///Общий список устройств
 	QVariantList all_modules;
 public slots:
+	QVariant execCommand(QString str);
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
 	 *
@@ -535,6 +532,7 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
+	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту
 	*	\param ret_code - результат выбора пользователя
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
@@ -579,7 +577,7 @@ signals:
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке
 	*/
-	void serverError(const QString& error);
+	void serverError(const QString& error, bool hide_btn);
 	/**
 	*	\brief Сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим
 	*	\param text - информация о вводимом параметре
@@ -597,7 +595,7 @@ signals:
 	*	\param text - описание
 	*	\param vals - список значений
 	*/
-	void chooseValue(const QString& text, const QStringList& vals);
+	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 };
 
 

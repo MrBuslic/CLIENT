@@ -14,6 +14,7 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 	ui.setUpDialog(options);
 	
 	connect(&ITCObject::Instance(),	 SIGNAL(changemode(int)), this, SLOT(changeMode(int)));
+	connect(&ITCObject::Instance(),  SIGNAL(updateSrvParams()), this, SLOT(returnSrvSettings()));
 	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 	
 	if(!QFile::exists(options->path_settings_fname))
@@ -95,6 +96,13 @@ void ConfigDialog::toPage(int page_ind)
 	ui.goToPage(static_cast<confdlg_ui::pages>(page_ind));
 }
 
+void ConfigDialog::returnSrvSettings()
+{
+	block_testing = false;
+	initTest();
+	block_testing = true;
+}
+
 void ConfigDialog::initTest()
 {
 	try
@@ -137,19 +145,8 @@ void ConfigDialog::emergency_btn_pressed()
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
 			emit closeUserDialogs();
 
-		while(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-		{
-			Sleep(10);
-			QCoreApplication::processEvents();
-		}
-		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
-		ITCObject::Instance().evalProgram("ОТКЛ_ИБП()");
-		while(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-		{
-			Sleep(10);
-			QCoreApplication::processEvents();
-		}
-		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+		ITCObject::Instance().execCommand("ОТКЛ_ИБП()");
+
 		em_btn->setEnabled(true);
 		em_btn->setIcon(QIcon(":images/emergency_pop.png"));
 	}
@@ -199,4 +196,21 @@ void ConfigDialog::blockPages(bool blocked)
 	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(2));
 	ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, block_flags.at(1));
 	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(0));
+}
+
+void ConfigDialog::makeConnectsToRemoteController(QObject* rem_ctrl)
+{
+	QWidget* auto_page_widg = ui.getPageWidget(confdlg_ui::AUTO_PAGE);
+	//QWidget* options_page_widg = ui.getPageWidget(confdlg_ui::OPTIONS_PAGE);
+
+	//connect(rem_ctrl, SIGNAL(remoteState(QString& stateStr, int& res)), ???, SLOT());
+	//connect(rem_ctrl,  SIGNAL(remoteResetState(int& res)), ???, SLOT());
+	connect(rem_ctrl, SIGNAL(remoteShowMsg(QString, QStringList, int&, int&)), auto_page_widg, SLOT(remoteShowMsg(QString, QStringList, int&, int&)));
+	connect(rem_ctrl, SIGNAL(remoteAddProcess(QString, int, int&)), auto_page_widg, SLOT(remoteAddProcess(QString, int, int&)));
+	connect(rem_ctrl, SIGNAL(remoteStartExec(int&)), auto_page_widg, SLOT(remoteStartExec(int&)));
+	connect(rem_ctrl, SIGNAL(remotePauseExec(int&)), auto_page_widg, SLOT(remotePauseExec(int&)));
+	connect(rem_ctrl, SIGNAL(remoteContinueExec(int&)), auto_page_widg, SLOT(remoteContinueExec(int&)));
+	connect(rem_ctrl, SIGNAL(remoteStopExec(int&)), auto_page_widg, SLOT(remoteStopExec(int&)));
+	//connect(rem_ctrl, SIGNAL(remoteLoadPoCBK(QString, QString, QString, int&)), options_page_widg, SLOT());
+	//connect(rem_ctrl, SIGNAL(remoteComparePoCBK(QString, QString, QString, int&)), auto_page_widg, SLOT());
 }

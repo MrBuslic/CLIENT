@@ -139,6 +139,7 @@ namespace instruments{
 	*	\return Данные в формате скрипта
 	*/
 	QScriptValue QVariantToScriptValue(QVariant val, QScriptEngine* eng);
+	QVariant QScriptValueToVariant(QScriptValue val, QScriptEngine* eng);
 	/**
 	*	\brief Перевод значения в формате скрипта в строку
 	*	\param val - данные

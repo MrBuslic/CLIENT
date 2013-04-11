@@ -9,7 +9,6 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
-
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -152,16 +151,17 @@ public:
 	*/
 	void evaluate();
 	/**	
-	*	\brief Останавливает процесс исполнения
-	*/
-	void stopEvaluate();
-	/**	
 	*	\brief Останавливает все процессы исполнения
 	*/
 	void abortAll();
 	///Контроллер доступа к функциям серверов
 	ServerController* srv_controller;
 public slots:
+	/**	
+	*	\brief Останавливает процесс исполнения
+	*/
+	void stopEvaluate();
+	void npkError(int code, QString msg);
 	/**
 	*	\brief Выставление флага игнорирования исключения
 	*	Используется для пропуска исключений, специально генерируемых для корректного завершения работы МИИП
@@ -430,6 +430,7 @@ public:
 	*	\param parent - родительский объект
 	*/
 	AutoExecThread(QObject* parent = 0);
+	~AutoExecThread();
 	/**	
 	*	Список действий при альтернативном выборе:
 	*	RESUME - продолжить исполнение
@@ -447,7 +448,7 @@ public:
 	*	RETURN_PARAMS - параметры директивы после её исполнения(ради возвращаемых параметров)
 	*	LAST_IND_NAME - имя запрашиваемого индикатора(счетчика наработки)
 	*/
-	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME};
+	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME, NPK_ERROR};
 	/**
 	*	Режимы работы:
 	*	NORMAL - обычный режим исполнения директив
@@ -465,12 +466,7 @@ public:
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
 	 */
-	void setMode(exe_mode md);
-	/**
-	 *	\brief Возврат режима работы потока
-	 *	\return Режим работы
-	 */
-	int getMode();
+	void addMode(exe_mode md);
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -514,6 +510,7 @@ public:
 	*	\return Значение параметра
 	*/
 	QVariant getParam(exec_params param);
+	void savePreviousExecMode();
 public slots:
 	/**
 	*	\brief Продолжить выполнение процесса управления
@@ -542,10 +539,8 @@ signals:
 	*/
 	void returnToPrevious();
 private:
-	/**
-	 *	\brief Перевод потока в режим ожидания событий
-	 */
-	void startEventLoop();
+	QVariantList npk_err;
+	QList<exe_mode> exec_queue;
 	///Последняя временная метка с сервера
 	QString srv_time;
 	///Имя последнего запрашиваемого своства сервера
@@ -566,14 +561,10 @@ private:
 	const ClientOptions* op;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
-	///Режим исполнения
-	exe_mode mode;
 	///Предыдущий режим исполнения
 	ExecParams::threadMode mode_before_dialog;
 	 ///Флаг продолжения работы потока(true - продолжить работу, false - завершить поток)
 	bool execute;
-	///Флаг перехода в режим ожидания
-	bool event_flag;
 };
 
 #endif
