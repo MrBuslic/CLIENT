@@ -38,7 +38,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)),	  this,				SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(processExecuting(QString)),			  this,				SLOT(currentExecProcess(QString)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(returnToPrevious()),					  this,				SLOT(returnToPreviousEP()));
-	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, bool)),			  this,				SLOT(serverError(QString, bool)));
+	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, int)),			  this,				SLOT(serverError(QString, int)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
 }
@@ -576,13 +576,14 @@ void AutoPage::updateTree()
 	ui.load_logs_auto();
 }
 
-void AutoPage::serverError(const QString& error, bool hide_btn)
+void AutoPage::serverError(const QString& error, int btns)
 {
 	try
 	{
 		update_timer->stop();
-		ui.serverErrorDialogInAutoMode(error, hide_btn);
-		update_timer->start();
+		ui.serverErrorDialogInAutoMode(error, btns);
+		if(btns == DataStructure::ALL)
+			update_timer->start();
 	}
 	CATCH_EXCEPTION("AutoPage::serverError()");
 }

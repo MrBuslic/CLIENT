@@ -76,7 +76,7 @@ public:
 	*	DIRECTIVE_SIGNAL - флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	*	STOP_EVALUATE - флаг отмены исполнения ИКФ
 	*/
-	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE};
+	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE, NPK_ERROR};
 	/**
 	 *	\brief Выдает набор именных временных интервалов
 	 *	\return Набор именных временных интервалов
@@ -156,6 +156,8 @@ public:
 	void abortAll();
 	///Контроллер доступа к функциям серверов
 	ServerController* srv_controller;
+	///Синхронизация загрузки и выгрузки директив
+	QMutex mutex;
 public slots:
 	/**	
 	*	\brief Останавливает процесс исполнения
@@ -195,6 +197,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type);
 	///Флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	bool directiveSignal;
@@ -448,7 +451,7 @@ public:
 	*	RETURN_PARAMS - параметры директивы после её исполнения(ради возвращаемых параметров)
 	*	LAST_IND_NAME - имя запрашиваемого индикатора(счетчика наработки)
 	*/
-	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME, NPK_ERROR};
+	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME};
 	/**
 	*	Режимы работы:
 	*	NORMAL - обычный режим исполнения директив
@@ -529,6 +532,7 @@ public slots:
 	*/
 	void toDM();
 signals:
+	void stopDialogExec();
 	/**
 	*	\brief Сигнал о начале исполнения процесса
 	*	\param process_name - имя процесса
@@ -539,7 +543,6 @@ signals:
 	*/
 	void returnToPrevious();
 private:
-	QVariantList npk_err;
 	QList<exe_mode> exec_queue;
 	///Последняя временная метка с сервера
 	QString srv_time;

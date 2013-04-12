@@ -599,7 +599,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString startTi
 	CATCH_EXCEPTION("AutoPage_ui::addProtocolToTree()");
 }
 
-void AutoPage_ui::serverErrorDialogInAutoMode(QString error, bool hide_btn)
+void AutoPage_ui::serverErrorDialogInAutoMode(QString error, int btns)
 {
 	try
 	{
@@ -619,14 +619,17 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error, bool hide_btn)
 		text_br->setFixedHeight(100);
 		text_br->setText(error);
 		v_layout->addWidget(text_br);
-
-		QHBoxLayout* h_layout = new QHBoxLayout;
 		
-		h_layout->addWidget(to_dm_but);
-		h_layout->addWidget(abort_but);
-		if(!hide_btn)
+		QHBoxLayout* h_layout = new QHBoxLayout;
+		typedef DataStructure DS;
+		if(btns & DS::DIALOG_BTN)
+			h_layout->addWidget(to_dm_but);
+		if(btns & DS::STOP_BTN)
+			h_layout->addWidget(abort_but);
+		if(btns & DS::RESTART_BTN)
 			v_layout->addWidget(repeat_but);
-		v_layout->addWidget(resume_but);
+		if(btns & DS::RESUME_BTN)
+			v_layout->addWidget(resume_but);
 		v_layout->addLayout(h_layout);
 
 		QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog, SLOT(accept()));
@@ -636,7 +639,7 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error, bool hide_btn)
 
 		QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
 		QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
-		QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluate()));
+		QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluateAlt()));
 		QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
 
 		controlDialog->exec();

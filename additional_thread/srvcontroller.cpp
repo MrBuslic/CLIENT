@@ -130,6 +130,8 @@ bool ServerController::IsSrvAlive(Servers srv_num, QString con_str, bool& is_new
 		cur_srv->setControl(con_str);
 		is_alive = !cur_srv->dynamicCall("is_alive()", QVariant()).isNull();
 	}
+	if(is_alive)
+		ask_code = QDialog::Accepted;
 	//////////////////////////////////////////////////////////////////
 	return is_alive;
 }
@@ -294,9 +296,12 @@ bool ServerController::connect_to_servers()
 
 		if(!connect_mon())
 			return false;
+		
 		LOGSMODEL::Instance().statusChangeToFile(getTimeMark());
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+		if(!mon->isNull())
+			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 
+		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение ко первому серверу..."));
 		connect_srv(SRV1);
 
 		if(ask_code == QDialog::Rejected)
@@ -336,7 +341,7 @@ bool ServerController::connect_to_servers()
 						
 			if(!LOGSMODEL::Instance().isConsoleMode())
 			{	
-				slot_obj->connectToServers(srv.get());
+				//slot_obj->connectToServers(srv.get());
 				//Передача IP клиента серверу для репликации БД
 				srv->add_client_IP(LOGSMODEL::Instance().getDBAddress());
 				connect(srv.get(), SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
@@ -347,7 +352,6 @@ bool ServerController::connect_to_servers()
 			}
 			else
 				connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
 
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
 			if(!srv->connect_to_monitor())
@@ -372,7 +376,7 @@ bool ServerController::connect_to_servers()
 					
 		if(!srv->isNull() && !srv2->isNull())
 		{
-			slot_obj->connectToServers(srv2.get());
+			//slot_obj->connectToServers(srv2.get());
 			//instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
 
 			connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);

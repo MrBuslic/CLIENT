@@ -34,7 +34,6 @@ QVariant AutoExecThread::getParam(exec_params param)
 		case REMOTE_ENGINE :	return remote_engine;
 		case RETURN_PARAMS :	return ret_vals;
 		case LAST_IND_NAME :	return last_ind_name;
-		case NPK_ERROR :        return npk_err;
 		default :				return QVariant();
 	}
 }
@@ -51,7 +50,6 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 		case REMOTE_ENGINE:     remote_engine = val.toBool();		 break;
 		case RETURN_PARAMS :	ret_vals = val.toList();			 break;
 		case LAST_IND_NAME :	last_ind_name = val.toString();		 break;
-		case NPK_ERROR :        npk_err = val.toList();              break;
 	}
 }
 
@@ -285,7 +283,9 @@ void Evaluator::evaluate()
 		Trace T("Evaluator::evaluate");
 		T << "Start " << std::endl;
 		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+		{
 			evaluateDirective();
+		}
 		else
 		{
 			T << "evaluate in AM " << std::endl;
@@ -302,7 +302,9 @@ void Evaluator::evaluate()
 			}
 			stopped = false;
 			evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
+
 			(ITCObject::Instance().getCurrentThreadMode() == ExecParams::AM) ? emit execFinishAM(stopped) : emit finishEditorExec();
+
 			if(!debug)
 				local_engine.abortEvaluation();
 			else
@@ -322,7 +324,10 @@ void Evaluator::disableExceptionMsg()
 void AutoExecThread::resume()
 {
 	cur_alt = RESUME;
-	atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+	if(!ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
+		SetEvent(ITCObject::Instance().npkWaitUser);
+	else
+		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
 }
 
 void AutoExecThread::restartLC()
@@ -338,6 +343,9 @@ void Evaluator::stopEvaluate()
 		Trace T("Evaluator::stopEvaluate");
 		T << "Start " << std::endl;
 		stopped = true;
+		if(!engine)
+			return;
+
 		engine->clearExceptions();
 		T << "after clear " << std::endl;
 		if(engine->isEvaluating())
@@ -353,7 +361,10 @@ void AutoExecThread::stopEvaluateAlt()
 	try
 	{
 		cur_alt = STOP;
-		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+		if(!ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
+			SetEvent(ITCObject::Instance().npkWaitUser);
+		else
+			atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
 	}
 	CATCH_EXCEPTION("AutoExecThread::stopEvaluateAlt()");
 }
@@ -435,6 +446,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setGuiFlag(true);
 			ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
+			ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
 			ITCObject::Instance().evalProgram(QString("%1(%2);\n").arg(name).arg(showValuesStr));
 			T << "start wait exec in another thread" << std::endl;
 			while(ITCObject::Instance().getGuiFlag())
@@ -454,12 +466,6 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			T << "read res and return it" << std::endl;
 			QVariant res = ITCObject::Instance().readRes();
-			QVariantList npk_val = aet.getParam(AutoExecThread::NPK_ERROR).toList();
-			if(npk_val.count() == 3)
-			{
-				eng->evaluate(QString("ALT(\"%1\", false)").arg(npk_val[1].toString()));
-				npk_val.clear();
-			}
 			
 			return res.toInt();
 		}
@@ -488,7 +494,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				
 				T << "start exec directive " << head.toStdString() <<  " " << instruments::variantListToString(values).toStdString() <<std::endl;
 				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
-
+				//QVariant res = obj->dynamicCall("SetNPKError(int, QString)", QVariantList() << 0 << "TEST NPK!"); //для тестов
 				T << "finish exec directive" << std::endl;
 
 				instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(showValuesStr), res);
@@ -504,7 +510,22 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 					aet.setParam(AutoExecThread::RETURN_PARAMS, values);
 				T << "write res and return" << std::endl;
 				ITCObject::Instance().writeRes(res);
-
+				
+				
+				if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() || (ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM))
+				{
+					aet.getEvaluator()->mutex.lock();
+					QVariantList npk_val = ITCObject::Instance().getEvalParam(Evaluator::NPK_ERROR).toList();
+					aet.getEvaluator()->mutex.unlock();
+					if(npk_val.count() == 3)
+					{
+						typedef DataStructure DS;
+						int btns = DS::RESUME_BTN | DS::STOP_BTN;// | DS::DIALOG_BTN;
+						eng->evaluate(QString("ALT(\"%1\", %2)").arg(npk_val[1].toString()).arg(btns));
+						npk_val.clear();
+					}
+				}
+				
 				return res.toInt();
 			}
 		}
@@ -670,7 +691,6 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 		Trace T("Evaluator::alternative");
 		T << "Start " << std::endl;
 		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
-
 		aet.setParam(AutoExecThread::SERVER_ERROR, true);
 	
 		if(LOGSMODEL::Instance().isConsoleMode())
@@ -684,9 +704,12 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 		//Вызов окна выбора альтернативы продолжения выполнения директивы
 		T << "emit show window " << std::endl;
 		QString msg = ctx->argumentCount() ?  ctx->argument(0).toString() : "Ошибка оператора: " + tmp_lc;
-		bool hide_btn = (ctx->argumentCount() >= 2) ? ctx->argument(1).toBool() : false;
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(bool, hide_btn));
+
+		int btns = (ctx->argumentCount() >= 2) ? ctx->argument(1).toNumber() : DataStructure::ALL;
+
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(int, btns));
 		ITCObject::Instance().setEvalParam(Evaluator::FROM_ALTERNATIVE, true);
+		 
 		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
 		{
 			T << "start wait user " << std::endl;
@@ -852,8 +875,8 @@ QScriptValue Evaluator::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 		if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool())
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::DirectConnection, Q_ARG(bool,true));
-		
-		ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
+		else
+			ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
 		
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, ExecParams::DM));
@@ -1339,9 +1362,10 @@ void Evaluator::evaluateDirective()
 				.arg(program)
 				.arg(exp.property(QLatin1String("message")).toString()));
 		}
-																					
+		mutex.lock();																			
 		if(directiveSignal)
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "execFinishDM");
+		mutex.unlock();
 	}
 	CATCH_EXCEPTION("Evaluator::evaluateDirective()");
 }
@@ -1414,6 +1438,7 @@ QVariant Evaluator::getParam(Evaluator::PARAMS param)
 		case DIRECTIVE_SIGNAL : return directiveSignal;
 		case FROM_ALTERNATIVE : return from_alternative;
 		case STOP_EVALUATE	:	return stopped;
+		case NPK_ERROR :        return npk_err;
 		default :				return QVariant();
 	}
 }
@@ -1431,6 +1456,7 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 		case DIRECTIVE_SIGNAL : directiveSignal = val.toBool();  break;
 		case FROM_ALTERNATIVE : from_alternative = val.toBool(); break;
 		case STOP_EVALUATE :	stopped = val.toBool();			 break;
+		case NPK_ERROR :        npk_err = val.toList();			 break;
 	}
 }
 
@@ -1466,13 +1492,52 @@ void Evaluator::abortAll()
 
 void Evaluator::npkError(int code, QString msg)
 {
-	if(!engine)
-		dial_engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+	mutex.lock();
+	npk_err = QVariantList() << true << msg << false;
+	if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+		directiveSignal = false;
+	mutex.unlock();
+
+	typedef DataStructure DS;
+	int btns = DS::RESUME_BTN | DS::STOP_BTN;
+
+	AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+	if(!debug && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
+	{
+		aet.setParam(AutoExecThread::SERVER_ERROR, true);
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(int, btns));
+		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
+		{
+			WaitForSingleObject(ITCObject::Instance().npkWaitUser, INFINITE);
+			ResetEvent(ITCObject::Instance().npkWaitUser);
+			switch(aet.getParam(AutoExecThread::ALTERNATIVE).toInt())
+			{
+				case AutoExecThread::RESUME :
+				{
+					aet.setParam(AutoExecThread::SERVER_ERROR, false);
+					if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+						QMetaObject::invokeMethod(&ITCObject::Instance(), "execFinishDM");
+				}
+				break;
+				case AutoExecThread::STOP : 
+				{	
+					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
+					aet.setParam(AutoExecThread::SERVER_ERROR, false);
+					if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+						QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "stopDialogExec");
+				}
+				break;
+			}
+		}
+	}
 	else
 	{
-		if(engine->isEvaluating())
-			ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::NPK_ERROR, QVariantList() << true << msg << false);
-		else
-			engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+		btns |= DS::DIALOG_BTN;
+		/*if(!engine && !engine->isEvaluating()) 
+			engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
+		else*/
+		if(!engine || !engine->isEvaluating())
+			dial_engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
 	}
+	
 }
