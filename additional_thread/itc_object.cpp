@@ -233,11 +233,6 @@ bool DataStructure::connectSrv(ServerController::Servers srv_num)
 	return a_th.getEvaluator()->srv_controller->connect_srv(srv_num);
 }
 
-void DataStructure::signalsSrv(ServerController::Servers srv_num)
-{
-	a_th.getEvaluator()->srv_controller->signals_srv(srv_num);
-}
-
 void DataStructure::writeExecStr(QString exeStr)
 {
 	mutex.lock();
@@ -340,7 +335,6 @@ void slotObject::queryOption(QString msg, int& flag)
 void slotObject::server_reconnect(ServerController::Servers srv_num)
 {
 	ITCObject::Instance().connectSrv(srv_num);
-	ITCObject::Instance().signalsSrv(srv_num);
 }
 
 void slotObject::connectToServers(QObject* srv)

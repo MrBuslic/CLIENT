@@ -819,13 +819,14 @@ void Logs_Model::setOptions(ClientOptions* options)
 	try
 	{
 		op = options;
-
+		
+		makeOutPutFiles();
 		journalModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		journalModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		protocolsModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		protocolsModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 
-		makeOutPutFiles();
+		
 		col_name = op->get(ClientOptions::DB_COL_NAME).toString();
 		pj_col_name = op->get(ClientOptions::PJ_COL_NAME).toString();
 		updateLogOptions();

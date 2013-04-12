@@ -81,18 +81,19 @@ void DialogPage::executionCommand(const CCommand& command)
 {
 	try
 	{
+		Trace T("DialogPage::executionCommand");
 		exe_timer->stop();
 		update_timer->stop();
-		QStringList param_type_list;
 		alone_command = (command.com != NULL);
 		CCommand prc  = (alone_command) ? command : commandQueue.at(ec_ind);
 		if(!alone_command)
 			ui.changeCommandstatus(ec_ind, "Выполняется", prc.time_delay);
 
-		QString program = QString("%1(%2);\n").arg(prc.com->name).arg(prc.show_values.join(","));
-		
+		QString program = QString("%1(%2);\n").arg(prc.com->name).arg(prc.show_values.isEmpty() ? "" : prc.show_values.join(","));
+		T << "program =  " << program.toStdString() << std::endl;
 		if(from_am)
 		{
+			T << "from am" << std::endl;
 			ITCObject::Instance().writeExecStr(program);
 			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
 		}

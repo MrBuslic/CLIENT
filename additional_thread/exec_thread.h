@@ -9,7 +9,6 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
-
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -162,7 +161,7 @@ public slots:
 	*	\brief Останавливает процесс исполнения
 	*/
 	void stopEvaluate();
-	void npkError(int code);
+	void npkError(int code, QString msg);
 	/**
 	*	\brief Выставление флага игнорирования исключения
 	*	Используется для пропуска исключений, специально генерируемых для корректного завершения работы МИИП
@@ -449,7 +448,7 @@ public:
 	*	RETURN_PARAMS - параметры директивы после её исполнения(ради возвращаемых параметров)
 	*	LAST_IND_NAME - имя запрашиваемого индикатора(счетчика наработки)
 	*/
-	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME};
+	enum exec_params {SERVER_ERROR = 0, LAST_COMMAND, ALTERNATIVE, REMOTE_ENGINE, RETURN_PARAMS, LAST_IND_NAME, NPK_ERROR};
 	/**
 	*	Режимы работы:
 	*	NORMAL - обычный режим исполнения директив
@@ -540,6 +539,7 @@ signals:
 	*/
 	void returnToPrevious();
 private:
+	QVariantList npk_err;
 	QList<exe_mode> exec_queue;
 	///Последняя временная метка с сервера
 	QString srv_time;

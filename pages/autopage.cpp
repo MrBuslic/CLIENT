@@ -6,7 +6,7 @@
 
 AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0) /*, mca_controller(this)*/
+	confirm_msg(true), increment(0), needClearAfterExec(false) /*, mca_controller(this)*/
 {
 	proc_start_date_time = "";
 	ui.setUpDialog(options);
@@ -38,7 +38,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)),	  this,				SLOT(finishComExec(bool)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(processExecuting(QString)),			  this,				SLOT(currentExecProcess(QString)));
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(returnToPrevious()),					  this,				SLOT(returnToPreviousEP()));
-	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString)),				  this,				SLOT(serverError(QString)));
+	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, bool)),			  this,				SLOT(serverError(QString, bool)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
 }
@@ -576,12 +576,12 @@ void AutoPage::updateTree()
 	ui.load_logs_auto();
 }
 
-void AutoPage::serverError(const QString& error)
+void AutoPage::serverError(const QString& error, bool hide_btn)
 {
 	try
 	{
 		update_timer->stop();
-		ui.serverErrorDialogInAutoMode(error);
+		ui.serverErrorDialogInAutoMode(error, hide_btn);
 		update_timer->start();
 	}
 	CATCH_EXCEPTION("AutoPage::serverError()");

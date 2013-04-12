@@ -599,7 +599,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString startTi
 	CATCH_EXCEPTION("AutoPage_ui::addProtocolToTree()");
 }
 
-void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
+void AutoPage_ui::serverErrorDialogInAutoMode(QString error, bool hide_btn)
 {
 	try
 	{
@@ -621,10 +621,11 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error)
 		v_layout->addWidget(text_br);
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
-	
+		
 		h_layout->addWidget(to_dm_but);
 		h_layout->addWidget(abort_but);
-		v_layout->addWidget(repeat_but);
+		if(!hide_btn)
+			v_layout->addWidget(repeat_but);
 		v_layout->addWidget(resume_but);
 		v_layout->addLayout(h_layout);
 

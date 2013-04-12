@@ -292,6 +292,9 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 
 			QString str_val = show_values[i];
 			//str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
+			if((param_type == "строка") && !QRegExp("^\".*\"$").exactMatch(str_val))
+				str_val = QString("\"%1\"").arg(str_val);
+
 			param_model->setItem(i, 0, tmpParamName);
 			param_model->setItem(i, 1, tmpParamType);
 			param_model->setItem(i, 2, new QStandardItem(str_val));

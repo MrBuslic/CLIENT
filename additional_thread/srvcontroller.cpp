@@ -89,6 +89,7 @@ bool ServerController::connect_srv(Servers srv_num)
 				cur_srv->setControl(con_str);
 		#endif
 		bool tmp = false;
+		signals_srv(srv_num);
 		return IsSrvAlive(srv_num, con_str, tmp);
 	}
 	CATCH_EXCEPTION("ServerController::connect_srv()");
@@ -186,7 +187,7 @@ void ServerController::signals_srv(Servers srv_num)
 	
 		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
-		connect(srv_obj, SIGNAL(NPKError(int)),								  this,			  SIGNAL(NPKError()), Qt::DirectConnection);
+		connect(srv_obj, SIGNAL(NPKError(int, QString)),					  this,			  SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
 		instruments::makeConnectsToServer(srv_obj, &ITCObject::Instance());
 	}
 	CATCH_EXCEPTION("ServerController::signals_srv()");
@@ -291,6 +292,11 @@ bool ServerController::connect_to_servers()
 	{
 		ask_code=-1;
 
+		if(!connect_mon())
+			return false;
+		LOGSMODEL::Instance().statusChangeToFile(getTimeMark());
+		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+
 		connect_srv(SRV1);
 
 		if(ask_code == QDialog::Rejected)
@@ -321,7 +327,7 @@ bool ServerController::connect_to_servers()
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
 			connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 						
-			instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
+			//instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
 			QString tmp_time = "";
 			mon->timeStamp(tmp_time);
 			LOGSMODEL::Instance().statusChangeToFile(tmp_time);
@@ -342,11 +348,6 @@ bool ServerController::connect_to_servers()
 			else
 				connect(srv.get(), SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к монитору..."));
-
-			if(!connect_mon())
-				return false;
-
-			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к монитору
 			if(!srv->connect_to_monitor())
@@ -372,7 +373,7 @@ bool ServerController::connect_to_servers()
 		if(!srv->isNull() && !srv2->isNull())
 		{
 			slot_obj->connectToServers(srv2.get());
-			instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
+			//instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
 
 			connect(srv2.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 	
@@ -469,7 +470,6 @@ QString ServerController::getSrvConnectStr(Servers srv_num)
 										.arg((srv_num == SRV1)? "{b50a71db-c4a7-4551-8d14-49983566afee}" : "{3158df8d-954e-407f-a6ab-ae135f387102}");
 
 }
-
 
 
 

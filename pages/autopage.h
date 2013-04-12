@@ -163,7 +163,7 @@ public slots:
 	*	Выдает меню со списком альтернатив.
 	*	\param error - сообщение об ошибке
 	*/
-	void serverError(const QString& error);
+	void serverError(const QString& error, bool hide_btn);
 	/**
 	*	\brief Создает объект процесса и добавляет его в очередь процессов
 	*	\param name - сокращенное имя ИОКа(без расширения)

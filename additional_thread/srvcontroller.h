@@ -105,7 +105,7 @@ private:
 	///Документация на сервер 2
 	QString srv2_doc;
 signals:
-	void NPKError(int code);
+	void NPKError(int code, QString msg);
 public slots:
 	void stopWorking();
 	/**

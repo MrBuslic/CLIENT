@@ -24,6 +24,8 @@ int main(int argc, char *argv[])
 		if(!crash_dir.exists())
 			crash_dir.mkpath(crash_dir_path);
 
+		Beep(100, 1000);
+
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		Trace::SetOutputStream(code_logging);
 		//Trace::SetOutputLevel(Trace::MSG_CRITICAL);
@@ -31,7 +33,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		QMessageBox::critical(0, "", "");
+		//QMessageBox::critical(0, "", "");
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);

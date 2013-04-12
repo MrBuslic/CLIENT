@@ -397,11 +397,6 @@ public:
 	 */
 	bool connectSrv(ServerController::Servers srv_num);
 	/**
-	 *	\brief Присоединение обработчиков сигналов сервера
-	 *	\param srv_num - номер сервера
-	 */
-	void signalsSrv(ServerController::Servers srv_num);
-	/**
 	 *	\brief Запись в переменную кода исполняемого напрямую
 	 *	Используется для исполнения в другом(не графическом) потоке
 	 *	\param exeStr - код для исполнения
@@ -582,7 +577,7 @@ signals:
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке
 	*/
-	void serverError(const QString& error);
+	void serverError(const QString& error, bool hide_btn);
 	/**
 	*	\brief Сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим
 	*	\param text - информация о вводимом параметре

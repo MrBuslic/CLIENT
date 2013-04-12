@@ -212,7 +212,7 @@ public:
 	*		- Прекратить контроль (завершение исполнения ИКФ)
 	*	\param error - сообщение об ошибке
 	*/
-	void serverErrorDialogInAutoMode(QString error);
+	void serverErrorDialogInAutoMode(QString error, bool hide_btn);
 	/**
 	*	\brief Добавление протокола,последнего выполненого процесса, в список ИОК 
 	*	\param processPath - полное имя процесса

@@ -34,6 +34,7 @@ QVariant AutoExecThread::getParam(exec_params param)
 		case REMOTE_ENGINE :	return remote_engine;
 		case RETURN_PARAMS :	return ret_vals;
 		case LAST_IND_NAME :	return last_ind_name;
+		case NPK_ERROR :        return npk_err;
 		default :				return QVariant();
 	}
 }
@@ -50,6 +51,7 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 		case REMOTE_ENGINE:     remote_engine = val.toBool();		 break;
 		case RETURN_PARAMS :	ret_vals = val.toList();			 break;
 		case LAST_IND_NAME :	last_ind_name = val.toString();		 break;
+		case NPK_ERROR :        npk_err = val.toList();              break;
 	}
 }
 
@@ -62,7 +64,6 @@ void AutoExecThread::run()
 		::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-		LOGSMODEL::Instance().statusChangeToFile(atev->srv_controller->getTimeMark());
 
 		while(execute)
 		{
@@ -250,7 +251,7 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) :
 {
 	::CoInitialize(0);
 	srv_controller = new ServerController(op);
-	connect(srv_controller, SIGNAL(NPKError(int)), this, SLOT(npkError(int)));
+	connect(srv_controller, SIGNAL(NPKError(int, QString)), this, SLOT(npkError(int, QString)));
 
 	setServiceDirectives();
 	readIndicators();
@@ -453,6 +454,13 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			T << "read res and return it" << std::endl;
 			QVariant res = ITCObject::Instance().readRes();
+			QVariantList npk_val = aet.getParam(AutoExecThread::NPK_ERROR).toList();
+			if(npk_val.count() == 3)
+			{
+				eng->evaluate(QString("ALT(\"%1\", false)").arg(npk_val[1].toString()));
+				npk_val.clear();
+			}
+			
 			return res.toInt();
 		}
 		else
@@ -675,7 +683,9 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 		LOGSMODEL::Instance().addProtocol("Вызов автоматического обработчика ошибок.");
 		//Вызов окна выбора альтернативы продолжения выполнения директивы
 		T << "emit show window " << std::endl;
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
+		QString msg = ctx->argumentCount() ?  ctx->argument(0).toString() : "Ошибка оператора: " + tmp_lc;
+		bool hide_btn = (ctx->argumentCount() >= 2) ? ctx->argument(1).toBool() : false;
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(bool, hide_btn));
 		ITCObject::Instance().setEvalParam(Evaluator::FROM_ALTERNATIVE, true);
 		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
 		{
@@ -1454,8 +1464,15 @@ void Evaluator::abortAll()
 	CATCH_EXCEPTION("Evaluator::abortAll()");
 }
 
-void Evaluator::npkError(int code)
+void Evaluator::npkError(int code, QString msg)
 {
-	engine->evaluate("ALT()");
+	if(!engine)
+		dial_engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+	else
+	{
+		if(engine->isEvaluating())
+			ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::NPK_ERROR, QVariantList() << true << msg << false);
+		else
+			engine->evaluate(QString("ALT(\"%1\", true)").arg(msg));
+	}
 }
-
