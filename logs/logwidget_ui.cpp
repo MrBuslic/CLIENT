@@ -6,7 +6,8 @@
 #include "../MKPA_state.h"
 
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
-	: QListView(_parent), op(options), sourceModel(model), pause(false),  scrolling(true)
+	: QListView(_parent), op(options), sourceModel(model), pause(false),  scrolling(true), 
+	hide_model(true), tb(NULL)
 {
 	installEventFilter(this);
 
@@ -16,14 +17,22 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	setResizeMode(QListView::Adjust);
 	setToolTip("Окно сообщений.");
 
-	proxyModel = new MSortFilterProxyModel();
+	/*proxyModel = new MSortFilterProxyModel();
 	proxyModel->setDynamicSortFilter(true);
 	proxyModel->setFilterKeyColumn(0);
 	proxyModel->setSourceModel(sourceModel);
 
-	setModel(proxyModel);
+	setModel(proxyModel);*/
+	setModel(sourceModel);
 
-	connect(model, SIGNAL(modelReset()), this, SLOT(scrollList()));
+	connect(&updateTimer,  SIGNAL(timeout()), this, SLOT(scrollList()));
+	updateTimer.setInterval(250);
+	updateTimer.start();
+}
+
+LogView::~LogView()
+{
+	//delete proxyModel;
 }
 
 void LogView::setTabBar(QTabBar* tabBar)
@@ -39,13 +48,27 @@ void LogView::topLvlChange(bool toplvl)
 {
 	try
 	{
+		if(!tb)
+			return;
+
+		Trace T("LogView::topLvlChange");
+		T << "Start with " << toplvl << std::endl;
 		if(toplvl)
 		{
-			sourceModel->hide(false);
+			T << "window on top - show logs" << std::endl;
 			QMetaObject::invokeMethod(tb, "currentChanged", Q_ARG(int, tb->currentIndex()));
 		}
 		else if(tb->count())
-				sourceModel->hide(true);
+		{
+			T << "hide logs" << std::endl;
+			int index_in_tb = 0;
+			for(int i = 0, end = tb->count(); i <end; ++i)
+			{
+				if(windowTitle() == tb->tabText(i))
+					index_in_tb = i;
+			}
+			tb->setCurrentIndex(index_in_tb);
+		}
 	}
 	CATCH_EXCEPTION("LogView::topLvlChange()")
 }
@@ -63,10 +86,19 @@ void LogView::scrollList()
 {
 	try
 	{
-		if(pause || !scrolling)
-			return;
-	
-		scrollToBottom();
+		/*if(pause || !scrolling)
+			return;*/
+		if(!pause && !hide_model)
+		{
+			int rows = model()->rowCount();
+			if(scrolling)
+				scrollToBottom();
+		
+			/*if(rows < 50)
+				sourceModel->updateStrs();
+			else*/
+				viewport()->update();
+		}
 	}
 	CATCH_EXCEPTION("LogView::scrollList()")
 }
@@ -160,7 +192,13 @@ void LogView::saveLogs()
 
 void LogView::hideLogs(bool hide_logs)
 {
+	Trace T("LogView::hideLogs");
+	T << "Start with " << hide_logs << std::endl;
+	hide_model = hide_logs;
 	sourceModel->hide(hide_logs);
+	
+	if(!hide_logs)
+		sourceModel->resetUpdateTime();
 }
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
@@ -231,6 +269,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 			connect(tabBar, SIGNAL(currentChanged(int)), this, SLOT(changeLogsHide(int)));
 			log_lw->setTabBar(tabBar);
 			prot_lw->setTabBar(tabBar);
+			devices_dw->setTabBar(tabBar);
 		}
 		else
 			throw std::exception("Ошибка создания меню вкладок(журнал, протокол и статус устройств).");
@@ -264,7 +303,6 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 	}
 	CATCH_EXCEPTION("LogWindow::LogWindow()");
 }
-
 
 void LogWindow::ItemIsExpanded(const QModelIndex& index)
 {
@@ -326,12 +364,15 @@ void LogWindow::changeLogsHide(int tb_ind)
 {
 	try
 	{
+		Trace T("LogView::changeLogsHide");
+		T << "Start with " << tb_ind << std::endl;
 		tab_types curtab = tabs_names.key(tabBar->tabText(tb_ind));
 		bool need_block_tab = (tabBar->count() == 1);
 		switch(curtab)
 		{
 			case PROTOCOL :
 			{
+				T << "protocol " << std::endl;
 				prot_lw->hideLogs(false);
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				if(need_block_tab)
@@ -340,6 +381,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 			break;
 			case LOGS :
 			{
+				T << "logs " << std::endl;
 				log_lw->hideLogs(false);
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
 				if(need_block_tab)
@@ -348,6 +390,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 			break;
 			case DEVICE_STATUS :
 			{
+				T << "device status " << std::endl;
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
 				if(need_block_tab)
@@ -355,10 +398,12 @@ void LogWindow::changeLogsHide(int tb_ind)
 			}
 			break;
 		}
+		T << "check tab block" << std::endl;
 		if(need_block_tab)
 			blocked_tab = curtab; 
 		else if(blocked_tab != -1)
 		{
+			T << "unblock tab" << std::endl;
 			switch(blocked_tab)
 			{
 				case PROTOCOL      : prot_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);	break;
@@ -375,13 +420,17 @@ void LogWindow::updateTab(bool show_logs)
 {
 	try
 	{
+		Trace T("LogView::updateTab");
+		T << "Start with " << show_logs << std::endl;
 		if(show_logs)
 		{
+			T << "update hide flags" << std::endl;
 			prot_lw->hideLogs(!prot_dw->isTopLevel());
 			log_lw->hideLogs(!log_dw->isTopLevel());
 
 			if(tabBar->count() > 0)
 			{
+				T << "set show logs" << std::endl;
 				tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
 
 				if(cur_tab == PROTOCOL)
@@ -399,30 +448,37 @@ void LogWindow::changeTab()
 {
 	try
 	{	
+		Trace T("LogView::changeTab");
+		T << "Start" << std::endl;
 		if(tabBar->count() > 1)
 		{
 			int tb_ind = tabBar->currentIndex();
+			T << "cur tab ind " << tb_ind << std::endl;
 			switch(tabs_names.key(tabBar->tabText(tb_ind)))
 			{
 				case PROTOCOL :
 				{
+					T << "protocol" << std::endl;
 					prot_lw->hideLogs(false);
 					log_lw->hideLogs(!log_dw->isTopLevel());
 				}
 				break;
 				case LOGS :
 				{
+					T << "logs" << std::endl;
 					log_lw->hideLogs(false);
 					prot_lw->hideLogs(!prot_dw->isTopLevel());
 				}
 				break;
 				case DEVICE_STATUS :
 				{
+					T << "device status" << std::endl;
 					log_lw->hideLogs(!log_dw->isTopLevel());
 					prot_lw->hideLogs(!prot_dw->isTopLevel());
 				}
 				break;
 			}
+			T << "check tb count" << std::endl;
 			if((++tb_ind) >= tabBar->count())
 				tabBar->setCurrentIndex(0);
 			else
@@ -724,7 +780,7 @@ void Log_Widget::expandFilterTree(QTreeWidgetItem* item)
 	CATCH_EXCEPTION("Log_Widget::expandFilterTree()");
 }
 
-void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeSettings)
+void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeSettings, bool emit_signal)
 {
 	try
 	{
@@ -732,7 +788,9 @@ void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool remo
 			removeFilterWithChildren(parentItem->child(i), removeSettings);
 		if(removeSettings)
 			LOGSMODEL::Instance().removeFilterFromSettings(parentItem->text(0), makeFilterPath(parentItem, QVariantList()));
-		emit removeFilter(parentItem->text(0), parentItem->data(0, IncludeRole).toBool());
+		
+		if(emit_signal)
+			emit removeFilter(parentItem->text(0), parentItem->data(0, IncludeRole).toBool());
 	}
 	CATCH_EXCEPTION("Log_Widget::removeFilterWithChildren()");
 }
@@ -747,7 +805,7 @@ void Log_Widget::removefilter_btn_clicked()
 			return;
 		if(cur_index != QModelIndex())
 		{
-			removeFilterWithChildren(cur_item);
+			removeFilterWithChildren(cur_item, true, true);
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "filterRemoved", Qt::DirectConnection, Q_ARG(QString, cur_item->text(0)));
 		}
 	}
@@ -790,6 +848,7 @@ void Log_Widget::addFilterWithChildren(QTreeWidgetItem* parentItem)
 	{
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			addFilterWithChildren(parentItem->child(i));
+
 		emit addFilter(parentItem->text(0), parentItem->data(0,IncludeRole).toBool());
 	}
 	CATCH_EXCEPTION("Log_Widget::addFilterWithChildren()");
@@ -804,7 +863,7 @@ void Log_Widget::changeCheckState(QString name, Qt::CheckState check_state)
 		{
 			item->setCheckState(0, check_state);
 			item->setData(0, PrevCheckStateRole, check_state);
-			(check_state == Qt::Checked) ? addFilterWithChildren(item) : removeFilterWithChildren(item, false);
+			(check_state == Qt::Checked) ? addFilterWithChildren(item) : removeFilterWithChildren(item, false, true);
 		}
 	}
 	CATCH_EXCEPTION("Log_Widget::changeCheckState()");

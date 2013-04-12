@@ -18,6 +18,7 @@ public:
 	*	\param host - родительский графический объект
 	*/
 	init_dlg_ui(QDialog* host);
+	~init_dlg_ui();
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *

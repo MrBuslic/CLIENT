@@ -6,12 +6,12 @@
 
 #include <memory>
 
-class FilterText;
+//class FilterText;
 /**
  *!\class MSortFilterProxyModel
  * \brief Модель сортировки и фильтрации элементов списка сообщений
  */
-class MSortFilterProxyModel : public QSortFilterProxyModel
+class FilterObj : public QObject
 {
 	Q_OBJECT
 
@@ -20,8 +20,7 @@ public:
 	 * \brief Конструктор класса MSortFilterProxyModel
 	 *	\param parent - родительский графический объект
 	 */
-	MSortFilterProxyModel(QObject* parent = NULL);
-public slots:
+	FilterObj(QObject* parent = NULL);
 	/**
 	 * \brief Добавление нового фильтра
 	 *	Пустой фильтр не добавляется
@@ -38,7 +37,6 @@ public slots:
 	 *	\return Успешность операции удаления фильтра
 	 */
 	bool removeFilter(const QString& fl, bool state);
-protected:
 	/**
 	 *	\brief Фильтрация данных
 	 *	Пустой фильтр не удаляется
@@ -46,14 +44,14 @@ protected:
 	 *	\param sourceParent - индекс модели
 	 *	\return Успешность резльтата фильтрации строки
 	 */
-     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const;
+	bool checkText(const QString& text);
 private:
-	///Фильтр сообщений
-	std::auto_ptr<FilterText> ft;
 	///Список включающих фильтров
 	QStringList inc_filters;
 	///Список исключающих фильтров
 	QStringList exc_filters;
+signals :
+	void filtersChanged();
 };
 
 /**

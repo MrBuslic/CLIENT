@@ -16,7 +16,7 @@ InDialog::InDialog(QWidget *parent): QDialog(parent)
 	
 	value_field = new QLineEdit(this);
 	value_field->setFocus();
-	discr_lab = new QLabel();
+	discr_lab = new QLabel(this);
 	v_layout->addWidget(discr_lab);
 	v_layout->addWidget(value_field);
 	v_layout->addWidget(confirm_btn);
@@ -98,9 +98,15 @@ AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
 
 }
 
-AutoPage_ui::~AutoPage_ui(void)
+AutoPage_ui::~AutoPage_ui()
 {
-	
+	delete recent_list_settings;
+	delete recent_list_model;
+    delete process_tree_model;
+    delete exec_process_tree_model;
+    delete chosen_model;
+	delete multipleChoceMsg;
+	delete in_dial;
 }
 
 void AutoPage_ui::saveRecentList()
@@ -231,7 +237,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	load_recent_list();
 	in_dial = new InDialog();
 
-	multipleChoceMsg = new QMessageBox(QMessageBox::Information,"Выберите значение","");
+	multipleChoceMsg = new ChooseDialog();
 	multipleChoceMsg->setFont(instruments::mainFont());
 	multipleChoceMsg->setModal(false);
 
@@ -241,7 +247,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(recent_list_item_clicked(QModelIndex)));
-	QObject::connect(multipleChoceMsg,		SIGNAL(buttonClicked(QAbstractButton*)), host_widget, SLOT(finishChoiceDlg(QAbstractButton*)));
+	//QObject::connect(multipleChoceMsg,		SIGNAL(buttonClicked(QAbstractButton*)), host_widget, SLOT(finishChoiceDlg(QAbstractButton*)));
 }
 
 void AutoPage_ui::set_chosen_header()
@@ -264,7 +270,7 @@ Process* AutoPage_ui::findProcessByPath(QString processPath)
 			if(processes[i]->path == processPath)
 				return processes[i].get();
 
-		LOGSMODEL::Instance().addProtocol(QString("Ошибка: директива %1 не найдена.").arg(processPath));
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка: ИОК %1 не найден.").arg(processPath));
 	}
 	CATCH_EXCEPTION("AutoPage_ui::findProcessByPath()");
 	return NULL;
@@ -448,7 +454,7 @@ QStringList AutoPage_ui::selectedProcessesInTree()
 	return QStringList();
 }
 
-QStringList AutoPage_ui::addProcessToQueue(bool force)
+QStringList AutoPage_ui::addProcessFromTree(bool force)
 {
 	try
 	{
@@ -461,38 +467,53 @@ QStringList AutoPage_ui::addProcessToQueue(bool force)
 				if(type == JSFILE)
 				{
 					QString internalPath = index.data(InPathRole).toString();
+
 					Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
 					processList << tmp_proc->name << tmp_proc->path;
 			
-					QList<QStandardItem*> chosen_list;
-
-					QStandardItem *check_item = new QStandardItem();
-					check_item->setCheckable(true);
-					check_item->setCheckState(Qt::Checked);
-					check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
-					chosen_list.push_back(check_item);
-
-					chosen_list.push_back(new QStandardItem(QTime(0, 0, 0, 0).toString("hh:mm:ss:zzz")));
-
-					QStandardItem *tmpStatus = new QStandardItem("В очереди");
-					tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-					chosen_list.push_back(tmpStatus);
-
-					QStandardItem *tmpProcess = new QStandardItem(tmp_proc->name);
-					tmpProcess->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-					chosen_list.push_back(tmpProcess);
-
-					chosen_model->invisibleRootItem()->appendRow(chosen_list);
-					chosen_table->updateCheckBox();
+					addProcessToQueue(tmp_proc);
 				}
 			}
 		}
 		return processList;
 	}
-	CATCH_EXCEPTION("AutoPage_ui::addProcessToQueue()");
+	CATCH_EXCEPTION("AutoPage_ui::addProcessFromTree()");
 	return QStringList();
 }
 
+bool AutoPage_ui::addProcessToQueue(Process* proc, QString filePath, int time)
+{
+	try
+	{	
+		Process* tmp_proc = (proc) ? proc : findProcessByPath(filePath);
+		if(tmp_proc != NULL)
+		{
+			QList<QStandardItem*> chosen_list;
+
+			QStandardItem *check_item = new QStandardItem();
+			check_item->setCheckable(true);
+			check_item->setCheckState(Qt::Checked);
+			check_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
+			chosen_list.push_back(check_item);
+
+			chosen_list.push_back(new QStandardItem(QTime(0, 0, 0, 0).addSecs(time).toString("hh:mm:ss:zzz")));
+
+			QStandardItem *tmpStatus = new QStandardItem("В очереди");
+			tmpStatus->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			chosen_list.push_back(tmpStatus);
+
+			QStandardItem *tmpProcess = new QStandardItem(tmp_proc->name);
+			tmpProcess->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			chosen_list.push_back(tmpProcess);
+
+			chosen_model->invisibleRootItem()->appendRow(chosen_list);
+			chosen_table->updateCheckBox();
+			return true;
+		}
+	}
+	CATCH_EXCEPTION("AutoPage_ui::addProcessToQueue()");
+	return false;
+}
 
 void AutoPage_ui::deleteProcessFromChosenModel(int row)
 {
@@ -722,31 +743,24 @@ void AutoPage_ui::processIsMissed(int row)
 	CATCH_EXCEPTION("AutoPage_ui::processIsMissed()");
 }
 
-void AutoPage_ui::makeChoiceDlg(QString text, QStringList vals)
+int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
 {
 	try
 	{
-		foreach(QAbstractButton* btn, multipleChoceMsg->buttons())
-			multipleChoceMsg->removeButton(btn);
-
-		multipleChoceMsg->setText(text);
-
-		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+		int ret = multipleChoceMsg->start(text, vals, wait_time);
+		QAbstractButton* btn = multipleChoceMsg->clickedButton();
+		if(ret != -1)
+			ITCObject::Instance().writeRes(ret);
+		else if(wait_time > 0)
 		{
-			QString val = *itr;
-			if(QRegExp("^\".*\"$").exactMatch(val))
-			{
-				val.chop(1);
-				val.remove(0, 1);
-			}
-			QPushButton* btn = new QPushButton(val);
-			btn->setProperty("my_btn_role", itr - begin);
-			multipleChoceMsg->addButton(btn,QMessageBox::AcceptRole);
-
+			ret = ((default_val < vals.count()) && (default_val > 0)) ? default_val : 0;
+			ITCObject::Instance().writeRes(ret);
 		}
-		multipleChoceMsg->exec();
+		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
+		return ret;
 	}
 	CATCH_EXCEPTION("AutoPage_ui::makeChoiceDlg()");
+	return 0;
 }
 
 void AutoPage_ui::closeUserDialogs()

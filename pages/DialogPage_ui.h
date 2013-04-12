@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DIALOGPAGE_UI_H
+#define DIALOGPAGE_UI_H
 
 #include <QtCore>
 #include <QtGui>
@@ -10,6 +11,7 @@
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
 #include "../common_widgets/rowDDTableView.h"
+
 /**
  *!\class DialogPage_ui
  *	\brief Реализация интерфейса пользователя страницы диалового режима
@@ -25,6 +27,7 @@ public:
 	*/
 	DialogPage_ui(QWidget* host)  : host_widget(host)
 	{}
+	~DialogPage_ui();
 	/**
 	 *	\brief Возвращает флаг активного состояния дерева модулей
 	 */
@@ -312,3 +315,5 @@ private:
 	///Дерево модулей
     QTreeView* modules_tree;
 };	
+
+#endif//DIALOGPAGE_UI_H

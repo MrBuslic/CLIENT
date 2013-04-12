@@ -7,6 +7,13 @@ EditorPage_ui::EditorPage_ui(QWidget* host)
 {
 }
 
+EditorPage_ui::~EditorPage_ui()
+{
+	delete error_model;
+	delete lexer_cpp;
+	delete lexer_javascript;
+}
+
 void EditorPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
@@ -125,7 +132,8 @@ void EditorPage_ui::documentWasModified()
     //setWindowModified(textEditors[cur_editor]->isModified());
 	try
 	{
-		tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
+		if(cur_editor != -1)
+			tab_widget->setTabText(cur_editor, formDisplayFile(show_filenames[cur_editor]));
 	}
 	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
 }

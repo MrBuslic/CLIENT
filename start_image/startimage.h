@@ -25,8 +25,8 @@ public:
 		lab->setAlignment(Qt::AlignHCenter);
 		lab->setGraphicsEffect(instruments::getTextShadowEffect(Qt::white));
 
-		QMovie* movie = new QMovie(":images/loading.gif");
-		QLabel *label = new QLabel();
+		movie = new QMovie(":images/loading.gif");
+		label = new QLabel();
 		label->setMovie(movie);
 		movie->start();
 
@@ -40,6 +40,8 @@ public:
 private:
 	///Титульная строка главного диалогового окна
 	QLabel* lab;
+	QMovie* movie;
+	QLabel *label;
 public slots:
 		/**
 	 *	\brief Задание титульной строки

@@ -1,6 +1,7 @@
 #ifndef SRVCONTROLLER_H
 #define SRVCONTROLLER_H
 #include <QtCore>
+#include <QTime>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
@@ -74,14 +75,15 @@ public:
 	 */
 	void disconnect_servers();
 private:
+	bool monitor_connection_lost;
+	QString getSrvConnectStr(Servers srv_num);
+	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов
 	 *	\param first_list - список устройств первого сервера
 	 *	\param second_list - список устройств второго сервера
 	 */
 	void mergeModulesList(QVariantList& first_list, QVariantList second_list);
-	///Флаг текущей временной метки(true - временная метка сервера, false - локальное время)
-	bool server_time_used;
 	///Флаг необходимости разблокирования графического потока
 	bool unblock_gui;
 	///Обработчик сигналов от сервера, требующих передачи данных по ссылке
@@ -103,10 +105,7 @@ private:
 	///Документация на сервер 2
 	QString srv2_doc;
 signals:
-	/**
-	 *	\brief Остановка исполнения директивы
-	 */
-	void testSignal();
+	void NPKError(int code);
 public slots:
 	void stopWorking();
 	/**

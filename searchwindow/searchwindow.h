@@ -15,6 +15,7 @@ class SearchBox : public QWidget
 public:
 	///Конструктор класса SearchBox
     SearchBox(QWidget *parent = 0);
+	~SearchBox();
 	/**
 	 *	\brief Загрузка модели элементов списка
 	 *	\param processes - список строк

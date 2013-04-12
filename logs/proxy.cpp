@@ -2,75 +2,63 @@
 #include "proxy.h"
 #include "../logs/logs_model.h"
 
-MSortFilterProxyModel::MSortFilterProxyModel(QObject* parent) : QSortFilterProxyModel(parent)
+FilterObj::FilterObj(QObject* parent) : QObject(parent)
 {
-	ft = std::auto_ptr<FilterText>(new FilterText());
+
 }
 
-bool MSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
+bool FilterObj::checkText(const QString& text)
 {
-	try
-	{
-		int inc_count = inc_filters.count();
-		int exc_count = exc_filters.count();
-		if(!inc_count && !exc_count)
-			return true;
+	int inc_count = inc_filters.count(), exc_count = exc_filters.count();
 
-		if(sourceModel()->rowCount() < sourceRow + 1)
-			return false;
-
-		QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
+	if(!inc_count && !exc_count)
+		return true;
 	
-		bool inc_filter_result = !inc_count;
+	bool inc_filter_result = !inc_count;
 
-		foreach(const QString& filter, inc_filters)
-			if(text.contains(filter))
-			{
-				inc_filter_result = true;
-				break;
-			}
+	foreach(const QString& filter, inc_filters)
+		if(text.contains(filter, Qt::CaseInsensitive))
+		{
+			inc_filter_result = true;
+			break;
+		}
 
-		bool exc_filter_result = true;
-		foreach(const QString& filter, exc_filters)
-			if(text.contains(filter))
-			{
-				inc_filter_result = false;
-				break;
-			}
-		return (inc_filter_result && exc_filter_result);
-		if(sourceModel()->rowCount() < sourceRow + 1)
-			return false;
-		/*QString text = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent)).toString();
-		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-		return !ft.get()->operator()(codec->fromUnicode(text).data());*/
-	}
-	CATCH_EXCEPTION("MSortFilterProxyModel::filterAcceptsRow()");
-	return false;
+	bool exc_filter_result = true;
+	foreach(const QString& filter, exc_filters)
+		if(text.contains(filter, Qt::CaseInsensitive))
+		{
+			inc_filter_result = false;
+			break;
+		}
+	return (inc_filter_result && exc_filter_result);
 }
-bool MSortFilterProxyModel::addFilter(const QString& fl, bool state)
+
+bool FilterObj::addFilter(const QString& fl, bool state)
 {
 	try
 	{
+		bool is_contains = state ? inc_filters.contains(fl) : exc_filters.contains(fl);
+		if(is_contains)
+			return false;
+		Trace T("MSortFilterProxyModel::addFilter");
+		T << "Start with " << fl.toStdString() << " " << (state ? "true" : "false") << std::endl;
 		state ? inc_filters.push_back(fl) : exc_filters.push_back(fl);
-		/*static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-		state ? ft->addIncludeFilter(codec->fromUnicode(fl).data()) : ft->addExcludeFilter(codec->fromUnicode(fl).data());*/
-		invalidateFilter();
 		return true;
 	}
 	CATCH_EXCEPTION("MSortFilterProxyModel::addFilter()");
 	return false;
 }
 
-bool MSortFilterProxyModel::removeFilter(const QString& fl, bool state)
+bool FilterObj::removeFilter(const QString& fl, bool state)
 {
 	try
 	{
+		Trace T("MSortFilterProxyModel::removeFilter");
+		T << "Start with " << fl.toStdString() << " " << (state ? "true" : "false") << std::endl;
 		if(!fl.isEmpty())
 		{
-			/*static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-			state ? ft->removeIncludeFilter(codec->fromUnicode(fl).data()) : ft->removeExcludeFilter(codec->fromUnicode(fl).data());*/
 			state ? inc_filters.removeOne(fl) : exc_filters.removeOne(fl);
-			invalidateFilter();
+	
 			return true;
 		}
 	}
@@ -82,6 +70,8 @@ bool ProtSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex
 {
 	try
 	{
+		Trace T("ProtSortFilterProxyModel::filterAcceptsRow");
+		T << "Start with " << sourceRow << std::endl;
 		QVariant val = sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent));
 		QDateTime itemDT = val.toDateTime();
 		return ((startDT < itemDT) && (itemDT < endDT) && filterRegExp().exactMatch(val.toString()));
@@ -89,9 +79,14 @@ bool ProtSortFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex
 	CATCH_EXCEPTION("ProtSortFilterProxyModel::filterAcceptsRow()");
 	return false;
 }
+
 void ProtSortFilterProxyModel::setDT(QDateTime startDateTime,QDateTime endDateTime)
 {
-	startDT = startDateTime;
-	endDT = endDateTime;
-	invalidateFilter();
+	try
+	{
+		startDT = startDateTime;
+		endDT = endDateTime;
+		invalidateFilter();
+	}
+	CATCH_EXCEPTION("ProtSortFilterProxyModel::setDT()");
 }

@@ -18,7 +18,8 @@ QString instruments::displayString(const QString& str, bool hexformat)
 			return str;
 
 		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
-		   || QRegExp("^\\[.*\\]$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
+		  || QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str)  || QRegExp("^\\[.*\\]$").exactMatch(str) 
+		  || QRegExp("^\".*\"$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
 			return str;
 		bool isValid = false;
 		long long int_val = str.toLongLong(&isValid);
@@ -53,7 +54,7 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 			
 				QString ret_str = "[";
 				for(QVariantMap::iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
-					ret_str += QString("%1 : %2, ").arg(itr.key()).arg(instruments::QVariantToString(itr.value(), false));
+					ret_str += QString("%1 : %2, ").arg(itr.key()).arg(instruments::QVariantToString(itr.value(), hexformat));
 				ret_str.chop(2);
 				ret_str += "]";
 
@@ -255,7 +256,7 @@ QString instruments::readFile(const QString& fileName)
 	try
 	{
 		QFile file(fileName);
-		if (!file.open(QIODevice::ReadOnly))
+		if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
 			return "";
 
 		QTextStream in(&file);
@@ -413,6 +414,21 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 	}
 	CATCH_EXCEPTION("instruments::QVariantToScriptValue()");
 	return QScriptValue();
+}
+
+
+QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng)
+{
+	if(val.isString())
+		return val.toString();
+
+	if(val.isNumber())
+		return val.toNumber();
+
+	if(val.isUndefined() || val.isNull() || !val.isValid())
+		return "";
+
+	return val.toVariant();
 }
 
 QString instruments::getMyCurrentIP()

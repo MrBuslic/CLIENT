@@ -433,6 +433,7 @@ public:
 	 *	\param fileName - имя файла
 	 */
 	void evalFile(QString fileName);
+	QString getTime(bool shorten = false);
 private:
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
@@ -475,6 +476,7 @@ private:
 	///Общий список устройств
 	QVariantList all_modules;
 public slots:
+	QVariant execCommand(QString str);
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
 	 *
@@ -535,6 +537,7 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
+	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту
 	*	\param ret_code - результат выбора пользователя
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
@@ -597,7 +600,7 @@ signals:
 	*	\param text - описание
 	*	\param vals - список значений
 	*/
-	void chooseValue(const QString& text, const QStringList& vals);
+	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 };
 
 

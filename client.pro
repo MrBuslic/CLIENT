@@ -63,7 +63,8 @@ HEADERS  = 	AppServer.h \
 			xmlreader/bitStrVal.h \
 			logindialog.h \
 			logs/FilterText.hpp \
-			logs/strtk.hpp 
+			logs/strtk.hpp \
+			#translator/translatorLib.h \
 
 SOURCES  = 	main.cpp \
 			comapp1.cpp \
@@ -102,20 +103,22 @@ SOURCES  = 	main.cpp \
 			pages/archivepage.cpp \
 			pages/ArchivePage_ui.cpp \
 			DBMS/DBMClass.cpp \
-			../mongodb/client/mongo_client_lib.cpp \
+			../vendor/mongodb/client/mongo_client_lib.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
-			common_widgets/rowDDTableView.cpp
+			common_widgets/rowDDTableView.cpp \
+			#translator/translatorLib.cpp \
 
 RESOURCES   += configdialog.qrc
-INCLUDEPATH += ../QScintilla/Qt4
+INCLUDEPATH += ../vendor/QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
-INCLUDEPATH += ../mongodb
-INCLUDEPATH += ../mongodb/third_party/pcre-7.4
+INCLUDEPATH += ../vendor/mongodb
+INCLUDEPATH += ../vendor/mongodb/third_party/pcre-7.4
 
 RC_FILE = icon.rc
 
 LIBS += -lqscintilla2
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
 LIBS += -lws2_32
+LIBS += -l"crashlib/logging"

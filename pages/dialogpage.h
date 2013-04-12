@@ -48,7 +48,7 @@ private:
 	///Текущий индекс редактируемой комманды(из очереди)
 	int currentEditCommandFromQueue;
 	///Очередь директив на исполнение
-	QList<CCommand*> commandQueue;
+	QList<CCommand> commandQueue;
 	///Настройка графического интерфейса страницы
 	DialogPage_ui ui;
 	///Таймер запуска исполнения директив
@@ -142,7 +142,7 @@ public slots:
 	*	\brief Функция исполнения директивы
 	*	\param command - директива
 	*/
-	void executionCommand(CCommand* command = NULL);
+	void executionCommand(const CCommand& command = CCommand());
 	/**
 	*	\brief Функция сохранения очереди директив
 	*/

@@ -7,6 +7,11 @@ init_dlg_ui::init_dlg_ui(QDialog* host) : host_widget(host)
 
 }
 
+init_dlg_ui::~init_dlg_ui()
+{
+	delete test_res_model;
+}
+
 void init_dlg_ui::setUpDialog()
 {
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
@@ -52,6 +57,7 @@ void init_dlg_ui::setUpDialog()
 	test_res_view->setFixedWidth(660);
 	test_res_view->setAutoScroll(true);
 	test_res_view->setSelectionMode(QAbstractItemView::SingleSelection);
+	test_res_view->setWordWrap(true);
 	test_res_view->hide();
 
 	progressBar = new QProgressBar;
@@ -73,6 +79,7 @@ void init_dlg_ui::addTestLog(const QString& text)
 	QStandardItem* item = new QStandardItem(text);
 	item->setEditable(false);
 	test_res_model->appendRow(item);
+	test_res_view->scrollToBottom();
 }
 
 
@@ -107,6 +114,7 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 			test_options_button->show();
 			if(ITCObject::Instance().hasDevices())
 				MKPASTATE::Instance().setTestState(true);
+			LOGSMODEL::Instance().addProtocol(QString("Тестирование завершено. %1 %2").arg(ITCObject::Instance().getTime(true)).arg(QDate::currentDate().toString("dd.MM.yyyy")));
 		}
 		progressBar->setValue(N);
 		addTestLog(msg);

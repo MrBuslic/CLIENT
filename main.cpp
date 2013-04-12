@@ -11,16 +11,28 @@
 #include "scriptExecutor.h"
 #include "client_options.h"
 #include "../MKPA_state.h"
+#include <fstream>
+//#include "translator/translatorLib.h"
 
 int main(int argc, char *argv[])
 {
 	try
 	{
 		QApplication app(argc, argv);
+		QString crash_dir_path = QString("%1/crash_logs").arg(QCoreApplication::applicationDirPath());
+		QDir crash_dir = QDir(crash_dir_path);
+		if(!crash_dir.exists())
+			crash_dir.mkpath(crash_dir_path);
+
+		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
+		Trace::SetOutputStream(code_logging);
+		//Trace::SetOutputLevel(Trace::MSG_CRITICAL);
+	
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		//QMessageBox::critical(0, "", "");
+		QMessageBox::critical(0, "", "");
+
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
 	
@@ -71,7 +83,8 @@ int main(int argc, char *argv[])
 			("help,h","Помощь")
 			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
 			("noremote","Запуск с подключением к локальному серверу")
-			("local,l", "запуск");
+			("local,l", "Запуск без подключения к серверам")
+			("translator,t", "Запуск с подключением к контроллеру для удаленного управления");
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc,argv,desc), vm);
 		po::notify(vm);
@@ -81,6 +94,7 @@ int main(int argc, char *argv[])
 			std::cout << desc << std::endl;
 			return 0; 
 		}
+	
 		if(!vm.count("noremote") || vm.count("run"))
 		{
 			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
@@ -171,7 +185,7 @@ int main(int argc, char *argv[])
 			while(!ITCObject::Instance().isConnectedToServer())
 			{
 				QApplication::processEvents();
-				Sleep(start_image_delay);//todo В настройки
+				Sleep(start_image_delay);////Todo В настройки
 				if(ITCObject::Instance().getAutoExecThread().isFinished())
 				{
 					ITCObject::Instance().stopThreads();
@@ -221,12 +235,18 @@ int main(int argc, char *argv[])
 		dialog.setWindowTitle(title);
 		if(directives_err)
 			dialog.toPage(confdlg_ui::OPTIONS_PAGE);
+		/*if(vm.count("translator"))
+		{
+			QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
+			translatorLib::Translator* remote_controller = new translatorLib::Translator;
+			//remote_controller->setControl(translator_connect);
+			dialog.makeConnectsToRemoteController(remote_controller);
+		}*/
+
 		////////////////////////////////////////////////////////////
 		img.close();
-
-
-		//Запускаем приложение
-		int ret_exe = app.exec();
+		
+		int ret_exe =  app.exec();
 
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
@@ -238,13 +258,17 @@ int main(int argc, char *argv[])
 			QApplication::processEvents();
 			max_wait_time -= step;
 			if(max_wait_time <= 0)
+			{
 				ITCObject::Instance().getAutoExecThread().quit();
+				break;
+			}
 		}
+		delete settings;
 		return ret_exe;
 	}
 	catch(boost::exception& exp)
 	{
-		LOGSMODEL::Instance().clientCatcherError(QString("main() %1 ").arg(boost::diagnostic_information(exp).c_str()));
+		LOGSMODEL::Instance().clientCatcherError(QString("main() %1").arg(boost::diagnostic_information(exp).c_str()));
 	}
 	catch(std::exception exp) 
 	{ 
@@ -253,9 +277,7 @@ int main(int argc, char *argv[])
 	catch(...)
 	{
 		LOGSMODEL::Instance().showError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
-		throw;
 	}
-	
 	////////////////////////////////////////////////////////////
 	return -1;
 }
