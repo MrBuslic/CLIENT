@@ -65,12 +65,6 @@ public:
 	*/
 	void goToPage(pages page_ind);
 	/**
-	 *	\brief Возвращает индекс страницы режима
-	 *	\param page_type - страница режима
-	 *	\return Индекс страницы
-	 */
-	int getPageIndex(pages page_type);
-	/**
 	 *	\brief Настройка графического интерфейса
 	 *
 	 *	Создаются все графические элементы управления. Производится настройка размеров и поведения.
@@ -165,7 +159,14 @@ public:
 	 *	\param visiable - флаг состояния отображения(по умолчанию включено)
 	 */
 	void changeLogsVisiable(pages page_ind, bool visiable = true);
+	QWidget* getPageWidget(pages page_ind);
 private:
+	/**
+	 *	\brief Возвращает индекс страницы режима
+	 *	\param page_type - страница режима
+	 *	\return Индекс страницы
+	 */
+	int getPageIndex(pages page_type);
 	///Настройки программы
 	ClientOptions* op;
 	///Кнопа аварийной остановки

@@ -90,6 +90,7 @@ public:
 	 *	\param host - родительский графический элемент
 	 */
 	ArchivePage_ui(QWidget* host);
+	~ArchivePage_ui();
 	/**
 	 *	\brief Настройка графического интерфейса
 	 *
@@ -157,6 +158,7 @@ private:
 	QMap<QString, QString> obj_names_map;
 	QListView* journal_view;
 	QListView* protocol_view;
+	ArchiveMainSFPModel* main_sort_model;
 	QStandardItemModel* journal_model;
 	QStandardItemModel* protocol_model;
 	///Главное окно

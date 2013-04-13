@@ -208,12 +208,15 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 		{
 			MyComboBox *comboBox = static_cast<MyComboBox*>(editor);
 			QString tmp_str = comboBox->currentText();
+			
 			//QStringList tmp_list = tmp_str.split(comboBox->getSplitter()); //Для мульти-комбобокса надо
 			/*if(tmp_list.count()==1)
 				data->replace(index.row(),tmp_list.at(0));
 			else
 				data->replace(index.row(),tmp_list);*/
 			data->replace(index.row(), tmp_str);
+			if(params->at(i)->param_type == "строка")
+				tmp_str = QString("\"%1\"").arg(tmp_str);
 			model->setData(index, tmp_str, Qt::EditRole);
 			return emit changeData(model, index);
 		}
@@ -245,7 +248,9 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 
 		QLineEdit *lineedit = static_cast<QLineEdit*>(editor);
 		data->replace(index.row(), lineedit->text());
-		model->setData(index, lineedit->text(), Qt::EditRole);
+		QString text = lineedit->text();
+		bool contain_quotes = QRegExp("^\".*\"$").exactMatch(text);
+		model->setData(index, (contain_quotes ? text : QString("\"%1\"").arg(text)), Qt::EditRole);
 		emit changeData(model, index);
 	}
 	CATCH_EXCEPTION("MultiDelegate::setModelData()");

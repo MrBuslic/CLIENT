@@ -16,6 +16,9 @@
 
 #include <bitset>
 #include "../client_options.h"
+#include "../crashlib/Trace.h"
+#include "proxy.h"
+
 ///Макрос обработки исключений
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
@@ -44,7 +47,7 @@ public :
 	/// Деструктор класса LogListModel
 	~LogListModel()
 	{
-		file->close();
+		file.close();
 	}
 	/**
 	 *	\brief Функция возвращает количество строк в модели , прошедших фильтрацию
@@ -104,15 +107,24 @@ public :
 	*/
 	void hide(bool _hide = true);
 	void updateStrs();
+	void resetUpdateTime();
+	static int max_time_elapsed;
 private :
+	QMutex mutex;
+	void updateVisibleList();
+	bool checkRow(QString row);
+	FilterObj filter_obj;
+	QTime time;
+	int prev_rows_count;
 	///Флаг отображения сообщений
 	bool hide_logs;
 	///Имя файла в который записываются сообщения
-	QFile* file;
+	QFile file;
 	///Список выводимых сообщений
 	boost::circular_buffer<QString> str_list;
-	///Список выводимых сообщений во время паузы
 	boost::circular_buffer<QString> pause_str_list;
+	///Список выводимых сообщений
+	boost::circular_buffer<QString> vis_str_list;
 	///Максимальное количество сообщений
 	int max_row_count;
 	///Максимальное количество виртуальных сообщений
@@ -123,6 +135,16 @@ private :
 	int all_strs_count;
 	///Флаг паузы
 	bool pause;
+public slots:
+	bool addFilter(const QString& fl, bool state);
+	/**
+	 *	\brief Удаление фильтра
+	 *	Пустой фильтр не удаляется
+	 *	\param fl - фильтр
+	 *	\param state - состояние фильтра(включающий/исключающий)
+	 *	\return Успешность операции удаления фильтра
+	 */
+	bool removeFilter(const QString& fl, bool state);
 };
 
 class Logs_Model;
@@ -283,7 +305,7 @@ public:
 	 */
 	QString getStatusFileName()
 	{
-		return QFileInfo(status_file->fileName()).fileName();
+		return QFileInfo(status_file.fileName()).fileName();
 	}
 	/**
 	 *	\brief Возвращает имя текущего файла журнала
@@ -421,10 +443,10 @@ private:
 	QStringList iok_data_list;
 	QString pj_col_name;
 	int void_updates;
-	QTimer* updateTimer;
+	QTimer updateTimer;
 	bool ok_word_wrap;
 	bool show_name;
-	MonitorLogsThread* monLogsThread;
+	MonitorLogsThread monLogsThread;
 	int padding;
 	/**
 	 *	\brief Разбивает сообщение
@@ -457,7 +479,7 @@ private:
 	///Объект управления базой данных
 	DBMClass* db;
 	///Дата и время запуска
-	QDateTime* start_date_time;
+	QDateTime start_date_time;
 	/**
 	 *	\brief Декодирование входных слов
 	 *	\param addr - адрес
@@ -474,11 +496,11 @@ private:
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DecodeX4Vector msg_decoding_mask;
 	///Файл с результатами тестовых запусков(консольный режим)
-	QFile* test_file;
+	QFile test_file;
 	//Файл содержащий информацию об изменении состояний устройств
-	QFile* status_file;
+	QFile status_file;
 	///Таймер синхронного сброса сообщений в файл
-	QTimer* timer;
+	QTimer timer;
 	///Настройки режима фильтрации
 	QSettings* filters_settings;
 	///Список соответствий имен устройств на шине МКО их адресам

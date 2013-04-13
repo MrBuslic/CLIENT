@@ -234,3 +234,8 @@ void confdlg_ui::changeLogsVisiable(pages page_ind, bool visiable)
 	if((page_ind == AUTO_PAGE) || (page_ind == DIALOG_PAGE) || (page_ind == EDITOR_PAGE))
 		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), "showLogs", Q_ARG(bool, visiable));
 }
+
+QWidget* confdlg_ui::getPageWidget(pages page_ind)
+{
+	return pagesWidget->widget(getPageIndex(page_ind));
+}

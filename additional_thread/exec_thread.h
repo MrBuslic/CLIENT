@@ -9,7 +9,6 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
-
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
@@ -77,7 +76,7 @@ public:
 	*	DIRECTIVE_SIGNAL - флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	*	STOP_EVALUATE - флаг отмены исполнения ИКФ
 	*/
-	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE};
+	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE, NPK_ERROR};
 	/**
 	 *	\brief Выдает набор именных временных интервалов
 	 *	\return Набор именных временных интервалов
@@ -152,16 +151,19 @@ public:
 	*/
 	void evaluate();
 	/**	
-	*	\brief Останавливает процесс исполнения
-	*/
-	void stopEvaluate();
-	/**	
 	*	\brief Останавливает все процессы исполнения
 	*/
 	void abortAll();
 	///Контроллер доступа к функциям серверов
 	ServerController* srv_controller;
+	///Синхронизация загрузки и выгрузки директив
+	QMutex mutex;
 public slots:
+	/**	
+	*	\brief Останавливает процесс исполнения
+	*/
+	void stopEvaluate();
+	void npkError(int code, QString msg);
 	/**
 	*	\brief Выставление флага игнорирования исключения
 	*	Используется для пропуска исключений, специально генерируемых для корректного завершения работы МИИП
@@ -195,6 +197,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type);
 	///Флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	bool directiveSignal;
@@ -430,6 +433,7 @@ public:
 	*	\param parent - родительский объект
 	*/
 	AutoExecThread(QObject* parent = 0);
+	~AutoExecThread();
 	/**	
 	*	Список действий при альтернативном выборе:
 	*	RESUME - продолжить исполнение
@@ -465,12 +469,7 @@ public:
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы
 	 */
-	void setMode(exe_mode md);
-	/**
-	 *	\brief Возврат режима работы потока
-	 *	\return Режим работы
-	 */
-	int getMode();
+	void addMode(exe_mode md);
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -514,6 +513,7 @@ public:
 	*	\return Значение параметра
 	*/
 	QVariant getParam(exec_params param);
+	void savePreviousExecMode();
 public slots:
 	/**
 	*	\brief Продолжить выполнение процесса управления
@@ -532,6 +532,7 @@ public slots:
 	*/
 	void toDM();
 signals:
+	void stopDialogExec();
 	/**
 	*	\brief Сигнал о начале исполнения процесса
 	*	\param process_name - имя процесса
@@ -542,10 +543,7 @@ signals:
 	*/
 	void returnToPrevious();
 private:
-	/**
-	 *	\brief Перевод потока в режим ожидания событий
-	 */
-	void startEventLoop();
+	QList<exe_mode> exec_queue;
 	///Последняя временная метка с сервера
 	QString srv_time;
 	///Имя последнего запрашиваемого своства сервера
@@ -566,14 +564,10 @@ private:
 	const ClientOptions* op;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
-	///Режим исполнения
-	exe_mode mode;
 	///Предыдущий режим исполнения
 	ExecParams::threadMode mode_before_dialog;
 	 ///Флаг продолжения работы потока(true - продолжить работу, false - завершить поток)
 	bool execute;
-	///Флаг перехода в режим ожидания
-	bool event_flag;
 };
 
 #endif

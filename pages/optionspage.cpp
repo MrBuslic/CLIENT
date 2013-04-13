@@ -250,16 +250,16 @@ public:
 		//////////////////////////////порт + имя коллекции//////////////////////////////
 		QHBoxLayout* h_layout = new QHBoxLayout;
 
-		port_spinbox = new QSpinBox;
+		port_spinbox = new QSpinBox(this);
 		port_spinbox->setMinimum(1);
 		port_spinbox->setMaximum(65535);
 
-		col_name_edit = new QLineEdit();//имя коллекции
+		col_name_edit = new QLineEdit(this);//имя коллекции
 		col_name_edit->setValidator(new QRegExpValidator(QRegExp("(\\w+)")));
 
-		h_layout->addWidget(new QLabel("порт:"));
+		h_layout->addWidget(new QLabel("порт:", this));
 		h_layout->addWidget(port_spinbox);
-		h_layout->addWidget(new QLabel("имя таблицы:"));
+		h_layout->addWidget(new QLabel("имя таблицы:", this));
 		h_layout->addWidget(col_name_edit, 0, Qt::AlignLeft);
 		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding,QSizePolicy::Minimum));
 		h_layout->setMargin(0);

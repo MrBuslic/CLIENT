@@ -22,14 +22,23 @@ public:
 	*	\param input_widget - внутренний графический элемент
 	*	\param parent - родительский графический элемент
 	*/
-	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0) : QDockWidget(title, parent), firstUndock(true)
+	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
 	{
 		setWidget(input_widget);
 		setAllowedAreas(Qt::AllDockWidgetAreas);
 		setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 		connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
 	}
+	/**
+	*	\brief Задание панели вкладок
+	*	\param tabBar - панель вкладок
+	*/
+	void setTabBar(QTabBar* tabBar)
+	{
+		tb = tabBar;
+	}
 private:
+	QTabBar* tb;
 	///Флаг закрепления окна списка сообщений на главном окне
 	bool firstUndock;
 	///Предыдущие геометрические размеры и положение окна 
@@ -74,6 +83,17 @@ public slots:
 			else
 				setGeometry(prev_geometry);
 		}
+		else if(tb)
+		{
+			int index_in_tb = 0;
+			for(int i = 0, end = tb->count(); i <end; ++i)
+			{
+				if(windowTitle() == tb->tabText(i))
+					index_in_tb = i;
+			}
+			tb->setCurrentIndex(index_in_tb);
+		}
+
 	}
 };
 /**
@@ -92,6 +112,7 @@ public:
 	*	\param _parent - родительский графический объект
 	*/
 	LogView(const ClientOptions* options, LogListModel* model, QWidget* _parent = 0);
+	~LogView();
 	///Настройки программы
 	const ClientOptions* op;
 	/**
@@ -115,6 +136,8 @@ public:
 	*/
 	void setTabBar(QTabBar* tabBar);
 private:
+	QTimer updateTimer;
+	bool hide_model;
 	bool scrolling;
 	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
 	QTabBar* tb;
@@ -123,7 +146,7 @@ private:
 	///Флаг текущего состояния отображдения сообщений
 	bool pause;
 	///Модель фильтрации списка сообщений
-	MSortFilterProxyModel* proxyModel;
+	//MSortFilterProxyModel* proxyModel;
 protected:
 	/**
 	*	\brief Обработка нажатия кнопок мыши
@@ -248,7 +271,7 @@ private:
 	*	\param parentItem - элемент в дереве
 	*	\param removeFromSettings - удаление из файла со списком фильтров(по умолчанию включено)
 	*/
-	void removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeFromSettings = true);
+	void removeFilterWithChildren(QTreeWidgetItem* parentItem, bool removeFromSettings = true,  bool emit_signal = false);
 	/**
 	*	\brief Добавление фильтра
 	*	 Фильтр добавляется в дерево, а следовательно и в файл настроек

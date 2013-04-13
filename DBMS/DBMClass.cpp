@@ -18,14 +18,17 @@ bool DBStartProcess::startProcess()
 	else
 		dir.mkpath(db);
 
-	QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\" --port %4").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
+	QString commandStr = QString("\"%1/mongod.exe\" %2 --logpath \"%3/mongodb.log\" --dbpath  \"%3\" --port %4 --nojournal").arg(app_path).arg(repl_set.isEmpty() ? "" : "--replSet logs").arg(db).arg(port);
 	proc.start(commandStr);
     return proc.waitForStarted(3000);
 }
 
 void DBStartProcess::closeProcess()
 {
-	proc.kill();
+	QProcess shutdown_proc;
+	shutdown_proc.start(QString("%1/mongo.exe --port %2 --eval (\"db.shutdownServer({force : 1})\") admin").arg(instruments::fullPath(app_path)).arg(port));
+	shutdown_proc.close();
+	proc.close();
 } 
 
 void LogCopyThread::run()
@@ -111,10 +114,13 @@ DBMClass::DBMClass(QObject* parent) : local(false), mainObject(parent), db_conne
 
 DBMClass::~DBMClass()
 {
+	if(db_client_rs)
+		delete db_client_rs;
+
 	if(db_proc)
 		db_proc->closeProcess();
-	if(arb_proc)
 
+	if(arb_proc)
 		arb_proc->closeProcess();
 }
 
@@ -172,7 +178,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 		local = (db_servers.count() == 0);
 		if(local)
 		{
-			db_proc = new DBStartProcess(mongo_app_path, db_path, mongodb_port);
+			db_proc = std::shared_ptr<DBStartProcess>(new DBStartProcess(mongo_app_path, db_path, mongodb_port));
 
 			if(!db_proc->startProcess())
 				throw std::exception("Ошибка запуска процесса локальной базы данных");
@@ -188,7 +194,7 @@ bool DBMClass::connectToDB(QString _replSet, QString _db, QStringList db_servers
 		}
 		else
 		{
-			db_proc = new DBStartProcess(mongo_app_path, db_path, mongodb_port,replset);
+			db_proc = std::shared_ptr<DBStartProcess>(new DBStartProcess(mongo_app_path, db_path, mongodb_port,replset));
 
 			if(db_proc->startProcess())
 				db_servers.push_back(QString("%1:%2").arg(db_global_ip).arg(mongodb_port));
@@ -634,7 +640,7 @@ void DBMClass::createArbiter(QStringList& servers)
 
 		int arb_port = mongodb_port + 1;
 		QString arb_db_path = QString("%1/arbiter/db").arg(mongo_app_path);
-		arb_proc = new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset);
+		arb_proc = std::shared_ptr<DBStartProcess>(new DBStartProcess(mongo_app_path, arb_db_path, arb_port , replset));
 		if(arb_proc->startProcess())
 		{
 			arbiter = QString("%1:%2").arg(db_global_ip).arg(arb_port);
