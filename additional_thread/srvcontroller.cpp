@@ -16,8 +16,8 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 {
 	try
 	{
-		bool found1 = !srv->isNull() && srv_doc.contains(header);
-		bool found2 = !srv2->isNull() && srv2_doc.contains(header);
+		bool found1 = !srv->isNull() && srv_doc.contains(is_property ? QString("object->property(\"%1\")").arg(header) : header);
+		bool found2 = !srv2->isNull() && srv2_doc.contains(is_property ? QString("object->property(\"%1\")").arg(header) : header);
 		if(found1 && found2)
 		{
 			QString msg_head = QString(is_property ? "Свойство %1 обнаружено" : "Директива %1 обнаружена").arg(name);
@@ -301,7 +301,7 @@ bool ServerController::connect_to_servers()
 		if(!mon->isNull())
 			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 
-		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение ко первому серверу..."));
+		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к первому серверу..."));
 		connect_srv(SRV1);
 
 		if(ask_code == QDialog::Rejected)

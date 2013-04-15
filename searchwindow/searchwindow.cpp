@@ -172,8 +172,9 @@ void SearchBox::renewSearchList()
 
 		full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
 		start_act->isChecked() ? str ="^"+str : 0 ;
-		reg_act->isChecked() ? 0 : str = str.toUpper();
+		reg_act->isChecked() ? 0 : str = str;
 		sfp_model->setFilterRegExp(str);
+		sfp_model->setFilterCaseSensitivity(Qt::CaseInsensitive);
 		popup->adjustSize();
 		popup->setUpdatesEnabled(true);
 

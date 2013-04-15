@@ -147,8 +147,9 @@ void AutoExecThread::run()
 					else
 					{
 						T << "call property" << std::endl;
-						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name);
-						ITCObject::Instance().writeRes(obj->property(last_ind_name.toLocal8Bit()));
+						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, true);
+						
+						ITCObject::Instance().writeRes(obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant());
 						last_ind_name.clear();
 					}
 					T << "out property" << std::endl;
@@ -789,7 +790,7 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 				}
 			}
 			else
-				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправельный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправильный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
 
 			pos += rx.matchedLength();
 		}
@@ -1016,7 +1017,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 		else
 		{
 			T << "direct property call" << std::endl;
-			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head);
+			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, true);
 			T << "finish direct property call" << std::endl;
 			return obj ? instruments::QVariantToScriptValue(obj->property(head.toLocal8Bit()), eng) : QScriptValue();
 		}
