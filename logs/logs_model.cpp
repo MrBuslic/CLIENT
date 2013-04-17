@@ -456,7 +456,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 									}
 								}
 							}
-							tmp_str += (decode_str.isEmpty()) ? QString(" 0x%") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() : "";
+							tmp_str += (decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() : "";
 						}
 					}
 					statusChangeToFile(time_dev_changed);

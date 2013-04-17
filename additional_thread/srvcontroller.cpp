@@ -49,19 +49,30 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 }
 
 
-QString ServerController::getTimeMark()
+QString ServerController::getTimeMark(bool& continue_work)
 {
 	Trace T("ServerController::getTimeMark");
 	
 	QString tmp_time = "";
 	int connect_attempt = 0;
 	//если потеряно подключение, время ожидания возвращения прошло и удалось снова к монитору подключиться
-	
+	continue_work = true;
 	while(tmp_time.isEmpty() && !monitor_connection_lost)
 	{
 		mon->timeStamp(tmp_time);
 		if(++connect_attempt >= 4)
 		{
+			if(connect_mon() == CON_SUCCESS)
+			{
+				mon->timeStamp(tmp_time);
+				if((!srv->isNull() && !srv->connect_to_monitor()) || (!srv2->isNull() && !srv2->connect_to_monitor()))
+					continue_work = false;
+				
+				break;
+			}
+			else if(connect_mon() == CON_FAIL)
+				continue_work = false;
+
 			LOGSMODEL::Instance().addProtocol("Потеря соединения с монитором(отсутствует временная метка сервера).\nИспользуется локальное время.");
 			monitor_connection_lost = true;
 		}
@@ -136,7 +147,7 @@ bool ServerController::IsSrvAlive(Servers srv_num, QString con_str, bool& is_new
 	return is_alive;
 }
 
-bool ServerController::connect_mon()
+int ServerController::connect_mon()
 {
 	try
 	{
@@ -163,19 +174,16 @@ bool ServerController::connect_mon()
 			}
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, ("монитором")));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
-						
-			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-			if(ask_code == QDialog::Rejected)
-				break;
 
 			//Продолжить работу без подключения к серверу
-			if(ask_code == 2)
-				return true;
+			if((ask_code == CONTINUE) || (ask_code == QDialog::Rejected))
+				return ask_code;
 
 			mon->setControl(con_str);
 		}
 		//////////////////////////////////////////////////////////////////
-		return !mon->isNull();
+		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+		return CON_SUCCESS;
 	}
 	CATCH_EXCEPTION("ServerController::connect_mon()");
 	return false;
@@ -296,10 +304,10 @@ bool ServerController::connect_to_servers()
 
 		if(!connect_mon())
 			return false;
-		
-		LOGSMODEL::Instance().statusChangeToFile(getTimeMark());
-		if(!mon->isNull())
-			connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+		bool ok = true;
+		LOGSMODEL::Instance().statusChangeToFile(getTimeMark(ok));
+		if(!ok)
+			return false;
 
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к первому серверу..."));
 		connect_srv(SRV1);

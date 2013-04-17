@@ -810,6 +810,7 @@ void AutoPage::remoteContinueExec(int& res)
 			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
 			deb->standardWindow()->hide();
 			res = S_OK;
+			delete deb;
 			return;
 		}*/
 	}

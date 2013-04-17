@@ -158,7 +158,7 @@ void AutoExecThread::run()
 				case TIME_MARK :			
 				{
 					T << "time_mark" << std::endl;
-					srv_time = atev->srv_controller->getTimeMark();
+					srv_time = atev->srv_controller->getTimeMark(execute);
 					ITCObject::Instance().setGuiFlag(false);
 					T << "out time_mark" << std::endl;
 				}
@@ -175,6 +175,7 @@ void AutoExecThread::run()
 				startEventLoop();*/
 	
 		}//end while
+		emit finished();
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
 };
@@ -1132,12 +1133,14 @@ QScriptValue Evaluator::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		bool res_val = 0;
-		foreach(QString name,ctx->argument(0).toVariant().toStringList())
+		QStringList names_list = ctx->argument(0).toVariant().toStringList();
+		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		foreach(QString name, names_list)
 		{
-			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getEvaluator()->getVarValue(name), eng);
-			findAndSetVar(ctx, name, sc_val);
+			QVariant tmp_val = eva->getVarValue(name);
+			findAndSetVar(ctx, name, instruments::QVariantToScriptValue(tmp_val, eng));
 
-			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1174,15 +1177,17 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: неправильно задан входной параметр."));
 			return 1;
 		}
-		foreach(QString name, ctx->argument(0).toVariant().toStringList())
+		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		QStringList names_list = ctx->argument(0).toVariant().toStringList();
+		foreach(QString name, names_list)
 		{
 			QScriptValue sc_val = findVar(ctx, name);
-			if(!sc_val.isValid())        
+			if(sc_val.isUndefined() || !sc_val.isValid() || sc_val.isNull())
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else
 			{
 				QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
-				ITCObject::Instance().getAutoExecThread().getEvaluator()->setVarValue(name, tmp_val);
+				eva->setVarValue(name, tmp_val);
 				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 			}
 		}
@@ -1202,22 +1207,16 @@ void Evaluator::findAndSetVar(QScriptContext* ctx, const QString& name, QScriptV
 {
 	try
 	{
-		Trace T("Evaluator::findAndSetVar");
-		T << "check name " << std::endl;
 		if(name.isEmpty())
 			return;
-		T << "find variable " << std::endl;
+
 		if(!ctx->activationObject().property(name).isValid())
 		{
-			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			(parent_ctx) ? findAndSetVar(parent_ctx, name, val) : ctx->thisObject().setProperty(name, val);
 		}
 		else
-		{
-			T << "found variable" << std::endl;
 			ctx->activationObject().setProperty(name, val);
-		}
 	}
 	CATCH_EXCEPTION("Evaluator::findAndSetVar()");
 }
@@ -1226,21 +1225,14 @@ QScriptValue Evaluator::findVar(QScriptContext* ctx, const QString& name)
 {
 	try
 	{
-		Trace T("Evaluator::findVar");
-		T << "check name " << std::endl;
 		QScriptValue tmp_val = ctx->activationObject().property(name);
-		T << "check variable " << std::endl;
 		if(!tmp_val.isValid())
 		{
-			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			return (parent_ctx) ? findVar(parent_ctx, name) : ctx->thisObject();
 		}
 		else
-		{
-			T << "found variable" << std::endl;
 			return  tmp_val;
-		}
 	}
 	CATCH_EXCEPTION("Evaluator::findVar()");
 	return QScriptValue();

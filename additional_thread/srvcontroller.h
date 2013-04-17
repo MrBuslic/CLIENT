@@ -22,13 +22,14 @@ public:
 	 *	\return Результат успешности нахождения функции/своства на серверах
 	 */
 	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
+	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
 	enum Servers {SRV1 = 0, SRV2};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
 	 */
-	QString getTimeMark();
+	QString getTimeMark(bool& continue_work);
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
@@ -37,7 +38,7 @@ public:
 	/**
 	 *	\brief Подключение к монитору
 	 */
-	bool connect_mon();
+	int connect_mon();
 	/**
 	 *	\brief Присоединение обработчиков сигналов сервера
 	 *	\param srv_num - номер сервера
