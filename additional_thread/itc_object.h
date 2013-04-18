@@ -164,6 +164,8 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	DataStructure(QObject* parent = 0);
+	enum SRV_ERR_MSG_BTNS {RESTART_BTN = 2, RESUME_BTN = 4, DIALOG_BTN = 8, STOP_BTN = 16, ALL = RESTART_BTN | RESUME_BTN | DIALOG_BTN | STOP_BTN};
+	HANDLE npkWaitUser;
 	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока ИКФ для исполнения
@@ -577,7 +579,7 @@ signals:
 	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
 	*	\param error - сообщение об ошибке
 	*/
-	void serverError(const QString& error, bool hide_btn);
+	void serverError(const QString& error, int btns);
 	/**
 	*	\brief Сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим
 	*	\param text - информация о вводимом параметре

@@ -29,9 +29,12 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
+
 	connect(exe_timer,				SIGNAL(timeout()),		this, SLOT(executionCommand()));
 	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
+	connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(stopDialogExec()), this, SLOT(stop()));
+
 	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
 }
 void DialogPage::clearCommandHighlighting()
@@ -599,4 +602,29 @@ void DialogPage::blockExe(bool block)
 void DialogPage::showLogs(bool show)
 {
 	ui.showLogs(show);
+}
+
+void DialogPage::stop()
+{
+	exe_timer->stop();
+	update_timer->stop();
+	for(int i = 0; i < commandQueue.count(); ++i)
+	{
+		ui.resetCommandStatus(i, commandQueue[i].time_delay);
+		ui.setCommandEnable(i);
+	}
+	increment = 0;
+	ec_ind = 0;
+	QList<int> checked_rows;
+	if(ui.getChosenModelCount() > 0) 
+	{
+		getCurrentCommandIndex(checked_rows);
+		ec_ind = checked_rows[0];
+	}
+	cg->changeButtonsStatus(true);
+	if(from_am)
+		cg->enableRetBtn(true);
+	
+	executed = false;
+	QMetaObject::invokeMethod(mainWidget, "blockPages", Qt::DirectConnection, Q_ARG(bool, false));
 }

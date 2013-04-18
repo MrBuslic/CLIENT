@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
 		img.close();
 		
 		int ret_exe =  app.exec();
-
+		QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();

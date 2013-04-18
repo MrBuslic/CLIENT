@@ -49,21 +49,28 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	connect(editor, SIGNAL(returnPressed()), this, SLOT(agreeWithOutList()));
     connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
 }
+
+
+SearchBox::~SearchBox()
+{
+	delete search_model;
+	delete sfp_model;
+}
 QMenu* SearchBox::makeMenu()
 {
 	try
 	{
-		QMenu* menu = new QMenu();
-		reg_act = new QAction("С учетом регистра",menu);
+		QMenu* menu = new QMenu(this);
+		reg_act = new QAction("С учетом регистра", menu);
 		reg_act->setCheckable(true);
-		full_act = new QAction("Слово целиком",menu);
+		full_act = new QAction("Слово целиком", menu);
 		full_act->setCheckable(true);
-		start_act = new QAction("С начала строки",menu);
+		start_act = new QAction("С начала строки", menu);
 		start_act->setCheckable(true);
 		menu->addAction(reg_act);
 		menu->addAction(full_act);
 		menu->addAction(start_act);
-		connect(menu,SIGNAL(triggered(QAction*)),timer,SLOT(start()));
+		connect(menu, SIGNAL(triggered(QAction*)), timer, SLOT(start()));
 		return menu;
 	}
 	CATCH_EXCEPTION("SearchBox::makeMenu()");
@@ -165,8 +172,9 @@ void SearchBox::renewSearchList()
 
 		full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
 		start_act->isChecked() ? str ="^"+str : 0 ;
-		reg_act->isChecked() ? 0 : str = str.toUpper();
+		reg_act->isChecked() ? 0 : str = str;
 		sfp_model->setFilterRegExp(str);
+		sfp_model->setFilterCaseSensitivity(Qt::CaseInsensitive);
 		popup->adjustSize();
 		popup->setUpdatesEnabled(true);
 

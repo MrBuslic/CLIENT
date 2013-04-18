@@ -1,0 +1,541 @@
+#ifndef EXECTHREAD_H
+#define EXECTHREAD_H
+#include <QtGui>
+#include <QtCore>
+
+#include "autoThread.h"
+#include "mainThread.h"
+#include <loki/Singleton.h>
+#include <boost/noncopyable.hpp>
+#include <windows.h>
+#include <Objbase.h>
+#include "../client_options.h"
+
+///Список сокращений
+///МИИП - мехнизм исполнения интерпретируемой программы
+///ГПИД - главный поток исполнения директив
+///ИКФ - исполняющийся командный файл
+///МКПА - многоцелевая контрольно-проверочная аппаратуры 
+
+class DataStructure;
+///Опредение глобального объекта межпотокового взаимодействия
+typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
+
+/**
+ *!\class ask_reconnect
+ * \brief Диалоговое окно с альтернативами выбора при отсутствии подключения к серверу
+ */
+class ask_reconnect : public QDialog
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса ask_reconnect
+	*	\param host - родительский графический объект
+	*	\param msg - сообщение
+	*/
+	ask_reconnect(QWidget* parent = 0, QString msg = "") : QDialog(parent)
+	{	
+		try
+		{
+			QVBoxLayout* main_layout = new QVBoxLayout(this);
+
+			setFont(instruments::mainFont());
+			setWindowTitle(QString("Нет соединения с %1ом").arg(msg));
+
+			reconnect_btn = new QPushButton("Переподключиться",this);
+			continue_btn = new QPushButton("Продолжить",this);
+			cancel_btn = new QPushButton("Выход из программы",this);
+			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString("ом. Нажмите продолжить для локальной работы"),this);
+		
+			QHBoxLayout* btns_layout = new QHBoxLayout;
+			btns_layout->addWidget(reconnect_btn);
+			btns_layout->addWidget(continue_btn);
+			btns_layout->addWidget(cancel_btn);
+
+			main_layout->addWidget(msg_label);
+			main_layout->addLayout(btns_layout);
+
+			connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
+			connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
+			connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
+
+			continue_btn->setFocus();
+		}
+		CATCH_EXCEPTION("ask_reconnect::ask_reconnect()");
+	}
+public slots:
+	/**
+	*	\brief Обработка нажатия кнопки "пропустить". Закрывает диалоговое окно с результатом завершения, кодом 2.
+	*/
+	void continue_btn_clicked(){done(2);}
+private:
+	///Кнопка переподключения
+	QPushButton* reconnect_btn;
+	///Кнопка пропустить
+	QPushButton* continue_btn;
+	///Кнопка отмены
+	QPushButton* cancel_btn;
+	///Поле отображения текста
+	QLabel* msg_label;
+};
+
+
+/**
+ *!\class MyMsg
+ * \brief Диалоговое окно с информацией о текущей смене режима
+ */
+class MyMsg : public QMessageBox
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса MyMsg
+	*	\param  _text - текст сообщения
+	*/
+	MyMsg(QString _text);
+private:
+	///Время до закрытия
+	int i;
+	///Секундный таймер отсчета времени до закрытия
+	QTimer* updateTimer;
+	///Информаци о текущей смене режимма
+	QString text;
+public slots:
+	///Графическое обновление времени до закрытия
+	void updateText();
+};
+
+/**
+ *!\class slotObject
+ * \brief Класс для обработки сигналов от сервера, требующих передачи данных по ссылке
+ */
+class slotObject: public QObject
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса slotObject
+	*	\param host - родительский графический объект
+	*/
+	slotObject(){}
+public slots:
+	/**
+	 *	\brief Обработка запроса на переподключение устройства
+	 *	\param msg - имя устройства
+	 *	\param code - результат запроса; возвращается по ссылке
+	 */
+	void askReconnect(QString msg, int& code);
+	/**
+	 *	\brief Обработка запроса на подтверждение
+	 *	\param msg - сообщение
+	 *	\param flag - результат запроса; возвращается по ссылке
+	 */
+	void queryOption(QString msg, int& flag);
+	/**
+	 *	\brief Переподключение к серверу
+	 *	После потери соединения с сервером осуществляется автоматическая попытка переподключения,
+	 *	и при отсутствии выводится сообщение о переподключении
+	 *	\param srv_num - индекс сервера
+	 */
+	void server_reconnect(mainExecThread::Servers srv_num);
+	/**
+	 *	\brief Реагирование на исключения на одном из серверов
+	 *	и при отсутствии выводится сообщение о переподключении
+	 *	\param code - код исключения
+	 *	\param source - имя сервера
+	 *	\param desc - описание исключения
+	 *	\param help - помощь
+	 */
+	void excp_cacher(int code, const QString & source, const QString & desc, const QString & help);
+};
+
+/**
+ *!\class DataStructure
+ *	\brief Класс ответственный за межпотоковое взаимодействие
+ *	Порождает три дополнительных потока исполнения(ГПИД, поток ИКФ
+ *	и поток исполнения директив в диалоговом режиме), а также предоставляет им свои ресурсы для обмена данными
+ *	
+ */
+class DataStructure: public QObject,public boost::noncopyable
+{
+	Q_OBJECT
+public:
+	friend struct Loki::CreateUsingNew<DataStructure>;
+	/**
+	*	\brief Конструктор класса DataStructure
+	*	\param parent - родительский графический объект
+	*/
+	DataStructure(QObject* parent = 0):QObject(parent),
+									mainThreadStopExe(CreateEventA(0, false, false, "MThreadStopExe")),
+									mainThreadStartExe(CreateEventA(0, false, false, "MThreadStartExe")),
+									autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
+									dialogThreadExec(CreateEventA(0, false, false, "DialogExecThread")),
+									serverErrorEvent(CreateEventA(0, false, false, "ErrorEvent")),
+									devicesStatus(CreateEventA(0, false, false, "Status")),
+									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
+									backToAM(CreateEventA(0, false, false, "BackToAM")),
+									connectToServer(CreateEventA(0, false, false, "connectToServer")),
+									updateModules(CreateEventA(0, false, false, "updateModules")),
+									allConnections(false)
+	{
+	}
+	///Деструктор класса DataStructure
+	~DataStructure(){}
+	///Событие "размораживания" потока ИКФ
+	HANDLE devicesStatus;
+	///Событие "размораживания" потока ИКФ
+	HANDLE autoThreadExec;
+	///Событие возвращения из диалогового режима в автоматический
+	HANDLE backToAM;
+	///Событие "размораживания" потока исполнения директив в диалоговом режиме
+	HANDLE dialogThreadExec;
+	///Событие появления ошибки на сервере при исполнении директивы
+	HANDLE serverErrorEvent;
+	///Событие завершения ввода оператором значения переменной(параметра)
+	HANDLE inputDataEvent;
+	///Событие "размораживания" главного потока исполнения директив
+	HANDLE mainThreadStartExe;
+	///Событие завершения исполнения директивы главным потоком
+	HANDLE mainThreadStopExe;
+	///Событие соединения с сервером
+	HANDLE connectToServer;
+	///Событие обновления списка устройств
+	HANDLE updateModules;
+	/**
+	*	\brief Остановка всех потоков исполнения
+	*/
+	void stopThreads();
+	/**
+	*	\brief Запуск всех потоков исполнения
+	*/
+	void startThreads();
+	/**
+	*	\brief Функция выдачи результата о подключении к серверу.
+	*	\return Результат подключения к серверу
+	*/
+	bool getServerConnectionResult(){return scResult;}
+	/**
+	*	\brief Функция возвращает флаг завершения всех попыток подключений
+	*	\return Флаг завершения всех попыток подключений
+	*/
+	bool isConnectedToServer(){return allConnections;}
+	/**
+	*	\brief функция выставления флага завершения всех попыток подключений 
+	*/
+	void acceptConnectionToServer(bool _result);
+	/**
+	*	\brief функция возврата указателя на поток ИКФ
+	*	\return Указатель на поток ИКФ
+	*/
+	AutoExecThread& getAutoExecThread(){return a_th;}
+	/**
+	*	\brief функция возврата указателя на главный поток
+	*	\return Указатель на главный поток
+	*/
+	mainExecThread* getMainExecThread(){return &main_th;}
+	/**
+	 *	\brief Загрузка директивы. 
+	 *	Необходимо для обмена данными между потоками исполнения директив
+	 *	\param exe_params - параметры исполнения директивы
+	 */
+	void writeStructure(ExecParams exe_params);
+	/**
+	 *	\brief Выгрузка директивы. 
+	 *	Необходимо для обмена данными между потоками исполнения директив
+	 *	\return exe_params - параметры исполнения директивы
+	 */
+	ExecParams readStructure() const
+	{
+		return e_params;
+	}
+	/**
+	 *	\brief Задание полного имени командного файла
+ 	 *	\param _filePath - полное имя командного файла
+	 */
+	void setFilePath(QString _filePath){filePath = _filePath;}
+	/**
+	 *	\brief Возврат полного имени командного файла
+ 	 *	\return Полное имя командного файла
+	 */
+	QString getFilePath(){return filePath;}
+	 /**
+	 *	\brief Запись результата выполнения директивы
+ 	 *	\param _serverResult - результат выполнения директивы
+	 */
+	void writeRes(QVariant _serverResult);
+	 /**
+	 *	\brief Возврат результата выполнения директивы
+ 	 *	\return Результат выполнения директивы
+	 */
+	QVariant readRes();
+	 /**
+	 *	\brief Запись параметра подключения к серверу. 
+	 *	Используется в ГПИД при подключении к серверу.
+	 *	\param serverParam - параметр подключения
+	 *	\param srv_num - номер сервера
+	 */
+	void writeServerConnectParam(QString serverParam, mainExecThread::Servers srv_num);
+	/**
+	 *	\brief Чтение параметра подключения к серверу. 
+	 *	Используется в ГПИД при подключении к серверу.
+	 *	\param srv_num - номер сервера
+	 * 	\return Параметр подключения
+	 */
+	QString readServerConnectParam(mainExecThread::Servers srv_num);
+	/**
+	 *	\brief Тестирование модулей устройств МКПА
+	 */
+	void testModules();
+	 /**
+	 *	\brief Сохранение общего спсика устойств
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _modules - данные по устройствам
+	 */
+	void setModules(QVariantList _modules){all_modules = _modules;}
+	 /**
+	 *	\brief Сохранение списка устройств для тестирования
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _modules - данные по устройствам
+	 */
+	void setOptModules(QVariantList _modules){test_modules = _modules;}
+	 /**
+	 *	\brief Сохранение списка устройств для назначения зависимых модулей
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\param _dep_modules - данные по зависимостям устройств
+	 */
+	void setDepModules(QVariantList _dep_modules){dep_modules = _dep_modules;}
+	 /**
+	 *	\brief Получение общего списка устройств
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
+	QVariantList getModulesAsVariantList() const
+	{
+		return all_modules;
+	}
+	 /**
+	 *	\brief Проверка на наличие модулей
+	 *	\return Флаг наличия модулей
+	 */
+	bool hasDevices() const
+	{
+		return !all_modules.isEmpty();
+	}
+	/**
+	 *	\brief Получение списка устройств для тестирования
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
+	QVariantList getOptModules(){return test_modules;}
+	 /**
+	 *	\brief Получение списка устройств для назначения зависимых модулей
+	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
+	 *	\return Данные по устройствам
+	 */
+	QVariantList getDepModules(){return dep_modules;}
+	///Обновление  списков устройств
+	void updateModuleList();
+	///Получение статусов устройтв
+	void getModulesStatus();
+	///Передача серверу списка зависимых модулей
+	void sendDepModules();
+	///Установление соединения с сервером
+	void setConnectToServer();
+	 /**
+	 *	\brief Выдает серверную метку времени на сервере
+	 *	\return Серверную метку времени на сервере
+	 */
+	QString getServerTime()
+	{
+		return main_th.getTimeMark();
+	}
+	/**
+	 *	\brief Выставляет настройки потоков
+	 *	\param options - настройки программы
+	 */
+	void setOptions(const ClientOptions* options)
+	{
+		op = options;
+		a_th.setOptions(options);
+		main_th.setOptions(options);
+	}
+	/**
+	 *	\brief Задает текущий режим исполнения
+	 *	\param th_mode - режим исполнения(AM - автом., DM - диал., ED - исполн. из редактора)
+	 */
+	void setCurrentThreadMode(ExecParams::threadMode th_mode)
+	{
+		cur_th_mode = th_mode;
+	}
+	/**
+	 *	\brief Выдает текущий режим исполнения
+	 *	\return Режим исполнения
+	 */
+	ExecParams::threadMode getCurrentThreadMode() const
+	{
+		return cur_th_mode;
+	}
+private:
+	///Текущий режим исполнения
+	ExecParams::threadMode cur_th_mode;
+	///Параметры исполнения текущей директивы
+	ExecParams e_params;
+	///Настройки программы
+	const ClientOptions* op;
+	/// Флаг завершения всех попыток подключений к серверу
+	bool allConnections;
+	///Флаг результата подключения к серверу
+	bool scResult;
+	///Параметр подключения к серверу
+	QString serverConnectParam;
+	///Параметр подключения к серверу 2
+	QString server2ConnectParam;
+	///Результат выполнения директивы
+	QVariant serverResult;
+	///ГПИД
+	mainExecThread main_th;
+	///Поток ИКФ
+	AutoExecThread a_th;
+	///Поток исполнения директив в диалоговом режиме
+	DialogExecThread d_th;
+	///Синхронизация запись и выдачи результата исполнения последней директивы
+	QMutex mutex;
+	///Полное имя командного файла
+	QString filePath;
+	///Флаг протоколирования
+	bool logging;
+	///Список устройств для тестирования
+	QVariantList test_modules;
+	///Список зависимых устройств
+	QVariantList dep_modules;
+	///Общий список устройств
+	QVariantList all_modules;
+public slots:
+	 /**
+	 *	\brief Обработка сообщений от сервера о состоянии устройств
+	 *
+	 *	Производится обработка сообщения от сервера и запись текщуего состояния устройств в соответствующую модель #MKPA_state
+	 *	\param device - идентификатор тестируемого устройства
+	 *	\param Msg - сообщение с результатом тестирования устройства
+	 *  \param time - временная метка
+	 */
+	void changeDeviceStatus(QString device, QString Msg,QString time);
+	 /**
+	 *	\brief Очистка состояния устройства
+	 *
+	 *	\param device - идентификатор устройства
+	 */
+	void clearDeviceStatus(QString device);
+		/**
+	 *	\brief Перехватывает сигнал о недоступности монитора. 
+	 *
+	 *	Только в консольном режиме.
+	 *	\param code - код состояния
+	 *	\param msg - сообщение
+	 */
+	void trap(QString msg, int& code)
+	{
+		code = 2;
+		LOGSMODEL::Instance().strToTestFile("Монитор не доступен.");
+	}
+	/**
+	*	\brief Обработка запроса на переподключение
+	*	\param ret_code - результат выбора пользователя
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void slotAskReconnect(int* ret_code, QString service_name)
+	{
+		*ret_code  = ask_reconnect(0,service_name).exec();
+		SetEvent(ITCObject::Instance().connectToServer);
+	}
+	/**
+	*	\brief Вывод окна дальнейшего подтверждения действий
+	*	\param flag - результат выбора пользователя
+	*	\param msg - сообщение
+	*/
+	void slotQueryOption(int* flag, QString msg)
+	{
+		try
+		{
+			if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
+			{
+				QMessageBox msgBox;
+				msgBox.addButton("Да",QMessageBox::AcceptRole);
+				msgBox.addButton("Нет",QMessageBox::RejectRole);
+				msgBox.setText(msg);
+				msgBox.setFont(instruments::mainFont());
+				*flag = msgBox.exec();
+			}
+			SetEvent(ITCObject::Instance().connectToServer);
+		}
+		CATCH_EXCEPTION("slotQueryOption()");
+	}
+signals:
+	/**	\brief Запрос на переподключение к COM объекту
+	*	\param ret_code - результат выбора пользователя
+	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
+	*/
+	void askReconnect(int* ret_code, QString service_name);
+	/**
+	*	\brief Запрос на подтверждение действий
+	*	\param flag - результат выбора пользователя
+	*	\param Msg - сообщение
+	*/
+	void userAccept(int* flag, QString Msg);
+	/**
+	*	\brief Сигнал о тестировании устройства
+	*	\param msg - сообщение о начале тестирования устройства
+	*/
+	void testStart(QString msg);
+	/**
+	*	\brief Сигнал о завершении выполнения команды в диалоговом режиме
+	*/
+	void execFinishDM();
+	/**
+	*	\brief Сигнал блокировки/разблокировки отладчика при переходе в диалоговый режим
+	*	\param block - флаг блокировки
+	*/
+	void setDebuggerBlock(bool block);
+	/**
+	*	\brief Сигнал вывода сообщения об изменении статуса устройством
+	*	\param device - имя устройства
+	*	\param state - статус устройства
+	*/
+	void makeToastMsg(QString device, QString state);
+	/**
+	*	\brief Сигнал закрытия окна инициализации
+	*/
+	void closeInit();
+	/**
+	*	\brief Сигнал смены режима работы
+	*	\param new_mode - режим работы
+	*/
+	void changemode(int new_mode);
+	/**
+	*	\brief Сигнал появления ошибки исполнения на сервере. Появляется по команде выбора альтернативы
+	*	\param error - сообщение об ошибке
+	*/
+	void serverError(const QString& error);
+	/**
+	*	\brief Сигнал необходимости ввода данных,задание значения переменной(параметру), оператором (Автоматический режим
+	*	\param text - информация о вводимом параметре
+	*	\param name - имя параметра
+	*	\param reg_limit - ограничения допустимых значений для переменной(параметра),задается в виде мини программы понятной МИИПу
+	*/
+	void inputValue(const QString& text, const QString& name, const QString& reg_limit);
+	/**
+	*	\brief Сигнал окончания тестирования устройства
+	*	\param msg - сообщение о результатах тестирования
+	*/
+	void testRes(QString msg);
+	/**
+	*	\brief Сигнал необходимости выбора значения из списка
+	*	\param text - описание
+	*	\param vals - список значений
+	*/
+	void chooseValue(const QString& text, const QStringList& vals);
+};
+
+
+#endif

@@ -1,6 +1,5 @@
 #ifndef CLIENT_OPTIONS_H
 #define CLIENT_OPTIONS_H
-
 #include <QSettings>
 /**
  *!\class ClientOptions
@@ -132,7 +131,7 @@ private:
 	///Флаг сброса к настройкам по уполчанию
 	bool default_values;
 	///Таблица соотношения индексов параметра из именного списка с реальным именем
-	QMap<int, QString>* names_map;
+	QMap<int, QString> names_map;
 	///Объект управления настройками
 	QSettings* settings;
 };
