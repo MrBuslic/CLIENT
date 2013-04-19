@@ -314,7 +314,6 @@ void Evaluator::evaluate()
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::evaluate()");
-	include_files.clear();
 	engine = NULL;
 }
 
@@ -781,14 +780,10 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 				if(!QFile::exists(fileName))
 					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
 
-				if(!include_files.contains(fileName))
-				{
-					include_files << fileName;
-					QString inc_program = instruments::readFile(fileName);
-					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
-					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-					engine->evaluate(inc_program, fileName);
-				}
+				QString inc_program = instruments::readFile(fileName);
+				findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
+				//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
+				engine->evaluate(inc_program, fileName);
 			}
 			else
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправильный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
@@ -808,10 +803,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		Trace T("Evaluator::evaluateFile");
 		T << "inc nesting level " << std::endl;
 		if(reset_nesting_level) 
-		{
 			nesting_lvl = 0;
-			include_files.clear();
-		}
 		else
 			++nesting_lvl;
 		

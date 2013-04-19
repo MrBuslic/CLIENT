@@ -234,8 +234,6 @@ private :
 	void findIncludes(QString fileName, QString cur_dir);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
-	///Текущий список включенных файлов
-	QStringList include_files;
 	///Настройки программы
 	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
