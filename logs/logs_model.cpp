@@ -261,7 +261,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 	dev_names.insert(9, "БУП-Е");
 
 	connect(&updateTimer, SIGNAL(timeout()), this, SLOT(updateModel()));
-	updateTimer.setInterval(3000);
+	updateTimer.setInterval(2000);
 	updateTimer.start();
 
 	monLogsThread.start();
