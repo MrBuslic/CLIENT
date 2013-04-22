@@ -828,6 +828,8 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		}
 		QString previousPath = curPath;
 		curPath = QFileInfo(fileName).canonicalPath();
+		if(!nesting_lvl)
+			document_path = curPath;
 		T << "read file " << std::endl;
 		QString program = instruments::readFile(fileName);
 		findIncludes(program, curPath);
