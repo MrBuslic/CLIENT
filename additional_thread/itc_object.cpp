@@ -277,7 +277,12 @@ QString DataStructure::getServerTime(bool remote_eng)
 		return a_th.getSrvTime();
 	}
 	else
-		return a_th.getEvaluator()->srv_controller->getTimeMark();
+	{
+		bool ok = true;
+		return a_th.getEvaluator()->srv_controller->getTimeMark(ok);
+		if(!ok)
+			qApp->quit();
+	}
 }
 
 QVariant DataStructure::execCommand(QString str)

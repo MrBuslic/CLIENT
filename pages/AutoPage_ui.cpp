@@ -752,7 +752,6 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 	try
 	{
 		int ret = multipleChoceMsg->start(text, vals, wait_time);
-		QAbstractButton* btn = multipleChoceMsg->clickedButton();
 		if(ret != -1)
 			ITCObject::Instance().writeRes(ret);
 		else if(wait_time > 0)

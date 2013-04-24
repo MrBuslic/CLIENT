@@ -76,7 +76,7 @@ public:
 	*	DIRECTIVE_SIGNAL - флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	*	STOP_EVALUATE - флаг отмены исполнения ИКФ
 	*/
-	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE, NPK_ERROR};
+	enum PARAMS {DEBUG = 0, NESTING_LVL, CURRENT_PATH, DIRECTIVE_SIGNAL, FROM_ALTERNATIVE, STOP_EVALUATE, NPK_ERROR, DOC_PATH};
 	/**
 	 *	\brief Выдает набор именных временных интервалов
 	 *	\return Набор именных временных интервалов
@@ -197,6 +197,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	QString document_path;
 	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type);
 	///Флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
@@ -234,8 +235,6 @@ private :
 	void findIncludes(QString fileName, QString cur_dir);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
-	///Текущий список включенных файлов
-	QStringList include_files;
 	///Настройки программы
 	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках

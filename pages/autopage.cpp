@@ -8,7 +8,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
 	confirm_msg(true), increment(0), needClearAfterExec(false) /*, mca_controller(this)*/
 {
-	proc_start_date_time = "";
+	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
@@ -810,6 +810,7 @@ void AutoPage::remoteContinueExec(int& res)
 			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
 			deb->standardWindow()->hide();
 			res = S_OK;
+			delete deb;
 			return;
 		}*/
 	}

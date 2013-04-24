@@ -147,8 +147,9 @@ void AutoExecThread::run()
 					else
 					{
 						T << "call property" << std::endl;
-						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name);
-						ITCObject::Instance().writeRes(obj->property(last_ind_name.toLocal8Bit()));
+						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, true);
+						
+						ITCObject::Instance().writeRes(obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant());
 						last_ind_name.clear();
 					}
 					T << "out property" << std::endl;
@@ -157,7 +158,7 @@ void AutoExecThread::run()
 				case TIME_MARK :			
 				{
 					T << "time_mark" << std::endl;
-					srv_time = atev->srv_controller->getTimeMark();
+					srv_time = atev->srv_controller->getTimeMark(execute);
 					ITCObject::Instance().setGuiFlag(false);
 					T << "out time_mark" << std::endl;
 				}
@@ -174,6 +175,7 @@ void AutoExecThread::run()
 				startEventLoop();*/
 	
 		}//end while
+		emit finished();
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
 };
@@ -312,8 +314,8 @@ void Evaluator::evaluate()
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::evaluate()");
-	include_files.clear();
 	engine = NULL;
+	document_path.clear();
 }
 
 void Evaluator::disableExceptionMsg()
@@ -779,17 +781,13 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 				if(!QFile::exists(fileName))
 					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
 
-				if(!include_files.contains(fileName))
-				{
-					include_files << fileName;
-					QString inc_program = instruments::readFile(fileName);
-					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
-					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-					engine->evaluate(inc_program, fileName);
-				}
+				QString inc_program = instruments::readFile(fileName);
+				findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
+				//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
+				engine->evaluate(inc_program, fileName);
 			}
 			else
-				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправельный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправильный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
 
 			pos += rx.matchedLength();
 		}
@@ -808,7 +806,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		if(reset_nesting_level) 
 		{
 			nesting_lvl = 0;
-			include_files.clear();
+			document_path.clear();
 		}
 		else
 			++nesting_lvl;
@@ -830,6 +828,8 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		}
 		QString previousPath = curPath;
 		curPath = QFileInfo(fileName).canonicalPath();
+		if(!nesting_lvl)
+			document_path = curPath;
 		T << "read file " << std::endl;
 		QString program = instruments::readFile(fileName);
 		findIncludes(program, curPath);
@@ -1016,7 +1016,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 		else
 		{
 			T << "direct property call" << std::endl;
-			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head);
+			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, true);
 			T << "finish direct property call" << std::endl;
 			return obj ? instruments::QVariantToScriptValue(obj->property(head.toLocal8Bit()), eng) : QScriptValue();
 		}
@@ -1058,21 +1058,33 @@ QScriptValue Evaluator::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 			return 1;
 		}
 
-		QString fname = ctx->argument(0).toString();
-		if(!fname.contains(":"))
-			fname = QString("%1/%2").arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString()).arg(fname);
+		QString doc_path = ITCObject::Instance().getEvalParam(DOC_PATH).toString();
 
-		QFile file(fname);
-		QDir file_dir = QFileInfo(file).absoluteDir();
-		QString str = file.exists() ? "\r\n" : "";
+		QString fname = ctx->argument(0).toString();
+		QString tmp_path = doc_path.isEmpty() ? ITCObject::Instance().getEvalParam(CURRENT_PATH).toString() : doc_path;
+
+		if(!fname.contains(":"))
+			fname = QString("%1/%2").arg(tmp_path).arg(fname);
+	
+		QFileInfo fi(fname);
+		QString str = fi.exists() ? "\r\n" : "";
+		QDir file_dir = fi.absoluteDir();
 		if(!file_dir.exists())
 			file_dir.mkpath(file_dir.path());
-
+		
+		if(doc_path.isEmpty())
+		{
+			doc_path = tmp_path;
+			ITCObject::Instance().setEvalParam(DOC_PATH, doc_path);
+		}
+	
+		QFile file(fname);
 		if(!file.open(QIODevice::Append | QIODevice::Text))
 		{
 			LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
 			return 1;
 		}
+
 		str += ctx->argument(1).toString();
 		file.write(str.toLocal8Bit());
 		file.close();
@@ -1131,12 +1143,14 @@ QScriptValue Evaluator::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		bool res_val = 0;
-		foreach(QString name,ctx->argument(0).toVariant().toStringList())
+		QStringList names_list = ctx->argument(0).toVariant().toStringList();
+		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		foreach(QString name, names_list)
 		{
-			QScriptValue sc_val = instruments::QVariantToScriptValue(ITCObject::Instance().getAutoExecThread().getEvaluator()->getVarValue(name), eng);
-			findAndSetVar(ctx, name, sc_val);
+			QVariant tmp_val = eva->getVarValue(name);
+			findAndSetVar(ctx, name, instruments::QVariantToScriptValue(tmp_val, eng));
 
-			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(sc_val.toVariant(), true));
+			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1173,15 +1187,17 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: неправильно задан входной параметр."));
 			return 1;
 		}
-		foreach(QString name, ctx->argument(0).toVariant().toStringList())
+		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		QStringList names_list = ctx->argument(0).toVariant().toStringList();
+		foreach(QString name, names_list)
 		{
 			QScriptValue sc_val = findVar(ctx, name);
-			if(!sc_val.isValid())        
+			if(sc_val.isUndefined() || !sc_val.isValid() || sc_val.isNull())
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else
 			{
 				QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
-				ITCObject::Instance().getAutoExecThread().getEvaluator()->setVarValue(name, tmp_val);
+				eva->setVarValue(name, tmp_val);
 				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 			}
 		}
@@ -1201,22 +1217,16 @@ void Evaluator::findAndSetVar(QScriptContext* ctx, const QString& name, QScriptV
 {
 	try
 	{
-		Trace T("Evaluator::findAndSetVar");
-		T << "check name " << std::endl;
 		if(name.isEmpty())
 			return;
-		T << "find variable " << std::endl;
+
 		if(!ctx->activationObject().property(name).isValid())
 		{
-			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			(parent_ctx) ? findAndSetVar(parent_ctx, name, val) : ctx->thisObject().setProperty(name, val);
 		}
 		else
-		{
-			T << "found variable" << std::endl;
 			ctx->activationObject().setProperty(name, val);
-		}
 	}
 	CATCH_EXCEPTION("Evaluator::findAndSetVar()");
 }
@@ -1225,21 +1235,14 @@ QScriptValue Evaluator::findVar(QScriptContext* ctx, const QString& name)
 {
 	try
 	{
-		Trace T("Evaluator::findVar");
-		T << "check name " << std::endl;
 		QScriptValue tmp_val = ctx->activationObject().property(name);
-		T << "check variable " << std::endl;
 		if(!tmp_val.isValid())
 		{
-			T << "variable not found - change scope" << std::endl;
 			QScriptContext* parent_ctx = ctx->parentContext();
 			return (parent_ctx) ? findVar(parent_ctx, name) : ctx->thisObject();
 		}
 		else
-		{
-			T << "found variable" << std::endl;
 			return  tmp_val;
-		}
 	}
 	CATCH_EXCEPTION("Evaluator::findVar()");
 	return QScriptValue();
@@ -1439,6 +1442,7 @@ QVariant Evaluator::getParam(Evaluator::PARAMS param)
 		case FROM_ALTERNATIVE : return from_alternative;
 		case STOP_EVALUATE	:	return stopped;
 		case NPK_ERROR :        return npk_err;
+		case DOC_PATH :			return document_path;
 		default :				return QVariant();
 	}
 }
@@ -1457,6 +1461,7 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 		case FROM_ALTERNATIVE : from_alternative = val.toBool(); break;
 		case STOP_EVALUATE :	stopped = val.toBool();			 break;
 		case NPK_ERROR :        npk_err = val.toList();			 break;
+		case DOC_PATH :			document_path = val.toString();	 break;
 	}
 }
 
