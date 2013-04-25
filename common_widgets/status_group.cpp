@@ -78,7 +78,7 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 
 	reconfig_btn = new QPushButton("Реконфигурация МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
-    verticalLayout->addWidget(test_btn);
+    verticalLayout->addWidget(reconfig_btn);
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
