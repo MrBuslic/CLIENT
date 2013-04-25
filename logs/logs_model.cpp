@@ -531,7 +531,6 @@ void Logs_Model::addProtocol(const QString& value)
 		}
 		else
 		{
-
 			QString tmp_str = padding_str + value;
 			protocolsModel->addStr(tmp_str);
 			if(save_for_iok)
@@ -708,7 +707,7 @@ void Logs_Model::statusChangeToFile(const QString& time)
 	{
 		status_file.write(QString("\n%1_%2 %3")
 			.arg(QDate::currentDate().toString("yyyy.MM.dd"))
-			.arg(time.isEmpty() ? QTime::currentTime().toString("HH.mm.ss") : time)
+			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
 			.arg(MKPASTATE::Instance().getStates())
 		.toUtf8());
 		status_file.close();
@@ -870,4 +869,17 @@ void Logs_Model::setIokFlag(bool iok_flag)
 {
 	save_for_iok = iok_flag;
 	iok_data_list.clear();
+}
+
+QString Logs_Model::getDevName(int addr, int sub_addr)
+{
+	if(sub_addr == 17)
+	{
+		if(addr == 2)
+			return "14Р732";
+
+		if(addr == 4)
+			return "ЛКА-05";
+	}
+	return dev_names.contains(addr) ? dev_names.value(addr) : "";
 }

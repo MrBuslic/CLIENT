@@ -177,8 +177,10 @@ int ServerController::connect_mon()
 
 			//Продолжить работу без подключения к серверу
 			if((ask_code == CONTINUE) || (ask_code == QDialog::Rejected))
+			{
+				monitor_connection_lost = true;
 				return ask_code;
-
+			}
 			mon->setControl(con_str);
 		}
 		//////////////////////////////////////////////////////////////////

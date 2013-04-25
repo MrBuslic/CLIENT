@@ -104,8 +104,11 @@ void DataStructure::updateModuleList()
 {
 	try
 	{
+		QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+		QApplication::processEvents();
 		a_th.addMode(AutoExecThread::UPDATE_MODULES_LIST);
 		WaitForSingleObject(ITCObject::Instance().updateModules, INFINITE);
+		QApplication::restoreOverrideCursor();
 	}
 	CATCH_EXCEPTION("DataStructure::updateModuleList()");
 }
