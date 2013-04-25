@@ -463,7 +463,7 @@ public:
 	*	TIME_MARK - запрос временной метки с серверов
 	*	PROPERTY - запрос свойств серверов
 	*/
-	enum exe_mode {NORMAL = 0, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK, PROPERTY};
+	enum exe_mode {NORMAL = 0, QUERY_MODULES_STATUS, UPDATE_MODULES_LIST, TEST_MODULES, SET_DEP_MODULES, CONNECT_SERVER, EVENT_LOOP, TIME_MARK, PROPERTY, RECONFIG_MODULES};
 	/**
 	 *	\brief Установка режима работы потока
 	 *	\param md - режим работы

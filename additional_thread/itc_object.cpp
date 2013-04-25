@@ -143,6 +143,15 @@ void DataStructure::sendDepModules()
 	CATCH_EXCEPTION("DataStructure::sendDepModules()");
 }
 
+void DataStructure::reconfigModules()
+{
+	try
+	{
+		a_th.addMode(AutoExecThread::RECONFIG_MODULES);
+	}
+	CATCH_EXCEPTION("DataStructure::reconfigModules()");
+}
+
 void DataStructure::setConnectToServer()
 {
 	a_th.addMode(AutoExecThread::CONNECT_SERVER);

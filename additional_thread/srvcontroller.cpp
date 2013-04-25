@@ -434,6 +434,17 @@ void ServerController::set_dep_modules()
 	CATCH_EXCEPTION("ServerController::set_dep_modules()");
 }
 
+void ServerController::reconfig_modules()
+{
+	try
+	{
+		srv->ReconfigModules(ITCObject::Instance().getReconfigModules());
+		if (!srv2->isNull())
+			srv2->ReconfigModules(ITCObject::Instance().getReconfigModules());
+	}
+	CATCH_EXCEPTION("ServerController::reconfig_modules()");
+}
+
 void ServerController::query_modules_status()
 {
 	try

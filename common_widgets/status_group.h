@@ -68,6 +68,10 @@ public:
 	{
 		return test_btn;
 	}
+	QPushButton* getReconfigButton()
+	{
+		return reconfig_btn;
+	}
 	/**
 	*	\brief Подключение модели к средству отображения(таблице состояний утсройств)
 	*	\param model - модель
@@ -80,6 +84,8 @@ public:
 private:
 	///Кнопка начала тестирования
     QPushButton *test_btn;
+	///Кнопка начала тестирования
+    QPushButton *reconfig_btn;
 	///Дерево состояний устройств
 	QTreeView* tree;
 public slots:

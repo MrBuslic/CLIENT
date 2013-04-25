@@ -290,6 +290,10 @@ public:
 	{
 		dep_modules = _dep_modules;
 	}
+	void setReconfigModules(QVariantList _reconfig_modules)
+	{
+		reconfig_modules = _reconfig_modules;
+	}
 	 /**
 	 *	\brief Получение общего списка устройств
 	 *	Используется в ГПИД для обеспечения доступа к данным сервера из других потоков
@@ -325,12 +329,17 @@ public:
 	{
 		return dep_modules;
 	}
+	QVariantList getReconfigModules()
+	{
+		return reconfig_modules;
+	}
 	///Обновление  списков устройств
 	void updateModuleList();
 	///Получение статусов устройтв
 	void getModulesStatus();
 	///Передача серверу списка зависимых модулей
 	void sendDepModules();
+	void reconfigModules();
 	///Установление соединения с сервером
 	void setConnectToServer();
 	 /**
@@ -472,6 +481,7 @@ private:
 	QVariantList dep_modules;
 	///Общий список устройств
 	QVariantList all_modules;
+	QVariantList reconfig_modules;
 public slots:
 	QVariant execCommand(QString str);
 	 /**

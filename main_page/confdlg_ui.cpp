@@ -110,6 +110,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
 	QObject::connect(contentsWidget,		 SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),	 SIGNAL(clicked()),												host_widget, SLOT(initTest()));
+	QObject::connect(s_gr->getReconfigButton(),	 SIGNAL(clicked()),											host_widget, SLOT(reconfigTest()));
 	QObject::connect(emergency_btn,			 SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
