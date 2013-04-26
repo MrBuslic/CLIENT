@@ -451,7 +451,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 										{
 											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
 											QString state = *(++itr);
-											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state);
+											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
 										}
 									}
 								}
