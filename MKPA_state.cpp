@@ -31,7 +31,7 @@ QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
     return NULL;
 }
 
-void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString status)
+void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString status, QString state_code)
 {
 	try
 	{
@@ -45,6 +45,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 		{
 			parent->child(tmp_item->row(), 1)->setText(status);
 			parent->child(tmp_item->row(), 1)->setToolTip(status);
+			parent->setData(state_code, Qt::UserRole + 1);
 			return;
 		}
 
@@ -62,6 +63,8 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 				tmp_right_item->setData(false, Qt::UserRole);
 				parent->setChild(rows, 1, tmp_right_item);
 			}
+			if(keys_list.count() == 0)
+				tmp_item->setData(state_code, Qt::UserRole + 1);
 		}
 
 		if(!keys_list.count())
@@ -74,7 +77,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 			parent->setChild(rows, 1, status_item);
 		}
 		else
-			addDevice(tmp_item, keys_list, status);
+			addDevice(tmp_item, keys_list, status, state_code);
 	}
 	CATCH_EXCEPTION("MKPA_state::addDevice()");
 }
@@ -109,7 +112,14 @@ QString MKPA_state::getStates()
 		Trace T("MKPA_state::getStates");
 		T << "Start" << std::endl;
 		QString ret_str = getModuleStatesStr(mkpa_devices_model.invisibleRootItem(), "");
-		ret_str += getModuleStatesStr(bkupi_devices_model.invisibleRootItem(), "");
+		ret_str.chop(1);
+		//ret_str += getModuleStatesStr(bkupi_devices_model.invisibleRootItem(), "", true);
+		ret_str += "+";
+		for(int i = 0, end = bkupi_devices_model.rowCount(); i < end; ++i)
+		{
+			QStandardItem* item = bkupi_devices_model.item(i, 0);
+			ret_str +=  QString("%1|").arg(item->data(Qt::UserRole + 1).toString());
+		}
 		ret_str.chop(1);
 		return ret_str;
 	}
@@ -130,6 +140,7 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 
 			QString tmp_str = tmp_item->text();
 			QString child_text = text.isEmpty() ? tmp_str : QString("%1/%2").arg(text).arg(tmp_str);
+
 			ret_str += (!tmp_item->hasChildren()) ? QString("%1=%2|").arg(child_text).arg(item->child(i, 1)->text())
 												  : getModuleStatesStr(tmp_item, child_text);
 		}
@@ -139,7 +150,7 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 	return "";
 }
 
-void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state)
+void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state, QString state_code)
 {
 	try
 	{
@@ -148,7 +159,7 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 		QStringList devices_arr = device.split("/");
 
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
-		addDevice(bkupi_devices_model.invisibleRootItem(), devices_arr, state);
+		addDevice(bkupi_devices_model.invisibleRootItem(), devices_arr, state, state_code);
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutChanged");
 		QStandardItem* item = findChild(bkupi_devices_model.invisibleRootItem(), devices_arr.first());
 		if(item)

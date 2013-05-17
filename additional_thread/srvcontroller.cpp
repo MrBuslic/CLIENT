@@ -177,8 +177,10 @@ int ServerController::connect_mon()
 
 			//Продолжить работу без подключения к серверу
 			if((ask_code == CONTINUE) || (ask_code == QDialog::Rejected))
+			{
+				monitor_connection_lost = true;
 				return ask_code;
-
+			}
 			mon->setControl(con_str);
 		}
 		//////////////////////////////////////////////////////////////////
@@ -267,7 +269,7 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере1").arg(time).arg(name).arg(show_values));
 		res = srv->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
@@ -281,12 +283,12 @@ void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 {
 	try
 	{
-		Trace T("ServerController::RemoteCallsrv");
+		Trace T("ServerController::RemoteCallsrv2");
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3)").arg(time).arg(name).arg(show_values));
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере2").arg(time).arg(name).arg(show_values));
 		res = srv2->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
@@ -432,6 +434,17 @@ void ServerController::set_dep_modules()
 			srv2->SetDepModules(ITCObject::Instance().getDepModules());
 	}
 	CATCH_EXCEPTION("ServerController::set_dep_modules()");
+}
+
+void ServerController::reconfig_modules()
+{
+	try
+	{
+		srv->ReconfigModules(ITCObject::Instance().getReconfigModules());
+		if (!srv2->isNull())
+			srv2->ReconfigModules(ITCObject::Instance().getReconfigModules());
+	}
+	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
 
 void ServerController::query_modules_status()

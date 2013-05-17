@@ -75,6 +75,10 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
     test_btn = new QPushButton("Протестировать МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна тестирования устройств МКПА.");
     verticalLayout->addWidget(test_btn);
+
+	reconfig_btn = new QPushButton("Реконфигурация МКПА",this);
+	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
+    verticalLayout->addWidget(reconfig_btn);
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)

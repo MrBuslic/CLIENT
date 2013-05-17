@@ -127,6 +127,36 @@ void ConfigDialog::initTest()
 	CATCH_EXCEPTION("ConfigDialog::initTest()");
 }
 
+
+void ConfigDialog::reconfigTest()
+{
+	try
+	{
+		if(block_testing)
+		{
+			QMessageBox::critical(0, "Ошибка реконфигурации устройтсв", "Реконфигурация устройств во время исполнения заперещена");
+			return;
+		}
+		ITCObject::Instance().updateModuleList();
+
+		testOptionsDialog testDialog;
+		testDialog.SaveModules();
+		if(testDialog.exec() != QDialog::Accepted)
+			testDialog.RestoreModules();
+
+		int count = 0;
+		ITCObject::Instance().setDepModules(testDialog.GetDepModules());
+		ITCObject::Instance().setReconfigModules(testDialog.GetModulesForTest(count));
+
+		ITCObject::Instance().reconfigModules();
+
+
+		ITCObject::Instance().getModulesStatus();
+	}
+	CATCH_EXCEPTION("ConfigDialog::initTest()");
+}
+
+
 void ConfigDialog::emergency_btn_pressed()
 {
 	try

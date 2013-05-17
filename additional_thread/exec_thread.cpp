@@ -125,6 +125,13 @@ void AutoExecThread::run()
 					T << "out set dep modules" << std::endl;
 				}
 				break;
+				case RECONFIG_MODULES :	   
+				{
+					T << "reconfig modules" << std::endl;
+					atev->srv_controller->reconfig_modules();
+					T << "out reconfig modules" << std::endl;
+				}
+				break;
 				case QUERY_MODULES_STATUS : 
 				{
 					T << "query modules status" << std::endl;
@@ -314,8 +321,8 @@ void Evaluator::evaluate()
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::evaluate()");
-	include_files.clear();
 	engine = NULL;
+	document_path.clear();
 }
 
 void Evaluator::disableExceptionMsg()
@@ -781,14 +788,10 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 				if(!QFile::exists(fileName))
 					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
 
-				if(!include_files.contains(fileName))
-				{
-					include_files << fileName;
-					QString inc_program = instruments::readFile(fileName);
-					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
-					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-					engine->evaluate(inc_program, fileName);
-				}
+				QString inc_program = instruments::readFile(fileName);
+				findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
+				//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
+				engine->evaluate(inc_program, fileName);
 			}
 			else
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправильный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
@@ -810,7 +813,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		if(reset_nesting_level) 
 		{
 			nesting_lvl = 0;
-			include_files.clear();
+			document_path.clear();
 		}
 		else
 			++nesting_lvl;
@@ -832,6 +835,8 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		}
 		QString previousPath = curPath;
 		curPath = QFileInfo(fileName).canonicalPath();
+		if(!nesting_lvl)
+			document_path = curPath;
 		T << "read file " << std::endl;
 		QString program = instruments::readFile(fileName);
 		findIncludes(program, curPath);
@@ -1060,21 +1065,33 @@ QScriptValue Evaluator::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 			return 1;
 		}
 
-		QString fname = ctx->argument(0).toString();
-		if(!fname.contains(":"))
-			fname = QString("%1/%2").arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString()).arg(fname);
+		QString doc_path = ITCObject::Instance().getEvalParam(DOC_PATH).toString();
 
-		QFile file(fname);
-		QDir file_dir = QFileInfo(file).absoluteDir();
-		QString str = file.exists() ? "\r\n" : "";
+		QString fname = ctx->argument(0).toString();
+		QString tmp_path = doc_path.isEmpty() ? ITCObject::Instance().getEvalParam(CURRENT_PATH).toString() : doc_path;
+
+		if(!fname.contains(":"))
+			fname = QString("%1/%2").arg(tmp_path).arg(fname);
+	
+		QFileInfo fi(fname);
+		QString str = fi.exists() ? "\r\n" : "";
+		QDir file_dir = fi.absoluteDir();
 		if(!file_dir.exists())
 			file_dir.mkpath(file_dir.path());
-
+		
+		if(doc_path.isEmpty())
+		{
+			doc_path = tmp_path;
+			ITCObject::Instance().setEvalParam(DOC_PATH, doc_path);
+		}
+	
+		QFile file(fname);
 		if(!file.open(QIODevice::Append | QIODevice::Text))
 		{
 			LOGSMODEL::Instance().addProtocol("Невозможно записать данные в файл.");
 			return 1;
 		}
+
 		str += ctx->argument(1).toString();
 		file.write(str.toLocal8Bit());
 		file.close();
@@ -1432,6 +1449,7 @@ QVariant Evaluator::getParam(Evaluator::PARAMS param)
 		case FROM_ALTERNATIVE : return from_alternative;
 		case STOP_EVALUATE	:	return stopped;
 		case NPK_ERROR :        return npk_err;
+		case DOC_PATH :			return document_path;
 		default :				return QVariant();
 	}
 }
@@ -1450,6 +1468,7 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 		case FROM_ALTERNATIVE : from_alternative = val.toBool(); break;
 		case STOP_EVALUATE :	stopped = val.toBool();			 break;
 		case NPK_ERROR :        npk_err = val.toList();			 break;
+		case DOC_PATH :			document_path = val.toString();	 break;
 	}
 }
 

@@ -217,9 +217,82 @@ QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString 
 {
 	try
 	{
+		class 
+		{
+			public:
+				QStringList operator()(int start_pos, int end_pos, const QString& str)
+				{
+					QStringList data;
+					bool has_bkupi_dev = (end_pos != -1);
+					
+					if(!has_bkupi_dev)
+						end_pos += str.count();
+
+					QStringList tmp_list = str.mid(start_pos, end_pos - start_pos).split("|");
+					foreach(QString val, tmp_list)
+						data.append(val.split("="));
+					
+					if(has_bkupi_dev)
+					{
+						QStringList bkupi_dev_str_list = str.mid(end_pos+1).split("|");
+						foreach(QString val, bkupi_dev_str_list)
+						{
+							QStringList num_list = val.split("_");
+							if(num_list.count() >= 4)
+							{
+								QStringList params;
+								int addr = num_list[0].toInt(), sub_addr = num_list[1].toInt();
+								QString dev_name = LOGSMODEL::Instance().getDevName(addr, sub_addr);
+								LOGSMODEL::Instance().decodeSrvWord(addr, sub_addr, num_list[2].toInt(), num_list[3].toInt(), params);
+								for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+								{
+									QString full_name = QString("%1/%2").arg(dev_name).arg(*itr);
+									QString status = *(++itr);
+									data.append(QStringList() << full_name << status);
+								}
+							}
+						}
+					}
+					return data;
+				}
+		} makeDevicesDataByStr;
+
 		QMap<QString,QStringList> ret_map;
 
 		QFile file(fileName);
+
+		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+		{
+			QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");//Регулярное выражение метки даты и времени
+			int pos = -1;
+			QTextStream in(&file);
+			
+			in.seek(0);
+			QString cur_dt = "", prev_line = "";
+			int dev_pos = 0;
+			while(!in.atEnd())
+			{
+				QString line = in.readLine();
+				pos = rx.indexIn(line);
+				if(pos !=-1)
+				{
+					dev_pos = rx.matchedLength() + 1;
+					cur_dt = rx.cap(0);
+					if(cur_dt >= start_dt)
+					{
+						ret_map.insert(cur_dt, makeDevicesDataByStr(dev_pos, line.indexOf("+"), line));
+						if(cur_dt >= end_dt)
+							break;
+					}
+					prev_line = line;
+				}
+			}
+			if((ret_map.count() == 0) && (!prev_line.isEmpty()))
+				ret_map.insert(cur_dt, makeDevicesDataByStr(dev_pos, prev_line.indexOf("+"), prev_line));
+
+			file.close();
+		}
+		/*QFile file(fileName);
 
 		if(file.open(QIODevice::ReadOnly | QIODevice::Text))
 		{
@@ -240,7 +313,7 @@ QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString 
 			while(cont);
 
 			file.close();
-		}
+		}*/
 		return ret_map;
 	}
 	CATCH_EXCEPTION("ProtocolDialog::makeTimeMap()");
@@ -403,12 +476,13 @@ ComparePartWidget::ComparePartWidget(QWidget* parent) : QWidget(parent)
 
 	status = new Status_Group(this);
 	status->getTestButton()->hide();
+	status->getReconfigButton()->hide();
 	status_model = new QStandardItemModel();
 	status->setDefaultModel(status_model);
 
 	QObject::connect(log_view,  SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
 	QObject::connect(prot_view, SIGNAL(clicked(QModelIndex)), parent, SLOT(changeStatus(QModelIndex)));
-	QObject::connect(tab_w, SIGNAL(currentChanged(int)), parent, SLOT(changeTab(int)));
+	QObject::connect(tab_w,		SIGNAL(currentChanged(int)),  parent, SLOT(changeTab(int)));
 }
 
 
@@ -438,8 +512,8 @@ QMap<QString, QString> ComparePartWidget::getStatusValues(QString cur_time)
 				++i;
 
 			QStringList vals = status_map.value(keys[i-1]);
-			for(int i = 1; i<vals.count(); i+=2)
-				ret_map.insert(vals[i-1],vals[i]);
+			for(int i = 1, end = vals.count(); i < end; i+=2)
+				ret_map.insert(vals[i-1], vals[i]);
 		}
 		return ret_map;
 	}

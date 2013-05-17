@@ -372,6 +372,16 @@ public:
 	}
 	QStringList getFJFilesFromDB(fileTypes type);
 	void setFJFilesToDB(QString f_name, fileTypes type);
+	/**
+	 *	\brief Декодирование входных слов
+	 *	\param addr - адрес
+	 *	\param sub_addr - подадрес
+	 *	\param word_num - номер слова
+	 *	\param word - слово
+	 *	\return Декодированную информацию
+	 */
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
+	QString getDevName(int addr, int sub_addr);
 public slots:
 	void updateModel();
 	void logsFromMonitor(QVariantList message_list);
@@ -480,15 +490,6 @@ private:
 	DBMClass* db;
 	///Дата и время запуска
 	QDateTime start_date_time;
-	/**
-	 *	\brief Декодирование входных слов
-	 *	\param addr - адрес
-	 *	\param sub_addr - подадрес
-	 *	\param word_num - номер слова
-	 *	\param word - слово
-	 *	\return Декодированную информацию
-	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
 	/**
 	 *	\brief Создает выходные файлы
 	 */
