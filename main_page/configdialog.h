@@ -134,6 +134,7 @@ public slots:
 	 *
 	 */
 	void initTest();
+	void reconfigTest();
 	/**
 	 *	\brief Обработка переключения режима
 	 *	

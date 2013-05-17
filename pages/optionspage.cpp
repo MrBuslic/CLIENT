@@ -318,22 +318,23 @@ public:
 	{
 		QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-		QHBoxLayout* h_layout = new QHBoxLayout;
-
-		h_layout->addWidget(new QLabel("Адрес сервера №1"));
+		QGridLayout* g_lay = new QGridLayout();
+		g_lay->addWidget(new QLabel("Адрес сервера №1"), 0, 0);
 		first_srv_le = createIPLineEdit();
-		h_layout->addWidget(first_srv_le);
-		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+		g_lay->addWidget(first_srv_le, 0, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
 
-		QHBoxLayout* h_layout2 = new QHBoxLayout;
-
-		h_layout2->addWidget(new QLabel("Адрес сервера №2"));
+		g_lay->addWidget(new QLabel("Адрес сервера №2"), 1, 0);
 		second_srv_le = createIPLineEdit();
-		h_layout2->addWidget(second_srv_le);
-		h_layout2->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+		g_lay->addWidget(second_srv_le, 1, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 1, 2);
 
-		v_layout->addLayout(h_layout);
-		v_layout->addLayout(h_layout2);
+		g_lay->addWidget(new QLabel("Адрес монитора  "), 2, 0);
+		monitor_le = createIPLineEdit();
+		g_lay->addWidget(monitor_le, 2, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 2, 2);
+
+		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
 	}
@@ -346,6 +347,7 @@ public:
 		{
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
 	}
@@ -358,10 +360,12 @@ public:
 		{
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
 		}
 		CATCH_EXCEPTION("NetOptions::load()");
 	}
 private:
+	QLineEdit* monitor_le;
 	///Редактор ip - адреса первого сервера
 	QLineEdit* first_srv_le;
 	///Редактор ip - адреса второго сервера

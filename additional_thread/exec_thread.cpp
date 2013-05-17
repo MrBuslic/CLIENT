@@ -125,6 +125,13 @@ void AutoExecThread::run()
 					T << "out set dep modules" << std::endl;
 				}
 				break;
+				case RECONFIG_MODULES :	   
+				{
+					T << "reconfig modules" << std::endl;
+					atev->srv_controller->reconfig_modules();
+					T << "out reconfig modules" << std::endl;
+				}
+				break;
 				case QUERY_MODULES_STATUS : 
 				{
 					T << "query modules status" << std::endl;

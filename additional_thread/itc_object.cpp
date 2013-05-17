@@ -104,8 +104,11 @@ void DataStructure::updateModuleList()
 {
 	try
 	{
+		QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+		QApplication::processEvents();
 		a_th.addMode(AutoExecThread::UPDATE_MODULES_LIST);
 		WaitForSingleObject(ITCObject::Instance().updateModules, INFINITE);
+		QApplication::restoreOverrideCursor();
 	}
 	CATCH_EXCEPTION("DataStructure::updateModuleList()");
 }
@@ -141,6 +144,15 @@ void DataStructure::sendDepModules()
 		a_th.addMode(AutoExecThread::SET_DEP_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::sendDepModules()");
+}
+
+void DataStructure::reconfigModules()
+{
+	try
+	{
+		a_th.addMode(AutoExecThread::RECONFIG_MODULES);
+	}
+	CATCH_EXCEPTION("DataStructure::reconfigModules()");
 }
 
 void DataStructure::setConnectToServer()

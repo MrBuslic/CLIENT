@@ -63,6 +63,7 @@ public:
 	 *	\brief Передача выбранных зависимостей устройств на сервер
 	 */
 	void set_dep_modules();
+	void reconfig_modules();
 	/**
 	 *	\brief Запрос состояний устройств
 	 */

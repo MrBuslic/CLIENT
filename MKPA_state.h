@@ -79,7 +79,7 @@ public:
 	*	\param device - идентификатор устройства
 	*	\param state - текстовое сообщение
 	*/
-	void SetBKUPIModuleState(const QString& device, const QString& state);
+	void SetBKUPIModuleState(const QString& device, const QString& state, QString state_code = "");
 	/**
 	*	\brief Очистка данных о состоянии модуля
 	*
@@ -101,7 +101,7 @@ private:
 	*	\param keys_list - иерархический список имен устройств
 	*	\param status - состояние устройства
 	*/
-    void addDevice(QStandardItem* parent, QStringList keys_list, QString status);
+    void addDevice(QStandardItem* parent, QStringList keys_list, QString status, QString state_code = "");
 	/**
 	*	\brief Очищает статус устройства
 	*   По списку имен определяет элемент в дереве и иерархически из списка добавляет элементы в дерево

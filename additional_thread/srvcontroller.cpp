@@ -177,8 +177,10 @@ int ServerController::connect_mon()
 
 			//Продолжить работу без подключения к серверу
 			if((ask_code == CONTINUE) || (ask_code == QDialog::Rejected))
+			{
+				monitor_connection_lost = true;
 				return ask_code;
-
+			}
 			mon->setControl(con_str);
 		}
 		//////////////////////////////////////////////////////////////////
@@ -432,6 +434,17 @@ void ServerController::set_dep_modules()
 			srv2->SetDepModules(ITCObject::Instance().getDepModules());
 	}
 	CATCH_EXCEPTION("ServerController::set_dep_modules()");
+}
+
+void ServerController::reconfig_modules()
+{
+	try
+	{
+		srv->ReconfigModules(ITCObject::Instance().getReconfigModules());
+		if (!srv2->isNull())
+			srv2->ReconfigModules(ITCObject::Instance().getReconfigModules());
+	}
+	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
 
 void ServerController::query_modules_status()
