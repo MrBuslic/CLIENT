@@ -308,6 +308,8 @@ void Evaluator::evaluate()
 					delete engine;
 
 				setEngine(&local_engine);
+				emit updateDebugger();
+				WaitForSingleObject(ITCObject::Instance().updateDebuggerEvent, INFINITE);
 			}
 			stopped = false;
 			evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
@@ -979,6 +981,7 @@ void Evaluator::setEngine(QScriptEngine* _engine, bool need_connect)
 	if(need_connect)
 		connectVarsToEngine(_engine);
 	T << "replace engine" << std::endl;
+	_engine->setProcessEventsInterval(10);
 	engine = _engine;
 }
 

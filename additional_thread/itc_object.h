@@ -178,6 +178,7 @@ public:
 	HANDLE connectToServer;
 	///Событие обновления списка устройств
 	HANDLE updateModules;
+	HANDLE updateDebuggerEvent;
 	/**
 	*	\brief Остановка всех потоков исполнения
 	*/

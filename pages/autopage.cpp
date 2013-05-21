@@ -6,7 +6,7 @@
 
 AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0), needClearAfterExec(false) /*, mca_controller(this)*/
+	confirm_msg(true), increment(0), needClearAfterExec(false), deb(0) /*, mca_controller(this)*/
 {
 	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
@@ -41,6 +41,9 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, int)),			  this,				SLOT(serverError(QString, int)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
+
+	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(updateDebugger()), this, SLOT(updateDebugger()));
+
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -322,7 +325,7 @@ void AutoPage::del_btn_clicked()
 {
 	try
 	{
-		foreach(int n, ui.getIndexFocusCommandFromChosenModel())
+		/*foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 		{
 			processQueue.removeAt(n);
 			ui.deleteProcessFromChosenModel(n);
@@ -341,7 +344,9 @@ void AutoPage::del_btn_clicked()
 					ui.clearChosenModel();
 				}
 			}
-		}
+		}*/
+		int res = -1;
+		remoteContinueExec(res);
 	}
 	CATCH_EXCEPTION("AutoPage::del_btn_clicked()");
 }
@@ -350,7 +355,7 @@ bool AutoPage::clear_btn_clicked()
 {
 	try
 	{
-		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+		/*if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 		{
 			exe_timer->stop();
 			update_timer->stop();
@@ -366,6 +371,9 @@ bool AutoPage::clear_btn_clicked()
 				cga->changeExeBtnStatus(false);
 			}
 		}
+		return true;*/
+		int res = -1;
+		remotePauseExec(res);
 		return true;
 	}
 	CATCH_EXCEPTION("AutoPage::clear_btn_clicked()");
@@ -804,35 +812,57 @@ void AutoPage::remoteContinueExec(int& res)
 {
 	try
 	{
-		/*ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, false);
+		ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, false);
 		if(deb)
 		{
 			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
-			deb->standardWindow()->hide();
+			deb->detach();
 			res = S_OK;
 			delete deb;
 			return;
-		}*/
+		}
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
 	res = E_FAIL;
 }
 
-void AutoPage::remotePauseExec(int& res)
+void AutoPage::updateDebugger()
 {
-	/*try
-	{
+	try
+	{ 
+
 		if(deb)
 			delete deb;
 
 		deb = new QScriptEngineDebugger;
-		deb->attachTo(ITCObject::Instance().getEngine());
-		deb->action(QScriptEngineDebugger::InterruptAction)->trigger();
-		res = S_OK;
-		return ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
+		QScriptEngine* tmp_eng = ITCObject::Instance().getEngine();
+	
+		if(tmp_eng)
+		{
+			//
+			//ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
+			deb->attachTo(tmp_eng);
+			SetEvent(ITCObject::Instance().updateDebuggerEvent);
+		}
+	}
+	CATCH_EXCEPTION("AutoPage::updateDebugger");
+}
+
+void AutoPage::remotePauseExec(int& res)
+{
+	try
+	{   
+		QScriptEngine* tmp_eng = ITCObject::Instance().getEngine();
+		if(deb && tmp_eng)
+		{
+			deb->action(QScriptEngineDebugger::InterruptAction)->trigger();
+			deb->standardWindow()->show();
+			res = S_OK;
+			return ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
+		}
 	}
 	CATCH_EXCEPTION("AutoPage::remotePauseExec");
-	res = E_FAIL;*/
+	res = E_FAIL;
 }
 
 void AutoPage::remoteStopExec(int& res)

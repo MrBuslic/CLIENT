@@ -93,7 +93,9 @@ private:
 	 *	\param in_path - внутренний путь
 	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
+	QScriptEngineDebugger* deb;
 public slots:
+	void updateDebugger();
 	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
 	void remoteStartExec(int& res);
 	void remoteContinueExec(int& res);
