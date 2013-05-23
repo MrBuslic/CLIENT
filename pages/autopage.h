@@ -26,7 +26,7 @@ public:
 	*/
 	AutoPage(ClientOptions* options, QWidget* parent = 0);
 	/// Деструктор класса AutoPage
-	~AutoPage(){}
+	~AutoPage();
 	/**
 	*	\brief Отладка файла
 	*	\param fileName - имя файла
@@ -42,10 +42,9 @@ public:
 	 *	\param options - настройки программы
 	 */
 	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
-	bool startExec();
-	bool stopExec();
 	bool addProcess(QString path, int timeDelay);
 private:
+	QScriptEngine* test_eng;
 	///Панель управления
 	control_group_auto* cga;
 	/**
@@ -95,6 +94,7 @@ private:
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 	QScriptEngineDebugger* deb;
 public slots:
+	bool stopExec();
 	void updateDebugger();
 	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
 	void remoteStartExec(int& res);

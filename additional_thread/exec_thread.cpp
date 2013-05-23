@@ -65,9 +65,6 @@ void AutoExecThread::run()
 
 		while(execute)
 		{
-			
-			/*WaitForSingleObject(ITCObject::Instance().autoThreadExec, INFINITE);
-			ResetEvent(ITCObject::Instance().autoThreadExec);*/
 			/*Переключение режимов работы: 
 			 * 1) Ожидание сигналов от сервера
 			 * 2) Подключение к серверу
@@ -178,8 +175,6 @@ void AutoExecThread::run()
 				}
 			}//end switch
 			//Переходим на обработку сообщений
-			/*if(ev_flag)
-				startEventLoop();*/
 	
 		}//end while
 		emit finished();
@@ -300,8 +295,8 @@ void Evaluator::evaluate()
 			T << "evaluate in AM " << std::endl;
 			curPath.clear();
 			QScriptEngine local_engine;
-			QScriptEngineAgent agent(&local_engine);
-			local_engine.setAgent(&agent);
+			/*QScriptEngineAgent agent(&local_engine);
+			local_engine.setAgent(&agent);*/
 			if(!debug) 
 			{
 				if(engine)
@@ -848,7 +843,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		T << "finish evaluate " << std::endl;
 		if(exception_msg)
 			protocolEngineErrors(_engine);
-		_engine->clearExceptions();
+
 		if(!nesting_lvl)
 			exception_msg = true;
 
@@ -981,7 +976,6 @@ void Evaluator::setEngine(QScriptEngine* _engine, bool need_connect)
 	if(need_connect)
 		connectVarsToEngine(_engine);
 	T << "replace engine" << std::endl;
-	_engine->setProcessEventsInterval(10);
 	engine = _engine;
 }
 

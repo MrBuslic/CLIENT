@@ -6,7 +6,7 @@
 
 AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0), needClearAfterExec(false), deb(0) /*, mca_controller(this)*/
+	confirm_msg(true), increment(0), needClearAfterExec(false), deb(0), test_eng(0) /*, mca_controller(this)*/
 {
 	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
@@ -44,6 +44,14 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 
 	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(updateDebugger()), this, SLOT(updateDebugger()));
 
+}
+AutoPage::~AutoPage()
+{
+	/*if(deb)
+		delete deb;*/
+
+	if(test_eng)
+		delete test_eng;
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -325,7 +333,7 @@ void AutoPage::del_btn_clicked()
 {
 	try
 	{
-		/*foreach(int n, ui.getIndexFocusCommandFromChosenModel())
+		foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 		{
 			processQueue.removeAt(n);
 			ui.deleteProcessFromChosenModel(n);
@@ -344,9 +352,9 @@ void AutoPage::del_btn_clicked()
 					ui.clearChosenModel();
 				}
 			}
-		}*/
-		int res = -1;
-		remoteContinueExec(res);
+		}
+		/*int res = -1;
+		remoteContinueExec(res);*/
 	}
 	CATCH_EXCEPTION("AutoPage::del_btn_clicked()");
 }
@@ -355,7 +363,7 @@ bool AutoPage::clear_btn_clicked()
 {
 	try
 	{
-		/*if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 		{
 			exe_timer->stop();
 			update_timer->stop();
@@ -371,10 +379,10 @@ bool AutoPage::clear_btn_clicked()
 				cga->changeExeBtnStatus(false);
 			}
 		}
-		return true;*/
-		int res = -1;
-		remotePauseExec(res);
 		return true;
+		/*int res = -1;
+		remotePauseExec(res);
+		return true;*/
 	}
 	CATCH_EXCEPTION("AutoPage::clear_btn_clicked()");
 	return false;
@@ -810,40 +818,45 @@ void AutoPage::remoteStartExec(int& res)
 
 void AutoPage::remoteContinueExec(int& res)
 {
+	res = E_FAIL;
 	try
 	{
-		ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, false);
 		if(deb)
 		{
 			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
-			deb->detach();
+			deb->standardWindow()->hide();
 			res = S_OK;
-			delete deb;
-			return;
 		}
+			
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	res = E_FAIL;
 }
 
 void AutoPage::updateDebugger()
 {
 	try
 	{ 
-
 		if(deb)
 			delete deb;
 
 		deb = new QScriptEngineDebugger;
-		QScriptEngine* tmp_eng = ITCObject::Instance().getEngine();
-	
-		if(tmp_eng)
-		{
-			//
-			//ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
-			deb->attachTo(tmp_eng);
-			SetEvent(ITCObject::Instance().updateDebuggerEvent);
-		}
+		addLogWindowToDebugger(deb, op);
+		QMetaObject::invokeMethod(mainWidget, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb->standardWindow()));
+		connect(deb, SIGNAL(closeStdWindow(QString)), this, SLOT(stopExec()));
+		connect(deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
+		connect(deb, SIGNAL(disableExceptionMsg()), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(disableExceptionMsg()));
+		connect(deb, SIGNAL(continue_exec()), deb->standardWindow(), SLOT(hide()));
+		
+		if(test_eng)
+			delete test_eng;
+
+		test_eng = new QScriptEngine;
+		test_eng->setProcessEventsInterval(10);
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(test_eng);
+
+		deb->attachTo(test_eng);	
+		
+		SetEvent(ITCObject::Instance().updateDebuggerEvent);
 	}
 	CATCH_EXCEPTION("AutoPage::updateDebugger");
 }
@@ -852,13 +865,12 @@ void AutoPage::remotePauseExec(int& res)
 {
 	try
 	{   
-		QScriptEngine* tmp_eng = ITCObject::Instance().getEngine();
-		if(deb && tmp_eng)
+		if(deb && test_eng)
 		{
 			deb->action(QScriptEngineDebugger::InterruptAction)->trigger();
-			deb->standardWindow()->show();
+			QMetaObject::invokeMethod(deb, "changeSpecialActionsEnabled", Qt::DirectConnection, Q_ARG(bool, false));
 			res = S_OK;
-			return ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
+			return;
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remotePauseExec");
