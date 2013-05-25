@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
 			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
 			("noremote","Запуск с подключением к локальному серверу")
 			("local,l", "Запуск без подключения к серверам")
-			("translator,t", "Запуск с подключением к контроллеру для удаленного управления");
+			("remotecontroller,c", "Запуск с подключением к контроллеру для удаленного управления");
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc,argv,desc), vm);
 		po::notify(vm);
@@ -237,13 +237,13 @@ int main(int argc, char *argv[])
 		dialog.setWindowTitle(title);
 		if(directives_err)
 			dialog.toPage(confdlg_ui::OPTIONS_PAGE);
-		/*if(vm.count("translator"))
-		{
-			QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
-			translatorLib::Translator* remote_controller = new translatorLib::Translator;
+		
+		if(vm.count("remotecontroller"))
+			dialog.makeConnectsToRemoteController(&ITCObject::Instance().getMCAThread());
+			/*QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
+			translatorLib::Translator* remote_controller = new translatorLib::Translator;*/
 			//remote_controller->setControl(translator_connect);
-			dialog.makeConnectsToRemoteController(remote_controller);
-		}*/
+			
 
 		////////////////////////////////////////////////////////////
 		img.close();

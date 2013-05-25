@@ -4,6 +4,7 @@
 #include <QtCore>
 
 #include "exec_thread.h"
+#include "mca_thread.h"
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <windows.h>
@@ -207,6 +208,10 @@ public:
 	*	\brief функция выставления флага завершения всех попыток подключений 
 	*/
 	void acceptConnectionToServer(bool _result);
+	MCAThread& getMCAThread()
+	{
+		return mca_th;
+	}
 	/**
 	*	\brief функция возврата указателя на поток ИКФ
 	*	\return Указатель на поток ИКФ
@@ -468,6 +473,7 @@ private:
 	QString monitorConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
+	MCAThread mca_th;
 	///Поток ИКФ
 	AutoExecThread a_th;
 	///Синхронизация запись и выдачи результата исполнения последней директивы

@@ -236,10 +236,10 @@ bool AutoPage::exe_btn_clicked()
 		cga->setDebugEnabled(false);
 		if(!executed)
 		{
-			/*/int res = S_OK;
+			int res = S_OK;
 			remotePauseExec(res);
-			return (res == S_OK);*/
-			return stopExec();
+			return (res == S_OK);
+			//return stopExec();
 		}
 		T << "clear exec process tree" << std::endl;
 		ui.clearEPTree();

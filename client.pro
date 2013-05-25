@@ -22,6 +22,8 @@ HEADERS  = 	AppServer.h \
 			additional_thread/exec_thread.h \
 			additional_thread/srvcontroller.h \
 			additional_thread/exec_params.h \
+			additional_thread/mca_thread.h \
+			additional_thread/MyExecThread.hpp \
 			start_image/startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
@@ -64,7 +66,6 @@ HEADERS  = 	AppServer.h \
 			logindialog.h \
 			logs/FilterText.hpp \
 			logs/strtk.hpp \
-			#translator/translatorLib.h \
 
 SOURCES  = 	main.cpp \
 			comapp1.cpp \
@@ -74,6 +75,7 @@ SOURCES  = 	main.cpp \
 			additional_thread/itc_object.cpp \
 			additional_thread/exec_thread.cpp \
 			additional_thread/srvcontroller.cpp \
+			additional_thread/mca_thread.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \
@@ -107,7 +109,6 @@ SOURCES  = 	main.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
 			common_widgets/rowDDTableView.cpp \
-			#translator/translatorLib.cpp \
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4

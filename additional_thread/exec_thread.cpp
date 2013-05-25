@@ -10,8 +10,8 @@ Evaluator* AutoExecThread::getEvaluator()
 	return atev;
 }
 
-AutoExecThread::AutoExecThread(QObject* parent) : QThread(parent), 
-	cur_alt(RESUME), execute(true),  mode_before_dialog(ExecParams::AM), 
+AutoExecThread::AutoExecThread(QObject* parent) : MyExecThread(parent), 
+	cur_alt(RESUME), mode_before_dialog(ExecParams::AM), 
 	server_error(false), remote_engine(false), atev(NULL)
 	
 {}
@@ -57,7 +57,7 @@ void AutoExecThread::run()
 {
 	try
 	{
-		::CoInitialize(0);
+		//::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 
@@ -196,10 +196,6 @@ void AutoExecThread::toAM()
 	CATCH_EXCEPTION("AutoExecThread::toAM()");
 }
 
-void AutoExecThread::stopThread()
-{
-	execute = false;
-}
 
 void AutoExecThread::savePreviousExecMode()
 {

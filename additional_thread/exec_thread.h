@@ -9,13 +9,12 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
+#include "MyExecThread.hpp"
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
-
-
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
 ///Тип таблица связи имен функций с их заголовком
@@ -236,8 +235,6 @@ private :
 	void findIncludes(QString fileName, QString cur_dir);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
-	///Настройки программы
-	const ClientOptions* op;
 	///Дополнительный флаг отсекающий(специально созданные) сообщения об ошибках
 	bool exception_msg;
 	///Уровень вложенности
@@ -258,6 +255,8 @@ private :
 	QString curPath;
 	///Список привязки имен функции сервисных директив с их реализацией
 	str_fs_map fs_map;
+	///Настройки программы
+	const ClientOptions* op;
 	///Настройки хранения переменных
 	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
@@ -424,7 +423,7 @@ public :
  *  По считанным данным из командного файла формирует заголовки директив и передает их в ГПИД
  * 
  */
-class AutoExecThread: public QThread
+class AutoExecThread: public MyExecThread
 {
 	Q_OBJECT
 public:
@@ -475,22 +474,9 @@ public:
 	 */
 	void run();
 	/**
-	 *	\brief Остановить поток
-	 */
-	void stopThread();
-	/**
 	*	\brief Выставление флага возвращения из диалогового режима
 	*/
 	void toAM();
-	/**
-	*	\brief Задание настроек
-	*	Задание интервала опроса (в мсек) подтверждения окончания ввода данных оператором
-	*	\param options - настройки программы
-	*/
-	void setOptions(const ClientOptions* options)
-	{
-		op = options;
-	}
 	/**
 	*	\brief Возвращает указатель на исполнитель директив и файлов ИОК
 	*	\return Указатель на исполнитель директив и файлов ИОК
@@ -559,15 +545,11 @@ private:
 	///Последняя исполненная директива
 	QVariantMap last_com;
 	///Исполнитель директив и файлов ИОК
-	Evaluator* atev;
-	///Настройки программы
-	const ClientOptions* op;
+	Evaluator* atev;;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
 	///Предыдущий режим исполнения
 	ExecParams::threadMode mode_before_dialog;
-	 ///Флаг продолжения работы потока(true - продолжить работу, false - завершить поток)
-	bool execute;
 };
 
 #endif

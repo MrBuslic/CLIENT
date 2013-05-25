@@ -64,7 +64,6 @@ QString DataStructure::readMonitorConnectParam()
 	return monitorConnectParam;
 }
 
-
 void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 {
 	try
@@ -170,11 +169,13 @@ void DataStructure::acceptConnectionToServer(bool _result)
 void DataStructure::stopThreads()
 {	
 	a_th.stopThread();
+	mca_th.stopThread();
 }
 
 void DataStructure::startThreads()
 {
 	a_th.start();
+	mca_th.start();
 }
 
 QVariant DataStructure::getEvalParam(Evaluator::PARAMS atev_prop)
@@ -198,6 +199,7 @@ void DataStructure::setOptions(const ClientOptions* options)
 	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
 
 	a_th.setOptions(options);
+	mca_th.setOptions(options);
 }
 
 void DataStructure::directEvalFile(QString fileName, QScriptEngine* engine)
