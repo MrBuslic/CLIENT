@@ -402,7 +402,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 {
 	try
 	{
-		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); itr++)
+		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
 			QString tmp_str = "";
 			if(itr->canConvert<QVariantList>())
@@ -410,7 +410,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 				QVariantList tmp_vals = itr->toList();
 				if(tmp_vals.count() == 6)
 				{
-					tmp_str += tmp_vals[1].toString();
+					tmp_str += tmp_vals.first().toString();
 					
 					int addr = tmp_vals[2].toInt();
 					int sub_addr = tmp_vals[3].toInt();

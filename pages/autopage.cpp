@@ -235,8 +235,12 @@ bool AutoPage::exe_btn_clicked()
 		ec_ind = getCurrentCommandIndex(checked_rows);
 		cga->setDebugEnabled(false);
 		if(!executed)
+		{
+			/*/int res = S_OK;
+			remotePauseExec(res);
+			return (res == S_OK);*/
 			return stopExec();
-
+		}
 		T << "clear exec process tree" << std::endl;
 		ui.clearEPTree();
 
@@ -780,6 +784,7 @@ bool AutoPage::stopExec()
 		ui.changeCommandstatus(ec_ind, "Прервано", processQueue[ec_ind]->time_delay);
 		T << "unblock buttons" << std::endl;
 		cga->changeExeBtnStatus(false);
+		//deb->detach();
 		return true;
 	}
 	CATCH_EXCEPTION("AutoPage::stopExec()");
@@ -836,6 +841,9 @@ void AutoPage::updateDebugger()
 {
 	try
 	{ 
+		if(test_eng)
+			delete test_eng;
+
 		if(deb)
 			delete deb;
 
@@ -847,8 +855,7 @@ void AutoPage::updateDebugger()
 		connect(deb, SIGNAL(disableExceptionMsg()), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(disableExceptionMsg()));
 		connect(deb, SIGNAL(continue_exec()), deb->standardWindow(), SLOT(hide()));
 		
-		if(test_eng)
-			delete test_eng;
+		
 
 		test_eng = new QScriptEngine;
 		test_eng->setProcessEventsInterval(10);
