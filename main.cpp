@@ -116,7 +116,7 @@ int main(int argc, char *argv[])
 				LOGSMODEL::Instance().strToTestFile(err_str);
 			else
 			{
-				ITCObject::Instance().startThreads();
+				ITCObject::Instance().startExecThread();
 				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
 				ITCObject::Instance().setConnectToServer();
 				int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
 			 * 2) поток диалогового режима
 			 * 3) поток исполнения директив
 			 */
-			ITCObject::Instance().startThreads();
+			ITCObject::Instance().startExecThread();
 			//Попытка подключения к серверам и ожидание ответа
 			//////////////////////////////////////////////////////
 			ITCObject::Instance().setConnectToServer();
@@ -221,7 +221,7 @@ int main(int argc, char *argv[])
 		{
 			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
 			LOGSMODEL::Instance().Init(QStringList());
-			ITCObject::Instance().startThreads();
+			ITCObject::Instance().startExecThread();
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}
 
@@ -239,12 +239,15 @@ int main(int argc, char *argv[])
 			dialog.toPage(confdlg_ui::OPTIONS_PAGE);
 		
 		if(vm.count("remotecontroller"))
+		{
 			dialog.makeConnectsToRemoteController(&ITCObject::Instance().getMCAThread());
+			ITCObject::Instance().startMCAThread();
+		}
 			/*QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
 			translatorLib::Translator* remote_controller = new translatorLib::Translator;*/
 			//remote_controller->setControl(translator_connect);
 			
-
+		
 		////////////////////////////////////////////////////////////
 		img.close();
 		

@@ -96,12 +96,12 @@ private:
 public slots:
 	bool stopExec();
 	void updateDebugger();
-	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
-	void remoteStartExec(int& res);
-	void remoteContinueExec(int& res);
-	void remotePauseExec(int& res);
-	void remoteStopExec(int& res);
-	void remoteAddProcess(QString path, int timeDelay, int& res);
+	void remoteShowMsg(QString msg, QStringList btnsText, int btnClickedIndex);
+	void remoteStartExec();
+	void remoteContinueExec();
+	void remotePauseExec();
+	void remoteStopExec();
+	void remoteAddProcess(QString path, int timeDelay);
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
 	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 

@@ -650,6 +650,7 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 
 int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
 {
+	this->moveToThread(QApplication::instance()->thread());
 	return ui.makeChoiceDlg(text, vals, wait_time, default_val);
 }
 
@@ -791,50 +792,54 @@ bool AutoPage::stopExec()
 	return false;
 }
 
-void AutoPage::remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res)
+void AutoPage::remoteShowMsg(QString msg, QStringList btnsText)
 {
+	int res = 0, int btnClickedIndex = -1;
 	try
 	{
-		btnClickedIndex = makeChoiceDlg(msg, btnsText, -1, 0);
+		
+		int btnClickedIndex = makeChoiceDlg(msg, btnsText, -1, 0);
 		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
-		res = S_OK;
+		res = 1;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteShowMsg");
-	res = E_FAIL;
+	ITCObject::Instance().getMCAThread().setRes(QVariantList() << res << btnClickedIndex);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
-void AutoPage::remoteStartExec(int& res)
+void AutoPage::remoteStartExec()
 {
+	int res = 0;
 	try
 	{
-		if(executed || !processQueue.count())
+		if(!executed && processQueue.count())
 		{		
-			res = E_FAIL;
-			return;
+			needClearAfterExec = true;
+			op->set(ClientOptions::LN_CONFIRM_MSG, true);
+			res = exe_btn_clicked() ? 1 : 0;
 		}
-		needClearAfterExec = true;
-		op->set(ClientOptions::LN_CONFIRM_MSG, true);
-		res = exe_btn_clicked() ? S_OK : E_FAIL;
-		return;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	res = E_FAIL;
+	ITCObject::Instance().getMCAThread().setRes(res);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
-void AutoPage::remoteContinueExec(int& res)
+void AutoPage::remoteContinueExec()
 {
-	res = E_FAIL;
+	int res = 0;
 	try
 	{
 		if(deb)
 		{
 			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
 			deb->standardWindow()->hide();
-			res = S_OK;
+			res = 1;
 		}
 			
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
+	ITCObject::Instance().getMCAThread().setRes(res);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::updateDebugger()
@@ -854,8 +859,6 @@ void AutoPage::updateDebugger()
 		connect(deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 		connect(deb, SIGNAL(disableExceptionMsg()), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(disableExceptionMsg()));
 		connect(deb, SIGNAL(continue_exec()), deb->standardWindow(), SLOT(hide()));
-		
-		
 
 		test_eng = new QScriptEngine;
 		test_eng->setProcessEventsInterval(10);
@@ -868,50 +871,51 @@ void AutoPage::updateDebugger()
 	CATCH_EXCEPTION("AutoPage::updateDebugger");
 }
 
-void AutoPage::remotePauseExec(int& res)
+void AutoPage::remotePauseExec()
 {
+	int res = 0;
 	try
 	{   
 		if(deb && test_eng)
 		{
 			deb->action(QScriptEngineDebugger::InterruptAction)->trigger();
 			QMetaObject::invokeMethod(deb, "changeSpecialActionsEnabled", Qt::DirectConnection, Q_ARG(bool, false));
-			res = S_OK;
-			return;
+			res = 1;
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remotePauseExec");
-	res = E_FAIL;
+	ITCObject::Instance().getMCAThread().setRes(res);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
-void AutoPage::remoteStopExec(int& res)
+void AutoPage::remoteStopExec()
 {
+	int res = 0;
 	try
 	{
 		if(stopExec() && clear_btn_clicked())
-		{
-			res = S_OK;
-			return;
-		}
+			res = 1;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteStopExec()");
-	res = E_FAIL;
+	ITCObject::Instance().getMCAThread().setRes(res);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
-void AutoPage::remoteAddProcess(QString path, int timeDelay, int& res)
+void AutoPage::remoteAddProcess(QString path, int timeDelay)
 {
+	int res = 0;
 	try
 	{
 		static_cast<ConfigDialog*>(mainWidget)->toPage(confdlg_ui::AUTO_PAGE);
 		QFileInfo fi(path);
 		if(fi.exists())
 		{
-			makeProcess(fi.fileName(), fi.canonicalFilePath(), timeDelay);
+			makeProcess(fi.baseName(),fi.canonicalFilePath(), timeDelay);
 			ui.addProcessToQueue(0, path, timeDelay);
-			res = S_OK;
-			return;
+			res = 1;
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remoteAddProcess()");
-	res = E_FAIL;
+	ITCObject::Instance().getMCAThread().setRes(res);
+	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }

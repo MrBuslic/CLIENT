@@ -1,10 +1,10 @@
 #ifndef MYEXECTHREAD_HPP
 #define MYEXECTHREAD_HPP
-#include <Windows.h>
 #include <QThread>
 #include "../client_options.h"
 #include <QApplication>
-
+#include <Windows.h>
+#include <QStringList>
 class MyExecThread : public QThread
 {
 public:

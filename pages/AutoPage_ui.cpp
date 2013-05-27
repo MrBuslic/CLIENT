@@ -137,7 +137,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 
-	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
+	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace("\\", "/");
     host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
  
@@ -325,7 +325,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		foreach(QString fileName,fileslist)
 		{
 			std::shared_ptr<Process> process(new Process);
-			process->path = path + "/" + fileName;
+			process->path = path.replace("\\", "/") + "/" + fileName;
 			fileName.chop(3);
 			process->name = fileName;
 			if(path!=processpath)

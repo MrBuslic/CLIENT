@@ -168,13 +168,20 @@ void DataStructure::acceptConnectionToServer(bool _result)
 
 void DataStructure::stopThreads()
 {	
-	a_th.stopThread();
-	mca_th.stopThread();
+	if(a_th.isRunning())
+		a_th.stopThread();
+
+	if(a_th.isRunning())
+		mca_th.stopThread();
 }
 
-void DataStructure::startThreads()
+void DataStructure::startExecThread()
 {
 	a_th.start();
+}
+
+void DataStructure::startMCAThread()
+{
 	mca_th.start();
 }
 

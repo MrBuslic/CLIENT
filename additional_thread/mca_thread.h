@@ -1,26 +1,32 @@
 #ifndef MCA_THREAD_H
 #define MCA_THREAD_H
-
 #include "MyExecThread.hpp"
 #include "../client_options.h"
 
 class MCAThread : public MyExecThread
 {
-public:
+	Q_OBJECT
+public :
 	MCAThread(QObject* parent = 0) : MyExecThread(parent)
+		signalFinish(CreateEventA(0, false, false, "signalFinish")),
 	{};
-/*protected:
-	void run ();*/
+	void run();
+	void setRes(QVariant res);
+	HANDLE signalFinish;
+	enum MCA_SIGNAL_TYPES {SHOW_MSG=0, STATE, RESET_STATE, ADD, START, PAUSE, CONTINUE, STOP, LOAD, COMPARE};
 signals:
-	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
-	void remoteState(QString& stateStr, int& res);
-	void remoteResetState(int& res);
-	void remoteAddProcess(QString, int, int&);
-	void remoteStartExec(int& res);
-	void remotePauseExec(int& res);
-	void remoteContinueExec(int& res );
-	void remoteStopExec(int& res);
-	void remoteLoadPoCBK(QString type, QString fname, QString vm, int& res);
-	void remoteComparePoCBK(QString type, QString fname, QString vm, int& res);
+	void remoteShowMsg(QString msg, QStringList btnsText);
+	void remoteState(QString& stateStr);
+	void remoteResetState();
+	void remoteAddProcess(QString path, int timeDelay);
+	void remoteStartExec();
+	void remotePauseExec();
+	void remoteContinueExec();
+	void remoteStopExec();
+	void remoteLoadPoCBK(QString type, QString fname, QString vm);
+	void remoteComparePoCBK(QString type, QString fname, QString vm);
+private:
+	QVariant res;
+	int emitSignal(int signal_type, QVariant params);
 };
 #endif

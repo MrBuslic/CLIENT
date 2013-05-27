@@ -157,6 +157,14 @@ public:
 	ServerController* srv_controller;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
+		/**
+	*	\brief Задание значения переменной процесса
+	*	\param ctx - контекст
+	*	\param name - имя переменной
+	*	\param val - значение
+	*	\return Результат выполнения в командный файл
+	*/
+	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue val);
 public slots:
 	/**	
 	*	\brief Останавливает процесс исполнения
@@ -212,14 +220,6 @@ private :
 	void setServiceDirectives();
 	///Механизм параллельного(независимого от мехнизма исполнения интерпретируемой программы) исполнения отдельных директив
 	QScriptEngine* dial_engine;
-	/**
-	*	\brief Задание значения переменной процесса
-	*	\param ctx - контекст
-	*	\param name - имя переменной
-	*	\param val - значение
-	*	\return Результат выполнения в командный файл
-	*/
-	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue val);
 	/**
 	*	\brief Поиск переменной в процесса
 	*	\param ctx - контекст

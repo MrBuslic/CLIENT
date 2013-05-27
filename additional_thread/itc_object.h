@@ -187,7 +187,8 @@ public:
 	/**
 	*	\brief Запуск всех потоков исполнения
 	*/
-	void startThreads();
+	void startExecThread();
+	void startMCAThread();
 	/**
 	*	\brief Функция выдачи результата о подключении к серверу.
 	*	\return Результат подключения к серверу

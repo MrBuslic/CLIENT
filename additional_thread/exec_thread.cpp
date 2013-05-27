@@ -60,7 +60,7 @@ void AutoExecThread::run()
 		//::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-
+		
 		while(execute)
 		{
 			
@@ -1504,3 +1504,4 @@ void Evaluator::npkError(int code, QString msg)
 	}
 	
 }
+
