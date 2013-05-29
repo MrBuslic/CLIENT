@@ -1,37 +1,56 @@
 #include "itc_object.h"
 #include "mca_thread.h"
-int MCAThread::emitSignal(int signal_type, QVariant params)
+
+void MCAThread::remoteShowMsgSlot(QString msg, QStringList btnsText, int& btnClickedIndex, int& res)
 {
-	switch(signal_type)
-	{
-	    case RESET_STATE :
-			emit remoteResetState();
-		case START :
-			emit remoteStartExec();
-		case PAUSE :
-			emit  remotePauseExec();
-		case CONTINUE :
-			emit remoteContinueExec();
-		case STOP : 
-			emit remoteStopExec();
-			WaitForSingleObject(signalFinish, INFINITE);
-		break;
-		case LOAD :
-		case COMPARE:
-		case ADD :
-		{
-			QVariantList vals = params.toList();
-			if(vals.count() == 2)
-				emit remoteAddProcess(vals.first().toString(), vals.at(1).toInt());
-		}
-		break;
-		case SHOW_MSG :
-		break;
-		case STATE:
-		break;
-		default:
-		LOGSMODEL::Instance().addProtocol("Ошибка вызова сигнала удаленным контроллером: неизвестный сигнал.");
-	}
+	emit remoteShowMsg(msg, btnsText, &btnClickedIndex, &res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteStateSlot(QString& stateStr, int& res)
+{
+	emit remoteState(stateStr, &res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+
+void MCAThread::remoteResetStateSlot(int& res)
+{
+	emit remoteResetState(&res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteAddProcessSlot(QString path, int timeDelay, int& res)
+{
+	emit remoteAddProcess(path, timeDelay, &res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteStartExecSlot(int& res)
+{
+	emit remoteStartExec(&res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remotePauseExecSlot(int& res)
+{
+	emit remotePauseExec(&res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteContinueExecSlot(int& res)
+{
+	emit remoteContinueExec(&res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteStopExecSlot(int& res)
+{
+	emit remoteStopExec(&res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteLoadPoCBKSlot(QString type, QString fname, QString vm, int& res)
+{
+	emit remoteLoadPoCBK(type, fname, vm, &res);
+	WaitForSingleObject(signalFinish, INFINITE);
+}
+void MCAThread::remoteComparePoCBKSlot(QString type, QString fname, QString vm, int& res)
+{
+	emit remoteLoadPoCBK(type, fname, vm, &res);
+	WaitForSingleObject(signalFinish, INFINITE);
 }
 
 void MCAThread::run()
@@ -44,55 +63,53 @@ void MCAThread::run()
 			Sleep(event_loop_time_delay);
 			QApplication::processEvents(QEventLoop::EventLoopExec);
 
+
 			LOGSMODEL::Instance().addProtocol("BEFORE_START!");
 			int res = 0;
-			//int btn_ind = -1;
+			int btn_ind = -1;
 			
-			emit remoteShowMsg("test msg?", QStringList() << "yes" << "no");
-			WaitForSingleObject(signalFinish, INFINITE);
-			QVariantList vals = res.toList();
-			LOGSMODEL::Instance().addProtocol(QString("remoteShowMsg btn_ind = %1; res = %2").arg(vals.at(1).toInt()).arg(vals.first().toBool() ? "NORMA" : "NO NORMA"));
+			remoteShowMsgSlot("test msg?", QStringList() << "yes" << "no", btn_ind, res);
+			LOGSMODEL::Instance().addProtocol(QString("remoteShowMsg btn_ind = %1; res = %2").arg(btn_ind).arg(res ? "NORMA" : "NO NORMA"));
 
 			QString state = "nothing";
-			emit remoteState(state, res);
+			//remoteStateSlot(state, res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteState state = %1; res = %2").arg(state).arg(res ? "NORMA" : "NO NORMA"));
 			
 			Sleep(3000);
 
-			emit remoteResetState(res);
+			//remoteResetStateSlot(res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteResetState res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(3000);
 
 			QString path = QCoreApplication::applicationDirPath() + "/processes/test_remote_pause.js";
-			emit remoteAddProcess(path, 3, res);
+			remoteAddProcessSlot(path, 3, res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteAddProcess path = %1; res = %2").arg(path).arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(5000);
-			emit remoteStartExec(res);
+			remoteStartExecSlot(res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteStartExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(10000);
-			emit remotePauseExec(res);
+			remotePauseExecSlot(res);
 			LOGSMODEL::Instance().addProtocol(QString("remotePauseExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(5000);
-			emit remoteContinueExec(res);
+			remoteContinueExecSlot(res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteContinueExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
-			Sleep(5000);
-			emit remoteStopExec(res);
+			Sleep(15000);
+			remoteStopExecSlot(res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteStopExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(5000);
-			emit remoteLoadPoCBK("", "", "", res);
+			//remoteLoadPoCBKSlot("", "", "", res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteLoadPoCBK res = %1").arg(res ? "NORMA" : "NO NORMA"));
 
 			Sleep(3000);
-			emit remoteComparePoCBK("", "", "", res);
+			//remoteComparePoCBKSlot("", "", "", res);
 			LOGSMODEL::Instance().addProtocol(QString("remoteComparePoCBK res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
+			
 		}
-
 		//::CoUninitialize();
 }

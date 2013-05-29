@@ -96,12 +96,12 @@ private:
 public slots:
 	bool stopExec();
 	void updateDebugger();
-	void remoteShowMsg(QString msg, QStringList btnsText, int btnClickedIndex);
-	void remoteStartExec();
-	void remoteContinueExec();
-	void remotePauseExec();
-	void remoteStopExec();
-	void remoteAddProcess(QString path, int timeDelay);
+	void remoteShowMsg(QString msg, QStringList btnsText, int* btnClickedIndex, int* res);
+	void remoteStartExec(int* res);
+	void remoteContinueExec(int* res);
+	void remotePauseExec(int* res);
+	void remoteStopExec(int* res);
+	void remoteAddProcess(QString path, int timeDelay, int* res);
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
 	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
@@ -203,7 +203,7 @@ public slots:
 	*	Запускает на выполнение процессы из очереди. Если очередь процессов пуста,
 	*	то выполняет выделенные в дереве процессов.
 	*/
-	bool exe_btn_clicked();
+	bool exe_btn_clicked(bool with_msg = true);
 	/**
 	*	\brief Функция постановки процесса в очередь
 	*/
@@ -215,7 +215,7 @@ public slots:
 	/**
 	*	\brief Функция удаления всех процессов из очереди
 	*/
-	bool clear_btn_clicked();
+	bool clear_btn_clicked(bool with_msg = true);
 	/**
 	*	\brief Функция проверки скриптов
 	*	Передает список файлов редактору и переходит на страницу с ним
