@@ -236,10 +236,10 @@ bool AutoPage::exe_btn_clicked(bool with_msg)
 		cga->setDebugEnabled(false);
 		if(!executed)
 		{
-			int res = S_OK;
+			/*int res = S_OK;
 			remotePauseExec(&res);
-			return (res == S_OK);
-			//return stopExec();
+			return (res == S_OK);*/
+			return stopExec();
 		}
 		T << "clear exec process tree" << std::endl;
 		ui.clearEPTree();
@@ -366,8 +366,8 @@ void AutoPage::del_btn_clicked()
 bool AutoPage::clear_btn_clicked(bool with_msg)
 {
 	try
-	{
-		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+ 	{	
+ 		if((ui.getChosenModelCount() > 0) && (with_msg ? instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?") : true))
 		{
 			exe_timer->stop();
 			update_timer->stop();
@@ -375,18 +375,16 @@ bool AutoPage::clear_btn_clicked(bool with_msg)
 			ui.clearChosenModel();
 			processQueue.clear();
 			cga->setDebugEnabled(false);
-
+			ui.closeUserDialogs();
 			if(executed)
 			{
 				ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
+				static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 				executed = false;
 				cga->changeExeBtnStatus(false);
 			}
 		}
 		return true;
-		/*int res = -1;
-		remotePauseExec(res);
-		return true;*/
 	}
 	CATCH_EXCEPTION("AutoPage::clear_btn_clicked()");
 	return false;
@@ -888,7 +886,7 @@ void AutoPage::remoteStopExec(int* res)
 	*res = 0;
 	try
 	{
-		if(stopExec() && clear_btn_clicked(false))
+		if(clear_btn_clicked(false))
 			*res = 1;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteStopExec()");
