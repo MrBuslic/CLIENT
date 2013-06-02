@@ -5,7 +5,7 @@
 
 MonitorLogsThread::MonitorLogsThread(QObject* parent) : th_running(true)
 {
-
+	setPriority(QThread::HighPriority);
 }
 
 void MonitorLogsThread::run()
@@ -449,8 +449,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 									{
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 										{
-											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
+											QString str_addr_format = QString("подадрес %1").arg(sub_addr);
+											QString str_adr_and_state = QString("%1(0x%2)").arg(str_addr_format).arg(word, 4, 16, QChar('0'));
+											QString full_dev_name = QString("%1/%2/%3").arg(tmp_dev_name).arg(str_adr_and_state).arg(*itr);
 											QString state = *(++itr);
+											MKPASTATE::Instance().RemoveBKUPIModuleData(tmp_dev_name, str_addr_format); 
 											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
 										}
 									}
