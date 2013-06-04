@@ -469,6 +469,7 @@ public:
 	 *	\param md - режим работы
 	 */
 	void addMode(exe_mode md);
+	exe_mode getMode();
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -529,6 +530,7 @@ signals:
 	*/
 	void returnToPrevious();
 private:
+	exe_mode mode;
 	QList<exe_mode> exec_queue;
 	///Последняя временная метка с сервера
 	QString srv_time;

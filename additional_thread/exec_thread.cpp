@@ -53,6 +53,13 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 	}
 }
 
+exe_mode AutoExecThread::getMode()
+{
+	mutex.lock();
+	return exec_queue.isEmpty() ? EVENT_LOOP : mode;
+	mutex.unlock();
+}
+
 void AutoExecThread::run()
 {
 	try
@@ -85,7 +92,7 @@ void AutoExecThread::run()
 				break;
 
 			mutex.lock();
-			exe_mode mode = exec_queue.takeFirst();
+			mode = exec_queue.takeFirst();
 			mutex.unlock();
 
 			switch(mode)
