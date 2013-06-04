@@ -238,15 +238,15 @@ void Evaluator::evaluate()
 {
 	try
 	{
-		Trace T("Evaluator::evaluate");
-		T << "Start " << std::endl;
+		//Trace T("Evaluator::evaluate");
+		//T << "Start " << std::endl;
 		if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
 		{
 			evaluateDirective();
 		}
 		else
 		{
-			T << "evaluate in AM " << std::endl;
+			//T << "evaluate in AM " << std::endl;
 			curPath.clear();
 			QScriptEngine local_engine;
 			QScriptEngineAgent agent(&local_engine);
@@ -350,6 +350,11 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
 	try
 	{
+		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+		{
+			eng->abortEvaluation();
+			return 1;
+		}
 		Trace T("Evaluator::execFunction");
 		T << "Start with " << ctx->toString().toLocal8Bit().data() << std::endl;
 		QScriptValue params = ctx->callee().property("prototype");
@@ -413,6 +418,11 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			{
 				Sleep(20);
 				QApplication::processEvents();
+				if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+				{
+					eng->abortEvaluation();
+					break;
+				}
 			}
 			T << "finish wait exec in another thread" << std::endl;
 			ITCObject::Instance().setCurrentThreadMode(mode_before);
@@ -485,11 +495,9 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 						npk_val.clear();
 					}
 				}
-				
 				return res.toInt();
 			}
 		}
-		return 1;
 	}
 	CATCH_EXCEPTION("Evaluator::execFunction()");
 	return 1;
@@ -578,8 +586,8 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		if(!isDebug && !isEditorExec)
 			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", Qt::DirectConnection);
 		T << "check for stop" << std::endl;
-		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
-			eng->abortEvaluation();
+		/*if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+			eng->abortEvaluation();*/
 	}
 	CATCH_EXCEPTION("Evaluator::execScript()");
 
@@ -758,13 +766,13 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 {
 	try
 	{
-		stopped = false;
 		Trace T("Evaluator::evaluateFile");
 		T << "inc nesting level " << std::endl;
 		if(reset_nesting_level) 
 		{
 			nesting_lvl = 0;
 			document_path.clear();
+			stopped = false;
 		}
 		else
 			++nesting_lvl;
@@ -797,7 +805,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		T << "finish evaluate " << std::endl;
 		if(exception_msg)
 			protocolEngineErrors(_engine);
-	
+		
 		if(!nesting_lvl)
 			exception_msg = true;
 
@@ -817,6 +825,9 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			LOGSMODEL::Instance().addProtocol(QString("%1 Завершено %2 файла %3").arg(ITCObject::Instance().getServerTime(rem_eng)).arg(tmp_str).arg(fileName));
 
 		curPath = previousPath;
+
+		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+			_engine->abortEvaluation();
 	}
 	CATCH_EXCEPTION("Evaluator::evaluateFile()");
 }
