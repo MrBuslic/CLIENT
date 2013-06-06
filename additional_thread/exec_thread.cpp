@@ -1205,7 +1205,7 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: неправильно задан входной параметр."));
 			return 1;
 		}
-		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		QSettings* tmp_settings = ITCObject::Instance().getAutoExecThread().getEvaluator()->getSettings();
 		QStringList names_list = ctx->argument(0).toVariant().toStringList();
 		foreach(QString name, names_list)
 		{
@@ -1215,10 +1215,11 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 			else
 			{
 				QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
-				eva->setVarValue(name, tmp_val);
+				tmp_settings->setValue(name, tmp_val);
 				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
 			}
 		}
+		tmp_settings->sync();
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		if(!param_values.isEmpty())
 		{
@@ -1563,4 +1564,9 @@ void Evaluator::npkError(int code, QString msg)
 			dial_engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
 	}
 	
+}
+
+QSettings* Evaluator::getSettings()
+{
+	return vars_settings.get();
 }

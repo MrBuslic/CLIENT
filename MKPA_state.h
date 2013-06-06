@@ -28,7 +28,7 @@ private:
 	*	\brief Конструктор класса MKPA_state
 	*	\param parent - родительский графический объект
 	*/
-	MKPA_state(QObject* parent = 0) : QObject(parent), tested(false)
+	MKPA_state(QObject* parent = 0) : QObject(parent), tested(false), subaddr_str("подадрес")
 	{}
 	///Модель состояний устройств МКПА
 	QStandardItemModel mkpa_devices_model;
@@ -80,7 +80,6 @@ public:
 	*	\param state - текстовое сообщение
 	*/
 	void SetBKUPIModuleState(const QString& device, const QString& state, QString state_code = "");
-	void RemoveBKUPIModuleData(const QString& device, QString data);
 	/**
 	*	\brief Очистка данных о состоянии модуля
 	*
@@ -92,10 +91,10 @@ public:
 	*	\return Cтроку с состояниями устройств
 	*/
 	QString getStates();
+	const QString subaddr_str;
 private:
 	//Флаг окончания тестирования
 	bool tested;
-	void removeDeviceDataContainsStr(QStandardItem *parent, QStringList keys_list, QString str);
 	/**
 	*	\brief Добавляет устройство к дереву
 	*   По списку имен определяет элемент в дереве и иерархически из списка добавляет элементы в дерево
