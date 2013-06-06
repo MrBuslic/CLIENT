@@ -58,7 +58,7 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 			parent->setChild(rows, 0, tmp_item);
 			if (!keys_list.isEmpty())
 			{
-				QStandardItem* tmp_right_item = new QStandardItem();
+				QStandardItem* tmp_right_item = new QStandardItem(tmp_str.contains(subaddr_str) ? "0x" + state_code.right(4).toUpper() : "");
 				tmp_right_item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 				tmp_right_item->setData(false, Qt::UserRole);
 				parent->setChild(rows, 1, tmp_right_item);
@@ -66,6 +66,8 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 			if(keys_list.count() == 0)
 				tmp_item->setData(state_code, Qt::UserRole + 1);
 		}
+		else if(tmp_str.contains(subaddr_str))
+			parent->child(tmp_item->row(), 1)->setText("0x" + state_code.right(4).toUpper());
 
 		if(!keys_list.count())
 		{
@@ -88,18 +90,17 @@ void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
 		Trace T("MKPA_state::clearDevice");
 		T << "Start with " << keys_list.join(",").toStdString() << std::endl;
 		QString tmp_str = keys_list.takeFirst();
-		QStandardItem* tmp_item = findChild(parent,tmp_str);
-
-		if((keys_list.count() == 0) && (tmp_item != NULL))
-		{
-			int rows = parent->child(tmp_item->row(), 0)->rowCount();
-			return parent->child(tmp_item->row(), 0)->removeRows(0, rows);
-		}
+		QStandardItem* tmp_item = findChild(parent, tmp_str);
 
 		if(tmp_item == NULL)
 			return;
 
-		if(!keys_list.isEmpty())
+		if(keys_list.isEmpty())
+		{
+			int row = tmp_item->row();
+			return parent->child(row, 0)->removeRows(0, parent->child(row, 0)->rowCount());
+		}
+		else
 			clearDevice(tmp_item, keys_list);
 	}
 	CATCH_EXCEPTION("MKPA_state::clearDevice()");
@@ -113,7 +114,6 @@ QString MKPA_state::getStates()
 		T << "Start" << std::endl;
 		QString ret_str = getModuleStatesStr(mkpa_devices_model.invisibleRootItem(), "");
 		ret_str.chop(1);
-		//ret_str += getModuleStatesStr(bkupi_devices_model.invisibleRootItem(), "", true);
 		ret_str += "+";
 		for(int i = 0, end = bkupi_devices_model.rowCount(); i < end; ++i)
 		{
