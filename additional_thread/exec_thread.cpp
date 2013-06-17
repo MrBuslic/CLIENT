@@ -478,7 +478,6 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				T << "check mode" << std::endl;
 				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				{
-
 					T << "set return vals" << std::endl;
 					foreach(QVariant ind, ret_par_indexes)
 						findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));

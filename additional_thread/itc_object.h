@@ -447,7 +447,16 @@ public:
 	 */
 	void evalFile(QString fileName);
 	QString getTime(bool shorten = false);
+	WORD getTest1005State()
+	{
+		return test1005State;
+	}
+	void setTest1005State(WORD state)
+	{
+		test1005State = state;
+	}
 private:
+	WORD test1005State;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
 	///Текст кода исполняемого напрямую

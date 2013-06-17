@@ -1,189 +1,312 @@
 #include "itc_object.h"
 #include "mca_thread.h"
 ///—‰ÂÎ‡Ú¸ ÒË„Ì‡Î ÍÓÚÓ˚È ‚ ÔÓÚÓÍ ‚ÓÁ‚‡˘‡ÂÚ ÂÁÛÎ¸Ú‡Ú ËÒÔÓÎÌÂÌËˇ ÔÓˆÂÒÒ‡(ÒÍÓÂÂ ‚ÒÂ„Ó ÔÂÂÍÎ˛˜ËÚ¸Òˇ Ò ÂÊËÏ‡ ÓÊË‰‡ÌËˇ ÒË„Ì‡ÎÓ‚)
-DWORD monsterFunc(PMSG_PUOP mca_puop)
+
+void getTest1005State(PMSG_PUOP mca_puop)
 {
 	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
-	int res = 1;
-	MSG_PUOP msg_puop = *mca_puop;
-	switch(msg_puop.kop)
-	{
-		case OP_GETSTTEST1005 :
-		{
-			typedef DWORD (*StatusPuop)(PSTATUS_PUOP status);
-			StatusPuop status_puop = (StatusPuop)GetProcAddress(mca_thread.MCA_LIB, "StatusPUOP");
-			int int_state = 0;
-			QMetaObject::invokeMethod(&mca_thread, "remoteState", Q_ARG(int&, int_state), Q_ARG(int*, &res));
-			PSTATUS_PUOP cur_status;
-			status_puop(cur_status);
-		}
-		break;
-		break;
-		case OP_SHOWMSG :
-		{	
-			std::string msg_str;
-			std::copy(msg_puop.MsgOp.kop, msg_puop.MsgOp.kop + msg_puop.MsgOp.len, msg_str.begin()); 
-			QString msg = QString().fromStdString(msg_str);
-			QStringList btnsText;
-			int btnClickedIndex = -1;
-			QMetaObject::invokeMethod(&mca_thread, "remoteShowMsg", Q_ARG(QString, msg), Q_ARG(QStringList, btnsText), Q_ARG(int*, &btnClickedIndex), Q_ARG(int*, &res));
-			WaitForSingleObject(ITCObject::Instance().getMCAThread().signalFinish, INFINITE);
-		}
-		break;
-		case OP_SETTESTNUM:
-		{
-			QString path;
-			int timeDelay;
-			QMetaObject::invokeMethod(&mca_thread, "remoteAddProcess", Q_ARG(QString, path), Q_ARG(int, timeDelay), Q_ARG(int, res));
-		}
-		break;
-		case OP_LOADPO:
-		{
-			if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;
-
-			QString str_name;
-			std::copy(msg_puop.POcbk.name, msg_puop.POcbk.name + 255, str_name.begin());
-			QString vm = msg_puop.POcbk.vm ? "¬Ã" + msg_puop.POcbk.vm : "¬Ã1, ¬Ã2, ¬Ã3, ¬Ã4";
-			QString program = QString("¬¬Œƒ_÷¡ (%1, %2, [%3]);").arg(msg_puop.POcbk.type).arg(str_name).arg(vm);
-			
-			typedef DWORD (*SetPO)(BYTE result);
-			SetPO set_po_res = (SetPO)GetProcAddress(mca_thread.MCA_LIB, "FinSetPO");
-			res = ITCObject::Instance().execCommand(program).toInt();
-			set_po_res(res);
-		}
-		break;
-		case OP_COMPAREPO:
-		{
-			if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;
-
-			QString str_name;
-			std::copy(msg_puop.POcbk.name, msg_puop.POcbk.name + 255, str_name.begin());
-			QString vm = msg_puop.POcbk.vm ? "¬Ã" + msg_puop.POcbk.vm : "¬Ã1, ¬Ã2, ¬Ã3, ¬Ã4";
-			QString program = QString("—–¿¬Õ»“‹_÷¡ (%1, %2, [%3]);").arg(msg_puop.POcbk.type).arg(str_name).arg(vm);
-			
-
-			typedef DWORD (*CompPO)(BYTE result);
-			CompPO comp_po_res = (CompPO)GetProcAddress(mca_thread.MCA_LIB, "FinCmpPO");
-			res = ITCObject::Instance().execCommand(program).toInt();
-			comp_po_res(res);
-		}
-		break;
-		case OP_KPRD_SENDKPI:
-		{
-			if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;
-			
-			QString program = QString("¬€ƒ¿“‹_ œ»(%1, %2, %3, %4);")
-				.arg(msg_puop.kpi.dwKPI[0])
-				.arg(msg_puop.kpi.dwKPI[1])
-				.arg(msg_puop.kpi.dwKPI[2])
-				.arg(msg_puop.kpi.dwKPI[3]);
-			res = ITCObject::Instance().execCommand(program).toInt();
-
-			typedef DWORD (*SendKPI)(BYTE result);
-			SendKPI send_kpi_res = (SendKPI)GetProcAddress(mca_thread.MCA_LIB, "FinSendKPI");
-			res = ITCObject::Instance().execCommand(program).toInt();
-			send_kpi_res(res);
-		}
-		break;
-		case OP_KPRD_SENDSIGN:
-		{
-			if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;
-
-			QString signal="";
-			std::copy(msg_puop.b, msg_puop.b + 3, signal.begin());
-			QString program = QString("¬€ƒ¿“‹_ œ–ƒ(%1);").arg(signal);
-			res = ITCObject::Instance().execCommand(program).toInt();
-
-			/*typedef DWORD (*Status_PRD)(PSTATUS_PRD status);
-			Status_PRD status_prd_res = (Status_PRD)GetProcAddress(mca_thread.MCA_LIB, "StatusPRD");
-			res = ITCObject::Instance().execCommand(program).toInt();
-			PSTATUS_PRD cur_prd_status;
-			status_prd_res(cur_prd_status);*/
-		}
-		break;
-		case OP_KPRD_GETSIGN :
-		{
-			if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;
-		}
-		break;
-	}
-	return res;
+	QMetaObject::invokeMethod(&mca_thread, "remoteState");
+	QTimer::singleShot(3000, &mca_thread, SLOT(getTest1005StateReturn()));
 }
 
-DWORD MCAThread::simpleFunctions(PMSG_PUOP msg)
+void getTest1005StateReturn()
 {
-	int res = 1;
-	MCAThread* mca = &ITCObject::Instance().getMCAThread();
-	QMetaObject::invokeMethod(mca, mca->getSimpleFuncMap().value(msg->kop).toStdString().c_str(), Q_ARG(int*, &res));
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	typedef DWORD (*StatusPuop)(PSTATUS_PUOP status);
+	StatusPuop status_puop = (StatusPuop)GetProcAddress(mca_thread.MCA_LIB, "StatusPUOP");
+	PSTATUS_PUOP cur_status;
+	cur_status->wStatus = ITCObject::Instance().getTest1005State();
+	cur_status->error = ITCObject::Instance().readRes().toInt();
+	status_puop(cur_status);
+}
 
+void showMsg(PMSG_PUOP mca_puop)
+{
+	QString msg_str;
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	std::copy(msg_puop.MsgOp.kop, msg_puop.MsgOp.kop + msg_puop.MsgOp.len, msg_str.begin()); 
+	LOGSMODEL::Instance().addProtocol(msg_str);
+}
+
+void setTestNum(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMap<int, QString> test_map;
+	MSG_PUOP msg_puop = *mca_puop;
+	int timeDelay = 0;
+	QString path = test_map.value(msg_puop.Ntest);
+	QMetaObject::invokeMethod(&mca_thread, "remoteAddProcess", Q_ARG(QString, path), Q_ARG(int, timeDelay));
+	QTimer::singleShot(2000, &mca_thread, SLOT(setTestNumReturn()));
+}
+
+void setTestNumReturn()
+{
+	getTest1005StateReturn();
+}
+
+void setTest1005ResetState(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMetaObject::invokeMethod(&mca_thread, "remoteResetState");
+	QTimer::singleShot(3000, &mca_thread, SLOT(setTestNumReturn()));
+};
+
+void setTest1005ResetStateReturn()
+{
+	getTest1005StateReturn();
+}
+
+void startTest(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMetaObject::invokeMethod(&mca_thread, "remoteStartExec");
+	QTimer::singleShot(3000, &mca_thread, SLOT(startTestReturn()));
+};
+
+void startTestReturn()
+{
+	getTest1005StateReturn();
+}
+
+void pauseTest(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMetaObject::invokeMethod(&mca_thread, "remotePauseExec");
+	QTimer::singleShot(3000, &mca_thread, SLOT(pauseTestReturn()));
+};
+
+void pauseTestReturn()
+{
+	getTest1005StateReturn();
+}
+
+void continueTest(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMetaObject::invokeMethod(&mca_thread, "remoteContinueExec");
+	QTimer::singleShot(3000, &mca_thread, SLOT(continueTestReturn()));
+};
+
+void continueTestReturn()
+{
+	getTest1005StateReturn();
+}
+
+void stopTest(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QMetaObject::invokeMethod(&mca_thread, "remoteStopExec");
+	QTimer::singleShot(3000, &mca_thread, SLOT(stopTestReturn()));
+};
+
+void stopTestReturn()
+{
+	getTest1005StateReturn();
+}
+
+void sendKPI(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	/*if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
+				return 1;*/
+			
+	QString program = QString("¬€ƒ¿“‹_ œ»(%1, %2, %3, %4);")
+		.arg(msg_puop.kpi.dwKPI[0])
+		.arg(msg_puop.kpi.dwKPI[1])
+		.arg(msg_puop.kpi.dwKPI[2])
+		.arg(msg_puop.kpi.dwKPI[3]);
+
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(sendKPIReturn()));
+}
+
+void sendKPIReturn()
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	
+	typedef DWORD (*SendKPI)(BYTE result);
+	SendKPI send_kpi_res = (SendKPI)GetProcAddress(mca_thread.MCA_LIB, "FinSendKPI");
+	int res = ITCObject::Instance().readRes().toInt();
+	send_kpi_res(res);
+	getTest1005StateReturn();
+}
+
+
+void loadPO(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	/*if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
+				return 1;*/
+			
+	QString str_name;
+	std::copy(msg_puop.POcbk.name, msg_puop.POcbk.name + 255, str_name.begin());
+	QString vm = msg_puop.POcbk.vm ? "¬Ã" + msg_puop.POcbk.vm : "¬Ã1, ¬Ã2, ¬Ã3, ¬Ã4";
+	QString program = QString("¬¬Œƒ_÷¡ (%1, %2, [%3]);").arg(msg_puop.POcbk.type).arg(str_name).arg(vm);
+
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(loadPOReturn()));
+}
+
+void loadPOReturn()
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+
+	typedef DWORD (*SetPO)(BYTE result);
+	SetPO set_po_res = (SetPO)GetProcAddress(mca_thread.MCA_LIB, "FinSetPO");
+	int res = ITCObject::Instance().readRes().toInt();
+	set_po_res(res);
+	getTest1005StateReturn();
+}
+
+void comparePO(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString str_name;
+	std::copy(msg_puop.POcbk.name, msg_puop.POcbk.name + 255, str_name.begin());
+	QString vm = msg_puop.POcbk.vm ? "¬Ã" + msg_puop.POcbk.vm : "¬Ã1, ¬Ã2, ¬Ã3, ¬Ã4";
+	QString program = QString("—–¿¬Õ»“‹_÷¡ (%1, %2, [%3]);").arg(msg_puop.POcbk.type).arg(str_name).arg(vm);
+
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(comparePOResult()));
+}
+
+void comparePOResult()
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+
+	typedef DWORD (*CompPO)(BYTE result);
+	CompPO comp_po_res = (CompPO)GetProcAddress(mca_thread.MCA_LIB, "FinCmpPO");
+	int res = ITCObject::Instance().readRes().toInt();
+	comp_po_res(res);
+	getTest1005StateReturn();
+}
+
+void getPRDState()
+{
+
+}
+
+void kprdSendSign(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString signal="";
+	std::copy(msg_puop.b, msg_puop.b + 3, signal.begin());
+	QString program = QString("¬€ƒ¿“‹_ œ–ƒ(%1);").arg(signal);
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdSendSignReturn()));
+}
+
+void kprdSendSignReturn()
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	typedef DWORD (*Status_PRD)(PSTATUS_PRD status);
+	Status_PRD status_prd_res = (Status_PRD)GetProcAddress(mca_thread.MCA_LIB, "StatusPRD");
+	int res = ITCObject::Instance().readRes().toInt();
+	PSTATUS_PRD cur_prd_status;
+	status_prd_res(cur_prd_status);
+	getTest1005StateReturn();
+	getPRDState();
+}
+
+void kprdGetSign(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString program = QString(" ŒÕ“–ŒÀ‹_–‚˚ı_ œ–ƒ(\"test_prd_signal\");");
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdGetSignReturn()));
+}
+
+void kprdGetSignReturn()
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	QVariantList ret_params = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();
+	STATUS_PRD status;
+	status.Pout = ret_params.first().toFloat();
+
+	typedef DWORD (*STATUS_PRD)(PSTATUS_PRD status);
+	STATUS_PRD status_prd = (STATUS_PRD)GetProcAddress(mca_thread.MCA_LIB, "StatusPRD");
+	status_prd(&status);
+	getTest1005StateReturn();
+	getPRDState();
+}
+
+void kprdSetPowerOSN(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString program = QString("”—“¿ÕŒ¬»“‹_ÃŒŸÕŒ—“‹_ œ–ƒ(%1);").arg(msg_puop.power);
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdSetPowerOSNReturn()));
+}
+
+void kprdSetPowerOSNReturn()
+{
+	getTest1005StateReturn();
+	getPRDState();
+}
+
+void kprdSetAntenna(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString program = QString("œŒƒ Àﬁ◊»“‹_ œ–ƒ_¬’Œƒ(%1);").arg(msg_puop.aerial);
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdSetAntennaReturn()));
+}
+
+void kprdSetAntennaReturn()
+{
+	getTest1005StateReturn();
+	getPRDState();
+}
+
+void kprdSetDiskLit(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString program = QString("œŒƒ Àﬁ◊»“‹_ œ–ƒ_¬’Œƒ(%1);").arg(msg_puop.aerial);
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdSetAntennaReturn()));
+}
+
+void kprdSetDiskLitReturn()
+{
+	getTest1005StateReturn();
+	getPRDState();
+}
+
+void kprdSetLitRast(PMSG_PUOP mca_puop)
+{
+	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
+	MSG_PUOP msg_puop = *mca_puop;
+	QString program = QString("”—“¿ÕŒ¬»“‹_ œ–ƒ_◊¿—“Œ“¿(%1, %2);").arg(msg_puop.setLitKPRD.numLit).arg(msg_puop.setLitKPRD.rasstr);
+	
+	QMetaObject::invokeMethod(&mca_thread, "execRemoteCommand", Q_ARG(QString, program));
+	QTimer::singleShot(10000, &mca_thread, SLOT(kprdSetAntennaReturn()));
+}
+
+void kprdSetLitRastReturn()
+{
+	getTest1005StateReturn();
+	getPRDState();
 }
 
 MCAThread::MCAThread(QObject* parent) 
 		: MyExecThread(parent), signalFinish(CreateEventA(0, false, false, "signalFinish")), MCA_LIB(NULL)
 {
-	simple_func_map.insert(OP_SETISXSTATE, "remoteResetState");
-	simple_func_map.insert(OP_STARTTEST, "remoteStartExec");
-	simple_func_map.insert(OP_STAYTEST, "remotePauseExec");
-	simple_func_map.insert(OP_CONTTEST, "remoteContinueExec");
-	simple_func_map.insert(OP_STOPTEST, "remoteStopExec");
 };
 
-void MCAThread::remoteShowMsgSlot(QString msg, QStringList btnsText, int& btnClickedIndex, int& res)
-{
-	emit remoteShowMsg(msg, btnsText, &btnClickedIndex, &res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteStateSlot(QString& stateStr, int& res)
-{
-	emit remoteState(stateStr, &res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-
-void MCAThread::remoteResetStateSlot(int& res)
-{
-	emit remoteResetState(&res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteAddProcessSlot(QString path, int timeDelay, int& res)
-{
-	emit remoteAddProcess(path, timeDelay, &res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteStartExecSlot(int& res)
-{
-	emit remoteStartExec(&res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remotePauseExecSlot(int& res)
-{
-	emit remotePauseExec(&res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteContinueExecSlot(int& res)
-{
-	emit remoteContinueExec(&res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteStopExecSlot(int& res)
-{
-	emit remoteStopExec(&res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteLoadPoCBKSlot(QString type, QString fname, QString vm, int& res)
-{
-	emit remoteLoadPoCBK(type, fname, vm, &res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
-void MCAThread::remoteComparePoCBKSlot(QString type, QString fname, QString vm, int& res)
-{
-	emit remoteLoadPoCBK(type, fname, vm, &res);
-	WaitForSingleObject(signalFinish, INFINITE);
-}
 
 void MCAThread::connectCallBacks(HMODULE hLib)
 {
