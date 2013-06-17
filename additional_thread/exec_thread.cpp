@@ -4,6 +4,7 @@
 #include "../xmlreader/myxmlreader.h"
 #include <QScriptContextInfo>
 #include <QScriptEngineAgent>
+#include "../mca_dll/MCAPUOP.h"
 
 Evaluator* AutoExecThread::getEvaluator()
 {
@@ -53,7 +54,7 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 	}
 }
 
-exe_mode AutoExecThread::getMode()
+AutoExecThread::exe_mode AutoExecThread::getMode()
 {
 	mutex.lock();
 	return exec_queue.isEmpty() ? EVENT_LOOP : mode;
@@ -67,6 +68,8 @@ void AutoExecThread::run()
 		//::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
+		QString mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
+		atev->setMCA(LoadLibrary(mca_dll_path.toStdWString().c_str()));
 		
 		while(execute)
 		{
@@ -1363,6 +1366,18 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ВОССТАНОВИТЬ",	Evaluator::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		Evaluator::storeVars);
 	fs_map.insert("ВЫБРАТЬ",		Evaluator::chooseVal);
+	fs_map.insert("ПОДКЛ_К_ИБЭП",Evaluator::connectIBEP);
+	fs_map.insert("СОСТОЯНИЕ_ИБЭП",Evaluator::GetStateIBEP);
+	fs_map.insert("ИНФОРМАЦИЯ_ИБЭП",Evaluator::GetIBEPInfo);
+	fs_map.insert("УСТАНОВКА_НАПР_ИБЭП",Evaluator::SetU);
+	fs_map.insert("ПОДКЛ_КОММУТ_БС",Evaluator::SetCommBS);
+	fs_map.insert("ПОДКЛ_НЕКОММУТ_БС",Evaluator::SetNoCommBS);
+	fs_map.insert("ПЕРИОД_ТОКА_УТЕЧКИ",Evaluator::SetTimeCntrIut);
+	fs_map.insert("ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::SetCntrIut);
+	fs_map.insert("ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::ResetCntrIut);
+	fs_map.insert("ОТКЛ_КОММУТ_БС",Evaluator::ResetCommBS);
+	fs_map.insert("ОТКЛ_НЕКОММУТ_БС",Evaluator::ResetNoCommBS);
+	fs_map.insert("ОТКЛ_ИБЭП",Evaluator::disconnectIBEP);
 }
 
 void Evaluator::readIndicators()
@@ -1522,3 +1537,155 @@ void Evaluator::npkError(int code, QString msg)
 	
 }
 
+QScriptValue Evaluator::connectIBEP(QScriptContext* ctx, QScriptEngine* eng)
+{
+
+	QString mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
+	HMODULE mca_tmp = LoadLibrary(mca_dll_path.toStdWString().c_str());
+	LOGSMODEL::Instance().addProtocol("Установка сетевого соединения с ИБЭП");
+	typedef DWORD (*conIBep)();
+	QTextCodec* codec = QTextCodec::codecForName("cp1251");
+	conIBep con_ibep = (conIBep)GetProcAddress(mca_tmp, codec->fromUnicode("ConnectIBEP").data());
+	int res = 0;
+	if(con_ibep != NULL)
+		res = con_ibep();
+	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_К_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::SetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Подключение некоммутируемой БС");
+	typedef DWORD (*setNoCom)();
+	setNoCom setNoComNs = (setNoCom)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "SetNoCommNS");
+	int res = setNoComNs();
+	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}	
+
+QScriptValue Evaluator::SetCommBS(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Подключение некоммутируемой БС");
+	typedef DWORD (*setCombs)();
+	setCombs setComBS = (setCombs)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "SetCommBS");
+	int res = setComBS();
+	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::ResetCommBS(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Отключение коммутируемой БС");
+	typedef DWORD (*resetCom)();
+	resetCom reset_com_bs = (resetCom)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "ResetCommBS");
+	int res = reset_com_bs();
+	instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::ResetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Отключение некоммутируемой БС");
+	typedef DWORD (*resetNoCom)();
+	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "ResetNoCommBS");
+	int res = reset_no_com_bs();
+	instruments::makeProtocolMessage(QString("%1 ОТКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::disconnectIBEP(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Разрыв сетевого соединения с ИБЭП");
+	typedef DWORD (*discIbep)();
+	discIbep disc_ibep = (discIbep)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "DisconnectIBEP");
+	int res = disc_ibep();
+	instruments::makeProtocolMessage(QString("%1 ОТКЛ_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::SetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Начало контроля тока утечки");
+	typedef DWORD (*setCntrI)();
+	setCntrI set_cntr_i = (setCntrI)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "SetCntrIut");
+	int res = set_cntr_i();
+	instruments::makeProtocolMessage(QString("%1 ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+QScriptValue Evaluator::ResetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Начало контроля тока утечки");
+	typedef DWORD (*resetCntrI)();
+	resetCntrI reset_cntr_i = (resetCntrI)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "ResetCntrIut");
+	int res = reset_cntr_i();
+	instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+QScriptValue Evaluator::SetTimeCntrIut(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+	if(n != 1)
+	{
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы : неверное количество входных параметров(%1 вместо 1").arg(n));
+		return 1;  
+	}        
+	int time = ctx->argument(0).toInt32();
+	LOGSMODEL::Instance().addProtocol("Установка периода контроля тока утечки");
+	typedef DWORD (*setCntrITime)(DWORD);
+	setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "SetTimeCntrIut");
+	int res = set_cntr_i_time(time);
+	instruments::makeProtocolMessage(QString("%1 ПЕРИОД_ТОКА_УТЕЧКИ(%2)").arg(ITCObject::Instance().getServerTime(true)).arg(time), res);
+	return res;
+}
+
+QScriptValue Evaluator::SetU(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+	if(n != 1)
+	{
+		LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы : неверное количество входных параметров(%1 вместо 1").arg(n));
+		return 1;  
+	}        
+	float u = ctx->argument(0).toNumber();
+	LOGSMODEL::Instance().addProtocol("Установка напряжения");
+	typedef DWORD (*setU)(float);
+	setU set_u = (setU)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "SetU");
+	int res = set_u(u);
+	instruments::makeProtocolMessage(QString("%1 УСТАНОВКА_НАПР_ИБЭП(%2)").arg(ITCObject::Instance().getServerTime(true)).arg(u), res);
+	return res;
+}
+
+QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Получение информации о параметрах ИБЭП");
+	typedef DWORD (*getIbepInf)(pIBEPINFO);
+	getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "GetIBEPInfo");
+	IBEPINFO  info;
+	int res = get_ibep_inf(&info);
+	LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
+									  \n\tнапряжение питания %2,\
+									  \n\tмощность %3,\
+									  \n\tсопротивление изоляции по минусовой шине %4,\
+									 \n\tсопротивление изоляции по плюсовой шине %5")
+									 .arg(info.U).arg(info.I).arg(info.P).arg(info.Rmin).arg(info.Rplus));
+	
+	instruments::makeProtocolMessage(QString("%1 ИНФОРМАЦИЯ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}
+
+QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
+{
+	LOGSMODEL::Instance().addProtocol("Получение информации о текущем состоянии ИБЭП");
+	typedef DWORD (*getIbepSt)(pIBEPSTATE);
+	getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(ITCObject::Instance().getAutoExecThread().getEvaluator()->getMCA(), "GetIBEPInfo");
+	IBEPSTATE state;
+	int res = get_ibep_st(&state);
+	LOGSMODEL::Instance().addProtocol(QString("Состояние ИБЭП: \n\tпризнак установки сетевого соединения с ИБЭП %1, \
+									  \n\tпризнак подключение коммутируемой БС %2,\
+									  \n\tпризнак подключение некоммутируемой БС %3,\
+									  \n\tпризнак подключение контроля тока утечки %4")
+									 .arg(state.ConnIBEP).arg(state.CommBC).arg(state.NoCommBC).arg(state.CntrIUt));
+	
+	instruments::makeProtocolMessage(QString("%1 СОСТОЯНИЕ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
+	return res;
+}

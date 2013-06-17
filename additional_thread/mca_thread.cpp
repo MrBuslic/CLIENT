@@ -1,7 +1,127 @@
-#include "itc_object.h"
+/*#include "itc_object.h"
 #include "mca_thread.h"
-///Сделать сигнал который в поток возвращает результат исполнения процесса(скорее всего переключиться с режима ожидания сигналов)
 
+MCAThread::MCAThread(QObject* parent) : finishExec(CreateEventA(0, false, false, "finishExecEvent")), res(0)
+{
+	simple_func_map.insert(CON_IBEP, connectIBEP);
+	simple_func_map.insert(DISC_IBEP, disconnectIBEP);
+	simple_func_map.insert(SET_NO_COM_BS, SetNoCommBS);
+	simple_func_map.insert(SET_COM_BS, SetCommBS);
+	simple_func_map.insert(RESET_NO_COM_BS, ResetNoCommBS);
+	simple_func_map.insert(RESET_COM_BS, ResetCommBS);
+	simple_func_map.insert(SET_CNTR_I, SetCntrIut);
+	simple_func_map.insert(RESET_CNTR_I, ResetCntrIut);
+}
+
+DWORD MCAThread::connectIBEP()
+{
+	typedef DWORD (*conIBep)();
+	conIBep con_ibep = (conIBep)GetProcAddress(MCA_LIB, "ConnectIBEP");
+	return con_ibep();
+}
+
+DWORD MCAThread::SetNoCommBS()
+{
+	typedef DWORD (*setNoCom)();
+	setNoCom setNoComNs = (setNoCom)GetProcAddress(MCA_LIB, "SetNoCommNS");
+	return setNoComNs();
+}	
+
+DWORD MCAThread::SetCommBS()
+{
+	typedef DWORD (*setCombs)();
+	setCombs setComBS = (setCombs)GetProcAddress(MCA_LIB, "SetCommBS");
+	return setComBS();
+}
+
+DWORD MCAThread::ResetCommBS()
+{
+	typedef DWORD (*resetCom)();
+	resetCom reset_com_bs = (resetCom)GetProcAddress(MCA_LIB, "ResetCommBS");
+	return reset_com_bs();
+}
+
+DWORD MCAThread::ResetNoCommBS()
+{
+	typedef DWORD (*resetNoCom)();
+	resetNoCom reset_no_com_bs = (resetNoCom)GetProcAddress(MCA_LIB, "ResetNoCommBS");
+	return reset_com_bs();
+}
+
+DWORD MCAThread::disconnectIBEP()
+{
+	typedef DWORD (*discIbep)();
+	discIbep disc_ibep = (discIbep)GetProcAddress(MCA_LIB, "DisconnectIBEP");
+	return disc_ibep();
+
+}
+
+void MCAThread::run()
+{
+		::CoInitialize(0);
+		QString mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
+		MCA_LIB = LoadLibrary(mca_dll_path.toStdWString().c_str());
+		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
+
+		
+		
+		while(execute)
+		{
+			ResetEvent(finishExec);
+			/*WaitForSingleObject(ITCObject::Instance().autoThreadExec, INFINITE);
+			ResetEvent(ITCObject::Instance().autoThreadExec);*/
+			/*Переключение режимов работы: 
+			 * 1) Ожидание сигналов от сервера
+			 * 2) Подключение к серверу
+			 * 3) Тестирование модулей
+			 * 4) Установка зависимости модулей на сервере
+			 * 5) Запрос списка модулей с сервера
+			 * 6) Запуск повторного тестирования оборудования из панели управления + запрет на любые действия до окончания 
+			 * 7) Нормальный - исполнение директивы
+			 */
+/*			do
+			{
+				Sleep(event_loop_time_delay);
+				QApplication::processEvents(QEventLoop::EventLoopExec);
+			}while(exec_queue.isEmpty() && execute);
+
+			if(exec_queue.isEmpty())//Если вышел из ожидания  сигналов и очередь пуста значит требуется завершить поток
+				break;
+
+			mutex.lock();
+			int func_key = exec_queue.takeFirst();
+			mutex.unlock();
+
+			switch(func_key)
+			{
+			    case SET_CNTR_I_TIME :
+				{
+					QVariant args = getFuncArgs();
+				}
+				break;
+			    case SET_U :
+				break;
+				case IBEP_INFO :
+				break;
+				case IBEP_STATE :
+				break;
+				default
+				{
+					if(simple_func_map.contains(func_key))
+						setRes(simple_func_map.value(func_key)());
+					else
+						LOGSMODEL::Instance().addProtocol("");
+				}
+				SetEvent(finishExec);
+			}
+		
+		}
+		FreeLibrary(MCA_LIB);
+		::CoUninitialize();
+}
+
+///Сделать сигнал который в поток возвращает результат исполнения процесса(скорее всего переключиться с режима ожидания сигналов)
+/*
 void getTest1005State(PMSG_PUOP mca_puop)
 {
 	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
@@ -112,7 +232,7 @@ void sendKPI(PMSG_PUOP mca_puop)
 	/*if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
 				return 1;*/
 			
-	QString program = QString("ВЫДАТЬ_КПИ(%1, %2, %3, %4);")
+/*	QString program = QString("ВЫДАТЬ_КПИ(%1, %2, %3, %4);")
 		.arg(msg_puop.kpi.dwKPI[0])
 		.arg(msg_puop.kpi.dwKPI[1])
 		.arg(msg_puop.kpi.dwKPI[2])
@@ -138,9 +258,7 @@ void loadPO(PMSG_PUOP mca_puop)
 {
 	MCAThread mca_thread = ITCObject::Instance().getMCAThread();
 	MSG_PUOP msg_puop = *mca_puop;
-	/*if(ITCObject::Instance().getAutoExecThread().getMode() != AutoExecThread::EVENT_LOOP)
-				return 1;*/
-			
+
 	QString str_name;
 	std::copy(msg_puop.POcbk.name, msg_puop.POcbk.name + 255, str_name.begin());
 	QString vm = msg_puop.POcbk.vm ? "ВМ" + msg_puop.POcbk.vm : "ВМ1, ВМ2, ВМ3, ВМ4";
@@ -314,68 +432,4 @@ void MCAThread::connectCallBacks(HMODULE hLib)
 
 	ptrAssignHandler a_handler = (ptrAssignHandler)GetProcAddress(hLib, "AssignHandler");
 	a_handler(OP_SHOWMSG, 
-}
-
-void MCAThread::run()
-{
-		//::CoInitialize(0);
-		QString mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
-		MCA_LIB = LoadLibrary(mca_dll_path.toStdWString().c_str());
-		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
-
-		
-		//Test remote
-		/*LOGSMODEL::Instance().addProtocol("BEFORE_START!");
-		int res = 0;
-		int btn_ind = -1;
-			
-		remoteShowMsgSlot("test msg?", QStringList() << "yes" << "no", btn_ind, res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteShowMsg btn_ind = %1; res = %2").arg(btn_ind).arg(res ? "NORMA" : "NO NORMA"));
-
-		QString state = "nothing";
-		//remoteStateSlot(state, res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteState state = %1; res = %2").arg(state).arg(res ? "NORMA" : "NO NORMA"));
-			
-		Sleep(3000);
-
-		//remoteResetStateSlot(res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteResetState res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(3000);
-
-		QString path = QCoreApplication::applicationDirPath() + "/processes/test_remote_pause.js";
-		remoteAddProcessSlot(path, 3, res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteAddProcess path = %1; res = %2").arg(path).arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(5000);
-		remoteStartExecSlot(res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteStartExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(5000);
-		remotePauseExecSlot(res);
-		LOGSMODEL::Instance().addProtocol(QString("remotePauseExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(10000);
-		remoteContinueExecSlot(res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteContinueExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(15000);
-		remoteStopExecSlot(res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteStopExec res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(5000);
-		//remoteLoadPoCBKSlot("", "", "", res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteLoadPoCBK res = %1").arg(res ? "NORMA" : "NO NORMA"));
-
-		Sleep(3000);
-		//remoteComparePoCBKSlot("", "", "", res);
-		LOGSMODEL::Instance().addProtocol(QString("remoteComparePoCBK res = %1").arg(res ? "NORMA" : "NO NORMA"));*/
-		//Finish test
-		while(execute)
-		{
-			Sleep(event_loop_time_delay);
-			QApplication::processEvents(QEventLoop::EventLoopExec);
-		}
-		//::CoUninitialize();
-		FreeLibrary(MCA_LIB);
-}
+}*/

@@ -24,8 +24,6 @@ int main(int argc, char *argv[])
 		if(!crash_dir.exists())
 			crash_dir.mkpath(crash_dir_path);
 
-		Beep(100, 1000);
-
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		Trace::SetOutputStream(code_logging);
 		//Trace::SetOutputLevel(Trace::MSG_CRITICAL);
@@ -240,8 +238,8 @@ int main(int argc, char *argv[])
 		
 		if(vm.count("remotecontroller"))
 		{
-			dialog.makeConnectsToRemoteController(&ITCObject::Instance().getMCAThread());
-			ITCObject::Instance().startMCAThread();
+			//dialog.makeConnectsToRemoteController(&ITCObject::Instance().getMCAThread());
+			//ITCObject::Instance().startMCAThread();
 		}
 			/*QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
 			translatorLib::Translator* remote_controller = new translatorLib::Translator;*/
