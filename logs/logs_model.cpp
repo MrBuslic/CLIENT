@@ -448,13 +448,11 @@ void Logs_Model::addLogList(QVariantList message_list)
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
 									if (!tmp_dev_name.isEmpty())
 									{
-										QString str_addr_format = QString("%1 %2").arg(MKPASTATE::Instance().subaddr_str).arg(sub_addr);
-										
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 										{
-											QString full_dev_name = QString("%1/%2/%3").arg(tmp_dev_name).arg(str_addr_format).arg(*itr);
+											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
 											QString state = *(++itr);
-											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 4, 16));
+											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
 										}
 									}
 								}
