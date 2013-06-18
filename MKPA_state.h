@@ -80,7 +80,6 @@ public:
 	*	\param state - текстовое сообщение
 	*/
 	void SetBKUPIModuleState(const QString& device, const QString& state, QString state_code = "");
-	void RemoveBKUPIModuleData(const QString& device, QString data);
 	/**
 	*	\brief Очистка данных о состоянии модуля
 	*
@@ -95,7 +94,6 @@ public:
 private:
 	//Флаг окончания тестирования
 	bool tested;
-	void removeDeviceDataContainsStr(QStandardItem *parent, QStringList keys_list, QString str);
 	/**
 	*	\brief Добавляет устройство к дереву
 	*   По списку имен определяет элемент в дереве и иерархически из списка добавляет элементы в дерево

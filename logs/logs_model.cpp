@@ -422,15 +422,16 @@ void Logs_Model::addLogList(QVariantList message_list)
 						QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
 						if (dev_itr != dev_names.end())
 						{
-							if(sub_addr == 17)
+							if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
 							{
-								if(addr == 2)
+								if(addr == 2) 
 									tmp_dev_name = "14Р732";
 
 								if(addr == 4)
 									tmp_dev_name = "ЛКА-05";
 							}
-							tmp_dev_name = dev_itr.value();
+							else
+								tmp_dev_name = dev_itr.value();
 						}
 						int i = -1;
 						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
@@ -447,13 +448,9 @@ void Logs_Model::addLogList(QVariantList message_list)
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
 									if (!tmp_dev_name.isEmpty())
 									{
-										QString str_addr_format = QString("подадрес %1").arg(sub_addr);
-										MKPASTATE::Instance().RemoveBKUPIModuleData(tmp_dev_name, str_addr_format); 
-										QString str_adr_and_state = QString("%1(0x%2)").arg(str_addr_format).arg(word, 4, 16, QChar('0'));
-										
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 										{
-											QString full_dev_name = QString("%1/%2/%3").arg(tmp_dev_name).arg(str_adr_and_state).arg(*itr);
+											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
 											QString state = *(++itr);
 											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
 										}

@@ -2,6 +2,7 @@
 #define SRVCONTROLLER_H
 #include <QtCore>
 #include <QTime>
+#include <windows.h>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
@@ -13,6 +14,7 @@ class ServerController : public QObject
 	Q_OBJECT
 public:
 	ServerController(const ClientOptions* options, QObject* parent = 0);
+	~ServerController();
 	/**
 	 *	\brief Выдает указатель на север на котором присутствует функция(свойство)
 	 *	Если найдена на двух северах(или не найдена вообще) то вернет NULL т.к. это запрещено.
@@ -76,7 +78,12 @@ public:
 	 *	\brief Отключение от северов
 	 */
 	void disconnect_servers();
+	HMODULE getMCALib()
+	{
+		return MCA_LIB;
+	}
 private:
+	HMODULE MCA_LIB;
 	bool monitor_connection_lost;
 	QString getSrvConnectStr(Servers srv_num);
 	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);

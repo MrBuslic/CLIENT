@@ -4,7 +4,7 @@
 #include <QtCore>
 
 #include "exec_thread.h"
-#include "mca_thread.h"
+//#include "mca_thread.h"
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <windows.h>
@@ -209,10 +209,10 @@ public:
 	*	\brief функция выставления флага завершения всех попыток подключений 
 	*/
 	void acceptConnectionToServer(bool _result);
-	MCAThread& getMCAThread()
+	/*MCAThread& getMCAThread()
 	{
 		return mca_th;
-	}
+	}*/
 	/**
 	*	\brief функция возврата указателя на поток ИКФ
 	*	\return Указатель на поток ИКФ
@@ -447,7 +447,20 @@ public:
 	 */
 	void evalFile(QString fileName);
 	QString getTime(bool shorten = false);
+	WORD getTest1005State()
+	{
+		return test1005State;
+	}
+	void setTest1005State(WORD state)
+	{
+		test1005State = state;
+	}
+	HMODULE getMCALIB()
+	{
+		return a_th.getEvaluator()->srv_controller->getMCALib();
+	}
 private:
+	WORD test1005State;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
 	///Текст кода исполняемого напрямую
@@ -474,7 +487,7 @@ private:
 	QString monitorConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
-	MCAThread mca_th;
+	//MCAThread mca_th;
 	///Поток ИКФ
 	AutoExecThread a_th;
 	///Синхронизация запись и выдачи результата исполнения последней директивы

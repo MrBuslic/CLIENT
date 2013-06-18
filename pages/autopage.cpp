@@ -800,7 +800,7 @@ void AutoPage::remoteShowMsg(QString msg, QStringList btnsText, int* btnClickedI
 		*res = 1;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteShowMsg");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::remoteStartExec(int* res)
@@ -816,7 +816,7 @@ void AutoPage::remoteStartExec(int* res)
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::remoteContinueExec(int* res)
@@ -833,7 +833,7 @@ void AutoPage::remoteContinueExec(int* res)
 			
 	}
 	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::updateDebugger()
@@ -878,7 +878,7 @@ void AutoPage::remotePauseExec(int* res)
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remotePauseExec");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::remoteStopExec(int* res)
@@ -890,7 +890,7 @@ void AutoPage::remoteStopExec(int* res)
 			*res = 1;
 	}
 	CATCH_EXCEPTION("AutoPage::remoteStopExec()");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
 void AutoPage::remoteAddProcess(QString path, int timeDelay, int* res)
@@ -908,5 +908,5 @@ void AutoPage::remoteAddProcess(QString path, int timeDelay, int* res)
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::remoteAddProcess()");
-	SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
+	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
