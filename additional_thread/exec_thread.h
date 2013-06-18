@@ -287,6 +287,7 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
+	QSettings* getSettings();
 		/**
 	*	\brief Функция исполнение директив исполняемых сервером
 	*	\param ctx - контекст

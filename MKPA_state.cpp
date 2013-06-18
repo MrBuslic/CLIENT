@@ -104,26 +104,6 @@ void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
 	CATCH_EXCEPTION("MKPA_state::clearDevice()");
 }
 
-void MKPA_state::removeDeviceDataContainsStr(QStandardItem *parent, QStringList keys_list, QString str)
-{
-
-	QString tmp_str = keys_list.takeFirst();
-	QStandardItem* tmp_item = findChild(parent,tmp_str);
-	
-	if(tmp_item == NULL)
-			return;
-
-	if(keys_list.isEmpty())
-	{
-		for(int i = 0, end = tmp_item->rowCount(); i < end; ++i)
-			if(tmp_item->child(i, 0)->text().contains(str))
-				return tmp_item->removeRow(i);
-	}
-	else
-		removeDeviceDataContainsStr(tmp_item, keys_list, str);
-}
-
-
 QString MKPA_state::getStates()
 {
 	try
@@ -166,17 +146,6 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 	}
 	CATCH_EXCEPTION("MKPA_state::getModuleStatesStr()");
 	return "";
-}
-
-void MKPA_state::RemoveBKUPIModuleData(const QString& device, QString str)
-{
-	try
-	{
-		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
-		removeDeviceDataContainsStr(bkupi_devices_model.invisibleRootItem(), device.split("/"), str);
-		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutChanged");
-	}
-	CATCH_EXCEPTION("MKPA_state::RemoveBKUPIModuleData()");
 }
 
 void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state, QString state_code)
