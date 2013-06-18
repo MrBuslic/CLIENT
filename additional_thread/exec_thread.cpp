@@ -323,6 +323,7 @@ void Evaluator::evaluate()
 	CATCH_EXCEPTION("Evaluator::evaluate()");
 	engine = NULL;
 	document_path.clear();
+	stopped = false;
 }
 
 void Evaluator::disableExceptionMsg()

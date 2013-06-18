@@ -28,7 +28,7 @@ private:
 	*	\brief Конструктор класса MKPA_state
 	*	\param parent - родительский графический объект
 	*/
-	MKPA_state(QObject* parent = 0) : QObject(parent), tested(false), subaddr_str("подадрес")
+	MKPA_state(QObject* parent = 0) : QObject(parent), tested(false)
 	{}
 	///Модель состояний устройств МКПА
 	QStandardItemModel mkpa_devices_model;
@@ -91,7 +91,6 @@ public:
 	*	\return Cтроку с состояниями устройств
 	*/
 	QString getStates();
-	const QString subaddr_str;
 private:
 	//Флаг окончания тестирования
 	bool tested;
