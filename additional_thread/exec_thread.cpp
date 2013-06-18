@@ -4,7 +4,10 @@
 #include "../xmlreader/myxmlreader.h"
 #include <QScriptContextInfo>
 #include <QScriptEngineAgent>
+
+#pragma pack(push, 1)
 #include "../mca_dll/MCAPUOP.h"
+#pragma pack(pop)
 
 Evaluator* AutoExecThread::getEvaluator()
 {
