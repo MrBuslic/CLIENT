@@ -455,6 +455,10 @@ public:
 	{
 		test1005State = state;
 	}
+	HMODULE getMCALIB()
+	{
+		return a_th.getEvaluator()->srv_controller->getMCALib();
+	}
 private:
 	WORD test1005State;
 	///Флаг блокировки графического потока программы

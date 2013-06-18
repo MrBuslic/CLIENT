@@ -1,7 +1,6 @@
-
-#include "srvcontroller.h"
-#include "itc_object.h"
 #include "../xmlreader/myxmlreader.h"
+#include "itc_object.h"
+#include "srvcontroller.h"
 
 ServerController::ServerController(const ClientOptions* options, QObject* parent) : op(options), QObject(parent), monitor_connection_lost(false)
 {
@@ -10,6 +9,26 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 	mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
 	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
+	MCA_LIB = LoadLibrary(QString(QCoreApplication::applicationDirPath() + "/MCAPUOP.dll").toStdWString().c_str());
+}
+
+ServerController::~ServerController()
+{
+	try
+	{
+		if(MCA_LIB != NULL)
+		{
+			typedef DWORD (*MCADisconnect)();
+			MCADisconnect mca_disc = (MCADisconnect)GetProcAddress(MCA_LIB, "Disconnect");
+			int res = 1;
+			if(mca_disc != NULL)
+				res = mca_disc();
+			if(res)
+				LOGSMODEL::Instance().addProtocol("Произошла ошибка при попытке разорвать соединение с ЦВК");
+			FreeLibrary(MCA_LIB);
+		}
+	}
+	CATCH_EXCEPTION("ServerController::~ServerController()");
 }
 
 QAxObject* ServerController::getServerContainsDirective(QString header, QString name, bool is_property)
@@ -298,14 +317,31 @@ void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv2()");
 }
 
+
 bool ServerController::connect_to_servers()
 {
 	try
 	{
-		ask_code=-1;
+		typedef DWORD (*MCAConnect)(char*, WORD);
+		MCAConnect mca_connect = (MCAConnect)GetProcAddress(MCA_LIB, "Connect");
+		if(mca_connect != NULL)
+		{
+			ask_code = 1;
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к ЦВК..."));
+			while((ask_code == 1))//по 2 тоже выходим 
+			{
+				ask_code = !mca_connect(op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), op->get(ClientOptions::MCA_CVK_PORT).toInt());
+				QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Q_ARG(int*, &ask_code), Q_ARG(QString, "ЦВК"));
+			}
 
+			if(ask_code == 2)
+				return false;
+		}
+		else
+			LOGSMODEL::Instance().addProtocol("Ошибка подключения к ЦВК, нулевой указатель на функцию подключения изх библиотеки");
 		if(!connect_mon())
 			return false;
+
 		bool ok = true;
 		LOGSMODEL::Instance().statusChangeToFile(getTimeMark(ok));
 		if(!ok)
