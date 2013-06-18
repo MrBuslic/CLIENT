@@ -328,14 +328,17 @@ bool ServerController::connect_to_servers()
 		{
 			ask_code = 1;
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к ЦВК..."));
-			while((ask_code == 1))//по 2 тоже выходим 
+			while((ask_code == 1))//по 0 и 2 выходим 
 			{
-				ask_code = !mca_connect(op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), op->get(ClientOptions::MCA_CVK_PORT).toInt());
-				QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Q_ARG(int*, &ask_code), Q_ARG(QString, "ЦВК"));
+				ask_code = mca_connect(op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), op->get(ClientOptions::MCA_CVK_PORT).toInt());
+				if(ask_code)
+				{
+					QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code), Q_ARG(QString, "ЦВК"));
+					WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+					if(ask_code == QDialog::Rejected)
+						return false;
+				}
 			}
-
-			if(ask_code == 2)
-				return false;
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка подключения к ЦВК, нулевой указатель на функцию подключения изх библиотеки");
@@ -376,6 +379,7 @@ bool ServerController::connect_to_servers()
 		else
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
+			QCoreApplication::processEvents();
 			connect(srv.get(), SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
 						
 			//instruments::makeConnectsToServer(srv.get(),&ITCObject::Instance());
@@ -409,7 +413,7 @@ bool ServerController::connect_to_servers()
 
 
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к РМ МБК07..."));
-
+			QCoreApplication::processEvents();
 			//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу МБК07
 			if(!srv->connect_mbk07())
 				return false;
