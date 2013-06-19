@@ -330,9 +330,10 @@ bool ServerController::connect_to_servers()
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к ЦВК..."));
 			while((ask_code == 1))//по 0 и 2 выходим 
 			{
-				ask_code = mca_connect(op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), op->get(ClientOptions::MCA_CVK_PORT).toInt());
+				ask_code = mca_connect(op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), short(op->get(ClientOptions::MCA_CVK_PORT).toUInt()));
 				if(ask_code)
 				{
+					ask_code = 1;//если вдруг код ошибки равен 2(код 2 по умолчанию это отказ пользователя продолжать работать)
 					QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code), Q_ARG(QString, "ЦВК"));
 					WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 					if(ask_code == QDialog::Rejected)

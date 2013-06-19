@@ -136,7 +136,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(SECOND_SERVER_IP, "192.168.1.201");
 		make(MONITOR_IP, "192.168.1.11");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
-		make(MCA_CVK_IP, "192.168.1.10");
+		make(MCA_CVK_IP, "192.168.1.20");
 		make(MCA_CVK_PORT, 10003);
 
 		make(LN_OK_WORD_WRAP, true);
