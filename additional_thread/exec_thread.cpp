@@ -1751,6 +1751,13 @@ QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 							\n\tсопротивление изоляции по минусовой шине %4,\
 							\n\tсопротивление изоляции по плюсовой шине %5")
 							.arg(info.U).arg(info.I).arg(info.P).arg(info.Rmin).arg(info.Rplus));
+			QScriptValue val = eng->newObject();
+			val.setProperty("U", info.U);
+			val.setProperty("I", info.I);
+			val.setProperty("P", info.P);
+			val.setProperty("Rmin", int(info.Rmin));
+			val.setProperty("Rplus", int(info.Rplus));
+			findAndSetVar(ctx, ctx->argument(0).toString(), val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о параметрах ИБЭП: нулевой указатель на функцию подключения из библиотеки");
@@ -1779,6 +1786,12 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 								\n\tпризнак подключение некоммутируемой БС %3,\
 								\n\tпризнак подключение контроля тока утечки %4")
 								.arg(state.ConnIBEP).arg(state.CommBC).arg(state.NoCommBC).arg(state.CntrIUt));
+				QScriptValue val = eng->newObject();
+				val.setProperty("ConnIBEP", state.ConnIBEP);
+				val.setProperty("CommBC", state.CommBC);
+				val.setProperty("NoCommBC", state.NoCommBC);
+				val.setProperty("CntrIUt", int(state.CntrIUt));
+				findAndSetVar(ctx, ctx->argument(0).toString(), val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о текущем состоянии ИБЭП: нулевой указатель на функцию подключения из библиотеки");
