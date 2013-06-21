@@ -355,6 +355,10 @@ public:
 	 *	\return Серверную метку времени на сервере
 	 */
 	QString getServerTime(bool remote_eng = false);
+	const ClientOptions* getOptions()
+	{
+		return op;
+	}
 	/**
 	 *	\brief Выставляет настройки потоков
 	 *	\param options - настройки программы
