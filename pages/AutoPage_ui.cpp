@@ -137,7 +137,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 
-	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace("\\", "/");
+	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace('\\', "/");
     host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
  
@@ -293,7 +293,6 @@ void AutoPage_ui::load_logs_auto()
 {
 	try
 	{
-		processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
 		rli_list.clear();
 		process_tree_model->clear();
 		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
@@ -469,9 +468,11 @@ QStringList AutoPage_ui::addProcessFromTree(bool force)
 					QString internalPath = index.data(InPathRole).toString();
 
 					Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
-					processList << tmp_proc->name << tmp_proc->path;
-			
-					addProcessToQueue(tmp_proc);
+					if(tmp_proc)
+					{
+						processList << tmp_proc->name << tmp_proc->path;
+						addProcessToQueue(tmp_proc);
+					}
 				}
 			}
 		}

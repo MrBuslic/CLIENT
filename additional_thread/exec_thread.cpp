@@ -1751,7 +1751,7 @@ QScriptValue Evaluator::SetU(QScriptContext* ctx, QScriptEngine* eng)
 QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ИНФОРМАЦИЯ_ИБЭП()");
+	
 	try
 	{
 		short n = ctx->argumentCount();
@@ -1761,8 +1761,8 @@ QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 			errorToProtocol(n, 1, "ИНФОРМАЦИЯ_ИБЭП");
 			return 1;
 		}
-
-		LOGSMODEL::Instance().addProtocol("Получение информации о параметрах ИБЭП");
+		QString name = ctx->argument(0).toString();
+		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ИНФОРМАЦИЯ_ИБЭП(%1)").arg(name));
 		typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 		getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(ITCObject::Instance().getMCALIB(), "GetIBEPInfo");
 		IBEPINFO  info;
@@ -1783,7 +1783,7 @@ QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 			val.setProperty("P", info.P);
 			val.setProperty("Rmin", int(info.Rmin));
 			val.setProperty("Rplus", int(info.Rplus));
-			findAndSetVar(ctx, ctx->argument(0).toString(), val);
+			findAndSetVar(ctx, name, val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о параметрах ИБЭП: нулевой указатель на функцию подключения из библиотеки");
@@ -1796,7 +1796,6 @@ QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор СОСТОЯНИЕ_ИБЭП()");
 	try
 	{
 		short n = ctx->argumentCount();
@@ -1806,8 +1805,8 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 			errorToProtocol(n, 1, "СОСТОЯНИЕ_ИБЭП");
 			return 1;
 		}
-
-		LOGSMODEL::Instance().addProtocol("Получение информации о текущем состоянии ИБЭП");
+		QString name = ctx->argument(0).toString();
+		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор СОСТОЯНИЕ_ИБЭП(%1)").arg(name));
 		typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
 		getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(ITCObject::Instance().getMCALIB(), "GetIBEPInfo");
 		IBEPSTATE state;
@@ -1825,7 +1824,7 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 			val.setProperty("CommBC",state.CommBC);
 			val.setProperty("NoCommBC", state.NoCommBC);
 			val.setProperty("CntrIUt", state.CntrIUt);
-			findAndSetVar(ctx, ctx->argument(0).toString(), val);
+			findAndSetVar(ctx, name, val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о текущем состоянии ИБЭП: нулевой указатель на функцию подключения из библиотеки");
