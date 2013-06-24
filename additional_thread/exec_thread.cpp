@@ -1537,7 +1537,7 @@ void Evaluator::npkError(int code, QString msg)
 	}
 	
 }
-
+/*
 QScriptValue Evaluator::connectIBEP(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
@@ -1801,4 +1801,4 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 	}
 	CATCH_EXCEPTION("Evaluator::GetStateIBEP()");
 	return res;
-}
+}*/

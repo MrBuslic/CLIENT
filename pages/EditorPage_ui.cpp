@@ -867,6 +867,15 @@ int EditorPage_ui::getCheckerFlags()
 
 void EditorPage_ui::showFindReplaceWidget()
 {
+	find_replace_w->getFindField()->setFocus();
 	find_replace_w->getFindField()->selectAll();
+	getCurrentTextEditor()->selectedText();
+	
+	if(getCurrentTextEditor() !=NULL)
+	{
+		QString text = getCurrentTextEditor()->selectedText();
+		if(!text.isEmpty())
+			find_replace_w->getFindField()->setText(text);
+	}
 	find_replace_w->show();
 }
