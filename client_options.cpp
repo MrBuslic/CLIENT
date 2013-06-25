@@ -133,7 +133,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(PROCESSES, app_path + "/processes");
 		make(FIRST_SERVER_IP, "192.168.1.101");
 		make(SECOND_SERVER_IP, "192.168.1.201");
-		make(THIRD_SERVER_IP, "192.168.1.20");
+		make(THIRD_SERVER_IP, "192.168.1.13");
 		make(MONITOR_IP, "192.168.1.11");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 
