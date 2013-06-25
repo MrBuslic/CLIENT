@@ -46,7 +46,7 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
 {
-	((srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam) = serverParam;
+	srv_ip_map.insert(srv_num, serverParam);
 }
 
 void DataStructure::writeMonitorConnectParam(QString monitorParam)
@@ -56,7 +56,7 @@ void DataStructure::writeMonitorConnectParam(QString monitorParam)
 
 QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
 {
-	return (srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam;
+	return srv_ip_map.value(srv_num);
 }
 
 QString DataStructure::readMonitorConnectParam()

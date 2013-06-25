@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		//QMessageBox::critical(0, "", "");
+		QMessageBox::critical(0, "", "");
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
@@ -94,16 +94,20 @@ int main(int argc, char *argv[])
 			std::cout << desc << std::endl;
 			return 0; 
 		}
-	
+		
 		if(!vm.count("noremote") || vm.count("run"))
 		{
-			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
-			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::SECOND_SERVER_IP).toString());
-			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
+			QMap<ServerController::Servers, int> srv_op_map;
+			srv_op_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
+			srv_op_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
+			srv_op_map.insert(ServerController::SRV3, ClientOptions::THIRD_SERVER_IP);
+			
+			for(auto itr(srv_op_map.begin()), end(srv_op_map.end()); itr != end; ++itr)
+				ITCObject::Instance().writeServerConnectParam(QString("mkpa:mkpa@%1/").arg(options.get(itr.value()).toString()), itr.key());
 
+			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv1, ServerController::SRV1);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv2, ServerController::SRV2);
+
 		}
 		if(vm.count("run"))
 		{

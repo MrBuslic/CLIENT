@@ -460,6 +460,7 @@ public:
 		test1005State = state;
 	}
 private:
+	QMap<int, QString> srv_ip_map;
 	WORD test1005State;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;

@@ -11,6 +11,24 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 	srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
 	srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 	srv3 = std::shared_ptr<comapp3Lib::MApplication>(new comapp3Lib::MApplication);
+
+	SrvData tmp_data1;
+	tmp_data1.guid = "{b50a71db-c4a7-4551-8d14-49983566afee}";
+	tmp_data1.obj = (QAxObject*)srv.get();
+
+	srv_data_map.insert(SRV1, tmp_data1);
+
+	SrvData tmp_data2;
+	tmp_data2.guid = "{3158df8d-954e-407f-a6ab-ae135f387102}";
+	tmp_data2.obj = (QAxObject*)srv2.get();
+
+	srv_data_map.insert(SRV2, tmp_data2);
+	
+	SrvData tmp_data3;
+	tmp_data3.guid = "{91451CB3-370D-4F9E-A559-F76D67A6B990}";
+	tmp_data3.obj = (QAxObject*)srv3.get();
+
+	srv_data_map.insert(SRV3, tmp_data3);
 }
 
 QAxObject* ServerController::getServerContainsDirective(QString header, QString name, bool is_property)
@@ -126,7 +144,7 @@ bool ServerController::IsSrvAlive(Servers srv_num, QString con_str, bool& is_new
 			ask_code = 2;
 			break;
 		}
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, ((srv_num == SRV1) ? "сервером" : ((srv_num == SRV2) ? "вторым сервером" : "третим сервером"))));
+		QMetaObject::invokeMethod(&ITCObject::Instance()," askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code), Q_ARG(QString, ((srv_num == SRV1) ? "сервером" : ((srv_num == SRV2) ? "вторым сервером" : "третим сервером"))));
 		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 						
 		//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
@@ -197,7 +215,7 @@ void ServerController::signals_srv(Servers srv_num)
 {
 	try
 	{
-		QObject* srv_obj = (srv_num == SRV1) ? static_cast<QObject*>(srv.get()) : ((srv_num == SRV2) ? static_cast<QObject*>(srv2.get()) : static_cast<QObject*>(srv3.get()));
+		QObject* srv_obj = srv_data_map.value(srv_num).obj;
 	
 		connect(srv_obj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		connect(srv_obj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
@@ -212,27 +230,35 @@ QAxObject* ServerController::reset_srv(Servers srv_num)
 	try
 	{
 		QAxObject* ret_srv;
-		if (srv_num == SRV1)
+		switch(srv_num)
 		{
-			srv.reset();
-			srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
-			ret_srv = static_cast<QAxObject*>(srv.get());
-		}
-		else
-		{
-			if(srv_num == SRV2)
+			case SRV1:
+			{
+				srv.reset();
+				srv = std::shared_ptr<comapp1Lib::MApplication>(new comapp1Lib::MApplication);
+				ret_srv = static_cast<QAxObject*>(srv.get());
+			}
+			break;
+			case SRV2:
 			{
 				srv2.reset();
 				srv2 = std::shared_ptr<comapp2Lib::MApplication>(new comapp2Lib::MApplication);
 				ret_srv = static_cast<QAxObject*>(srv2.get());
 			}
-			else
+			break;
+			case SRV3:
 			{
 				srv3.reset();
 				srv3 = std::shared_ptr<comapp3Lib::MApplication>(new comapp3Lib::MApplication);
 				ret_srv = static_cast<QAxObject*>(srv3.get());
 			}
-		}
+			break;
+			default:
+				ret_srv = 0;
+		};
+		SrvData tmp = srv_data_map.value(srv_num);
+		tmp.obj = ret_srv;
+		srv_data_map.insert(srv_num, tmp);
 		return ret_srv;
 	}
 	CATCH_EXCEPTION("ServerController::reset_srv()");
@@ -517,7 +543,7 @@ void ServerController::stopWorking()
 QString ServerController::getSrvConnectStr(Servers srv_num)
 {
 	return QString("%1%2").arg(ITCObject::Instance().readServerConnectParam(static_cast<Servers>(srv_num)))
-										.arg((srv_num == SRV1)? "{b50a71db-c4a7-4551-8d14-49983566afee}" : ((srv_num == SRV2) ? "{3158df8d-954e-407f-a6ab-ae135f387102}" : "{91451CB3-370D-4F9E-A559-F76D67A6B990}"));
+										.arg(srv_data_map.value(srv_num).guid);
 
 }
 

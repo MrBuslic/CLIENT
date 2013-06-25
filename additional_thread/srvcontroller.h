@@ -6,7 +6,50 @@
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
 
+/*
 class slotObject;
+struct SrvData
+{
+public:
+	void setConnectData(QString srvGUID, QAxObject* srvObj)
+	{
+		guid = srvGUID;
+		srvObj = obj;
+	}
+	SrvData(){}
+	bool containsDirective(QString dir, bool is_property)
+	{
+		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
+		return found;
+	}
+	bool isFound()
+	{
+		return found;
+	}
+	QString generateDocs()
+	{
+		doc = obj ? obj->generateDocumentation() : "";
+		return doc;
+	}
+private:
+	QString guid;
+	QAxObject* obj;
+	bool found;
+	QString doc;
+};
+*/
+
+
+class slotObject;
+struct SrvData
+{
+public:
+	SrvData(){}
+	QString guid;
+	QAxObject* obj;
+	bool found;
+	QString doc;
+};
 
 class ServerController : public QObject
 {
@@ -77,6 +120,7 @@ public:
 	 */
 	void disconnect_servers();
 private:
+	QMap<Servers, SrvData> srv_data_map;
 	bool monitor_connection_lost;
 	QString getSrvConnectStr(Servers srv_num);
 	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);
