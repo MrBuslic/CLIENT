@@ -17,10 +17,9 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(PROCESSES, "main/processes");
 	names_map.insert(FIRST_SERVER_IP, "main/first_srv_ip");
 	names_map.insert(SECOND_SERVER_IP, "main/second_srv_ip");
+	names_map.insert(THIRD_SERVER_IP, "main/third_srv_ip");
 	names_map.insert(MONITOR_IP, "main/monitor_ip");
 	names_map.insert(DIRECTIVES, "main/directives");
-	names_map.insert(MCA_CVK_IP, "main/mca_cvk_ip");
-	names_map.insert(MCA_CVK_PORT, "main/mca_cvk_port");
 
 	names_map.insert(CUR_IOK_PATH, "path/iok");
 	names_map.insert(CUR_PROT_PATH, "path/prot");
@@ -134,10 +133,9 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(PROCESSES, app_path + "/processes");
 		make(FIRST_SERVER_IP, "192.168.1.101");
 		make(SECOND_SERVER_IP, "192.168.1.201");
+		make(THIRD_SERVER_IP, "192.168.1.20");
 		make(MONITOR_IP, "192.168.1.11");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
-		make(MCA_CVK_IP, "192.168.1.20");
-		make(MCA_CVK_PORT, 10003);
 
 		make(LN_OK_WORD_WRAP, true);
 		make(LN_OK_SHOW_NAME, true);

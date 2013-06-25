@@ -1367,18 +1367,6 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ВОССТАНОВИТЬ",	Evaluator::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		Evaluator::storeVars);
 	fs_map.insert("ВЫБРАТЬ",		Evaluator::chooseVal);
-	fs_map.insert("ПОДКЛ_К_ИБЭП",Evaluator::connectIBEP);
-	fs_map.insert("СОСТОЯНИЕ_ИБЭП",Evaluator::GetStateIBEP);
-	fs_map.insert("ИНФОРМАЦИЯ_ИБЭП",Evaluator::GetIBEPInfo);
-	fs_map.insert("УСТАНОВКА_НАПР_ИБЭП",Evaluator::SetU);
-	fs_map.insert("ПОДКЛ_КОММУТ_БС",Evaluator::SetCommBS);
-	fs_map.insert("ПОДКЛ_НЕКОММУТ_БС",Evaluator::SetNoCommBS);
-	fs_map.insert("ПЕРИОД_ТОКА_УТЕЧКИ",Evaluator::SetTimeCntrIut);
-	fs_map.insert("ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::SetCntrIut);
-	fs_map.insert("ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::ResetCntrIut);
-	fs_map.insert("ОТКЛ_КОММУТ_БС",Evaluator::ResetCommBS);
-	fs_map.insert("ОТКЛ_НЕКОММУТ_БС",Evaluator::ResetNoCommBS);
-	fs_map.insert("ОТКЛ_ИБЭП",Evaluator::disconnectIBEP);
 }
 
 void Evaluator::readIndicators()
