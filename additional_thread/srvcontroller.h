@@ -2,7 +2,6 @@
 #define SRVCONTROLLER_H
 #include <QtCore>
 #include <QTime>
-#include <windows.h>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
@@ -14,7 +13,6 @@ class ServerController : public QObject
 	Q_OBJECT
 public:
 	ServerController(const ClientOptions* options, QObject* parent = 0);
-	~ServerController();
 	/**
 	 *	\brief Выдает указатель на север на котором присутствует функция(свойство)
 	 *	Если найдена на двух северах(или не найдена вообще) то вернет NULL т.к. это запрещено.
@@ -26,7 +24,7 @@ public:
 	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
-	enum Servers {SRV1 = 0, SRV2};
+	enum Servers {SRV1 = 0, SRV2, SRV3};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
@@ -78,12 +76,7 @@ public:
 	 *	\brief Отключение от северов
 	 */
 	void disconnect_servers();
-	HMODULE getMCALib()
-	{
-		return MCA_LIB;
-	}
 private:
-	HMODULE MCA_LIB;
 	bool monitor_connection_lost;
 	QString getSrvConnectStr(Servers srv_num);
 	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);
@@ -109,10 +102,14 @@ private:
 	std::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2
 	std::shared_ptr<comapp2Lib::MApplication> srv2;
+	///Указатель на сервер 3
+	std::shared_ptr<comapp3Lib::MApplication> srv3;
 	///Документация на сервер
 	QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
+	///Документация на сервер 3
+	QString srv3_doc;
 signals:
 	void NPKError(int code, QString msg);
 public slots:

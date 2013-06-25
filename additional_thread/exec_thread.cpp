@@ -1367,20 +1367,6 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ВОССТАНОВИТЬ",	Evaluator::restoreVars);
 	fs_map.insert("ЗАПОМНИТЬ",		Evaluator::storeVars);
 	fs_map.insert("ВЫБРАТЬ",		Evaluator::chooseVal);
-	fs_map.insert("ПОДКЛ_К_ИБЭП",Evaluator::connectIBEP);
-	fs_map.insert("СОСТОЯНИЕ_ИБЭП",Evaluator::GetStateIBEP);
-	fs_map.insert("ИНФОРМАЦИЯ_ИБЭП",Evaluator::GetIBEPInfo);
-	fs_map.insert("УСТАНОВКА_НАПР_ИБЭП",Evaluator::SetU);
-	fs_map.insert("ПОДКЛ_КОММУТ_БС",Evaluator::SetCommBS);
-	fs_map.insert("ПОДКЛ_НЕКОММУТ_БС",Evaluator::SetNoCommBS);
-	fs_map.insert("ПЕРИОД_ТОКА_УТЕЧКИ",Evaluator::SetTimeCntrIut);
-	fs_map.insert("ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::SetCntrIut);
-	fs_map.insert("ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ",Evaluator::ResetCntrIut);
-	fs_map.insert("ОТКЛ_КОММУТ_БС",Evaluator::ResetCommBS);
-	fs_map.insert("ОТКЛ_НЕКОММУТ_БС",Evaluator::ResetNoCommBS);
-	fs_map.insert("ОТКЛ_ИБЭП",Evaluator::disconnectIBEP);
-	fs_map.insert("ОТКЛ_ЦВК",Evaluator::connectCVK);
-	fs_map.insert("ПОДКЛ_ЦВК",Evaluator::disconnectCVK);
 }
 
 void Evaluator::readIndicators()
@@ -1539,11 +1525,10 @@ void Evaluator::npkError(int code, QString msg)
 	}
 	
 }
-
+/*
 QScriptValue Evaluator::connectIBEP(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ПОДКЛ_К_ИБЭП()");
 	try
 	{
 		QString mca_dll_path = QCoreApplication::applicationDirPath() + "/MCAPUOP.dll";
@@ -1555,16 +1540,15 @@ QScriptValue Evaluator::connectIBEP(QScriptContext* ctx, QScriptEngine* eng)
 			res = con_ibep();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка установки сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ПОДКЛ_К_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::connectIBEP()");
-	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_К_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
 QScriptValue Evaluator::SetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ПОДКЛ_КОММУТ_БС()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Подключение некоммутируемой БС");
@@ -1574,16 +1558,16 @@ QScriptValue Evaluator::SetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
 			res = setNoComNs();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка подключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+
+		instruments::makeProtocolMessage(QString("%1 ПОДКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::SetNoCommBS()");
-	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }	
 
 QScriptValue Evaluator::SetCommBS(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ПОДКЛ_КОММУТ_БС()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Подключение некоммутируемой БС");
@@ -1593,16 +1577,15 @@ QScriptValue Evaluator::SetCommBS(QScriptContext* ctx, QScriptEngine* eng)
 			res = setComBS();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка подключения коммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ПОДКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::ResetCommBS()");
-	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
 QScriptValue Evaluator::ResetCommBS(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ОТКЛ_НЕКОММУТ_БС()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Отключение коммутируемой БС");
@@ -1612,16 +1595,15 @@ QScriptValue Evaluator::ResetCommBS(QScriptContext* ctx, QScriptEngine* eng)
 			res = reset_com_bs();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::ResetCommBS()");
-	instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
 QScriptValue Evaluator::ResetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ОТКЛ_НЕКОММУТ_БС()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Отключение некоммутируемой БС");
@@ -1631,16 +1613,15 @@ QScriptValue Evaluator::ResetNoCommBS(QScriptContext* ctx, QScriptEngine* eng)
 			res = reset_no_com_bs();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка отключения некоммутируемой БС: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ОТКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::ResetNoCommBS()");
-	instruments::makeProtocolMessage(QString("%1 ОТКЛ_НЕКОММУТ_БС()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
 QScriptValue Evaluator::disconnectIBEP(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ОТКЛ_ИБЭП()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Разрыв сетевого соединения с ИБЭП");
@@ -1650,16 +1631,15 @@ QScriptValue Evaluator::disconnectIBEP(QScriptContext* ctx, QScriptEngine* eng)
 			res = disc_ibep();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка разрыва сетевого соединения с ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ОТКЛ_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::disconnectIBEP()");
-	instruments::makeProtocolMessage(QString("%1 ОТКЛ_ИБЭП()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
 QScriptValue Evaluator::SetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Начало контроля тока утечки");
@@ -1669,15 +1649,14 @@ QScriptValue Evaluator::SetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 			res = set_cntr_i();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка начала контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::SetCntrIut()");
-	instruments::makeProtocolMessage(QString("%1 ВКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 QScriptValue Evaluator::ResetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()");
 	try
 	{
 		LOGSMODEL::Instance().addProtocol("Прекращение контроля тока утечки");
@@ -1687,27 +1666,23 @@ QScriptValue Evaluator::ResetCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 			res = reset_cntr_i();
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка прекращения контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::ResetCntrIut()");
-	instruments::makeProtocolMessage(QString("%1 ОТКЛ_КОНТРОЛЬ_ТОКА_УТЕЧКИ()").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 QScriptValue Evaluator::SetTimeCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	int time = -1;
 	try
 	{
 		short n = ctx->argumentCount();
-	
-		if(n!=1)
+		if(n != 1)
 		{
-			errorToProtocol(n, 1, "ПЕРИОД_ТОКА_УТЕЧКИ");
-			return 1;
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы : неверное количество входных параметров(%1 вместо 1").arg(n));
+			return 1;  
 		}        
-
-		time = ctx->argument(0).toInt32();
-		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ПЕРИОД_ТОКА_УТЕЧКИ()").arg(time));
+		int time = ctx->argument(0).toInt32();
 		LOGSMODEL::Instance().addProtocol("Установка периода контроля тока утечки");
 		typedef DWORD (_stdcall*setCntrITime)(DWORD);
 		setCntrITime set_cntr_i_time = (setCntrITime)GetProcAddress(ITCObject::Instance().getMCALIB(), "SetTimeCntrIut");
@@ -1715,27 +1690,25 @@ QScriptValue Evaluator::SetTimeCntrIut(QScriptContext* ctx, QScriptEngine* eng)
 			res = set_cntr_i_time(time);
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка установки периода контроля тока утечки: нулевой указатель на функцию подключения из библиотеки");
+		instruments::makeProtocolMessage(QString("%1 ПЕРИОД_ТОКА_УТЕЧКИ(%2)").arg(ITCObject::Instance().getServerTime(true)).arg(time), res);
 	}
 	CATCH_EXCEPTION("Evaluator::SetU()");
-	instruments::makeProtocolMessage(QString("%1 ПЕРИОД_ТОКА_УТЕЧКИ(%2)").arg(ITCObject::Instance().getServerTime(true)).arg(time), res);
 	return res;
 }
 
 QScriptValue Evaluator::SetU(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-
 	try
 	{
 		short n = ctx->argumentCount();
-	
-		if(n!=1)
+		if(n != 1)
 		{
-			errorToProtocol(n, 1, "УСТАНОВКА_НАПР_ИБЭП");
-			return 1;
-		}  
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы : неверное количество входных параметров(%1 вместо 1").arg(n));
+			return 1;  
+		}        
 		float u = ctx->argument(0).toNumber();
-		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор УСТАНОВКА_НАПР_ИБЭП(%1)").arg(u));
+		LOGSMODEL::Instance().addProtocol("Установка напряжения");
 		typedef DWORD (_stdcall*setU)(float);
 		setU set_u = (setU)GetProcAddress(ITCObject::Instance().getMCALIB(), "SetU");
 		if(set_u != NULL)
@@ -1751,18 +1724,9 @@ QScriptValue Evaluator::SetU(QScriptContext* ctx, QScriptEngine* eng)
 QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 {
 	int res = 1;
-	
 	try
 	{
-		short n = ctx->argumentCount();
-	
-		if(n!=1)
-		{
-			errorToProtocol(n, 1, "ИНФОРМАЦИЯ_ИБЭП");
-			return 1;
-		}
-		QString name = ctx->argument(0).toString();
-		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ИНФОРМАЦИЯ_ИБЭП(%1)").arg(name));
+		LOGSMODEL::Instance().addProtocol("Получение информации о параметрах ИБЭП");
 		typedef DWORD (_stdcall*getIbepInf)(pIBEPINFO);
 		getIbepInf get_ibep_inf = (getIbepInf)GetProcAddress(ITCObject::Instance().getMCALIB(), "GetIBEPInfo");
 		IBEPINFO  info;
@@ -1774,22 +1738,22 @@ QScriptValue Evaluator::GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng)
 							\n\tмощность %3,\
 							\n\tсопротивление изоляции по минусовой шине %4,\
 							\n\tсопротивление изоляции по плюсовой шине %5")
-							.arg(info.I).arg(info.U).arg(info.P).arg(info.Rmin).arg(info.Rplus));
-
-			QScriptValue val;
-			val = eng->newObject();
-			val.setProperty("U",info.U);
-			val.setProperty("I",info.I);
+							.arg(info.U).arg(info.I).arg(info.P).arg(info.Rmin).arg(info.Rplus));
+			QScriptValue val = eng->newObject();
+			val.setProperty("U", info.U);
+			val.setProperty("I", info.I);
 			val.setProperty("P", info.P);
 			val.setProperty("Rmin", int(info.Rmin));
 			val.setProperty("Rplus", int(info.Rplus));
-			findAndSetVar(ctx, name, val);
+			findAndSetVar(ctx, ctx->argument(0).toString(), val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о параметрах ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+		
+	
+		instruments::makeProtocolMessage(QString("%1 ИНФОРМАЦИЯ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::GetIBEPInfo()");
-	instruments::makeProtocolMessage(QString("%1 ИНФОРМАЦИЯ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
 }
 
@@ -1798,15 +1762,7 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 	int res = 1;
 	try
 	{
-		short n = ctx->argumentCount();
-	
-		if(n!=1)
-		{
-			errorToProtocol(n, 1, "СОСТОЯНИЕ_ИБЭП");
-			return 1;
-		}
-		QString name = ctx->argument(0).toString();
-		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор СОСТОЯНИЕ_ИБЭП(%1)").arg(name));
+		LOGSMODEL::Instance().addProtocol("Получение информации о текущем состоянии ИБЭП");
 		typedef DWORD (_stdcall*getIbepSt)(pIBEPSTATE);
 		getIbepSt get_ibep_st = (getIbepSt)GetProcAddress(ITCObject::Instance().getMCALIB(), "GetIBEPInfo");
 		IBEPSTATE state;
@@ -1818,56 +1774,19 @@ QScriptValue Evaluator::GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng)
 								\n\tпризнак подключение некоммутируемой БС %3,\
 								\n\tпризнак подключение контроля тока утечки %4")
 								.arg(state.ConnIBEP).arg(state.CommBC).arg(state.NoCommBC).arg(state.CntrIUt));
-			QScriptValue val;
-			val = eng->newObject();
-			val.setProperty("ConnIBEP",state.ConnIBEP);
-			val.setProperty("CommBC",state.CommBC);
-			val.setProperty("NoCommBC", state.NoCommBC);
-			val.setProperty("CntrIUt", state.CntrIUt);
-			findAndSetVar(ctx, name, val);
+				QScriptValue val = eng->newObject();
+				val.setProperty("ConnIBEP", state.ConnIBEP);
+				val.setProperty("CommBC", state.CommBC);
+				val.setProperty("NoCommBC", state.NoCommBC);
+				val.setProperty("CntrIUt", int(state.CntrIUt));
+				findAndSetVar(ctx, ctx->argument(0).toString(), val);
 		}
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка получения информации о текущем состоянии ИБЭП: нулевой указатель на функцию подключения из библиотеки");
+
+	
+		instruments::makeProtocolMessage(QString("%1 СОСТОЯНИЕ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
 	}
 	CATCH_EXCEPTION("Evaluator::GetStateIBEP()");
-	instruments::makeProtocolMessage(QString("%1 СОСТОЯНИЕ_ИБЭП("")").arg(ITCObject::Instance().getServerTime(true)), res);
 	return res;
-}
-
-QScriptValue Evaluator::connectCVK(QScriptContext* ctx, QScriptEngine* eng)
-{
-	int res = 1;
-	LOGSMODEL::Instance().addProtocol("Выполняется оператор ПОДКЛ_ЦВК()");
-	try
-	{
-		const ClientOptions* cl_op = ITCObject::Instance().getOptions();
-		LOGSMODEL::Instance().addProtocol("Подключение к ЦВК");
-		typedef DWORD (*MCAConnect)(char*, WORD);
-		MCAConnect mca_connect = (MCAConnect)GetProcAddress(ITCObject::Instance().getMCALIB(), "Connect");
-		if(mca_connect != NULL)
-			res = mca_connect(cl_op->get(ClientOptions::MCA_CVK_IP).toString().toLocal8Bit().data(), short(cl_op->get(ClientOptions::MCA_CVK_PORT).toUInt()));
-		else
-			LOGSMODEL::Instance().addProtocol("Ошибка подключения к ЦВК: нулевой указатель на функцию подключения из библиотеки");
-	}
-	CATCH_EXCEPTION("Evaluator::connectCVK()");
-	instruments::makeProtocolMessage(QString("%1 ПОДКЛ_ЦВК()").arg(ITCObject::Instance().getServerTime(true)), res);
-	return res;
-}
-
-QScriptValue Evaluator::disconnectCVK(QScriptContext* ctx, QScriptEngine* eng)
-{
-	int res = 1;
-	try
-	{
-		LOGSMODEL::Instance().addProtocol("Разрыв сетевого соединения с ЦВК");
-		typedef DWORD (*MCADisconnect)();
-		MCADisconnect mca_disconnect = (MCADisconnect)GetProcAddress(ITCObject::Instance().getMCALIB(), "Disconnect");
-		if(mca_disconnect != NULL)
-			res = mca_disconnect();
-		else
-			LOGSMODEL::Instance().addProtocol("Ошибка разрыва сетевого соединения с ЦВК: нулевой указатель на функцию подключения из библиотеки");
-		instruments::makeProtocolMessage(QString("%1 ОТКЛ_ЦВК()").arg(ITCObject::Instance().getServerTime(true)), res);
-	}
-	CATCH_EXCEPTION("Evaluator::disconnectCVK()");
-	return res;
-}
+}*/

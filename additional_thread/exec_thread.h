@@ -415,20 +415,6 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getPadding(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue connectIBEP(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue GetStateIBEP(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue GetIBEPInfo(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue SetU(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue SetCommBS(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue SetNoCommBS(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue SetTimeCntrIut(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue SetCntrIut(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue ResetCntrIut(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue ResetCommBS(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue ResetNoCommBS(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue disconnectIBEP(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue connectCVK(QScriptContext* ctx, QScriptEngine* eng);
-	static QScriptValue disconnectCVK(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
