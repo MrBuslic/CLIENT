@@ -10,14 +10,9 @@ class slotObject;
 class SrvData
 {
 public:
-	void setConnectData(QString srvGUID, QAxObject* srvObj)
-	{
-		guid = srvGUID;
-		srvObj = obj;
-	}
 	SrvData(){}
-	SrvData(QString _guid, QString _addr, QAxObject* _obj):
-		guid(guid), obj(_obj)
+	SrvData(QString _addr, QAxObject* _obj):
+		addr(_addr), obj(_obj)
 	{
 }
 	bool containsDirective(QString dir, bool is_property)
@@ -34,21 +29,21 @@ public:
 		doc = obj ? obj->generateDocumentation() : "";
 		return doc;
 	}
-	QAxObject* getObj()
+	std::shared_ptr<QAxObject> getObj()
 	{
 		return obj;
-	}
-	QString getGUID()
-	{
-		return guid;
 	}
 	QString getAddr()
 	{
 		return addr;
 	}
+	void setObj(std::shared_ptr<QAxObject> _obj)
+	{
+		obj.reset();
+		obj = _obj;
+	}
 private:
-	QString guid;
-	QAxObject* obj;
+	std::shared_ptr<QAxObject> obj;
 	bool found;
 	QString doc;
 	QString addr;
@@ -89,9 +84,8 @@ public:
 	int connect_mon();
 	/**
 	 *	\brief Присоединение обработчиков сигналов сервера
-	 *	\param srv_num - номер сервера
 	 */
-	void signals_srv(Servers srv_num);
+	void signals_srv(QAxObject* srvObj);
 	/**
 	 *	\brief Сброс объекта сервера(до момента подключения к нему)
 	 *	\param srv_num - номер сервера
@@ -125,10 +119,9 @@ public:
 	 */
 	void disconnect_servers();
 private:
-	QMap<Servers, SrvData> srv_data_map;
+	QMap<Servers, SrvData*> srv_data_map;
 	bool monitor_connection_lost;
-	QString getSrvConnectStr(Servers srv_num);
-	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);
+	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов
 	 *	\param first_list - список устройств первого сервера

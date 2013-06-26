@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		QMessageBox::critical(0, "", "");
+		//QMessageBox::critical(0, "", "");
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
@@ -214,6 +214,7 @@ int main(int argc, char *argv[])
 
 				img.setLabelText("Загрузка графического интерфейса");
 				img.show();
+				QCoreApplication::processEvents();
 
 				if(!MKPASTATE::Instance().isTested())
 					QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");

@@ -238,7 +238,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	in_dial = new InDialog();
 
 	multipleChoceMsg = new ChooseDialog();
-	multipleChoceMsg->setFont(instruments::mainFont());
+	multipleChoceMsg->setFont(instruments::journalFont());
 	multipleChoceMsg->setModal(false);
 
 	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
