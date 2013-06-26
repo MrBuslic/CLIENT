@@ -6,9 +6,8 @@
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
 
-/*
 class slotObject;
-struct SrvData
+class SrvData
 {
 public:
 	void setConnectData(QString srvGUID, QAxObject* srvObj)
@@ -17,6 +16,10 @@ public:
 		srvObj = obj;
 	}
 	SrvData(){}
+	SrvData(QString _guid, QString _addr, QAxObject* _obj):
+		guid(guid), obj(_obj)
+	{
+}
 	bool containsDirective(QString dir, bool is_property)
 	{
 		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
@@ -31,31 +34,33 @@ public:
 		doc = obj ? obj->generateDocumentation() : "";
 		return doc;
 	}
+	QAxObject* getObj()
+	{
+		return obj;
+	}
+	QString getGUID()
+	{
+		return guid;
+	}
+	QString getAddr()
+	{
+		return addr;
+	}
 private:
 	QString guid;
 	QAxObject* obj;
 	bool found;
 	QString doc;
+	QString addr;
 };
-*/
 
-
-class slotObject;
-struct SrvData
-{
-public:
-	SrvData(){}
-	QString guid;
-	QAxObject* obj;
-	bool found;
-	QString doc;
-};
 
 class ServerController : public QObject
 {
 	Q_OBJECT
 public:
 	ServerController(const ClientOptions* options, QObject* parent = 0);
+	~ServerController();
 	/**
 	 *	\brief Выдает указатель на север на котором присутствует функция(свойство)
 	 *	Если найдена на двух северах(или не найдена вообще) то вернет NULL т.к. это запрещено.
@@ -143,17 +148,17 @@ private:
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
 	///Указатель на сервер
-	std::shared_ptr<comapp1Lib::MApplication> srv;
+	/*std::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2
 	std::shared_ptr<comapp2Lib::MApplication> srv2;
 	///Указатель на сервер 3
-	std::shared_ptr<comapp3Lib::MApplication> srv3;
+	std::shared_ptr<comapp3Lib::MApplication> srv3;*/
 	///Документация на сервер
-	QString srv_doc;
+	/*QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
 	///Документация на сервер 3
-	QString srv3_doc;
+	QString srv3_doc;*/
 signals:
 	void NPKError(int code, QString msg);
 public slots:
