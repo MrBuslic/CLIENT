@@ -227,7 +227,7 @@ int main(int argc, char *argv[])
 			ITCObject::Instance().startExecThread();
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}
-
+		QCoreApplication::processEvents();
 		//Создает описание функций для окна редактора
 		instruments::make_JSDescription();
 		////////////////////////////////////////////////////////////
