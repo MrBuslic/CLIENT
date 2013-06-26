@@ -64,13 +64,25 @@ QString DataStructure::readMonitorConnectParam()
 	return monitorConnectParam;
 }
 
-void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
+void DataStructure::changeDeviceStatus(QString device, QString Msg, QString time)
 {
 	try
 	{
 		emit makeToastMsg(device,Msg);
 		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
 		LOGSMODEL::Instance().statusChangeToFile(time);
+	}
+	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
+}
+
+void DataStructure::changeIbepStatus(QString device, QString Msg, bool show)
+{
+	try
+	{
+		if(show)
+			emit makeToastMsg(device,Msg);
+		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
+		LOGSMODEL::Instance().statusChangeToFile(getTime(true));
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
