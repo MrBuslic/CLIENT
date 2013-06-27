@@ -283,6 +283,7 @@ void Evaluator::evaluate()
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::evaluate()");
+	stopped = false;
 	engine = NULL;
 	document_path.clear();
 }
