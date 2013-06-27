@@ -711,8 +711,9 @@ void Logs_Model::statusChangeToFile(const QString& time)
 			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
 			.arg(MKPASTATE::Instance().getStates())
 		.toUtf8());
-		status_file.close();
-		status_file.open(QIODevice::Append | QIODevice::Text);
+		status_file.flush();
+		/*status_file.close();
+		status_file.open(QIODevice::Append | QIODevice::Text);*/
 	}
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }
