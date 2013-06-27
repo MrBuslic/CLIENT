@@ -565,6 +565,7 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
+	void changeIbepStatus(QString device, QString Msg, bool show);
 signals:
 	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту

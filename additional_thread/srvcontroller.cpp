@@ -374,7 +374,7 @@ bool ServerController::connect_to_servers()
 				LOGSMODEL::Instance().addProtocol("Подключение к ЦВК");
 				LOGSMODEL::Instance().addProtocol(srv3->PODKL_K_CVK() ? "Ошибка подключения к ЦВК" : "Подключение к ЦВК НОРМА");
 
-				connect(srv3, SIGNAL(emitRemoteCall(QString, QVariantList, int&)),		 this, SLOT(RemoteCallsrv3(QString, QVariantList, int&)), Qt::DirectConnection);
+				connect(srv3, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbepStatus(QString, QString, bool)));
 				srv_data_map[SRV3]->generateDocs();
 			}
 
