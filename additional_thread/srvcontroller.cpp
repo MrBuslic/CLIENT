@@ -371,9 +371,6 @@ bool ServerController::connect_to_servers()
 			comapp3Lib::MApplication* srv3 =static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get());		
 			if(!srv3->isNull())
 			{
-				LOGSMODEL::Instance().addProtocol("Подключение к ЦВК");
-				LOGSMODEL::Instance().addProtocol(srv3->PODKL_K_CVK() ? "Ошибка подключения к ЦВК" : "Подключение к ЦВК НОРМА");
-
 				connect(srv3, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbepStatus(QString, QString, bool)));
 				srv_data_map[SRV3]->generateDocs();
 			}
@@ -526,7 +523,6 @@ void ServerController::disconnect_servers()
 		comapp1Lib::MApplication* srv =static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get());
 		disconnect(srv, SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
-		static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get())->OTKL_CVK();
 	}
 	CATCH_EXCEPTION("ServerController::disconnect_servers()");
 }
