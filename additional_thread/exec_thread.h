@@ -194,7 +194,6 @@ public slots:
 	*/
 	void removeBreakPoint(QString fileName, int lineNumber);
 signals :
-	void updateDebugger();
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла из редактора
 	*/

@@ -41,9 +41,6 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, int)),			  this,				SLOT(serverError(QString, int)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
-
-	connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(updateDebugger()), this, SLOT(updateDebugger()));
-
 }
 AutoPage::~AutoPage()
 {
@@ -835,34 +832,6 @@ void AutoPage::remoteContinueExec(int* res)
 	//SetEvent(ITCObject::Instance().getMCAThread().signalFinish);
 }
 
-void AutoPage::updateDebugger()
-{
-	try
-	{ 
-		if(test_eng)
-			delete test_eng;
-
-		if(deb)
-			delete deb;
-
-		deb = new QScriptEngineDebugger;
-		addLogWindowToDebugger(deb, op);
-		QMetaObject::invokeMethod(mainWidget, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb->standardWindow()));
-		connect(deb, SIGNAL(closeStdWindow(QString)), this, SLOT(stopExec()));
-		connect(deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
-		connect(deb, SIGNAL(disableExceptionMsg()), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(disableExceptionMsg()));
-		connect(deb, SIGNAL(continue_exec()), deb->standardWindow(), SLOT(hide()));
-
-		test_eng = new QScriptEngine;
-		test_eng->setProcessEventsInterval(10);
-		ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(test_eng);
-
-		deb->attachTo(test_eng);	
-		
-		SetEvent(ITCObject::Instance().updateDebuggerEvent);
-	}
-	CATCH_EXCEPTION("AutoPage::updateDebugger");
-}
 
 void AutoPage::remotePauseExec(int* res)
 {

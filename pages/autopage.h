@@ -95,7 +95,6 @@ private:
 	QScriptEngineDebugger* deb;
 public slots:
 	bool stopExec();
-	void updateDebugger();
 	void remoteShowMsg(QString msg, QStringList btnsText, int* btnClickedIndex, int* res);
 	void remoteStartExec(int* res);
 	void remoteContinueExec(int* res);

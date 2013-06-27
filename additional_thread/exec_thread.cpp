@@ -269,8 +269,6 @@ void Evaluator::evaluate()
 
 				setEngine(&local_engine);
 			}
-			emit updateDebugger();
-			WaitForSingleObject(ITCObject::Instance().updateDebuggerEvent, INFINITE);
 			stopped = false;
 			evaluateFile(ITCObject::Instance().getExeFileName(), engine, true);
 
