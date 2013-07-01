@@ -45,22 +45,22 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
 {
-	((srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam) = serverParam;
+	connectParams.insert(srv_num, serverParam);
 }
 
 void DataStructure::writeMonitorConnectParam(QString monitorParam)
 {
-	monitorConnectParam = monitorParam;
+	connectParams.insert(ServerController::MON, monitorParam);
 }
 
 QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
 {
-	return (srv_num == ServerController::SRV1) ? serverConnectParam : server2ConnectParam;
+	return connectParams[srv_num];
 }
 
 QString DataStructure::readMonitorConnectParam()
 {
-	return monitorConnectParam;
+	return connectParams[ServerController::MON];
 }
 
 
@@ -361,3 +361,14 @@ void slotObject::connectToServers(QObject* srv)
 	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
 }
 
+void DataStructure::changeIbepStatus(QString device, QString Msg, bool show)
+{
+	try
+	{
+		if(show)
+			emit makeToastMsg(device,Msg);
+		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
+		LOGSMODEL::Instance().statusChangeToFile(getTime(true));
+	}
+	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
+}

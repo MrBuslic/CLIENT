@@ -17,6 +17,7 @@ HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
 			common.h \
+			comapp3.h \
 			MKPA_state.h \
 			additional_thread/itc_object.h \
 			additional_thread/exec_thread.h \
@@ -70,6 +71,7 @@ SOURCES  = 	main.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
 			common.cpp \
+			comapp3.cpp \
 			MKPA_state.cpp \
 			additional_thread/itc_object.cpp \
 			additional_thread/exec_thread.cpp \

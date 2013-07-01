@@ -17,6 +17,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(PROCESSES, "main/processes");
 	names_map.insert(FIRST_SERVER_IP, "main/first_srv_ip");
 	names_map.insert(SECOND_SERVER_IP, "main/second_srv_ip");
+	names_map.insert(THIRD_SERVER_IP, "main/third_srv_ip");
 	names_map.insert(MONITOR_IP, "main/monitor_ip");
 	names_map.insert(DIRECTIVES, "main/directives");
 
@@ -132,6 +133,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(PROCESSES, app_path + "/processes");
 		make(FIRST_SERVER_IP, "192.168.1.101");
 		make(SECOND_SERVER_IP, "192.168.1.201");
+		make(THIRD_SERVER_IP, "192.168.1.13");
 		make(MONITOR_IP, "192.168.1.11");
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 

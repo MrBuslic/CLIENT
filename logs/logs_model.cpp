@@ -5,7 +5,7 @@
 
 MonitorLogsThread::MonitorLogsThread(QObject* parent) : th_running(true)
 {
-	setPriority(QThread::HighPriority);
+
 }
 
 void MonitorLogsThread::run()
@@ -422,16 +422,15 @@ void Logs_Model::addLogList(QVariantList message_list)
 						QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
 						if (dev_itr != dev_names.end())
 						{
-							if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
+							if(sub_addr == 17)
 							{
-								if(addr == 2) 
+								if(addr == 2)
 									tmp_dev_name = "14Р732";
 
 								if(addr == 4)
 									tmp_dev_name = "ЛКА-05";
 							}
-							else
-								tmp_dev_name = dev_itr.value();
+							tmp_dev_name = dev_itr.value();
 						}
 						int i = -1;
 						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
@@ -711,9 +710,8 @@ void Logs_Model::statusChangeToFile(const QString& time)
 			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
 			.arg(MKPASTATE::Instance().getStates())
 		.toUtf8());
-		status_file.flush();
-		/*status_file.close();
-		status_file.open(QIODevice::Append | QIODevice::Text);*/
+		status_file.close();
+		status_file.open(QIODevice::Append | QIODevice::Text);
 	}
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }

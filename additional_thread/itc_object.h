@@ -459,12 +459,8 @@ private:
 	bool allConnections;
 	///Флаг результата подключения к серверу
 	bool scResult;
-	///Параметр подключения к серверу
-	QString serverConnectParam;
-	///Параметр подключения к серверу 2
-	QString server2ConnectParam;
-	///Параметр подключения к монитору
-	QString monitorConnectParam;
+	///Параметры подключения к COM объектам
+	QMap<int, QString> connectParams;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///Поток ИКФ
@@ -543,6 +539,7 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
+	void changeIbepStatus(QString device, QString Msg, bool show);
 signals:
 	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту

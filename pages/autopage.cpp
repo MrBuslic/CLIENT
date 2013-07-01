@@ -630,10 +630,6 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 
 int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
 {
-	QApplication::beep();
-	QApplication::beep();
-	QApplication::beep();
-	QApplication::beep();
 	return ui.makeChoiceDlg(text, vals, wait_time, default_val);
 }
 

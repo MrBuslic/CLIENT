@@ -24,7 +24,7 @@ public:
 	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
-	enum Servers {SRV1 = 0, SRV2};
+	enum Servers {SRV1 = 0, SRV2, SRV3, MON};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
@@ -102,10 +102,15 @@ private:
 	std::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2
 	std::shared_ptr<comapp2Lib::MApplication> srv2;
+	///Указатель на сервер 3
+	std::shared_ptr<comapp3Lib::MApplication> srv3;
+	QMap<Servers, QAxObject*> axobjects;
+	QMap<Servers, QString> guids;
 	///Документация на сервер
 	QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
+	QString srv3_doc;
 signals:
 	void NPKError(int code, QString msg);
 public slots:

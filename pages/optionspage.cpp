@@ -13,14 +13,11 @@ void ROMCBKLoader::load()
 {
 	try
 	{
-		QString in_path = QDir::toNativeSeparators(QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)"));
+		QString in_path = QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)");
 		QWidget widg;
 		op->setPath(ClientOptions::ROM_LOAD_PATH, in_path);
 		instruments::showWaitMsg(&widg, "Идет загрузка файла на сервер...");
-		QCoreApplication::processEvents();
-		QString f_path = QString("%1\\%2").arg(path).arg(QFileInfo(in_path).fileName());
-		//CopyFile(in_path.utf16(), f_path.utf16(), false);
-		system(QString("copy %1 %2 /y").arg(in_path).arg(f_path).toStdString().c_str());
+		CopyFile(in_path.utf16(), QString("%1/%2").arg(path).arg(QFileInfo(in_path).fileName()).utf16(), false);
 		widg.close();
 		DWORD dw = GetLastError();
 		if(dw != 0)
@@ -175,7 +172,7 @@ public:
 		proc_path_dial = new MyPathEditor("Процессы (Информационное обеспечение контроля)");
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
-		load_rom_btn = new ROMCBKLoader(QString("\\\\%1\\rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
+		load_rom_btn = new ROMCBKLoader(QString("\\\\%1/rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
