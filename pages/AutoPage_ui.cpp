@@ -137,7 +137,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 {
 	op = options;
 
-	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
+	processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace('\\', "/");
     host_widget->setFont(instruments::mainFont());
 	/////////////////////////////
  
@@ -238,7 +238,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	in_dial = new InDialog();
 
 	multipleChoceMsg = new ChooseDialog();
-	multipleChoceMsg->setFont(instruments::mainFont());
+	multipleChoceMsg->setFont(instruments::journalFont());
 	multipleChoceMsg->setModal(false);
 
 	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
@@ -293,7 +293,6 @@ void AutoPage_ui::load_logs_auto()
 {
 	try
 	{
-		processpath = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString());
 		rli_list.clear();
 		process_tree_model->clear();
 		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
@@ -325,7 +324,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 		foreach(QString fileName,fileslist)
 		{
 			std::shared_ptr<Process> process(new Process);
-			process->path = path + "/" + fileName;
+			process->path = path.replace("\\", "/") + "/" + fileName;
 			fileName.chop(3);
 			process->name = fileName;
 			if(path!=processpath)
@@ -469,9 +468,11 @@ QStringList AutoPage_ui::addProcessFromTree(bool force)
 					QString internalPath = index.data(InPathRole).toString();
 
 					Process* tmp_proc = findProcessByPath(QString("%1%2.js").arg(processpath).arg(internalPath.isEmpty() ? "" : "/" + internalPath));
-					processList << tmp_proc->name << tmp_proc->path;
-			
-					addProcessToQueue(tmp_proc);
+					if(tmp_proc)
+					{
+						processList << tmp_proc->name << tmp_proc->path;
+						addProcessToQueue(tmp_proc);
+					}
 				}
 			}
 		}

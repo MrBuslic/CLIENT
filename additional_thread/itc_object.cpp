@@ -39,28 +39,30 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									allConnections(false), 
 									unblock_gui(false),
 									user_wait_time(50),
-									user_ready(false)
+									user_ready(false),
+									time_ready(false),
+									property_ready(false)
 {}
 
 
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
 {
-	connectParams.insert(srv_num, serverParam);
+	srv_ip_map.insert(srv_num, serverParam);
 }
 
 void DataStructure::writeMonitorConnectParam(QString monitorParam)
 {
-	connectParams.insert(ServerController::MON, monitorParam);
+	monitorConnectParam = monitorParam;
 }
 
 QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
 {
-	return connectParams[srv_num];
+	return srv_ip_map.value(srv_num);
 }
 
 QString DataStructure::readMonitorConnectParam()
 {
-	return connectParams[ServerController::MON];
+	return monitorConnectParam;
 }
 
 
@@ -71,6 +73,18 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg,QString time)
 		emit makeToastMsg(device,Msg);
 		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
 		LOGSMODEL::Instance().statusChangeToFile(time);
+	}
+	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
+}
+
+void DataStructure::changeIbepStatus(QString device, QString Msg, bool show)
+{
+	try
+	{
+		if(show)
+			emit makeToastMsg(device,Msg);
+		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
+		LOGSMODEL::Instance().statusChangeToFile(getTime(true));
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
@@ -280,8 +294,9 @@ QString DataStructure::getServerTime(bool remote_eng)
 {	
 	if(remote_eng)
 	{
+		time_ready = true;
 		a_th.addMode(AutoExecThread::TIME_MARK);
-		while(unblock_gui)
+		while(time_ready)
 		{
 			Sleep(20);
 			QApplication::processEvents();
@@ -290,10 +305,8 @@ QString DataStructure::getServerTime(bool remote_eng)
 	}
 	else
 	{
-		bool ok = true;
+		bool ok;
 		return a_th.getEvaluator()->srv_controller->getTimeMark(ok);
-		if(!ok)
-			qApp->quit();
 	}
 }
 
@@ -315,11 +328,7 @@ QVariant DataStructure::execCommand(QString str)
 QString DataStructure::getTime(bool shorten)
 {
 	QString ret_str = "";
-	bool need_set = ITCObject::Instance().getGuiFlag();
-
-	ITCObject::Instance().setGuiFlag(!need_set);
 	ret_str = ITCObject::Instance().getServerTime(true);
-	ITCObject::Instance().setGuiFlag(need_set);
 	if(shorten)
 	{
 		if(ret_str.count() > 9)
@@ -361,14 +370,3 @@ void slotObject::connectToServers(QObject* srv)
 	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
 }
 
-void DataStructure::changeIbepStatus(QString device, QString Msg, bool show)
-{
-	try
-	{
-		if(show)
-			emit makeToastMsg(device,Msg);
-		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
-		LOGSMODEL::Instance().statusChangeToFile(getTime(true));
-	}
-	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
-}

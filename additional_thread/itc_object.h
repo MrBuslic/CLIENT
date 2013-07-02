@@ -424,6 +424,22 @@ public:
 	 *	\param unblockGui - флаг блокировки графического потока
 	 */
 	void setGuiFlag(bool unblockGui);
+	void setPropertyFlag(bool properyReady)
+	{
+		property_ready = properyReady;
+	}
+	bool getPropertyFlag()
+	{
+		return property_ready;
+	}
+	void setTimeFlag(bool timeReady)
+	{
+		time_ready = timeReady;
+	}
+	bool getTimeFlag()
+	{
+		return time_ready;
+	}
 	/**
 	 *	\brief Выдача состояния флага блокировки графического потока
 	 *	\return Флаг блокировки графического потока
@@ -441,6 +457,9 @@ public:
 	void evalFile(QString fileName);
 	QString getTime(bool shorten = false);
 private:
+	bool property_ready;
+	bool time_ready;
+	QMap<int, QString> srv_ip_map;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
 	///Текст кода исполняемого напрямую
@@ -459,8 +478,12 @@ private:
 	bool allConnections;
 	///Флаг результата подключения к серверу
 	bool scResult;
-	///Параметры подключения к COM объектам
-	QMap<int, QString> connectParams;
+	///Параметр подключения к серверу
+	QString serverConnectParam;
+	///Параметр подключения к серверу 2
+	QString server2ConnectParam;
+	///Параметр подключения к монитору
+	QString monitorConnectParam;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///Поток ИКФ

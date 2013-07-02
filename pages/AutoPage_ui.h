@@ -10,34 +10,80 @@
 #include "../delegates/time_edit_delegate.h"
 #include "../common_widgets/rowDDTableView.h"
 #include "../client_options.h"
-class ChooseDialog : public QMessageBox
+
+class MyBtn : public QPushButton
 {
 	Q_OBJECT
 public:
-	ChooseDialog(QWidget* parent = 0) : QMessageBox(parent), time_off(false)
+	MyBtn(QString text, int role, QWidget* parent = 0) : QPushButton(parent), my_role(role)
 	{
-		setIcon(QMessageBox::Information);
+		setText(text);
+	}
+	int getRole()
+	{
+		return my_role;
+	}
+protected:
+	void keyPressEvent(QKeyEvent* ev)
+	{
+		emit btn_clicked(my_role);
+		return QPushButton::keyPressEvent(ev);
+	}
+	void mousePressEvent(QMouseEvent* ev)
+	{
+		emit btn_clicked(my_role);
+		return QPushButton::mousePressEvent(ev);
+	}
+private:
+	int my_role;
+signals :
+	void btn_clicked(int role);
+};
+
+class ChooseDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	ChooseDialog(QWidget* parent = 0) : QDialog(parent), time_off(false)
+	{
 		setWindowTitle("Выберите значение");
+		setLayout(&v_lay);
+		v_lay.addWidget(&text_lab);
 	}
 	int start(QString text, QStringList vals, int wait_time)
 	{
 		time_off = false;
-		foreach(QAbstractButton* btn, buttons())
-			removeButton(btn);
+		foreach(QHBoxLayout* row_lay, lay_rows_list)
+			v_lay.removeItem(row_lay);
 
-		setText(text);
-		
+		text_lab.setText(text);
+		lay_rows_list.clear();
+
+		QHBoxLayout* first_row_lay = new QHBoxLayout;
+		lay_rows_list.push_back(first_row_lay);
+		v_lay.addLayout(first_row_lay);
+
 		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
 		{
+			
 			QString val = *itr;
 			if(QRegExp("^\".*\"$").exactMatch(val))
 			{
 				val.chop(1);
 				val.remove(0, 1);
+				if(val.contains("\n"))
+				{
+					val.remove(0, 1);
+					QHBoxLayout* new_row_lay = new QHBoxLayout;
+					lay_rows_list.push_back(new_row_lay);
+					v_lay.addLayout(new_row_lay);
+				}
 			}
-			QPushButton* btn = new QPushButton(val);
-			btn->setProperty("my_btn_role", itr - begin);
-			addButton(btn, QMessageBox::RejectRole);
+			
+			MyBtn* btn = new MyBtn(val, itr - begin);
+			connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
+			lay_rows_list.last()->addWidget(btn);
+			
 		}
 		if(wait_time > 0)
 		{
@@ -47,13 +93,22 @@ public:
 		exec();
 		timer.stop();
 		disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
-		QAbstractButton* btn = clickedButton();
-		return (time_off) ?  -1 : btn->property("my_btn_role").toInt();
+		return (time_off) ?  -1 : ret_btn;
 	}
 private:
 	bool time_off;
 	QTimer timer;
+	QVBoxLayout v_lay;
+	QList<QHBoxLayout*> lay_rows_list;
+	QLabel text_lab;
+	int ret_btn;
 public slots:
+	void btn_clicked(int ind)
+	{
+		timer.stop();
+		ret_btn = ind;
+		accept();
+	}
 	void timeout()
 	{
 		timer.stop();

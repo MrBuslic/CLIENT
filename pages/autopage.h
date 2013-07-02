@@ -26,7 +26,7 @@ public:
 	*/
 	AutoPage(ClientOptions* options, QWidget* parent = 0);
 	/// Деструктор класса AutoPage
-	~AutoPage(){}
+
 	/**
 	*	\brief Отладка файла
 	*	\param fileName - имя файла
@@ -42,8 +42,6 @@ public:
 	 *	\param options - настройки программы
 	 */
 	static void addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const ClientOptions* options);
-	bool startExec();
-	bool stopExec();
 	bool addProcess(QString path, int timeDelay);
 private:
 	///Панель управления
@@ -93,13 +91,9 @@ private:
 	 *	\param in_path - внутренний путь
 	 */
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
+
 public slots:
-	void remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res);
-	void remoteStartExec(int& res);
-	void remoteContinueExec(int& res);
-	void remotePauseExec(int& res);
-	void remoteStopExec(int& res);
-	void remoteAddProcess(QString path, int timeDelay, int& res);
+	bool stopExec();
 	/**
 	*	\brief Отображение/блокирование вывода сообщений
 	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 

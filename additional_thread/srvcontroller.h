@@ -7,12 +7,55 @@
 #include "../client_options.h"
 
 class slotObject;
+class SrvData
+{
+public:
+	SrvData(){}
+	SrvData(QString _addr, QAxObject* _obj):
+		addr(_addr), obj(_obj)
+	{
+}
+	bool containsDirective(QString dir, bool is_property)
+	{
+		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
+		return found;
+	}
+	bool isFound()
+	{
+		return found;
+	}
+	QString generateDocs()
+	{
+		doc = obj ? obj->generateDocumentation() : "";
+		return doc;
+	}
+	std::shared_ptr<QAxObject> getObj()
+	{
+		return obj;
+	}
+	QString getAddr()
+	{
+		return addr;
+	}
+	void setObj(std::shared_ptr<QAxObject> _obj)
+	{
+		obj.reset();
+		obj = _obj;
+	}
+private:
+	std::shared_ptr<QAxObject> obj;
+	bool found;
+	QString doc;
+	QString addr;
+};
+
 
 class ServerController : public QObject
 {
 	Q_OBJECT
 public:
 	ServerController(const ClientOptions* options, QObject* parent = 0);
+	~ServerController();
 	/**
 	 *	\brief Выдает указатель на север на котором присутствует функция(свойство)
 	 *	Если найдена на двух северах(или не найдена вообще) то вернет NULL т.к. это запрещено.
@@ -24,7 +67,7 @@ public:
 	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
-	enum Servers {SRV1 = 0, SRV2, SRV3, MON};
+	enum Servers {SRV1 = 0, SRV2, SRV3};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
@@ -41,9 +84,8 @@ public:
 	int connect_mon();
 	/**
 	 *	\brief Присоединение обработчиков сигналов сервера
-	 *	\param srv_num - номер сервера
 	 */
-	void signals_srv(Servers srv_num);
+	void signals_srv(QAxObject* srvObj);
 	/**
 	 *	\brief Сброс объекта сервера(до момента подключения к нему)
 	 *	\param srv_num - номер сервера
@@ -77,9 +119,9 @@ public:
 	 */
 	void disconnect_servers();
 private:
+	QMap<Servers, SrvData*> srv_data_map;
 	bool monitor_connection_lost;
-	QString getSrvConnectStr(Servers srv_num);
-	bool IsSrvAlive(Servers srv_num, QString con_str, bool& is_new);
+	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов
 	 *	\param first_list - список устройств первого сервера
@@ -99,22 +141,25 @@ private:
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
 	///Указатель на сервер
-	std::shared_ptr<comapp1Lib::MApplication> srv;
+	/*std::shared_ptr<comapp1Lib::MApplication> srv;
 	///Указатель на сервер 2
 	std::shared_ptr<comapp2Lib::MApplication> srv2;
 	///Указатель на сервер 3
-	std::shared_ptr<comapp3Lib::MApplication> srv3;
-	QMap<Servers, QAxObject*> axobjects;
-	QMap<Servers, QString> guids;
+	std::shared_ptr<comapp3Lib::MApplication> srv3;*/
 	///Документация на сервер
-	QString srv_doc;
+	/*QString srv_doc;
 	///Документация на сервер 2
 	QString srv2_doc;
-	QString srv3_doc;
+	///Документация на сервер 3
+	QString srv3_doc;*/
 signals:
 	void NPKError(int code, QString msg);
 public slots:
 	void stopWorking();
+	void keepCLientAlive(int& _code)
+	{
+		_code = 1;
+	}
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера
 	 *	\param name - имя функции(оператора)

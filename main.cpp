@@ -24,8 +24,6 @@ int main(int argc, char *argv[])
 		if(!crash_dir.exists())
 			crash_dir.mkpath(crash_dir_path);
 
-		Beep(100, 1000);
-
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		Trace::SetOutputStream(code_logging);
 		//Trace::SetOutputLevel(Trace::MSG_CRITICAL);
@@ -85,8 +83,8 @@ int main(int argc, char *argv[])
 			("help,h","Помощь")
 			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
 			("noremote","Запуск с подключением к локальному серверу")
-			("local,l", "Запуск без подключения к серверам")
-			("translator,t", "Запуск с подключением к контроллеру для удаленного управления");
+			("local,l", "Запуск без подключения к серверам");
+
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc,argv,desc), vm);
 		po::notify(vm);
@@ -96,18 +94,20 @@ int main(int argc, char *argv[])
 			std::cout << desc << std::endl;
 			return 0; 
 		}
-	
+		
 		if(!vm.count("noremote") || vm.count("run"))
 		{
-			QString con_str_srv1 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::FIRST_SERVER_IP).toString());
-			QString con_str_srv2 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::SECOND_SERVER_IP).toString());
-			QString con_str_srv3 = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::THIRD_SERVER_IP).toString());
-			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
+			QMap<ServerController::Servers, int> srv_op_map;
+			srv_op_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
+			srv_op_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
+			srv_op_map.insert(ServerController::SRV3, ClientOptions::THIRD_SERVER_IP);
+			
+			for(auto itr(srv_op_map.begin()), end(srv_op_map.end()); itr != end; ++itr)
+				ITCObject::Instance().writeServerConnectParam(QString("mkpa:mkpa@%1/").arg(options.get(itr.value()).toString()), itr.key());
 
+			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv1, ServerController::SRV1);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv2, ServerController::SRV2);
-			ITCObject::Instance().writeServerConnectParam(con_str_srv3, ServerController::SRV3);
+
 		}
 		if(vm.count("run"))
 		{
@@ -239,14 +239,7 @@ int main(int argc, char *argv[])
 		dialog.setWindowTitle(title);
 		if(directives_err)
 			dialog.toPage(confdlg_ui::OPTIONS_PAGE);
-		/*if(vm.count("translator"))
-		{
-			QString translator_connect = "{981AD7D3-5271-44E9-8ED1-3B9AD8513DB3}";
-			translatorLib::Translator* remote_controller = new translatorLib::Translator;
-			//remote_controller->setControl(translator_connect);
-			dialog.makeConnectsToRemoteController(remote_controller);
-		}*/
-
+	
 		////////////////////////////////////////////////////////////
 		img.close();
 		

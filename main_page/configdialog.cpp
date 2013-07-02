@@ -228,19 +228,3 @@ void ConfigDialog::blockPages(bool blocked)
 	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(0));
 }
 
-void ConfigDialog::makeConnectsToRemoteController(QObject* rem_ctrl)
-{
-	QWidget* auto_page_widg = ui.getPageWidget(confdlg_ui::AUTO_PAGE);
-	//QWidget* options_page_widg = ui.getPageWidget(confdlg_ui::OPTIONS_PAGE);
-
-	//connect(rem_ctrl, SIGNAL(remoteState(QString& stateStr, int& res)), ???, SLOT());
-	//connect(rem_ctrl,  SIGNAL(remoteResetState(int& res)), ???, SLOT());
-	connect(rem_ctrl, SIGNAL(remoteShowMsg(QString, QStringList, int&, int&)), auto_page_widg, SLOT(remoteShowMsg(QString, QStringList, int&, int&)));
-	connect(rem_ctrl, SIGNAL(remoteAddProcess(QString, int, int&)), auto_page_widg, SLOT(remoteAddProcess(QString, int, int&)));
-	connect(rem_ctrl, SIGNAL(remoteStartExec(int&)), auto_page_widg, SLOT(remoteStartExec(int&)));
-	connect(rem_ctrl, SIGNAL(remotePauseExec(int&)), auto_page_widg, SLOT(remotePauseExec(int&)));
-	connect(rem_ctrl, SIGNAL(remoteContinueExec(int&)), auto_page_widg, SLOT(remoteContinueExec(int&)));
-	connect(rem_ctrl, SIGNAL(remoteStopExec(int&)), auto_page_widg, SLOT(remoteStopExec(int&)));
-	//connect(rem_ctrl, SIGNAL(remoteLoadPoCBK(QString, QString, QString, int&)), options_page_widg, SLOT());
-	//connect(rem_ctrl, SIGNAL(remoteComparePoCBK(QString, QString, QString, int&)), auto_page_widg, SLOT());
-}

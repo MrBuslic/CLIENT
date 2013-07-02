@@ -16,8 +16,8 @@ DEFINES += _CRT_SECURE_NO_WARNINGS
 HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
-			common.h \
 			comapp3.h \
+			common.h \
 			MKPA_state.h \
 			additional_thread/itc_object.h \
 			additional_thread/exec_thread.h \
@@ -65,13 +65,12 @@ HEADERS  = 	AppServer.h \
 			logindialog.h \
 			logs/FilterText.hpp \
 			logs/strtk.hpp \
-			#translator/translatorLib.h \
-
+			mca_dll/MCAPUOP.h
 SOURCES  = 	main.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
-			common.cpp \
 			comapp3.cpp \
+			common.cpp \
 			MKPA_state.cpp \
 			additional_thread/itc_object.cpp \
 			additional_thread/exec_thread.cpp \
@@ -109,7 +108,6 @@ SOURCES  = 	main.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
 			common_widgets/rowDDTableView.cpp \
-			#translator/translatorLib.cpp \
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4

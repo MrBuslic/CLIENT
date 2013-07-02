@@ -6,7 +6,7 @@
 
 AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
-	confirm_msg(true), increment(0), needClearAfterExec(false) /*, mca_controller(this)*/
+	confirm_msg(true), increment(0), needClearAfterExec(false)
 {
 	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
@@ -342,6 +342,8 @@ void AutoPage::del_btn_clicked()
 				}
 			}
 		}
+		/*int res = -1;
+		remoteContinueExec(res);*/
 	}
 	CATCH_EXCEPTION("AutoPage::del_btn_clicked()");
 }
@@ -358,10 +360,11 @@ bool AutoPage::clear_btn_clicked()
 			ui.clearChosenModel();
 			processQueue.clear();
 			cga->setDebugEnabled(false);
-
+			ui.closeUserDialogs();
 			if(executed)
 			{
 				ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
+				static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 				executed = false;
 				cga->changeExeBtnStatus(false);
 			}
@@ -770,99 +773,3 @@ bool AutoPage::stopExec()
 	return false;
 }
 
-void AutoPage::remoteShowMsg(QString msg, QStringList btnsText, int& btnClickedIndex, int& res)
-{
-	try
-	{
-		btnClickedIndex = makeChoiceDlg(msg, btnsText, -1, 0);
-		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
-		res = S_OK;
-	}
-	CATCH_EXCEPTION("AutoPage::remoteShowMsg");
-	res = E_FAIL;
-}
-
-void AutoPage::remoteStartExec(int& res)
-{
-	try
-	{
-		if(executed || !processQueue.count())
-		{		
-			res = E_FAIL;
-			return;
-		}
-		needClearAfterExec = true;
-		op->set(ClientOptions::LN_CONFIRM_MSG, true);
-		res = exe_btn_clicked() ? S_OK : E_FAIL;
-		return;
-	}
-	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	res = E_FAIL;
-}
-
-void AutoPage::remoteContinueExec(int& res)
-{
-	try
-	{
-		/*ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, false);
-		if(deb)
-		{
-			deb->action(QScriptEngineDebugger::ContinueAction)->trigger();
-			deb->standardWindow()->hide();
-			res = S_OK;
-			delete deb;
-			return;
-		}*/
-	}
-	CATCH_EXCEPTION("AutoPage::remoteContinueExec");
-	res = E_FAIL;
-}
-
-void AutoPage::remotePauseExec(int& res)
-{
-	/*try
-	{
-		if(deb)
-			delete deb;
-
-		deb = new QScriptEngineDebugger;
-		deb->attachTo(ITCObject::Instance().getEngine());
-		deb->action(QScriptEngineDebugger::InterruptAction)->trigger();
-		res = S_OK;
-		return ITCObject::Instance().getAutoExecThread().setParam(AutoExecThread::REMOTE_ENGINE, true);
-	}
-	CATCH_EXCEPTION("AutoPage::remotePauseExec");
-	res = E_FAIL;*/
-}
-
-void AutoPage::remoteStopExec(int& res)
-{
-	try
-	{
-		if(stopExec() && clear_btn_clicked())
-		{
-			res = S_OK;
-			return;
-		}
-	}
-	CATCH_EXCEPTION("AutoPage::remoteStopExec()");
-	res = E_FAIL;
-}
-
-void AutoPage::remoteAddProcess(QString path, int timeDelay, int& res)
-{
-	try
-	{
-		static_cast<ConfigDialog*>(mainWidget)->toPage(confdlg_ui::AUTO_PAGE);
-		QFileInfo fi(path);
-		if(fi.exists())
-		{
-			makeProcess(fi.fileName(), fi.canonicalFilePath(), timeDelay);
-			ui.addProcessToQueue(0, path, timeDelay);
-			res = S_OK;
-			return;
-		}
-	}
-	CATCH_EXCEPTION("AutoPage::remoteAddProcess()");
-	res = E_FAIL;
-}

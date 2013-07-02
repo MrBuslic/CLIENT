@@ -2,8 +2,8 @@
 
 #include "comapp1.h"
 #include "comapp2.h"
-#include "common.h"
 #include "comapp3.h"
+#include "common.h"
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
