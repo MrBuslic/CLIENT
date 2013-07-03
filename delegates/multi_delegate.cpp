@@ -8,6 +8,7 @@ bool HexLineEdit::checkText()
 {
 	try
 	{
+		Trace T("HexLineEdit::checkText");
 		value = text().toLongLong(&isValid,0);
 		if(!isValid || (value < minVal) || (value > maxVal))
 		{
@@ -31,6 +32,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 {	
 	try
 	{
+		Trace T(QString("MultiDelegate::createEditor index %1").arg(index.row()).toStdString());
 		for(int j = 0, end = data->count(); j < end; ++j)
 		{
 			if((data->at(j) == QVariant()) || (data->at(j) == ""))
@@ -127,6 +129,7 @@ void MultiDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::setEditorData index %1").arg(index.row()).toStdString());
 		int i = paramSingleMode ? paramIndex : index.row();
 
 		if(params->at(i)->matrix_params.count() > 0)
@@ -169,6 +172,7 @@ void MultiDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::setModelData index %1").arg(index.row()).toStdString());
 		int i = paramSingleMode ? paramIndex : index.row();
 		if(params->at(i)->matrix_params.count() > 0)
 			return; 
@@ -261,6 +265,7 @@ void MultiDelegate::updateEditorGeometry(QWidget *editor,
 {	
 	try
 	{
+		Trace T(QString("MultiDelegate::updateEditorGeometry index %1").arg(index.row()).toStdString());
 		int i = paramSingleMode ? paramIndex : index.row();
 		if(params->at(i)->fix_values.count())
 		{			
@@ -277,6 +282,7 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 {
 	try
 	{
+		Trace T("MultiDelegate::setParam");
 		data->clear();
 		static_mask.clear();
 		rows_dep.clear();
@@ -295,6 +301,7 @@ void MultiDelegate::setDefaultData(QAbstractItemModel* model, const QVariantList
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::setDefaultData values %1").arg(instruments::variantListToString(values)).toStdString());
 		if(paramSingleMode)
 			for(int i = data->count(), end = values.count(); i < end;)
 				adjustDataLenght(++i);
@@ -318,6 +325,10 @@ void MultiDelegate::setData(QAbstractItemModel *model, const QModelIndex& index,
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::setData index %1 value %2 datatoModel %3")
+			.arg(index.row())
+			.arg(instruments::QVariantToString(value, false))
+			.arg(instruments::variantListToString(dataToModel)).toStdString());
 		data->replace(index.row(), value);
 		model->setData(index, (dataToModel.count() ? instruments::variantListToString(dataToModel) : ""), Qt::EditRole);
 		return emit changeData(model, index);
@@ -329,6 +340,7 @@ void MultiDelegate::setRowMask(QAbstractItemModel* model,const QModelIndex& inde
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::setRowMask index %1").arg(index.row()).toStdString());
 		if(!paramSingleMode && !rows_dep.contains(index.row()))
 			return;
 
@@ -393,6 +405,7 @@ void MultiDelegate::adjustDataLenght(int row)
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::adjustDataLenght row %1").arg(row).toStdString());
 		if(row>data->count())
 		{
 			rows_mask_map.insert(data->count(), "");
@@ -408,21 +421,25 @@ void MultiDelegate::adjustDataLenght(int row)
 }
 void MultiDelegate::setStaticMask(QList<ParamMask*> mask_list)
 {
+	Trace T("MultiDelegate::setStaticMask");
 	static_mask = mask_list;
 	maskMode = true;
 }
 void MultiDelegate::setControlValueOutSide(int row, QString ctrl_val)
 {
+	Trace T(QString("MultiDelegate::setControlValueOutSide row %1 ctrl_val %2").arg(row).arg(ctrl_val).toStdString());
 	rows_mask_map.insert(row, ctrl_val);
 }
 void MultiDelegate::setRowsDependent(int row, int dep_row)
 {
+	Trace T(QString("MultiDelegate::setRowsDependent row %1 dep_row %2").arg(row).arg(dep_row).toStdString());
 	rows_dep.insert(row, dep_row);
 }
 QLineEdit* MultiDelegate::createLineEditEditor(QWidget* parent, QString input_mask, QString validator, QString toolTip)
 {
 	try
 	{
+		Trace T(QString("MultiDelegate::createLineEditEditor input_mask %1 validator %2").arg(input_mask).arg(validator).toStdString());
 		QLineEdit* editor = new QLineEdit(parent);
 
 		if(!input_mask.isEmpty())

@@ -22,11 +22,13 @@ private :
 	QListView l_view;
 	QString f_name;
 	QPushButton update_btn;
+	QPushButton save_btn;
 signals:
 	void closed(QString f_name);
 public slots:
 	void updateFileData();
 	void updatelogView();
+	void saveLogs();
 };
 
 class ProtSortFilterProxyModel;

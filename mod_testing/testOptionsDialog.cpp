@@ -44,6 +44,7 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 {
 	try
 	{
+		Trace T(QString("testOptionsDialog::makeNewTable item %1 column %2").arg(item->text(column)).arg(column).toStdString());
 		if(full&&!column)
 		{
 			QTreeWidgetItem *root = item->parent();
@@ -83,6 +84,8 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 {
 	try
 	{
+		Trace T(QString("testOptionsDialog::depChanged _module %1 _device %2 _option %3 added %4")
+			.arg(_module).arg(_device).arg(_option).arg(added).toStdString());
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 		QStringList option_items = _option.split(",", QString::SkipEmptyParts);
 		for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();++option_itr)
@@ -143,6 +146,7 @@ void testOptionsDialog::loadDepModules()
 {
 	try
 	{
+		Trace T("testOptionsDialog::loadDepModules");
 		QStringList keys_list = dep_settings->allKeys();
 
 		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
@@ -199,6 +203,7 @@ void testOptionsDialog::setTreeStates()
 {
 	try
 	{
+		Trace T("testOptionsDialog::setTreeStates");
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 		for(int i = 0; i < root->childCount(); i++)
 		{
@@ -242,6 +247,7 @@ void testOptionsDialog::uncheckStates()
 {
 	try
 	{
+		Trace T("testOptionsDialog::uncheckStates");
 		if (full)
 		{
 			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
@@ -263,6 +269,7 @@ void testOptionsDialog::checkStates()
 {
 	try
 	{
+		Trace T("testOptionsDialog::checkStates");
 		if (full)
 		{
 			cur_opt_modules.clear();

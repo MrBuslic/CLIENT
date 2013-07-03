@@ -424,22 +424,10 @@ public:
 	 *	\param unblockGui - флаг блокировки графического потока
 	 */
 	void setGuiFlag(bool unblockGui);
-	void setPropertyFlag(bool properyReady)
-	{
-		property_ready = properyReady;
-	}
-	bool getPropertyFlag()
-	{
-		return property_ready;
-	}
-	void setTimeFlag(bool timeReady)
-	{
-		time_ready = timeReady;
-	}
-	bool getTimeFlag()
-	{
-		return time_ready;
-	}
+	void setPropertyFlag(bool properyReady);
+	bool getPropertyFlag();
+	void setTimeFlag(bool timeReady);
+	bool getTimeFlag();
 	/**
 	 *	\brief Выдача состояния флага блокировки графического потока
 	 *	\return Флаг блокировки графического потока

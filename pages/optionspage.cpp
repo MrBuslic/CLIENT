@@ -13,6 +13,7 @@ void ROMCBKLoader::load()
 {
 	try
 	{
+		Trace T("ROMCBKLoader::load");
 		QString in_path = QDir::toNativeSeparators(QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)"));
 		QWidget widg;
 		op->setPath(ClientOptions::ROM_LOAD_PATH, in_path);
@@ -37,6 +38,7 @@ void ROMCBKLoader::load()
 
 MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
+	Trace T(QString("MyPathEditor::MyPathEditor msg %1 _type %2").arg(msg).arg(_type).toStdString());
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
 	setFont(instruments::mainFont());
@@ -51,6 +53,7 @@ MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGrou
 
 void MyPathEditor::setFilesFilter(QString filter)
 {
+	Trace T(QString("MyPathEditor::setFilesFilter filter %1").arg(filter).toStdString());
 	if(path_type == FILE_PATH)
 		files_filter = filter;
 }
@@ -59,6 +62,7 @@ bool MyPathEditor::browse()
 {
 	try
 	{
+		Trace T("MyPathEditor::browse");
 		QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
 											   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
 		bool set_path = !path.isEmpty();
@@ -76,6 +80,7 @@ void MyPathEditor::validate()
 {
 	try
 	{
+		Trace T("MyPathEditor::validate");
 		if(((path_type == DIR_PATH) && !QDir(line_edit->text()).exists()) || ((path_type == FILE_PATH) && !QFile(line_edit->text()).exists()))
 		{
 			QMessageBox::warning(this, label->text(),QString("%1 не существует").arg((path_type == DIR_PATH) ? "Директория" : "Файл"));
@@ -195,6 +200,7 @@ public:
 	{
 		try
 		{
+			Trace T("MainOptions::save");
 			op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
 			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
 			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
@@ -210,6 +216,7 @@ public:
 	{
 		try
 		{
+			Trace T("MainOptions::load");
 			prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
 			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
 			dv_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
@@ -280,6 +287,7 @@ public:
 	{
 		try
 		{
+			Trace T("DataBaseOptions::save");
 			op->set(ClientOptions::DB_PORT, port_spinbox->value());
 			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
 		}
@@ -292,6 +300,7 @@ public:
 	{
 		try
 		{
+			Trace T("DataBaseOptions::load");
 			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
 			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
 		}
@@ -348,6 +357,7 @@ public:
 	{
 		try
 		{
+			Trace T("NetOptions::save");
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
@@ -361,6 +371,7 @@ public:
 	{
 		try
 		{
+			Trace T("NetOptions::load");
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
@@ -381,6 +392,7 @@ private:
 	{
 		try
 		{
+			Trace T("NetOptions::createIPLineEdit");
 			QLineEdit* line_edit = new QLineEdit();
 			QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
 			line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
@@ -443,6 +455,7 @@ public:
 	{
 		try
 		{
+			Trace T("LogAndNoticeOptions::save");
 			op->set(ClientOptions::LN_OK_WORD_WRAP, word_wrap_chb->isChecked());
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
@@ -458,6 +471,7 @@ public:
 	{
 		try
 		{
+			Trace T("LogAndNoticeOptions::load");
 			word_wrap_chb->setChecked(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool());
 			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
 			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
@@ -522,6 +536,7 @@ public:
 	{
 		try
 		{
+			Trace T("HotkeysOptions::save");
 			op->set(ClientOptions::HK_EXE, exe_btn_hk->text());
 			op->set(ClientOptions::HK_ADD, add_btn_hk->text());
 			op->set(ClientOptions::HK_DEL, del_btn_hk->text());
@@ -542,6 +557,7 @@ public:
 	{
 		try
 		{
+			Trace T("HotkeysOptions::load");
 			exe_btn_hk->setText(op->get(ClientOptions::HK_EXE).toString());
 			add_btn_hk->setText(op->get(ClientOptions::HK_ADD).toString());
 			del_btn_hk->setText(op->get(ClientOptions::HK_DEL).toString());
@@ -568,6 +584,7 @@ private:
 	{
 		try
 		{
+			Trace T("HotkeysOptions::addHK");
 			grid_layout->addWidget(new QLabel(text), row, 0);
 			grid_layout->addWidget(btn_hk, row, 1);
 			grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 2);
@@ -623,6 +640,7 @@ void OptionsPage::saveAllOptions()
 {
 	try
 	{
+		Trace T("OptionsPage::saveAllOptions");
 		for(int i = 0, end = tab_w->count(); i < end; ++i)
 			static_cast<MyOptions*>(tab_w->widget(i))->save();
 
@@ -635,6 +653,7 @@ void OptionsPage::updateAllOptions()
 {
 	try
 	{
+		Trace T("OptionsPage::updateAllOptions");
 		for(int i = 0, end = tab_w->count(); i < end; ++i)
 			static_cast<MyOptions*>(tab_w->widget(i))->load();
 	}

@@ -60,6 +60,7 @@ QMenu* SearchBox::makeMenu()
 {
 	try
 	{
+		Trace T("SearchBox::makeMenu");
 		QMenu* menu = new QMenu(this);
 		reg_act = new QAction("С учетом регистра", menu);
 		reg_act->setCheckable(true);
@@ -81,6 +82,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
 	try
 	{
+		Trace T("SearchBox::eventFilter");
 		if (obj != popup)
 			return false;
 		if (ev->type() == QEvent::MouseButtonPress) {
@@ -127,6 +129,7 @@ void SearchBox::doneCompletion()
 {
 	try
 	{
+		Trace T("SearchBox::doneCompletion");
 		popup->hide();
 		editor->setFocus();
 		editor->setText(popup->currentIndex().data().toString());
@@ -139,6 +142,7 @@ void SearchBox::agreeWithOutList()
 {
 	try
 	{
+		Trace T("SearchBox::agreeWithOutList");
 		renewSearchList();
 		int rows = popup->model()->rowCount();
 		switch(rows)
@@ -168,6 +172,7 @@ void SearchBox::renewSearchList()
 {
 	try
 	{
+		Trace T("SearchBox::renewSearchList");
 		QString str = editor->text();
 
 		full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
@@ -191,6 +196,7 @@ void SearchBox::setListData(const QStringList &processes)
 {
     try
 	{
+		Trace T("SearchBox::setListData");
 		search_model->clear();
 		foreach(QString line,processes)
 		{
@@ -289,6 +295,7 @@ QString FindReplaceWidget::getSearchText()
 {
 	try
 	{
+		Trace T("FindReplaceWidget::getSearchText");
 		updateFlags();
 		return searchLineEdit->text();
 	}
@@ -300,6 +307,7 @@ void FindReplaceWidget::updateFlags()
 {
 	try
 	{
+		Trace T("FindReplaceWidget::updateFlags");
 		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)|
 				(wholeWordsCheckBox->isChecked() ? FR_WHOLEWORD : 0)|
 				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0) |

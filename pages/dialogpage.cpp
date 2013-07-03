@@ -47,7 +47,7 @@ void DialogPage::clearCommandHighlighting()
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
-	Trace T("DialogPage::tree_item_clicked");
+	Trace T(QString("DialogPage::tree_item_clicked row %1").arg(index.row()).toStdString());
 	ui.tree_item_clicked(index);
 }
 bool DialogPage::makeEmptyCommand(CCommand& command)
@@ -67,7 +67,7 @@ void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T("DialogPage::modules_list_item_clicked");
+		Trace T(QString("DialogPage::modules_list_item_clicked row %1").arg(index.row()).toStdString());
 		ui.modules_list_item_clicked(index);
 		clearCommandHighlighting();
 	}
@@ -78,7 +78,7 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T("DialogPage::modules_list_item_doubleclicked");
+		Trace T(QString("DialogPage::modules_list_item_doubleclicked row %1").arg(index.row()).toStdString());
 		ui.modules_list_item_doubleclicked(index);
 		clearCommandHighlighting();
 	}
@@ -488,7 +488,7 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
 	try
 	{
-		Trace T("DialogPage::table_item_doubleclicked");
+		Trace T(QString("DialogPage::table_item_doubleclicked row %1").arg(index.row()).toStdString());
 		T << QString("Index row %1").arg(index.row()).toStdString() << std::endl;
 		if(!index.column())
 			return;
@@ -514,7 +514,7 @@ void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex&
 {
 	try
 	{
-		Trace T("DialogPage::commandDataChange");
+		Trace T(QString("DialogPage::commandDataChange row %1").arg(index.row()).toStdString());
 		if(commandQueue.count() > 0)
 		{
 			if(!ui.getChosenModelCount())
@@ -534,19 +534,19 @@ void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex&
 
 void DialogPage::finishSearh(QString com_name)
 {
-	Trace T("DialogPage::finishSearh");
+	Trace T(QString("DialogPage::finishSearh com_name %1").arg(com_name).toStdString());
 	ui.searchListItemClicked(com_name);
 }
 void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 {
-	Trace T("DialogPage::showTable");
+	Trace T(QString("DialogPage::showTable param %1 value %2 control_val %3").arg(param->name).arg(instruments::QVariantToString(value, false).arg(control_val)).toStdString());
 	ui.showTable(param, value, control_val);
 }
 void DialogPage::exeTimeChanged(int row)
 {	
 	try
 	{
-		Trace T("DialogPage::exeTimeChanged");
+		Trace T(QString("DialogPage::exeTimeChanged row %1").arg(row).toStdString());
 		commandQueue[row].time_delay = QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(row));
 	}
 	CATCH_EXCEPTION("DialogPage::exeTimeChanged()");
@@ -587,7 +587,7 @@ void DialogPage::shiftCommands(int old_ind, int new_ind)
 {
 	try
 	{
-		Trace T("DialogPage::shiftCommands");
+		Trace T(QString("DialogPage::shiftCommands old_ind %1 new_ind %2").arg(old_ind).arg(new_ind).toStdString());
 		if((old_ind == currentEditCommandFromQueue) && (currentEditCommandFromQueue != -1))
 			currentEditCommandFromQueue = new_ind;
 

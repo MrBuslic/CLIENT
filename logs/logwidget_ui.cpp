@@ -39,6 +39,7 @@ void LogView::setTabBar(QTabBar* tabBar)
 {
 	try
 	{
+		Trace T("LogView::setTabBar");
 		tb = tabBar;
 	}
 	CATCH_EXCEPTION("LogView::setTabBar()")
@@ -48,6 +49,7 @@ void LogView::topLvlChange(bool toplvl)
 {
 	try
 	{
+		Trace T(QString("Logs_Model::topLvlChange toplvl %1").arg(toplvl).toStdString());
 		if(!tb)
 			return;
 
@@ -77,6 +79,7 @@ void LogView::clearModel()
 {
 	try
 	{
+		Trace T("LogView::clearModel");
 		sourceModel->clearLogs();
 	}
 	CATCH_EXCEPTION("LogView::clearModel()")
@@ -86,6 +89,7 @@ void LogView::scrollList()
 {
 	try
 	{
+		Trace T("LogView::scrollList");
 		/*if(pause || !scrolling)
 			return;*/
 		if(!pause && !hide_model)
@@ -107,6 +111,7 @@ void LogView::mousePressEvent(QMouseEvent * ev)
 {
 	try
 	{
+		Trace T("LogView::mousePressEvent");
 		if(!pause && (ev->button() == Qt::LeftButton))
 			scrolling = false;
 		QListView::mousePressEvent(ev);
@@ -118,6 +123,7 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 {
 	try
 	{
+		Trace T("LogView::keyPressEvent");
 		if(!pause)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
@@ -134,6 +140,7 @@ void LogView::focusOutEvent(QFocusEvent * ev)
 {
 	try
 	{
+		Trace T("LogView::focusOutEvent");
 		if(!pause)
 			scrolling = true;
 
@@ -146,6 +153,7 @@ void LogView::wheelEvent(QWheelEvent * ev)
 {
 	try
 	{
+		Trace T("LogView::wheelEvent");
 		if(!pause)
 			scrolling = false;
 
@@ -158,6 +166,7 @@ void LogView::setPause(bool _pause)
 {
 	try
 	{
+		Trace T(QString("LogView::setPause").arg(_pause).toStdString());
 		pause = _pause;
 		LOGSMODEL::Instance().setPause(pause);
 		if(!pause)
@@ -171,6 +180,7 @@ void LogView::saveLogs()
 {
 	try
 	{
+		Trace T("LogView::saveLogs");
 		QString cur_path = op->getPath(ClientOptions::CUR_PROT_PATH);
 		QString fileName = QFileDialog::getSaveFileName(this, QString("%1. Сохранение сообщений").arg(windowTitle()), cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
 		if(fileName.isEmpty())
@@ -306,11 +316,13 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 
 void LogWindow::ItemIsExpanded(const QModelIndex& index)
 {
+	Trace T(QString("LogWindow::ItemIsExpanded row %1").arg(index.row()).toStdString());
 	device_tree->model()->setData(index, true, Qt::UserRole);
 }
 
 void LogWindow::ItemIsCollapsed(const QModelIndex& index)
 {
+	Trace T(QString("LogWindow::ItemIsCollapsed row %1").arg(index.row()).toStdString());
 	device_tree->model()->setData(index, false, Qt::UserRole);
 }
 
@@ -318,6 +330,7 @@ void LogWindow::setShortcutContext(Qt::ShortcutContext context)
 {
 	try
 	{
+		Trace T(QString("LogWindow::setShortcutContext context %1").arg(context).toStdString());
 		sc_change_log_type->setContext(context);
 	}
 	CATCH_EXCEPTION("LogWindow::setShortcutContext()");
@@ -327,6 +340,7 @@ void LogWindow::makeInteraction(Log_Widget* l_widget)
 {
 	try
 	{
+		Trace T("LogWindow::makeInteraction");
 		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   prot_lw->model(), SLOT(addFilter(QString, bool)));
 		connect(l_widget, SIGNAL(removeFilter(QString, bool)), prot_lw->model(), SLOT(removeFilter(QString, bool)));
 		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   log_lw->model(),  SLOT(addFilter(QString, bool)));
@@ -341,6 +355,7 @@ void LogWindow::save()
 {
 	try
 	{
+		Trace T("LogWindow::save");
 		if(log_dw->isTopLevel())
 			log_lw->saveLogs();
 
@@ -364,7 +379,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 {
 	try
 	{
-		Trace T("LogView::changeLogsHide");
+		Trace T("LogWindow::changeLogsHide");
 		T << "Start with " << tb_ind << std::endl;
 		tab_types curtab = tabs_names.key(tabBar->tabText(tb_ind));
 		bool need_block_tab = (tabBar->count() == 1);
@@ -492,6 +507,7 @@ void LogWindow::clear()
 {
 	try
 	{
+		Trace T("LogWindow::clear");
 		if(prot_dw->isTopLevel())
 			prot_lw->clearModel();
 
@@ -517,6 +533,7 @@ void LogWindow::updateHotKeys()
 {
 	try
 	{
+		Trace T("LogWindow::updateHotKeys");
 		sc_change_log_type->setKey(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
 		pause_btn->setShortcut(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
 	}
@@ -527,6 +544,7 @@ void LogWindow::changePauseMode()
 {
 	try
 	{
+		Trace T("LogWindow::changePauseMode");
 		pause = !pause;
 
 		if(prot_dw->isTopLevel())
@@ -554,6 +572,7 @@ void LogWindow::changePauseMode()
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 {
+	Trace T("Log_Widget::Log_Widget");
 	setTitle("Фильтрация сообщений");
 	setAttribute(Qt::WA_DeleteOnClose);
 
@@ -611,6 +630,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::filter_tree_itemChanged item %1 column %2").arg(item->text()).arg(column).toStdString());
 		int check_state = item->checkState(0);
 		if(item->data(0, PrevCheckStateRole).toInt() == check_state)
 			return;
@@ -635,6 +655,7 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::findItem item %1 text %2").arg(item->text(0)).arg(text).toStdString());
 		if(!text.isEmpty())
 		{
 			if(item->text(0) == text)
@@ -660,6 +681,8 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent, QStringList str_list, Q
 {
 	try
 	{
+		Trace T(QString("Log_Widget::makelistbranch parent %1 str_list %2 status_list %3")
+			.arg(parent->text(0)).arg(str_list.join(", ")).arg(instruments::variantListToString(status_list)).toStdString());
 		QString tmp_str = str_list.takeFirst();
 		bool state = status_list.takeFirst().toBool();
 		QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
@@ -673,10 +696,11 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent, QStringList str_list, Q
 }
 
 //Функция создания "листа" на "ветке" дерева фильтров
-QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent,QString text,bool state)
+QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent, QString text, bool state)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::makeFilterTreeBranch parent %1 text %2 state %3").arg(parent->text(0)).arg(text).arg(state).toStdString());
 		QTreeWidgetItem* item = findItem(rootItem,text);
 		if(item == NULL)
 		{
@@ -711,6 +735,7 @@ void Log_Widget::makeFilterTree()
 {
 	try
 	{
+		Trace T("Log_Widget::makeFilterTree");
 		rootItem = new QTreeWidgetItem(filter_tree->invisibleRootItem());
 		rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		rootItem->setText(0, "Фильтры");
@@ -737,6 +762,7 @@ void Log_Widget::addfilter_btn_clicked()
 {
 	try
 	{
+		Trace T("Log_Widget::addfilter_btn_clicked");
 		QString text = filter_edit->text();
 		if(text.isEmpty())
 			return;
@@ -769,6 +795,7 @@ void Log_Widget::expandFilterTree(QTreeWidgetItem* item)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::expandFilterTree item %1").arg(item->text(0)).toStdString());
 		item->setExpanded(true);
 
 		if(item == rootItem)
@@ -784,6 +811,8 @@ void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool remo
 {
 	try
 	{
+		Trace T(QString("Log_Widget::removeFilterWithChildren parentItem %1 removeSettings %2 emit_signal %3")
+			.arg(parentItem->text(0)).arg(removeSettings).arg(emit_signal).toStdString());
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			removeFilterWithChildren(parentItem->child(i), removeSettings);
 		if(removeSettings)
@@ -799,6 +828,7 @@ void Log_Widget::removefilter_btn_clicked()
 {
 	try
 	{
+		Trace T("Log_Widget::removefilter_btn_clicked");
 		QModelIndex cur_index = filter_tree->currentIndex();
 		QTreeWidgetItem* cur_item = filter_tree->currentItem();
 		if(cur_item == rootItem)
@@ -816,6 +846,7 @@ void Log_Widget::removeFilterItem(QString name)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::removeFilterItem name %1").arg(name).toStdString());
 		QTreeWidgetItem* item = findItem(rootItem,name);
 		if(item != NULL)
 		{
@@ -826,10 +857,11 @@ void Log_Widget::removeFilterItem(QString name)
 	CATCH_EXCEPTION("Log_Widget::removeFilterItem()");
 }
 
-QString Log_Widget::makeFilterPath(QTreeWidgetItem* item,QVariantList& statusList)
+QString Log_Widget::makeFilterPath(QTreeWidgetItem* item, QVariantList& statusList)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::makeFilterPath item %1").arg(item->text(0)).toStdString());
 		QString path ="";
 		if(item != rootItem)
 		{
@@ -846,6 +878,7 @@ void Log_Widget::addFilterWithChildren(QTreeWidgetItem* parentItem)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::addFilterWithChildren parentItem %1").arg(parentItem->text(0)).toStdString());
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			addFilterWithChildren(parentItem->child(i));
 
@@ -858,6 +891,7 @@ void Log_Widget::changeCheckState(QString name, Qt::CheckState check_state)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::changeCheckState name %1 check_state %2").arg(name).arg(check_state).toStdString());
 		QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),name);
 		if(item != NULL)
 		{
@@ -873,6 +907,7 @@ void Log_Widget::changeFilterState(QString name, bool state)
 {
 	try
 	{
+		Trace T(QString("Log_Widget::changeFilterState name %1 state %2").arg(name).arg(state).toStdString());
 		QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),name);
 		if(item != NULL)
 		{
@@ -891,6 +926,8 @@ void Log_Widget::makeNewFilter(QString name, QString parent_name, Qt::CheckState
 {
 	try
 	{
+		Trace T(QString("Log_Widget::makeNewFilter name %1 parent_name %2 check_state %3 state %4")
+			.arg(name).arg(parent_name).arg(check_state).arg(state).toStdString());
 		QTreeWidgetItem* new_item = new QTreeWidgetItem;
 		new_item->setText(0, name);
 		new_item->setFlags(new_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
@@ -909,6 +946,7 @@ void Log_Widget::filter_tree_item_dblClicked()
 {
 	try
 	{
+		Trace T("Log_Widget::filter_tree_item_dblClicked");
 		if(filter_tree->currentItem() == rootItem)
 			return;
 
@@ -929,6 +967,7 @@ void Log_Widget::includeItem()
 {
 	try
 	{
+		Trace T("Log_Widget::includeItem");
 		filter_tree->currentItem()->setIcon(0, QIcon(":images/include.png"));
 		filter_tree->currentItem()->setData(0, IncludeRole, true);
 		QVariantList statusList;
@@ -944,6 +983,7 @@ void Log_Widget::excludeItem()
 {
 	try
 	{
+		Trace T("Log_Widget::excludeItem");
 		filter_tree->currentItem()->setIcon(0, QIcon(":images/exclude.png"));
 		filter_tree->currentItem()->setData(0, IncludeRole, false);
 		QVariantList statusList;

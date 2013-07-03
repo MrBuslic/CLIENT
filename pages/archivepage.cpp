@@ -50,6 +50,7 @@ void DateTimeFilterPanel::updateSearchName()
 {
 	try
 	{
+		Trace T("DateTimeFilterPanel::updateSearchName");
 		QString name = include_box->isChecked() ? search_field->text() : "";
 		emit nameChanged(name);
 	}
@@ -60,6 +61,7 @@ void DateTimeFilterPanel::updateSearchDT()
 {
 	try
 	{
+		Trace T("DateTimeFilterPanel::updateSearchDT");
 		QDateTime startDT = from_box->isChecked() ? from_edit->dateTime() : QDateTime();		
 		QDateTime endDT = until_box->isChecked() ? until_edit->dateTime() : QDateTime::currentDateTime();
 
@@ -70,6 +72,7 @@ void DateTimeFilterPanel::updateSearchDT()
 
 void ArchivePage::updateDT(QDateTime startDT, QDateTime endDT)
 {
+	Trace T("ArchivePage::updateDT");
 	ui.filterProtList(startDT, endDT);
 }
 
@@ -86,11 +89,13 @@ ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_p
 
 void ArchivePage::updateFilesTree()
 {
+	Trace T("ArchivePage::updateFilesTree");
 	ui.updateFilesTree();
 }
 
 void ArchivePage::appendFileToList(QString path,QString fileName)
 {
+	Trace T("ArchivePage::appendFileToList");
 	LOGSMODEL::Instance().logFileIsDownLoaded(QString("%1/%2").arg(path).arg(fileName));
 
 	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)), fileName);
@@ -98,6 +103,7 @@ void ArchivePage::appendFileToList(QString path,QString fileName)
 
 void ArchivePage::list_item_dbl_clicked(const QModelIndex &index)
 {
+	Trace T(QString("ArchivePage::list_item_dbl_clicked row %1").arg(index.row()).toStdString());
 	QString tmp_str = index.data().toString();
 	QString prot_commnon = ui.getMainTreeCurrentIndex().data().toString();
 	
@@ -110,6 +116,7 @@ void ArchivePage::list_item_dbl_clicked(const QModelIndex &index)
 
 void ArchivePage::tree_item_clicked(const QModelIndex &index)
 {
+	Trace T(QString("ArchivePage::tree_item_clicked row %1").arg(index.row()).toStdString());
 	if(index.data(Qt::UserRole).toInt() !=  ArchivePage_ui::JSFILE)
 		ui.clearProtList();
 	else
@@ -120,11 +127,13 @@ void ArchivePage::tree_item_clicked(const QModelIndex &index)
 }
 void ArchivePage::renewProtListWithName(QString name)
 {
+	Trace T(QString("ArchivePage::renewProtListWithName name %1").arg(name).toStdString());
 	ui.renewProtListWithName(name);
 }
 
 void ArchivePage::removeFile()
 {
+	Trace T("ArchivePage::removeFile");
 	QModelIndex ind = ui.getMainTreeCurrentIndex();
 	QString prot_commnon = ind.data().toString();
 	QString full_name = QString("%1_%2.log").arg(prot_commnon).arg(ui.getSelectedProtocolIndex().data().toString());
@@ -137,6 +146,7 @@ void ArchivePage::removeFile()
 
 void ArchivePage::pjListsItemDoubleClicked(const QModelIndex& index)
 {
+	Trace T(QString("ArchivePage::pjListsItemDoubleClicked row %1").arg(index.row()).toStdString());
 	QString f_name = index.data().toString();
 	QString file_path = QString("%1/%2.txt").arg(op->get(ClientOptions::LOGS).toString()).arg(f_name);
 	if(QFile::exists(file_path))
@@ -147,5 +157,6 @@ void ArchivePage::pjListsItemDoubleClicked(const QModelIndex& index)
 
 void ArchivePage::removeVisibleWidg(QString f_name)
 {
+	Trace T(QString("ArchivePage::removeVisibleWidg f_name %1").arg(f_name).toStdString());
 	ui.removeVisibleWidg(f_name);
 }

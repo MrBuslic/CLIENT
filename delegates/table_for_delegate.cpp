@@ -42,6 +42,7 @@ void TableForDelegate::keyPressEvent(QKeyEvent * ev)
 {
 	try
 	{
+		Trace T("TableForDelegate::keyPressEvent");
 		int modifiers = ev->modifiers();
 
 		if(((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter)) && (modifiers & Qt::ControlModifier)) 
@@ -59,6 +60,7 @@ void TableForDelegate::setReturnData()
 {	
 	try
 	{
+		Trace T("TableForDelegate::setReturnData");
 		if(maskMode)
 		{
 			if(!checkValuesInMaskMode())
@@ -147,6 +149,7 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 {
 	try
 	{
+		Trace T(QString("TableForDelegate::setReturnData param %1 value %2").arg(param->name).arg(instruments::QVariantToString(value, true)).toStdString());
 		QStringList header;
 		int n = param->matrix_params.count();
 		tv_model->setColumnCount(param->matrix_params.count());
@@ -177,10 +180,12 @@ void TableForDelegate::setData(com_param* param,const QVariant& value)
 	}
 	CATCH_EXCEPTION("TableForDelegate::setData()");
 }
-void TableForDelegate::setMaskMode(QString c_val,com_param* param,QVariant value)
+void TableForDelegate::setMaskMode(QString c_val, com_param* param,QVariant value)
 {
 	try
 	{
+		Trace T(QString("TableForDelegate::setMaskMode c_val %1 com_param %2 value %3")
+			.arg(c_val).arg(param->name).arg(instruments::QVariantToString(value, true)).toStdString());
 		addButton->hide();
 		removeButton->hide();
 		removeButton->setDisabled(true);
@@ -220,6 +225,7 @@ void TableForDelegate::addEmptyRow()
 {
 	try
 	{
+		Trace T("TableForDelegate::addEmptyRow");
 		QList<QStandardItem*> stditem_list;
 		int n = tv_model->columnCount();
 		for(int i = 0; i < n; ++i)
@@ -236,6 +242,7 @@ void TableForDelegate::addDataToSingleColumn(const QStringList& column_data)
 {
 	try
 	{
+		Trace T(QString("TableForDelegate::addDataToSingleColumn column_data %1").arg(column_data.join(", ")).toStdString());
 		static_cast<MultiDelegate*>(tv->itemDelegateForColumn(0))->adjustDataLenght(column_data.count());
 		foreach(QString str, column_data)
 			tv_model->appendRow(new QStandardItem(str));
@@ -247,6 +254,7 @@ void TableForDelegate::addDataToItem(QVariant var, QVariantList& newMDDataList, 
 {
 	try
 	{
+		Trace T("TableForDelegate::addDataToItem");
 		QVariantList tmplist = newMDDataList[ind].toList();
 		tmplist.append(var);
 		newMDDataList.replace(ind, tmplist);
@@ -261,6 +269,7 @@ void TableForDelegate::addRowsWithDefaultData(const QVariant& defaultData)
 {
 	try
 	{
+		Trace T("TableForDelegate::addRowsWithDefaultData");
 		QVariantList deflist = defaultData.toList();
 		QVariantList newMDDataList;
 		for(int i = 0, end = tv->model()->columnCount(); i < end; ++i)
@@ -304,6 +313,7 @@ void TableForDelegate::removeRow()
 {
 	try
 	{
+		Trace T("TableForDelegate::removeRow");
 		int n = tv->currentIndex().row();
 		tv_model->removeRow(n);
 		for(int i = 0, end = tv_model->columnCount(); i < end; ++i)
@@ -315,6 +325,7 @@ QStringList TableForDelegate::convertIntToHexString(QVariantList in_list)
 {
 	try
 	{
+		Trace T("TableForDelegate::convertIntToHexString");
 		QStringList out_list;
 		foreach(QVariant val, in_list)
 		{
@@ -331,6 +342,7 @@ bool TableForDelegate::checkValuesInMaskMode()
 {
 	try
 	{
+		Trace T("TableForDelegate::checkValuesInMaskMode");
 		for(int i = 0, end = tv_model->rowCount(); i < end; ++i)
 			if(tv_model->index(i, 0).data().toString().contains("X"))
 				return false;
@@ -344,6 +356,8 @@ void TableForDelegate::showTable(com_param* param, QVariant value, QString contr
 {
 	try
 	{
+		Trace T(QString("TableForDelegate::showTable param %1 value %2 control_val %3")
+			.arg(param->name).arg(instruments::QVariantToString(value, true)).arg(control_val).toStdString());
 		makeNewTable(param, value, control_val, tv, static_cast<MultiDelegate*>(tv->itemDelegateForColumn(tv->currentIndex().column())));
 	}
 	CATCH_EXCEPTION("TableForDelegate::showTable()");
@@ -353,6 +367,7 @@ void TableForDelegate::makeNewTable(com_param* param, QVariant value, QString co
 {
 	try
 	{
+		Trace T("TableForDelegate::makeNewTable");
 		TableForDelegate* tbl = new TableForDelegate();
 		tbl->setFont(instruments::mainFont());
 		control_val.isEmpty() ? tbl->setData(param, value) : tbl->setMaskMode(control_val, param, value);

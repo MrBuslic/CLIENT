@@ -23,10 +23,11 @@ MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
 	h_layout2->addWidget(label);
 	setAttribute(Qt::WA_DeleteOnClose);
 }
-void MyToastMsg::startShow(QString device,QString state)
+void MyToastMsg::startShow(QString device, QString state)
 {
 	try
 	{
+		Trace T(QString("MyToastMsg::startShow").arg(device).arg(state).toStdString());
 		opacity = 1.0;
 		label->setText("Устройство: "+device+"\nCостояние: "+state);
 
@@ -41,6 +42,7 @@ void MyToastMsg::updateOpacity()
 {
 	try
 	{
+		Trace T("MyToastMsg::updateOpacity");
 		opacity -= float(0.025);
 		if(opacity <= 0)
 		{
@@ -85,6 +87,7 @@ void Status_Group::setDefaultModel(QAbstractItemModel* model)
 {
 	try
 	{
+		Trace T("Status_Group::setDefaultModel");
 		tree->setModel(model);
 		tree->expandAll();
 		tree->resizeColumnToContents(1);
@@ -95,6 +98,7 @@ void Status_Group::expandAll()
 {
 	try
 	{
+		Trace T("Status_Group::expandAll");
 		tree->expandAll();
 	}
 	CATCH_EXCEPTION("Status_Group::expandAll()");
@@ -104,6 +108,7 @@ void Status_Group::updateTreeColumnSize()
 {
 	try
 	{
+		Trace T("Status_Group::updateTreeColumnSize");
 		tree->expandAll();
 		tree->resizeColumnToContents(1);
 	}

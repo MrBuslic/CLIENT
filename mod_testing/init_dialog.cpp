@@ -16,6 +16,7 @@ init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOpti
 
 void init_dialog::test_options_mkpa()
 {
+	Trace T("init_dialog::test_options_mkpa");
 	testDialog.SaveModules();
 	if(testDialog.exec() != Accepted)
 		testDialog.RestoreModules();
@@ -25,6 +26,7 @@ void init_dialog::test_mkpa()
 {
 	try
 	{
+		Trace T("init_dialog::test_mkpa");
 		N = 0;
 		int count = 0;
 		MKPASTATE::Instance().setTestState(false);
@@ -51,6 +53,7 @@ void init_dialog::test_mkpa()
 //Функция запуска без тестирования МКПА
 void init_dialog::no_test_mkpa()
 {
+	Trace T("init_dialog::no_test_mkpa");
 	accept();
 }
 ///Функция подтверждения окончания тестирования устройства.
@@ -60,7 +63,7 @@ void init_dialog::test_result(QString Msg)
 	{
 		/*if(ITCObject::Instance().hasDevices())
 			MKPASTATE::Instance().setTestState(true);*/
-
+		Trace T(QString("init_dialog::test_result Msg %1").arg(Msg).toStdString());
 		ui.NthTestFinished(++N, Msg);
 		LOGSMODEL::Instance().addLog(Msg);
 	}
@@ -71,6 +74,7 @@ void init_dialog::test_start(QString msg)
 {
 	try
 	{
+		Trace T(QString("init_dialog::test_start msg %1").arg(msg).toStdString());
 		ui.addTestLog(msg);
 		LOGSMODEL::Instance().addLog(msg);
 	}

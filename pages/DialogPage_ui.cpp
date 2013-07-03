@@ -179,7 +179,8 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	try
 	{
-		Trace T("DialogPage_ui::build_tree");
+		
+		Trace T(QString("DialogPage_ui::build_tree module_name %1 parent_item %2").arg(module->name).arg(_parent->text()).toStdString());
 		QStandardItem* tmp_item = new QStandardItem(module->name);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		_parent->appendRow(tmp_item);
@@ -213,7 +214,7 @@ void DialogPage_ui::renew_list(Module* module)
 {
 	try
 	{
-		Trace T("DialogPage_ui::renew_list");
+		Trace T(QString("DialogPage_ui::renew_list module_name %1").arg(module->name).toStdString());
 		current_list_module = module;
 		modules_list_model->clear();
 		param_model->clear();
@@ -235,7 +236,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T("DialogPage_ui::modules_list_item_clicked");
+		Trace T(QString("DialogPage_ui::modules_list_item_clicked row %1").arg(index.row()).toStdString());
 		int tmp_ind = index.row()-current_list_module->children.size();
 		if (current_list_module->commands.size() && (tmp_ind >= 0))
 		{
@@ -284,7 +285,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 {
 	try
 	{
-		Trace T("DialogPage_ui::fillParamTable");
+		Trace T(QString("DialogPage_ui::fillParamTable values %1 show_values %2").arg(instruments::variantListToString(values)).arg(show_values.join(", ")).toStdString() );
 		param_model->clear();
 		set_param_header();
 		name_lab->setText("Текущая команда: " + current_command->name);
@@ -330,7 +331,7 @@ void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T("DialogPage_ui::modules_list_item_doubleclicked");
+		Trace T(QString("DialogPage_ui::modules_list_item_doubleclicked row %1").arg(index.row()).toStdString());
 		if (current_list_module->children.size() && (index.row() <= (current_list_module->children.size()-1)))
 		{
 			renew_list(current_list_module->children[index.row()]);
@@ -466,7 +467,7 @@ void DialogPage_ui::deleteCommandFromChosenModel(int row)
 {
 	try
 	{
-		QString("DialogPage_ui::deleteCommandFromChosenModel(row %1)").arg(row).toStdString())
+		Trace T(QString("DialogPage_ui::deleteCommandFromChosenModel row %1").arg(row).toStdString());
 		chosen_model->removeRow(row);
 		if(!chosen_model->rowCount())
 			name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
@@ -478,6 +479,7 @@ void DialogPage_ui::clearChosenModel()
 {
 	try
 	{
+		Trace T("DialogPage_ui::clearChosenModel");
 		chosen_model->clear();
 		name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
 		set_chosen_header();
@@ -489,6 +491,7 @@ QList<int> DialogPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	try
 	{
+		Trace T("DialogPage_ui::getIndexFocusCommandFromChosenModel");
 		QList<int> list;
 		foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
 			if(!list.contains(index.row()))
@@ -504,6 +507,7 @@ QTime DialogPage_ui::getTimeDelay(int row)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::getTimeDelay row %1").arg(row).toStdString());
 		return chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
 	}
 	CATCH_EXCEPTION("DialogPage_ui::getIndexFocusCommandFromChosenModel()");
@@ -514,6 +518,7 @@ void DialogPage_ui::commandIsMissed(int row)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::commandIsMissed row %1").arg(row).toStdString());
 		if(row < chosen_model->rowCount())
 			chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
 	}
@@ -524,6 +529,7 @@ void DialogPage_ui::changeCommandstatus(int row, QString status, int time_delay)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::changeCommandstatus row %1 status %2 time_delay %3").arg(row).arg(status).arg(time_delay).toStdString());
 		if(row >= chosen_model->rowCount())
 			return;
 
@@ -537,6 +543,7 @@ void DialogPage_ui::enableChosenModel()
 {
 	try
 	{
+		Trace T("DialogPage_ui::enableChosenModel");
 		for(int i = 0, end_i = chosen_model->rowCount(); i < end_i; ++i)
 			for(int j = 0, end_j = chosen_model->columnCount(); j < end_j; ++j)
 				chosen_model->item(i, j)->setEnabled(true);
@@ -548,6 +555,7 @@ void DialogPage_ui::updateTime(int row)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::updateTime row %1").arg(row).toStdString());
 		QTime time = chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
 		if(QTime(0, 0, 0, 0).secsTo(time) > 0)
 			time = time.addSecs(-1);
@@ -560,6 +568,7 @@ void DialogPage_ui::disableCommandTimeDelay(int row)
 {	
 	try
 	{
+		Trace T(QString("DialogPage_ui::disableCommandTimeDelay row %1").arg(row).toStdString());
 		if((row >= 0) && row < chosen_model->rowCount())
 			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
 				chosen_model->item(row, i)->setEnabled(false);
@@ -571,6 +580,7 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::highlightChosenEditingCommand row %1 editing %2").arg(row).arg(editing).toStdString());
 		QBrush brush = chosen_table->palette().base();
 		
 		for(int i = 0, end = chosen_model->rowCount(); i < end; ++i)
@@ -601,6 +611,7 @@ void DialogPage_ui::chosen_table_item_doubleclicked(CCommand* pc)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::chosen_table_item_doubleclicked CCommand %1").arg(pc->com->name).toStdString());
 		current_command = pc->com;
 		fillParamTable(pc->values, pc->show_values);
 	}
@@ -611,6 +622,7 @@ Command* DialogPage_ui::find_command(QString command_name, const QList<Module*>&
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::find_command command_name %1").arg(command_name).toStdString());
 		for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
 		{
 			for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
@@ -633,6 +645,7 @@ void DialogPage_ui::searchListItemClicked(const QString &com_name)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::searchListItemClicked command_name %1").arg(com_name).toStdString());
 		if(!com_name.isEmpty())
 		{
 			QString module_name = findModuleByCommandName(com_name,modules);
@@ -653,6 +666,7 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::findModuleByCommandName command_name %1").arg(com_name).toStdString());
 		for(int i = 0, mod_end = modules.count(); i< mod_end; ++i)
 		{
 			for(int j = 0, com_end = modules[i]->commands.count(); j < com_end; ++j)
@@ -670,6 +684,7 @@ QString DialogPage_ui::findModuleByCommandName(const QString& com_name, const QL
 
 void DialogPage_ui::showTable(com_param* param,QVariant value,QString control_val)
 {
+	Trace T(QString("DialogPage_ui::showTable parem_name %1 value %2 control_val %3").arg(param->name).arg(instruments::QVariantToString(value, false)).arg(control_val).toStdString());
 	TableForDelegate::makeNewTable(param, value, control_val, param_table, multidelegate); 
 }
 
@@ -677,6 +692,7 @@ void DialogPage_ui::setCommandEnable(int row)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::setCommandEnable row %1").arg(row).toStdString());
 		if(chosen_model->item(row, 2)->text() == "В очереди")
 			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
 				chosen_model->item(row, i)->setEnabled(true);
@@ -688,6 +704,7 @@ void DialogPage_ui::resetCommandStatus(int row,int time)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::setCommandEnable row %1 time %2").arg(row).arg(time).toStdString());
 		chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
 		chosen_model->item(row, 2)->setText("В очереди");
 	}
@@ -698,6 +715,7 @@ bool DialogPage_ui::isFirstColumnElementFocused()
 {
 	try
 	{
+		Trace T("DialogPage_ui::isFirstColumnElementFocused");
 		return (modules_list->hasFocus() && (modules_list->currentIndex().column() == 0));
 	}
 	CATCH_EXCEPTION("DialogPage_ui::isFirstColumnElementFocused()");
@@ -708,6 +726,7 @@ QList<int> DialogPage_ui::getCheckedRows()
 {
 	try
 	{
+		Trace T("DialogPage_ui::getCheckedRows");
 		QList<int> ret_list;
 		QStandardItem* root_item = chosen_model->invisibleRootItem();
 
@@ -723,6 +742,7 @@ QList<int> DialogPage_ui::getCheckedRows()
 
 void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
 {
+	Trace T("DialogPage_ui::setConnectsToLogWindow");
 	log_w->makeInteraction(l_widget);
 }
 

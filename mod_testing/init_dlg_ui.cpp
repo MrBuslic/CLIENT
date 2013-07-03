@@ -14,6 +14,7 @@ init_dlg_ui::~init_dlg_ui()
 
 void init_dlg_ui::setUpDialog()
 {
+	Trace T("init_dlg_ui::setUpDialog");
 	QVBoxLayout* v_layout = new QVBoxLayout(host_widget);
 
     host_widget->setFont(instruments::mainFont());
@@ -76,6 +77,7 @@ void init_dlg_ui::setUpDialog()
 
 void init_dlg_ui::addTestLog(const QString& text)
 {
+	Trace T(QString("init_dlg_ui::addTestLog text %1").arg(text).toStdString());
 	QStandardItem* item = new QStandardItem(text);
 	item->setEditable(false);
 	test_res_model->appendRow(item);
@@ -87,6 +89,7 @@ void init_dlg_ui::TestStarted(int num_modules)
 {
 	try
 	{
+		Trace T(QString("init_dlg_ui::TestStarted num_modules %1").arg(num_modules).toStdString());
 		progressBar->setMaximum(num_modules);
 		progressBar->show();
 		test_button->hide();
@@ -105,6 +108,7 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 {
 	try
 	{
+		Trace T(QString("init_dlg_ui::NthTestFinished N %1 msg %2").arg(N).arg(msg).toStdString());
 		if(N >= progressBar->maximum())
 		{
 			test_res_view->hide();
@@ -124,12 +128,14 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 }
 bool init_dlg_ui::initBtnIsHide()
 {
+	Trace T("init_dlg_ui::initBtnIsHide");
 	return init_button->isHidden();
 }
 void init_dlg_ui::deleteInitBtn()
 {
 	try
 	{
+		Trace T("init_dlg_ui::deleteInitBtn");
 		init_button->hide();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::deleteInitBtn()");

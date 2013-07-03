@@ -5,6 +5,7 @@ void MKPA_state::defaultData()
 {
 	try
 	{
+		Trace T("MKPA_state::defaultData");
 		bkupi_devices_model.setColumnCount(2);
 		SetMKPAModuleState("БКУПИ",		"НЕ ОПРЕДЕЛЕНО");
 		SetMKPAModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
@@ -19,7 +20,7 @@ QStandardItem* MKPA_state::findChild(QStandardItem *parent, QString text)
 {
 	try
 	{
-		Trace T("MKPA_state::findChild");
+		Trace T(QString("MKPA_state::findChild parent %1 text %2").arg(parent->text()).arg(text).toStdString());
 		T << "Start with " << text.toStdString() << std::endl;
 		for(int i = 0, end = parent->rowCount(); i < end; ++i)
 		{
@@ -35,7 +36,8 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 {
 	try
 	{
-		Trace T("MKPA_state::addDevice");
+		Trace T(QString("MKPA_state::addDevice parent %1 keys_list %2 status %3 state_code %4")
+			.arg(parent->text()).arg(keys_list.join(", ")).arg(status).arg(state_code).toStdString());
 		T << "Start with " << keys_list.join(",").toStdString() << " " << status.toStdString() << std::endl;
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
@@ -85,7 +87,7 @@ void MKPA_state::clearDevice(QStandardItem *parent, QStringList keys_list)
 {
 	try
 	{
-		Trace T("MKPA_state::clearDevice");
+		Trace T(QString("MKPA_state::clearDevice parent %1 keys_list %2").arg(parent->text()).arg(keys_list.join(", ")).toStdString());
 		T << "Start with " << keys_list.join(",").toStdString() << std::endl;
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
@@ -131,7 +133,7 @@ QString MKPA_state::getModuleStatesStr(QStandardItem* item, QString text)
 {
 	try
 	{
-		Trace T("MKPA_state::getModuleStatesStr");
+		Trace T(QString("MKPA_state::getModuleStatesStr item %1 text %2").arg(item->text()).arg(text).toStdString());
 		T << "Start with " << text.toStdString() << std::endl;
 		QString ret_str = "";
 		for(int i = 0, end = item->rowCount(); i < end; ++i)
@@ -154,7 +156,7 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 {
 	try
 	{
-		Trace T("MKPA_state::SetBKUPIModuleState");
+		Trace T(QString("MKPA_state::SetBKUPIModuleState device %1 state %2 state_code %3").arg(device).arg(state).arg(state_code).toStdString());
 		T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 		QStringList devices_arr = device.split("/");
 
@@ -170,7 +172,7 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 
 void MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
 {
-	Trace T("MKPA_state::SetMKPAModuleState");
+	Trace T(QString("MKPA_state::SetMKPAModuleState device %1 state %2").arg(device).arg(state).toStdString());
 	T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 	addDevice(mkpa_devices_model.invisibleRootItem(), device.split("/"), state);
 }
@@ -179,7 +181,7 @@ void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)
 {
 	try
 	{
-		Trace T("MKPA_state::ClearBKUPIDevicesModuleState");
+		Trace T(QString("MKPA_state::ClearBKUPIDevicesModuleState device %1").arg(device).toStdString());
 		T << "Start with " << device.toStdString() << std::endl;
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");
 		clearDevice(bkupi_devices_model.invisibleRootItem(), device.split("/"));

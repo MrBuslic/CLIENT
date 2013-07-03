@@ -25,6 +25,8 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 {
 	try
 	{
+		Trace T(QString("ServerController::getServerContainsDirective header %1 name %2 is_property %3")
+			.arg(header).arg(name).arg(is_property).toStdString());
 		int srv_contains_dir = 0;
 		Servers srv_num;
 		for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
@@ -106,6 +108,7 @@ bool ServerController::connect_srv(Servers srv_num)
 {
 	try
 	{
+		Trace T(QString("ServerController::connect_srv srv_num %1")	.arg(srv_num).toStdString());
 		QString con_str = srv_data_map[srv_num]->getAddr();
 		QAxObject* cur_srv = reset_srv(srv_num);
 		
@@ -125,6 +128,7 @@ bool ServerController::connect_srv(Servers srv_num)
 
 bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new)
 {
+	Trace T(QString("ServerController::IsSrvAlive srv_num %1 con_str %2").arg(srv_num).arg(con_str).toStdString());
 	bool is_alive = false;
 	is_new = false;
 	is_alive = srv->dynamicCall("is_alive()", QVariant()).isValid();
@@ -166,6 +170,7 @@ int ServerController::connect_mon()
 {
 	try
 	{
+		Trace T("ServerController::connect_mon");
 		QString con_str = QString("%1%2").arg(ITCObject::Instance().readMonitorConnectParam())
 										 .arg("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
 		
@@ -211,6 +216,7 @@ void ServerController::signals_srv(QAxObject* srvObj)
 {
 	try
 	{
+		Trace T("ServerController::signals_srv");
 		connect(srvObj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		connect(srvObj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		connect(srvObj, SIGNAL(NPKError(int, QString)),					  this,			  SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
@@ -223,6 +229,7 @@ QAxObject* ServerController::reset_srv(Servers srv_num)
 {
 	try
 	{
+		Trace T(QString("ServerController::reset_srv srv_num %1").arg(srv_num).toStdString());
 		QAxObject* ret_srv;
 		switch(srv_num)
 		{
@@ -254,6 +261,7 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 {
 	try
 	{
+		Trace T("ServerController::mergeModulesList");
 		for (int i = 0, end = second_list.count(); i < end; ++i)
 		{
 			QVariantList& second_m_list = second_list.at(i).toList();
@@ -286,7 +294,7 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
 {
 	try
 	{
-		Trace T("ServerController::RemoteCallsrv");
+		Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
@@ -310,7 +318,7 @@ void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 {
 	try
 	{
-		Trace T("ServerController::RemoteCallsrv2");
+		Trace T(QString("ServerController::RemoteCallsrv2 name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
@@ -334,6 +342,7 @@ bool ServerController::connect_to_servers()
 {
 	try
 	{
+		Trace T("ServerController::connect_to_servers");
 		ask_code=-1;
 
 		if(!connect_mon())
@@ -461,6 +470,7 @@ void ServerController::test_modules()
 {		
 	try
 	{
+		Trace T("ServerController::test_modules");
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());	
 		static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get())->TestModules(ITCObject::Instance().getOptModules());
 		if(!srv2->isNull())
@@ -477,6 +487,7 @@ void ServerController::set_dep_modules()
 {
 	try
 	{
+		Trace T("ServerController::set_dep_modules");
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());	
 		static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get())->SetDepModules(ITCObject::Instance().getDepModules());
 		if (!srv2->isNull())
@@ -489,6 +500,7 @@ void ServerController::reconfig_modules()
 {
 	try
 	{	
+		Trace T("ServerController::reconfig_modules");
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());	
 		static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get())->ReconfigModules(ITCObject::Instance().getReconfigModules());
 		if (!srv2->isNull())
@@ -501,6 +513,7 @@ void ServerController::query_modules_status()
 {
 	try
 	{	
+		Trace T("ServerController::query_modules_status");
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());	
 		static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get())->getStatus();
 		if(!srv2->isNull())
@@ -513,7 +526,7 @@ void ServerController::update_modules_list()
 {
 	try
 	{
-			
+		Trace T("ServerController::update_modules_list");
 		QVariantList first_list = static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get())->Modules();
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());
 		if(!srv2->isNull())
@@ -531,6 +544,7 @@ void ServerController::disconnect_servers()
 {
 	try
 	{
+		Trace T("ServerController::disconnect_servers");
 		comapp1Lib::MApplication* srv =static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get());
 		disconnect(srv, SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
 		srv->remove_client_IP(LOGSMODEL::Instance().getDBAddress());
@@ -540,6 +554,7 @@ void ServerController::disconnect_servers()
 
 void ServerController::stopWorking()
 {
+	Trace T("ServerController::stopWorking");
 	QMetaObject::invokeMethod(srv_data_map[SRV1]->getObj().get(), "stopWorking");
 }
 

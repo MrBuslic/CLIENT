@@ -16,6 +16,7 @@ void RowDDTableView::makeHeaderCheckable()
 {
 	try
 	{
+		Trace T("RowDDTableView::makeHeaderCheckable");
 		setHorizontalHeader(check_header);
 		check_header->addCheckable(0);
 		check_header->setStretchLastSection(true);
@@ -27,6 +28,7 @@ void RowDDTableView::updateCheckBox()
 {
 	try
 	{
+		Trace T("RowDDTableView::updateCheckBox");
 		check_header->updateCheckbox(0);
 	}
 	CATCH_EXCEPTION("RowDDTableView::updateCheckBox()");
@@ -36,6 +38,7 @@ void RowDDTableView::dragEnterEvent(QDragEnterEvent *ev)
 {
 	try
 	{
+		Trace T("RowDDTableView::dragEnterEvent");
 		if (ev->mimeData()->hasText())
 		{
 			ev->setDropAction(Qt::MoveAction);
@@ -51,6 +54,7 @@ void RowDDTableView::dragMoveEvent(QDragMoveEvent *ev)
 {
 	try
 	{
+		Trace T("RowDDTableView::dragMoveEvent");
 		if (ev->mimeData()->hasText())
 		{
 			int cur_row = rowAt(ev->pos().y());
@@ -83,6 +87,7 @@ void RowDDTableView::dropEvent(QDropEvent *ev)
 {
 	try
 	{
+		Trace T("RowDDTableView::dropEvent");
 		if (ev->mimeData()->hasText())
 		{
 			ev->setDropAction(Qt::MoveAction);
@@ -100,6 +105,7 @@ void RowDDTableView::mousePressEvent(QMouseEvent* ev)
 {
 	try
 	{
+		Trace T("RowDDTableView::mousePressEvent");
 		if(ev->button() == Qt::LeftButton)
 			prev_row = rowAt(ev->pos().y());
 
@@ -112,6 +118,7 @@ void RowDDTableView::mouseMoveEvent(QMouseEvent* ev)
 {
 	try
 	{
+		Trace T("RowDDTableView::mouseMoveEvent");
 		if(prev_row != -1)
 		{
 			setRowBackgroundColor(prev_row, drag_color);
@@ -132,6 +139,7 @@ void RowDDTableView::setRowBackgroundColor(int row, QColor color)
 {
 	try
 	{
+		Trace T(QString("RowDDTableView::setRowBackgroundColor row %1").arg(row).toStdString());
 		if((row >= 0) && (row < model()->rowCount()))
 		{
 			for(int i = 0, end = model()->columnCount(); i < end; ++i)
@@ -143,9 +151,11 @@ void RowDDTableView::setRowBackgroundColor(int row, QColor color)
 
 void RowDDTableView::setDragHighlightColor(QColor color)
 {
+	Trace T("RowDDTableView::setDragHighlightColor");
 	drag_color = color;
 }
 void RowDDTableView::setDropBackgroundColor(QColor color)
 {
+	Trace T("RowDDTableView::setDropBackgroundColor");
 	drop_color = color;
 }

@@ -14,6 +14,7 @@ QString instruments::displayString(const QString& str, bool hexformat)
 {	
 	try
 	{
+		Trace T(QString("instruments::displayString str %1 hexformat %2").arg(str).arg(hexformat).toStdString());
 		if(str.isEmpty())
 			return str;
 
@@ -40,6 +41,7 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 {
 	try
 	{
+		Trace T("instruments::QVariantToString");
 		QVariantList list = val.toList();
 		if(val.isNull())
 			return "0";
@@ -72,6 +74,7 @@ QString instruments::variantListToString(const QVariantList& list, bool hexforma
 {
 	try
 	{
+		Trace T("instruments::variantListToString");
 		QString ret_str;
 		ret_str = "[";
 		for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
@@ -90,6 +93,7 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 {
 	try
 	{
+		Trace T("instruments::MapToList");
 		QVariantList v_list;
 		v_list.clear();
 		for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
@@ -111,6 +115,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 {
 	try
 	{
+		Trace T(QString("instruments::checkFile fileName %1 flags %2").arg(fileName).arg(flags).toStdString());
 		QScriptEngine engine;
 		/*QScriptEngineDebugger deb;
 		deb.attachTo(&engine);
@@ -159,6 +164,7 @@ void instruments::make_JSDescription()
 {
 	try
 	{
+		Trace T("instruments::make_JSDescription");
 		QApplication::processEvents();
 
 		QScriptEngine engine;
@@ -199,6 +205,7 @@ void instruments::make_JSDescription()
 }
 QFont instruments::mainFont()
 {
+	Trace T("instruments::mainFont");
 	QFont font;
     font.setPointSize(11);
     font.setBold(true);
@@ -207,6 +214,7 @@ QFont instruments::mainFont()
 }
 QFont instruments::journalFont()
 {
+	Trace T("instruments::journalFont");
 	QFont font;
     font.setPointSize(13);
     font.setBold(true);
@@ -217,6 +225,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 {
 	try
 	{
+		Trace T(QString("instruments::findTreeItem item %1 text %2 role %3").arg(item->text()).arg(text).arg(role).toStdString());
 		if(item->data(role).toString() == text)
 			return item;
 
@@ -239,6 +248,7 @@ void instruments::makeProtocolMessage(QString log_str,QVariant res)
 
 void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
 {
+	Trace T("instruments::makeConnectsToServer");
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString, QString, QString)), slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestComplete(QString)),				  slot_obj, SIGNAL(testRes(QString)), Qt::DirectConnection);
 	QObject::connect(signal_obj, SIGNAL(SelfTestStart(QString)),				  slot_obj, SIGNAL(testStart(QString)), Qt::DirectConnection);
@@ -255,6 +265,7 @@ QString instruments::readFile(const QString& fileName)
 {
 	try
 	{
+		Trace T(QString("instruments::readFile fileName %1").arg(fileName).toStdString());
 		QFile file(fileName);
 		if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
 			return "";
@@ -273,6 +284,7 @@ bool instruments::checkCommandParams(const QVariantList& params)
 {
 	try
 	{
+		Trace T("instruments::checkCommandParams");
 		bool checkResult = true;
 
 		foreach(QVariant val,params)
@@ -297,6 +309,7 @@ bool instruments::checkCommandParams(const QVariantList& params)
 
 bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 {
+	Trace T("instruments::makeParamInputCriticalMsg");
 	if(!params.count() || checkCommandParams(params))
 		return true;
 
@@ -319,14 +332,16 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 {
 	try
 	{
+		Trace T(QString("instruments::setFilterItemIcon item %1 state %2").arg(item->text(0)).arg(state).toStdString());
 		state ? item->setIcon(0, QIcon(":images/include.png")) : item->setIcon(0, QIcon(":images/exclude.png"));	
 		item->setData(0, Qt::UserRole, state);
 	}
 	CATCH_EXCEPTION("instruments::setFilterItemIcon()");
 }
 
-bool instruments::showSimpleMsg(QString title,QString text)
+bool instruments::showSimpleMsg(QString title, QString text)
 {
+	Trace T(QString("instruments::setFilterItemIcon title %1 text %2").arg(title).arg(text).toStdString());
 	QMessageBox msg(QMessageBox::Information, title, text);
 	msg.setFont(instruments::mainFont());
 	msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
@@ -338,6 +353,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 {
 	try
 	{
+		Trace T("instruments::showAdvanceMsg");
 		if(!confirm_msg)
 			return true;
 
@@ -377,6 +393,7 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 {
 	try
 	{
+		Trace T("instruments::QVariantToScriptValue");
 		QScriptValue result;
 		
 		if(val.canConvert<QVariantList>())
@@ -419,6 +436,7 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 
 QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng)
 {
+	Trace T("instruments::QScriptValueToVariant");
 	if(val.isString())
 		return val.toString();
 
@@ -435,6 +453,7 @@ QString instruments::getMyCurrentIP()
 {	
 	try
 	{
+		Trace T("instruments::getMyCurrentIP");
 		boost::system::error_code ec;
 		std::string name = boost::asio::ip::host_name(ec);
 		if(ec)
@@ -455,6 +474,7 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color
 {
 	try
 	{
+		Trace T("instruments::getTextShadowEffect");
 		QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
 		effect->setBlurRadius(20);
 		effect->setColor(color);
@@ -467,16 +487,19 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color
 
 QString instruments::getCurDT()
 {
+	Trace T("instruments::getCurDT");
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
 }
 
 QString instruments::fullPath(QString path)
 {
+	Trace T(QString("instruments::fullPath path %1").arg(path).toStdString());
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
 
 void instruments::showWaitMsg(QWidget* widg, QString text)
 {
+	Trace T(QString("instruments::showWaitMsg text %1").arg(text).toStdString());
 	if(widg)
 	{
 		widg->setWindowFlags(Qt::FramelessWindowHint);
