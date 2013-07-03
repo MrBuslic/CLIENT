@@ -267,7 +267,7 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) :
 
 	setServiceDirectives();
 	readIndicators();
-	com_map = XMLReader::Instance().getCommands();
+	com_list = XMLReader::Instance().getCommands();
 	vars_settings = std::shared_ptr<QSettings>(new QSettings(QCoreApplication::applicationDirPath()+"/values.vars",QSettings::IniFormat));
 	
 	engine = new QScriptEngine();
@@ -394,8 +394,12 @@ QString AutoExecThread::getSrvTime()
 	return srv_time;
 }
 
-QVariant Evaluator::createEmptyVal(QString val_type)
+QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 {
+
+	if(!def_val.isNull())
+		return def_val;
+
 	if(val_type.contains("QVariantList"))
 		return QVariantList();
 	if(val_type.contains("QString"))
@@ -424,6 +428,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		int min_par = params.property("min_par").toInt32();
 		QVariantList ret_par_indexes = params.property("ret_params").toVariant().toList();
 		QScriptValue par_types = params.property("par_types");
+		QScriptValue def_val_map = params.property("default_map");
 		T << "start read arguments " << std::endl;
 		int script_params_count = ctx->argumentCount(), params_count = 0;
 		T << "input arguments count " << script_params_count << std::endl;
@@ -435,18 +440,22 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		for(int i = 0, end = par_count; i <end; ++i)
 		{
 			QString par_type = par_types.property(i).toString();
-			if(i > script_params_count)
+			if(i >= script_params_count)
 			{
-				if(!ret_par_indexes.contains(i) && (ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
+				QScriptValue d_val = def_val_map.property(i);
+				if(!ret_par_indexes.contains(i) && !d_val.isValid() && (ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
 					break;
 
-				values << Evaluator::createEmptyVal(par_type);
+				QVariant tmp_def_val = instruments::QScriptValueToVariant(def_val_map.property(i), eng);
+				values << Evaluator::createEmptyVal(par_type, tmp_def_val);
+				if(d_val.isValid())
+					show_values << instruments::QVariantToString(tmp_def_val, par_type.contains("int"));
 				++params_count;
 			}
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
-				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type) : val);
+				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, instruments::QScriptValueToVariant(def_val_map.property(i), eng)) : val);
 				show_values << instruments::QVariantToString(val, par_type.contains("int"));
 				++params_count;
 			}
@@ -561,12 +570,13 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 	return 1;
 }
 
-void Evaluator::connectFunctionToEngine(QScriptEngine* eng, QString name, QString header, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags)
+void Evaluator::connectFunctionToEngine(QScriptEngine* eng, ComDataForEval com_data, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags)
 {
 	try
 	{
 		QScriptValue paramProto = eng->newObject();
-
+		QString header = com_data.getHead();
+		QString name = com_data.getName();
 		QStringList tmp_list = QStringList();
 		if(!header.contains("()"))
 			tmp_list = header.remove(QRegExp("\\^*(")).split(',');
@@ -587,6 +597,12 @@ void Evaluator::connectFunctionToEngine(QScriptEngine* eng, QString name, QStrin
 		paramProto.setProperty("min_par", min_params);
 		paramProto.setProperty("ret_params", instruments::QVariantToScriptValue(ret_par_indexes, eng));
 		paramProto.setProperty("par_types", par_types);
+		QScriptValue def_val = eng->newObject();
+		QMap<int, QString> tmp_map = com_data.getDefaultData();
+		for(auto itr(tmp_map.begin()), end(tmp_map.end()); itr != end; ++itr)
+			def_val.setProperty(itr.key(), itr.value());
+
+		paramProto.setProperty("default_map", def_val);
 
 		eng->globalObject().setProperty(name,eng->newFunction(fs, paramProto),flags);
 	}
@@ -976,10 +992,11 @@ void Evaluator::connectVarsToEngine(QScriptEngine* _engine)
 			_engine->globalObject().setProperty(i.key(), _engine->newFunction(fs_map.value(i.key())), QScriptValue::ReadOnly);
 
 		//Подключение всех не локальных директив к МИИП для использования их в скриптах
-		for(str_map::iterator i = com_map.begin(); i != com_map.end(); ++i)
+		for(auto i = com_list.begin(); i != com_list.end(); ++i)
 		{
-			if(!fs_map.contains(i.key()))
-				connectFunctionToEngine(_engine, i.key(), i.value(), Evaluator::execFunction, QScriptValue::ReadOnly);
+			
+			if(!fs_map.contains(i->getName()))
+				connectFunctionToEngine(_engine, *i, Evaluator::execFunction, QScriptValue::ReadOnly);
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::connectVarsToEngine()");

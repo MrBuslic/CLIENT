@@ -43,6 +43,7 @@ bool FilterObj::addFilter(const QString& fl, bool state)
 		Trace T("MSortFilterProxyModel::addFilter");
 		T << "Start with " << fl.toStdString() << " " << (state ? "true" : "false") << std::endl;
 		state ? inc_filters.push_back(fl) : exc_filters.push_back(fl);
+		emit filtersChanged();
 		return true;
 	}
 	CATCH_EXCEPTION("MSortFilterProxyModel::addFilter()");
@@ -58,7 +59,7 @@ bool FilterObj::removeFilter(const QString& fl, bool state)
 		if(!fl.isEmpty())
 		{
 			state ? inc_filters.removeOne(fl) : exc_filters.removeOne(fl);
-	
+			emit filtersChanged();
 			return true;
 		}
 	}

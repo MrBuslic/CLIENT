@@ -10,19 +10,57 @@ FileDataWidget::FileDataWidget(QString fileName, QWidget* parent)
 	setFont(instruments::mainFont());
 	setMinimumSize(300, 400);
 	setAttribute(Qt::WA_DeleteOnClose);
-	QTextEdit* te = new QTextEdit(this);
 	setWindowFlags(Qt::Window);
-	te->setReadOnly(true);
-	QFile file(fileName);
+
+	update_btn.setIcon(QIcon(":images/refresh.PNG"));
+	update_btn.setIconSize(QSize(24,24));
+	update_btn.setFixedSize(32,32);
+
+	l_view.setModel(&model);
+	updateFileData();
+
+	log_widg.makeFilterTree();
+
+	connect(&log_widg, SIGNAL(addFilter(QString, bool)), &filter_obj, SLOT(addFilter(QString, bool)));
+	connect(&log_widg, SIGNAL(removeFilter(QString, bool)), &filter_obj, SLOT(removeFilter(QString, bool)));
+	connect(&filter_obj, SIGNAL(filtersChanged()), this, SLOT(updatelogView()));
+	connect(&update_btn, SIGNAL(clicked()), this, SLOT(updateFileData()));
+	connect(this, SIGNAL(closed(QString)), parent, SLOT(removeVisibleWidg(QString)));
+
+	v_lay->addWidget(&update_btn);
+	v_lay->addWidget(&l_view);
+	v_lay->addWidget(&log_widg);
+
+	setWindowTitle(fileName);
+}
+
+void FileDataWidget::updateFileData()
+{
+	model.clear();
+	file_data.clear();
+	QFile file(f_name);
 	if(file.exists() && file.open(QIODevice::Text | QIODevice::ReadOnly))
 	{
-		v_lay->addWidget(te);
-		te->setText(file.readAll());
-		te->setWordWrapMode(QTextOption::NoWrap);
+		QTextStream in(&file);
+		while(!in.atEnd())
+		{
+			QString line = in.readLine();
+			if(filter_obj.checkText(line))
+				model.appendRow(new QStandardItem(line));
+			file_data.push_back(line);
+		}
 		file.close();
-		connect(this, SIGNAL(closed(QString)), parent, SLOT(removeVisibleWidg(QString)));
 	}
-	setWindowTitle(fileName);
+}
+
+void FileDataWidget::updatelogView()
+{
+	model.clear();
+	foreach(QString line_data, file_data)
+	{
+		if(filter_obj.checkText(line_data))
+			model.appendRow(new QStandardItem(line_data));
+	}
 }
 
 QString FileDataWidget::getFileName() const

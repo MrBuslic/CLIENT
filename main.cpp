@@ -19,6 +19,7 @@ int main(int argc, char *argv[])
 	try
 	{
 		QApplication app(argc, argv);
+
 		QString crash_dir_path = QString("%1/crash_logs").arg(QCoreApplication::applicationDirPath());
 		QDir crash_dir = QDir(crash_dir_path);
 		if(!crash_dir.exists())

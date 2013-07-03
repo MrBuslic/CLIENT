@@ -20,6 +20,7 @@ DialogPage_ui::~DialogPage_ui()
 
 void DialogPage_ui::setUpDialog(const ClientOptions* options)
 {
+	Trace T("DialogPage::setUpDialog");
 	op = options;
 	//Настройка шрифтов
     host_widget->setFont(instruments::mainFont());
@@ -46,7 +47,11 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
 
 	searchEdit = new SearchBox();
-	searchEdit->setListData(XMLReader::Instance().getCommands().keys());
+	QStringList keys;
+	auto tmp_list = XMLReader::Instance().getCommands();
+	foreach(ComDataForEval cdfe, tmp_list)
+		keys.push_back(cdfe.getName());
+	searchEdit->setListData(keys);
 	searchEdit->setToolTip("Панель поиска директив.");
 
 	QWidget* cwidget = new QWidget();
@@ -133,6 +138,7 @@ void DialogPage_ui::set_param_header()
 {
 	try
 	{
+		Trace T("DialogPage_ui::set_param_header");
 		param_model->setHorizontalHeaderLabels(QStringList() << "Параметр" << "Тип" << "Значение" << "Описание");
 		param_table->horizontalHeader()->setStretchLastSection(true);
 		param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
@@ -144,6 +150,7 @@ void DialogPage_ui::set_chosen_header()
 {
 	try
 	{
+		Trace T("DialogPage_ui::set_chosen_header");
 		chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Задержка" << "Статус" << "Оператор");
 		chosen_table->setColumnWidth(0, 30);
 		chosen_table->setColumnWidth(1, 120);
@@ -157,6 +164,7 @@ void DialogPage_ui::load_logs_dialog()
 {
 	try
 	{
+		Trace T("DialogPage_ui::load_logs_dialog");
 		modules = XMLReader::Instance().getModules();
 
 		foreach(Module* module, modules)
@@ -171,6 +179,7 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	try
 	{
+		Trace T("DialogPage_ui::build_tree");
 		QStandardItem* tmp_item = new QStandardItem(module->name);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		_parent->appendRow(tmp_item);
@@ -186,6 +195,7 @@ void DialogPage_ui::makeModulesListItem(QString text,QString icon_path)
 {
 	try
 	{
+		Trace T("DialogPage::makeModulesListItem");
 		QStandardItem* tmp_item = new QStandardItem(text);
 		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 
@@ -203,6 +213,7 @@ void DialogPage_ui::renew_list(Module* module)
 {
 	try
 	{
+		Trace T("DialogPage_ui::renew_list");
 		current_list_module = module;
 		modules_list_model->clear();
 		param_model->clear();
@@ -224,6 +235,7 @@ void DialogPage_ui::modules_list_item_clicked(const QModelIndex &index)
 {
 	try
 	{
+		Trace T("DialogPage_ui::modules_list_item_clicked");
 		int tmp_ind = index.row()-current_list_module->children.size();
 		if (current_list_module->commands.size() && (tmp_ind >= 0))
 		{
@@ -272,6 +284,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 {
 	try
 	{
+		Trace T("DialogPage_ui::fillParamTable");
 		param_model->clear();
 		set_param_header();
 		name_lab->setText("Текущая команда: " + current_command->name);
@@ -317,6 +330,7 @@ void DialogPage_ui::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	try
 	{
+		Trace T("DialogPage_ui::modules_list_item_doubleclicked");
 		if (current_list_module->children.size() && (index.row() <= (current_list_module->children.size()-1)))
 		{
 			renew_list(current_list_module->children[index.row()]);
@@ -336,6 +350,7 @@ void DialogPage_ui::tree_item_clicked(const QModelIndex &index)
 {
 	try
 	{
+		Trace T("DialogPage_ui::tree_item_clicked");
 		current_tree_index = index;
 		renew_list(find_module(index));
 	}
@@ -346,6 +361,7 @@ Module* DialogPage_ui::find_module(const QModelIndex &index)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::find_module(row %1)").arg(index.row()).toStdString());
 		return (index.parent() == QModelIndex()) ? modules[index.row()] : find_module(index.parent())->children[index.row()];
 	}
 	CATCH_EXCEPTION("DialogPage_ui::find_module()");
@@ -354,6 +370,7 @@ Module* DialogPage_ui::find_module(const QModelIndex &index)
 
 Command* DialogPage_ui::getCommand()
 {
+	Trace T("DialogPage_ui::getCommand");
 	return current_command;
 }
 
@@ -361,6 +378,7 @@ QVariantList DialogPage_ui::getCommandValues()
 {
 	try
 	{
+		Trace T("DialogPage_ui::getCommandValues");
 		param_table->update();
 		return (current_command == NULL) ? QVariantList() : multidelegate->returnData();
 	}
@@ -372,6 +390,7 @@ QStringList DialogPage_ui::getCommandShowValues()
 {
 	try
 	{
+		Trace T("DialogPage_ui::getCommandShowValues");
 		QStringList show_values;
 		param_table->update();
 		if(current_command != NULL)
@@ -416,6 +435,7 @@ void DialogPage_ui::addCommandToQueue(QString name, Qt::CheckState checked)
 {
 	try
 	{
+		Trace T(QString("DialogPage_ui::addCommandToQueue(name %1, checked %2)").arg(name).arg(checked).toStdString());
 		set_chosen_header();
 
 		QList<QStandardItem*> chosen_list;
@@ -446,6 +466,7 @@ void DialogPage_ui::deleteCommandFromChosenModel(int row)
 {
 	try
 	{
+		QString("DialogPage_ui::deleteCommandFromChosenModel(row %1)").arg(row).toStdString())
 		chosen_model->removeRow(row);
 		if(!chosen_model->rowCount())
 			name_lab->setText(QString("Текущая команда: %1").arg((current_command != NULL) ? current_command->name : ""));
@@ -551,6 +572,10 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 	try
 	{
 		QBrush brush = chosen_table->palette().base();
+		
+		for(int i = 0, end = chosen_model->rowCount(); i < end; ++i)
+			for(int j = 0, end = chosen_model->columnCount(); j < end; ++j)
+				chosen_model->item(i, j)->setBackground(brush);
 
 		if(editing)
 		{
@@ -558,6 +583,8 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 			chosen_table->setDropBackgroundColor(bg_color);
 			name_lab->setText(current_command->name + "<span style=\"background-color:#f83418\">(Из очереди)</span>");
 			brush.setColor(bg_color);
+			for(int j = 0, end = chosen_model->columnCount(); j < end; ++j)
+				chosen_model->item(row, j)->setBackground(brush);
 		}
 		else
 		{
@@ -566,8 +593,6 @@ void DialogPage_ui::highlightChosenEditingCommand(int row, bool editing)
 			param_model->clear();
 			current_command = NULL;
 		}
-		for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
-			chosen_model->item(row, i)->setBackground(brush);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::highlightChosenEditingCommand()");
 }
@@ -703,5 +728,6 @@ void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
 
 void DialogPage_ui::showLogs(bool show)
 {
+	Trace T(QString("DialogPage_ui::showLogs show " + show ? "true" : "false").toStdString());
 	log_w->updateTab(show);
 }

@@ -18,8 +18,6 @@
 
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
 typedef QMap<QString, QScriptEngine::FunctionSignature> str_fs_map;
-///Тип таблица связи имен функций с их заголовком
-typedef QMap<QString, QString> str_map;
 /**
  *!\class BPInfo
  *	\brief Свойства точки останова
@@ -199,7 +197,7 @@ signals :
 private :
 	QString document_path;
 	QVariantList npk_err;
-	static QVariant createEmptyVal(QString val_type);
+	static QVariant createEmptyVal(QString val_type, QVariant def_val);
 	///Флаг подачи сигнала окончания исполнения директивы(вкл при начале выполнения из режима диалог)
 	bool directiveSignal;
 	/**
@@ -244,7 +242,7 @@ private :
 	///Набор именных временных интервалов
 	QMap<QString, int> time_map;
 	///Таблица связи имен команд с их заголовками
-	str_map com_map; 
+	QList<ComDataForEval> com_list; 
 	///Главный МИИП. По умолчанию устанавливается внутрипотоковый МИИП. Может быть задан извне.
 	QScriptEngine* engine;
 	///Флаг отмены исполнения ИКФ
@@ -269,7 +267,7 @@ private :
 	*	\param fs - сигнатура функции
 	*	\param flags - флаги режима работы функции
 	*/
-	void connectFunctionToEngine(QScriptEngine* eng, QString name, QString header, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
+	void connectFunctionToEngine(QScriptEngine* eng, ComDataForEval com_data, QScriptEngine::FunctionSignature fs, const QScriptValue::PropertyFlags &flags);
 	/**
 	*	\brief Формирование и выдача сообщения о неверном количестве параметров оператора
 	*	\param params_count - текущее количество параметров

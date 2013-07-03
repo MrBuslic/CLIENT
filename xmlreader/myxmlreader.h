@@ -7,6 +7,30 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
+class ComDataForEval
+{
+public:
+	ComDataForEval(QString _name, QString _header, QMap<int, QString> _def_data)
+		: name(_name), header(_header), def_data(_def_data)
+	{}
+	QString getName() const
+	{
+		return name;
+	}
+	QString getHead() const
+	{
+		return header;
+	}
+	QMap<int, QString>  getDefaultData() const
+	{
+		return def_data;
+	}
+private:
+	QString name;
+	QString header;
+	QMap<int, QString>  def_data;
+};
+
 class MyXMLReader;
 
 typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
@@ -47,7 +71,7 @@ public:
 	*	\brief Возвращает таблицу соотвествия имен команд и их заголовков
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
-	QMap<QString, QString> getCommands();
+	QList<ComDataForEval> getCommands();
 	/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
 	*	\param fileName - имя файла
@@ -57,7 +81,7 @@ public:
 	bool xmlValidate(QString fileName, QString& err_str);
 private:
 	///Таблица соотвествия имен команд и их заголовков
-	QMap<QString, QString> com_map;
+	QList<ComDataForEval> com_list;
 	///Список модулей
 	QList<Module*> modules;
 	/**

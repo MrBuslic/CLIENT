@@ -163,9 +163,11 @@ void MyXMLReader::readCommand(Command* command)
 {
 	try
 	{
+
 		command->name = xml.attributes().value("name").toString();
 		command->header = xml.attributes().value("header").toString();
-		com_map.insert(command->name,command->header);
+		QMap<int, QString> def_list;
+		int ind = 0;
 		while(!(xml.name()=="command" && xml.isEndElement()))
 		{
 			xml.readNext();
@@ -174,8 +176,11 @@ void MyXMLReader::readCommand(Command* command)
 				com_param* param = new com_param;
 				readParam(param,"param");
 				command->params.push_back(param);
+				if(!param->default_value.isEmpty())
+					def_list.insert(ind++, param->default_value);
 			}
 		}
+		com_list.push_back(ComDataForEval(command->name,command->header, def_list));
 	}
 	CATCH_EXCEPTION("MyXMLReader::readCommand()");
 }
@@ -248,9 +253,9 @@ void MyXMLReader::readParam(com_param* param,QString typeName)
 	CATCH_EXCEPTION("MyXMLReader::readParam()");
 }
 
-QMap<QString,QString> MyXMLReader::getCommands()
+QList<ComDataForEval> MyXMLReader::getCommands()
 {
-	return com_map;
+	return com_list;
 }
 
 DeviceMsgReader::DeviceMsgReader() : indexes_count(3)

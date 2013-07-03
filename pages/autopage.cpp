@@ -628,7 +628,7 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
 	ind_list = ui.getCheckedRows();
 	int count = ind_list.count();
-	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
+	return ((count > 0) && ((increment > 0) && (increment < count))) ? ind_list[increment] : -1;
 }
 
 int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)

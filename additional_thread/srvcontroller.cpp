@@ -292,7 +292,12 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере1").arg(time).arg(name).arg(show_values));
-		res = srv_data_map[SRV1]->getObj()->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		auto tmp_arr = XMLReader::Instance().getCommands();
+		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+		if(itr !=tmp_arr.end())
+			res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+		else
+			res = 1;
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
 		T << "time stamp" << time.toStdString() << std::endl;
@@ -311,7 +316,12 @@ void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере2").arg(time).arg(name).arg(show_values));
-		res = srv_data_map[SRV2]->getObj()->dynamicCall(XMLReader::Instance().getCommands().value(name).toAscii(),args).toInt();
+		auto tmp_arr = XMLReader::Instance().getCommands();
+		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+		if(itr !=tmp_arr.end())
+			res = srv_data_map[SRV2]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+		else
+			res = 1;
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
 		T << "time stamp" << time.toStdString() << std::endl;

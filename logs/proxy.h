@@ -22,6 +22,22 @@ public:
 	 */
 	FilterObj(QObject* parent = NULL);
 	/**
+	 *	\brief Фильтрация данных
+	 *	Пустой фильтр не удаляется
+	 *	\param sourceRow - строка источник
+	 *	\param sourceParent - индекс модели
+	 *	\return Успешность резльтата фильтрации строки
+	 */
+	bool checkText(const QString& text);
+private:
+	///Список включающих фильтров
+	QStringList inc_filters;
+	///Список исключающих фильтров
+	QStringList exc_filters;
+signals :
+	void filtersChanged();
+public slots:
+	/**
 	 * \brief Добавление нового фильтра
 	 *	Пустой фильтр не добавляется
 	 *	\param fl - фильтр
@@ -37,21 +53,6 @@ public:
 	 *	\return Успешность операции удаления фильтра
 	 */
 	bool removeFilter(const QString& fl, bool state);
-	/**
-	 *	\brief Фильтрация данных
-	 *	Пустой фильтр не удаляется
-	 *	\param sourceRow - строка источник
-	 *	\param sourceParent - индекс модели
-	 *	\return Успешность резльтата фильтрации строки
-	 */
-	bool checkText(const QString& text);
-private:
-	///Список включающих фильтров
-	QStringList inc_filters;
-	///Список исключающих фильтров
-	QStringList exc_filters;
-signals :
-	void filtersChanged();
 };
 
 /**

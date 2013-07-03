@@ -175,7 +175,9 @@ void ConfigDialog::emergency_btn_pressed()
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
 			emit closeUserDialogs();
 
-		ITCObject::Instance().execCommand("ОТКЛ_ИБП()");
+		QScriptEngine eng;
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
+		ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
 
 		em_btn->setEnabled(true);
 		em_btn->setIcon(QIcon(":images/emergency_pop.png"));

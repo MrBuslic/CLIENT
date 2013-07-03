@@ -621,7 +621,7 @@ void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, Q
 {
 	try
 	{
-		if(ch_filter_name == full_name)
+		if(full_name.isEmpty() || (ch_filter_name == full_name))
 			return;
 
 		filters_settings->setValue(full_name,value);

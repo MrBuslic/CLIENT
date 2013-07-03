@@ -3,6 +3,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "../logs/logs_model.h"
+#include "../logs/logwidget_ui.h"
 #include "../client_options.h"
 
 class FileDataWidget : public QDialog
@@ -14,9 +15,18 @@ public:
 protected:
 	void closeEvent(QCloseEvent* ev);
 private :
+	QStringList file_data;
+	FilterObj filter_obj;
+	QStandardItemModel model;
+	Log_Widget log_widg;
+	QListView l_view;
 	QString f_name;
+	QPushButton update_btn;
 signals:
 	void closed(QString f_name);
+public slots:
+	void updateFileData();
+	void updatelogView();
 };
 
 class ProtSortFilterProxyModel;
