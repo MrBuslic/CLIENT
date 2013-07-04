@@ -32,9 +32,11 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 {
 	try
 	{
-		Trace T(QString("ConfigDialog::changePage current %1 previous %2").arg(current->text()).arg(previous->text()).toStdString());
+		
 		if (!current)
 			current = previous;
+
+		Trace T(QString("ConfigDialog::changePage current %1 previous %2").arg(current ? current->text() : "").arg(previous ? previous->text() : "").toStdString());
 		int prev_page = (previous) ? previous->data(Qt::UserRole).toInt() : confdlg_ui::AUTO_PAGE;
 		int cur_page = current->data(Qt::UserRole).toInt();
 		if(cur_page == confdlg_ui::ARCHIVE_PAGE)

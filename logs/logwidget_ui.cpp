@@ -53,7 +53,6 @@ void LogView::topLvlChange(bool toplvl)
 		if(!tb)
 			return;
 
-		Trace T("LogView::topLvlChange");
 		T << "Start with " << toplvl << std::endl;
 		if(toplvl)
 		{
@@ -630,7 +629,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::filter_tree_itemChanged item %1 column %2").arg(item->text()).arg(column).toStdString());
+		Trace T(QString("Log_Widget::filter_tree_itemChanged item %1 column %2").arg(item->text(0)).arg(column).toStdString());
 		int check_state = item->checkState(0);
 		if(item->data(0, PrevCheckStateRole).toInt() == check_state)
 			return;
