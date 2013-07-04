@@ -212,7 +212,7 @@ int ServerController::connect_mon()
 	return false;
 }
 
-void ServerController::keepCLientAlive(int& _code)
+void ServerController::keepClientAlive(int& _code)
 {
 	_code = 1;
 	_code++;

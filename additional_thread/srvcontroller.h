@@ -156,7 +156,7 @@ signals:
 	void NPKError(int code, QString msg);
 public slots:
 	void stopWorking();
-	void keepCLientAlive(int& _code);
+	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера
 	 *	\param name - имя функции(оператора)
