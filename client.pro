@@ -64,8 +64,7 @@ HEADERS  = 	AppServer.h \
 			xmlreader/bitStrVal.h \
 			logindialog.h \
 			logs/FilterText.hpp \
-			logs/strtk.hpp \
-			mca_dll/MCAPUOP.h
+			logs/strtk.hpp
 SOURCES  = 	main.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
