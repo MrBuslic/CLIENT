@@ -153,6 +153,7 @@ public:
 	*/
 	OptionsPage(ClientOptions* options, QWidget* parent = 0);
 private:
+	QString f_path;
 	///Настройки программы
 	ClientOptions* op;
 	///Главная панель закладок с настройками
@@ -162,6 +163,7 @@ public slots:
 	void saveAllOptions();
 	///Загрузка всех параметров из файла
 	void updateAllOptions();
+	void openLogFile();
 signals:
 	/**
 	*	\brief Сигнал об изменении быстрых клавиш

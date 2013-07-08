@@ -200,7 +200,7 @@ void EditorPage::debug()
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		AutoPage::addLogWindowToDebugger(&deb, op);
 		AutoPage::debugFile(ui.getCurrentFileName(), mainWidget, this, deb, op, needRestart);
-
+		ui.enableExecAndDebug(true);
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 	}
 	CATCH_EXCEPTION("EditorPage::debug()");

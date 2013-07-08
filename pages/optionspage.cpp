@@ -1,6 +1,7 @@
 #include "optionspage.h"
 #include "../AppServer.h"
 #include "../MKPA_state.h"
+#include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
 
 ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent) : QPushButton(parent), path(out_path), op(options)
@@ -428,10 +429,14 @@ public:
 		word_wrap_chb = new QCheckBox("Перенос ОК");
 		show_ok_name_chb = new QCheckBox("Отображать название ОК");
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
+		open_log_btn.setText("Открыть файл журнала/протокола");
+
+		connect(&open_log_btn, SIGNAL(clicked()), parent, SLOT(openLogFile()));
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
 		h_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		h_layout->addWidget(show_ok_name_chb, 0, Qt::AlignLeft);
+		
 
 		QHBoxLayout* h_layout2 = new QHBoxLayout;
 		recent_list_sp = new QSpinBox();
@@ -440,10 +445,15 @@ public:
 		h_layout2->addWidget(recent_list_sp);
 		h_layout2->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
+		QHBoxLayout* h_layout3 = new QHBoxLayout;
+		h_layout3->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
+		h_layout3->addWidget(&open_log_btn, 0, Qt::AlignLeft);
+		
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
-		v_layout->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
+		v_layout->addLayout(h_layout3);
+
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
@@ -480,6 +490,7 @@ public:
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
 private:
+	QPushButton open_log_btn;
 	///Редактор максимального количества результатов выполнения процессов
 	QSpinBox* recent_list_sp;
 	///Флаг переноса ОКов
@@ -614,17 +625,17 @@ private:
 	GrabLineEdit* change_log_type_btn_hk;
 };
 
-OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options)
+OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options), f_path("")
 {
 	connect(this, SIGNAL(hotkeysChanged()), parent, SIGNAL(hotkeysChanged()));
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 
 	tab_w = new QTabWidget();
-	tab_w->addTab(new MainOptions(options),"Основные");
-	tab_w->addTab(new DataBaseOptions(options),"БД");
-	tab_w->addTab(new NetOptions(options), "Сетевые");
-	tab_w->addTab(new LogAndNoticeOptions(options), "Журнал и уведомления");
-	tab_w->addTab(new HotkeysOptions(options), "Клавишы быстрого вызова");
+	tab_w->addTab(new MainOptions(options, this),"Основные");
+	tab_w->addTab(new DataBaseOptions(options, this),"БД");
+	tab_w->addTab(new NetOptions(options, this), "Сетевые");
+	tab_w->addTab(new LogAndNoticeOptions(options, this), "Журнал и уведомления");
+	tab_w->addTab(new HotkeysOptions(options, this), "Клавишы быстрого вызова");
 
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 
@@ -660,3 +671,12 @@ void OptionsPage::updateAllOptions()
 	CATCH_EXCEPTION("OptionsPage::updateAllOptions()");
 }
 
+void OptionsPage::openLogFile()
+{
+	QString fname = QFileDialog::getOpenFileName(this, "Файл журнал/протокол", f_path.isEmpty() ? QCoreApplication::applicationDirPath() : f_path, "Текстовый файл (*.log *.txt)");
+	f_path = QFileInfo(fname).canonicalPath();
+	FileDataWidget* fdw = new FileDataWidget(fname, this);
+	fdw->setAttribute(Qt::WA_DeleteOnClose, true);
+	fdw->show();
+
+}

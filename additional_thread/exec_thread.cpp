@@ -102,7 +102,6 @@ void AutoExecThread::run()
 				case NORMAL :
 				{
 					// T << "normal" << std::endl;
-					LOGSMODEL::Instance().addProtocol("normal mode ready");
 					atev->evaluate();	
 					ITCObject::Instance().setGuiFlag(false);
 					// T << "out normal" << std::endl;
@@ -226,9 +225,9 @@ void AutoExecThread::toAM()
 		Trace T("AutoExecThread::toAM");
 		T << "Start " << std::endl;
 		instruments::changeModeMsg((mode_before_dialog == ExecParams::ED) ? "Переход в редактор" : "Переход в автоматический режим");
-		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, mode_before_dialog));
 		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 		ITCObject::Instance().setCurrentThreadMode(mode_before_dialog);
+		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, mode_before_dialog));
 		if(atev->getParam(Evaluator::DEBUG).toBool())
 		{
 			T << "unblock debugger " << std::endl;
@@ -376,6 +375,7 @@ void Evaluator::stopEvaluate()
 		T << "after clear " << std::endl;
 		if(engine->isEvaluating())
 		{
+			exit(engine->currentContext(), engine);
 			T << "before abort" << std::endl;
 			engine->abortEvaluation();
 		}
@@ -487,7 +487,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			T << "remote exec" << std::endl;
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
-			ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
+			//ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
 			ITCObject::Instance().setGuiFlag(true);
 			ITCObject::Instance().evalProgram(QString("%1(%2);\n").arg(name).arg(showValuesStr));
 			T << "start wait exec in another thread" << std::endl;
@@ -613,6 +613,7 @@ void Evaluator::connectFunctionToEngine(QScriptEngine* eng, ComDataForEval com_d
 
 		paramProto.setProperty("default_map", def_val);
 
+		eng->setProcessEventsInterval(100);
 		eng->globalObject().setProperty(name,eng->newFunction(fs, paramProto),flags);
 	}
 	CATCH_EXCEPTION("Evaluator::connectFunctionToEngine()");
@@ -813,7 +814,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 	return 0;
 }
 
-void Evaluator::findIncludes(QString program, QString cur_dir)
+void Evaluator::findIncludes(QString program, QString cur_dir, QStringList& files)
 {
 	try
 	{
@@ -831,11 +832,14 @@ void Evaluator::findIncludes(QString program, QString cur_dir)
 
 				if(!QFile::exists(fileName))
 					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
-
-				QString inc_program = instruments::readFile(fileName);
-				findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')));
-				//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-				engine->evaluate(inc_program, fileName);
+				if(!files.contains(fileName))
+				{
+					files.push_back(fileName);
+					QString inc_program = instruments::readFile(fileName);
+					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')), files);
+					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
+					engine->evaluate(inc_program, fileName);
+				}
 			}
 			else
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Неправильный формат добавления. Ожидается @include \"имя файла\"").arg(format)); 
@@ -883,7 +887,8 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			document_path = curPath;
 		T << "read file " << std::endl;
 		QString program = instruments::readFile(fileName);
-		findIncludes(program, curPath);
+		QStringList inc_list;
+		findIncludes(program, curPath, inc_list);
 		T << "start evaluate " << std::endl;
 		program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
 		_engine->evaluate(program,fileName);

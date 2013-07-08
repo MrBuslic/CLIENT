@@ -158,7 +158,7 @@ namespace instruments{
 	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде(по умолчанию отключено)
 	*	\return Строку в изменненном формате
 	*/
-	QString displayString(const QString& str, bool hexformat = false); 
+	QString displayString(const QString& str, bool hexformat = true); 
 	/**
 	*	\brief Вывод в меню командной строки
 	*	\param str - исходная строка

@@ -394,10 +394,11 @@ bool ServerController::connect_to_servers()
 			if(ask_code == QDialog::Rejected)
 				return false;
 
-			comapp3Lib::MApplication* srv3 =static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get());		
+			comapp3Lib::MApplication* srv3 = static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get());		
 			if(!srv3->isNull())
 			{
-				connect(srv3, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbepStatus(QString, QString, bool)));
+				connectIbep();
+				//connect(srv3, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
 				srv_data_map[SRV3]->generateDocs();
 			}
 
@@ -564,4 +565,12 @@ void ServerController::stopWorking()
 	QMetaObject::invokeMethod(srv_data_map[SRV1]->getObj().get(), "stopWorking");
 }
 
+void ServerController::connectIbep()
+{
+	//connect(srv_data_map[SRV3]->getObj().get(), SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
+}
 
+void ServerController::disconnectIbep()
+{
+	//disconnect(srv_data_map[SRV3]->getObj().get(), SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
+}

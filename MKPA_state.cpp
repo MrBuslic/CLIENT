@@ -174,7 +174,9 @@ void MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
 {
 	Trace T(QString("MKPA_state::SetMKPAModuleState device %1 state %2").arg(device).arg(state).toStdString());
 	T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
-	addDevice(mkpa_devices_model.invisibleRootItem(), device.split("/"), state);
+	QStringList devices = device.split(";");
+	foreach(QString dev, devices)
+		addDevice(mkpa_devices_model.invisibleRootItem(), dev.split("/"), state);
 }
 
 void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)

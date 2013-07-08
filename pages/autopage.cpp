@@ -653,7 +653,7 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 	Trace T(QString("AutoPage::getCurrentCommandIndex ind_list_count %1").arg(tmp).toStdString());
 	ind_list = ui.getCheckedRows();
 	int count = ind_list.count();
-	return ((count > 0) && ((increment > 0) && (increment < count))) ? ind_list[increment] : -1;
+	return ((count > 0) && ((increment >= 0) && (increment < count))) ? ind_list[increment] : -1;
 }
 
 int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
@@ -714,7 +714,9 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			T << "set engine" << std::endl;
 			aet.getEvaluator()->setEngine(&eng);
 			T << "direct eval file" << std::endl;
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->disconnectIbep();
 			ITCObject::Instance().directEvalFile(fileName, &eng);
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->connectIbep();
 			deb.detach();
 			aet.getEvaluator()->setEngine(NULL, false);
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));

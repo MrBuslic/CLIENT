@@ -118,6 +118,8 @@ public:
 	 *	\brief Отключение от северов
 	 */
 	void disconnect_servers();
+	void connectIbep();
+	void disconnectIbep();
 private:
 	QMap<Servers, SrvData*> srv_data_map;
 	bool monitor_connection_lost;

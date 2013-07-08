@@ -230,7 +230,7 @@ private :
 	*	\param fileName - имя файла
 	*	\param cur_dir - текущая директория
 	*/
-	void findIncludes(QString fileName, QString cur_dir);
+	void findIncludes(QString fileName, QString cur_dir, QStringList& files);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	///Настройки программы

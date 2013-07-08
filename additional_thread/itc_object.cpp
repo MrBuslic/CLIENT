@@ -82,15 +82,25 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg, QString time
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
 
-void DataStructure::changeIbepStatus(QString device, QString Msg, bool show)
+void DataStructure::changeIbep(QString device, QString Msg, bool show)
 {
 	try
 	{
 		Trace T(QString("DataStructure::changeIbepStatus device %1 Msg %2 show %3").arg(device).arg(Msg).arg(show).toStdString());
-		if(show)
-			emit makeToastMsg(device,Msg);
-		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
-		LOGSMODEL::Instance().statusChangeToFile(getTime(true));
+		QStringList devices = device.split(";");
+		QStringList Msgs = Msg.split(";");
+		if(Msgs.count() != devices.count())
+			return LOGSMODEL::Instance().addProtocol("Количество устройств и сообщений не совпадает");
+
+		for(int i = 0, end = devices.count(); i < end; ++i)
+		{
+			if(show)
+				emit makeToastMsg(device,Msg);
+
+			MKPASTATE::Instance().SetMKPAModuleState(devices[i], Msgs[i]);
+			LOGSMODEL::Instance().statusChangeToFile(getTime(true));
+			QCoreApplication::processEvents();
+		}
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }

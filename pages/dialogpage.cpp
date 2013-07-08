@@ -496,17 +496,18 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 		int row = index.row();
 		
 		T << "clearCommandHighlighting" << std::endl;
-		clearCommandHighlighting();
+		if(currentEditCommandFromQueue >= 0)
+			ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
+
 		if(row != currentEditCommandFromQueue)
 		{
-			if(currentEditCommandFromQueue >= 0)
-				ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
-
 			T << "Highlighting command" << std::endl;
 			currentEditCommandFromQueue = row;
 			ui.chosen_table_item_doubleclicked(&commandQueue[row]);
 			ui.highlightChosenEditingCommand(row, true);
 		}
+		else
+			currentEditCommandFromQueue = -1;
 	}
 	CATCH_EXCEPTION("DialogPage::table_item_doubleclicked()");
 }

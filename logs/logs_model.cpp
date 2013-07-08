@@ -76,7 +76,6 @@ void LogListModel::addStr(QString str)
 	try
 	{
 		Trace T(QString("LogListModel::addStr str %1").arg(str).toStdString());
-		mutex.lock();
 		time.restart();
 	
 		QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
@@ -94,7 +93,6 @@ void LogListModel::addStr(QString str)
 			virtual_rows_count = 0;
 			save();
 		}
-		mutex.unlock();
 	}
 	CATCH_EXCEPTION("LogListModel::addStr()");
 }
@@ -168,7 +166,6 @@ QVariant LogListModel::data(const QModelIndex& index, int role) const
 void LogListModel::updateVisibleList()
 {
 	Trace T("LogListModel::updateVisibleList");
-	mutex.lock();
 	vis_str_list.clear();
 	foreach(QString str, (pause ? pause_str_list : str_list))
 	{
@@ -176,7 +173,6 @@ void LogListModel::updateVisibleList()
 			vis_str_list.push_back(str);
 	}
 	reset();
-	mutex.unlock();
 }
 
 void LogListModel::setPause(bool flag)
@@ -205,7 +201,6 @@ void LogListModel::hide(bool _hide)
 void LogListModel::updateStrs()
 {
 	Trace T("LogListModel::updateStrs");
-	mutex.lock();
 	
 	if(!hide_logs && !pause)
 	{
@@ -215,7 +210,6 @@ void LogListModel::updateStrs()
 			reset();
 		}
 	}
-	mutex.unlock();
 }
 
 void LogListModel::resetUpdateTime()

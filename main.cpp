@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
 
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		Trace::SetOutputStream(code_logging);
-		//Trace::SetOutputLevel(Trace::MSG_CRITICAL);
+		Trace::SetOutputLevel(Trace::MSG_DEBUG);
 	
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
@@ -249,19 +249,12 @@ int main(int argc, char *argv[])
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
-		int max_wait_time = 5000, step = 200;
-		while(ITCObject::Instance().getAutoExecThread().isRunning())
-		{
-			Sleep(step);	
-			QApplication::processEvents();
-			max_wait_time -= step;
-			if(max_wait_time <= 0)
-			{
-				ITCObject::Instance().getAutoExecThread().quit();
-				break;
-			}
-		}
 		delete settings;
+		int max_wait_time = 5000, step = 200;
+		
+		ITCObject::Instance().getAutoExecThread().quit();
+		QApplication::quit();
+
 		return ret_exe;
 	}
 	catch(boost::exception& exp)
