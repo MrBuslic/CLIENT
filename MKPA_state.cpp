@@ -156,6 +156,10 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 {
 	try
 	{
+		if(dev_state_map.contains(device) && (dev_state_map.value(device) == state))
+			return;
+
+		dev_state_map.insert(device, state);
 		Trace T(QString("MKPA_state::SetBKUPIModuleState device %1 state %2 state_code %3").arg(device).arg(state).arg(state_code).toStdString());
 		T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 		QStringList devices_arr = device.split("/");
@@ -170,13 +174,24 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 	CATCH_EXCEPTION("MKPA_state::SetModuleState()");
 }
 
-void MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
+bool MKPA_state::SetMKPAModuleState(const QString& device, const QString& state)
 {
-	Trace T(QString("MKPA_state::SetMKPAModuleState device %1 state %2").arg(device).arg(state).toStdString());
-	T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
-	QStringList devices = device.split(";");
-	foreach(QString dev, devices)
-		addDevice(mkpa_devices_model.invisibleRootItem(), dev.split("/"), state);
+	try
+	{
+		if(dev_state_map.contains(device) && (dev_state_map.value(device) == state))
+			return false;//состояние устройства не изменилось
+
+		dev_state_map.insert(device, state);
+		Trace T(QString("MKPA_state::SetMKPAModuleState device %1 state %2").arg(device).arg(state).toStdString());
+		T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
+		QStringList devices = device.split(";");
+		foreach(QString dev, devices)
+			addDevice(mkpa_devices_model.invisibleRootItem(), dev.split("/"), state);
+
+		return true;
+	}
+	CATCH_EXCEPTION("MKPA_state::SetMKPAModuleState()");
+	return false;
 }
 
 void MKPA_state::ClearBKUPIDevicesModuleState(const QString& device)

@@ -91,16 +91,18 @@ void DataStructure::changeIbep(QString device, QString Msg, bool show)
 		QStringList Msgs = Msg.split(";");
 		if(Msgs.count() != devices.count())
 			return LOGSMODEL::Instance().addProtocol("Количество устройств и сообщений не совпадает");
-
+		//int val = 0;
 		for(int i = 0, end = devices.count(); i < end; ++i)
 		{
-			if(show)
-				emit makeToastMsg(device,Msg);
-
-			MKPASTATE::Instance().SetMKPAModuleState(devices[i], Msgs[i]);
-			LOGSMODEL::Instance().statusChangeToFile(getTime(true));
-			QCoreApplication::processEvents();
+			if(MKPASTATE::Instance().SetMKPAModuleState(devices[i], Msgs[i]))
+			{
+				if(show)
+					emit makeToastMsg(device,Msg);
+				//++val;
+			}
 		}
+		/*if(val)
+			LOGSMODEL::Instance().statusChangeToFile(getTime(true));*/
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }

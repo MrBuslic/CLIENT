@@ -72,7 +72,7 @@ public:
 	*	\param device - идентификатор устройства
 	*	\param state - текстовое сообщение
 	*/
-    void SetMKPAModuleState(const QString& device, const QString& state);
+    bool SetMKPAModuleState(const QString& device, const QString& state);
 	/**
 	*	\brief Запись данных о состоянии устройства БКУПИ
 	*
@@ -92,6 +92,7 @@ public:
 	*/
 	QString getStates();
 private:
+	QMap<QString, QString> dev_state_map;
 	//Флаг окончания тестирования
 	bool tested;
 	/**

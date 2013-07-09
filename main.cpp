@@ -14,11 +14,50 @@
 #include <fstream>
 //#include "translator/translatorLib.h"
 
+class SingleAppChecker
+{
+public:
+	SingleAppChecker(wchar_t* name) :  mutexEvent(NULL), mutexName(name)
+	{ 
+	}
+	bool  InstanceExists()
+	{
+		return OpenMutex(MUTEX_ALL_ACCESS, TRUE, mutexName);
+	};
+
+	bool LockInit()
+	{
+		return (CreateMutex(NULL, FALSE, mutexName) != NULL);	
+	};
+
+	bool LockDeinit()
+	{
+		return (ReleaseMutex(mutexEvent) == TRUE);
+	};
+private :
+	wchar_t* mutexName;
+	HANDLE mutexEvent;
+};
+
 int main(int argc, char *argv[])
 {
 	try
 	{
 		QApplication app(argc, argv);
+
+		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+		wchar_t mutex_name[] = L"Global\\MKPAClientSpyMutex";
+		SingleAppChecker sap(mutex_name);
+		if(sap.InstanceExists())
+		{
+			QMessageBox::information(0, "Ошибка", "Запуск программы невозможен : программа уже запущена, удалите программу из процессов.");
+			return 0;
+		}
+		else
+			sap.LockInit();
 
 		QString crash_dir_path = QString("%1/crash_logs").arg(QCoreApplication::applicationDirPath());
 		QDir crash_dir = QDir(crash_dir_path);
@@ -29,9 +68,7 @@ int main(int argc, char *argv[])
 		Trace::SetOutputStream(code_logging);
 		Trace::SetOutputLevel(Trace::MSG_DEBUG);
 	
-		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		
 		//QMessageBox::critical(0, "", "");
 
 		////Чтение настроек клиента
@@ -250,10 +287,8 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
 		delete settings;
-		int max_wait_time = 5000, step = 200;
-		
-		ITCObject::Instance().getAutoExecThread().quit();
-		QApplication::quit();
+		Sleep(3000);
+		ITCObject::Instance().getAutoExecThread().terminate();
 
 		return ret_exe;
 	}
