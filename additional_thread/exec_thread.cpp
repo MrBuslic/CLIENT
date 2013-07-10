@@ -405,7 +405,7 @@ QString AutoExecThread::getSrvTime()
 QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 {
 	Trace T(QString("Evaluator::createEmptyVal val_type %1 def_val %2").arg(val_type).arg(instruments::QVariantToString(def_val, false)).toStdString());
-	if(!def_val.isNull())
+	if(!val_type.contains("&") && !def_val.isNull())
 		return def_val;
 
 	if(val_type.contains("QVariantList"))

@@ -183,8 +183,10 @@ void MyXMLReader::readCommand(Command* command)
 				com_param* param = new com_param;
 				readParam(param,"param");
 				command->params.push_back(param);
+				
 				if(!param->default_value.isEmpty())
-					def_list.insert(ind++, param->default_value);
+					def_list.insert(ind, param->default_value);
+				++ind;
 			}
 		}
 		com_list.push_back(ComDataForEval(command->name,command->header, def_list));
