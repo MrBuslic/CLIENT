@@ -49,6 +49,7 @@ public:
 		setWindowTitle("Выберите значение");
 		setLayout(&v_lay);
 		v_lay.addWidget(&text_lab);
+		setWindowFlags(Qt::SubWindow);
 	}
 	int start(QString text, QStringList vals, int wait_time)
 	{
@@ -71,16 +72,18 @@ public:
 			{
 				val.chop(1);
 				val.remove(0, 1);
-				if(val.contains("\n"))
+				if(QRegExp("^\n.*$").exactMatch(val))
 				{
 					val.remove(0, 1);
 					QHBoxLayout* new_row_lay = new QHBoxLayout;
+					new_row_lay->setSpacing(10);
 					lay_rows_list.push_back(new_row_lay);
 					v_lay.addLayout(new_row_lay);
+					
 				}
 			}
 			
-			MyBtn* btn = new MyBtn(val, itr - begin);
+			MyBtn* btn = new MyBtn(val, itr - begin, this);
 			connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
 			lay_rows_list.last()->addWidget(btn);
 			
@@ -90,6 +93,7 @@ public:
 			timer.start(wait_time * 1000);
 			connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
 		}
+		update();
 		exec();
 		timer.stop();
 		disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));

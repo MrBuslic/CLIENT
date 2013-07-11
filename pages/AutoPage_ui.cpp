@@ -752,6 +752,13 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 {
 	try
 	{
+		if(multipleChoceMsg)
+			delete multipleChoceMsg;
+
+		multipleChoceMsg = new ChooseDialog();
+		multipleChoceMsg->setFont(instruments::journalFont());
+		multipleChoceMsg->setModal(false);
+
 		int ret = multipleChoceMsg->start(text, vals, wait_time);
 		if(ret != -1)
 			ITCObject::Instance().writeRes(ret);

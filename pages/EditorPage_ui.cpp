@@ -10,7 +10,7 @@ EditorPage_ui::EditorPage_ui(QWidget* host)
 EditorPage_ui::~EditorPage_ui()
 {
 	delete error_model;
-	delete lexer_cpp;
+	//delete lexer_cpp;
 	delete lexer_javascript;
 }
 
@@ -82,15 +82,16 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 
 	v_layout->addWidget(main);
 
-	lexer_cpp = new QsciLexerCPP;
-    lexer_cpp->setFoldComments(true);
+	/*lexer_cpp = new QsciLexerCPP;
+    lexer_cpp->setFoldComments(true);*/
     lexer_javascript = new QsciLexerJavaScript;
     lexer_javascript->setFoldComments(true);
-    api_cpp = new QsciAPIs(lexer_cpp);
+	lexer_javascript->setFont(instruments::journalFont());
+    //api_cpp = new QsciAPIs(lexer_cpp);
     api_javascript = new QsciAPIs(lexer_javascript);
     load_java_api();
     lexer_javascript->setAPIs(api_javascript);
-    lexer_cpp->setAPIs(api_cpp);
+    //lexer_cpp->setAPIs(api_cpp);
 
 	createActions();
     createMenus();
@@ -374,8 +375,8 @@ void EditorPage_ui::loadFile(QFile* file)
 		create_editor();
 
 		QFileInfo f_info(*file);
-		if ((f_info.suffix() == QString("cpp")) || (f_info.suffix() == QString("c")) || (f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
-    		textEditors[cur_editor]->setLexer(lexer_cpp);
+		/*if ((f_info.suffix() == QString("cpp")) || (f_info.suffix() == QString("c")) || (f_info.suffix() == QString("hpp"))||(f_info.suffix() == QString("h")))
+    		textEditors[cur_editor]->setLexer(lexer_cpp);*/
 
 		if (f_info.suffix() == QString("js"))
     		textEditors[cur_editor]->setLexer(lexer_javascript);
@@ -501,9 +502,10 @@ void EditorPage_ui::create_editor()
 		tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
 		tmp_editor->setMarginWidth(1, "000000");
 		tmp_editor->setMarginType(2, QsciScintilla::SymbolMargin);
-		tmp_editor->setWrapMode(QsciScintilla::WrapWord);
+		//tmp_editor->setWrapMode(QsciScintilla::WrapWord);
 		tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
 		tmp_editor->setCaretLineVisible(true);
+
 
 		textEditors.push_back(tmp_editor);
 		filenames.push_back(QString());

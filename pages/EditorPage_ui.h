@@ -237,11 +237,11 @@ private:
 	///Панель инструментов с элементами меню "Правка"
     QToolBar *editToolBar;
 	///Лексический анализатор С++
-    QsciLexerCPP *lexer_cpp;
+    //QsciLexerCPP *lexer_cpp;
 	///Лексический анализатор JS
     QsciLexerJavaScript *lexer_javascript;
 	///Интерфейс прикладного программирования С++
-    QsciAPIs *api_cpp;
+  //  QsciAPIs *api_cpp;
 	///Интерфейс прикладного программирования JS
     QsciAPIs *api_javascript;
 	///Набор редакторов кода. По одному на каждую вкладку с файлом.

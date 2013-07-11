@@ -1214,10 +1214,15 @@ QScriptValue Evaluator::restoreVars(QScriptContext* ctx, QScriptEngine*eng)
 		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
 		foreach(QString name, names_list)
 		{
-			QVariant tmp_val = eva->getVarValue(name);
-			findAndSetVar(ctx, name, instruments::QVariantToScriptValue(tmp_val, eng));
+			if(name.isEmpty())
+					LOGSMODEL::Instance().addProtocol("Ошибка восстановления значения переменной: пустое имя переменной");
+			else
+			{
+				QVariant tmp_val = eva->getVarValue(name);
+				findAndSetVar(ctx, name, instruments::QVariantToScriptValue(tmp_val, eng));
 
-			param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+				param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+			}
 		}
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1264,9 +1269,14 @@ QScriptValue Evaluator::storeVars(QScriptContext* ctx, QScriptEngine*eng)
 				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
 			else
 			{
-				QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
-				tmp_settings->setValue(name, tmp_val);
-				param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+				if(name.isEmpty())
+					LOGSMODEL::Instance().addProtocol("Ошибка сохранения значения переменной: пустое имя переменной");
+				else
+				{
+					QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
+					tmp_settings->setValue(name, tmp_val);
+					param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+				}
 			}
 		}
 		tmp_settings->sync();
