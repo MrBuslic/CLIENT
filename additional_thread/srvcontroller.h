@@ -142,18 +142,14 @@ private:
 	QString srv_time;
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
-	///Указатель на сервер
-	/*std::shared_ptr<comapp1Lib::MApplication> srv;
-	///Указатель на сервер 2
-	std::shared_ptr<comapp2Lib::MApplication> srv2;
-	///Указатель на сервер 3
-	std::shared_ptr<comapp3Lib::MApplication> srv3;*/
-	///Документация на сервер
-	/*QString srv_doc;
-	///Документация на сервер 2
-	QString srv2_doc;
-	///Документация на сервер 3
-	QString srv3_doc;*/
+	/**
+	 *	\brief Вызов функции(оператора) сервера
+	 *	\param name - имя функции(оператора)
+	 *	\param args - список аргументов
+	 *	\param res - результат выполнения
+	 *	\param srv_num - номер сервера
+	 */
+	void RemoteCallsrv(QString name, QVariantList args, int& res, Servers srv_num);
 signals:
 	void NPKError(int code, QString msg);
 public slots:
@@ -165,7 +161,7 @@ public slots:
 	 *	\param args - список аргументов
 	 *	\param res - результат выполнения
 	 */
-	void RemoteCallsrv(QString name, QVariantList args, int& res);
+	void RemoteCallsrv1(QString name, QVariantList args, int& res);
 	/**
 	 *	\brief Вызов функции(оператора) второго сервера
 	 *	\param name - имя функции(оператора)

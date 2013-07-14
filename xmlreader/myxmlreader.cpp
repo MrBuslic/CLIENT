@@ -265,7 +265,7 @@ void MyXMLReader::readParam(com_param* param, QString typeName)
 	CATCH_EXCEPTION("MyXMLReader::readParam()");
 }
 
-QList<ComDataForEval> MyXMLReader::getCommands()
+QList<ComDataForEval>& MyXMLReader::getCommands()
 {
 	return com_list;
 }

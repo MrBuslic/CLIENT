@@ -67,9 +67,6 @@ int main(int argc, char *argv[])
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		Trace::SetOutputStream(code_logging);
 		Trace::SetOutputLevel(Trace::MSG_DEBUG);
-	
-		
-		//QMessageBox::critical(0, "", "");
 
 		////Чтение настроек клиента
 		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
@@ -121,11 +118,15 @@ int main(int argc, char *argv[])
 			("help,h","Помощь")
 			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
 			("noremote","Запуск с подключением к локальному серверу")
-			("local,l", "Запуск без подключения к серверам");
+			("local,l", "Запуск без подключения к серверам")
+			("debug,d", "Запуск с сообщения для подключения отладки");
 
 		po::variables_map vm;
-		po::store(po::parse_command_line(argc,argv,desc), vm);
+		po::store(po::parse_command_line(argc, argv, desc), vm);
 		po::notify(vm);
+
+		if(vm.count("debug"))
+			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
 
 		if(vm.count("help"))
 		{

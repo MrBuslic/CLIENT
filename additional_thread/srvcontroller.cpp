@@ -8,7 +8,6 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
 	mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-
 	
 	srv_data_map.insert(SRV1, new SrvData(QString("%1{b50a71db-c4a7-4551-8d14-49983566afee}").arg(ITCObject::Instance().readServerConnectParam(SRV1)), (QAxObject*)(new comapp1Lib::MApplication)));
 	srv_data_map.insert(SRV2, new SrvData(QString("%1{3158df8d-954e-407f-a6ab-ae135f387102}").arg(ITCObject::Instance().readServerConnectParam(SRV2)), (QAxObject*)(new comapp2Lib::MApplication)));
@@ -296,22 +295,25 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");
 }
 
-void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
+void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res, Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
+		Trace T(QString("ServerController::RemoteCallsrv%1 name %2 args %3").arg(srv_num + 1).arg(name).arg(instruments::variantListToString(args)).toStdString());
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере1").arg(time).arg(name).arg(show_values));
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере%4").arg(time).arg(name).arg(show_values).arg(srv_num + 1));
 		auto tmp_arr = XMLReader::Instance().getCommands();
 		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
-		if(itr !=tmp_arr.end())
-			res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+		if(itr != tmp_arr.end())
+			res = srv_data_map[srv_num]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
 		else
+		{
 			res = 1;
+			LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
+		}
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
 		T << "time stamp" << time.toStdString() << std::endl;
@@ -320,28 +322,14 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
 }
 
+void ServerController::RemoteCallsrv1(QString name, QVariantList args, int& res)
+{
+	RemoteCallsrv(name, args, res, SRV1);
+}
+
 void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
 {
-	try
-	{
-		Trace T(QString("ServerController::RemoteCallsrv2 name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
-		QString time;
-		mon->timeStamp(time);
-		QString show_values = instruments::variantListToString(args);
-		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере2").arg(time).arg(name).arg(show_values));
-		auto tmp_arr = XMLReader::Instance().getCommands();
-		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
-		if(itr !=tmp_arr.end())
-			res = srv_data_map[SRV2]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
-		else
-			res = 1;
-		T << "finish call" << std::endl;
-		mon->timeStamp(time);
-		T << "time stamp" << time.toStdString() << std::endl;
-		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
-	}
-	CATCH_EXCEPTION("ServerController::RemoteCallsrv2()");
+	RemoteCallsrv(name, args, res, SRV2);
 }
 
 bool ServerController::connect_to_servers()
@@ -378,6 +366,7 @@ bool ServerController::connect_to_servers()
 			*/
 		comapp1Lib::MApplication* srv =static_cast<comapp1Lib::MApplication*>(srv_data_map[SRV1]->getObj().get());		
 		comapp2Lib::MApplication* srv2 = static_cast<comapp2Lib::MApplication*>(srv_data_map[SRV2]->getObj().get());	
+		comapp3Lib::MApplication* srv3 = static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get());		
 		if(srv->isNull())
 		{
 			QString msg = "Сервер не доступен. Работа только с локальной базой данных.";
@@ -394,7 +383,6 @@ bool ServerController::connect_to_servers()
 			if(ask_code == QDialog::Rejected)
 				return false;
 
-			comapp3Lib::MApplication* srv3 = static_cast<comapp3Lib::MApplication*>(srv_data_map[SRV3]->getObj().get());		
 			if(!srv3->isNull())
 			{
 				connectIbep();
@@ -452,7 +440,7 @@ bool ServerController::connect_to_servers()
 			//slot_obj->connectToServers(srv2.get());
 			//instruments::makeConnectsToServer(srv2.get(), &ITCObject::Instance());
 
-			connect(srv2, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+			connect(srv2, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,		SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
 	
 			srv_data_map[SRV2]->generateDocs();
 
@@ -465,6 +453,9 @@ bool ServerController::connect_to_servers()
 			ITCObject::Instance().setOptModules(first_list);
 			ITCObject::Instance().setDepModules(first_list);
 		}
+		if(!srv->isNull() && !srv3->isNull())
+			connect(srv3, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
+
 
 		ITCObject::Instance().acceptConnectionToServer(!srv->isNull());
 		return true;
