@@ -375,7 +375,7 @@ void Evaluator::stopEvaluate()
 		T << "after clear " << std::endl;
 		if(engine->isEvaluating())
 		{
-			exit(engine->currentContext(), engine);
+			//exit(engine->currentContext(), engine);
 			T << "before abort" << std::endl;
 			engine->abortEvaluation();
 		}
@@ -457,14 +457,14 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				QVariant tmp_def_val = instruments::QScriptValueToVariant(def_val_map.property(i), eng);
 				values << Evaluator::createEmptyVal(par_type, tmp_def_val);
 				if(d_val.isValid())
-					show_values << instruments::QVariantToString(tmp_def_val, par_type.contains("int"));
+					show_values << instruments::QVariantToString(tmp_def_val, true);//, par_type.contains("int"));
 				++params_count;
 			}
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
 				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, instruments::QScriptValueToVariant(def_val_map.property(i), eng)) : val);
-				show_values << instruments::QVariantToString(val, par_type.contains("int"));
+				show_values << instruments::QVariantToString(val, true);//, par_type.contains("int"));
 				++params_count;
 			}
 		}
@@ -486,6 +486,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		{
 			T << "remote exec" << std::endl;
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
+			
 			ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
 			//ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
 			ITCObject::Instance().setGuiFlag(true);

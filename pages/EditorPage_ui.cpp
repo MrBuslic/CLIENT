@@ -213,15 +213,18 @@ void EditorPage_ui::availableExec(bool available)
 	if(available)
 	{
 		block_exe = false;
-		execAct->setEnabled(previous_exec_state);
-		debugAct->setEnabled(previous_exec_state);
-		stopAct->setEnabled(previous_stop_state);
+		if(textEditors.isEmpty())
+			return;
+
+		execAct->setEnabled(available);
+		debugAct->setEnabled(available);
+		stopAct->setEnabled(!available);
 	}
 	else
 	{
 		block_exe = true;
-		previous_exec_state = execAct->isEnabled();
-		previous_stop_state = stopAct->isEnabled();
+		/*previous_exec_state = execAct->isEnabled();
+		previous_stop_state = stopAct->isEnabled();*/
 		execAct->setEnabled(available);
 		debugAct->setEnabled(available);
 		stopAct->setEnabled(available);
