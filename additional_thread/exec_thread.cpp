@@ -422,6 +422,10 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
 	try
 	{
+		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+
+		bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
+
 		Trace T("Evaluator::execFunction");
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 		{
@@ -457,14 +461,14 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				QVariant tmp_def_val = instruments::QScriptValueToVariant(def_val_map.property(i), eng);
 				values << Evaluator::createEmptyVal(par_type, tmp_def_val);
 				if(d_val.isValid())
-					show_values << instruments::QVariantToString(tmp_def_val, true);//, par_type.contains("int"));
+					show_values << instruments::QVariantToString(tmp_def_val, (par_type.contains("int") ||  par_type.contains("List")));//, par_type.contains("int"));
 				++params_count;
 			}
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
 				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, instruments::QScriptValueToVariant(def_val_map.property(i), eng)) : val);
-				show_values << instruments::QVariantToString(val, true);//, par_type.contains("int"));
+				show_values << instruments::QVariantToString(val, (par_type.contains("int") ||  par_type.contains("List")));//, par_type.contains("int"));
 				++params_count;
 			}
 		}
@@ -477,9 +481,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			return 1;
 		}
 
-		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
-
-		bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
+		
 
 		QString showValuesStr = show_values.join(",");
 		if(rem_eng)
