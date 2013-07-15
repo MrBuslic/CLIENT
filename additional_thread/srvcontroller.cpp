@@ -85,7 +85,7 @@ QString ServerController::getTimeMark(bool& continue_work)
 				QAxObject* srv = srv_data_map[SRV1]->getObj().get();
 				QAxObject* srv2 = srv_data_map[SRV2]->getObj().get();
 				mon->timeStamp(tmp_time);
-				if((!srv->isNull() && !static_cast<comapp1Lib::MApplication*>(srv)->connect_to_monitor()) || (!srv2->isNull() && !static_cast<comapp1Lib::MApplication*>(srv2)->connect_to_monitor()))
+				if((!srv->isNull() && !static_cast<comapp1Lib::MApplication*>(srv)->connect_to_monitor()) || (!srv2->isNull() && !static_cast<comapp2Lib::MApplication*>(srv2)->connect_to_monitor()))
 					continue_work = false;
 				
 				break;
