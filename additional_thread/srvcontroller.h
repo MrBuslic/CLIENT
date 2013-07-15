@@ -2,9 +2,135 @@
 #define SRVCONTROLLER_H
 #include <QtCore>
 #include <QTime>
+#include <QtGui>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
+
+class MySrvChooseDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	MySrvChooseDialog(ClientOptions* options, QWidget* parent = 0) : QDialog(parent), op(options)
+	{
+		QLabel* lab = new QLabel("Выберите конфигурацию:");
+		QVBoxLayout* v_lay = new QVBoxLayout(this);
+		v_lay->addWidget(lab);
+		QHBoxLayout* h_lay = new QHBoxLayout;
+		makeSrvGroupsBox();
+		makeSrvCheckButtons();
+		h_lay->addWidget(&srvGroupsBox);
+		h_lay->addWidget(&srvCheckButtonsBox);
+		v_lay->addLayout(h_lay);
+		connect(&radio1, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(&radio2, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(&radio3, SIGNAL(clicked()), this, SLOT(changeGroup()));
+
+		radio1.setChecked(true);
+		radio1.click();
+	}
+	void saveChoosenServers()
+	{
+		QString tmp = "";
+
+
+		if(checkBox1.isChecked())
+			tmp += ",1";
+
+		if(checkBox2.isChecked())
+			tmp += ",2";
+
+		if(checkBox3.isChecked())
+			tmp += ",3";
+		
+		if(tmp.left(1) == ",")
+			tmp.remove(0, 1);
+
+		op->set(ClientOptions::MAIN_SERVERS, tmp);
+		
+		tmp = "";
+
+		if(checkBox4.isChecked())
+			tmp += ",MON";
+
+		if(checkBox5.isChecked())
+			tmp += ",МБК07";
+
+		if(tmp.left(1) == ",")
+			tmp.remove(0, 1);
+
+		op->set(ClientOptions::ADDITIONAL_SERVERS, tmp);
+	}
+private:
+	ClientOptions* op;
+	QRadioButton radio1;
+	QRadioButton radio2;
+	QRadioButton radio3;
+	QCheckBox checkBox1;
+	QCheckBox checkBox2;
+	QCheckBox checkBox3;
+	QCheckBox checkBox4;
+	QCheckBox checkBox5;
+	QGroupBox srvGroupsBox;
+	QGroupBox srvCheckButtonsBox;
+	void makeSrvGroupsBox()
+	{
+		srvGroupsBox.setTitle("Комплекты:");
+		radio1.setText("БКУПИ");
+		radio2.setText("МЦА");
+		radio3.setText("Другой");
+
+		QVBoxLayout *vbox = new QVBoxLayout;
+		vbox->addWidget(&radio1);
+		vbox->addWidget(&radio2);
+		vbox->addWidget(&radio3);
+		vbox->addStretch(1);
+		srvGroupsBox.setLayout(vbox);
+	}
+	void makeSrvCheckButtons()
+	{
+		srvCheckButtonsBox.setTitle("Сервера:");
+		srvCheckButtonsBox.setFlat(true);
+		checkBox1.setText("Сервер №1");
+		checkBox2.setText("Сервер №2");
+		checkBox3.setText("Сервер №3");
+		checkBox4.setText("Монитор");
+		checkBox5.setText("РМ МБК07");
+
+		QVBoxLayout *vbox = new QVBoxLayout;
+		vbox->addWidget(&checkBox1);
+		vbox->addWidget(&checkBox2);
+		vbox->addWidget(&checkBox3);
+		vbox->addWidget(&checkBox4);
+		vbox->addWidget(&checkBox5);
+		vbox->addStretch(1);
+		srvCheckButtonsBox.setLayout(vbox);
+	}
+public slots:
+	void changeGroup()
+	{
+		if(radio1.isChecked())
+		{
+			checkBox1.setChecked(true);
+			checkBox2.setChecked(true);
+			checkBox3.setChecked(false);
+			checkBox4.setChecked(true);
+			checkBox5.setChecked(true);
+			srvCheckButtonsBox.setEnabled(false);
+		}
+		if(radio2.isChecked())
+		{
+			checkBox1.setChecked(true);
+			checkBox2.setChecked(true);
+			checkBox3.setChecked(true);
+			checkBox4.setChecked(true);
+			checkBox5.setChecked(true);
+			srvCheckButtonsBox.setEnabled(false);
+		}
+		if(radio3.isChecked())
+			srvCheckButtonsBox.setEnabled(true);
+	}
+};
 
 class slotObject;
 class SrvData
@@ -68,6 +194,8 @@ public:
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
 	enum Servers {SRV1 = 0, SRV2, SRV3};
+	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
+	enum AdditionalServers {MON = 10, MBK07};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
@@ -121,8 +249,14 @@ public:
 	void connectIbep();
 	void disconnectIbep();
 private:
+	void addMainServers();
+	void addAdditionalServers();
+	QMap<QString, int> add_srv_map;
+	QList<int> add_srvs;
+	QAxObject* getNewSrvObj(int srv_num);
 	QMap<Servers, SrvData*> srv_data_map;
 	bool monitor_connection_lost;
+	void addSrv(int srv);
 	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов

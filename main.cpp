@@ -86,8 +86,10 @@ int main(int argc, char *argv[])
 		ClientOptions options = ClientOptions(settings);
 		options.updateConfig(need_make_config);
 
+
 		LOGSMODEL::Instance().setOptions(&options);
 		ITCObject::Instance().setOptions(&options);
+
 
 		QString title = "Клиентское приложение. ";
 		QDir appDir(QCoreApplication::applicationDirPath());
@@ -127,6 +129,12 @@ int main(int argc, char *argv[])
 
 		if(vm.count("debug"))
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
+		
+		
+		/*MySrvChooseDialog mscd(&options);
+		mscd.exec();
+		mscd.saveChoosenServers();*/
+		
 
 		if(vm.count("help"))
 		{
