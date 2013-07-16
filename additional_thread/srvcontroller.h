@@ -13,34 +13,42 @@ class MySrvChooseDialog : public QDialog
 public:
 	MySrvChooseDialog(ClientOptions* options, QWidget* parent = 0) : QDialog(parent), op(options)
 	{
+		
+		setWindowFlags(Qt::SubWindow);
+		
 		QLabel* lab = new QLabel("Выберите конфигурацию:");
 		QVBoxLayout* v_lay = new QVBoxLayout(this);
 		v_lay->addWidget(lab);
 		QHBoxLayout* h_lay = new QHBoxLayout;
 		makeSrvGroupsBox();
 		makeSrvCheckButtons();
-		h_lay->addWidget(&srvGroupsBox);
-		h_lay->addWidget(&srvCheckButtonsBox);
+		accept_btn = new QPushButton("Подтвердить");
+		
+		h_lay->addWidget(srvGroupsBox);
+		h_lay->addWidget(srvCheckButtonsBox);
 		v_lay->addLayout(h_lay);
-		connect(&radio1, SIGNAL(clicked()), this, SLOT(changeGroup()));
-		connect(&radio2, SIGNAL(clicked()), this, SLOT(changeGroup()));
-		connect(&radio3, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		v_lay->addWidget(accept_btn, 0, Qt::AlignRight);
 
-		radio1.setChecked(true);
-		radio1.click();
+		connect(radio1, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(radio2, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(radio3, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
+
+		radio1->setChecked(true);
+		radio1->click();
 	}
 	void saveChoosenServers()
 	{
 		QString tmp = "";
 
 
-		if(checkBox1.isChecked())
+		if(checkBox1->isChecked())
 			tmp += ",1";
 
-		if(checkBox2.isChecked())
+		if(checkBox2->isChecked())
 			tmp += ",2";
 
-		if(checkBox3.isChecked())
+		if(checkBox3->isChecked())
 			tmp += ",3";
 		
 		if(tmp.left(1) == ",")
@@ -50,85 +58,119 @@ public:
 		
 		tmp = "";
 
-		if(checkBox4.isChecked())
+		if(checkBox4->isChecked())
 			tmp += ",MON";
 
-		if(checkBox5.isChecked())
-			tmp += ",МБК07";
+		if(checkBox5->isChecked())
+			tmp += ",MBK07";
 
 		if(tmp.left(1) == ",")
 			tmp.remove(0, 1);
 
 		op->set(ClientOptions::ADDITIONAL_SERVERS, tmp);
 	}
+	void startKit(QString kit)
+	{
+		QList<QRadioButton *> rbList = findChildren<QRadioButton *>();
+		if(!rbList.isEmpty())
+		{
+			auto itr = std::find_if(rbList.begin(), rbList.end(), [kit](QRadioButton * rb){return (rb->text() == kit);});
+			if(itr !=rbList.end())
+			{
+				if(kit == "Другой")
+				{
+					QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
+					foreach(QString str, btns_list)
+					{
+						int num = str.toInt();
+						if((num > 0) && (num < chb_list.count()))
+							chb_list.at(num)->setChecked(true);
+					}
+				}
+				(*itr)->click();
+			}
+		}
+	}
 private:
 	ClientOptions* op;
-	QRadioButton radio1;
-	QRadioButton radio2;
-	QRadioButton radio3;
-	QCheckBox checkBox1;
-	QCheckBox checkBox2;
-	QCheckBox checkBox3;
-	QCheckBox checkBox4;
-	QCheckBox checkBox5;
-	QGroupBox srvGroupsBox;
-	QGroupBox srvCheckButtonsBox;
+	QRadioButton* radio1;
+	QRadioButton* radio2;
+	QRadioButton* radio3;
+	QList<QCheckBox*> chb_list;
+	QCheckBox* checkBox1;
+	QCheckBox* checkBox2;
+	QCheckBox* checkBox3;
+	QCheckBox* checkBox4;
+	QCheckBox* checkBox5;
+	QGroupBox* srvGroupsBox;
+	QGroupBox* srvCheckButtonsBox;
+	QPushButton* accept_btn;
 	void makeSrvGroupsBox()
 	{
-		srvGroupsBox.setTitle("Комплекты:");
-		radio1.setText("БКУПИ");
-		radio2.setText("МЦА");
-		radio3.setText("Другой");
-
+		srvGroupsBox = new QGroupBox(this);
+		srvGroupsBox->setTitle("Комплекты МКПА:");
+		radio1 = new QRadioButton(this);
+		radio1->setText("БКУПИ");
+		radio2 = new QRadioButton(this);
+		radio2->setText("МЦА");
+		radio3 = new QRadioButton(this);
+		radio3->setText("Другой");
+		
 		QVBoxLayout *vbox = new QVBoxLayout;
-		vbox->addWidget(&radio1);
-		vbox->addWidget(&radio2);
-		vbox->addWidget(&radio3);
+		vbox->addWidget(radio1);
+		vbox->addWidget(radio2);
+		vbox->addWidget(radio3);
 		vbox->addStretch(1);
-		srvGroupsBox.setLayout(vbox);
+		srvGroupsBox->setLayout(vbox);
 	}
 	void makeSrvCheckButtons()
 	{
-		srvCheckButtonsBox.setTitle("Сервера:");
-		srvCheckButtonsBox.setFlat(true);
-		checkBox1.setText("Сервер №1");
-		checkBox2.setText("Сервер №2");
-		checkBox3.setText("Сервер №3");
-		checkBox4.setText("Монитор");
-		checkBox5.setText("РМ МБК07");
+		srvCheckButtonsBox = new QGroupBox(this);
+		srvCheckButtonsBox->setTitle("Сервера:");
+		srvCheckButtonsBox->setFlat(true);
+		checkBox1 = new QCheckBox(this);
+		checkBox1->setText("Сервер №1");
+		checkBox2 = new QCheckBox(this);
+		checkBox2->setText("Сервер №2");
+		checkBox3 = new QCheckBox(this);
+		checkBox3->setText("Сервер №3");
+		checkBox4 = new QCheckBox(this);
+		checkBox4->setText("Монитор");
+		checkBox5 = new QCheckBox(this);
+		checkBox5->setText("РМ МБК07");
 
 		QVBoxLayout *vbox = new QVBoxLayout;
-		vbox->addWidget(&checkBox1);
-		vbox->addWidget(&checkBox2);
-		vbox->addWidget(&checkBox3);
-		vbox->addWidget(&checkBox4);
-		vbox->addWidget(&checkBox5);
+		vbox->addWidget(checkBox1);
+		vbox->addWidget(checkBox2);
+		vbox->addWidget(checkBox3);
+		vbox->addWidget(checkBox4);
+		vbox->addWidget(checkBox5);
 		vbox->addStretch(1);
-		srvCheckButtonsBox.setLayout(vbox);
+		srvCheckButtonsBox->setLayout(vbox);
 	}
 public slots:
 	void changeGroup()
 	{
-		if(radio1.isChecked())
+		if(radio1->isChecked())
 		{
-			checkBox1.setChecked(true);
-			checkBox2.setChecked(true);
-			checkBox3.setChecked(false);
-			checkBox4.setChecked(true);
-			checkBox5.setChecked(true);
-			srvCheckButtonsBox.setEnabled(false);
+			checkBox1->setChecked(true);
+			checkBox2->setChecked(true);
+			checkBox3->setChecked(false);
+			checkBox4->setChecked(true);
+			checkBox5->setChecked(true);
+			srvCheckButtonsBox->setEnabled(false);
 		}
-		if(radio2.isChecked())
+		if(radio2->isChecked())
 		{
-			checkBox1.setChecked(true);
-			checkBox2.setChecked(true);
-			checkBox3.setChecked(true);
-			checkBox4.setChecked(true);
-			checkBox5.setChecked(true);
-			srvCheckButtonsBox.setEnabled(false);
+			checkBox1->setChecked(true);
+			checkBox2->setChecked(true);
+			checkBox3->setChecked(true);
+			checkBox4->setChecked(true);
+			checkBox5->setChecked(true);
+			srvCheckButtonsBox->setEnabled(false);
 		}
-		if(radio3.isChecked())
-			srvCheckButtonsBox.setEnabled(true);
+		if(radio3->isChecked())
+			srvCheckButtonsBox->setEnabled(true);
 	}
 };
 

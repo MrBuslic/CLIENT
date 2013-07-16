@@ -439,10 +439,10 @@ void slotObject::server_reconnect(ServerController::Servers srv_num)
 	ITCObject::Instance().connectSrv(srv_num);
 }
 
-void slotObject::connectToServers(QObject* srv)
+/*void slotObject::connectToServers(QObject* srv)
 {
 	Trace T("slotObject::connectToServers");
 	connect(srv, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
-}
+}*/
 
