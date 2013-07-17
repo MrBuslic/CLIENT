@@ -24,6 +24,7 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(ADDITIONAL_SERVERS, "main/add_servers");
 	names_map.insert(CURRENT_KIT, "main/cur_kit");
 	names_map.insert(ANOTHER_KIT_SERVS, "main/another_kit_srvs");
+	names_map.insert(SHOW_KITS, "main/show_kits");
 	
 
 	names_map.insert(CUR_IOK_PATH, "path/iok");
@@ -145,6 +146,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(ADDITIONAL_SERVERS, "MON,MBK07");
 		make(CURRENT_KIT, "МЦА");
 		make(ANOTHER_KIT_SERVS, "0,1,2,3,4");
+		make(SHOW_KITS, true);
 
 		make(LN_OK_WORD_WRAP, true);
 		make(LN_OK_SHOW_NAME, true);

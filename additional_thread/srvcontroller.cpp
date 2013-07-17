@@ -497,7 +497,7 @@ bool ServerController::connect_to_servers()
 			*/
 
 		////База Данных
-		if(!LOGSMODEL::Instance().isConsoleMode())
+		if(!LOGSMODEL::Instance().isConsoleMode() && srv_data_map.contains(SRV1))
 		{	
 			//Передача IP клиента серверу для репликации БД
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
@@ -509,7 +509,7 @@ bool ServerController::connect_to_servers()
 			connect(srv, SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
 		////МБК07
-		if(add_srvs.contains(MBK07))
+		if(add_srvs.contains(MBK07) && srv_data_map.contains(SRV1))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к РМ МБК07..."));//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу МБК07
 			if(!srv->dynamicCall("connect_mbk07()").toBool())

@@ -27,8 +27,12 @@ public:
 		h_lay->addWidget(srvGroupsBox);
 		h_lay->addWidget(srvCheckButtonsBox);
 		v_lay->addLayout(h_lay);
-		v_lay->addWidget(accept_btn, 0, Qt::AlignRight);
-
+		show_dial_cb = new QCheckBox(this);
+		show_dial_cb->setText("больше не выводить сообщение");
+		QHBoxLayout* h_lay2 = new QHBoxLayout;
+		h_lay2->addWidget(show_dial_cb, 0, Qt::AlignLeft);
+		h_lay2->addWidget(accept_btn, 0, Qt::AlignRight);
+		v_lay->addLayout(h_lay2);
 		connect(radio1, SIGNAL(clicked()), this, SLOT(changeGroup()));
 		connect(radio2, SIGNAL(clicked()), this, SLOT(changeGroup()));
 		connect(radio3, SIGNAL(clicked()), this, SLOT(changeGroup()));
@@ -39,6 +43,8 @@ public:
 	}
 	void saveChoosenServers()
 	{
+		op->set(ClientOptions::SHOW_KITS, !show_dial_cb->isChecked());
+
 		QString tmp = "";
 
 
@@ -104,6 +110,7 @@ private:
 	QCheckBox* checkBox5;
 	QGroupBox* srvGroupsBox;
 	QGroupBox* srvCheckButtonsBox;
+	QCheckBox* show_dial_cb;
 	QPushButton* accept_btn;
 	void makeSrvGroupsBox()
 	{
@@ -147,6 +154,8 @@ private:
 		vbox->addWidget(checkBox5);
 		vbox->addStretch(1);
 		srvCheckButtonsBox->setLayout(vbox);
+		connect(checkBox1, SLOT(clicked(bool)), checkBox5, SLOT(setChecked(bool)));
+		connect(checkBox1, SLOT(clicked(bool)), checkBox5, SLOT(setEnabled(bool)));
 	}
 public slots:
 	void changeGroup()

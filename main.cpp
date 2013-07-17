@@ -131,12 +131,13 @@ int main(int argc, char *argv[])
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
 		
 		
-		MySrvChooseDialog mscd(&options);
-		mscd.startKit("МЦА");
-		mscd.exec();
-		mscd.saveChoosenServers();
-		
-
+		if(options.get(ClientOptions::SHOW_KITS).toBool())
+		{
+			MySrvChooseDialog mscd(&options);
+			mscd.startKit("МЦА");
+			mscd.exec();
+			mscd.saveChoosenServers();
+		}
 		if(vm.count("help"))
 		{
 			std::cout << desc << std::endl;
