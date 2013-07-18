@@ -714,9 +714,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			T << "set engine" << std::endl;
 			aet.getEvaluator()->setEngine(&eng);
 			T << "direct eval file" << std::endl;
-			//ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->disconnectIbep();
 			ITCObject::Instance().directEvalFile(fileName, &eng);
-			//ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->connectIbep();
 			deb.detach();
 			aet.getEvaluator()->setEngine(NULL, false);
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));

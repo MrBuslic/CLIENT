@@ -255,8 +255,9 @@ public:
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
+	 *	\param with_check - флаг необходимости проверки подключения
 	 */
-	bool connect_srv(Servers srv_num);
+	bool connect_srv(Servers srv_num, bool with_check = true);
 	/**
 	 *	\brief Подключение к монитору
 	 */
@@ -298,8 +299,13 @@ public:
 	 */
 	void disconnect_servers();
 	void connectIbep();
-	void disconnectIbep();
 private:
+	void testSrvModules(Servers srv_num);
+	QVariantList getSrvModules(Servers srv_num);
+	void queryModulesStatusFromSrv(Servers srv_num);
+	void reconfigModulesToSrv(Servers srv_num);
+	void setDepModulesToSrv(Servers srv_num);
+	void connectSrvToAnother(Servers srv_num, QAxObject* srv);
 	void addMainServers();
 	void addAdditionalServers();
 	QMap<QString, int> add_srv_map;
@@ -338,7 +344,6 @@ private:
 signals:
 	void NPKError(int code, QString msg);
 public slots:
-	void stopWorking();
 	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера
