@@ -271,6 +271,8 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 	dev_names.insert(6, "14Р733");
 	dev_names.insert(7, "МБК07М");
 	dev_names.insert(9, "БУП-Е");
+	dev_names.insert(10, "БАО-В");
+	dev_names.insert(22, "БКИС");
 
 	connect(&updateTimer, SIGNAL(timeout()), this, SLOT(updateModel()));
 	updateTimer.setInterval(2000);

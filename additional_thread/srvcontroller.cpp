@@ -120,7 +120,10 @@ bool ServerController::connect_srv(Servers srv_num)
 		#endif
 		bool tmp = false;
 		signals_srv(cur_srv);
+		if(srv_num == SRV3)
+			connect(cur_srv, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
 		return IsSrvAlive(srv_num, cur_srv, con_str, tmp);
+
 	}
 	CATCH_EXCEPTION("ServerController::connect_srv()");
 	return false;
@@ -157,11 +160,15 @@ bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_s
 			break;
 
 		srv = reset_srv(srv_num);
-		srv->setControl(con_str);
+		//signals_srv(srv);
+		if(srv_num != SRV1)
+			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,	 SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
+		connect_srv(srv_num);
 		is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
 	}
 	if(is_alive)
 		ask_code = QDialog::Accepted;
+
 	//////////////////////////////////////////////////////////////////
 	return is_alive;
 }
@@ -224,7 +231,6 @@ void ServerController::signals_srv(QAxObject* srvObj)
 	{
 		Trace T("ServerController::signals_srv");
 		connect(srvObj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-		connect(srvObj, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this,			  SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		connect(srvObj, SIGNAL(NPKError(int, QString)),					  this,			  SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
 		instruments::makeConnectsToServer(srvObj, &ITCObject::Instance());
 	}
@@ -400,6 +406,7 @@ bool ServerController::connect_to_servers()
 				connectIbep();
 				//connect(srv3, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
 				srv_data_map[SRV3]->generateDocs();
+				connect(srv3, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
 			}
 
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
@@ -573,4 +580,25 @@ void ServerController::connectIbep()
 void ServerController::disconnectIbep()
 {
 	disconnect(srv_data_map[SRV3]->getObj().get(), SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
+}
+
+void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
+{
+	int res = 1;
+	Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
+	QString time;
+	mon->timeStamp(time);
+	QString show_values = instruments::variantListToString(args);
+	T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
+	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере1").arg(time).arg(name).arg(show_values));
+	auto tmp_arr = XMLReader::Instance().getCommands();
+	auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+	if(itr !=tmp_arr.end())
+		res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+
+	T << "finish call" << std::endl;
+	mon->timeStamp(time);
+	T << "time stamp" << time.toStdString() << std::endl;
+	instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+	srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
 }

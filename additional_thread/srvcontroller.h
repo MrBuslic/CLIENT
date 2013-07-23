@@ -173,6 +173,7 @@ public slots:
 	 *	\param res - результат выполнения
 	 */
 	void RemoteCallsrv2(QString name, QVariantList args, int& res);
+	void RemoteCallFromSrv3(QString name, QVariantList args);
 };
 
 #endif
