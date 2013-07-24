@@ -182,6 +182,7 @@ public:
 		directives_path_dial = new MyPathEditor("Директивы", MyPathEditor::FILE_PATH);
 		directives_path_dial->setFilesFilter("*.xml");
 		load_rom_btn = new ROMCBKLoader(QString("\\\\%1\\rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
+		change_kit_btn = new QPushButton("Выбор текущего комплекта");
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
@@ -190,8 +191,10 @@ public:
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
+		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
+		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
 		load();
 	}
 	 /**
@@ -239,6 +242,7 @@ private:
 	MyPathEditor* dv_path_dial;
 	///Кнопка записи образа СПО ЦБК
 	ROMCBKLoader* load_rom_btn;
+	QPushButton* change_kit_btn;
 };
 
 /**
@@ -679,4 +683,30 @@ void OptionsPage::openLogFile()
 	fdw->setAttribute(Qt::WA_DeleteOnClose, true);
 	fdw->show();
 
+}
+void OptionsPage::showCurrentKit()
+{
+		MySrvChooseDialog mscd(op);
+		mscd.startKit((op->get(ClientOptions::CURRENT_KIT).toString()));
+		if(QDialog::Accepted == mscd.exec())
+		{
+			mscd.saveChoosenServers();
+			if(QMessageBox::Ok == QMessageBox::information(0, "Применение настроек", "Для смены комплекта требуется перегрузка программы", QMessageBox::Ok, QMessageBox::Cancel))
+			{
+				QString f_name = QCoreApplication::applicationDirPath()+"/reboot_client.bat";
+				if(!QFile::exists(f_name))
+				{
+					QFile file(f_name);
+					if(file.open(QIODevice::WriteOnly|QIODevice::Text))
+					{
+						QString str("taskkill /F /IM \"client.exe\"\n");
+						str += "taskkill /F /IM \"mongod.exe\"\n";
+						str += QString("C:\\Windows\\System32\\runas.exe /savecred /user:%COMPUTERNAME%\\mkpa \"%1\"").arg(QCoreApplication::applicationFilePath());
+						file.write(str.toLocal8Bit().data());
+					}
+					file.close();
+				}
+				std::system(f_name.toLocal8Bit().data());
+			}
+		}
 }

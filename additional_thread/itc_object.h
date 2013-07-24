@@ -124,7 +124,7 @@ public:
 	 *	\brief Подключение сигналов к серверу
 	 *	\param srv - сервер
 	 */
-	void connectToServers(QObject* srv);
+	//void connectToServers(QObject* srv);
 public slots:
 	/**
 	 *	\brief Обработка запроса на переподключение устройства

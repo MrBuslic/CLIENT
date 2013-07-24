@@ -732,7 +732,17 @@ QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine *eng)
 	{
 		Trace T("Evaluator::printText");
 		T << "create msg " << std::endl;
-		QString msg = ctx->argument(0).isDate() ? ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]")) : instruments::QVariantToString(ctx->argument(0).toVariant(), true);
+		if(ctx->argumentCount() == 0)
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫВЕСТИ: незадано выводимое значение.");
+			return 1;
+		} 
+		QScriptValue val = ctx->argument(0);
+		QString msg = "";
+		if(val.isDate())
+			msg = ctx->argument(0).toString().remove(QRegExp("\\s[(].*[)]"));
+		else
+			msg = (val.isString()) ? val.toString() : instruments::QVariantToString(ctx->argument(0).toVariant(), true);
 		T << "add to protocol " << std::endl;
 		LOGSMODEL::Instance().addProtocol(msg);
 	}

@@ -113,15 +113,19 @@ void ConfigDialog::initTest()
 {
 	try
 	{
+		QWidget widg;
+		instruments::showWaitMsg(&widg, "Запрос списка устройств...");
+		QCoreApplication::processEvents();
 		Trace T("ConfigDialog::initTest");
 		if(block_testing)
 		{
-			QMessageBox::critical(0, "Ошибка тестирования устройтсв", "Тестирование устройств во время исполнения заперещено");
+			QMessageBox::critical(0, "Ошибка тестирования устройтсв", "Тестирование устройств во время исполнения запрещено");
 			return;
 		}
 		ITCObject::Instance().updateModuleList();
 		init_dialog iniDlg;
 		iniDlg.hideInitBtn();
+		widg.close();
 		iniDlg.exec();
 		
 		while(!MKPASTATE::Instance().isTested())
