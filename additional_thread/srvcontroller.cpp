@@ -212,7 +212,9 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				}
 				break;
 				case SRV3:
+				{
 					connect(cur_srv, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
+				}
 			};
 		}
 		bool tmp = false;
@@ -224,11 +226,15 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 
 void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 {
-
-	if(srv_num == SRV1)
-		connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
-	else
-		connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
+	switch(srv_num)
+	{
+		case SRV1 :
+			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
+		case SRV2 :
+			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
+		case SRV3 :
+			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
+	}
 }
 
 bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new)
@@ -710,18 +716,18 @@ void ServerController::disconnect_servers()
 	CATCH_EXCEPTION("ServerController::disconnect_servers()");
 }
 
-void ServerController::RemoteCallFromSrv3(QString name, QVariantList& args, int& res)
+void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
 {
 	try
 	{
-		/*Trace T(QString("ServerController::RemoteCallFromSrv3 name %2 args %3").arg(name).arg(instruments::variantListToString(args)).toStdString());
+		Trace T(QString("ServerController::RemoteCallFromSrv3 name %2 args %3").arg(name).arg(instruments::variantListToString(args)).toStdString());
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
-		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
+		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << std::endl;
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере 1").arg(time).arg(name).arg(show_values));
 		auto tmp_arr = XMLReader::Instance().getCommands();
-		
+		int res = 1;
 		if(srv_data_map.contains(SRV1))
 		{
 			if(srv_data_map[SRV1]->containsDirective(name, false))
@@ -743,7 +749,8 @@ void ServerController::RemoteCallFromSrv3(QString name, QVariantList& args, int&
 		mon->timeStamp(time);
 		T << "time stamp" << time.toStdString() << std::endl;
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
-		srv_data_map[SRV3]->setRes(res);*/
+		srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
+
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
 }
