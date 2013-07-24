@@ -448,8 +448,12 @@ bool ServerController::connect_to_servers()
 		Trace T("ServerController::connect_to_servers");
 		ask_code=-1;
 
-		if(add_srvs.contains(MON) && !connect_mon())
-			return false;
+		if(add_srvs.contains(MON))
+		{
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к монитору..."));
+			if(!connect_mon())
+				return false;
+		}
 
 		bool ok = true;
 		LOGSMODEL::Instance().statusChangeToFile(getTimeMark(ok));
