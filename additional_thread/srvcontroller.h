@@ -38,10 +38,10 @@ public:
 	{
 		return addr;
 	}
-	void setObj(std::shared_ptr<QAxObject> _obj)
+	void setObj(QAxObject* _obj)
 	{
 		obj.reset();
-		obj = _obj;
+		obj = std::shared_ptr<QAxObject>(_obj);
 	}
 private:
 	std::shared_ptr<QAxObject> obj;

@@ -40,6 +40,7 @@ public:
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
 
+		cur_rb = radio1;
 		radio1->setChecked(true);
 		radio1->click();
 	}
@@ -75,6 +76,8 @@ public:
 		if(tmp.left(1) == ",")
 			tmp.remove(0, 1);
 
+		QString text = cur_rb->text();
+		op->set(ClientOptions::CURRENT_KIT, cur_rb->text());
 		op->set(ClientOptions::ADDITIONAL_SERVERS, tmp);
 	}
 	void startKit(QString kit)
@@ -97,10 +100,12 @@ public:
 					}
 				}
 				(*itr)->click();
+				cur_rb = (*itr);
 			}
 		}
 	}
 private:
+	QRadioButton* cur_rb;
 	ClientOptions* op;
 	QRadioButton* radio1;
 	QRadioButton* radio2;
@@ -172,6 +177,7 @@ public slots:
 			checkBox4->setChecked(true);
 			checkBox5->setChecked(true);
 			srvCheckButtonsBox->setEnabled(false);
+			cur_rb = radio1;
 		}
 		if(radio2->isChecked())
 		{
@@ -181,9 +187,13 @@ public slots:
 			checkBox4->setChecked(true);
 			checkBox5->setChecked(true);
 			srvCheckButtonsBox->setEnabled(false);
+			cur_rb = radio2;
 		}
 		if(radio3->isChecked())
+		{
 			srvCheckButtonsBox->setEnabled(true);
+			cur_rb = radio3;
+		}
 	}
 };
 

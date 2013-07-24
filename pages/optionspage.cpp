@@ -701,7 +701,7 @@ void OptionsPage::showCurrentKit()
 					{
 						QString str("taskkill /F /IM \"client.exe\"\n");
 						str += "taskkill /F /IM \"mongod.exe\"\n";
-						str += QString("C:\Windows\System32\runas.exe /savecred /user:%COMPUTERNAME%\mkpa \"%1\"").arg(QCoreApplication::applicationFilePath());
+						str += QString("C:\\Windows\\System32\\runas.exe /savecred /user:%COMPUTERNAME%\\mkpa \"%1\"").arg(QCoreApplication::applicationFilePath());
 						file.write(str.toLocal8Bit().data());
 					}
 					file.close();

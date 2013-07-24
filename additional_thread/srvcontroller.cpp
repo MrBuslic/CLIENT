@@ -187,8 +187,9 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 		QString con_str = srv_data_map[srv_num]->getAddr();
 		QAxObject* cur_srv = reset_srv(srv_num);
 		
+		bool test = false;
 		#ifdef FAST_CONNECT_SERVER
-			cur_srv->setControl(con_str);
+			test = cur_srv->setControl(con_str);
 		#else
 		if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
 				cur_srv->setControl(con_str);
@@ -230,10 +231,13 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 	{
 		case SRV1 :
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
+		break;
 		case SRV2 :
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
+		break;
 		case SRV3 :
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
+		break;
 	}
 }
 
@@ -267,8 +271,11 @@ bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_s
 
 		if(ask_code == QDialog::Accepted)
 		{
-			connect_srv(srv_num, false);
-			is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
+			if(connect_srv(srv_num, false))
+			{
+				srv = srv_data_map[srv_num]->getObj().get();
+				is_alive = !srv->dynamicCall("is_alive()", QVariant()).isNull();
+			}
 		}
 		else//Прекратить работу или продолжить без подключения к серверу
 		{
@@ -359,8 +366,8 @@ QAxObject* ServerController::reset_srv(Servers srv_num)
 		Trace T(QString("ServerController::reset_srv srv_num %1").arg(srv_num).toStdString());
 		QAxObject* ret_srv = getNewSrvObj(srv_num);
 		SrvData* tmp = srv_data_map[srv_num];
-		std::shared_ptr<QAxObject> obj = tmp->getObj();
-		tmp->setObj(std::shared_ptr<QAxObject>(ret_srv));
+		//std::shared_ptr<QAxObject> obj = tmp->getObj();
+		tmp->setObj(ret_srv);
 		return ret_srv;
 	}
 	CATCH_EXCEPTION("ServerController::reset_srv()");

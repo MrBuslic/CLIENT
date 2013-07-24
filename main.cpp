@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
 		if(options.get(ClientOptions::SHOW_KITS).toBool())
 		{
 			MySrvChooseDialog mscd(&options);
-			mscd.startKit("МЦА");
+			mscd.startKit(options.get(ClientOptions::CURRENT_KIT).toString());
 			mscd.exec();
 			mscd.saveChoosenServers();
 		}
