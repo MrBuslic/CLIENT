@@ -18,6 +18,8 @@ void ServerController::addMainServers()
 {
 	QList<int> ret_list;
 	QString tmp_str = op->get(ClientOptions::MAIN_SERVERS).toString();
+	if(tmp_str.isEmpty())
+		return;
 	QStringList tmp_srv_list = tmp_str.split(",");
 	foreach(QString srv_num, tmp_srv_list)
 	{
@@ -191,7 +193,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 		if (!ITCObject::Instance().readServerConnectParam(srv_num).isEmpty() || cur_srv->dynamicCall("is_alive()", QVariant()).isNull())
 				cur_srv->setControl(con_str);
 		#endif
-		bool tmp = false;
+		
 		signals_srv(cur_srv);
 		connectSrvToAnother(srv_num, cur_srv);
 		if(!cur_srv->isNull())
@@ -201,14 +203,19 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			{
 				case SRV1:
 				case SRV2:
+				{
 					if(add_srvs.contains(MON) && !cur_srv->dynamicCall("connect_to_monitor()").toBool())
-						qApp->quit();
+					{
+						ask_code = 0;
+						return false;
+					}
+				}
 				break;
 				case SRV3:
 					connect(cur_srv, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
 			};
 		}
-
+		bool tmp = false;
 		return with_check ? IsSrvAlive(srv_num, cur_srv, con_str, tmp) : true;
 	}
 	CATCH_EXCEPTION("ServerController::connect_srv()");
@@ -449,7 +456,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		QAxObject *srv = NULL, *srv2 = NULL, *srv3 = NULL;
+		QAxObject *srv = NULL, *srv2 = NULL;
 
 		////Сервер №1
 		if(srv_data_map.contains(SRV1))
@@ -697,4 +704,42 @@ void ServerController::disconnect_servers()
 		}
 	}
 	CATCH_EXCEPTION("ServerController::disconnect_servers()");
+}
+
+void ServerController::RemoteCallFromSrv3(QString name, QVariantList& args, int& res)
+{
+	try
+	{
+		/*Trace T(QString("ServerController::RemoteCallFromSrv3 name %2 args %3").arg(name).arg(instruments::variantListToString(args)).toStdString());
+		QString time;
+		mon->timeStamp(time);
+		QString show_values = instruments::variantListToString(args);
+		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере 1").arg(time).arg(name).arg(show_values));
+		auto tmp_arr = XMLReader::Instance().getCommands();
+		
+		if(srv_data_map.contains(SRV1))
+		{
+			if(srv_data_map[SRV1]->containsDirective(name, false))
+			{
+				auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+				if(itr != tmp_arr.end())
+					res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+			}
+			else
+			{
+				res = 1;
+				LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
+			}
+		}
+		else
+			LOGSMODEL::Instance().addProtocol("Ошибка: сервер №1 не выбран в текущей конфигурации");
+
+		T << "finish call" << std::endl;
+		mon->timeStamp(time);
+		T << "time stamp" << time.toStdString() << std::endl;
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+		srv_data_map[SRV3]->setRes(res);*/
+	}
+	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
 }

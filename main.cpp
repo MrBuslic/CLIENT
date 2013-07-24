@@ -12,6 +12,7 @@
 #include "client_options.h"
 #include "../MKPA_state.h"
 #include <fstream>
+#include "pages/optionspage.h"
 //#include "translator/translatorLib.h"
 
 class SingleAppChecker
