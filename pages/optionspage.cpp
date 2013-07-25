@@ -3,6 +3,199 @@
 #include "../MKPA_state.h"
 #include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
+MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options)
+{
+		setWindowFlags(Qt::SubWindow);
+		
+		QLabel* lab = new QLabel("Выберите конфигурацию:");
+		QVBoxLayout* v_lay = new QVBoxLayout(this);
+		v_lay->addWidget(lab);
+		QHBoxLayout* h_lay = new QHBoxLayout;
+		makeSrvGroupsBox();
+		makeSrvCheckButtons();
+		accept_btn = new QPushButton("Подтвердить");
+		reject_btn = new QPushButton("Отмена");
+		
+		h_lay->addWidget(srvGroupsBox);
+		h_lay->addWidget(srvCheckButtonsBox);
+		v_lay->addLayout(h_lay);
+		show_dial_cb = new QCheckBox(this);
+		show_dial_cb->setText("больше не выводить сообщение");
+		QHBoxLayout* h_lay2 = new QHBoxLayout;
+		v_lay->addWidget(show_dial_cb, 0, Qt::AlignLeft);
+		h_lay2->addWidget(reject_btn, 0, Qt::AlignLeft);
+		h_lay2->addWidget(accept_btn, 0, Qt::AlignRight);
+		v_lay->addLayout(h_lay2);
+		connect(radio1, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(radio2, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(radio3, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(radio4, SIGNAL(clicked()), this, SLOT(changeGroup()));
+		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
+		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
+
+		cur_rb = radio1;
+		radio1->setChecked(true);
+		radio1->click();
+}
+
+void MySrvChooseDialog::saveChoosenServers()
+{
+	op->set(ClientOptions::SHOW_KITS, !show_dial_cb->isChecked());
+
+	QString tmp = "";
+
+
+	if(checkBox1->isChecked())
+		tmp += ",1";
+
+	if(checkBox2->isChecked())
+		tmp += ",2";
+
+	if(checkBox3->isChecked())
+		tmp += ",3";
+
+	if(checkBox6->isChecked())
+		tmp += ",4";
+		
+	if(tmp.left(1) == ",")
+		tmp.remove(0, 1);
+
+	op->set(ClientOptions::MAIN_SERVERS, tmp);
+		
+	tmp = "";
+
+	if(checkBox4->isChecked())
+		tmp += ",MON";
+
+	if(checkBox5->isChecked())
+		tmp += ",MBK07";
+
+	if(tmp.left(1) == ",")
+		tmp.remove(0, 1);
+
+	QString text = cur_rb->text();
+	op->set(ClientOptions::CURRENT_KIT, cur_rb->text());
+	op->set(ClientOptions::ADDITIONAL_SERVERS, tmp);
+}
+
+void MySrvChooseDialog::startKit(QString kit)
+{
+	show_dial_cb->setChecked(false);
+	QList<QRadioButton *> rbList = findChildren<QRadioButton *>();
+	if(!rbList.isEmpty())
+	{
+		auto itr = std::find_if(rbList.begin(), rbList.end(), [kit](QRadioButton * rb){return (rb->text() == kit);});
+		if(itr !=rbList.end())
+		{
+			if(kit == "Другой")
+			{
+				QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
+				foreach(QString str, btns_list)
+				{
+					int num = str.toInt();
+					if((num > 0) && (num < chb_list.count()))
+						chb_list.at(num)->setChecked(true);
+				}
+			}
+			(*itr)->click();
+			cur_rb = (*itr);
+		}
+	}
+}
+
+void MySrvChooseDialog::makeSrvGroupsBox()
+{
+	srvGroupsBox = new QGroupBox(this);
+	srvGroupsBox->setTitle("Комплекты МКПА:");
+	radio1 = new QRadioButton(this);
+	radio1->setText("БКУПИ");
+	radio2 = new QRadioButton(this);
+	radio2->setText("МЦА");
+	radio3 = new QRadioButton(this);
+	radio3->setText("Другой");
+	radio4 = new QRadioButton(this);
+	radio4->setText("БТО");
+		
+	QVBoxLayout *vbox = new QVBoxLayout;
+	vbox->addWidget(radio1);
+	vbox->addWidget(radio2);
+	vbox->addWidget(radio4);
+	vbox->addWidget(radio3);
+	vbox->addStretch(1);
+	srvGroupsBox->setLayout(vbox);
+}
+
+void MySrvChooseDialog::makeSrvCheckButtons()
+{
+	srvCheckButtonsBox = new QGroupBox(this);
+	srvCheckButtonsBox->setTitle("Сервера:");
+	srvCheckButtonsBox->setFlat(true);
+	checkBox1 = new QCheckBox(this);
+	checkBox1->setText("Сервер №1");
+	checkBox2 = new QCheckBox(this);
+	checkBox2->setText("Сервер №2");
+	checkBox3 = new QCheckBox(this);
+	checkBox3->setText("Сервер №3");
+	checkBox4 = new QCheckBox(this);
+	checkBox4->setText("Монитор");
+	checkBox5 = new QCheckBox(this);
+	checkBox5->setText("РМ МБК07");
+	checkBox6 = new QCheckBox(this);
+	checkBox6->setText("Сервер БТО");
+
+	QVBoxLayout *vbox = new QVBoxLayout;
+	vbox->addWidget(checkBox1);
+	vbox->addWidget(checkBox2);
+	vbox->addWidget(checkBox3);
+	vbox->addWidget(checkBox6);
+	vbox->addWidget(checkBox4);
+	vbox->addWidget(checkBox5);
+	vbox->addStretch(1);
+	srvCheckButtonsBox->setLayout(vbox);
+	connect(checkBox1, SLOT(clicked(bool)), checkBox5, SLOT(setChecked(bool)));
+}
+
+void MySrvChooseDialog::changeGroup()
+{
+	if(radio1->isChecked())
+	{
+		checkBox1->setChecked(true);
+		checkBox2->setChecked(true);
+		checkBox3->setChecked(false);
+		checkBox4->setChecked(true);
+		checkBox5->setChecked(true);
+		checkBox6->setChecked(false);
+		srvCheckButtonsBox->setEnabled(false);
+		cur_rb = radio1;
+	}
+	if(radio2->isChecked())
+	{
+		checkBox1->setChecked(true);
+		checkBox2->setChecked(true);
+		checkBox3->setChecked(true);
+		checkBox4->setChecked(true);
+		checkBox5->setChecked(true);
+		checkBox6->setChecked(false);
+		srvCheckButtonsBox->setEnabled(false);
+		cur_rb = radio2;
+	}
+	if(radio3->isChecked())
+	{
+		srvCheckButtonsBox->setEnabled(true);
+		cur_rb = radio3;
+	}
+	if(radio4->isChecked())
+	{
+		checkBox1->setChecked(true);
+		checkBox2->setChecked(false);
+		checkBox3->setChecked(false);
+		checkBox4->setChecked(false);
+		checkBox5->setChecked(false);
+		checkBox6->setChecked(true);
+		srvCheckButtonsBox->setEnabled(false);
+		cur_rb = radio4;
+	}
+}
 
 ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent) : QPushButton(parent), path(out_path), op(options)
 {

@@ -54,6 +54,8 @@ QAxObject* ServerController::getNewSrvObj(int srv_num)
 		break;
 		case SRV3:
 			ret_srv = static_cast<QAxObject*>(new comapp3Lib::MApplication);
+		case SRV4:
+			ret_srv = static_cast<QAxObject*>(new bto_srv::MApplication);
 		break;
 	};
 	return ret_srv;
@@ -67,6 +69,7 @@ void ServerController::addSrv(int srv_num)
 		case SRV1 :	con_str = "{b50a71db-c4a7-4551-8d14-49983566afee}"; break;
 		case SRV2 :	con_str = "{3158df8d-954e-407f-a6ab-ae135f387102}"; break;
 		case SRV3 :	con_str = "{91451CB3-370D-4F9E-A559-F76D67A6B990}"; break;
+		case SRV4 :	con_str = "{f9a1dba0-c063-40ea-ad42-b106cb450d57}"; break;
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
@@ -501,6 +504,13 @@ bool ServerController::connect_to_servers()
 			ask_code = -1;
 			connect_srv(SRV3);
 		}
+		////Сервер №4(БТО)
+		if(ask_code != 2 && srv_data_map.contains(SRV4))
+		{
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу БТО..."));
+			ask_code = -1;
+			connect_srv(SRV4);
+		}
 		/* 
 			* Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 			* Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
@@ -567,6 +577,7 @@ void ServerController::test_modules()
 		Trace T("ServerController::test_modules");
 		testSrvModules(SRV1);
 		testSrvModules(SRV2);
+		testSrvModules(SRV4);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
 }
@@ -623,6 +634,7 @@ void ServerController::reconfig_modules()
 		Trace T("ServerController::reconfig_modules");
 		reconfigModulesToSrv(SRV1);
 		reconfigModulesToSrv(SRV2);
+		reconfigModulesToSrv(SRV4);
 	}
 	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
@@ -652,6 +664,7 @@ void ServerController::query_modules_status()
 		Trace T("ServerController::query_modules_status");
 		queryModulesStatusFromSrv(SRV1);
 		queryModulesStatusFromSrv(SRV2);
+		queryModulesStatusFromSrv(SRV4);
 	}
 	CATCH_EXCEPTION("ServerController::query_modules_status()");
 }
@@ -679,8 +692,11 @@ void ServerController::update_modules_list()
 		Trace T("ServerController::update_modules_list");
 		QVariantList first_list = getSrvModules(SRV1);
 		QVariantList second_list = getSrvModules(SRV2);
+		QVariantList third_list = getSrvModules(SRV4);
 		if(!second_list.isEmpty())
 			mergeModulesList(first_list, second_list);
+		if(!third_list.isEmpty())
+			mergeModulesList(first_list, third_list);
 		ITCObject::Instance().setModules(first_list);
 		SetEvent(ITCObject::Instance().updateModules);
 	}

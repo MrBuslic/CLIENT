@@ -136,7 +136,8 @@ int main(int argc, char *argv[])
 		{
 			MySrvChooseDialog mscd(&options);
 			mscd.startKit(options.get(ClientOptions::CURRENT_KIT).toString());
-			mscd.exec();
+			if(mscd.exec() == QDialog::Rejected)
+				return 0;
 			mscd.saveChoosenServers();
 		}
 		if(vm.count("help"))
