@@ -540,8 +540,7 @@ bool ServerController::connect_to_servers()
 		if(add_srvs.contains(MBK07) && srv_data_map.contains(SRV1))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к РМ МБК07..."));//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу МБК07
-			if(!srv->dynamicCall("connect_mbk07()").toBool())
-				return false;
+			srv->dynamicCall("connect_mbk07()").toBool();
 		}
 
 		if(srv_data_map.contains(SRV2))
