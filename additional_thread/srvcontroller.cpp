@@ -488,7 +488,7 @@ bool ServerController::connect_to_servers()
 			return false;
 
 		////Сервер №2
-		if(ask_code != 2 && srv_data_map.contains(SRV2))
+		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV2))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №2..."));
 			ask_code = -1;
@@ -498,14 +498,14 @@ bool ServerController::connect_to_servers()
 			return false;
 
 		////Сервер №3
-		if(ask_code != 2 && srv_data_map.contains(SRV3))
+		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV3))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №3..."));
 			ask_code = -1;
 			connect_srv(SRV3);
 		}
 		////Сервер №4(БТО)
-		if(ask_code != 2 && srv_data_map.contains(SRV4))
+		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV4))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу БТО..."));
 			ask_code = -1;
