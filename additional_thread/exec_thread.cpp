@@ -61,8 +61,6 @@ void AutoExecThread::run()
 {
 	try
 	{
-		//Trace T("AutoExecThread::run");
-		// T << "Start " << std::endl;
 		::CoInitialize(0);
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
@@ -70,8 +68,6 @@ void AutoExecThread::run()
 		while(execute)
 		{
 			
-			/*WaitForSingleObject(ITCObject::Instance().autoThreadExec, INFINITE);
-			ResetEvent(ITCObject::Instance().autoThreadExec);*/
 			/*Переключение режимов работы: 
 			 * 1) Ожидание сигналов от сервера
 			 * 2) Подключение к серверу
@@ -81,7 +77,6 @@ void AutoExecThread::run()
 			 * 6) Запуск повторного тестирования оборудования из панели управления + запрет на любые действия до окончания 
 			 * 7) Нормальный - исполнение директивы
 			 */
-			// T << "event loop" << std::endl;
 			do
 			{
 				Sleep(event_loop_time_delay);
@@ -91,7 +86,6 @@ void AutoExecThread::run()
 			if(exec_queue.isEmpty())//Если вышел из ожидания  сигналов и очередь пуста значит требуется завершить поток
 				break;
 
-			// T << "out event loop" << std::endl;
 			mutex.lock();
 			exe_mode mode = exec_queue.takeFirst();
 			mutex.unlock();
@@ -101,77 +95,34 @@ void AutoExecThread::run()
 				//Основной режим исполнения
 				case NORMAL :
 				{
-					// T << "normal" << std::endl;
 					atev->evaluate();	
 					ITCObject::Instance().setGuiFlag(false);
-					// T << "out normal" << std::endl;
 				}
 				break;
 				//Дополнительные режимы
-				case CONNECT_SERVER :	 	
-				{
-					// T << "connect server" << std::endl;
-					execute = atev->srv_controller->connect_to_servers(); 
-					// T << "out connect server" << std::endl;
-				}
-				break;
-				case TEST_MODULES :		   
-				{
-					// T << "test modules" << std::endl;
-					atev->srv_controller->test_modules();			  
-					// T << "out test modules" << std::endl;
-				}
-				break;
-				case SET_DEP_MODULES :	   
-				{
-					// T << "set dep modules" << std::endl;
-					atev->srv_controller->set_dep_modules();
-					// T << "out set dep modules" << std::endl;
-				}
-				break;
-				case RECONFIG_MODULES :	   
-				{
-					// T << "reconfig modules" << std::endl;
-					atev->srv_controller->reconfig_modules();
-					// T << "out reconfig modules" << std::endl;
-				}
-				break;
-				case QUERY_MODULES_STATUS : 
-				{
-					// T << "query modules status" << std::endl;
-					atev->srv_controller->query_modules_status();
-					// T << "out query modules status" << std::endl;
-				}
-				break;
-				case UPDATE_MODULES_LIST :  
-				{
-					// T << "update module list" << std::endl;
-					atev->srv_controller->update_modules_list();
-					// T << "out module list" << std::endl;
-				}
-				break;
+				case CONNECT_SERVER : execute = atev->srv_controller->connect_to_servers(); break;
+				case TEST_MODULES :	atev->srv_controller->test_modules(); break;
+				case SET_DEP_MODULES : atev->srv_controller->set_dep_modules(); break;
+				case RECONFIG_MODULES :	atev->srv_controller->reconfig_modules(); break;
+				case QUERY_MODULES_STATUS : atev->srv_controller->query_modules_status(); break;
+				case UPDATE_MODULES_LIST :  atev->srv_controller->update_modules_list(); break;
 				case PROPERTY :
 				{
-					// T << "property" << std::endl;
 					if(last_ind_name.isEmpty())
 						ITCObject::Instance().writeRes(QVariant());
 					else
 					{
-						// T << "call property" << std::endl;
 						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, true);
 						
 						ITCObject::Instance().writeRes(obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant());
 						last_ind_name.clear();
 					}
-					// T << "out property" << std::endl;
 					ITCObject::Instance().setPropertyFlag(false);
 				}
 				case TIME_MARK :			
 				{
-					// T << "time_mark" << std::endl;
 					srv_time = atev->srv_controller->getTimeMark(execute);
 					ITCObject::Instance().setTimeFlag(false);
-					// T << "out time_mark" << std::endl;
 				}
 				break;
 				//Неизвестный режим
@@ -181,10 +132,7 @@ void AutoExecThread::run()
 					QMessageBox::critical(0, "Ошибка", "Неизвестный режим работы");
 				}
 			}//end switch
-			//Переходим на обработку сообщений
-			/*if(ev_flag)
-				startEventLoop();*/
-	
+
 		}//end while
 		emit finished();
 	}
