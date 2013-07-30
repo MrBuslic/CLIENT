@@ -6,6 +6,38 @@
 #include "../client_options.h"
 
 
+class MySrvChooseDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	MySrvChooseDialog(ClientOptions* options, QWidget* parent = 0);
+	void saveChoosenServers();
+	void startKit(QString kit);
+private:
+	QRadioButton* cur_rb;
+	ClientOptions* op;
+	QRadioButton* radio1;
+	QRadioButton* radio2;
+	QRadioButton* radio3;
+	QRadioButton* radio4;
+	QList<QCheckBox*> chb_list;
+	QCheckBox* checkBox1;
+	QCheckBox* checkBox2;
+	QCheckBox* checkBox3;
+	QCheckBox* checkBox4;
+	QCheckBox* checkBox5;
+	QCheckBox* checkBox6;
+	QGroupBox* srvGroupsBox;
+	QGroupBox* srvCheckButtonsBox;
+	QCheckBox* show_dial_cb;
+	QPushButton* accept_btn;
+	QPushButton* reject_btn;
+	void makeSrvGroupsBox();
+	void makeSrvCheckButtons();
+public slots:
+	void changeGroup();
+};
+
 /**
  *!\class MyOptions
  *	\brief Базовый класс страниц с настройками
@@ -164,6 +196,7 @@ public slots:
 	///Загрузка всех параметров из файла
 	void updateAllOptions();
 	void openLogFile();
+	void showCurrentKit();
 signals:
 	/**
 	*	\brief Сигнал об изменении быстрых клавиш

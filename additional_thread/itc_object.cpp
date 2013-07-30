@@ -212,6 +212,7 @@ void DataStructure::stopThreads()
 {	
 	Trace T("DataStructure::stopThreads");
 	a_th.stopThread();
+	user_ready = true;
 }
 
 void DataStructure::startThreads()
@@ -252,6 +253,7 @@ void DataStructure::directEvalFile(QString fileName, QScriptEngine* engine)
 	Trace T(QString("DataStructure::directEvalFile fileName %1").arg(fileName).toStdString());
 	filePath = fileName;
 	a_th.getEvaluator()->evaluateFile(fileName, engine, true);
+	setEvalParam(Evaluator::STOP_EVALUATE, false);
 }
 
 void DataStructure::waitUser(HANDLE hHandle)
@@ -284,7 +286,7 @@ void DataStructure::evalProgram(QString program)
 	writeExecStr(program);
 	a_th.addMode(AutoExecThread::NORMAL);
 
-	SetEvent(autoThreadExec);
+	//SetEvent(autoThreadExec);
 }
 
 void DataStructure::userReady()
@@ -437,10 +439,10 @@ void slotObject::server_reconnect(ServerController::Servers srv_num)
 	ITCObject::Instance().connectSrv(srv_num);
 }
 
-void slotObject::connectToServers(QObject* srv)
+/*void slotObject::connectToServers(QObject* srv)
 {
 	Trace T("slotObject::connectToServers");
 	connect(srv, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
-}
+}*/
 

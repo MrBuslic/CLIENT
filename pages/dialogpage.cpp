@@ -106,7 +106,10 @@ void DialogPage::executionCommand(const CCommand& command)
 			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
 		}
 		else
+		{
+			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 			ITCObject::Instance().evalProgram(program);
+		}
 	}
 	CATCH_EXCEPTION("DialogPage::executionCommand()");
 }

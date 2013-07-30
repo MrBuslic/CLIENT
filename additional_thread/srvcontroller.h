@@ -2,6 +2,7 @@
 #define SRVCONTROLLER_H
 #include <QtCore>
 #include <QTime>
+#include <QtGui>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
@@ -37,10 +38,10 @@ public:
 	{
 		return addr;
 	}
-	void setObj(std::shared_ptr<QAxObject> _obj)
+	void setObj(QAxObject* _obj)
 	{
 		obj.reset();
-		obj = _obj;
+		obj = std::shared_ptr<QAxObject>(_obj);
 	}
 private:
 	std::shared_ptr<QAxObject> obj;
@@ -66,8 +67,10 @@ public:
 	 */
 	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
-	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
-	enum Servers {SRV1 = 0, SRV2, SRV3};
+	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - МЕЦ сервер, SRV4 - БКОИ сервер
+	enum Servers {SRV1 = 0, SRV2, SRV3, SRV4};
+	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
+	enum AdditionalServers {MON = 10, MBK07};
 	/**
 	 *	\brief Выдает метку времени сервера
 	 *	\return Метку времени сервера
@@ -76,8 +79,9 @@ public:
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
+	 *	\param with_check - флаг необходимости проверки подключения
 	 */
-	bool connect_srv(Servers srv_num);
+	bool connect_srv(Servers srv_num, bool with_check = true);
 	/**
 	 *	\brief Подключение к монитору
 	 */
@@ -119,10 +123,21 @@ public:
 	 */
 	void disconnect_servers();
 	void connectIbep();
-	void disconnectIbep();
 private:
+	void testSrvModules(Servers srv_num);
+	QVariantList getSrvModules(Servers srv_num);
+	void queryModulesStatusFromSrv(Servers srv_num);
+	void reconfigModulesToSrv(Servers srv_num);
+	void setDepModulesToSrv(Servers srv_num);
+	void connectSrvToAnother(Servers srv_num, QAxObject* srv);
+	void addMainServers();
+	void addAdditionalServers();
+	QMap<QString, int> add_srv_map;
+	QList<int> add_srvs;
+	QAxObject* getNewSrvObj(int srv_num);
 	QMap<Servers, SrvData*> srv_data_map;
 	bool monitor_connection_lost;
+	void addSrv(int srv);
 	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов
@@ -142,22 +157,17 @@ private:
 	QString srv_time;
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
-	///Указатель на сервер
-	/*std::shared_ptr<comapp1Lib::MApplication> srv;
-	///Указатель на сервер 2
-	std::shared_ptr<comapp2Lib::MApplication> srv2;
-	///Указатель на сервер 3
-	std::shared_ptr<comapp3Lib::MApplication> srv3;*/
-	///Документация на сервер
-	/*QString srv_doc;
-	///Документация на сервер 2
-	QString srv2_doc;
-	///Документация на сервер 3
-	QString srv3_doc;*/
+	/**
+	 *	\brief Вызов функции(оператора) сервера
+	 *	\param name - имя функции(оператора)
+	 *	\param args - список аргументов
+	 *	\param res - результат выполнения
+	 *	\param srv_num - номер сервера
+	 */
+	void RemoteCallsrv(QString name, QVariantList args, int& res, Servers srv_num);
 signals:
 	void NPKError(int code, QString msg);
 public slots:
-	void stopWorking();
 	void keepClientAlive(int& _code);
 	/**
 	 *	\brief Вызов функции(оператора) первого сервера
@@ -165,7 +175,7 @@ public slots:
 	 *	\param args - список аргументов
 	 *	\param res - результат выполнения
 	 */
-	void RemoteCallsrv(QString name, QVariantList args, int& res);
+	void RemoteCallsrv1(QString name, QVariantList args, int& res);
 	/**
 	 *	\brief Вызов функции(оператора) второго сервера
 	 *	\param name - имя функции(оператора)

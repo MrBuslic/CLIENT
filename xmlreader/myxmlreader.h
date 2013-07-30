@@ -71,7 +71,7 @@ public:
 	*	\brief Возвращает таблицу соотвествия имен команд и их заголовков
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
-	QList<ComDataForEval> getCommands();
+	QList<ComDataForEval>& getCommands();
 	/**
 	*	\brief Проверка XML - файла на синтаксические ошибки
 	*	\param fileName - имя файла
