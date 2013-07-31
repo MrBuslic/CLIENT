@@ -54,6 +54,7 @@ QAxObject* ServerController::getNewSrvObj(int srv_num)
 		break;
 		case SRV3:
 			ret_srv = static_cast<QAxObject*>(new comapp3Lib::MApplication);
+		break;
 		case SRV4:
 			ret_srv = static_cast<QAxObject*>(new bto_srv::MApplication);
 		break;
@@ -504,6 +505,8 @@ bool ServerController::connect_to_servers()
 			ask_code = -1;
 			connect_srv(SRV3);
 		}
+		if(ask_code == QDialog::Rejected)
+			return false;
 		////Сервер №4(БТО)
 		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV4))
 		{
@@ -511,6 +514,8 @@ bool ServerController::connect_to_servers()
 			ask_code = -1;
 			connect_srv(SRV4);
 		}
+		if(ask_code == QDialog::Rejected)
+			return false;
 		/* 
 			* Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 			* Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject

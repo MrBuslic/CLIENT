@@ -31,13 +31,13 @@ void MonitorLogsThread::run()
 
 void MonitorLogsThread::stopThread()
 {
-	Trace T("MonitorLogsThread::stopThread");
+	//Trace T("MonitorLogsThread::stopThread");
 	th_running = false;
 }
 
 void MonitorLogsThread::addLogsList(QVariantList log_list)
 {
-	Trace T("MonitorLogsThread::addLogsList");
+	//Trace T("MonitorLogsThread::addLogsList");
 	mutex.lock();
 	logs.push_back(log_list);
 	mutex.unlock();
@@ -55,7 +55,7 @@ void LogListModel::setFileName(QString name)
 {
 	try
 	{
-		Trace T(QString("LogListModel::setFileName name %1").arg(name).toStdString());
+		//Trace T(QString("LogListModel::setFileName name %1").arg(name).toStdString());
 		if(file.isOpen())
 			file.close();
 
@@ -67,7 +67,7 @@ void LogListModel::setFileName(QString name)
 
 QString LogListModel::getFileName()
 {
-	Trace T("LogListModel::getFileName");
+	//Trace T("LogListModel::getFileName");
 	return QFileInfo(file).fileName();
 }
 
@@ -75,7 +75,7 @@ void LogListModel::addStr(QString str)
 {
 	try
 	{
-		Trace T(QString("LogListModel::addStr str %1").arg(str).toStdString());
+		//Trace T(QString("LogListModel::addStr str %1").arg(str).toStdString());
 		time.restart();
 	
 		QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
@@ -101,7 +101,7 @@ void LogListModel::save()
 {
 	try
 	{
-		Trace T("LogListModel::save");
+		//Trace T("LogListModel::save");
 		file.close();
 		file.open(QIODevice::Append | QIODevice::Text);
 	}
@@ -110,7 +110,7 @@ void LogListModel::save()
 
 void LogListModel::setMaxRowCount(int max)
 {
-	Trace T(QString("LogListModel::setMaxRowCount max %1").arg(max).toStdString());
+	//Trace T(QString("LogListModel::setMaxRowCount max %1").arg(max).toStdString());
 	max_row_count = max;
 	str_list = boost::circular_buffer<QString>(max_row_count);
 	pause_str_list = boost::circular_buffer<QString>(max_row_count);
@@ -119,7 +119,7 @@ void LogListModel::setMaxRowCount(int max)
 
 void LogListModel::setLimitVirtualRows(int limit)
 {
-	Trace T(QString("LogListModel::setLimitVirtualRows limit %1").arg(limit).toStdString());
+	//Trace T(QString("LogListModel::setLimitVirtualRows limit %1").arg(limit).toStdString());
 	limit_virtual_rows = limit;
 }
 
@@ -127,7 +127,7 @@ int LogListModel::rowCount(const QModelIndex& parent) const
 {
 	try
 	{
-		Trace T(QString("LogListModel::rowCount parent_row %1").arg(parent.row()).toStdString());
+		//Trace T(QString("LogListModel::rowCount parent_row %1").arg(parent.row()).toStdString());
 		return vis_str_list.size();
 		//return pause ? pause_str_list.size() : str_list.size();
 	}
@@ -139,7 +139,7 @@ void LogListModel::clearLogs()
 {
 	try
 	{	
-		Trace T("LogListModel::clearLogs");
+		//Trace T("LogListModel::clearLogs");
 		beginResetModel();
 		
 		vis_str_list.clear();
@@ -152,7 +152,7 @@ void LogListModel::clearLogs()
 
 QVariant LogListModel::data(const QModelIndex& index, int role) const
 {
-	Trace T(QString("LogListModel::data index_row %1 role %2").arg(index.row()).arg(role).toStdString());
+	//Trace T(QString("LogListModel::data index_row %1 role %2").arg(index.row()).arg(role).toStdString());
 	QVariant ret_val = QVariant();
 	try
 	{
@@ -165,7 +165,7 @@ QVariant LogListModel::data(const QModelIndex& index, int role) const
 
 void LogListModel::updateVisibleList()
 {
-	Trace T("LogListModel::updateVisibleList");
+	//Trace T("LogListModel::updateVisibleList");
 	vis_str_list.clear();
 	foreach(QString str, (pause ? pause_str_list : str_list))
 	{
@@ -179,7 +179,7 @@ void LogListModel::setPause(bool flag)
 {
 	try
 	{
-		Trace T(QString("LogListModel::setPause flag %1").arg(flag).toStdString());
+		//Trace T(QString("LogListModel::setPause flag %1").arg(flag).toStdString());
 		pause = flag;
 		if(pause)
 		{
@@ -194,13 +194,13 @@ void LogListModel::setPause(bool flag)
 
 void LogListModel::hide(bool _hide)
 {
-	Trace T(QString("LogListModel::hide _hide %1").arg(_hide).toStdString());
+	//Trace T(QString("LogListModel::hide _hide %1").arg(_hide).toStdString());
 	hide_logs = _hide;
 }
 
 void LogListModel::updateStrs()
 {
-	Trace T("LogListModel::updateStrs");
+	//Trace T("LogListModel::updateStrs");
 	
 	if(!hide_logs && !pause)
 	{
@@ -214,13 +214,13 @@ void LogListModel::updateStrs()
 
 void LogListModel::resetUpdateTime()
 {
-	Trace T("LogListModel::resetUpdateTime");
+	//Trace T("LogListModel::resetUpdateTime");
 	time.restart();
 }
 
 bool LogListModel::addFilter(const QString& fl, bool state)
 {
-	Trace T(QString("LogListModel::addFilter fl %1 state %2").arg(fl).arg(state).toStdString());
+	//Trace T(QString("LogListModel::addFilter fl %1 state %2").arg(fl).arg(state).toStdString());
 	bool ret = filter_obj.addFilter(fl, state);
 	if(ret)
 		updateVisibleList();
@@ -230,7 +230,7 @@ bool LogListModel::addFilter(const QString& fl, bool state)
 
 bool LogListModel::removeFilter(const QString& fl, bool state)
 {
-	Trace T(QString("LogListModel::removeFilter fl %1 state %2").arg(fl).arg(state).toStdString());
+	//Trace T(QString("LogListModel::removeFilter fl %1 state %2").arg(fl).arg(state).toStdString());
 	bool ret = filter_obj.removeFilter(fl, state);
 	if(ret)
 		updateVisibleList();
@@ -309,7 +309,7 @@ void Logs_Model::makeOutPutFiles()
 {
 	try
 	{
-		Trace T("Logs_Model::makeOutPutFiles");
+		//Trace T("Logs_Model::makeOutPutFiles");
 		QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
 		QDir appDir(QCoreApplication::applicationDirPath());
@@ -348,7 +348,7 @@ void Logs_Model::saveDataToFile()
 {
 	try
 	{
-		Trace T("Logs_Model::saveDataToFile");
+		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
 		protocolsModel->save();
 	}
@@ -359,7 +359,7 @@ void Logs_Model::setConsoleMode(bool enable)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::setConsoleMode enable %1").arg(enable).toStdString());
+		//Trace T(QString("Logs_Model::setConsoleMode enable %1").arg(enable).toStdString());
 		consoleMode = enable;
 		if(enable)
 		{
@@ -379,7 +379,7 @@ void Logs_Model::strToTestFile(QString str)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::strToTestFile str %1").arg(str).toStdString());
+		//Trace T(QString("Logs_Model::strToTestFile str %1").arg(str).toStdString());
 		if(consoleMode)
 			test_file.write(QString(str + "\n").toUtf8());
 	}
@@ -389,7 +389,7 @@ void Logs_Model::addLog(const QString& value)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
+		//Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
 		if(value.count("\n") > max_prot_rows)
 		{
 			QStringList msg_parts = cutMsg(value);
@@ -412,7 +412,7 @@ void Logs_Model::logsFromMonitor(QVariantList message_list)
 {
 	try
 	{
-		Trace T("Logs_Model::logsFromMonitor");
+		//Trace T("Logs_Model::logsFromMonitor");
 		monLogsThread.addLogsList(message_list);
 	}
 	CATCH_EXCEPTION("Logs_Model::logsFromMonitor()");
@@ -422,7 +422,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 {
 	try
 	{
-		Trace T("Logs_Model::addLogList");
+		//Trace T("Logs_Model::addLogList");
 		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
 			QString tmp_str = "";
@@ -510,7 +510,7 @@ QStringList Logs_Model::cutMsg(QString str)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::cutMsg str %1").arg(str).toStdString());
+		//Trace T(QString("Logs_Model::cutMsg str %1").arg(str).toStdString());
 		QStringList ret_list;
 		QRegExp rx("\n");
 		int pos = 0, line_counter = 0, st_pos = 0;
@@ -537,7 +537,7 @@ void Logs_Model::addProtocol(const QString& value)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::addProtocol value %1").arg(value).toStdString());
+		//Trace T(QString("Logs_Model::addProtocol value %1").arg(value).toStdString());
 		QString padding_str = QString().fill(' ', padding);
 		if(value.count("\n") > max_prot_rows)
 		{
@@ -571,7 +571,7 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 {
 	try
 	{
-		Trace T("Logs_Model::makeDefaultFilterSettings");
+		//Trace T("Logs_Model::makeDefaultFilterSettings");
 		QVariantList status_list;
 		status_list.push_back(true);
 		settings->setValue("СЧБИ", status_list);
@@ -584,7 +584,7 @@ QStringList Logs_Model::getFiltersNames() const
 {
 	try
 	{
-		Trace T("Logs_Model::getFiltersNames");
+		//Trace T("Logs_Model::getFiltersNames");
 		QStringList ret_list = filters_settings->allKeys();
 		ret_list.removeOne(ch_filter_name);
 		return ret_list;
@@ -597,7 +597,7 @@ QStringList Logs_Model::getChosenFiltersNames() const
 {
 	try
 	{
-		Trace T("Logs_Model::getChosenFiltersNames");
+		//Trace T("Logs_Model::getChosenFiltersNames");
 		return filters_settings->value(ch_filter_name).toStringList();
 	}
 	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
@@ -608,7 +608,7 @@ QVariantList Logs_Model::getFilterValue(QString name) const
 {
 	try
 	{
-		Trace T(QString("Logs_Model::getFilterValue name %1").arg(name).toStdString());
+		//Trace T(QString("Logs_Model::getFilterValue name %1").arg(name).toStdString());
 		return (ch_filter_name != name) ? filters_settings->value(name).toList() : QVariantList();
 	}
 	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
@@ -619,7 +619,7 @@ void Logs_Model::addChosenFilter(QString name)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
+		//Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
 		QStringList vals = filters_settings->value(ch_filter_name).toStringList();
 		if(name.isEmpty() || (ch_filter_name == name) || vals.contains(name))
 			return;
@@ -635,7 +635,7 @@ void Logs_Model::removeChosenFilter(QString name)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
+		//Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
 		QStringList vals = filters_settings->value(ch_filter_name).toStringList();
 		vals.removeOne(name);
 
@@ -650,7 +650,7 @@ void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, Q
 {
 	try
 	{
-		Trace T(QString("Logs_Model::setFilterValueToSettings cut_name %1 full_name %2 value %3").arg(cut_name).arg(full_name).arg(instruments::QVariantToString(value, false)).toStdString());
+		//Trace T(QString("Logs_Model::setFilterValueToSettings cut_name %1 full_name %2 value %3").arg(cut_name).arg(full_name).arg(instruments::QVariantToString(value, false)).toStdString());
 		if(full_name.isEmpty() || (ch_filter_name == full_name))
 			return;
 
@@ -664,7 +664,7 @@ void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
+		//Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
 		if(ch_filter_name == key)
 			return;
 
@@ -682,7 +682,7 @@ void Logs_Model::setPause(bool pause)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::setPause pause %1").arg(pause).toStdString());
+		//Trace T(QString("Logs_Model::setPause pause %1").arg(pause).toStdString());
 		journalModel->setPause(pause);
 		protocolsModel->setPause(pause);
 	}
@@ -693,8 +693,8 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 {
 	try
 	{
-		Trace T(QString("Logs_Model::decodeSrvWord addr %1 sub_addr %2 word_num %3 word %4 params %5")
-			.arg(addr).arg(sub_addr).arg(word_num).arg(word).arg(params.join(", ")).toStdString());
+		/*Trace T(QString("Logs_Model::decodeSrvWord addr %1 sub_addr %2 word_num %3 word %4 params %5")
+			.arg(addr).arg(sub_addr).arg(word_num).arg(word).arg(params.join(", ")).toStdString());*/
 		//Надо вернуть QMap<QString, QString> description, state
 		if(msg_decoding_mask.isEmpty())
 			return "";
@@ -740,15 +740,14 @@ void Logs_Model::statusChangeToFile(const QString& time)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::statusChangeToFile time %1").arg(time).toStdString());
+		//Trace T(QString("Logs_Model::statusChangeToFile time %1").arg(time).toStdString());
 		status_file.write(QString("\n%1_%2 %3")
 			.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
 			.arg(MKPASTATE::Instance().getStates())
 		.toUtf8());
-		status_file.flush();
-		/*status_file.close();
-		status_file.open(QIODevice::Append | QIODevice::Text);*/
+		status_file.close();
+		status_file.open(QIODevice::Append | QIODevice::Text);
 	}
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }
@@ -757,7 +756,7 @@ void Logs_Model::Init(QStringList db_servers)
 {	
 	try
 	{
-		Trace T(QString("Logs_Model::Init db_servers %1").arg(db_servers.join(", ")).toStdString());
+		//Trace T(QString("Logs_Model::Init db_servers %1").arg(db_servers.join(", ")).toStdString());
 		db_is_connected = db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers);
 		if(db_is_connected)//Todo Параметры в настроечный файл
 		{
@@ -778,7 +777,7 @@ void Logs_Model::Init(QStringList db_servers)
 
 void Logs_Model::updateLogOptions()
 {
-	Trace T("Logs_Model::updateLogOptions");
+	//Trace T("Logs_Model::updateLogOptions");
 	ok_word_wrap = op->get(ClientOptions::LN_OK_WORD_WRAP).toBool();
 	show_name = op->get(ClientOptions::LN_OK_SHOW_NAME).toBool();
 }
@@ -787,7 +786,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 {
 	try
 	{
-		Trace T("Logs_Model::setOptions");
+		//Trace T("Logs_Model::setOptions");
 		op = options;
 		
 		makeOutPutFiles();
@@ -816,7 +815,7 @@ void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 {
 	/*try
 	{*/
-		Trace T(QString("Logs_Model::clientCatcherError err %1 add_to_protocol %2").arg(err).arg(add_to_protocol).toStdString());
+		//Trace T(QString("Logs_Model::clientCatcherError err %1 add_to_protocol %2").arg(err).arg(add_to_protocol).toStdString());
 		QFile errors_file(QCoreApplication::applicationDirPath() + "/client_errors.txt");
 		QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
 		if(errors_file.open(QIODevice::Append | QIODevice::Text))
@@ -845,7 +844,7 @@ QList<DBFileInfo> Logs_Model::getDBFiles(QString query)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::getDBFiles query %1").arg(query).toStdString());
+		//Trace T(QString("Logs_Model::getDBFiles query %1").arg(query).toStdString());
 		if(db_is_connected)
 			return db->getFiles(col_name, query);
 
@@ -859,7 +858,7 @@ void Logs_Model::logFileIsDownLoaded(QString fileName)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::logFileIsDownLoaded fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("Logs_Model::logFileIsDownLoaded fileName %1").arg(fileName).toStdString());
 		if(db_is_connected)
 			db->fileDownLoaded(fileName);
 	}
@@ -868,14 +867,14 @@ void Logs_Model::logFileIsDownLoaded(QString fileName)
 
 void Logs_Model::showError(QString err_msg)
 {
-	Trace T(QString("Logs_Model::showError err_msg %1").arg(err_msg).toStdString());
+	//Trace T(QString("Logs_Model::showError err_msg %1").arg(err_msg).toStdString());
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	MessageBoxA(NULL, codec->fromUnicode(err_msg + ".\nОбратитесь к разработчику!"), codec->fromUnicode("В программе возникла ошибка"), MB_ICONERROR);
 }
 
 void Logs_Model::setPadding(int _padding)
 {
-	Trace T(QString("Logs_Model::setPadding _padding %1").arg(_padding).toStdString());
+	//Trace T(QString("Logs_Model::setPadding _padding %1").arg(_padding).toStdString());
 	padding = _padding;
 }
 
@@ -886,7 +885,7 @@ int Logs_Model::getPadding()
 
 void Logs_Model::updateModel()
 {
-	Trace T("Logs_Model::updateModel");
+	//Trace T("Logs_Model::updateModel");
 	journalModel->updateStrs();
 	protocolsModel->updateStrs();
 }
@@ -895,7 +894,7 @@ QStringList Logs_Model::getFJFilesFromDB(Logs_Model::fileTypes type)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::getFJFilesFromDB type %1").arg(type).toStdString());
+		//Trace T(QString("Logs_Model::getFJFilesFromDB type %1").arg(type).toStdString());
 		if(!pj_col_name.isEmpty())
 			return db->getLocalFilesNames(pj_col_name, QString("{type: %1}").arg(type));
 	}
@@ -907,7 +906,7 @@ void Logs_Model::setFJFilesToDB(QString f_name, Logs_Model::fileTypes type)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::setFJFilesToDB f_name %1 type %2").arg(f_name).arg(type).toStdString());
+		//Trace T(QString("Logs_Model::setFJFilesToDB f_name %1 type %2").arg(f_name).arg(type).toStdString());
 		LOGSMODEL::Instance().insertDataToDB(pj_col_name, QString("{type: %1, fileName: \"%2\"}").arg(type).arg(f_name));
 	}
 	CATCH_EXCEPTION("Logs_Model::setFJFilesToDB");
@@ -915,14 +914,14 @@ void Logs_Model::setFJFilesToDB(QString f_name, Logs_Model::fileTypes type)
 
 void Logs_Model::setIokFlag(bool iok_flag)
 {
-	Trace T(QString("Logs_Model::setIokFlag iok_flag %1").arg(iok_flag).toStdString());
+	//Trace T(QString("Logs_Model::setIokFlag iok_flag %1").arg(iok_flag).toStdString());
 	save_for_iok = iok_flag;
 	iok_data_list.clear();
 }
 
 QString Logs_Model::getDevName(int addr, int sub_addr)
 {
-	Trace T(QString("Logs_Model::getDevName addr %1 sub_addr %2").arg(addr).arg(sub_addr).toStdString());
+	//Trace T(QString("Logs_Model::getDevName addr %1 sub_addr %2").arg(addr).arg(sub_addr).toStdString());
 	if(sub_addr == 17)
 	{
 		if(addr == 2)

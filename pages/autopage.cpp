@@ -666,12 +666,12 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 {
 	try
 	{
-		Trace T(QString("AutoPage::debugFile fileName %1").arg(fileName).toStdString());
-		T << "Start with " << fileName.toStdString() << std::endl;
+		//Trace T(QString("AutoPage::debugFile fileName %1").arg(fileName).toStdString());
+		//T << "Start with " << fileName.toStdString() << std::endl;
 		QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, false));
 		if(!fileName.isEmpty())
 		{
-			T << "Set debug param " << fileName.toStdString() << std::endl;
+			//T << "Set debug param " << fileName.toStdString() << std::endl;
 			AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
@@ -691,10 +691,10 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			}
 
 			QScriptEngine eng;
-			T << "attach debugger " << std::endl;
+			//T << "attach debugger " << std::endl;
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-			T << "add breakpoints " << std::endl;
+			//T << "add breakpoints " << std::endl;
 			QList<BPInfo> bp_list =	aet.getEvaluator()->getBreakPoints();
 			foreach(BPInfo bp, bp_list)
 			{
@@ -711,21 +711,21 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			connect(&deb, SIGNAL(addBP(QString, int, int, QString, bool, bool)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(setBreakPoint(QString, int, int, QString, bool, bool)));
 			connect(&deb, SIGNAL(removeBP(QString, int)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(removeBreakPoint(QString, int)));
 			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
-			T << "set engine" << std::endl;
+			//T << "set engine" << std::endl;
 			aet.getEvaluator()->setEngine(&eng);
-			T << "direct eval file" << std::endl;
+			//T << "direct eval file" << std::endl;
 			ITCObject::Instance().directEvalFile(fileName, &eng);
 			deb.detach();
 			aet.getEvaluator()->setEngine(NULL, false);
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
 			if(restart)
 			{
-				T << "restart" << std::endl;
+				//T << "restart" << std::endl;
 				restart = false;
 				LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
-			T << "return debug param vals" << std::endl;
+			//T << "return debug param vals" << std::endl;
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
