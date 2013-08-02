@@ -425,17 +425,11 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res, 
 		
 		if(srv_data_map.contains(srv_num))
 		{
-			if(srv_data_map[srv_num]->containsDirective(name, false))
-			{
 				auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
 				if(itr != tmp_arr.end())
 					res = srv_data_map[srv_num]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
-			}
-			else
-			{
-				res = 1;
-				LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
-			}
+				else
+					res = 1;
 		}
 		else
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка: сервер №%1 не выбран в текущей конфигурации").arg(srv_num + 1));
@@ -757,16 +751,13 @@ void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
 		int res = 1;
 		if(srv_data_map.contains(SRV1))
 		{
-			if(srv_data_map[SRV1]->containsDirective(name, false))
+			if(srv_data_map.contains(SRV1))
 			{
-				auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
-				if(itr != tmp_arr.end())
-					res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
-			}
-			else
-			{
-				res = 1;
-				LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
+					auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+					if(itr != tmp_arr.end())
+						res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+					else
+						res = 1;
 			}
 		}
 		else
