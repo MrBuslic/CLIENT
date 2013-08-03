@@ -145,7 +145,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		if(!(flags & UNUSED))
 			extra_options += "unparam: true, ";
 
-		QString option = QString("{%1devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, node: false,  debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}").arg(extra_options);
+		QString option = QString("{%1devel: false, \"continue\": true, \"warn\": false, forin: true, bitwise: true, regexp: true, confusion: true, node: false,  debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}").arg(extra_options);
 		engine.globalObject().setProperty("my_program",in.readAll());
 		QString program = "JSLINT(my_program,"+option+");\n JSLINT.report(true).replace(/(<([^>]+)>)/ig,\"\");";
 		QScriptValue val = engine.evaluate(program).toString();

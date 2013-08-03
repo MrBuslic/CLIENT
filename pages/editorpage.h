@@ -240,6 +240,10 @@ public slots:
 	{
 		ui.logTabChanged(index);
 	}
+	void updateWordWrap(bool checked)
+	{
+		ui.updateWordWrap(checked);
+	}
 };
 
 #endif

@@ -26,7 +26,8 @@ public:
 protected:
 	void keyPressEvent(QKeyEvent* ev)
 	{
-		emit btn_clicked(my_role);
+		if((ev->key() == Qt::Key_Return) || (ev->key() == Qt::Key_Enter))
+			emit btn_clicked(my_role);
 		return QPushButton::keyPressEvent(ev);
 	}
 	void mousePressEvent(QMouseEvent* ev)

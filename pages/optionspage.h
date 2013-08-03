@@ -5,6 +5,39 @@
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
 
+class SRV_KIT : public QObject
+{
+	Q_OBJECT
+public :
+	SRV_KIT(QString name, int _num) : num(_num)
+	{
+		rb = new QRadioButton(name);
+		connect(rb, SIGNAL(clicked()), this, SLOT(makeBtnClickSignal()));
+	}
+	QRadioButton* getRB()
+	{
+		return rb;
+	}
+	QList<QCheckBox*> getCBList()
+	{
+		return cb_list;
+	}
+	void setCheckBoxes(QList<QCheckBox*> list)
+	{
+		cb_list = list;
+	}
+private:
+	int num;
+	QList<QCheckBox*> cb_list;
+	QRadioButton* rb;
+signals:
+	void kit_selected(int _num);
+public slots:
+	void makeBtnClickSignal()
+	{
+		emit kit_selected(num);
+	}
+};
 
 class MySrvChooseDialog : public QDialog
 {
@@ -14,19 +47,10 @@ public:
 	void saveChoosenServers();
 	void startKit(QString kit);
 private:
-	QRadioButton* cur_rb;
+	QList<SRV_KIT*> kit_list;
+	SRV_KIT* cur_kit;
 	ClientOptions* op;
-	QRadioButton* radio1;
-	QRadioButton* radio2;
-	QRadioButton* radio3;
-	QRadioButton* radio4;
 	QList<QCheckBox*> chb_list;
-	QCheckBox* checkBox1;
-	QCheckBox* checkBox2;
-	QCheckBox* checkBox3;
-	QCheckBox* checkBox4;
-	QCheckBox* checkBox5;
-	QCheckBox* checkBox6;
 	QGroupBox* srvGroupsBox;
 	QGroupBox* srvCheckButtonsBox;
 	QCheckBox* show_dial_cb;
@@ -34,8 +58,10 @@ private:
 	QPushButton* reject_btn;
 	void makeSrvGroupsBox();
 	void makeSrvCheckButtons();
+	void addKit(QString name, QList<QCheckBox*> list);
+	QCheckBox* addSrvCB(QString name, QString data, bool is_main = true);
 public slots:
-	void changeGroup();
+	void changeGroup(int num);
 };
 
 /**
