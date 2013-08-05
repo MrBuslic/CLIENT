@@ -695,15 +695,16 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
 			//T << "add breakpoints " << std::endl;
-			QList<BPInfo> bp_list =	aet.getEvaluator()->getBreakPoints();
+			/*QList<BPInfo> bp_list =	aet.getEvaluator()->getBreakPoints();
 			foreach(BPInfo bp, bp_list)
 			{
 				QMetaObject::invokeMethod(&deb, "setBPDataToList", Qt::DirectConnection, 
 					Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
 					Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
 				);
-			}
+			}*/
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, deb.standardWindow()));
+			connect(&ITCObject::Instance(), SIGNAL(setBPDataToList(QString, int, int, QString, bool, bool)), &deb, SIGNAL(setBPDataToList(QString, int, int, QString, bool, bool)));
 			connect(&deb, SIGNAL(restart()), parent, SLOT(restartDebugger()));
 			connect(&deb, SIGNAL(closeStdWindow(QString)),ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(stopEvaluate()));
 			connect(&deb, SIGNAL(closeStdWindow(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));

@@ -43,6 +43,18 @@ private:
 	bool firstUndock;
 	///Предыдущие геометрические размеры и положение окна 
 	QRect prev_geometry;
+	void correctGeometry()
+	{
+		if(prev_geometry.x() < 0)
+			prev_geometry.setX(0);
+
+		if(prev_geometry.y() < 30)
+			prev_geometry.setY(30);
+
+		int tmp_height =  QApplication::desktop()->height() - 75;
+		if(prev_geometry.height() > tmp_height)
+			prev_geometry.setHeight(tmp_height);
+	}
 public slots:
 	/**
 	*	\brief Обработка перемещения окна
@@ -53,7 +65,8 @@ public slots:
 	{
 		if(isWindow())
 			prev_geometry = frameGeometry();
-
+		
+		correctGeometry();
 		QDockWidget::moveEvent(ev);
 	}
 	/**
@@ -66,6 +79,7 @@ public slots:
 		if(isWindow())
 			prev_geometry = frameGeometry();
 
+		correctGeometry();
 		QDockWidget::resizeEvent(ev);
 	}
 	/**
@@ -78,7 +92,7 @@ public slots:
 			if(firstUndock)
 			{
 				firstUndock = false;
-				setGeometry(x(), QApplication::desktop()->y(), width(), QApplication::desktop()->height() - 50);
+				setGeometry(x(), QApplication::desktop()->y()  + 30, width(), QApplication::desktop()->height() - 75);
 			}
 			else
 				setGeometry(prev_geometry);

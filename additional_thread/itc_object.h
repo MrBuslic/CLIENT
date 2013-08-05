@@ -552,6 +552,7 @@ public slots:
 	}
 	void changeIbep(QString device, QString Msg, bool show);
 signals:
+	void setBPDataToList(QString fname, int line_num,	int ignore, QString condition, bool single_shot, bool enabled);
 	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту
 	*	\param ret_code - результат выбора пользователя
