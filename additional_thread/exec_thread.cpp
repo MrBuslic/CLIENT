@@ -5,6 +5,7 @@
 #include <QScriptContextInfo>
 #include <QScriptEngineAgent>
 
+
 /*#pragma pack(push, 1)
 #include "../mca_dll/MCAPUOP.h"
 #pragma pack(pop)*/
@@ -833,6 +834,24 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
 		
+		if(debug)
+		{
+			QList<BPInfo> bp_list =	ITCObject::Instance().getAutoExecThread().getEvaluator()->getBreakPoints();
+			foreach(BPInfo bp, bp_list)
+			{
+				if(bp.file_name == fileName)
+				{
+
+
+					QMetaObject::invokeMethod(&ITCObject::Instance(), "setBPDataToList", Qt::DirectConnection, 
+						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
+						Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
+					);
+					
+				}
+			}
+		}
+
 		T << "check path " << std::endl;
 		if(debug || !curPath.isEmpty())
 		{

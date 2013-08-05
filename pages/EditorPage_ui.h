@@ -187,6 +187,7 @@ public:
 	bool previous_stop_state;
 	///Флаг состояния исполнения и отладки до принудительной блокировки
 	bool previous_exec_state;
+	void updateWordWrap(bool checked);
 private:
 	//Вкладки нижней панели отображения ошибок и сообщений
 	QTabBar* tbr;
@@ -232,6 +233,7 @@ private:
 	*	- Поиск(Поиск в файле)
 	*/
     QMenu *editMenu;
+	QMenu *viewMenu;
 	///Панель инструментов с элементами меню "Файл"
     QToolBar *fileToolBar;
 	///Панель инструментов с элементами меню "Правка"
@@ -284,6 +286,7 @@ private:
 	QAction* unusedAct;
 	///Параметр проверки на необъявленные переменные
 	QAction* undefAct;
+	QAction* wordwrapAct;
 	///Вкладки с редактируемыми файлами
 	QTabWidget *tab_widget;
 	///Текущий индекс редактора

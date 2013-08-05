@@ -3551,7 +3551,7 @@ klass:              do {
     bitwise('>>>', 120);
 
     infix('in', 120, function (left, that) {
-        warn('infix_in', that);
+        //warn('infix_in', that);
         that.left = left;
         that.right = expression(130);
         return that;
@@ -4652,9 +4652,8 @@ klass:              do {
         step_in('control');
         spaces(this, paren);
         no_space();
-        if (next_token.id === 'var') {
-            stop('move_var');
-        }
+       if (next_token.id === 'var') 
+	       advance();
         edge();
         if (peek(0).id === 'in') {
             this.forin = true;
@@ -4730,6 +4729,8 @@ klass:              do {
                 edge();
                 this.first = [];
                 for (;;) {
+		if (next_token.id === 'var') 
+			advance();
                     this.first.push(expression(0, 'for'));
                     if (next_token.id !== ',') {
                         break;

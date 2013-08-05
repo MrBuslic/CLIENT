@@ -118,6 +118,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(stopAct,	 SIGNAL(triggered()), host_widget, SLOT(stop()));
 	QObject::connect(findAct,	 SIGNAL(triggered()), host_widget, SLOT(showFindReplaceWidget()));
 	QObject::connect(printAct,	 SIGNAL(triggered()), host_widget, SLOT(print()));
+	QObject::connect(wordwrapAct, SIGNAL(triggered(bool)), host_widget, SLOT(updateWordWrap(bool)));
 
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
@@ -204,6 +205,9 @@ void EditorPage_ui::createActions()
 	unusedAct = new QAction("Неиспользуемые переменные", main);
 	unusedAct->setCheckable(true);
 
+	wordwrapAct = new QAction("Перенос слов", main);
+	wordwrapAct->setCheckable(true);
+	wordwrapAct->setChecked(true);
 	disableActs();
 }
 
@@ -279,6 +283,9 @@ void EditorPage_ui::createMenus()
 		editMenu->addAction(pasteAct);
 		editMenu->addAction(findAct);
 		editMenu->setFont(instruments::mainFont());
+		viewMenu = main->menuBar()->addMenu("Вид");
+		viewMenu->addAction(wordwrapAct);
+		viewMenu->setFont(instruments::mainFont());
 		QMenu* extraMenu = editMenu->addMenu(QIcon(":/images/check.png"), "Проверка");
 		extraMenu->addAction(checkAct);
 		extraMenu->addAction(undefAct);
@@ -310,6 +317,7 @@ void EditorPage_ui::createToolBars()
 		editToolBar->addAction(pasteAct);
 		editToolBar->addAction(checkAct);
 		editToolBar->addAction(findAct);
+		
 	}
 	CATCH_EXCEPTION("EditorPage_ui::createToolBars()");
 }
@@ -505,7 +513,7 @@ void EditorPage_ui::create_editor()
 		tmp_editor->setMarginType(1, QsciScintilla::NumberMargin);
 		tmp_editor->setMarginWidth(1, "000000");
 		tmp_editor->setMarginType(2, QsciScintilla::SymbolMargin);
-		//tmp_editor->setWrapMode(QsciScintilla::WrapWord);
+		tmp_editor->setWrapMode(QsciScintilla::WrapWord);
 		tmp_editor->setEdgeMode(QsciScintilla::EdgeLine);
 		tmp_editor->setCaretLineVisible(true);
 
@@ -919,4 +927,10 @@ void EditorPage_ui::showFindReplaceWidget()
 			find_replace_w->getFindField()->setText(text);
 	}
 	find_replace_w->show();
+}
+
+void EditorPage_ui::updateWordWrap(bool checked)
+{
+	foreach(QsciScintilla* tmp_editor, textEditors)
+		tmp_editor->setWrapMode(checked ? QsciScintilla::WrapWord : QsciScintilla::WrapNone);
 }
