@@ -207,7 +207,7 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
     chosen_table->setMinimumSize(QSize(300, 180));
     chosen_table->setFont(instruments::mainFont());
 	chosen_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	chosen_table->setToolTip("Очередь на выполнение. \nВремя до выполнения задается в левой столбце в соотвествующем формате.");
+	chosen_table->setToolTip("Очередь на выполнение. \nВремя до выполнения задается в левом столбце в соотвествующем формате.");
 	set_chosen_header();
 	chosen_table->makeHeaderCheckable();
 

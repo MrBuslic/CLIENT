@@ -209,8 +209,13 @@ void DialogPage::exe_btn_clicked()
 		}
 		if(currentEditCommandFromQueue == -1)
 		{
+			Command* tmp_command = ui.getCommand();
 			T << "not alone command exec" << std::endl;
-			if(checked_rows.count())
+			bool need_exec_queue = true;
+			if(checked_rows.count() && tmp_command)
+				need_exec_queue = instruments::showSimpleMsg("Внимание", "Вы уверены, что хотите выполнить очередь?\nДа - выполнить выбранные операторы из очереди\nНет - выполнить одиночный оператор из таблицы");
+			
+			if(checked_rows.count() && need_exec_queue)
 			{
 				if(increment > 0)
 				{
@@ -252,8 +257,8 @@ void DialogPage::exe_btn_clicked()
 			}
 			else
 			{
-				T << "clear directives status" << std::endl;
 				QVariantList tmp_list = ui.getCommandValues();
+				T << "clear directives status" << std::endl;
 				if(!instruments::makeParamInputCriticalMsg(tmp_list))
 				{
 					executed = false;
