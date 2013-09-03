@@ -842,7 +842,6 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 				if(bp.file_name == fileName)
 				{
 
-
 					QMetaObject::invokeMethod(&ITCObject::Instance(), "setBPDataToList", Qt::DirectConnection, 
 						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
 						Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)

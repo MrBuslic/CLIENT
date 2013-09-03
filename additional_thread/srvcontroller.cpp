@@ -429,7 +429,10 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res, 
 				if(itr != tmp_arr.end())
 					res = srv_data_map[srv_num]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
 				else
+				{
+					LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
 					res = 1;
+				}
 		}
 		else
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка: сервер №%1 не выбран в текущей конфигурации").arg(srv_num + 1));
@@ -757,7 +760,10 @@ void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
 					if(itr != tmp_arr.end())
 						res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
 					else
+					{
+						LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
 						res = 1;
+					}
 			}
 		}
 		else
