@@ -206,8 +206,13 @@ void instruments::make_JSDescription()
 QFont instruments::mainFont()
 {
 	Trace T("instruments::mainFont");
+
+	bool need_make_config = false;
+	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
+	QVariant val = options.get(ClientOptions::LN_MAIN_FONT_SIZE);
+	
 	QFont font;
-    font.setPointSize(11);
+    font.setPointSize(val.isNull() ? 11 : val.toInt());
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Arial"));
 	return font;
@@ -215,8 +220,13 @@ QFont instruments::mainFont()
 QFont instruments::journalFont()
 {
 	Trace T("instruments::journalFont");
+	
+	bool need_make_config = false;
+	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
+	QVariant val = options.get(ClientOptions::LN_JOURNAL_FONT_SIZE);
+	
 	QFont font;
-    font.setPointSize(13);
+    font.setPointSize(val.isNull() ? 13 : val.toInt());
     font.setBold(true);
     font.setFamily(QString::fromUtf8("Consolas"));
 	return font;
@@ -511,4 +521,25 @@ void instruments::showWaitMsg(QWidget* widg, QString text)
 		widg->show();
 		QApplication::processEvents();
 	}
+}
+
+QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
+{
+	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
+	
+	need_make_config = false;
+
+	if(!QFile::exists(settings->fileName()))
+	{	
+		if(ask_user)
+			need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
+
+		if(!need_make_config)
+		{
+			delete settings;
+			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
+		}
+	}
+	settings->setIniCodec("UTF-8");
+	return settings;
 }

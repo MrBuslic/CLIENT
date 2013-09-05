@@ -36,6 +36,8 @@ ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_se
 	names_map.insert(LN_OK_SHOW_NAME, "graphics/ok_show_name");
 	names_map.insert(LN_RECENT_LIST_MAX, "graphics/rec_list_max");
 	names_map.insert(LN_CONFIRM_MSG, "graphics/confirm_msg");
+	names_map.insert(LN_MAIN_FONT_SIZE, "graphics/main_font_size");
+	names_map.insert(LN_JOURNAL_FONT_SIZE, "graphics/journal_font_size");
 
 	names_map.insert(SYS_START_IMAGE_DEL, "system/start_image_delay");
 	names_map.insert(SYS_IOK_DEL, "system/run_iok_delay");
@@ -152,6 +154,8 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(LN_OK_SHOW_NAME, true);
 		make(LN_RECENT_LIST_MAX, 100);
 		make(LN_CONFIRM_MSG, true);
+		make(LN_MAIN_FONT_SIZE, 11);
+		make(LN_JOURNAL_FONT_SIZE, 15);
 
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);

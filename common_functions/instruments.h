@@ -6,6 +6,7 @@
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
+
 namespace instruments{
 	/**
 	*	Список параметров проверки: 
@@ -184,6 +185,7 @@ namespace instruments{
 	*	\param text - текст сообщения
 	*/
 	void showWaitMsg(QWidget* widg, QString text);
+	QSettings* getSettings(bool& need_make_config, bool ask_user=true);
 }
 
 #endif

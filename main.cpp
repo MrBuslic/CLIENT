@@ -70,21 +70,9 @@ int main(int argc, char *argv[])
 		Trace::SetOutputLevel(Trace::MSG_DEBUG);
 
 		////Чтение настроек клиента
-		QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-	
 		bool need_make_config = false;
 
-		if(!QFile::exists(settings->fileName()))
-		{
-			need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-			if(!need_make_config)
-			{
-				delete settings;
-				settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
-			}
-		}
-		settings->setIniCodec("UTF-8");
-		ClientOptions options = ClientOptions(settings);
+		ClientOptions options = ClientOptions(instruments::getSettings(need_make_config));
 		options.updateConfig(need_make_config);
 
 
@@ -299,7 +287,7 @@ int main(int argc, char *argv[])
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
-		delete settings;
+
 		Sleep(3000);
 		ITCObject::Instance().getAutoExecThread().terminate();
 

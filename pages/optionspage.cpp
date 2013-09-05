@@ -635,11 +635,24 @@ public:
 		QHBoxLayout* h_layout3 = new QHBoxLayout;
 		h_layout3->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
 		h_layout3->addWidget(&open_log_btn, 0, Qt::AlignLeft);
+
+		main_font_size_sb = new QSpinBox();
+		main_font_size_sb->setMaximum(50);
+
+		journal_font_size_sb  = new QSpinBox();
+		journal_font_size_sb->setMaximum(50);
+
+		QHBoxLayout* h_layout4 = new QHBoxLayout;
+		h_layout4->addWidget(new QLabel("Размер шрифта программы"));
+		h_layout4->addWidget(main_font_size_sb, 0, Qt::AlignLeft);
+		h_layout4->addWidget(new QLabel("Размер шрифта журнала"));
+		h_layout4->addWidget(journal_font_size_sb, 0, Qt::AlignLeft);
 		
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
+		v_layout->addLayout(h_layout4);
 
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
@@ -657,6 +670,9 @@ public:
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
 			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
+			op->set(ClientOptions::LN_MAIN_FONT_SIZE, main_font_size_sb->value());
+			op->set(ClientOptions::LN_JOURNAL_FONT_SIZE, journal_font_size_sb->value());
+
 			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
@@ -673,6 +689,8 @@ public:
 			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
 			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
 			recent_list_sp->setValue(op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt());
+			main_font_size_sb->setValue(op->get(ClientOptions::LN_MAIN_FONT_SIZE).toInt());
+			journal_font_size_sb->setValue(op->get(ClientOptions::LN_JOURNAL_FONT_SIZE).toInt());
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
@@ -686,6 +704,8 @@ private:
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения
 	QCheckBox* confirm_msg_chb;
+	QSpinBox* main_font_size_sb;
+	QSpinBox* journal_font_size_sb;
 };
 
 /**

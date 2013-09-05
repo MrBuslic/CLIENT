@@ -275,7 +275,7 @@ DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
 	Trace T("DeviceMsgReader::DeviceMsgReader");
 	indexes = QVector<int>(indexes_count);
 	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
-	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 32), 32), 32);
+	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 64), 64), 64);
 }
 
 bool DeviceMsgReader::read(QString fileName)
