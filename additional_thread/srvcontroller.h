@@ -65,7 +65,7 @@ public:
 	 *	\param is_property - флаг запроса свойства
 	 *	\return Результат успешности нахождения функции/своства на серверах
 	 */
-	QAxObject* getServerContainsDirective(QString header, QString name, bool is_property = false);
+	QAxObject* getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - МЕЦ сервер, SRV4 - БКОИ сервер
 	enum Servers {SRV1 = 0, SRV2, SRV3, SRV4};
@@ -157,6 +157,10 @@ private:
 	QString srv_time;
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
+
+signals:
+	void NPKError(int code, QString msg);
+public slots:
 	/**
 	 *	\brief Вызов функции(оператора) сервера
 	 *	\param name - имя функции(оператора)
@@ -164,25 +168,8 @@ private:
 	 *	\param res - результат выполнения
 	 *	\param srv_num - номер сервера
 	 */
-	void RemoteCallsrv(QString name, QVariantList args, int& res, Servers srv_num);
-signals:
-	void NPKError(int code, QString msg);
-public slots:
+	void RemoteCallsrv(QString name, QVariantList args, int& res);
 	void keepClientAlive(int& _code);
-	/**
-	 *	\brief Вызов функции(оператора) первого сервера
-	 *	\param name - имя функции(оператора)
-	 *	\param args - список аргументов
-	 *	\param res - результат выполнения
-	 */
-	void RemoteCallsrv1(QString name, QVariantList args, int& res);
-	/**
-	 *	\brief Вызов функции(оператора) второго сервера
-	 *	\param name - имя функции(оператора)
-	 *	\param args - список аргументов
-	 *	\param res - результат выполнения
-	 */
-	void RemoteCallsrv2(QString name, QVariantList args, int& res);
 	void RemoteCallFromSrv3(QString name, QVariantList args);
 };
 
