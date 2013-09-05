@@ -84,14 +84,13 @@ ServerController::~ServerController()
 			delete *itr;
 }
 
-QAxObject* ServerController::getServerContainsDirective(QString header, QString name, bool is_property)
+QAxObject* ServerController::getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property)
 {
 	try
 	{
 		Trace T(QString("ServerController::getServerContainsDirective header %1 name %2 is_property %3")
 			.arg(header).arg(name).arg(is_property).toStdString());
 		int srv_contains_dir = 0;
-		Servers srv_num;
 		for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
 			if((*itr)->containsDirective(header, is_property))
 			{
@@ -116,12 +115,13 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 		}
 
 		bool is_new = false;
-		if(IsSrvAlive(srv_num, srv_data_map[srv_num]->getObj().get(), srv_data_map[srv_num]->getAddr(), is_new))
+		SrvData* srv_data = srv_data_map[Servers(srv_num)];
+		if(IsSrvAlive(Servers(srv_num), srv_data->getObj().get(), srv_data->getAddr(), is_new))
 		{
 			if((srv_num != ServerController::SRV3) && is_new)
 				QMetaObject::invokeMethod(&ITCObject::Instance(), "updateSrvParams", Qt::DirectConnection);
 
-			return srv_data_map[srv_num]->getObj().get();
+			return srv_data->getObj().get();
 		}
 		else
 			return NULL;
@@ -234,10 +234,8 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 	switch(srv_num)
 	{
 		case SRV1 :
-			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv2(QString, QVariantList, int&)), Qt::DirectConnection);
-		break;
 		case SRV2 :
-			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv1(QString, QVariantList, int&)), Qt::DirectConnection);
+			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		break;
 		case SRV3 :
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
@@ -411,31 +409,41 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");
 }
 
-void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res, Servers srv_num)
+void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res/*, Servers srv_num*/)
 {
 	try
 	{
-		Trace T(QString("ServerController::RemoteCallsrv%1 name %2 args %3").arg(srv_num + 1).arg(name).arg(instruments::variantListToString(args)).toStdString());
+		Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
 		QString time;
 		mon->timeStamp(time);
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере%4").arg(time).arg(name).arg(show_values).arg(srv_num + 1));
+		
 		auto tmp_arr = XMLReader::Instance().getCommands();
 		
-		if(srv_data_map.contains(srv_num))
+
+		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+		if(itr != tmp_arr.end())
 		{
-				auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
-				if(itr != tmp_arr.end())
-					res = srv_data_map[srv_num]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
-				else
-				{
-					LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
-					res = 1;
-				}
+					
+			int srv_num = 0;
+			QAxObject* obj = getServerContainsDirective(itr->getHead(), name, srv_num);
+			if(obj)
+			{
+				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере%4").arg(time).arg(name).arg(show_values).arg(srv_num + 1));
+				res = obj->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+			}
+			else
+			{
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка: сервер №%1 не выбран в текущей конфигурации").arg(srv_num + 1));
+				res = 1;
+			}
 		}
 		else
-			LOGSMODEL::Instance().addProtocol(QString("Ошибка: сервер №%1 не выбран в текущей конфигурации").arg(srv_num + 1));
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка: директива не найдена" + name);
+			res = 1;
+		}
 
 		T << "finish call" << std::endl;
 		mon->timeStamp(time);
@@ -445,15 +453,6 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res, 
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
 }
 
-void ServerController::RemoteCallsrv1(QString name, QVariantList args, int& res)
-{
-	RemoteCallsrv(name, args, res, SRV1);
-}
-
-void ServerController::RemoteCallsrv2(QString name, QVariantList args, int& res)
-{
-	RemoteCallsrv(name, args, res, SRV2);
-}
 
 bool ServerController::connect_to_servers()
 {

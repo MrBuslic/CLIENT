@@ -113,7 +113,8 @@ void AutoExecThread::run()
 						ITCObject::Instance().writeRes(QVariant());
 					else
 					{
-						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, true);
+						int srv_num = 0;
+						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, srv_num, true);
 						
 						ITCObject::Instance().writeRes(obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant());
 						last_ind_name.clear();
@@ -485,7 +486,8 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			}
 			QString time = ITCObject::Instance().getServerTime();
 			T << "lok for directive in server" << std::endl;
-			QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name);
+			int srv_num = 0;
+			QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
 			if(obj)
 			{
 				T << "directive find in server" << std::endl;
@@ -1059,7 +1061,8 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 		else
 		{
 			T << "direct property call" << std::endl;
-			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, true);
+			int srv_num = 0;
+			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, srv_num, true);
 			T << "finish direct property call" << std::endl;
 			return obj ? instruments::QVariantToScriptValue(obj->property(head.toLocal8Bit()), eng) : QScriptValue();
 		}
