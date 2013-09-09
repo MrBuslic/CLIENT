@@ -477,7 +477,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 									}
 								}
 							}
-							tmp_str +=  QString("Слово №%1 ").arg(i + 1) + QString((decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() : "");
+							tmp_str +=  QString(" Слово №%1 ").arg(i) + QString((decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() : "");
 						}
 					}
 					statusChangeToFile(time_dev_changed);
