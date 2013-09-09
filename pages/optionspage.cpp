@@ -112,13 +112,14 @@ void MySrvChooseDialog::makeSrvGroupsBox()
 	srvGroupsBox = new QGroupBox(this);
 	srvGroupsBox->setTitle("Комплекты МКПА:");
 
-	if(chb_list.count() >= 6)
+	if(chb_list.count() >= 7)
 	{
 		addKit("БКУПИ", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[4] << chb_list[5]);
-		addKit("МЦА", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[2] << chb_list[4] << chb_list[5]);
+		addKit("МЦА", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[2] << chb_list[4] << chb_list[5] << chb_list[6]);
 	}
 	if(chb_list.count() >= 4)
 		addKit("БТО", QList<QCheckBox*>() << chb_list[0] << chb_list[3]);
+
 	addKit("Другой", QList<QCheckBox*>());
 		
 	QVBoxLayout *vbox = new QVBoxLayout;
@@ -158,7 +159,8 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("Сервер БТО", "4");
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
-	
+	addSrvCB("КПА-МЧ", "5");
+
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
 		vbox->addWidget(cb);
@@ -534,6 +536,11 @@ public:
 		g_lay->addWidget(monitor_le, 2, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 2, 2);
 
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ"), 3, 0);
+		kpa_mch_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch_srv_le, 3, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 3, 2);
+
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
@@ -548,6 +555,8 @@ public:
 			Trace T("NetOptions::save");
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+			op->set(ClientOptions::KPA_MCH_SERVER_IP, kpa_mch_srv_le->text());
+			
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
@@ -562,6 +571,8 @@ public:
 			Trace T("NetOptions::load");
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH_SERVER_IP).toString());
+
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
 		}
 		CATCH_EXCEPTION("NetOptions::load()");
@@ -572,6 +583,7 @@ private:
 	QLineEdit* first_srv_le;
 	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
+	QLineEdit* kpa_mch_srv_le;
 	/**
 	 *	\brief Создает графический элемент редактирования и валидации ip - адреса
 	 *	\return Графический элемент редактирования и валидации ip - адреса
@@ -635,24 +647,11 @@ public:
 		QHBoxLayout* h_layout3 = new QHBoxLayout;
 		h_layout3->addWidget(confirm_msg_chb, 0, Qt::AlignLeft);
 		h_layout3->addWidget(&open_log_btn, 0, Qt::AlignLeft);
-
-		main_font_size_sb = new QSpinBox();
-		main_font_size_sb->setMaximum(50);
-
-		journal_font_size_sb  = new QSpinBox();
-		journal_font_size_sb->setMaximum(50);
-
-		QHBoxLayout* h_layout4 = new QHBoxLayout;
-		h_layout4->addWidget(new QLabel("Размер шрифта программы"));
-		h_layout4->addWidget(main_font_size_sb, 0, Qt::AlignLeft);
-		h_layout4->addWidget(new QLabel("Размер шрифта журнала"));
-		h_layout4->addWidget(journal_font_size_sb, 0, Qt::AlignLeft);
 		
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
-		v_layout->addLayout(h_layout4);
 
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
@@ -670,9 +669,6 @@ public:
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
 			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
-			op->set(ClientOptions::LN_MAIN_FONT_SIZE, main_font_size_sb->value());
-			op->set(ClientOptions::LN_JOURNAL_FONT_SIZE, journal_font_size_sb->value());
-
 			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
@@ -689,8 +685,6 @@ public:
 			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
 			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
 			recent_list_sp->setValue(op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt());
-			main_font_size_sb->setValue(op->get(ClientOptions::LN_MAIN_FONT_SIZE).toInt());
-			journal_font_size_sb->setValue(op->get(ClientOptions::LN_JOURNAL_FONT_SIZE).toInt());
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
@@ -704,8 +698,6 @@ private:
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения
 	QCheckBox* confirm_msg_chb;
-	QSpinBox* main_font_size_sb;
-	QSpinBox* journal_font_size_sb;
 };
 
 /**

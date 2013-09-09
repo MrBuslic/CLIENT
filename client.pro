@@ -17,6 +17,7 @@ HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
 			comapp3.h \
+			kpa_mch2.h \
 			bto_srv.h \
 			common.h \
 			MKPA_state.h \
@@ -70,6 +71,7 @@ SOURCES  = 	main.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
 			comapp3.cpp \
+			kpa_mch2.cpp \
 			bto_srv.cpp \
 			common.cpp \
 			MKPA_state.cpp \
