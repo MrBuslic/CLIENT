@@ -57,6 +57,8 @@ QAxObject* ServerController::getNewSrvObj(int srv_num)
 		break;
 		case SRV4:
 			ret_srv = static_cast<QAxObject*>(new bto_srv::MApplication);
+		case SRV5:
+			ret_srv = static_cast<QAxObject*>(new kpa_mch2Lib::MApplication);
 		break;
 	};
 	return ret_srv;
@@ -71,6 +73,7 @@ void ServerController::addSrv(int srv_num)
 		case SRV2 :	con_str = "{3158df8d-954e-407f-a6ab-ae135f387102}"; break;
 		case SRV3 :	con_str = "{91451CB3-370D-4F9E-A559-F76D67A6B990}"; break;
 		case SRV4 :	con_str = "{f9a1dba0-c063-40ea-ad42-b106cb450d57}"; break;
+		case SRV5 :	con_str = "{064c00c3-4c62-434d-887d-654dbc3e5e93}"; break;
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
@@ -458,6 +461,25 @@ bool ServerController::connect_to_servers()
 {
 	try
 	{
+                class
+		{
+
+		public:
+			bool operator()(ServerController* srv_contr, Servers srv_num, QString desc, int& ask_code)
+			{
+				////Сервер №1
+				if(srv_contr->srv_data_map.contains(srv_num))
+				{
+					QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, desc));
+					srv_contr->connect_srv(srv_num);
+				}
+				if(ask_code == QDialog::Rejected)
+					return false;
+
+				return true;
+			}
+		} con_to_srv;
+
 		Trace T("ServerController::connect_to_servers");
 		ask_code=-1;
 
@@ -475,7 +497,7 @@ bool ServerController::connect_to_servers()
 
 		QAxObject *srv = NULL, *srv2 = NULL;
 
-		////Сервер №1
+		/*////Сервер №1
 		if(srv_data_map.contains(SRV1))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №1..."));
@@ -511,6 +533,29 @@ bool ServerController::connect_to_servers()
 			connect_srv(SRV4);
 		}
 		if(ask_code == QDialog::Rejected)
+			return false;
+		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV4))
+		{
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу БТО..."));
+			ask_code = -1;
+			connect_srv(SRV5);
+		}*/
+		if(ask_code == QDialog::Rejected)
+			return false;
+
+		if(!con_to_srv(this, SRV1, " Подключение к серверу №1...", ask_code))
+			return false;
+
+		if(!con_to_srv(this, SRV2, " Подключение к серверу №2...", ask_code))
+			return false;
+
+		if(!con_to_srv(this, SRV3, " Подключение к серверу №3...", ask_code))
+			return false;
+
+		if(!con_to_srv(this, SRV4, " Подключение к серверу БТО...", ask_code))
+			return false;
+
+		if(!con_to_srv(this, SRV5, " Подключение к серверу КПА-МЧ...", ask_code))
 			return false;
 		/* 
 			* Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.

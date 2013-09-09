@@ -86,7 +86,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     lexer_cpp->setFoldComments(true);*/
     lexer_javascript = new QsciLexerJavaScript;
     lexer_javascript->setFoldComments(true);
-	lexer_javascript->setFont(instruments::journalFont());
+	lexer_javascript->setFont(instruments::editorFont());
     //api_cpp = new QsciAPIs(lexer_cpp);
     api_javascript = new QsciAPIs(lexer_javascript);
     load_java_api();

@@ -5,6 +5,7 @@
 #include "comapp3.h"
 #include "bto_srv.h"
 #include "common.h"
+#include "kpa_mch2.h"
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>

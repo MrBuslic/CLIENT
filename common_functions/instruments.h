@@ -56,6 +56,11 @@ namespace instruments{
 	*/
 	QFont journalFont();
 	/**
+	*	\brief Возврат главного шаблона шрифта
+	*	\return Шаблон шрифта
+	*/
+	QFont editorFont();
+	/**
 	*	\brief Поиск элемента по имени в дереве
 	*	\param item - корневой элемент поиска
 	*	\param processName - имя элемента

@@ -543,3 +543,18 @@ QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
 	settings->setIniCodec("UTF-8");
 	return settings;
 }
+
+QFont instruments::editorFont()
+{
+	Trace T("instruments::editorFont");
+
+	bool need_make_config = false;
+	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
+	QVariant val = options.get(ClientOptions::LN_EDITOR_FONT_SIZE);
+	
+	QFont font;
+    font.setPointSize(val.isNull() ? 10 : val.toInt());
+    font.setBold(true);
+    font.setFamily(QString::fromUtf8("Arial"));
+	return font;
+}
