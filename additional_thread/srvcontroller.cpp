@@ -388,25 +388,25 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 		{
 			QVariantList& second_m_list = second_list.at(i).toList();
 			QVariantList& second_devices_list = second_m_list.at(1).toList();
-
-			QVariantList tmp_list;
-			QVariantList tmp_list2;
-			tmp_list2 << QVariant() << QVariant();
+			QVariantList tmp_module;
 			int k = 0;
-			for (int end2 = first_list.count(); k < end2; ++k)
+			int end2 = first_list.count();
+			for (; k < end2; ++k)
 				if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
 				{
-					tmp_list = first_list.at(k).toList().at(1).toList();
-					tmp_list2 = first_list.at(k).toList();
 					break;
 				}
-			for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
-				tmp_list << QVariant(second_devices_list.at(j).toList());
+			if (k == end2)
+			{
+				first_list << QVariant(second_m_list);
+			}
+			else
+			{
+				for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
+					first_list.at(k).toList().at(1).toList() << QVariant(second_devices_list.at(j).toList());
 
-							
-			tmp_list2[1] = QVariant(tmp_list);
-							
-			(k != first_list.count()) ? first_list[k] = tmp_list2 : first_list << tmp_list2;
+			}
+
 		}
 	}
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");
