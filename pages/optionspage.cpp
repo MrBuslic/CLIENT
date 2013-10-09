@@ -660,8 +660,10 @@ public:
 		QHBoxLayout* h_layout4 = new QHBoxLayout;
 		h_layout4->addWidget(new QLabel("Размер шрифта программы"));
 		h_layout4->addWidget(main_font_size_sb, 0, Qt::AlignLeft);
+		h_layout4->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 		h_layout4->addWidget(new QLabel("Размер шрифта журнала"));
 		h_layout4->addWidget(journal_font_size_sb, 0, Qt::AlignLeft);
+		h_layout4->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		QHBoxLayout* h_layout5 = new QHBoxLayout;
 		h_layout5->addWidget(new QLabel("Размер шрифта редактора"));
