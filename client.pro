@@ -107,7 +107,6 @@ SOURCES  = 	main.cpp \
 			pages/archivepage.cpp \
 			pages/ArchivePage_ui.cpp \
 			DBMS/DBMClass.cpp \
-			../vendor/mongodb/client/mongo_client_lib.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
 			common_widgets/rowDDTableView.cpp \
@@ -116,8 +115,6 @@ RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
-INCLUDEPATH += ../vendor/mongodb
-INCLUDEPATH += ../vendor/mongodb/third_party/pcre-7.4
 
 RC_FILE = icon.rc
 

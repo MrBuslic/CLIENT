@@ -430,78 +430,78 @@ private:
 	QPushButton* change_kit_btn;
 };
 
-/**
- *!\class DataBaseOptions
- *	\brief Страница настроек БД.
- *	Настройки: имя таблицы, порт БД 
- */
-class DataBaseOptions: public MyOptions
-{
-public: 
-	/*
-	*	\brief Конструктор класса DataBaseOptions
-	*	\param options - настройки программы
-	*	\param parent - родительский графический элемент
-	*/
-	DataBaseOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
-	{
-		QVBoxLayout* v_layout = new QVBoxLayout(this);
-	
-		//////////////////////////////порт + имя коллекции//////////////////////////////
-		QHBoxLayout* h_layout = new QHBoxLayout;
-
-		port_spinbox = new QSpinBox(this);
-		port_spinbox->setMinimum(1);
-		port_spinbox->setMaximum(65535);
-
-		col_name_edit = new QLineEdit(this);//имя коллекции
-		col_name_edit->setValidator(new QRegExpValidator(QRegExp("(\\w+)")));
-
-		h_layout->addWidget(new QLabel("порт:", this));
-		h_layout->addWidget(port_spinbox);
-		h_layout->addWidget(new QLabel("имя таблицы:", this));
-		h_layout->addWidget(col_name_edit, 0, Qt::AlignLeft);
-		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding,QSizePolicy::Minimum));
-		h_layout->setMargin(0);
-		////////////////////////////////////////////////////////////////////////////////
-
-		v_layout->addLayout(h_layout);
-		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
-
-		load();
-	}
-	/**
-	 *	\brief Сохранение настроек в файл
-	 */
-	void save()
-	{
-		try
-		{
-			Trace T("DataBaseOptions::save");
-			op->set(ClientOptions::DB_PORT, port_spinbox->value());
-			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
-		}
-		CATCH_EXCEPTION("DataBaseOptions::save()");
-	}
-	/**
-	 *	\brief Загрузка настроек из файла
-	 */
-	void load()
-	{
-		try
-		{
-			Trace T("DataBaseOptions::load");
-			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
-			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
-		}
-		CATCH_EXCEPTION("DataBaseOptions::load()");
-	}
-private:
-	///Редактор имени таблицы
-	QLineEdit* col_name_edit;
-	///Редактор номера порта БД
-	QSpinBox* port_spinbox;
-};
+///**
+// *!\class DataBaseOptions
+// *	\brief Страница настроек БД.
+// *	Настройки: имя таблицы, порт БД 
+// */
+//class DataBaseOptions: public MyOptions
+//{
+//public: 
+//	/*
+//	*	\brief Конструктор класса DataBaseOptions
+//	*	\param options - настройки программы
+//	*	\param parent - родительский графический элемент
+//	*/
+//	DataBaseOptions(ClientOptions* options, QWidget* parent = 0): MyOptions(options, parent)
+//	{
+//		QVBoxLayout* v_layout = new QVBoxLayout(this);
+//	
+//		//////////////////////////////порт + имя коллекции//////////////////////////////
+//		QHBoxLayout* h_layout = new QHBoxLayout;
+//
+//		port_spinbox = new QSpinBox(this);
+//		port_spinbox->setMinimum(1);
+//		port_spinbox->setMaximum(65535);
+//
+//		col_name_edit = new QLineEdit(this);//имя коллекции
+//		col_name_edit->setValidator(new QRegExpValidator(QRegExp("(\\w+)")));
+//
+//		h_layout->addWidget(new QLabel("порт:", this));
+//		h_layout->addWidget(port_spinbox);
+//		h_layout->addWidget(new QLabel("имя таблицы:", this));
+//		h_layout->addWidget(col_name_edit, 0, Qt::AlignLeft);
+//		h_layout->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding,QSizePolicy::Minimum));
+//		h_layout->setMargin(0);
+//		////////////////////////////////////////////////////////////////////////////////
+//
+//		v_layout->addLayout(h_layout);
+//		v_layout->addItem(new QSpacerItem(1,20,QSizePolicy::Minimum,QSizePolicy::Expanding));
+//
+//		load();
+//	}
+//	/**
+//	 *	\brief Сохранение настроек в файл
+//	 */
+//	void save()
+//	{
+//		try
+//		{
+//			Trace T("DataBaseOptions::save");
+//			op->set(ClientOptions::DB_PORT, port_spinbox->value());
+//			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
+//		}
+//		CATCH_EXCEPTION("DataBaseOptions::save()");
+//	}
+//	/**
+//	 *	\brief Загрузка настроек из файла
+//	 */
+//	void load()
+//	{
+//		try
+//		{
+//			Trace T("DataBaseOptions::load");
+//			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
+//			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
+//		}
+//		CATCH_EXCEPTION("DataBaseOptions::load()");
+//	}
+//private:
+//	///Редактор имени таблицы
+//	QLineEdit* col_name_edit;
+//	///Редактор номера порта БД
+//	QSpinBox* port_spinbox;
+//};
 
 /**
  *!\class NetOptions
@@ -864,7 +864,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 
 	tab_w = new QTabWidget();
 	tab_w->addTab(new MainOptions(options, this),"Основные");
-	tab_w->addTab(new DataBaseOptions(options, this),"БД");
+	//tab_w->addTab(new DataBaseOptions(options, this),"БД");
 	tab_w->addTab(new NetOptions(options, this), "Сетевые");
 	tab_w->addTab(new LogAndNoticeOptions(options, this), "Журнал и уведомления");
 	tab_w->addTab(new HotkeysOptions(options, this), "Клавишы быстрого вызова");
@@ -875,6 +875,12 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
 	pageLayout->addItem(new QSpacerItem(1, 80, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
+	QWidget* space_widg = new QWidget;
+	space_widg->setMinimumHeight(200);
+
+	w_list.push_back(WIDGETS_POS());
+	Loki::Field<0>(w_list.back()) = space_widg;
+	Loki::Field<1>(w_list.back()) = 2;
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
 }

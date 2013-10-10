@@ -119,21 +119,13 @@ void AutoPage_ui::saveRecentList()
 	{
 		Trace T("AutoPage_ui::saveRecentList");
 		recent_list_settings->clear();
+		QString table_name = LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES);
+		LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("DELETE FROM %1").arg(table_name));
 		for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
 		{
 			QModelIndex ind = recent_list_model->index(i, 0);
-			recent_list_settings->beginGroup(ind.data(InPathRole).toString().replace('/','|'));
-			QString name = ind.data(Qt::UserRole).toString();
-			int pos = name.lastIndexOf('_');
-			QString tmp_str = name.left(pos);
-			if(tmp_str.isEmpty())
-				LOGSMODEL::Instance().addProtocol("Ошибка при сохранении списка последних запущенных процессов : неправильное имя файла " + name);
-			else
-				recent_list_settings->setValue(tmp_str, name.mid(pos));
-
-			recent_list_settings->endGroup();
+			LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (NULL, '%2')").arg(table_name).arg(ind.data().toString()));
 		}
-		recent_list_settings->sync();
 	}
 	CATCH_EXCEPTION("AutoPage_ui::saveRecentList()");
 }
@@ -368,26 +360,23 @@ void AutoPage_ui::load_recent_list()
 	{
 		Trace T("AutoPage_ui::load_recent_list");
 		recent_list_model->clear();
-		foreach(QString group, recent_list_settings->childGroups())
+
+		QSqlQuery squery = LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES)));
+		QSqlRecord rec =  squery.record();
+		while(squery.next())
 		{
-			recent_list_settings->beginGroup(group);
-			foreach(QString key, recent_list_settings->allKeys())
+			QString str = squery.value(rec.indexOf("fpath")).toString();
+			int i = str.indexOf("/");
+			QString group = str.right(str.count() - i - 1);
+			QString val = str.left(i);
+			if(QFile::exists(QString("%1/%2_%3.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(group).arg(val)))
 			{
-				QString val = key + recent_list_settings->value(key).toString();
-				group.replace('|', '/');
-				QString full_name = QString("%1_%2").arg(group).arg(val);
-				if(QFile::exists(QString("%1/%2.log").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString())).arg(full_name)))
-				{
-					QStandardItem* tmp_item = new QStandardItem(QString("%1/%2").arg(val).arg(group));
-					tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-					tmp_item->setData(val, Qt::UserRole);
-					tmp_item->setData(group, InPathRole);
-					recent_list_model->appendRow(tmp_item);
-				}
-				else
-					recent_list_settings->remove(key);
+				QStandardItem* tmp_item = new QStandardItem(str);
+				tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+				tmp_item->setData(val, Qt::UserRole);
+				tmp_item->setData(group, InPathRole);
+				recent_list_model->appendRow(tmp_item);
 			}
-			recent_list_settings->endGroup();
 		}
 		recent_list_model->sort(0, Qt::DescendingOrder);
 	}

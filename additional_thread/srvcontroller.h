@@ -118,10 +118,6 @@ public:
 	 *	\brief Обновление списка доступных устройств
 	 */
 	void update_modules_list();	
-	/**
-	 *	\brief Отключение от северов
-	 */
-	void disconnect_servers();
 	void connectIbep();
 private:
 	void testSrvModules(Servers srv_num);

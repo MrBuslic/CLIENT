@@ -3,6 +3,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "../client_options.h"
+
 /**
  *!\class control_base
  * \brief Панель управления

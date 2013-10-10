@@ -225,6 +225,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		pause_btn->setToolTip("Отключить автоматическую прокрутку сообщений");
 		save_btn = new QPushButton(QIcon(":images/log_save.png"),"");
 		save_btn->setIconSize(QSize(40, 40));
+		save_btn->setToolTip("Сохранить текущий список сообщений");
 		clear_btn = new QPushButton(QIcon(":images/log_clear.png"),"");
 		clear_btn->setIconSize(QSize(40, 40));
 		clear_btn->setToolTip("Очистить окно сообщений");
@@ -748,7 +749,7 @@ void Log_Widget::makeFilterTree()
 			if(internal_keys.count() != keys_values.count())
 			{
 				QMessageBox::critical(0,"Ошибка файла фильтров:\"filter_settings.ini\"","Фильтр "+str_list.at(i)+" содержит неправильный формат данных и будет удален!");
-				LOGSMODEL::Instance().removeFilterFromSettings(internal_keys.last(),str_list.at(i));
+				LOGSMODEL::Instance().removeFilterFromSettings(str_list.at(i));
 			}
 			else
 				makelistbranch(rootItem,internal_keys,keys_values);
@@ -784,7 +785,7 @@ void Log_Widget::addfilter_btn_clicked()
 									 );
 
 			LOGSMODEL::Instance().addChosenFilter(text);
-			LOGSMODEL::Instance().setFilterValueToSettings(text, path, statusList);
+			LOGSMODEL::Instance().setFilterValueToSettings(path, statusList);
 		}
 	}
 	CATCH_EXCEPTION("Log_Widget::addfilter_btn_clicked()");
@@ -815,7 +816,7 @@ void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool remo
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			removeFilterWithChildren(parentItem->child(i), removeSettings);
 		if(removeSettings)
-			LOGSMODEL::Instance().removeFilterFromSettings(parentItem->text(0), makeFilterPath(parentItem, QVariantList()));
+			LOGSMODEL::Instance().removeFilterFromSettings(makeFilterPath(parentItem, QVariantList()));
 		
 		if(emit_signal)
 			emit removeFilter(parentItem->text(0), parentItem->data(0, IncludeRole).toBool());
@@ -972,7 +973,7 @@ void Log_Widget::includeItem()
 		QVariantList statusList;
 		QString key = makeFilterPath(filter_tree->currentItem(), statusList);
 		QString cut_name = filter_tree->currentItem()->text(0);
-		LOGSMODEL::Instance().setFilterValueToSettings(cut_name, key, statusList);
+		LOGSMODEL::Instance().setFilterValueToSettings(key, statusList);
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "filterStateChanged", Qt::DirectConnection, Q_ARG(QString, cut_name), Q_ARG(bool, true));
 	}
 	CATCH_EXCEPTION("Log_Widget::includeItem()");
@@ -988,7 +989,7 @@ void Log_Widget::excludeItem()
 		QVariantList statusList;
 		QString key = makeFilterPath(filter_tree->currentItem(), statusList);
 		QString cut_name = filter_tree->currentItem()->text(0);
-		LOGSMODEL::Instance().setFilterValueToSettings(cut_name, key, statusList);
+		LOGSMODEL::Instance().setFilterValueToSettings(key, statusList);
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "filterStateChanged", Qt::DirectConnection, Q_ARG(QString, cut_name), Q_ARG(bool, false));
 	}
 	CATCH_EXCEPTION("Log_Widget::excludeItem()");

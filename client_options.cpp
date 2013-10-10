@@ -1,76 +1,66 @@
+#include "logs\logs_model.h"
 #include "client_options.h"
 #include <QtCore\qcoreapplication.h>
-#include "logs\logs_model.h"
 
-ClientOptions::ClientOptions(QSettings* _settings): settings(_settings), path_settings_fname(QCoreApplication::applicationDirPath()+"/path_settings.ini")
+ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), path_settings_fname(QCoreApplication::applicationDirPath()+"/path_settings.ini")*/
 {
-	names_map.insert(DB_PORT, "database/port");
-	names_map.insert(DB_COL_NAME, "database/col_name");
-	names_map.insert(PJ_COL_NAME, "database/pj_col_name");
-	names_map.insert(DB_APP_PATH, "database/mongo_path");
-	names_map.insert(DB_PATH, "database/path");
-	names_map.insert(DB_NAME, "database/name");
-
-	names_map.insert(PROTOCOLS, "main/protocols");
-	names_map.insert(LOGS, "main/logs");
+	names_map.insert(PROTOCOLS, "путь к директории с протоколами ИОК");
+	names_map.insert(LOGS, "путь к директории с журналом и общим протоколом");
 	names_map.insert(DV_STATUS, "main/device_status");
-	names_map.insert(PROCESSES, "main/processes");
-	names_map.insert(FIRST_SERVER_IP, "main/first_srv_ip");
-	names_map.insert(SECOND_SERVER_IP, "main/second_srv_ip");
-	names_map.insert(THIRD_SERVER_IP, "main/third_srv_ip");
-	names_map.insert(KPA_MCH_SERVER_IP, "main/kpa_m_ch_srv_ip");
-	names_map.insert(MONITOR_IP, "main/monitor_ip");
-	names_map.insert(DIRECTIVES, "main/directives");
-	names_map.insert(MAIN_SERVERS, "main/main_servers");
-	names_map.insert(ADDITIONAL_SERVERS, "main/add_servers");
-	names_map.insert(CURRENT_KIT, "main/cur_kit");
-	names_map.insert(ANOTHER_KIT_SERVS, "main/another_kit_srvs");
-	names_map.insert(SHOW_KITS, "main/show_kits");
+	names_map.insert(PROCESSES, "корневой путь к директории с файлами ИОК");
+	names_map.insert(FIRST_SERVER_IP, "ip адрес первого сервера");
+	names_map.insert(SECOND_SERVER_IP, "ip адрес второго сервера");
+	names_map.insert(THIRD_SERVER_IP, "ip адрес третьего сервера");
+	names_map.insert(KPA_MCH_SERVER_IP, "ip адрес сервера КПА-МЧ");
+	names_map.insert(MONITOR_IP, "ip адрес монитора");
+	names_map.insert(DIRECTIVES, "путь к директори");
+	names_map.insert(MAIN_SERVERS, "список основных серверов");
+	names_map.insert(ADDITIONAL_SERVERS, "список вспомогательных серверов");
+	names_map.insert(CURRENT_KIT, "текущий набор серверов");
+	names_map.insert(ANOTHER_KIT_SERVS, "собственный набор серверов");
+	names_map.insert(SHOW_KITS, "флаг показа окна выбора серверов");
 	
 
-	names_map.insert(CUR_IOK_PATH, "path/iok");
-	names_map.insert(CUR_PROT_PATH, "path/prot");
-	names_map.insert(CUR_DIALOG_PATH, "path/dialog");
-	names_map.insert(ROM_LOAD_PATH, "path/load_rom");
+	names_map.insert(CUR_IOK_PATH, "текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)");
+	names_map.insert(CUR_PROT_PATH, "текущий путь диалогового окна сохранения журнала и протокола");
+	names_map.insert(CUR_DIALOG_PATH, "текущий путь диалогового окна открытия и сохранения директив(Диалоговый режим)");
+	names_map.insert(ROM_LOAD_PATH, "текущий путь диалогового окна открытия и загрузки прошивки ЦБК");
 
-	names_map.insert(LN_OK_WORD_WRAP, "graphics/ok_word_wrap");
-	names_map.insert(LN_OK_SHOW_NAME, "graphics/ok_show_name");
-	names_map.insert(LN_RECENT_LIST_MAX, "graphics/rec_list_max");
-	names_map.insert(LN_CONFIRM_MSG, "graphics/confirm_msg");
-	names_map.insert(LN_MAIN_FONT_SIZE, "graphics/main_font_size");
-	names_map.insert(LN_JOURNAL_FONT_SIZE, "graphics/journal_font_size");
-	names_map.insert(LN_EDITOR_FONT_SIZE, "graphics/editor_font_size");
+	names_map.insert(LN_OK_WORD_WRAP, " флаг переноса ОК в окне сообщений");
+	names_map.insert(LN_OK_SHOW_NAME, "флаг отображения названия ОК в окне сообщений");
+	names_map.insert(LN_RECENT_LIST_MAX, "максимальное количество отображаемых в списке(недавних) результатов выполнения");
+	names_map.insert(LN_CONFIRM_MSG, "флаг вывода сообщений о подтверждении выполнения ИОКов/директив");
+	names_map.insert(LN_MAIN_FONT_SIZE, "размер шрифта программы");
+	names_map.insert(LN_JOURNAL_FONT_SIZE, "размер шрифта журнала");
+	names_map.insert(LN_EDITOR_FONT_SIZE, "размер шрифта редактора");
+	names_map.insert(LN_SHOW_PJ_ROWS_MAX, "максимальное количество отображаемых в журнале и протоколе сообщений");
 	
-	names_map.insert(SYS_START_IMAGE_DEL, "system/start_image_delay");
-	names_map.insert(SYS_IOK_DEL, "system/run_iok_delay");
-	names_map.insert(SYS_MON_DEL, "system/connect_mon_delay");
-	names_map.insert(SYS_LIMIT_VIRTUAL_ROWS, "system/limit_virual_rows");
-	names_map.insert(SYS_WRITE_LOG_DEL, "system/write_log_delay");
-	names_map.insert(SYS_WAIT_USER_DEL, "system/wait_user_delay");
-	names_map.insert(SYS_EVENT_LOOP_DEL, "system/event_loop_delay");
-	names_map.insert(SYS_MAX_VISIBLE_ROWS, "system/max_visible_rows");
+	names_map.insert(SYS_START_IMAGE_DEL, "время задержки(в мсек) обновления стартовой картинки(с землей)");
+	names_map.insert(SYS_IOK_DEL, "интервал опроса(в мсек) подтверждения окончания исполнения ИОКа в тестовом(консольном) режиме");
+	names_map.insert(SYS_MON_DEL, "интервал опроса(в мсек) подтверждения окончания подключения к серверам и монитору в тестовом(консольном) режиме");
+	names_map.insert(SYS_LIMIT_VIRTUAL_ROWS, "максимально допустимое количество \"виртуальных\"(не сброшенных в файл) строк журнала или протокола");
+	names_map.insert(SYS_WRITE_LOG_DEL, "интервал (в мсек) таймера сброса \"виртуальных\" строк в файл");
+	names_map.insert(SYS_WAIT_USER_DEL, "интервал опроса (в мсек) подтверждения окончания ввода данных оператором (Автоматический режим)");
+	names_map.insert(SYS_EVENT_LOOP_DEL, "интервал ожидания событий на сервере");
+	names_map.insert(SYS_MAX_VISIBLE_ROWS, "максимальное количество отображаемых строк в журнале");
 
-	names_map.insert(HK_EXE, "hotkeys/execute");
-	names_map.insert(HK_ADD, "hotkeys/add");
-	names_map.insert(HK_DEL, "hotkeys/delete");
-	names_map.insert(HK_SAVE, "hotkeys/save");
-	names_map.insert(HK_LOAD, "hotkeys/load");
-	names_map.insert(HK_CLEAR, "hotkeys/clear");
-	names_map.insert(HK_PLAY_PAUSE, "hotkeys/play_pause");
-	names_map.insert(HK_DEBUG, "hotkeys/debug");
-	names_map.insert(HK_CHECK, "hotkeys/check");
-	names_map.insert(HK_CHANGE_LOG_TYPE, "hotkeys/change_log_type");
+	names_map.insert(HK_EXE, "\"горячая клавиша\" запуск на исполнение");
+	names_map.insert(HK_ADD, "\"горячая клавиша\" добавление в очередь");
+	names_map.insert(HK_DEL, "\"горячая клавиша\" удаление выделенного элемента из очереди");
+	names_map.insert(HK_SAVE, "\"горячая клавиша\" сохранение очереди директив");
+	names_map.insert(HK_LOAD, "\"горячая клавиша\" загрузка очереди");
+	names_map.insert(HK_CLEAR, "\"горячая клавиша\" очистка очереди");
+	names_map.insert(HK_PLAY_PAUSE, "\"горячая клавиша\" отладка выделенного в очереди процесса");
+	names_map.insert(HK_DEBUG, "\"горячая клавиша\" проверка всех процессов очереди");
+	names_map.insert(HK_CHECK, "\"горячая клавиша\" запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)");
+	names_map.insert(HK_CHANGE_LOG_TYPE, "\"горячая клавиша\" переключение между журналом и протоколом(где отображается окно с сообщениями)");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
 {
 	try
 	{
-		QSettings path_settings(path_settings_fname, QSettings::IniFormat);
-		path_settings.setIniCodec("UTF-8");
-
-		path_settings.setValue(names_map.value(ind),val);
-		path_settings.sync();
+		LOGSMODEL::Instance().optionToDB(ind, val);
 	}
 	CATCH_EXCEPTION("ClientOptions::setPath()");
 }
@@ -78,9 +68,7 @@ QString ClientOptions::getPath(int ind) const
 {
 	try
 	{
-		QSettings path_settings(path_settings_fname, QSettings::IniFormat);
-		path_settings.setIniCodec("UTF-8");
-		return path_settings.value(names_map.value(ind)).toString();
+		return get(ind).toString();
 	}
 	CATCH_EXCEPTION("ClientOptions::getPath()");
 	return "";
@@ -89,7 +77,7 @@ QVariant ClientOptions::get(int ind) const
 {
 	try
 	{
-		return names_map.contains(ind) ? settings->value(names_map.value(ind), QVariant()) : QVariant();
+		return LOGSMODEL::Instance().optionFromDB(ind);
 	}
 	CATCH_EXCEPTION("ClientOptions::get()");
 	return QVariant();
@@ -99,43 +87,26 @@ void ClientOptions::set(int ind, QVariant val)
 {
 	try
 	{
-		settings->setValue(names_map.value(ind),val);
+		LOGSMODEL::Instance().optionToDB(ind, val);
 	}
 	CATCH_EXCEPTION("ClientOptions::set()");
-}
-
-void ClientOptions::sync()
-{
-	try
-	{
-		settings->sync();
-	}
-	CATCH_EXCEPTION("ClientOptions::sync()");
 }
 
 void ClientOptions::make(int ind, QVariant val)
 {
 	try
 	{
-		QString key = names_map.value(ind);
-		if(!settings->contains(key) || default_values)
-			settings->setValue(key, val);
+		if(!LOGSMODEL::Instance().containsOptionInDB(ind))
+			LOGSMODEL::Instance().optionToDB(ind, val, names_map.contains(ind) ? names_map[ind] : "");
 	}
 	CATCH_EXCEPTION("ClientOptions::make()");
 }
 
-void ClientOptions::updateConfig(bool defaultValues)
+void ClientOptions::updateConfig()
 {
 	try
 	{
-		default_values = defaultValues;
 		QString app_path = QCoreApplication::applicationDirPath();
-		make(DB_PORT, 27018);
-		make(DB_COL_NAME, "logs");
-		make(PJ_COL_NAME, "pj_logs");
-		make(DB_APP_PATH, QString("%1/%2").arg(getenv("PROGRAMFILES")).arg("MongoDB"));
-		make(DB_PATH,  QString("%1/%2").arg(getenv("PROGRAMFILES")).arg("MongoDB/data/db"));
-		make(DB_NAME, "mkpa");
 
 		make(PROTOCOLS, app_path + "/Архив/Протоколы ИОК");
 		make(LOGS, app_path + "/Архив/Журнал и Протокол");
@@ -160,6 +131,7 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(LN_MAIN_FONT_SIZE, 11);
 		make(LN_JOURNAL_FONT_SIZE, 15);
 		make(LN_EDITOR_FONT_SIZE, 10);
+		make(LN_SHOW_PJ_ROWS_MAX, 100);
 		
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);
@@ -181,7 +153,11 @@ void ClientOptions::updateConfig(bool defaultValues)
 		make(HK_CHECK, "Ctrl+H");
 		make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
 
-		sync();
+		QString proc_path = instruments::fullPath(app_path + "/processes");
+		make(CUR_IOK_PATH, proc_path);
+		make(CUR_DIALOG_PATH, proc_path);
+		make(CUR_PROT_PATH, QCoreApplication::applicationDirPath());
+
 	}
 	CATCH_EXCEPTION("ClientOptions::updateConfig()");
 }

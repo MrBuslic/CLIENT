@@ -7,6 +7,8 @@ void MKPA_state::defaultData()
 	{
 		Trace T("MKPA_state::defaultData");
 		bkupi_devices_model.setColumnCount(2);
+		/*SetMKPAModuleState("ТБВ",		"00:00:00");
+		SetMKPAModuleState("UTC", "0000.00.00 00:00:00");*/
 		SetMKPAModuleState("БКУПИ",		"НЕ ОПРЕДЕЛЕНО");
 		SetMKPAModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
 		SetMKPAModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");

@@ -68,9 +68,12 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
 	tree->setToolTip("Древовидная схема состояний устройств МКПА");
 	tree->setFont(instruments::mainFont());
 
+	ibep_state_lab = new QLabel("<font color=\"red\">Нет соединения c ИБЭП</font>");
+	
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 	
+	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
@@ -114,3 +117,102 @@ void Status_Group::updateTreeColumnSize()
 	}
 	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
 }
+
+void Status_Group::updateIbepState(double U, double I, double P, int Rmin, int Rmax)
+{
+	try
+	{
+		QString ibep_state = "";
+		QString err_color = "<font color=\"red\">";
+		QString normal_color = "<font color=\"green\">";
+
+		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 27) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 4);
+		ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 40)) ? err_color : normal_color).arg(I, 0, 'g', 4);
+		ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g', 4);
+		ibep_state += QString("<br>Мин. сопр:%1 %2Ом</font>; ").arg((Rmin < 0) ? err_color : normal_color).arg(Rmin);
+		ibep_state += QString("Макс. сопр:%1 %2Ом</font>.").arg((Rmax < 0) ? err_color : normal_color).arg(Rmax);
+		
+		Trace T("Status_Group::updateIbepState ibep_state");
+
+		ibep_state_lab->setText(ibep_state);	
+		ibep_state_lab->adjustSize();
+	}
+	CATCH_EXCEPTION("Status_Group::updateIbepState()");
+}
+
+
+BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
+{
+	setTitle("Управление БВ");
+	QVBoxLayout* v_lay = new QVBoxLayout(this);
+	v_lay->setContentsMargins(11, 11, 11, 11);
+		
+	bv_lab = new QLabel("БВ 00:00:00");
+	utc_lab = new QLabel("UTC 00:00:00 00.00.0000");
+		
+	start_bv_btn = new QPushButton("ПУСК БВ");
+	stop_bv_btn = new QPushButton("СТОП БВ");
+	set_bv_btn = new QPushButton("УСТАНОВИТЬ БВ");
+	set_utc_btn = new QPushButton("УСТАНОВИТЬ UTC");
+
+	QHBoxLayout* h_lay1 = new QHBoxLayout;
+	h_lay1->addWidget(bv_lab);
+	h_lay1->addWidget(utc_lab, 0, Qt::AlignRight);
+
+	QVBoxLayout* v_lay1 = new QVBoxLayout;
+	v_lay1->addWidget(start_bv_btn);
+	v_lay1->addWidget(set_bv_btn);
+
+	QVBoxLayout* v_lay2 = new QVBoxLayout;
+	v_lay2->addWidget(stop_bv_btn);
+	v_lay2->addWidget(set_utc_btn);
+
+	QHBoxLayout* h_lay2 = new QHBoxLayout;
+	h_lay2->addLayout(v_lay1);
+	h_lay2->addLayout(v_lay2);
+
+	v_lay->addLayout(h_lay1);
+	v_lay->addLayout(h_lay2);
+	setMinimumHeight(100);
+
+	connect(start_bv_btn,	SIGNAL(clicked()), this, SLOT(startBV()));
+	connect(stop_bv_btn,	SIGNAL(clicked()), this, SLOT(stopBV()));
+	connect(set_bv_btn,		SIGNAL(clicked()), this, SLOT(setBV()));
+	connect(set_utc_btn,	SIGNAL(clicked()), this, SLOT(setUTC()));
+}
+
+void BVPanel::updateTime(int bv, QVariant utc)
+{
+	bv_lab->setText(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"));
+	utc_lab->setText("UTC " + utc.toDateTime().toString("hh:mm:ss dd.MM.yyyy"));
+}
+
+void BVPanel::startBV()
+{
+	ITCObject::Instance().evalProgram("ПУСК_БВ()");
+}
+
+void BVPanel::stopBV()
+{
+	ITCObject::Instance().evalProgram("СТОП_БВ()");
+}
+
+void BVPanel::setBV()
+{
+	BVTimeEdit* bv_edit = new BVTimeEdit;
+	MyTimeEditMsg edit_msg(bv_edit);
+	edit_msg.setWindowTitle("Введите БВ");
+	if(QDialog::Accepted == edit_msg.exec())
+		ITCObject::Instance().evalProgram(QString("УСТ_БВ(\"%1\")").arg(bv_edit->time().toString("hh:mm:ss")));
+}
+
+void BVPanel::setUTC()
+{
+	QDateTimeEdit* utc_edit = new QDateTimeEdit;
+	MyTimeEditMsg edit_msg(utc_edit);
+	edit_msg.setWindowTitle("Введите UTC");
+	if(QDialog::Accepted == edit_msg.exec())
+		ITCObject::Instance().evalProgram(QString("УСТ_UTC(\"%1\")").arg(utc_edit->dateTime().toString("yyyy.MM.dd hh:mm:ss")));
+}
+
+

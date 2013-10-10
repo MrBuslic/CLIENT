@@ -49,14 +49,18 @@ public:
 	{
 		setWindowTitle("Выберите значение");
 		setLayout(&v_lay);
-		v_lay.addWidget(&text_lab);
+		v_lay.addWidget(&text_lab, 0, Qt::AlignHCenter);
 		setWindowFlags(Qt::SubWindow);
+
+		connect(&update_timer, SIGNAL(timeout()), this, SLOT(updateWaitTime()));
 	}
 	int start(QString text, QStringList vals, int wait_time)
 	{
 		time_off = false;
 		foreach(QHBoxLayout* row_lay, lay_rows_list)
 			v_lay.removeItem(row_lay);
+
+		v_lay.removeWidget(&wait_lab);
 
 		text_lab.setText(text);
 		lay_rows_list.clear();
@@ -91,23 +95,36 @@ public:
 		}
 		if(wait_time > 0)
 		{
+			cur_wait_time = wait_time;
 			timer.start(wait_time * 1000);
+
 			connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
+			v_lay.addWidget(&wait_lab, 0, Qt::AlignHCenter);
+			updateWaitTime();
 		}
 		update();
+		update_timer.start(1000);
 		exec();
+		update_timer.stop();
 		timer.stop();
 		disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
 		return (time_off) ?  -1 : ret_btn;
 	}
 private:
+	QTimer update_timer;
 	bool time_off;
 	QTimer timer;
 	QVBoxLayout v_lay;
 	QList<QHBoxLayout*> lay_rows_list;
 	QLabel text_lab;
+	QLabel wait_lab;
 	int ret_btn;
+	int cur_wait_time;
 public slots:
+	void updateWaitTime()
+	{
+		wait_lab.setText(QString("Осталось %1 сек.").arg(--cur_wait_time));
+	}
 	void btn_clicked(int ind)
 	{
 		timer.stop();

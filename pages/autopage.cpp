@@ -17,7 +17,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(parent, SIGNAL(hotkeysChanged()), cga, SLOT(updateHotKeys()));
 
 	Loki::Field<0>(w_list.back()) = cga;
-	Loki::Field<1>(w_list.back()) = 1;
+	Loki::Field<1>(w_list.back()) = 2;
 
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
@@ -27,7 +27,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	ui.setConnectsToLogWindow(l_widget);
 
 	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 2;
+	Loki::Field<1>(w_list.back()) = 3;
 
 	exe_timer = new QTimer(this);
 	connect(exe_timer,	SIGNAL(timeout()), this, SLOT(executionFile()));
@@ -579,15 +579,17 @@ void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 {
 	Trace T("AutoPage::makeInputQueryToDB");
 	T << "Start with " << dt.toStdString() << " " << fname.toStdString() << " " << in_path.toStdString() << std::endl;
-	QString query_str = QString("{datetime: \"%1\", fileName: \"%2\", host: \"%3\", in_path: \"%4\", logfile: \"%5\", dv_status: \"%6\"}")
+	
+	
+
+	QString query_str = QString("INSERT INTO files (date_time, fname, in_path, logfile, dv_status) VALUES ('%1', '%2', '%3', '%4', '%5');")
 								.arg(dt)
 								.arg(fname)
-								.arg(LOGSMODEL::Instance().getDBAddress())
 								.arg(in_path)
 								.arg(LOGSMODEL::Instance().getLogFileName()) 
 								.arg(LOGSMODEL::Instance().getStatusFileName());
-	T << "query to db = " << query_str.toStdString() << std::endl;
-	LOGSMODEL::Instance().insertDataToDB(LOGSMODEL::Instance().getDBColName(), query_str);
+
+	LOGSMODEL::Instance().queryToDB(ClientDB::ARCHIVE, query_str);
 }
 
 void AutoPage::updateTree()

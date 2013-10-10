@@ -309,7 +309,7 @@ void FindReplaceWidget::updateFlags()
 	{
 		Trace T("FindReplaceWidget::updateFlags");
 		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)|
-				(wholeWordsCheckBox->isChecked() ? FR_WHOLEWORD : 0)|
+				(wholeWordsCheckBox->isChecked() ? FR_WW : 0)|
 				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0) |
 				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD);
 	}

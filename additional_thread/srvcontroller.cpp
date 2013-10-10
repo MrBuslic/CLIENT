@@ -20,7 +20,7 @@ void ServerController::addMainServers()
 	QString tmp_str = op->get(ClientOptions::MAIN_SERVERS).toString();
 	if(tmp_str.isEmpty())
 		return;
-	QStringList tmp_srv_list = tmp_str.split(",");
+	QStringList tmp_srv_list = tmp_str.remove('[').remove(']').split(",");
 	foreach(QString srv_num, tmp_srv_list)
 	{
 		bool ok = false;
@@ -32,7 +32,7 @@ void ServerController::addMainServers()
 void ServerController::addAdditionalServers()
 {
 	QString tmp_str = op->get(ClientOptions::ADDITIONAL_SERVERS).toString();
-	QStringList tmp_srv_list = tmp_str.split(",");
+	QStringList tmp_srv_list = tmp_str.remove('[').remove(']').split(",");
 	foreach(QString srv_name, tmp_srv_list)
 	{
 		srv_name = srv_name.trimmed();
@@ -111,6 +111,9 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 
 		if(!srv_contains_dir)
 		{
+			if(add_srvs.contains(MON) && !mon->isNull() && mon.get()->generateDocumentation().contains(is_property ? QString("object->property(\"%1\")").arg(header) : header))
+					return static_cast<QAxObject*>(mon.get());
+
 			QString msg_head = QString(is_property ? "Свойство %1 не найдено" : "Директива %1 не найдена").arg(name);
 			LOGSMODEL::Instance().addProtocol(msg_head + ". Проверьте конфигурацию серверов");
 			ITCObject::Instance().writeRes(1);
@@ -221,7 +224,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				break;
 				case SRV3:
 				{
-					connect(cur_srv, SIGNAL(changeIbepStatus(QString, QString, bool)),	&ITCObject::Instance(), SLOT(changeIbep(QString, QString, bool)));
+					connect(cur_srv, SIGNAL(changeIbepStatus(double, double, double, int, int)), &ITCObject::Instance(), SIGNAL(changeIbep(double, double, double, int, int)));
 				}
 			};
 		}
@@ -333,9 +336,11 @@ int ServerController::connect_mon()
 			}
 			mon->setControl(con_str);
 		}
+		
 		//////////////////////////////////////////////////////////////////
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)), Qt::DirectConnection);
+		connect(mon.get(), SIGNAL(OnboardTimeTick(int, QVariant)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QVariant)), Qt::DirectConnection);
 		return CON_SUCCESS;
 	}
 	CATCH_EXCEPTION("ServerController::connect_mon()");
@@ -461,7 +466,7 @@ bool ServerController::connect_to_servers()
 {
 	try
 	{
-                class
+        class
 		{
 
 		public:
@@ -495,7 +500,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		QAxObject *srv = NULL, *srv2 = NULL;
+		QAxObject *srv = NULL, *srv2 = NULL, *srv5 = NULL;
 
 		/*////Сервер №1
 		if(srv_data_map.contains(SRV1))
@@ -566,22 +571,8 @@ bool ServerController::connect_to_servers()
 			srv = srv_data_map[SRV1]->getObj().get();	
 		////База Данных
 		if(!LOGSMODEL::Instance().isConsoleMode())
-		{
-			if(srv_data_map.contains(SRV1) && !srv->isNull())
-			{	
-				//Передача IP клиента серверу для репликации БД
-				QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Подключение к базе данных..."));
-				srv->dynamicCall("add_client_IP(QString)", QVariantList() << LOGSMODEL::Instance().getDBAddress());
-				connect(srv, SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-				LOGSMODEL::Instance().Init(srv->dynamicCall("get_client_IP_list()").toStringList());
-			}
-			else
-			{
-				LOGSMODEL::Instance().addProtocol("Сервер не доступен. Работа только с локальной базой данных.");
-				LOGSMODEL::Instance().Init(QStringList());
 				connect(srv, SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
-			}
-		}
+
 		////МБК07
 		if(add_srvs.contains(MBK07) && srv_data_map.contains(SRV1))
 		{
@@ -603,6 +594,19 @@ bool ServerController::connect_to_servers()
 			else
 				mergeModulesList(first_list, second_list);
 		}
+
+		if(srv_data_map.contains(SRV2))
+			QAxObject srv5 = srv_data_map[SRV2]->getObj().get();
+
+		if(srv5 && !srv5->isNull())
+		{
+			QVariantList second_list = getSrvModules(SRV5);
+			if(first_list.isEmpty()) 
+				first_list = second_list;
+			else
+				mergeModulesList(first_list, second_list);
+		}
+
 		ITCObject::Instance().setModules(first_list);
 		ITCObject::Instance().setOptModules(first_list);
 		ITCObject::Instance().setDepModules(first_list);
@@ -623,6 +627,7 @@ void ServerController::test_modules()
 		testSrvModules(SRV1);
 		testSrvModules(SRV2);
 		testSrvModules(SRV4);
+		testSrvModules(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
 }
@@ -680,6 +685,7 @@ void ServerController::reconfig_modules()
 		reconfigModulesToSrv(SRV1);
 		reconfigModulesToSrv(SRV2);
 		reconfigModulesToSrv(SRV4);
+		reconfigModulesToSrv(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
@@ -710,6 +716,7 @@ void ServerController::query_modules_status()
 		queryModulesStatusFromSrv(SRV1);
 		queryModulesStatusFromSrv(SRV2);
 		queryModulesStatusFromSrv(SRV4);
+		queryModulesStatusFromSrv(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::query_modules_status()");
 }
@@ -765,24 +772,6 @@ QVariantList ServerController::getSrvModules(Servers srv_num)
 	return QVariantList();
 }
 
-void ServerController::disconnect_servers()
-{
-	try
-	{
-		Trace T("ServerController::disconnect_servers");
-		if(srv_data_map.contains(SRV1))
-		{
-			T << "getmStatus" << std::endl;
-			QAxObject* srv = srv_data_map[SRV1]->getObj().get();
-			if(!srv->isNull())
-			{
-				disconnect(srv, SIGNAL(client_list_updated(QStringList)), &LOGSMODEL::Instance(), SLOT(reconfigRS(QStringList)));
-				srv->dynamicCall("remove_client_IP()", QVariantList() << LOGSMODEL::Instance().getDBAddress());
-			}
-		}
-	}
-	CATCH_EXCEPTION("ServerController::disconnect_servers()");
-}
 
 void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
 {

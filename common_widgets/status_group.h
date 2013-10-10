@@ -1,9 +1,82 @@
 #ifndef STATUS_GROUP_H
 #define STATUS_GROUP_H
 
+
 #include <QtCore>
 #include <QtGui>
 #include <QTableView>
+
+class MyTimeEditMsg : public QDialog
+{
+	Q_OBJECT
+public:
+	MyTimeEditMsg(QWidget* edit, QWidget* parent = 0)
+	{
+		QVBoxLayout* v_lay = new QVBoxLayout(this);
+		
+		QHBoxLayout* h_lay = new QHBoxLayout;
+		accept_btn = new QPushButton("Подтвердить");
+		reject_btn = new QPushButton("Отмена");
+		h_lay->addWidget(accept_btn);
+		h_lay->addWidget(reject_btn);
+
+		v_lay->addWidget(edit);
+		v_lay->addLayout(h_lay);
+		setWindowFlags(Qt::SubWindow);
+
+		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
+		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
+	}
+private:
+	QPushButton* accept_btn;
+	QPushButton* reject_btn;
+};
+
+class BVTimeEdit : public QTimeEdit
+{
+	Q_OBJECT
+public:
+	BVTimeEdit(QWidget* parent = 0) : QTimeEdit(parent)
+	{
+		connect(this, SIGNAL(editingFinished()), this, SLOT(checkTime()));
+	}
+protected:
+	virtual void stepBy(int steps)
+	{
+		int ost = (time().second() % 4);
+
+		/*if ((time().second() > 56) && (steps > 0))
+            setTime(QTime(time().hour(), time().minute() + 1, 0));
+		else 
+		{
+			if((time().second() == 00) && (steps < 0))
+				setTime(QTime(time().hour(), time().minute() - 1, 56));
+			else
+			{
+				if (this->time().minute()==59 && steps>0)
+					setTime(QTime(time().hour() + 1, 0, time().second(),time().msec()));
+				else 
+				{
+					if(this->time().minute() == 00 && steps < 0)
+						setTime(QTime(time().hour()-1, 59, time().second(),time().msec()));
+					else
+						QTimeEdit::stepBy(steps);
+				}
+			}
+		}*/
+
+		if(steps > 0)
+			setTime(time().addSecs(4 * steps - ost));
+		else
+			setTime(QTime(0,0,0,0).addSecs(QTime(0,0,0,0).secsTo(time()) + steps * 4 - ost));
+	}
+public slots:
+	void checkTime()
+	{
+		setTime(time().addSecs((time().second() % 4)));
+	}
+};
+
 
 /**
 *	\brief Реализация сообщения(исчезающего со временем) об изменении статуса устройства
@@ -82,6 +155,7 @@ public:
 	*/
 	void expandAll();
 private:
+	QLabel* ibep_state_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
 	///Кнопка начала тестирования
@@ -89,10 +163,27 @@ private:
 	///Дерево состояний устройств
 	QTreeView* tree;
 public slots:
-	/**
-	*	\brief Обновление размера дерева
-	*/
 	void updateTreeColumnSize();
+	void updateIbepState(double U, double I, double P, int Rmin, int Rmax);
 };
 
+class BVPanel : public QGroupBox
+{
+	Q_OBJECT
+public:
+	BVPanel(QWidget* parent = 0);
+private:
+	QPushButton* start_bv_btn;
+	QPushButton* stop_bv_btn;
+	QPushButton* set_bv_btn;
+	QPushButton* set_utc_btn;
+	QLabel* bv_lab;
+	QLabel* utc_lab;
+public slots:
+	void startBV();
+	void stopBV();
+	void setBV();
+	void setUTC();
+	void updateTime(int bv, QVariant utc);
+};
 #endif

@@ -70,42 +70,19 @@ QString DataStructure::readMonitorConnectParam()
 }
 
 
-void DataStructure::changeDeviceStatus(QString device, QString Msg, QString time)
+void DataStructure::changeDeviceStatus(QString device, QString Msg, QString time, bool show_msg)
 {
 	try
 	{
 		Trace T(QString("DataStructure::changeDeviceStatus device %1 Msg %2 time %3").arg(device).arg(Msg).arg(time).toStdString());
-		emit makeToastMsg(device,Msg);
+		if(show_msg)
+			emit makeToastMsg(device,Msg);
 		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
 		LOGSMODEL::Instance().statusChangeToFile(time);
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
 }
 
-void DataStructure::changeIbep(QString device, QString Msg, bool show)
-{
-	try
-	{
-		Trace T(QString("DataStructure::changeIbepStatus device %1 Msg %2 show %3").arg(device).arg(Msg).arg(show).toStdString());
-		QStringList devices = device.split(";");
-		QStringList Msgs = Msg.split(";");
-		if(Msgs.count() != devices.count())
-			return LOGSMODEL::Instance().addProtocol("Количество устройств и сообщений не совпадает");
-		//int val = 0;
-		for(int i = 0, end = devices.count(); i < end; ++i)
-		{
-			if(MKPASTATE::Instance().SetMKPAModuleState(devices[i], Msgs[i]))
-			{
-				if(show)
-					emit makeToastMsg(device,Msg);
-				//++val;
-			}
-		}
-		/*if(val)
-			LOGSMODEL::Instance().statusChangeToFile(getTime(true));*/
-	}
-	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
-}
 
 void DataStructure::clearDeviceStatus(QString device)
 {

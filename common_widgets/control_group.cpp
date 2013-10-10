@@ -1,5 +1,6 @@
 #include "control_group.h"
 #include "../logs/logs_model.h"
+#include <windows.h>
 
 control_base::control_base(QWidget *parent, const ClientOptions* options, QString _exe_str, QString _stop_str)
 	: QGroupBox(parent), op(options), exe_str(_exe_str), stop_str(_stop_str), main_widget(parent)

@@ -215,6 +215,11 @@ public:
 	*	\param protList - список всех имен файлов результатов данного ИОК
 	*/
 	void setDataList(QStringList protList);
+	DBFileInfo getCurFileInfo()
+	{
+		return f_info;
+	}
+private:
 	/**
 	*	\brief Выдает из базы данных связанную с файлом информацию: 
 	*	его внутренний путь, имя файла журнал и имя файла с состояниями устройств
@@ -222,7 +227,6 @@ public:
 	*	\return Связанную с файлом информацию
 	*/
 	DBFileInfo makeFilePaths(QString f_name);
-private:
 	///Полное имя файла состояния устройств
 	QString dv_path;
 	///Полное имя файла журнала

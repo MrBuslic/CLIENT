@@ -1,6 +1,6 @@
 #ifndef CLIENT_OPTIONS_H
 #define CLIENT_OPTIONS_H
-#include <QSettings>
+#include <QtCore>
 /**
  *!\class ClientOptions
  *	\brief Настройки клиента
@@ -13,21 +13,7 @@ public:
 	*	\brief Конструктор класса ClientOptions
 	*	\param _settings - объект управления настройками
 	*/
-	ClientOptions(QSettings* _settings);
-	~ClientOptions()
-	{
-		delete settings;
-	}
-	/**
-	*	Список имен настроечных параметров базы данных
-	*	DB_PORT - номер порта БД
-	*	DB_COL_NAME - имя главной коллекции(таблицы) БД
-	*	PJ_COL_NAME - имя коллекции(таблицы) журналов и протоколов
-	*	DB_APP_PATH - путь к приложению БД
-	*	DB_PATH - путь к БД
-	*	DB_NAME - имя БД
-	*/
-	enum db_op_names {DB_PORT = 300, DB_COL_NAME, PJ_COL_NAME, DB_APP_PATH, DB_PATH, DB_NAME};
+	ClientOptions();
 	/**
 	*	Список имен основных настроечных параметров
 	*	PROTOCOLS - путь к директории с протоколами ИОК
@@ -55,9 +41,10 @@ public:
 	*	LN_OK_SHOW_NAME - флаг отображения названия ОК в окне сообщений
 	*	LN_RECENT_LIST_MAX - максимальное количество отображаемых в списке(недавних) результатов выполнения
 	*	LN_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
+	*	LN_SHOW_PJ_ROWS_MAX - максимальное количество отображаемых в журнале и протоколе сообщений
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG,\
-							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE};
+							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX};
 	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)
@@ -114,15 +101,8 @@ public:
 	QString getPath(int ind) const;
 	/**
 	*	\brief Обновление списка настроек
-	*	\param defaultValues - флаг cоздания настроек по умолчанию
 	*/
-	void updateConfig(bool defaultValues = false);
-	/*
-	*  \brief Синхронизация изменений с файлом(или веткой реестра) изменений в настройках
-	*/
-	void sync();
-	///Имя файла хранящего текущие пути для диалоговых окон
-	const QString path_settings_fname;
+	void updateConfig();
 private:
 	/**
 	*	\brief Создание параметра 
@@ -135,12 +115,8 @@ private:
 	*	\param val - новое значение параметра
 	*/
 	void make(int ind, QVariant val);
-	///Флаг сброса к настройкам по уполчанию
-	bool default_values;
 	///Таблица соотношения индексов параметра из именного списка с реальным именем
 	QMap<int, QString> names_map;
-	///Объект управления настройками
-	QSettings* settings;
 };
 
 #endif

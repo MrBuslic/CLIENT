@@ -1,4 +1,4 @@
-#include "configdialog.h"
+#include "confdlg_ui.h"
 #include "../pages/autopage.h"
 #include "../pages/dialogpage.h"
 #include "../pages/editorpage.h"
@@ -63,10 +63,12 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	s_gr = new Status_Group(host_widget);
 	s_gr->setDefaultModel(MKPASTATE::Instance().getMKPADevicesModel());
 	s_gr->setObjectName("StatusGrid");
-	
 	QObject::connect(MKPASTATE::Instance().getMKPADevicesModel(), SIGNAL(modelReset()), s_gr, SLOT(updateTreeColumnSize()));
 
+	bv_panel = new BVPanel(host_widget);
+
 	verticalLayout->addWidget(s_gr, 0, Qt::AlignTop);
+	verticalLayout->addWidget(bv_panel, 0, Qt::AlignTop);
 	
 	AddPage<AutoPage>	("Автомат",	":/images/auto.PNG",	op, AUTO_PAGE);
 	AddPage<DialogPage>	("Диалог",	":/images/dialog.PNG",	op, DIALOG_PAGE);
@@ -110,10 +112,12 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
-	QObject::connect(contentsWidget,		 SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
-	QObject::connect(s_gr->getTestButton(),	 SIGNAL(clicked()),												host_widget, SLOT(initTest()));
-	QObject::connect(s_gr->getReconfigButton(),	 SIGNAL(clicked()),											host_widget, SLOT(reconfigTest()));
-	QObject::connect(emergency_btn,			 SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(contentsWidget,			SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),	host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
+	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
+	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(double, double, double, int, int)),			s_gr,		 SLOT(updateIbepState(double, double, double, int, int)));
+	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(updateBVandUTC(int, QVariant)),							bv_panel,	 SLOT(updateTime(int, QVariant)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }

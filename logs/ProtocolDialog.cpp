@@ -117,7 +117,7 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 
 	QString com_name = fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+\\_").lastIndexIn(fileName));
 	compare_dialog = new CompareDialog(fileName, com_name, options);
-	f_info = compare_dialog->makeFilePaths(fileName);
+	f_info = compare_dialog->getCurFileInfo();
 
 	QString startTime = "", endTime = "";
 

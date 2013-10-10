@@ -233,7 +233,6 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) :
 
 Evaluator::~Evaluator()
 {
-	srv_controller->disconnect_servers();
 	delete srv_controller;
 	delete dial_engine;
 	if(engine)
@@ -1329,9 +1328,10 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		int default_val = (n > 2) ? ctx->argument(3).toInt32() : 0;
 		
 		QStringList str_vals;
-
-		for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
-			str_vals.push_back(instruments::QVariantToString(*itr, true));
+		for(int i = 0; i< vals.count(); ++i)
+			str_vals.push_back(ctx->argument(1).toObject().property(i).toString());
+		/*for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+			str_vals.push_back(instruments::QVariantToString(*itr, false));*/
 
 
 		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВЫБРАТЬ(\"%1\",%2)").arg(text).arg(instruments::variantListToString(vals,true)));

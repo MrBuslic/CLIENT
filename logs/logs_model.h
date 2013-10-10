@@ -82,11 +82,13 @@ public :
 	 *	\brief Сохранение сообщений в файл
 	 */
 	void save();
+	int getMaxRowCount();
 	/**
 	 *	\brief Задание максимального количества сообщений
 	 *	\param max - максимальное количество сообщений
 	 */
 	void setMaxRowCount(int max);
+	void setVisibleMaxRowCount(int max);
 	/**
 	 *	\brief Задание максимального количества виртуальных сообщений
 	 *	\param limit - максимальное количество виртуальных сообщений
@@ -220,17 +222,17 @@ public:
 	*	\param name - имя фильтра
 	*	\return Список типов ветви фильтров
 	*/
-	QVariantList getFilterValue(QString name) const;
+	QVariantList getFilterValue(QString name);
 	/**
 	*	\brief Возврат списка имен фильтров
 	*	\return Список имен фильтров
 	*/
-	QStringList getFiltersNames() const;
+	QStringList getFiltersNames();
 	/**
 	*	\brief Возврат списка имен включенных(выбранных) фильтров
 	*	\return Список имен включенных(выбранных) фильтров
 	*/
-	QStringList getChosenFiltersNames() const;
+	QStringList getChosenFiltersNames();
 	/**
 	*	\brief Добавление выбранного фильтра
 	*	\param name - имя фильтра
@@ -247,13 +249,13 @@ public:
 	*	\param full_name - полное имя фильтра
 	*	\param value - набор состояний фильтра
 	*/
-	void setFilterValueToSettings(QString cut_name, QString full_name, QVariant value);
+	void setFilterValueToSettings(QString full_name, QVariant value);
 	/**
 	*	\brief Удаление фильтра из файла настроек
 	*	\param cut_name - отображаемое имя фильтра
 	*	\param key - имя фильтра
 	*/
-	void removeFilterFromSettings(QString cut_name, QString key);
+	void removeFilterFromSettings(QString key);
 	/**
 	*	\brief Возвращает тип выводимых сообщений 
 	*	\return Тип выводимых сообщений
@@ -265,24 +267,11 @@ public:
 	*/
 	void setPause(bool _paused);
 	/**
-	*	\brief Возвращает адрес базы данных
-	*	\return Адрес базы данных
-	*/
-	const QString& getDBAddress()
-	{
-		return db_addr;
-	}
-	/**
 	*	\brief Возвращает список файлов из базы данных
-	*	\param query - запрос в формате JSON
+	*	\param condition - условие в формате SQL
 	*	\return Список файлов из базы данных
 	*/
-	QList<DBFileInfo> getDBFiles(QString query = "{}");
-	/**
-	*	\brief Подтверждение о том то файл что файл загружен и удаление его из списка загружаемых файлов
-	*	\param fileName - имя файла
-	*/
-	void logFileIsDownLoaded(QString fileName);
+	QList<DBFileInfo> getDBFiles(QString condition = "");
 	/**
 	*	\brief Выдает из связанную с файлом информацию: его внутренний путь, имя файла журнал 
 	*	и имя файла с состояниями устройств
@@ -291,7 +280,7 @@ public:
 	*/
 	DBFileInfo getFileInfo(QString fileName)
 	{
-		return db->getFileInfo(col_name, fileName);
+		return db.getFileInfo(fileName);
 	}
 	/**
 	 *	\brief Запись информации состояний устройств в файл
@@ -358,18 +347,6 @@ public:
 	 *	\param message_list - список сообщений
 	 */
 	void addLogList(QVariantList message_list);
-	/**
-	 *	\brief Выдает имя коллекции(таблицы) базы данных
-	 *	\return - Имя коллекции(таблицы)
-	 */
-	QString getDBColName()
-	{
-		return col_name;
-	}
-	QString getPJDBColName()
-	{
-		 return pj_col_name;
-	}
 	QStringList getFJFilesFromDB(fileTypes type);
 	void setFJFilesToDB(QString f_name, fileTypes type);
 	/**
@@ -382,6 +359,11 @@ public:
 	 */
 	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
 	QString getDevName(int addr, int sub_addr);
+	void optionToDB(int ind, QVariant val, QString desc = "");
+	QVariant optionFromDB(int ind);
+	bool containsOptionInDB(int ind);
+	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
+	QString getDbTableName(ClientDB::TABLES table);
 public slots:
 	void updateModel();
 	void logsFromMonitor(QVariantList message_list);
@@ -406,33 +388,6 @@ public slots:
 	*/
 	void saveDataToFile();
 	/**
-	 *	\brief Обновление конфигурации
-	 *	\param db_servers - список серверов БД
-	 */
-	void reconfigRS(QStringList db_servers)
-	{
-		db->reconfigRS(db_servers);
-	}
-	/**
-	 *	\brief Удаление файла из базы данных
-	 *	\param err_msg - сообщение об ошибке
-	 *	\param fileName - имя файла
-	 */
-	void removeFileFromDB(QString err_msg, QString fileName)
-	{
-		if(!col_name.isEmpty())
-			db->removeFile(col_name, err_msg, fileName);
-	}
-	/**
-	 *	\brief Добавление файла в базу данных
-	 *	\param query - запрос в формате JSON
-	 */
-	void insertDataToDB(QString collectionName, QString query)
-	{
-		if(db_is_connected && !collectionName.isEmpty())
-			db->insertData(collectionName, query);
-	}
-	/**
 	 *	\brief Задание длины автоматического отступа в сообщениях
 	 *	\param _padding - длина отступа в символах
 	 */
@@ -448,6 +403,7 @@ public slots:
 	{
 		return iok_data_list;
 	}
+	void delFileArchiveTable(QString fname);
 private:
 	bool save_for_iok;
 	QStringList iok_data_list;
@@ -467,15 +423,11 @@ private:
 	 */
 	QStringList cutMsg(QString str);
 	///Максимально допустимое количество строк в сообщении
-	const int max_prot_rows;
+	int max_prot_rows;
 	///Модель сообщений журнала
 	LogListModel* journalModel;
 	///Модель сообщений протокола
 	LogListModel* protocolsModel;
-	///Флаг подключения к бае данных
-	bool db_is_connected;
-	///Имя разщдела со списком выбранных фильтров в файле настроек фильтров
-	const QString ch_filter_name;
 	///Настройки программы
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
@@ -484,10 +436,8 @@ private:
 	QString test_path;
 	///Флаг графического режима работы: true - консольный, false - графический
 	bool consoleMode;
-	///Сокет базы данных
-	QString db_addr;
 	///Объект управления базой данных
-	DBMClass* db;
+	ClientDB db;
 	///Дата и время запуска
 	QDateTime start_date_time;
 	/**
@@ -537,12 +487,6 @@ signals:
 	 *	\param imageText - текст сообщения
 	*/
 	void setImageText(QString imageText);
-	/**
-	*	\brief Сигнал об обновлении списка доступных файлов
-	*	\param path - путь до файла на удаленном компьютере
-	*	\param fileName - имя файла
-	*/
-	void updateFilesList(QString path, QString fileName);
 };
 
 

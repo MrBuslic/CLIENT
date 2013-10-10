@@ -80,13 +80,13 @@ signals:
 
 /**
 *	Настройки поиска и замены в тексте:
-*	FR_REGEXP - поиск по регульрному выражению
+*	FR_REGEXP - поиск по регулярному выражению
 *	FR_MATCHCASE - искать с учетом регистра
 *	FR_WHOLEWORD - искать слово целиком
 *	FR_FROMSTART - поиск с начала
 *	FR_FORWARD - направление поиска
 */
-enum FR_Flags {FR_REGEXP = 1, FR_MATCHCASE = 2, FR_WHOLEWORD = 4, FR_FROMSTART = 8, FR_FORWARD = 16};
+enum FR_Flags {FR_REGEXP = 1, FR_MCASE = 2, FR_WW = 4, FR_FROMSTART = 8, FR_FORWARD = 16};
 
 /**
  *!\class FindReplaceWidget

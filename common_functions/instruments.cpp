@@ -5,7 +5,6 @@
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"
 #include "../xmlreader/myxmlreader.h"
-#include <boost/asio.hpp>
 #include <windows.h>
 #include <QScriptEngineDebugger>
 #include "../common_widgets/status_group.h"
@@ -20,7 +19,7 @@ QString instruments::displayString(const QString& str, bool hexformat)
 
 		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
 		  || QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str)  || QRegExp("^\\[.*\\]$").exactMatch(str) 
-		  || QRegExp("^\".*\"$").exactMatch(str) || QRegExp("^\".*\"$").exactMatch(str))
+		  || QRegExp("^\".*\"$").exactMatch(str) || QRegExp("^\'.*\'$").exactMatch(str))
 			return str;
 		bool isValid = false;
 		long long int_val = str.toLongLong(&isValid);
@@ -173,7 +172,7 @@ void instruments::make_JSDescription()
 		QScriptValue arr = engine.newArray(4);
 		arr.setProperty(0, "-a");
 		arr.setProperty(1, QString("-t=%1templates/jsdoc").arg(path));
-		arr.setProperty(2, QString("-d=%1/doc/out)").arg(app_path));
+		arr.setProperty(2, QString("-d=%1/doc/out").arg(app_path));
 		arr.setProperty(3, app_path + "/doc/Операторы");
 		
 		IO obj;
@@ -208,8 +207,8 @@ QFont instruments::mainFont()
 	Trace T("instruments::mainFont");
 
 	bool need_make_config = false;
-	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
-	QVariant val = options.get(ClientOptions::LN_MAIN_FONT_SIZE);
+
+	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_MAIN_FONT_SIZE);
 	
 	QFont font;
     font.setPointSize(val.isNull() ? 11 : val.toInt());
@@ -222,8 +221,8 @@ QFont instruments::journalFont()
 	Trace T("instruments::journalFont");
 	
 	bool need_make_config = false;
-	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
-	QVariant val = options.get(ClientOptions::LN_JOURNAL_FONT_SIZE);
+	
+	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_JOURNAL_FONT_SIZE);
 	
 	QFont font;
     font.setPointSize(val.isNull() ? 13 : val.toInt());
@@ -241,7 +240,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 
 		for(int i = 0, end = item->rowCount(); i < end; ++i)
 		{
-			QStandardItem* tmp_item = findTreeItem(item->child(i,0), text, role);
+			QStandardItem* tmp_item = findTreeItem(item->child(i, 0), text, role);
 			if(tmp_item != NULL)
 				return tmp_item;
 		}
@@ -249,14 +248,14 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 	CATCH_EXCEPTION("instruments::findTreeItem()");
 	return NULL;
 }
-void instruments::makeProtocolMessage(QString log_str,QVariant res)
+void instruments::makeProtocolMessage(QString log_str, QVariant res)
 {
 	QString msg("%1 %2");
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "НЕ НОРМА" : "НОРМА"))));
 	
 }
 
-void instruments::makeConnectsToServer(QObject* signal_obj,QObject* slot_obj)
+void instruments::makeConnectsToServer(QObject* signal_obj, QObject* slot_obj)
 {
 	Trace T("instruments::makeConnectsToServer");
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString, QString, QString)), slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
@@ -412,31 +411,37 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 			result = eng->newArray(tmp_list.count());
 			for(int i = 0, end = tmp_list.count(); i < end; ++i)
 				result.setProperty(i, QVariantToScriptValue(tmp_list[i], eng));
+			
+			return result;
+		}
+
+		if(val.canConvert<QVariantMap>())
+		{
+			result = eng->newObject();
+			QVariantMap v_map = val.toMap();
+			for(QVariantMap::const_iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
+				result.setProperty( itr.key(), instruments::QVariantToScriptValue(itr.value(), eng));
+
+			return result;
+		}
+		if(val.type() == QVariant::DateTime)
+			return eng->newDate(val.toDateTime());
+		
+		bool isValid = false;
+		QString str_val = val.toString();
+		if(QRegExp("^\".*\"$").exactMatch(str_val) || QRegExp("^\'.*\'$").exactMatch(str_val))
+		{
+			result = str_val.toDouble(&isValid);
+			if(!isValid)
+			{
+				result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
+				if(!isValid)
+					result = eng->newVariant(val);
+			}
 		}
 		else
-		{
-			if(val.canConvert<QVariantMap>())
-			{
-				QScriptValue obj = eng->newObject();
-				QVariantMap v_map = val.toMap();
-				for(QVariantMap::const_iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
-					obj.setProperty( itr.key(), instruments::QVariantToScriptValue(itr.value(), eng));
-
-				result = obj;
-			}
-			else
-			{
-				bool isValid = false;
-				QString str_val = val.toString();
-				result = str_val.toDouble(&isValid);
-				if(!isValid)
-				{
-					result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
-					if(!isValid)
-						result = eng->newVariant(val);
-				}
-			}
-		}
+			result = str_val;
+		
 		return result;
 	}
 	CATCH_EXCEPTION("instruments::QVariantToScriptValue()");
@@ -458,7 +463,7 @@ QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng
 
 	return val.toVariant();
 }
-
+/*
 QString instruments::getMyCurrentIP()
 {	
 	try
@@ -478,7 +483,7 @@ QString instruments::getMyCurrentIP()
 	}
 	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
 	return "";
-}
+}*/
 
 QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color)
 {
@@ -532,12 +537,16 @@ QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
 	if(!QFile::exists(settings->fileName()))
 	{	
 		if(ask_user)
-			need_make_config = instruments::showSimpleMsg("Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-
+		{
+			QMessageBox msg(QMessageBox::Information, "Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
+			msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
+			msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
+			need_make_config = !msg.exec();
+		}
 		if(!need_make_config)
 		{
 			delete settings;
-			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для БКУПИ"), QSettings::NativeFormat);
+			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для МЦА"), QSettings::NativeFormat);
 		}
 	}
 	settings->setIniCodec("UTF-8");
@@ -548,9 +557,7 @@ QFont instruments::editorFont()
 {
 	Trace T("instruments::editorFont");
 
-	bool need_make_config = false;
-	ClientOptions options = ClientOptions(instruments::getSettings(need_make_config, true));
-	QVariant val = options.get(ClientOptions::LN_EDITOR_FONT_SIZE);
+	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_EDITOR_FONT_SIZE);
 	
 	QFont font;
     font.setPointSize(val.isNull() ? 10 : val.toInt());

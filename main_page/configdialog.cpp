@@ -17,13 +17,6 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 	connect(&ITCObject::Instance(),  SIGNAL(updateSrvParams()), this, SLOT(returnSrvSettings()));
 	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 	
-	if(!QFile::exists(options->path_settings_fname))
-	{
-		QString proc_path = instruments::fullPath(options->get(ClientOptions::PROCESSES).toString());
-		options->setPath(ClientOptions::CUR_IOK_PATH, proc_path);
-		options->setPath(ClientOptions::CUR_DIALOG_PATH, proc_path);
-		options->setPath(ClientOptions::CUR_PROT_PATH, QCoreApplication::applicationDirPath());
-	}
 	ITCObject::Instance().getModulesStatus();
 	ui.changeLogsVisiable(confdlg_ui::AUTO_PAGE, true);
 }

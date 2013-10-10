@@ -251,20 +251,6 @@ void ArchivePage_ui::appendPathToTree(QStringList path_list, QString in_path)
 	Trace T(QString("ArchivePage_ui::appendPathToTree path_list %1 in_path %2").arg(path_list.join("/")).arg(in_path).toStdString());
 	createTreeProcessInternalPath(path_list, main_tree_model->invisibleRootItem(), in_path);
 }
-void ArchivePage_ui::appendFileToList(QString in_path, QString fileName)
-{
-	try
-	{
-		Trace T(QString("ArchivePage_ui::appendPathToTree in_path %1 fileName %2").arg(in_path).arg(fileName).toStdString());
-		QString tree_path = main_tree->currentIndex().data(InPathRole).toString();
-		if(tree_path == in_path)
-		{
-			addItemToProtocolList(fileName);
-			prot_list_model->sort(0, Qt::DescendingOrder);
-		}
-	}
-	CATCH_EXCEPTION("ArchivePage_ui::appendFileToList()");
-}
 
 void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 {
@@ -272,7 +258,7 @@ void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 	{
 		Trace T(QString("ArchivePage_ui::appendPathToTree generality %1 in_path %2 ").arg(generality).arg(in_path).toStdString());
 		prot_list_model->clear();
-		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("{fileName: {$regex : \"%1\"}, in_path:\"%2\"}").arg(generality).arg(in_path)))
+		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("WHERE fname LIKE '%1:_____.__.__:_%' ESCAPE ':' AND in_path = '%2'").arg(generality).arg(in_path)))
 			addItemToProtocolList(f_info.fileName);
 		prot_list_model->sort(0, Qt::DescendingOrder);
 	}

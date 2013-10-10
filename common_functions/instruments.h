@@ -147,12 +147,6 @@ namespace instruments{
 	QScriptValue QVariantToScriptValue(QVariant val, QScriptEngine* eng);
 	QVariant QScriptValueToVariant(QScriptValue val, QScriptEngine* eng);
 	/**
-	*	\brief Перевод значения в формате скрипта в строку
-	*	\param val - данные
-	*	\return Переведенное в строку значение
-	*/
-	QString getMyCurrentIP();
-	/**
 	*	\brief Создает графический эффект тени текста
 	*	\color - цвет тени
 	*	\return Объект графического эффекта 

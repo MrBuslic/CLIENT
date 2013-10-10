@@ -13,7 +13,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
-	Loki::Field<1>(w_list.back()) = 1;
+	Loki::Field<1>(w_list.back()) = 2;
 
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));

@@ -69,12 +69,8 @@ int main(int argc, char *argv[])
 		Trace::SetOutputStream(code_logging);
 		Trace::SetOutputLevel(Trace::MSG_DEBUG);
 
-		////Чтение настроек клиента
-		bool need_make_config = false;
-
-		ClientOptions options = ClientOptions(instruments::getSettings(need_make_config));
-		options.updateConfig(need_make_config);
-
+		ClientOptions options;
+		options.updateConfig();
 
 		LOGSMODEL::Instance().setOptions(&options);
 		ITCObject::Instance().setOptions(&options);

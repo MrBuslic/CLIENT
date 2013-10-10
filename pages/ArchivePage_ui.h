@@ -120,12 +120,6 @@ public:
 	 */
 	void updateFilesTree();
 	/**
-	 *	\brief Добавление файла к списку
-	 *	\param in_path - внутренний путь
-	 *	\param fileName - имя файла
-	 */
-	void appendFileToList(QString in_path, QString fileName);
-	/**
 	 *	\brief Возвращает текущий элемент дерева групп ИОКов
 	 *	\return Текущий элемент дерева групп ИОКов
 	 */

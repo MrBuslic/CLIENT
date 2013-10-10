@@ -108,6 +108,11 @@ void LogListModel::save()
 	CATCH_EXCEPTION("LogListModel::save()");
 }
 
+int LogListModel::getMaxRowCount()
+{
+	return max_row_count;
+}
+
 void LogListModel::setMaxRowCount(int max)
 {
 	//Trace T(QString("LogListModel::setMaxRowCount max %1").arg(max).toStdString());
@@ -115,6 +120,11 @@ void LogListModel::setMaxRowCount(int max)
 	str_list = boost::circular_buffer<QString>(max_row_count);
 	pause_str_list = boost::circular_buffer<QString>(max_row_count);
 	vis_str_list = boost::circular_buffer<QString>(100);
+}
+
+void LogListModel::setVisibleMaxRowCount(int max)
+{
+	vis_str_list = boost::circular_buffer<QString>(max);
 }
 
 void LogListModel::setLimitVirtualRows(int limit)
@@ -129,7 +139,6 @@ int LogListModel::rowCount(const QModelIndex& parent) const
 	{
 		//Trace T(QString("LogListModel::rowCount parent_row %1").arg(parent.row()).toStdString());
 		return vis_str_list.size();
-		//return pause ? pause_str_list.size() : str_list.size();
 	}
 	CATCH_EXCEPTION("LogListModel::rowCount()");
 	return 0;
@@ -166,12 +175,14 @@ QVariant LogListModel::data(const QModelIndex& index, int role) const
 void LogListModel::updateVisibleList()
 {
 	//Trace T("LogListModel::updateVisibleList");
+	//filter_obj.
+	FilterObj* tmp_fo = &filter_obj;
 	vis_str_list.clear();
-	foreach(QString str, (pause ? pause_str_list : str_list))
-	{
-		if(filter_obj.checkText(str))
-			vis_str_list.push_back(str);
-	}
+	if(pause)
+		std::copy_if(pause_str_list.begin(), pause_str_list.end(), std::back_inserter(vis_str_list), [tmp_fo](QString str){ return tmp_fo->checkText(str);});
+	else
+		std::copy_if(str_list.begin(), str_list.end(), std::back_inserter(vis_str_list), [tmp_fo](QString str){ return tmp_fo->checkText(str);});
+
 	reset();
 }
 
@@ -238,10 +249,8 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 }
 
 
-Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false),
-	max_prot_rows(std::div((QApplication::desktop()->height() / 1.5), QFontMetrics(instruments::journalFont()).height()).quot),
-	consoleMode(false), ch_filter_name("chosen_filters"), journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), 
-	save_for_iok(false), filters_settings(NULL)
+Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
+	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), save_for_iok(false), filters_settings(NULL)
 {
 	
 	journalModel = new LogListModel;
@@ -254,7 +263,6 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent), db_is_connected(false
 	
 	DeviceMsgReader device_msg_reader;
 	
-	db = new DBMClass(this);
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_map.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 
@@ -300,15 +308,13 @@ Logs_Model::~Logs_Model()
 
 	if(filters_settings)
 		delete filters_settings;
-
-	if(db)
-		delete db;
 };
 
 void Logs_Model::makeOutPutFiles()
 {
 	try
 	{
+		max_prot_rows = std::div((QApplication::desktop()->height() / 1.5), QFontMetrics(instruments::journalFont()).height()).quot;
 		//Trace T("Logs_Model::makeOutPutFiles");
 		QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
@@ -422,6 +428,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 {
 	try
 	{
+		
 		//Trace T("Logs_Model::addLogList");
 		for (QVariantList::iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
@@ -579,36 +586,59 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 	CATCH_EXCEPTION("Logs_Model::makeDefaultFilterSettings()");
 }
 
-QStringList Logs_Model::getFiltersNames() const
+QStringList Logs_Model::getFiltersNames()
 {
 	try
 	{
-		//Trace T("Logs_Model::getFiltersNames");
-		QStringList ret_list = filters_settings->allKeys();
-		ret_list.removeOne(ch_filter_name);
+
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(db.getTableName(ClientDB::OP_FILTERS)));
+		QSqlRecord rec = squery.record();
+		QStringList ret_list;
+		while(squery.next())
+		{
+			QString filter_name = squery.value(rec.indexOf("filter")).toString();
+			ret_list.push_back(filter_name);
+		}
+
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getFiltersNames()");
 	return QStringList();
 }
 
-QStringList Logs_Model::getChosenFiltersNames() const
+QStringList Logs_Model::getChosenFiltersNames()
 {
 	try
 	{
-		//Trace T("Logs_Model::getChosenFiltersNames");
-		return filters_settings->value(ch_filter_name).toStringList();
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(db.getTableName(ClientDB::OP_CH_FILTERS)));
+		QSqlRecord rec = squery.record();
+		QStringList ret_list;
+		while(squery.next())
+		{
+			QString filter_name = squery.value(rec.indexOf("filter")).toString();
+			ret_list.push_back(filter_name);
+		}
+		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
 	return QStringList();
 }
 
-QVariantList Logs_Model::getFilterValue(QString name) const
+QVariantList Logs_Model::getFilterValue(QString name)
 {
 	try
 	{
+		QVariantList ret_list;
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT state from %1 WHERE filter = '%2'").arg(db.getTableName(ClientDB::OP_FILTERS)).arg(name));
+		QSqlRecord rec = squery.record();
+		if(squery.next())
+		{
+			QString str_state = squery.value(0).toString();
+			for(QString::iterator itr(str_state.begin()), end(str_state.end()); itr != end; ++itr)
+				ret_list.push_back(itr->digitValue());
+		}
 		//Trace T(QString("Logs_Model::getFilterValue name %1").arg(name).toStdString());
-		return (ch_filter_name != name) ? filters_settings->value(name).toList() : QVariantList();
+		return  ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
 	return QVariantList();
@@ -618,13 +648,15 @@ void Logs_Model::addChosenFilter(QString name)
 {
 	try
 	{
+		QString db_table = db.getTableName(ClientDB::OP_CH_FILTERS);
 		//Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
-		QStringList vals = filters_settings->value(ch_filter_name).toStringList();
-		if(name.isEmpty() || (ch_filter_name == name) || vals.contains(name))
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT filter INTO %1 WHERE = '%2'").arg(db_table).arg(name));
+
+
+		if(name.isEmpty() || squery.next())
 			return;
 
-		filters_settings->setValue(ch_filter_name, vals << name);
-		filters_settings->sync();
+		db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (NULL, '%2');").arg(db_table).arg(name));
 		emit filterChosenChanged(name, Qt::Checked);
 	}
 	CATCH_EXCEPTION("Logs_Model::addChosenFilter()");
@@ -635,44 +667,40 @@ void Logs_Model::removeChosenFilter(QString name)
 	try
 	{
 		//Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
-		QStringList vals = filters_settings->value(ch_filter_name).toStringList();
-		vals.removeOne(name);
-
-		filters_settings->setValue(ch_filter_name, vals);
-		filters_settings->sync();
+		db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'").arg(db.getTableName(ClientDB::OP_CH_FILTERS)).arg(name));
 		emit filterChosenChanged(name, Qt::Unchecked);
 	}
 	CATCH_EXCEPTION("Logs_Model::removeChosenFilter()");
 }
 
-void Logs_Model::setFilterValueToSettings(QString cut_name, QString full_name, QVariant value)
+void Logs_Model::setFilterValueToSettings(QString full_name, QVariant value)
 {
 	try
 	{
 		//Trace T(QString("Logs_Model::setFilterValueToSettings cut_name %1 full_name %2 value %3").arg(cut_name).arg(full_name).arg(instruments::QVariantToString(value, false)).toStdString());
-		if(full_name.isEmpty() || (ch_filter_name == full_name))
+		if(full_name.isEmpty())
 			return;
 
-		filters_settings->setValue(full_name,value);
-		filters_settings->sync();
+		QVariantList state_list = value.toList();
+		QString state_str = "";
+		for(auto itr(state_list.begin()), end(state_list.end()); itr != end; ++ itr)
+			state_str += QString::number(itr->toInt());
+		
+		db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES ('%2', '%3');").arg(db.getTableName(ClientDB::OP_FILTERS)).arg(full_name).arg(state_str));
 	}
 	CATCH_EXCEPTION("Logs_Model::setFilterValueToSettings()");
 }
 
-void Logs_Model::removeFilterFromSettings(QString cut_name, QString key)
+void Logs_Model::removeFilterFromSettings(QString key)
 {
 	try
 	{
 		//Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
-		if(ch_filter_name == key)
-			return;
-
 		QStringList tmp_list = getChosenFiltersNames();
 		if(tmp_list.contains(key))
 			removeChosenFilter(key);
 
-		filters_settings->remove(key);
-		filters_settings->sync();
+		db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'").arg(db.getTableName(ClientDB::OP_FILTERS)).arg(key));
 	}
 	CATCH_EXCEPTION("Logs_Model::removeFilterFromSettings()");
 }
@@ -699,8 +727,6 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 		if(msg_decoding_mask.isEmpty())
 			return "";
 
-
-		
 		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
 
 		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
@@ -757,21 +783,10 @@ void Logs_Model::Init(QStringList db_servers)
 {	
 	try
 	{
-		//Trace T(QString("Logs_Model::Init db_servers %1").arg(db_servers.join(", ")).toStdString());
-		db_is_connected = db->connectToDB(col_name, op->get(ClientOptions::DB_NAME).toString(), db_servers);
-		if(db_is_connected)//Todo Параметры в настроечный файл
-		{
-			if(!db->hasCollection(col_name))
-				db->createCollection(col_name);
-			if(!db->hasCollection(pj_col_name))
-				db->createCollection(pj_col_name);
-			db->checkFiles(col_name);
-
-			setFJFilesToDB(journalModel->getFileName(), JOURNAL);
-			setFJFilesToDB(protocolsModel->getFileName(), PROTOCOL);
-		}
-		else
-			addProtocol("Не удалось подключиться к базе данных. Отключите процессы базы данных(mongod.exe) и перезапустите приложение.");
+		connect(&db, SIGNAL(errorMsg(QString)), this, SLOT(addProtocol(QString)));
+		
+		setFJFilesToDB(journalModel->getFileName(), JOURNAL);
+		setFJFilesToDB(protocolsModel->getFileName(), PROTOCOL);
 	}
 	CATCH_EXCEPTION("Logs_Model::Init()");
 }
@@ -791,23 +806,16 @@ void Logs_Model::setOptions(ClientOptions* options)
 		op = options;
 		
 		makeOutPutFiles();
+
 		journalModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		journalModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
+		journalModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
 		protocolsModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		protocolsModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
-
+		protocolsModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
 		
-		col_name = op->get(ClientOptions::DB_COL_NAME).toString();
-		pj_col_name = op->get(ClientOptions::PJ_COL_NAME).toString();
 		updateLogOptions();
 
-		db->setOptions(op->get(ClientOptions::DB_PATH).toString(), 
-						op->get(ClientOptions::DB_APP_PATH).toString(), 
-						op->get(ClientOptions::DB_PORT).toInt(),
-						op->get(ClientOptions::PROTOCOLS).toString(),
-						op->get(ClientOptions::LOGS).toString(),
-						op->get(ClientOptions::DV_STATUS).toString());
-		db_addr = db->getGlobalAddr();
 	}
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
@@ -841,29 +849,14 @@ void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 	}*/
 }
 
-QList<DBFileInfo> Logs_Model::getDBFiles(QString query)
+QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::getDBFiles query %1").arg(query).toStdString());
-		if(db_is_connected)
-			return db->getFiles(col_name, query);
-
-		addProtocol("Отсутствует подключение к базе данных");
+		return db.getFiles(QString("SELECT * FROM %1 %2").arg(db.getTableName(ClientDB::A_FILES)).arg(condition));
 	}
 	CATCH_EXCEPTION("Logs_Model::getDBFiles()");
 	return QList<DBFileInfo>();
-}
-
-void Logs_Model::logFileIsDownLoaded(QString fileName)
-{
-	try
-	{
-		//Trace T(QString("Logs_Model::logFileIsDownLoaded fileName %1").arg(fileName).toStdString());
-		if(db_is_connected)
-			db->fileDownLoaded(fileName);
-	}
-	CATCH_EXCEPTION("Logs_Model::logFileIsDownLoaded()");
 }
 
 void Logs_Model::showError(QString err_msg)
@@ -895,9 +888,13 @@ QStringList Logs_Model::getFJFilesFromDB(Logs_Model::fileTypes type)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::getFJFilesFromDB type %1").arg(type).toStdString());
-		if(!pj_col_name.isEmpty())
-			return db->getLocalFilesNames(pj_col_name, QString("{type: %1}").arg(type));
+		QSqlQuery q = db.query(ClientDB::ARCHIVE, QString("SELECT * FROM %1 WHERE type = %2").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg((type == PROTOCOL) ? "TRUE" : "FALSE"));
+		QSqlRecord rec = q.record();
+		QStringList files;
+		while(q.next())
+			files.push_back(q.value(rec.indexOf("fname")).toString());
+		
+		return files;
 	}
 	CATCH_EXCEPTION("Logs_Model::getFJFilesFromDB()");
 	return QStringList();
@@ -907,11 +904,21 @@ void Logs_Model::setFJFilesToDB(QString f_name, Logs_Model::fileTypes type)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::setFJFilesToDB f_name %1 type %2").arg(f_name).arg(type).toStdString());
-		LOGSMODEL::Instance().insertDataToDB(pj_col_name, QString("{type: %1, fileName: \"%2\"}").arg(type).arg(f_name));
+		db.query(ClientDB::ARCHIVE, QString("INSERT INTO %1 VALUES ('%2', '%3');").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg(f_name).arg((type == PROTOCOL) ? "П" : "Ж"));
 	}
 	CATCH_EXCEPTION("Logs_Model::setFJFilesToDB");
 }
+
+QSqlQuery Logs_Model::queryToDB(ClientDB::DBS db_ind, QString query)
+{
+	return db.query(db_ind, query);
+}
+
+void Logs_Model::delFileArchiveTable(QString fname)
+{
+	db.query(ClientDB::ARCHIVE, QString("DELETE FROM %1 WHERE fname = %2").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg(fname));
+}
+
 
 void Logs_Model::setIokFlag(bool iok_flag)
 {
@@ -932,4 +939,40 @@ QString Logs_Model::getDevName(int addr, int sub_addr)
 			return "ЛКА-05";
 	}
 	return dev_names.contains(addr) ? dev_names.value(addr) : "";
+}
+
+void Logs_Model::optionToDB(int ind, QVariant val, QString desc)
+{
+	QString tb_name = db.getTableName(ClientDB::OP_OPTIONS);
+	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(tb_name).arg(ind);
+	QSqlQuery squery = db.query(ClientDB::OPTIONS, str_query);
+	if(squery.next())
+		squery.exec(QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(instruments::QVariantToString(val, false)).arg(ind));
+	else
+		squery.exec(QString("INSERT INTO %1 VALUES (%2, %3, '%4')").arg(tb_name).arg(ind).arg(instruments::QVariantToString(val, false)).arg(desc));
+}
+
+QVariant Logs_Model::optionFromDB(int ind)
+{
+	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
+	QSqlQuery squery = db.query(ClientDB::OPTIONS, str_query);
+	if(squery.next())
+	{
+		QSqlRecord rec =  squery.record();
+		return squery.value(rec.indexOf("val")).toString();
+	}
+	else 
+		return "";
+}
+
+bool Logs_Model::containsOptionInDB(int ind)
+{
+	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
+	QSqlQuery squery = db.query(ClientDB::OPTIONS, str_query);
+	return squery.next();
+}
+
+QString Logs_Model::getDbTableName(ClientDB::TABLES table)
+{
+	return db.getTableName(table);
 }

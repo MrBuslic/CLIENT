@@ -17,7 +17,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = cg;
-	Loki::Field<1>(w_list.back()) = 1;
+	Loki::Field<1>(w_list.back()) = 2;
 
 	w_list.push_back(WIDGETS_POS());
 
@@ -25,7 +25,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	ui.setConnectsToLogWindow(l_widget);
 
 	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 2;
+	Loki::Field<1>(w_list.back()) = 3;
 	
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
@@ -213,8 +213,21 @@ void DialogPage::exe_btn_clicked()
 			T << "not alone command exec" << std::endl;
 			bool need_exec_queue = true;
 			if(checked_rows.count() && tmp_command)
-				need_exec_queue = instruments::showSimpleMsg("Внимание", "Вы уверены, что хотите выполнить очередь?\nДа - выполнить выбранные операторы из очереди\nНет - выполнить одиночный оператор из таблицы");
+			{
+				 instruments::showSimpleMsg("Внимание", "Вы уверены, что хотите выполнить очередь?\nДа - выполнить выбранные операторы из очереди\nНет - выполнить одиночный оператор из таблицы");
+
+				QMessageBox msg(QMessageBox::Information, "Внимание", "Вы уверены, что хотите выполнить очередь директив?\n");
+				msg.setFont(instruments::mainFont());
+				msg.addButton(new QPushButton("Очередь"), QMessageBox::AcceptRole);
+				msg.addButton(new QPushButton("Директиву из таблицы"), QMessageBox::ActionRole);
+				msg.addButton(new QPushButton("Отмена"), QMessageBox::RejectRole);
 			
+				 int res = msg.exec();
+				 if(res ==  QMessageBox::ActionRole)
+					 return;
+
+				 need_exec_queue = !res;
+			}
 			if(checked_rows.count() && need_exec_queue)
 			{
 				if(increment > 0)

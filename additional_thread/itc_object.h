@@ -499,7 +499,7 @@ public slots:
 	 *	\param Msg - сообщение с результатом тестирования устройства
 	 *  \param time - временная метка
 	 */
-	void changeDeviceStatus(QString device, QString Msg, QString time);
+	void changeDeviceStatus(QString device, QString Msg, QString time, bool show_msg = true);
 	 /**
 	 *	\brief Очистка состояния устройства
 	 *
@@ -550,7 +550,6 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
-	void changeIbep(QString device, QString Msg, bool show);
 signals:
 	void setBPDataToList(QString fname, int line_num,	int ignore, QString condition, bool single_shot, bool enabled);
 	void updateSrvParams();
@@ -617,6 +616,8 @@ signals:
 	*	\param vals - список значений
 	*/
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
+	void updateBVandUTC(int bv, QVariant utc);
+	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
 };
 
 

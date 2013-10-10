@@ -33,8 +33,6 @@ DateTimeFilterPanel::DateTimeFilterPanel(QWidget *_parent): QGroupBox(_parent)
 	connect(from_box,SIGNAL(stateChanged(int)),this,SLOT(updateSearchDT()));
 	connect(until_box,SIGNAL(stateChanged(int)),this,SLOT(updateSearchDT()));
 	
-	
-	
 	///Обработка изменений содержимых полей
 	connect(from_edit,SIGNAL(editingFinished()),this,SLOT(updateSearchDT()));
 	connect(until_edit,SIGNAL(editingFinished()),this,SLOT(updateSearchDT()));
@@ -80,25 +78,15 @@ ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_p
 {
 	ui.setUpDialog();
 	
-	connect(&LOGSMODEL::Instance(), SIGNAL(updateFilesList(QString, QString)), this, SLOT(appendFileToList(QString, QString)));
-	
 	w_list.push_back(WIDGETS_POS());
 	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);
-	Loki::Field<1>(w_list.back()) = 1;
+	Loki::Field<1>(w_list.back()) = 2;
 }
 
 void ArchivePage::updateFilesTree()
 {
 	Trace T("ArchivePage::updateFilesTree");
 	ui.updateFilesTree();
-}
-
-void ArchivePage::appendFileToList(QString path,QString fileName)
-{
-	Trace T("ArchivePage::appendFileToList");
-	LOGSMODEL::Instance().logFileIsDownLoaded(QString("%1/%2").arg(path).arg(fileName));
-
-	ui.appendFileToList(fileName.left(QRegExp("_\\d+\\.\\d+\\.\\d+\\_\\d+\\.\\d+\\.\\d+").lastIndexIn(fileName)), fileName);
 }
 
 void ArchivePage::list_item_dbl_clicked(const QModelIndex &index)
@@ -139,7 +127,7 @@ void ArchivePage::removeFile()
 	QString full_name = QString("%1_%2.log").arg(prot_commnon).arg(ui.getSelectedProtocolIndex().data().toString());
 	if(instruments::showSimpleMsg("Подтверждение операции", QString("Вы действительно хотите удалить протокол\n%1?").arg(full_name)))
 	{
-		LOGSMODEL::Instance().removeFileFromDB("", full_name);
+		LOGSMODEL::Instance().delFileArchiveTable(full_name);
 		ui.updateFilesList(prot_commnon, ind.data(ArchivePage_ui::InPathRole).toString());
 	}
 }
@@ -152,7 +140,7 @@ void ArchivePage::pjListsItemDoubleClicked(const QModelIndex& index)
 	if(QFile::exists(file_path))
 		ui.showFileData(file_path);
 	else
-		LOGSMODEL::Instance().removeFileFromDB(QString("Файл %1 был удален в процессе работы программы").arg(f_name),  f_name + ".txt"); 
+		LOGSMODEL::Instance().delFileArchiveTable(f_name + ".txt"); 
 }
 
 void ArchivePage::removeVisibleWidg(QString f_name)

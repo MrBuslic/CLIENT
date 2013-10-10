@@ -92,12 +92,6 @@ public slots:
 	*/
 	void updateDT(QDateTime startDT, QDateTime endDT);
 	/**
-	*	\brief Добавление в список файлов протоколов ИОК
-	*	\param path - внутренний путь 
-	*	\param fileName - имя файла
-	*/
-	void appendFileToList(QString path, QString fileName);
-	/**
 	*	\brief Обновление дерева групп ИОК
 	*/
 	void updateFilesTree();
