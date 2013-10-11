@@ -46,7 +46,7 @@ void ClientDB::createTables()
 		query(ARCHIVE, QString("CREATE TABLE %1 (date_time VARCHAR(50), fname VARCHAR(255), in_path VARCHAR(255), logfile VARCHAR(255), dv_status VARCHAR(255));").arg(tables_name_map.value(A_FILES)));
 
 	if(!abd_tables.contains(tables_name_map.value(A_PJ_FILES)))
-		query(ARCHIVE, QString("CREATE TABLE %1 (fname VARCHAR(255), type BOOL);").arg(tables_name_map.value(A_PJ_FILES)));
+		query(ARCHIVE, QString("CREATE TABLE %1 (fname VARCHAR(255), type VARCHAR(1));").arg(tables_name_map.value(A_PJ_FILES)));
 
 	QStringList obd_tables = tables(OPTIONS);
 
@@ -81,7 +81,7 @@ QList<DBFileInfo> ClientDB::getFiles(const QString& query)
 
 DBFileInfo ClientDB::getFileInfo(QString f_name)
 {
-	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2'").arg(getTableName(OP_OPTIONS)).arg(f_name);
+	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2'").arg(getTableName(A_FILES)).arg(f_name);
 	QSqlQuery squery = this->query(ARCHIVE, str_query);
 	QSqlRecord rec =  squery.record();
 	squery.next();

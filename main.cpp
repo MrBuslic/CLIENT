@@ -239,6 +239,7 @@ int main(int argc, char *argv[])
 			if(!ITCObject::Instance().getServerConnectionResult() && !has_devices)
 				QMessageBox::warning(0,"Устройства не обнаружены","Устройства ПУОП не обнаружены.\nПроверьте питание на ПУОП, если питание подано, перезапустить службу сервера.");
 	
+			LOGSMODEL::Instance().Init();
 			if(has_devices)
 			{
 				img.hide();
@@ -258,7 +259,6 @@ int main(int argc, char *argv[])
 		else
 		{
 			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
-			LOGSMODEL::Instance().Init(QStringList());
 			ITCObject::Instance().startThreads();
 			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}

@@ -385,6 +385,12 @@ void ArchivePage_ui::addFileToPJ(QString f_name, Logs_Model::fileTypes type)
 	(type == Logs_Model::JOURNAL) ? journal_model->appendRow(item) : protocol_model->appendRow(item);
 }
 
+void ArchivePage_ui::removeFileFromPJ(int row,  Logs_Model::fileTypes type)
+{
+	Trace T(QString("ArchivePage_ui::removeFileFromPJ row %1").arg(row).toStdString());
+	(type == Logs_Model::JOURNAL) ? journal_model->removeRow(row) : protocol_model->removeRow(row);
+}
+
 void ArchivePage_ui::showFileData(QString f_name)
 {
 	Trace T(QString("ArchivePage_ui::showFileData f_name %1").arg(f_name).toStdString());

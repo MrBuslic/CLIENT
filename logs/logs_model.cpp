@@ -779,7 +779,7 @@ void Logs_Model::statusChangeToFile(const QString& time)
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }
 
-void Logs_Model::Init(QStringList db_servers)
+void Logs_Model::Init()
 {	
 	try
 	{
@@ -888,7 +888,7 @@ QStringList Logs_Model::getFJFilesFromDB(Logs_Model::fileTypes type)
 {
 	try
 	{
-		QSqlQuery q = db.query(ClientDB::ARCHIVE, QString("SELECT * FROM %1 WHERE type = %2").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg((type == PROTOCOL) ? "TRUE" : "FALSE"));
+		QSqlQuery q = db.query(ClientDB::ARCHIVE, QString("SELECT * FROM %1 WHERE type = '%2'").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg((type == PROTOCOL) ? "П" : "Ж"));
 		QSqlRecord rec = q.record();
 		QStringList files;
 		while(q.next())
@@ -916,7 +916,7 @@ QSqlQuery Logs_Model::queryToDB(ClientDB::DBS db_ind, QString query)
 
 void Logs_Model::delFileArchiveTable(QString fname)
 {
-	db.query(ClientDB::ARCHIVE, QString("DELETE FROM %1 WHERE fname = %2").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg(fname));
+	db.query(ClientDB::ARCHIVE, QString("DELETE FROM %1 WHERE fname = '%2'").arg(db.getTableName(ClientDB::A_PJ_FILES)).arg(fname));
 }
 
 

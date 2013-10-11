@@ -396,22 +396,14 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 			QVariantList tmp_module;
 			int k = 0;
 			int end2 = first_list.count();
-			for (; k < end2; ++k)
+			for(; k < end2; ++k)
 				if (second_m_list.at(0).toString() == first_list.at(k).toList().at(0).toString())
-				{
 					break;
-				}
-			if (k == end2)
-			{
+			if(k == end2)
 				first_list << QVariant(second_m_list);
-			}
 			else
-			{
 				for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
 					first_list.at(k).toList().at(1).toList() << QVariant(second_devices_list.at(j).toList());
-
-			}
-
 		}
 	}
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");
@@ -502,49 +494,6 @@ bool ServerController::connect_to_servers()
 
 		QAxObject *srv = NULL, *srv2 = NULL, *srv5 = NULL;
 
-		/*////Сервер №1
-		if(srv_data_map.contains(SRV1))
-		{
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №1..."));
-			connect_srv(SRV1);
-		}
-		if(ask_code == QDialog::Rejected)
-			return false;
-
-		////Сервер №2
-		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV2))
-		{
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №2..."));
-			ask_code = -1;
-			connect_srv(SRV2);
-		}
-		if(ask_code == QDialog::Rejected)
-			return false;
-
-		////Сервер №3
-		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV3))
-		{
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу №3..."));
-			ask_code = -1;
-			connect_srv(SRV3);
-		}
-		if(ask_code == QDialog::Rejected)
-			return false;
-		////Сервер №4(БТО)
-		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV4))
-		{
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу БТО..."));
-			ask_code = -1;
-			connect_srv(SRV4);
-		}
-		if(ask_code == QDialog::Rejected)
-			return false;
-		if((ask_code != QDialog::Rejected) && srv_data_map.contains(SRV4))
-		{
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к серверу БТО..."));
-			ask_code = -1;
-			connect_srv(SRV5);
-		}*/
 		if(ask_code == QDialog::Rejected)
 			return false;
 

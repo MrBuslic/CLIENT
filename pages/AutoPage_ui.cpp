@@ -97,14 +97,10 @@ AutoPage_ui::AutoPage_ui(QWidget* host) : host_widget(host),
 										curEPparent(0)
 {
 
-	recent_list_settings = new QSettings(QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg("recentProtocols.ini"), QSettings::IniFormat);
-	recent_list_settings->setIniCodec("UTF-8");
-
 }
 
 AutoPage_ui::~AutoPage_ui()
 {
-	delete recent_list_settings;
 	delete recent_list_model;
     delete process_tree_model;
     delete exec_process_tree_model;
@@ -118,7 +114,6 @@ void AutoPage_ui::saveRecentList()
 	try
 	{
 		Trace T("AutoPage_ui::saveRecentList");
-		recent_list_settings->clear();
 		QString table_name = LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES);
 		LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("DELETE FROM %1").arg(table_name));
 		for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
@@ -342,12 +337,13 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 			parent->appendRow(tmp_item);	
 
-			recent_list_settings->beginGroup(in_path.replace('/','|'));
-			foreach(QString key, recent_list_settings->allKeys())
-				makeProtocol(tmp_item, key + recent_list_settings->value(key).toString());
-
-			recent_list_settings->endGroup();
-
+			QSqlQuery squery = LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES)));
+			QSqlRecord rec =  squery.record();
+			while(squery.next())
+			{
+				QString text = squery.value(rec.indexOf("fpath")).toString();
+				makeProtocol(tmp_item, text.left(text.lastIndexOf('/')));
+			}
 			processes.push_back(process);
 		}
 	}

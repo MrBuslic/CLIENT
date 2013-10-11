@@ -433,8 +433,6 @@ private:
 	InDialog* in_dial;
 	///Настройки программы
 	const ClientOptions* op;
-	///Файл со списком результатов выполнения
-	QSettings* recent_list_settings;
 	///Обновление дерева
 	QStandardItem* updateItem;
 	///Таблица связи внутреннего пути с именем протокола

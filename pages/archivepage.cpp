@@ -140,7 +140,10 @@ void ArchivePage::pjListsItemDoubleClicked(const QModelIndex& index)
 	if(QFile::exists(file_path))
 		ui.showFileData(file_path);
 	else
+	{
+		ui.removeFileFromPJ(index.row(), f_name.contains("Протокол") ? Logs_Model::PROTOCOL : Logs_Model::JOURNAL);
 		LOGSMODEL::Instance().delFileArchiveTable(f_name + ".txt"); 
+	}
 }
 
 void ArchivePage::removeVisibleWidg(QString f_name)

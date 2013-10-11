@@ -156,6 +156,7 @@ public:
 	 */
 	QModelIndex getSelectedProtocolIndex();
 	void addFileToPJ(QString f_name,  Logs_Model::fileTypes type);
+	void removeFileFromPJ(int row,  Logs_Model::fileTypes type);
 	void showFileData(QString f_name);
 	void removeVisibleWidg(QString f_name);
 private:
