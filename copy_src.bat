@@ -8,3 +8,5 @@ copy ..\\Build\\TLB\\bto_srv.h bto_srv.h /Y
 copy ..\\Build\\TLB\\bto_srv.cpp bto_srv.cpp /Y
 copy ..\\Build\\TLB\\common.h common.h /Y
 copy ..\\Build\\TLB\\common.cpp common.cpp /Y
+copy ..\\Build\\TLB\\kpa_mch2.h kpa_mch2.h /Y
+copy ..\\Build\\TLB\\kpa_mch2.cpp kpa_mch2.cpp /Y
