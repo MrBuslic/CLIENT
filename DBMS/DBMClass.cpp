@@ -84,8 +84,10 @@ DBFileInfo ClientDB::getFileInfo(QString f_name)
 	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2'").arg(getTableName(A_FILES)).arg(f_name);
 	QSqlQuery squery = this->query(ARCHIVE, str_query);
 	QSqlRecord rec =  squery.record();
+	QString err_str = squery.lastError().text();
 	squery.next();
-	return DBFileInfo(squery.value(rec.indexOf("fname")).toString(), squery.value(rec.indexOf("in_path")).toString(), squery.value(rec.indexOf("logfile")).toString(), squery.value(rec.indexOf("dv_status")).toString());	
+	return (err_str.trimmed().isEmpty()) ? DBFileInfo(squery.value(rec.indexOf("fname")).toString(), squery.value(rec.indexOf("in_path")).toString(), squery.value(rec.indexOf("logfile")).toString(), squery.value(rec.indexOf("dv_status")).toString())
+										 : DBFileInfo();
 }
 
 QStringList ClientDB::tables(DBS ind)

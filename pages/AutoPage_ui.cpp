@@ -225,8 +225,6 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	pageLayout->addLayout(horizontalLayout_4);
 	
 	chosen_table->setItemDelegateForColumn(1,new TimeEditDelegate(host_widget));
-	load_logs_auto();
-	load_recent_list();
 	in_dial = new InDialog();
 
 	multipleChoceMsg = new ChooseDialog();
@@ -289,7 +287,11 @@ void AutoPage_ui::load_logs_auto()
 	try
 	{
 		Trace T("AutoPage_ui::load_logs_auto");
+		QString cur_path = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace('\\', "/");
+		
 		rli_list.clear();
+		(processpath != cur_path) ?	recent_list_model->clear() : load_recent_list();
+		processpath = cur_path;
 		process_tree_model->clear();
 		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
 		updateItem->setFlags(Qt::ItemIsEnabled);
@@ -373,6 +375,7 @@ void AutoPage_ui::load_recent_list()
 				tmp_item->setData(group, InPathRole);
 				recent_list_model->appendRow(tmp_item);
 			}
+			
 		}
 		recent_list_model->sort(0, Qt::DescendingOrder);
 	}
@@ -385,8 +388,10 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 	{
 		Trace T(QString("AutoPage_ui::recent_list_item_clicked(%1)").arg(index.row()).toStdString());
 		QString internalPath = index.data(InPathRole).toString();
-		QModelIndex tree_ind = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
-															process_tree_model->invisibleRootItem())->index();
+		QStandardItem* std_item = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
+															process_tree_model->invisibleRootItem());
+
+		QModelIndex tree_ind = std_item->index();
 
 		process_tree->setCurrentIndex(tree_ind);
 		process_tree->selectionModel()->select(tree_ind.parent(),QItemSelectionModel::Select);
@@ -430,7 +435,6 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 				prot_list.push_back(parent_item->child(i)->text());
 			
 			QWidget widg;
-			instruments::showWaitMsg(&widg, "Идет загрузка протокола...");
 			ProtocolDialog p_dlg(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op);
 			widg.close();
 			p_dlg.exec();
