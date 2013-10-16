@@ -283,6 +283,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 	dev_names.insert(22, "БКИС");
 
 	connect(&updateTimer, SIGNAL(timeout()), this, SLOT(updateModel()));
+	connect(&db, SIGNAL(makeErrorMsg(QString)), this, SLOT(addProtocol(QString)));
 	updateTimer.setInterval(2000);
 	updateTimer.start();
 
