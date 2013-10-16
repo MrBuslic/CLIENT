@@ -8,8 +8,8 @@
 
 MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options), cur_kit(NULL)
 {
-		setWindowFlags(Qt::SubWindow);
-		
+		setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowCloseButtonHint);
+
 		QLabel* lab = new QLabel("Выберите конфигурацию:");
 		QVBoxLayout* v_lay = new QVBoxLayout(this);
 		v_lay->addWidget(lab);
