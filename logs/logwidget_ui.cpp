@@ -89,18 +89,12 @@ void LogView::scrollList()
 	try
 	{
 		Trace T("LogView::scrollList");
-		/*if(pause || !scrolling)
-			return;*/
 		if(!pause && !hide_model)
 		{
-			int rows = model()->rowCount();
 			if(scrolling)
 				scrollToBottom();
-		
-			/*if(rows < 50)
-				sourceModel->updateStrs();
-			else*/
-				viewport()->update();
+			
+			viewport()->update();
 		}
 	}
 	CATCH_EXCEPTION("LogView::scrollList()")
@@ -259,7 +253,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		device_tree->expandAll();
 
 		devices_dw = new MyDockWidget(device_tree);
-		devices_dw->setWindowTitle("Устройства БКУПИ");
+		devices_dw->setWindowTitle("Абоненты МЦА");
 
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());

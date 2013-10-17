@@ -637,7 +637,10 @@ void DialogPage::setAmMModeFlag()
 {
 	Trace T("DialogPage::setAmMModeFlag");
 	from_am = true;
-	cg->enableRetBtn(true);
+
+	QScriptEngine* engine = ITCObject::Instance().getEngine();
+	if(engine && engine->isEvaluating())
+		cg->enableRetBtn(true);
 }
 
 void DialogPage::blockExe(bool block)

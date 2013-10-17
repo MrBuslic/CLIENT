@@ -78,12 +78,15 @@ void ConfigDialog::changeMode(int exe_mode)
 				emit fromAMMode();
 				instruments::changeModeMsg("Переход в диалоговый режим");
 				ui.goToPage(confdlg_ui::DIALOG_PAGE);
+				blockPages(true);
 			}
 			break;
 			case ExecParams::AM : ui.goToPage(confdlg_ui::AUTO_PAGE);  break;
 			case ExecParams::ED :ui.goToPage(confdlg_ui::EDITOR_PAGE); break;
 		}
-		blockPages(true);
+		QScriptEngine* engine = ITCObject::Instance().getEngine();
+		if((exe_mode != ExecParams::DM) && engine && engine->isEvaluating())
+			blockPages(true);
 	}
 	CATCH_EXCEPTION("ConfigDialog::changeMode()");
 }

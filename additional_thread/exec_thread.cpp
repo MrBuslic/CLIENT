@@ -187,11 +187,12 @@ void AutoExecThread::toAM()
 		else
 			SetEvent(ITCObject::Instance().autoThreadExec);
 
+		typedef DataStructure DS;
 		if(server_error)
 		{
 			T << "return via server error " << std::endl;
 			QString str_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toStringList().join(","));
-			QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + str_lc));
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + str_lc), Q_ARG(int, DS::RESUME_BTN | DS::STOP_BTN | DS::DIALOG_BTN));
 		}
 	}
 	CATCH_EXCEPTION("AutoExecThread::toAM()");
@@ -512,7 +513,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				ITCObject::Instance().writeRes(res);
 				
 				
-				if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() || (ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM))
+				/*if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() || (ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM))
 				{
 					QVariantList npk_val = ITCObject::Instance().getEvalParam(Evaluator::NPK_ERROR).toList();
 					if(npk_val.count() == 3)
@@ -520,9 +521,9 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 						typedef DataStructure DS;
 						int btns = DS::RESUME_BTN | DS::STOP_BTN;// | DS::DIALOG_BTN;
 						eng->evaluate(QString("ALT(\"%1\", %2)").arg(npk_val[1].toString()).arg(btns));
-						npk_val.clear();
+						ITCObject::Instance().setEvalParam(Evaluator::NPK_ERROR, QVariant());
 					}
-				}
+				}*/
 				return res.toInt();
 			}
 		}
@@ -723,7 +724,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 
 		int btns = (ctx->argumentCount() >= 2) ? ctx->argument(1).toNumber() : DataStructure::ALL;
 
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(int, btns));
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, msg), Q_ARG(int,btns));
 		ITCObject::Instance().setEvalParam(Evaluator::FROM_ALTERNATIVE, true);
 		 
 		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
@@ -746,7 +747,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 					ITCObject::Instance().writeExecStr(tmp_lc);
 					aet.getEvaluator()->evaluateDirective();
 					if(ITCObject::Instance().readRes().toBool())
-						QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc));
+						QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Ошибка оператора: " + tmp_lc), Q_ARG(int, btns));
 					else
 						aet.setParam(AutoExecThread::SERVER_ERROR, false);
 				}
@@ -1570,11 +1571,9 @@ void Evaluator::abortAll()
 void Evaluator::npkError(int code, QString msg)
 {
 	Trace T(QString("Evaluator::npkError code %1 msg %2").arg(code).arg(msg).toStdString());
-	mutex.lock();
-	npk_err = QVariantList() << true << msg << false;
+	//npk_err = QVariantList() << true << msg << false;
 	if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
 		directiveSignal = false;
-	mutex.unlock();
 
 	typedef DataStructure DS;
 	int btns = DS::RESUME_BTN | DS::STOP_BTN;
@@ -1599,7 +1598,7 @@ void Evaluator::npkError(int code, QString msg)
 				break;
 				case AutoExecThread::STOP : 
 				{	
-					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
+					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущей очереди");
 					aet.setParam(AutoExecThread::SERVER_ERROR, false);
 					if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
 						QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "stopDialogExec");
@@ -1611,13 +1610,14 @@ void Evaluator::npkError(int code, QString msg)
 	else
 	{
 		btns |= DS::DIALOG_BTN;
-		/*if(!engine && !engine->isEvaluating()) 
-			engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
-		else*/
 		if(!engine || !engine->isEvaluating())
+		{
+			btns = DS::RESUME_BTN | DS::DIALOG_BTN;
 			dial_engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
+		}
+		else
+			engine->evaluate(QString("ALT(\"%1\", %2)").arg(msg).arg(btns));
 	}
-	
 }
 
 QSettings* Evaluator::getSettings()
