@@ -1444,19 +1444,21 @@ void Evaluator::evaluateDirective()
 
 void Evaluator::setServiceDirectives()
 {
-	fs_map.insert("ДИАЛОГ",			Evaluator::toDialog);
-	fs_map.insert("ВЫХОД",			Evaluator::exit);
-	fs_map.insert("СТОП",			Evaluator::stop);
-	fs_map.insert("ВЫПОЛНИТЬ",		Evaluator::execScript);
-	fs_map.insert("ВВЕСТИ",			Evaluator::inInform);
-	fs_map.insert("ВЫВЕСТИ",		Evaluator::printText);
-	fs_map.insert("ALT",			Evaluator::alternative);
-	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",	Evaluator::textToFile);
-	fs_map.insert("ПРОПУСТИТЬ_НПК",	Evaluator::skipNPK);
-	fs_map.insert("ПРЕОБРАЗОВАТЬ",	Evaluator::convertTime);
-	fs_map.insert("ВОССТАНОВИТЬ",	Evaluator::restoreVars);
-	fs_map.insert("ЗАПОМНИТЬ",		Evaluator::storeVars);
-	fs_map.insert("ВЫБРАТЬ",		Evaluator::chooseVal);
+	fs_map.insert("ДИАЛОГ",					Evaluator::toDialog);
+	fs_map.insert("ВЫХОД",					Evaluator::exit);
+	fs_map.insert("СТОП",					Evaluator::stop);
+	fs_map.insert("ВЫПОЛНИТЬ",				Evaluator::execScript);
+	fs_map.insert("ВВЕСТИ",					Evaluator::inInform);
+	fs_map.insert("ВЫВЕСТИ",				Evaluator::printText);
+	fs_map.insert("ALT",					Evaluator::alternative);
+	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ",			Evaluator::textToFile);
+	fs_map.insert("ПРОПУСТИТЬ_НПК",			Evaluator::skipNPK);
+	fs_map.insert("ПРЕОБРАЗОВАТЬ",			Evaluator::convertTime);
+	fs_map.insert("ВОССТАНОВИТЬ",			Evaluator::restoreVars);
+	fs_map.insert("ЗАПОМНИТЬ",				Evaluator::storeVars);
+	fs_map.insert("ВОССТАНОВИТЬ_ИЗ_ФАЙЛА",	Evaluator::restoreVarsFromFile);
+	fs_map.insert("ЗАПОМНИТЬ_В_ФАЙЛ",		Evaluator::storeVarsToFile);
+	fs_map.insert("ВЫБРАТЬ",				Evaluator::chooseVal);
 }
 
 void Evaluator::readIndicators()
@@ -1624,4 +1626,114 @@ QSettings* Evaluator::getSettings()
 {
 	Trace T("Evaluator::getSettings");
 	return vars_settings.get();
+}
+
+QScriptValue Evaluator::restoreVarsFromFile(QScriptContext* ctx, QScriptEngine* eng)
+{
+	try
+	{
+		Trace T("Evaluator::restoreVarsFromFile");
+		QString param_values = "";
+
+		short n = ctx->argumentCount();
+	
+		/* Ожидается что будет введено:
+		 * 1)массив имен перевенных, значения которых подлежат загрузки из файла
+		 */
+		if(n != 2)
+		{
+			errorToProtocol(n, 2, "ВОССТАНОВИТЬ_ИЗ_ФАЙЛА");
+			return 1;
+		}
+
+		//Перевод данных файла с сохраненными значениями переменных в данные скрипта и запись их в именнованные переменные
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		bool res_val = 0;
+		QStringList names_list = ctx->argument(1).toVariant().toStringList();
+		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
+
+		QString tmp_path = QString("%1/%2.vars").arg(ITCObject::Instance().getEvalParam(CURRENT_PATH).toString()).arg(ctx->argument(0).toString());
+
+		QSettings tmp_vars_settings(tmp_path, QSettings::IniFormat);
+		foreach(QString name, names_list)
+		{
+			if(name.isEmpty())
+					LOGSMODEL::Instance().addProtocol("Ошибка восстановления значения переменной: пустое имя переменной");
+			else
+			{
+				QVariant tmp_val = tmp_vars_settings.value(name, 0);
+
+				findAndSetVar(ctx, name, instruments::QVariantToScriptValue(tmp_val, eng));
+
+				param_values += QString("%1 = %2, ").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+			}
+		}
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		param_values.chop(1);
+
+		LOGSMODEL::Instance().addProtocol("Операция восстановления значений: " + param_values);
+		return res_val;
+	}
+	CATCH_EXCEPTION("Evaluator::restoreVars()");
+	return 1;
+}
+
+QScriptValue Evaluator::storeVarsToFile(QScriptContext* ctx, QScriptEngine* eng)
+{
+	try
+	{
+		Trace T("Evaluator::storeVarsToFile");
+		short n = ctx->argumentCount();
+	
+	   /* Ожидается что будет введено:
+		* 1)массив имен перевенных, значения которых подлежат сохранению в файл
+		*/
+		if(n!=2)
+		{
+			errorToProtocol(n, 2, "ЗАПОМНИТЬ_В_ФАЙЛ");
+			return 1;
+		}
+
+		QString param_values = "";
+		//Перевод данных скрипта с значениями переменных в данные файла
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		QVariant val = ctx->argument(1).toVariant();
+		if(!val.canConvert<QStringList>())
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: неправильно задан входной параметр."));
+			return 1;
+		}
+		QString tmp_path = QString("%1/%2.vars").arg(ITCObject::Instance().getEvalParam(CURRENT_PATH).toString()).arg(ctx->argument(0).toString());
+		QSettings tmp_vars_settings(tmp_path, QSettings::IniFormat);
+
+		QStringList names_list = ctx->argument(1).toVariant().toStringList();
+		foreach(QString name, names_list)
+		{
+			QScriptValue sc_val = findVar(ctx, name);
+			if(sc_val.isUndefined() || !sc_val.isValid() || sc_val.isNull())
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ЗАПОМНИТЬ: Отсутствует переменная с именем: %1. Операция сохранения значения переменной невозможна.").arg(name));
+			else
+			{
+				if(name.isEmpty())
+					LOGSMODEL::Instance().addProtocol("Ошибка сохранения значения переменной: пустое имя переменной");
+				else
+				{
+					QVariant tmp_val = instruments::QScriptValueToVariant(sc_val, eng);
+					tmp_vars_settings.setValue(name, tmp_val);
+					param_values += QString("%1 = %2,").arg(name).arg(instruments::QVariantToString(tmp_val, true));
+				}
+			}
+		}
+		tmp_vars_settings.sync();
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		if(!param_values.isEmpty())
+		{
+			param_values.chop(1);
+			LOGSMODEL::Instance().addProtocol("Операция сохранения значений: "+param_values);
+		}
+		return 0;
+	}
+	CATCH_EXCEPTION("Evaluator::storeVars()");
+	return 1;
 }

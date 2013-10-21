@@ -385,6 +385,8 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue restoreVars(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue restoreVarsFromFile(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue storeVarsToFile(QScriptContext* ctx, QScriptEngine* eng);
 	/**
 	*	\brief Оператор записи значений переменных на жесткий диск
 	*	\param ctx - контекст

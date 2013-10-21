@@ -12,7 +12,7 @@ void MKPA_state::defaultData()
 		SetMKPAModuleState("БКУПИ",		"НЕ ОПРЕДЕЛЕНО");
 		SetMKPAModuleState("МКО/МКО-0", "НЕ ОПРЕДЕЛЕНО");
 		SetMKPAModuleState("МКО/МКО-1", "НЕ ОПРЕДЕЛЕНО");
-		SetMKPAModuleState("КПА АСН-Е", "СОЕД. РАЗОРВАНО");
+		SetMKPAModuleState("КПА2 АСН-Е", "СОЕД. РАЗОРВАНО");
 		SetMKPAModuleState("КПРД",		"НЕ ОПРЕДЕЛЕНО");
 	}
 	CATCH_EXCEPTION("MKPA_state::defaultData()");

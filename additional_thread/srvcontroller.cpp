@@ -403,7 +403,15 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 				first_list << QVariant(second_m_list);
 			else
 				for (int j = 0, end3 = second_devices_list.count(); j < end3; ++j)
-					first_list.at(k).toList().at(1).toList() << QVariant(second_devices_list.at(j).toList());
+				{
+					//int device_count = first_list.at(k).toList().at(1).toList().count();
+					//QString device_name = second_devices_list.at(j).toList().at(0).toString();
+					QVariantList top_list = first_list[k].toList();
+					QVariantList bottom_list = top_list[1].toList();
+					bottom_list << QVariant(second_devices_list.at(j));
+					top_list[1] = QVariant(bottom_list);
+					first_list[k] = QVariant(top_list);
+				}
 		}
 	}
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");

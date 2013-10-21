@@ -430,6 +430,8 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 		bool isValid = false;
 		QString str_val = val.toString();
 		if(QRegExp("^\".*\"$").exactMatch(str_val) || QRegExp("^\'.*\'$").exactMatch(str_val))
+			result = str_val;
+		else
 		{
 			result = str_val.toDouble(&isValid);
 			if(!isValid)
@@ -439,8 +441,6 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 					result = eng->newVariant(val);
 			}
 		}
-		else
-			result = str_val;
 		
 		return result;
 	}

@@ -1,7 +1,7 @@
-cd ServerSide\Build
-call build.bat %1 
-cd ..\.. 
-call copy_src.bat
+rem cd ServerSide\Build
+rem call build.bat %1 
+rem cd ..\.. 
+rem call copy_src.bat
 qmake -tp vc 
 chcp 1251
 devenv /build %1 /project Client Client.vcxproj 

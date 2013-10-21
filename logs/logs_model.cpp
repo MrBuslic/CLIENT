@@ -630,7 +630,7 @@ QVariantList Logs_Model::getFilterValue(QString name)
 	try
 	{
 		QVariantList ret_list;
-		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT state from %1 WHERE filter = '%2'").arg(db.getTableName(ClientDB::OP_FILTERS)).arg(name));
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT state FROM %1 WHERE filter = '%2'").arg(db.getTableName(ClientDB::OP_FILTERS)).arg(name));
 		QSqlRecord rec = squery.record();
 		if(squery.next())
 		{
@@ -649,12 +649,14 @@ void Logs_Model::addChosenFilter(QString name)
 {
 	try
 	{
+		if(name.isEmpty())
+			return;
+
 		QString db_table = db.getTableName(ClientDB::OP_CH_FILTERS);
 		//Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
-		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT filter INTO %1 WHERE = '%2'").arg(db_table).arg(name));
+		QSqlQuery squery = db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
 
-
-		if(name.isEmpty() || squery.next())
+		if(squery.next())
 			return;
 
 		db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (NULL, '%2');").arg(db_table).arg(name));

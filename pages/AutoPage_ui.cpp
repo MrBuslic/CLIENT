@@ -391,6 +391,9 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 		QStandardItem* std_item = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
 															process_tree_model->invisibleRootItem());
 
+		if(!std_item)
+			return;
+
 		QModelIndex tree_ind = std_item->index();
 
 		process_tree->setCurrentIndex(tree_ind);

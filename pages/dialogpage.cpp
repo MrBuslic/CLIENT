@@ -214,8 +214,6 @@ void DialogPage::exe_btn_clicked()
 			bool need_exec_queue = true;
 			if(checked_rows.count() && tmp_command)
 			{
-				 instruments::showSimpleMsg("Внимание", "Вы уверены, что хотите выполнить очередь?\nДа - выполнить выбранные операторы из очереди\nНет - выполнить одиночный оператор из таблицы");
-
 				QMessageBox msg(QMessageBox::Information, "Внимание", "Вы уверены, что хотите выполнить очередь директив?\n");
 				msg.setFont(instruments::mainFont());
 				msg.addButton(new QPushButton("Очередь"), QMessageBox::AcceptRole);
