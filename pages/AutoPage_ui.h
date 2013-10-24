@@ -77,16 +77,17 @@ public:
 			{
 				val.chop(1);
 				val.remove(0, 1);
-				if(QRegExp("^\n.*$").exactMatch(val))
-				{
-					val.remove(0, 1);
-					QHBoxLayout* new_row_lay = new QHBoxLayout;
-					new_row_lay->setSpacing(10);
-					lay_rows_list.push_back(new_row_lay);
-					v_lay.addLayout(new_row_lay);
-					
-				}
 			}
+			if(QRegExp("^\n.*$").exactMatch(val))
+			{
+				val.remove(0, 1);
+				QHBoxLayout* new_row_lay = new QHBoxLayout;
+				new_row_lay->setSpacing(10);
+				lay_rows_list.push_back(new_row_lay);
+				v_lay.addLayout(new_row_lay);
+					
+			}
+			
 			
 			MyBtn* btn = new MyBtn(val, itr - begin, this);
 			connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
