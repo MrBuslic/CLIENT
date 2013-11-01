@@ -470,7 +470,7 @@ void Logs_Model::addLogList(QVariantList message_list)
 							if(tmp_vals.first().toBool())
 							{
 								QStringList params;
-								decode_str = decodeSrvWord(addr, sub_addr, i+1, word, params);
+								decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
 								if(!decode_str.isEmpty())
 								{
 									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 

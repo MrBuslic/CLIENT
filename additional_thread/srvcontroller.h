@@ -119,6 +119,9 @@ public:
 	 */
 	void update_modules_list();	
 	void connectIbep();
+	QAxObject* getSrvByNum(Servers srv_num);
+	void disconnectNPK();
+	void connectNPK();
 private:
 	void testSrvModules(Servers srv_num);
 	QVariantList getSrvModules(Servers srv_num);
@@ -153,7 +156,7 @@ private:
 	QString srv_time;
 	///Указатель на монитор
 	std::shared_ptr<commonLib::MonAppl> mon;
-
+	bool receive_npk;
 signals:
 	void NPKError(int code, QString msg);
 public slots:
@@ -167,6 +170,7 @@ public slots:
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
 	void keepClientAlive(int& _code);
 	void RemoteCallFromSrv3(QString name, QVariantList args);
+	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };
 
 #endif

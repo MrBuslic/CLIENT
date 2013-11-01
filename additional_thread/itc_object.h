@@ -164,7 +164,7 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	DataStructure(QObject* parent = 0);
-	enum SRV_ERR_MSG_BTNS {RESTART_BTN = 2, RESUME_BTN = 4, DIALOG_BTN = 8, STOP_BTN = 16, ALL = RESTART_BTN | RESUME_BTN | DIALOG_BTN | STOP_BTN};
+	enum SRV_ERR_MSG_BTNS {RESTART_BTN = 2, RESUME_BTN = 4, DIALOG_BTN = 8, STOP_BTN = 16, EMERG_BTN = 32, ALL = RESTART_BTN | RESUME_BTN | DIALOG_BTN | STOP_BTN | EMERG_BTN};
 	HANDLE npkWaitUser;
 	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
@@ -551,6 +551,7 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
+	void emergencyStop();
 	void setBPDataToList(QString fname, int line_num,	int ignore, QString condition, bool single_shot, bool enabled);
 	void updateSrvParams();
 	/**	\brief Запрос на переподключение к COM объекту

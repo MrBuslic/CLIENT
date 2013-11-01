@@ -754,8 +754,10 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 				break;
 				case AutoExecThread::MOVE_TO_DM :
 				{
+					aet.getEvaluator()->srv_controller->disconnectNPK();
 					T << "to DM " << std::endl;
 					aet.getEvaluator()->toDialog(NULL, 0);
+					aet.getEvaluator()->srv_controller->connectNPK();
 					ITCObject::Instance().writeExecStr(tmp_lc);
 				}
 				break;
@@ -765,6 +767,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 					aet.getEvaluator()->stopEvaluate();
 					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущего процесса и всех вызвавших его процессов");
 					aet.setParam(AutoExecThread::SERVER_ERROR, false);
+					aet.getEvaluator()->srv_controller->disconnectNPK();
 				}
 				break;
 			}
@@ -783,7 +786,7 @@ void Evaluator::findIncludes(QString program, QString cur_dir, QStringList& file
 	try
 	{
 		Trace T(QString("Evaluator::findIncludes program %1 cur_dir %2").arg(program).arg(cur_dir).toStdString());
-		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_/\\(\\.\\.)]+\\.[a-zA-Z]{1,5}\"?)\\W");
+		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\.[a-zA-Z]{1,5}\"?)\\W");
 		int pos = 0;
 		while ((pos = rx.indexIn(program, pos)) != -1)
 		{
@@ -793,7 +796,6 @@ void Evaluator::findIncludes(QString program, QString cur_dir, QStringList& file
 			{
 				QString tmp_fname = QString("%1/%2").arg(cur_dir).arg(f_name).replace(QRegExp("[\"\']"), "");
 				QString fileName = QFileInfo(tmp_fname).canonicalFilePath();
-
 				if(!QFile::exists(fileName))
 					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. Файл не найден").arg(tmp_fname));
 				if(!files.contains(fileName))
@@ -1600,6 +1602,7 @@ void Evaluator::npkError(int code, QString msg)
 				break;
 				case AutoExecThread::STOP : 
 				{	
+					srv_controller->disconnectNPK();
 					LOGSMODEL::Instance().addProtocol("Прекращение выполнения текущей очереди");
 					aet.setParam(AutoExecThread::SERVER_ERROR, false);
 					if(ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM)
@@ -1737,3 +1740,7 @@ QScriptValue Evaluator::storeVarsToFile(QScriptContext* ctx, QScriptEngine* eng)
 	CATCH_EXCEPTION("Evaluator::storeVars()");
 	return 1;
 }
+
+
+
+
