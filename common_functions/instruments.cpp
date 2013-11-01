@@ -430,15 +430,13 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 		bool isValid = false;
 		
 		QString str_val = val.toString();
-		if(val.type() == QVariant::String)
-				return str_val;
-		
+
 		result = str_val.toDouble(&isValid);
 		if(!isValid)
 		{
 			result = str_val.toInt();
 			if(!isValid)
-				result = eng->newVariant(val);
+				return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
 		}
 
 		return result;
