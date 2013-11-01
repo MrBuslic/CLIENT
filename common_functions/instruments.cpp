@@ -428,20 +428,19 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 			return eng->newDate(val.toDateTime());
 		
 		bool isValid = false;
-		QString str_val = val.toString();
-		if(QRegExp("^\".*\"$").exactMatch(str_val) || QRegExp("^\'.*\'$").exactMatch(str_val))
-			result = str_val;
-		else
-		{
-			result = str_val.toDouble(&isValid);
-			if(!isValid)
-			{
-				result = str_val.toInt();//(str_val.toLongLong(&isValid, 0) > 0) ? str_val.toUInt() : str_val.toInt(); хватит ли?
-				if(!isValid)
-					result = eng->newVariant(val);
-			}
-		}
 		
+		QString str_val = val.toString();
+		if(val.type() == QVariant::String)
+				return str_val;
+		
+		result = str_val.toDouble(&isValid);
+		if(!isValid)
+		{
+			result = str_val.toInt();
+			if(!isValid)
+				result = eng->newVariant(val);
+		}
+
 		return result;
 	}
 	CATCH_EXCEPTION("instruments::QVariantToScriptValue()");

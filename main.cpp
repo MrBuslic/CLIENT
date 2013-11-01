@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-		
+
 		//QMessageBox::critical(0, "ddd", "<_^____^_>");
 
 		wchar_t mutex_name[] = L"Global\\MKPAClientSpyMutex";

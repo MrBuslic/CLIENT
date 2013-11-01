@@ -179,14 +179,25 @@ void ConfigDialog::emergency_btn_pressed()
 
 		em_btn->setEnabled(false);
 		ExecParams::threadMode cur_th_mode = ITCObject::Instance().getCurrentThreadMode();
-		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 
+		QScriptEngine* engine = ITCObject::Instance().getEngine();
+
+		bool need_direct_exec = (engine && engine->isEvaluating());
+
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
 			emit closeUserDialogs();
 
 		QScriptEngine eng;
-		ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
-		ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
+			ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
+		
+		if(need_direct_exec)
+		{
+			//ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(&eng);
+			ITCObject::Instance().evalProgram("ПОДКЛ_К_ЦВК(); ПОДКЛ_К_ИБЭП(); ОТКЛ_КОММУТ_БС(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП(); ОТКЛ_ЦВК()");
+		}
+		else
+			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
 
 		em_btn->setEnabled(true);
 		em_btn->setIcon(QIcon(":images/emergency_pop.png"));

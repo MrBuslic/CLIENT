@@ -626,6 +626,11 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error, int btns)
 		QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
 		QPushButton* to_dm_but = new QPushButton("Выйти в ДИАЛОГ");
 		QPushButton* abort_but = new QPushButton("Прекратить контроль");
+		QPushButton* em_but = new QPushButton("Аварийный останов");
+
+		QPalette palette;
+		palette.setColor(QPalette::ButtonText, Qt::red);
+		em_but->setPalette(palette);
 
 		QDialog* controlDialog = new QDialog;
 		controlDialog->setFont(instruments::mainFont());
@@ -648,17 +653,23 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error, int btns)
 			v_layout->addWidget(repeat_but);
 		if(btns & DS::RESUME_BTN)
 			v_layout->addWidget(resume_but);
+		//if(btns & DS::EMERG_BTN)
+		v_layout->addWidget(em_but);
+
 		v_layout->addLayout(h_layout);
 
 		QObject::connect(to_dm_but,  SIGNAL(clicked()),	controlDialog, SLOT(accept()));
 		QObject::connect(resume_but, SIGNAL(clicked()),	controlDialog, SLOT(accept()));
 		QObject::connect(abort_but,  SIGNAL(clicked()),	controlDialog, SLOT(accept()));
 		QObject::connect(repeat_but, SIGNAL(clicked()),	controlDialog, SLOT(accept()));
+		QObject::connect(em_but,	 SIGNAL(clicked()),	controlDialog, SLOT(accept()));
 
 		QObject::connect(to_dm_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(toDM()));
 		QObject::connect(resume_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(resume()));
 		QObject::connect(abort_but,  SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluateAlt()));
 		QObject::connect(repeat_but, SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(restartLC()));
+		QObject::connect(em_but,	 SIGNAL(clicked()), &ITCObject::Instance().getAutoExecThread(), SLOT(stopEvaluateAlt()));
+		QObject::connect(em_but,	 SIGNAL(clicked()),	&ITCObject::Instance(), SIGNAL(emergencyStop()));
 
 		controlDialog->exec();
 	}

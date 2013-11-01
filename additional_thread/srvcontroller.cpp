@@ -3,7 +3,8 @@
 #include "itc_object.h"
 #include "../xmlreader/myxmlreader.h"
 
-ServerController::ServerController(const ClientOptions* options, QObject* parent) : op(options), QObject(parent), monitor_connection_lost(false)
+ServerController::ServerController(const ClientOptions* options, QObject* parent) 
+	: op(options), QObject(parent), monitor_connection_lost(false), receive_npk(true)
 {
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
@@ -12,6 +13,7 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 
 	addMainServers();
 	addAdditionalServers();
+
 }
 
 void ServerController::addMainServers()
@@ -240,11 +242,22 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 	switch(srv_num)
 	{
 		case SRV1 :
+			//connect(srv, SIGNAL(сallAnotherSrvFunction(QString, QVariantList)), this, SLOT(сallAnotherSrvFunction(QString, QVariantList)));
 		case SRV2 :
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		break;
 		case SRV3 :
+		{
+			QAxObject* obj = getSrvByNum(SRV1);
+			if(obj)
+			{
+				connect(obj, SIGNAL(startReceiveFrames(int, QString, QString)), srv, SLOT(startReceiveFrames(int, QString, QString)));
+				connect(obj, SIGNAL(stopReceiveFrames(int&)), srv, SLOT(stopReceiveFrames(int&)), Qt::DirectConnection);
+				connect(srv, SIGNAL(finishReceiveFrames(QStringList)), obj, SLOT(receiveFrames(QStringList)));
+			}
+			//connect(srv, SIGNAL(сallAnotherSrvFunction(QString, QVariantList)), this, SLOT(сallAnotherSrvFunction(QString, QVariantList)));
 			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList)), this, SLOT(RemoteCallFromSrv3(QString, QVariantList)), Qt::DirectConnection);
+		}
 		break;
 	}
 }
@@ -360,7 +373,8 @@ void ServerController::signals_srv(QAxObject* srvObj)
 		Trace T("ServerController::signals_srv");
 		connect(srvObj, SIGNAL(emitAskReconnect(QString, int&)), slot_obj.get(), SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 		connect(srvObj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
-		connect(srvObj, SIGNAL(NPKError(int, QString)),					  this,			  SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
+		if(receive_npk)
+			connect(srvObj, SIGNAL(NPKError(int, QString)), this, SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
 		instruments::makeConnectsToServer(srvObj, &ITCObject::Instance());
 	}
 	CATCH_EXCEPTION("ServerController::signals_srv()");
@@ -768,3 +782,65 @@ void ServerController::RemoteCallFromSrv3(QString name, QVariantList args)
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
 }
+
+
+QAxObject* ServerController::getSrvByNum(Servers srv_num)
+{
+	if(!srv_data_map.contains(srv_num))
+		return 0;
+
+	return srv_data_map.value(srv_num)->getObj().get();
+}
+
+void ServerController::disconnectNPK()
+{
+	Trace T("ServerController::disconnectNPK");
+	disconnect(this, SIGNAL(NPKError(int, QString)));
+	receive_npk = false;
+}
+
+void ServerController::connectNPK()
+{
+	disconnectNPK();
+
+	Trace T("ServerController::connectNPK");
+	for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
+		connect(itr.value()->getObj().get(), SIGNAL(NPKError(int, QString)), this, SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
+	receive_npk = true;
+}
+
+/*
+void ServerController::сallAnotherSrvFunction(QString name, QVariantList args)
+{
+	try
+	{
+		auto tmp_arr = XMLReader::Instance().getCommands();
+		
+		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+		if(itr != tmp_arr.end())
+		{
+					
+		int srv_num = 0;
+
+		int srv_contains_dir = 0;
+		for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
+			if((*itr)->containsDirective(name, false))
+			{
+				srv_num = itr.key();
+				++srv_contains_dir;
+			}
+
+		if((srv_contains_dir > 1) || !srv_contains_dir)
+			return;
+	
+
+		SrvData* srv_data = srv_data_map[Servers(srv_num)];
+		QAxObject* obj = srv_data->getObj().get();
+
+		if(obj)
+			obj->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+	
+	}
+	CATCH_EXCEPTION("ServerController::сallAnotherSrvFunction()");
+}
+*/
