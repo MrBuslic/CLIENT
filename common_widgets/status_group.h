@@ -155,7 +155,6 @@ public:
 	*/
 	void expandAll();
 private:
-	QLabel* ibep_state_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
 	///Кнопка начала тестирования
@@ -164,26 +163,6 @@ private:
 	QTreeView* tree;
 public slots:
 	void updateTreeColumnSize();
-	void updateIbepState(double U, double I, double P, int Rmin, int Rmax);
 };
 
-class BVPanel : public QGroupBox
-{
-	Q_OBJECT
-public:
-	BVPanel(QWidget* parent = 0);
-private:
-	QPushButton* start_bv_btn;
-	QPushButton* stop_bv_btn;
-	QPushButton* set_bv_btn;
-	QPushButton* set_utc_btn;
-	QLabel* bv_lab;
-	QLabel* utc_lab;
-public slots:
-	void startBV();
-	void stopBV();
-	void setBV();
-	void setUTC();
-	void updateTime(int bv, QVariant utc);
-};
 #endif
