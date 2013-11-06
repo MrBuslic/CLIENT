@@ -357,7 +357,8 @@ public:
 	 */
 	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
 	QString getDevName(int addr, int sub_addr);
-	void optionToDB(int ind, QVariant val, QString desc = "");
+	void updateDBOption(int ind, QVariant val, QString desc = "");
+	void insertOptionToDB(int ind, QVariant val, QString desc = "");
 	QVariant optionFromDB(int ind);
 	bool containsOptionInDB(int ind);
 	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
