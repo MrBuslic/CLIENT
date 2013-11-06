@@ -60,7 +60,7 @@ void ClientOptions::setPath(int ind, QString val) const
 {
 	try
 	{
-		LOGSMODEL::Instance().optionToDB(ind, val);
+		LOGSMODEL::Instance().updateDBOption(ind, val);
 	}
 	CATCH_EXCEPTION("ClientOptions::setPath()");
 }
@@ -87,7 +87,7 @@ void ClientOptions::set(int ind, QVariant val)
 {
 	try
 	{
-		LOGSMODEL::Instance().optionToDB(ind, val);
+		LOGSMODEL::Instance().updateDBOption(ind, val);
 	}
 	CATCH_EXCEPTION("ClientOptions::set()");
 }
@@ -97,7 +97,7 @@ void ClientOptions::make(int ind, QVariant val)
 	try
 	{
 		if(!LOGSMODEL::Instance().containsOptionInDB(ind))
-			LOGSMODEL::Instance().optionToDB(ind, val, names_map.contains(ind) ? names_map[ind] : "");
+			LOGSMODEL::Instance().insertOptionToDB(ind, val, names_map.contains(ind) ? names_map[ind] : "");
 	}
 	CATCH_EXCEPTION("ClientOptions::make()");
 }

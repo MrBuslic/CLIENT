@@ -944,15 +944,10 @@ QString Logs_Model::getDevName(int addr, int sub_addr)
 	return dev_names.contains(addr) ? dev_names.value(addr) : "";
 }
 
-void Logs_Model::optionToDB(int ind, QVariant val, QString desc)
+void Logs_Model::updateDBOption(int ind, QVariant val, QString desc)
 {
 	QString tb_name = db.getTableName(ClientDB::OP_OPTIONS);
-	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(tb_name).arg(ind);
-	QSqlQuery squery = db.query(ClientDB::OPTIONS, str_query);
-	if(squery.next())
-		squery.exec(QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(instruments::QVariantToString(val, false)).arg(ind));
-	else
-		squery.exec(QString("INSERT INTO %1 VALUES (%2, %3, '%4')").arg(tb_name).arg(ind).arg(instruments::QVariantToString(val, false)).arg(desc));
+	db.query(ClientDB::OPTIONS, QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(instruments::QVariantToString(val, false)).arg(ind));
 }
 
 QVariant Logs_Model::optionFromDB(int ind)
@@ -973,6 +968,12 @@ bool Logs_Model::containsOptionInDB(int ind)
 	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
 	QSqlQuery squery = db.query(ClientDB::OPTIONS, str_query);
 	return squery.next();
+}
+
+void Logs_Model::insertOptionToDB(int ind, QVariant val, QString desc)
+{
+	QString tb_name = db.getTableName(ClientDB::OP_OPTIONS);
+	db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (%2, %3, '%4')").arg(tb_name).arg(ind).arg(instruments::QVariantToString(val, false)).arg(desc));
 }
 
 QString Logs_Model::getDbTableName(ClientDB::TABLES table)
