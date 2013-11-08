@@ -430,14 +430,20 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 		bool isValid = false;
 		
 		QString str_val = val.toString();
+		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str_val) || QRegExp("^\\d+\\.\\d+$").exactMatch(str_val) 
+		  || QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str_val) || QRegExp("^\\d+$").exactMatch(str_val))
 
-		result = str_val.toDouble(&isValid);
-		if(!isValid)
 		{
-			result = str_val.toInt();
+			result = str_val.toDouble(&isValid);
 			if(!isValid)
-				return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+			{
+				result = str_val.toInt();
+				if(!isValid)
+					return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+			}
 		}
+		else
+			return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
 
 		return result;
 	}
