@@ -417,6 +417,17 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			else
 			{
 				QVariant val = ctx->argument(i).toVariant();
+				if((ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()) && ret_par_indexes.contains(i))
+				{
+					QScriptValue val_from_script = aet.getEvaluator()->findVar(ctx, val.toString());
+					if(!val_from_script.isNull())
+					{
+						values << instruments::QScriptValueToVariant(val_from_script, eng);
+						++params_count;
+						continue;
+					}
+				}
+				
 				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, instruments::QScriptValueToVariant(def_val_map.property(i), eng)) : val);
 				show_values << instruments::QVariantToString(val, (par_type.contains("int") ||  par_type.contains("List")));//, par_type.contains("int"));
 				++params_count;
