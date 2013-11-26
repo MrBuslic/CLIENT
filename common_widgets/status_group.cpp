@@ -181,10 +181,13 @@ BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
 	connect(set_utc_btn,	SIGNAL(clicked()), this, SLOT(setUTC()));
 }
 
-void BVPanel::updateTime(int bv, QVariant utc)
+void BVPanel::updateTime(int bv, QDateTime utc)
 {
 	bv_lab->setText(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"));
-	utc_lab->setText("UTC " + utc.toDateTime().toString("hh:mm:ss dd.MM.yyyy"));
+	if (utc.isValid())
+		utc_lab->setText("UTC " + utc.toString("hh:mm:ss dd.MM.yyyy"));
+	else
+		utc_lab->setText("Некорректная метка времени");
 }
 
 void BVPanel::startBV()
