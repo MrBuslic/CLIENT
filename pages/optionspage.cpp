@@ -26,8 +26,8 @@ MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : 
 		show_dial_cb->setText("больше не выводить сообщение");
 		QHBoxLayout* h_lay2 = new QHBoxLayout;
 		v_lay->addWidget(show_dial_cb, 0, Qt::AlignLeft);
-		h_lay2->addWidget(reject_btn, 0, Qt::AlignLeft);
-		h_lay2->addWidget(accept_btn, 0, Qt::AlignRight);
+		h_lay2->addWidget(accept_btn, 0, Qt::AlignLeft);
+		h_lay2->addWidget(reject_btn, 0, Qt::AlignRight);
 		v_lay->addLayout(h_lay2);
 
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
