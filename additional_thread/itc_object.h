@@ -617,7 +617,7 @@ signals:
 	*	\param vals - список значений
 	*/
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
-	void updateBVandUTC(int bv, QVariant utc);
+	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
 };
 

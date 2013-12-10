@@ -184,6 +184,6 @@ public slots:
 	void stopBV();
 	void setBV();
 	void setUTC();
-	void updateTime(int bv, QVariant utc);
+	void updateTime(int bv, QDateTime utc);
 };
 #endif
