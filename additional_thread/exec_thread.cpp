@@ -3,12 +3,6 @@
 #include "../common_functions/instruments.h"
 #include "../xmlreader/myxmlreader.h"
 #include <QScriptContextInfo>
-#include <QScriptEngineAgent>
-
-
-/*#pragma pack(push, 1)
-#include "../mca_dll/MCAPUOP.h"
-#pragma pack(pop)*/
 
 Evaluator* AutoExecThread::getEvaluator()
 {
@@ -211,7 +205,8 @@ void AutoExecThread::savePreviousExecMode()
 }
 
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : 
-	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), from_alternative(false), stopped(false)
+	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
+	from_alternative(false), stopped(false), agent(0)
 {
 	::CoInitialize(0);
 	srv_controller = new ServerController(op);
@@ -224,6 +219,8 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) :
 	
 	engine = new QScriptEngine();
 	dial_engine = new QScriptEngine;
+	CmdAgent* cmd_agent = new CmdAgent(dial_engine);
+	dial_engine->setAgent(cmd_agent);
 	connectVarsToEngine(dial_engine);
 
 	time_map.insert("мс",	1);
@@ -258,8 +255,11 @@ void Evaluator::evaluate()
 			if(curPath != QFileInfo(ITCObject::Instance().getExeFileName()).canonicalPath())
 			{
 				QScriptEngine local_engine;
-				QScriptEngineAgent agent(&local_engine);
-				local_engine.setAgent(&agent);
+				if(agent) 
+					delete agent;
+
+				agent = new CmdAgent(&local_engine);
+				local_engine.setAgent(agent);
 				if(!debug) 
 				{
 					if(engine)

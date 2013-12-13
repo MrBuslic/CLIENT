@@ -187,6 +187,7 @@ public slots:
 	*	\param com_name - имя выбранной директиы
 	*/
 	void finishSearh(QString com_name);
+	void aloneCommandExec(QString cmd);
 };
 
 #endif

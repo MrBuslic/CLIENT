@@ -38,6 +38,7 @@ class BVTimeEdit : public QTimeEdit
 public:
 	BVTimeEdit(QWidget* parent = 0) : QTimeEdit(parent)
 	{
+		//setSelectedSection(QTimeEdit::HourSection);
 		connect(this, SIGNAL(editingFinished()), this, SLOT(checkTime()));
 	}
 protected:
