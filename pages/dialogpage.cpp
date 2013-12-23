@@ -34,6 +34,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
 	connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(stopDialogExec()), this, SLOT(stop()));
+	connect(&ITCObject::Instance(), SIGNAL(needExecAloneCommand(QString)), this, SLOT(aloneCommandExec(QString)));
 
 	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
 }
@@ -120,6 +121,7 @@ void DialogPage::finishComExec()
 	{
 		Trace T("DialogPage::finishComExec");
 		T << "Check alone flag " << std::endl;
+
 		if(!alone_command)
 		{
 			int m = commandQueue.count();
@@ -677,4 +679,26 @@ void DialogPage::stop()
 	
 	executed = false;
 	QMetaObject::invokeMethod(mainWidget, "blockPages", Qt::DirectConnection, Q_ARG(bool, false));
+}
+
+void DialogPage::aloneCommandExec(QString cmd)
+{
+	
+	if(executed)
+	{
+		exe_timer->stop();
+		update_timer->stop();
+	}
+	/*else
+		cg->changeButtonsStatus(false);*/
+
+	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, executed);
+	ITCObject::Instance().evalProgram(cmd);
+	if(executed)
+	{
+		update_timer->start();
+		exe_timer->start(QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(ec_ind)));
+	}
+	/*else
+		cg->changeButtonsStatus(true);*/
 }

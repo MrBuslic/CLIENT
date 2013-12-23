@@ -947,7 +947,10 @@ QString Logs_Model::getDevName(int addr, int sub_addr)
 void Logs_Model::updateDBOption(int ind, QVariant val, QString desc)
 {
 	QString tb_name = db.getTableName(ClientDB::OP_OPTIONS);
-	db.query(ClientDB::OPTIONS, QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(instruments::QVariantToString(val, false)).arg(ind));
+	QString res = instruments::QVariantToString(val, false);
+	if(res.isEmpty())
+		res = "\"\"";
+	db.query(ClientDB::OPTIONS, QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(res).arg(ind));
 }
 
 QVariant Logs_Model::optionFromDB(int ind)

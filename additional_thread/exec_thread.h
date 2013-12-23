@@ -9,11 +9,52 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
+#include <QScriptEngineAgent>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
+
+
+class CmdAgent : public QScriptEngineAgent
+{
+public :
+	CmdAgent(QScriptEngine* eng) : QScriptEngineAgent(eng)
+	{
+
+	}
+	void contextPop()
+	{
+		execBV();
+	}
+	void contextPush()
+	{
+		execBV();
+	}
+	void functionEntry(qint64 scriptId)
+	{
+		execBV();
+	}
+	void functionExit(qint64 scriptId, const QScriptValue& returnValue)
+	{
+		execBV();
+	}
+	void addCommand(const QString& bv_cmd)
+	{
+		bv_cmd_queue.push_back(bv_cmd);
+	}
+private:
+	void execBV()
+	{
+		if(!bv_cmd_queue.isEmpty())
+		{
+			for(int i = 0, end = bv_cmd_queue.count(); i < end; ++i)
+				engine()->evaluate(bv_cmd_queue.takeFirst());
+		}
+	}
+	QStringList bv_cmd_queue;
+};
 
 
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
@@ -195,6 +236,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	CmdAgent* agent;
 	QString document_path;
 	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type, QVariant def_val);

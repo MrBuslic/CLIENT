@@ -443,6 +443,7 @@ public:
 	 *	\param fileName - имя файла
 	 */
 	void evalFile(QString fileName);
+	void urgentEval(QString exec_str);
 	QString getTime(bool shorten = false);
 private:
 	bool property_ready;
@@ -551,6 +552,7 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:
+	void needExecAloneCommand(QString cmd);
 	void emergencyStop();
 	void setBPDataToList(QString fname, int line_num,	int ignore, QString condition, bool single_shot, bool enabled);
 	void updateSrvParams();

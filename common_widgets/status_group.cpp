@@ -192,30 +192,31 @@ void BVPanel::updateTime(int bv, QDateTime utc)
 
 void BVPanel::startBV()
 {
-	ITCObject::Instance().evalProgram("ПУСК_БВ()");
+	ITCObject::Instance().urgentEval("ПУСК_БВ()");
 }
 
 void BVPanel::stopBV()
 {
-	ITCObject::Instance().evalProgram("СТОП_БВ()");
+	ITCObject::Instance().urgentEval("СТОП_БВ()");
 }
 
 void BVPanel::setBV()
 {
-	BVTimeEdit* bv_edit = new BVTimeEdit;
+	BVTimeEdit* bv_edit = new BVTimeEdit(this);
 	MyTimeEditMsg edit_msg(bv_edit);
 	edit_msg.setWindowTitle("Введите БВ");
 	if(QDialog::Accepted == edit_msg.exec())
-		ITCObject::Instance().evalProgram(QString("УСТ_БВ(\"%1\")").arg(bv_edit->time().toString("hh:mm:ss")));
+		ITCObject::Instance().urgentEval(QString("УСТ_БВ(\"%1\")").arg(bv_edit->time().toString("hh:mm:ss")));
 }
 
 void BVPanel::setUTC()
 {
-	QDateTimeEdit* utc_edit = new QDateTimeEdit;
+	QDateTimeEdit* utc_edit = new QDateTimeEdit(this);
+	utc_edit->setMinimumDate(QDate(2000,1,1));
 	MyTimeEditMsg edit_msg(utc_edit);
 	edit_msg.setWindowTitle("Введите UTC");
 	if(QDialog::Accepted == edit_msg.exec())
-		ITCObject::Instance().evalProgram(QString("УСТ_UTC(\"%1\")").arg(utc_edit->dateTime().toString("yyyy.MM.dd hh:mm:ss")));
+		ITCObject::Instance().urgentEval(QString("УСТ_UTC(\"%1\")").arg(utc_edit->dateTime().toString("yyyy.MM.dd hh:mm:ss")));
 }
 
 

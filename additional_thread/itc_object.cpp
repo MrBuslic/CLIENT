@@ -265,6 +265,17 @@ void DataStructure::evalProgram(QString program)
 
 	//SetEvent(autoThreadExec);
 }
+void DataStructure::urgentEval(QString exec_str)
+{
+	QScriptEngine* eng = ITCObject::Instance().getEngine();
+	if(eng && eng->isEvaluating())
+	{
+		CmdAgent* cmd_ag = static_cast<CmdAgent*>(eng->agent());
+		cmd_ag->addCommand(exec_str);
+	}
+	else
+		emit needExecAloneCommand(exec_str);
+}
 
 void DataStructure::userReady()
 {
