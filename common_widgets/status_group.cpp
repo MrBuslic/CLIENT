@@ -145,15 +145,19 @@ BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
 {
 	setTitle("Управление БВ");
 	QVBoxLayout* v_lay = new QVBoxLayout(this);
-	v_lay->setContentsMargins(11, 11, 11, 11);
+	//v_lay->setContentsMargins(5, 5, 5, 5);
 		
 	bv_lab = new QLabel("БВ 00:00:00");
 	utc_lab = new QLabel("UTC 00:00:00 00.00.0000");
 		
 	start_bv_btn = new QPushButton("ПУСК БВ");
+	start_bv_btn->setMinimumHeight(25);
 	stop_bv_btn = new QPushButton("СТОП БВ");
+	stop_bv_btn->setMinimumHeight(25);
 	set_bv_btn = new QPushButton("УСТАНОВИТЬ БВ");
+	set_bv_btn->setMinimumHeight(25);
 	set_utc_btn = new QPushButton("УСТАНОВИТЬ UTC");
+	set_utc_btn->setMinimumHeight(25);
 
 	QHBoxLayout* h_lay1 = new QHBoxLayout;
 	h_lay1->addWidget(bv_lab);
@@ -173,7 +177,7 @@ BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
 
 	v_lay->addLayout(h_lay1);
 	v_lay->addLayout(h_lay2);
-	setMinimumHeight(100);
+	setMinimumHeight(130);
 
 	connect(start_bv_btn,	SIGNAL(clicked()), this, SLOT(startBV()));
 	connect(stop_bv_btn,	SIGNAL(clicked()), this, SLOT(stopBV()));
