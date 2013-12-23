@@ -129,8 +129,8 @@ void Status_Group::updateIbepState(double U, double I, double P, int Rmin, int R
 		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 25) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 4);
 		ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 40)) ? err_color : normal_color).arg(I, 0, 'g', 4);
 		ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g', 4);
-		ibep_state += QString("<br>Мин. сопр:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
-		ibep_state += QString("Макс. сопр:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
+		ibep_state += QString("<br>R-:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
+		ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
 		
 		Trace T("Status_Group::updateIbepState ibep_state");
 
