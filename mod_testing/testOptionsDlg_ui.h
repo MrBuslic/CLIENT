@@ -67,14 +67,14 @@ public:
 	{
 		
 		host_widget->setWindowTitle("Список тестов МКПА");
-		host_widget->setFixedSize(522, 435);
+		host_widget->setFixedSize(722, 435);
 		host_widget->setFont(instruments::mainFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(2);
 		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0, 380);
 		tests_tree->setWindowTitle("Модули доступные для тестирования");
-		tests_tree->setFixedSize(500, 370);
+		tests_tree->setFixedSize(700, 370);
 		tests_tree->setFont(instruments::mainFont());
 
 		acceptButton = new QPushButton("Подтвердить", host_widget);

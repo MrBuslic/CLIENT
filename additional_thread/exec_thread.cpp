@@ -206,7 +206,7 @@ void AutoExecThread::savePreviousExecMode()
 
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : 
 	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
-	from_alternative(false), stopped(false), agent(0)
+	from_alternative(false), stopped(false)
 {
 	::CoInitialize(0);
 	srv_controller = new ServerController(op);
@@ -255,11 +255,10 @@ void Evaluator::evaluate()
 			if(curPath != QFileInfo(ITCObject::Instance().getExeFileName()).canonicalPath())
 			{
 				QScriptEngine local_engine;
-				if(agent) 
-					delete agent;
 
-				agent = new CmdAgent(&local_engine);
-				local_engine.setAgent(agent);
+				CmdAgent agent(&local_engine);
+				
+				local_engine.setAgent(&agent);
 				if(!debug) 
 				{
 					if(engine)

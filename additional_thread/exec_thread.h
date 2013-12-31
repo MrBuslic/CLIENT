@@ -236,7 +236,6 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
-	CmdAgent* agent;
 	QString document_path;
 	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type, QVariant def_val);

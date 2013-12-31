@@ -473,13 +473,14 @@ void Logs_Model::addLogList(QVariantList message_list)
 						{
 							int word = words_itr->toInt();
 							QString decode_str = "";
+							tmp_str += QString(" Слово №%1 ").arg(i+1);
 							if(tmp_vals.first().toBool())
 							{
 								QStringList params;
 								decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
 								if(!decode_str.isEmpty())
 								{
-									tmp_str += QString("0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
+									tmp_str += QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
 									if (!tmp_dev_name.isEmpty())
 									{
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
@@ -490,8 +491,12 @@ void Logs_Model::addLogList(QVariantList message_list)
 										}
 									}
 								}
+								else
+									tmp_str +=  QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper();
 							}
-							tmp_str +=  QString(" Слово №%1 ").arg(++i) + QString((decode_str.isEmpty()) ? QString(" 0x") + QString("%1").arg(word, 4, 16, QChar('0')).toUpper() : "");
+							else
+								tmp_str +=  QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper();
+							i++;
 						}
 					}
 					statusChangeToFile(time_dev_changed);
