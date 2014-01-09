@@ -415,6 +415,12 @@ void Logs_Model::addLog(const QString& value)
 	CATCH_EXCEPTION("Logs_Model::addLog()");
 }
 
+void Logs_Model::protocolFromMonitor(QVariantList message_list)
+{
+	foreach(QVariant val, message_list)
+		LOGSMODEL::Instance().addProtocol(val.toString());
+}
+
 void Logs_Model::logsFromMonitor(QVariantList message_list)
 {
 	try

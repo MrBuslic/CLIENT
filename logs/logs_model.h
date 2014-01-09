@@ -366,6 +366,7 @@ public:
 public slots:
 	void updateModel();
 	void logsFromMonitor(QVariantList message_list);
+	void protocolFromMonitor(QVariantList message_list);
 	/**
 	 *	\brief Появление окна с сообщением об ошибке в работе программы
 	 *	Появляется в случае возникновения серьезных ошибок во время работы программы
