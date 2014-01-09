@@ -352,6 +352,7 @@ int ServerController::connect_mon()
 		
 		//////////////////////////////////////////////////////////////////
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+		connect(mon.get(), SIGNAL(toProtocolList(QVariantList)), &LOGSMODEL::Instance(), SLOT(protocolFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
 		return CON_SUCCESS;
