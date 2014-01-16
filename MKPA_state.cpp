@@ -222,3 +222,15 @@ QStandardItemModel* MKPA_state::getBKUPIDevicesModel()
 	T << "Start " << std::endl;
 	return &bkupi_devices_model;
 }
+
+void MKPA_state::setIbepState(const double& U, const double& I, const double& P, const int& Rmin, const int& Rmax)
+{
+
+	ibep_state = QString("U - %1;I - %2;P - %3;Rmin - %4;Rmax - %5").arg(U).arg(I).arg(P).arg(Rmin).arg(Rmax);
+}
+
+QString MKPA_state::getIbepState()
+{
+	return ibep_state;
+}
+

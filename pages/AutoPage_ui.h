@@ -480,7 +480,7 @@ private:
 	*	\param path - путь к директории
 	*	\param parent - элемента процесса в списке ИОК
 	*/
-	void readDirWithFiles(QString path, QStandardItem* parent);
+	void readDirWithFiles(QString path, QStandardItem* parent, const QMap<QString, QStringList>& recent_files);
 	/**
 	*	\brief Создание списка результатов выполнения
 	*/

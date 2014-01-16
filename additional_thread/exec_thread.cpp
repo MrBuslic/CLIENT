@@ -1471,6 +1471,8 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ВОССТАНОВИТЬ_ИЗ_ФАЙЛА",	Evaluator::restoreVarsFromFile);
 	fs_map.insert("ЗАПОМНИТЬ_В_ФАЙЛ",		Evaluator::storeVarsToFile);
 	fs_map.insert("ВЫБРАТЬ",				Evaluator::chooseVal);
+	fs_map.insert("СТАРТ_ПРИЕМ_СООБЩ",		Evaluator::startReceiveLogs);
+	fs_map.insert("СТОП_ПРИЕМ_СООБЩ",		Evaluator::stopReceiveLogs);
 }
 
 void Evaluator::readIndicators()
@@ -1752,5 +1754,30 @@ QScriptValue Evaluator::storeVarsToFile(QScriptContext* ctx, QScriptEngine* eng)
 }
 
 
+QScriptValue Evaluator::startReceiveLogs(QScriptContext* ctx, QScriptEngine* eng)
+{
+	Trace T("Evaluator::startReceiveLogs");
+	short n = ctx->argumentCount();
+	
+	if(n!=1)
+	{
+		errorToProtocol(n, 1, "СТАРТ_ПРИЕМ_СООБЩ");
+		return 1;
+	}
+	QString common_name = ctx->argument(0).toString();
+	if(common_name.isEmpty())
+	{
+		LOGSMODEL::Instance().addProtocol("Имя не может быть пустым!");
+		return 1;
+	}
+	LOGSMODEL::Instance().startAdditionalJP(common_name);
+	return 0;
+}
+	
+QScriptValue Evaluator::stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng)
+{
+	Trace T("Evaluator::stopReceiveLogs");
 
-
+	LOGSMODEL::Instance().stopAdditionalJP();
+	return 0;
+}

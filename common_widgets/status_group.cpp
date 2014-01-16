@@ -134,6 +134,7 @@ void Status_Group::updateIbepState(double U, double I, double P, int Rmin, int R
 		
 		Trace T("Status_Group::updateIbepState ibep_state");
 
+		MKPASTATE::Instance().setIbepState(U, I, P, Rmin, Rmax);
 		ibep_state_lab->setText(ibep_state);	
 		ibep_state_lab->adjustSize();
 	}

@@ -205,9 +205,6 @@ void instruments::make_JSDescription()
 QFont instruments::mainFont()
 {
 	Trace T("instruments::mainFont");
-
-	bool need_make_config = false;
-
 	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_MAIN_FONT_SIZE);
 	
 	QFont font;
@@ -219,8 +216,6 @@ QFont instruments::mainFont()
 QFont instruments::journalFont()
 {
 	Trace T("instruments::journalFont");
-	
-	bool need_make_config = false;
 	
 	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_JOURNAL_FONT_SIZE);
 	
