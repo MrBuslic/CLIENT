@@ -449,13 +449,27 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue setPadding(QScriptContext* ctx, QScriptEngine* eng);
-		/**
+	/**
 	*	\brief Оператор получения длины автоматического отступа
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getPadding(QScriptContext* ctx, QScriptEngine* eng);
+	/**
+	*	\brief Оператор начала записи сообщений журнала и протокола в файл с общим именем
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue startReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
+	/**
+	*	\brief Оператор окончания записи сообщений журнала и протокола в файл с общим именем
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**

@@ -281,7 +281,7 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem, QString text)
 	}
 	CATCH_EXCEPTION("AutoPage_ui::makeProtocol()");
 }
-//Составление дерева команд из XML файла
+//Составление дерева команд
 void AutoPage_ui::load_logs_auto()
 {
 	try
@@ -296,12 +296,26 @@ void AutoPage_ui::load_logs_auto()
 		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
 		updateItem->setFlags(Qt::ItemIsEnabled);
 		process_tree_model->invisibleRootItem()->appendRow(updateItem);
-		readDirWithFiles(processpath, process_tree_model->invisibleRootItem());
+
+		QMap<QString, QStringList> recent_files;
+		QSqlQuery squery = LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES)));
+		QSqlRecord rec =  squery.record();
+		while(squery.next())
+		{
+			QString text = squery.value(rec.indexOf("fpath")).toString();
+			QString prot_item_text = text.left(text.lastIndexOf('/'));
+			QString name = text.remove(0, text.lastIndexOf('/') + 1);
+
+			QStringList tmp_list = recent_files.contains(name) ? recent_files.value(name) : QStringList();
+			tmp_list.push_back(prot_item_text);
+			recent_files.insert(name, tmp_list);
+		}
+		readDirWithFiles(processpath, process_tree_model->invisibleRootItem(), recent_files);
 	}
 	CATCH_EXCEPTION("AutoPage_ui::load_logs_auto()");
 }
 
-void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
+void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent, const QMap<QString, QStringList>& recent_files)
 {
 	try
 	{
@@ -314,7 +328,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 			dir_item->setFlags(Qt::ItemIsEnabled);
 			dir_item->setData(DIR, Qt::UserRole);
 			parent->appendRow(dir_item);
-			readDirWithFiles(path+"/"+dirName, dir_item);
+			readDirWithFiles(path+"/"+dirName, dir_item, recent_files);
 		}
 
 		QStringList filters;
@@ -339,12 +353,11 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent)
 			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 			parent->appendRow(tmp_item);	
 
-			QSqlQuery squery = LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES)));
-			QSqlRecord rec =  squery.record();
-			while(squery.next())
+			if(recent_files.contains(tmp_item->text()))
 			{
-				QString text = squery.value(rec.indexOf("fpath")).toString();
-				makeProtocol(tmp_item, text.left(text.lastIndexOf('/')));
+				QStringList protocols = recent_files.value(tmp_item->text());
+				foreach(QString prot, protocols)
+					makeProtocol(tmp_item, prot);
 			}
 			processes.push_back(process);
 		}

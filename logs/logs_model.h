@@ -64,11 +64,6 @@ public :
 	 */
 	QVariant data(const QModelIndex& index, int role) const;
 	 /**
-	 *	\brief Задание имени файла, в который осуществляется запись сообщений
-	 *	\param name - имя файла
-	 */
-	void setFileName(QString name);
-	 /**
 	 *	\brief Функция возвращает имя файла
 	 *	\return Имя файла
 	 */
@@ -111,16 +106,18 @@ public :
 	void updateStrs();
 	void resetUpdateTime();
 	static int max_time_elapsed;
+	void startWriteToAddFile(const QString& fname);
+	void stopWriteToAddFile();
+	void setMainFile(const QString& name);
+	void writeToFile(QString& str);
 private :
 	QMutex mutex;
-	void updateVisibleList();
-	bool checkRow(QString row);
 	FilterObj filter_obj;
 	QTime time;
 	int prev_rows_count;
 	///Флаг отображения сообщений
 	bool hide_logs;
-	///Имя файла в который записываются сообщения
+	///Файл в который записываются сообщения
 	QFile file;
 	///Список выводимых сообщений
 	boost::circular_buffer<QString> str_list;
@@ -137,6 +134,19 @@ private :
 	int all_strs_count;
 	///Флаг паузы
 	bool pause;
+	//Количество сообщений добавленных в доп. файл вывода
+	int add_str_count;
+	//Доп. файл вывода
+	QFile add_file;
+	bool write_to_add_file;
+	void updateVisibleList();
+	void addNumber(QString& str, int& str_count);
+	bool checkRow(QString row);
+	/**
+	 *	\brief Задание имени файла, в который осуществляется запись сообщений
+	 *	\param name - имя файла
+	 */
+	void setFileName(QFile& f, QString name);
 public slots:
 	bool addFilter(const QString& fl, bool state);
 	/**
@@ -344,7 +354,7 @@ public:
 	 *	\brief Функция добавления списка сообщений в журнал
 	 *	\param message_list - список сообщений
 	 */
-	void addLogList(QVariantList message_list);
+	void addLogList(const QVariantList& message_list);
 	QStringList getFJFilesFromDB(fileTypes type);
 	void setFJFilesToDB(QString f_name, fileTypes type);
 	/**
@@ -364,6 +374,8 @@ public:
 	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
 	QString getDbTableName(ClientDB::TABLES table);
 public slots:
+	void startAdditionalJP(QString common_name);
+	void stopAdditionalJP();
 	void updateModel();
 	void logsFromMonitor(QVariantList message_list);
 	void protocolFromMonitor(QVariantList message_list);
@@ -457,6 +469,7 @@ private:
 	///Список соответствий имен устройств на шине МКО их адресам
 	QMap<int, QString> dev_names;
 signals:
+	void changeLogsTabHeader(QString j_fname, QString p_fname);
 	/**
 	 *	\brief Сигнал о добавлении нового фильтра
 	 *	\param name - имя фильтра

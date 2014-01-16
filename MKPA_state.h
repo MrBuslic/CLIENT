@@ -91,7 +91,10 @@ public:
 	*	\return Cтроку с состояниями устройств
 	*/
 	QString getStates();
+	QString getIbepState();
+	void setIbepState(const double& U, const double& I, const double& P, const int& Rmin, const int& Rmax);
 private:
+	QString ibep_state;
 	QMap<QString, QString> dev_state_map;
 	//Флаг окончания тестирования
 	bool tested;

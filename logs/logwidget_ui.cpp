@@ -5,6 +5,18 @@
 #include "../delegates/time_edit_delegate.h"
 #include "../MKPA_state.h"
 
+
+MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
+{
+	setWidget(input_widget);
+	setAllowedAreas(Qt::AllDockWidgetAreas);
+	setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
+	connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
+	QFont font = instruments::mainFont();
+	/*QString stl_sh = QString("QTabBar::tab{max-width : 100px; font: bold 14px;}").arg(font.family()).arg(font.pointSize());
+	setStyleSheet(stl_sh);*/
+}
+
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
 	: QListView(_parent), op(options), sourceModel(model), pause(false),  scrolling(true), 
 	hide_model(true), tb(NULL)
@@ -232,14 +244,11 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		log_lw = new LogView(options, LOGSMODEL::Instance().getLogsModel());
 		log_lw->setWindowTitle("Журнал");
 		log_dw = new MyDockWidget(log_lw, log_lw->windowTitle());
-		
-
 		connect(log_dw, SIGNAL(topLevelChanged(bool)), log_lw, SLOT(topLvlChange(bool)));
 
 		prot_lw = new LogView(options, LOGSMODEL::Instance().getProtocolsModel());
 		prot_lw->setWindowTitle("Протокол");
 		prot_dw = new MyDockWidget(prot_lw, prot_lw->windowTitle());
-
 		connect(prot_dw, SIGNAL(topLevelChanged(bool)), prot_lw, SLOT(topLvlChange(bool)));
 	
 		device_tree = new QTreeView(this);
@@ -301,6 +310,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		connect(device_tree, SIGNAL(collapsed(QModelIndex)), this , SLOT(ItemIsCollapsed(QModelIndex)));
 		connect(device_tree, SIGNAL(expanded(QModelIndex)), this , SLOT(ItemIsExpanded(QModelIndex)));
 		connect(&MKPASTATE::Instance(), SIGNAL(needExpand(QModelIndex)), device_tree, SLOT(expand(QModelIndex)));
+		connect(&LOGSMODEL::Instance(), SIGNAL(changeLogsTabHeader(QString, QString)), this, SLOT(changeTBHeaders(QString, QString)));
 		sc_change_log_type = new QShortcut(QKeySequence("Ctrl+Tab"), this, SLOT(changeTab()));
 		
 		updateHotKeys();
@@ -562,6 +572,15 @@ void LogWindow::changePauseMode()
 
 	}
 	CATCH_EXCEPTION("LogWindow::changePauseMode()");
+}
+
+void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
+{
+
+	log_dw->setWindowTitle(j_fname.isEmpty() ? "Журнал" : QString("Журнал(Доп. вывод в файл: %1)").arg(j_fname));
+	//log_dw->setStyleSheet(QString("QTabBar::tab{max-width : 100px}"));
+	prot_dw->setWindowTitle(p_fname.isEmpty() ? "Протокол" : QString("Протокол(Доп. вывод в файл: %1)").arg(p_fname));
+	//prot_dw->setStyleSheet(QString("QTabBar::tab{max-width : 100px}"));
 }
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)

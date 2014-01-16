@@ -22,13 +22,7 @@ public:
 	*	\param input_widget - внутренний графический элемент
 	*	\param parent - родительский графический элемент
 	*/
-	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
-	{
-		setWidget(input_widget);
-		setAllowedAreas(Qt::AllDockWidgetAreas);
-		setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-		connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
-	}
+	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0);
 	/**
 	*	\brief Задание панели вкладок
 	*	\param tabBar - панель вкладок
@@ -471,6 +465,7 @@ public slots:
 	*	\brief Обновление из файла настроек клавиш быстрого вызова 
 	*/
 	void updateHotKeys();
+	void changeTBHeaders(QString j_fname, QString p_fname);
 };
 
 #endif
