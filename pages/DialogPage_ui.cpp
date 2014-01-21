@@ -47,11 +47,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
 
 	searchEdit = new SearchBox();
-	QStringList keys;
 	auto tmp_list = XMLReader::Instance().getCommands();
-	foreach(ComDataForEval cdfe, tmp_list)
-		keys.push_back(cdfe.getName());
-	searchEdit->setListData(keys);
+
 	searchEdit->setToolTip("Панель поиска директив.");
 
 	QWidget* cwidget = new QWidget();
@@ -124,6 +121,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 	chosen_table->setItemDelegateForColumn(1, new TimeEditDelegate(host_widget));
 	load_logs_dialog();
+
+	searchEdit->setListData(show_commands_list);
 	QObject::connect(searchEdit,   SIGNAL(finishSearch(QString)), host_widget, SLOT(finishSearh(QString)));
 	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)),    host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(modules_tree->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -179,15 +178,27 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	try
 	{
-		
-		Trace T(QString("DialogPage_ui::build_tree module_name %1 parent_item %2").arg(module->name).arg(_parent->text()).toStdString());
-		QStandardItem* tmp_item = new QStandardItem(module->name);
-		tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
-		_parent->appendRow(tmp_item);
-		tmp_item->setIcon(QIcon(":/images/archive.PNG"));
+		show_commands_list.clear();
+		bool need_add_module = false;
+		for(auto itr(module->commands.begin()), end(module->commands.end()); itr != end; ++itr)
+		{
+			if(ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->serversHas((*itr)->header))
+			{
+				show_commands_list.push_back((*itr)->name);
+				need_add_module = true;
+			}
+		}
+		if(need_add_module)
+		{
+			Trace T(QString("DialogPage_ui::build_tree module_name %1 parent_item %2").arg(module->name).arg(_parent->text()).toStdString());
+			QStandardItem* tmp_item = new QStandardItem(module->name);
+			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			_parent->appendRow(tmp_item);
+			tmp_item->setIcon(QIcon(":/images/archive.PNG"));
 
-		for(int i = 0, end = module->children.count(); i < end; ++i)
-			build_tree(module->children.at(i), tmp_item);
+			for(auto itr(module->children.begin()), end(module->children.end()); itr != end; ++itr)
+				build_tree(*itr, tmp_item);
+		}	
 	}
 	CATCH_EXCEPTION("DialogPage_ui::build_tree()");
 }
@@ -227,7 +238,10 @@ void DialogPage_ui::renew_list(Module* module)
 			makeModulesListItem(cur_mod->name, ":/images/archive.PNG");
 
 		foreach(Command* cur_com, module->commands)
+		{
+			show_commands_list.contains(cur_com->name);
 			makeModulesListItem(cur_com->name, ":/images/file.PNG");
+		}
 	}
 	CATCH_EXCEPTION("DialogPage_ui::renew_list()");
 }
@@ -363,7 +377,13 @@ Module* DialogPage_ui::find_module(const QModelIndex &index)
 	try
 	{
 		Trace T(QString("DialogPage_ui::find_module(row %1)").arg(index.row()).toStdString());
-		return (index.parent() == QModelIndex()) ? modules[index.row()] : find_module(index.parent())->children[index.row()];
+		if(index.parent() == QModelIndex()) 
+		{
+			auto itr = std::find_if(modules.begin(), modules.end(), [index](Module* mod){return (mod->name == index.data(Qt::DisplayRole).toString());});
+			return (itr != modules.end()) ? *itr : 0;
+		}
+		else
+			return find_module(index.parent())->children[index.row()];
 	}
 	CATCH_EXCEPTION("DialogPage_ui::find_module()");
 	return 0;

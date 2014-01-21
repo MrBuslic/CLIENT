@@ -810,6 +810,15 @@ void ServerController::connectNPK()
 	receive_npk = true;
 }
 
+bool ServerController::serversHas(const QString& directive)
+{
+	for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
+		if((*itr)->containsDirective(directive, false))
+			return true;
+	
+	return false;
+}
+
 /*
 void ServerController::сallAnotherSrvFunction(QString name, QVariantList args)
 {

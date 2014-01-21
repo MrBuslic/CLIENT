@@ -513,19 +513,19 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 								tmp_dev_name = dev_itr.value();
 						}
 						int i = 0;
+						QStringList desc_data;
 						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
 						{
 							int word = words_itr->toInt();
 							QString decode_str = "";
-							tmp_str += QString(" Слово №%1 ").arg(i+1);
 							if(tmp_vals.first().toBool())
 							{
 								QStringList params;
 								decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
 								if(!decode_str.isEmpty())
 								{
-									tmp_str += QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str); 
-									if (!tmp_dev_name.isEmpty())
+									desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
+									if(!tmp_dev_name.isEmpty())
 									{
 										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 										{
@@ -535,13 +535,14 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 										}
 									}
 								}
-								else
-									tmp_str +=  QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper();
 							}
 							else
-								tmp_str +=  QString("0x%1").arg(word, 4, 16, QChar('0')).toUpper();
+								tmp_str +=  QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
+
 							i++;
 						}
+						for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
+							tmp_str += "\n" + *itr;
 					}
 					statusChangeToFile(time_dev_changed);
 				}
