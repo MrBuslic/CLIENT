@@ -122,6 +122,7 @@ public:
 	QAxObject* getSrvByNum(Servers srv_num);
 	void disconnectNPK();
 	void connectNPK();
+	bool serversHas(const QString& directive);
 private:
 	void testSrvModules(Servers srv_num);
 	QVariantList getSrvModules(Servers srv_num);

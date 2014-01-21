@@ -314,6 +314,7 @@ private:
 	QListView* modules_list;
 	///Дерево модулей
     QTreeView* modules_tree;
+	QStringList show_commands_list;
 };	
 
 #endif//DIALOGPAGE_UI_H
