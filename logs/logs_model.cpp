@@ -536,10 +536,17 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 									}
 								}
 							}
-							else
-								tmp_str +=  QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 
-							i++;
+							const char* fmt = " %1";
+							if (i == 16)
+								fmt = "\n %1";
+							else if ((i > 0) && (i % 4 == 0))
+								fmt = "  %1";
+							
+							tmp_str += QString(fmt)\
+								.arg(word, 4, 16, QChar('0')).toUpper();
+
+							++i;
 						}
 						for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
 							tmp_str += "\n" + *itr;
@@ -812,7 +819,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			if(!str_val.isEmpty())
 			{
 				params << i->getDesc() << str_val;
-				str_val = i->getDesc() + " " + str_val;
+				str_val = QString("'%1': '%2'").arg(i->getDesc()).arg(str_val);
 			}
 			QString name = i->getName();
 
@@ -821,7 +828,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 				.arg(key_val)
 				.arg(str_val.isEmpty() ? "Нет описания" : str_val);
 			if(!str_val.isEmpty() || show_name)
-				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(ok_word_wrap ? "\n\t" : " ");
+				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(ok_word_wrap ? "\n\t" : "  ");
 
 		}
 		ret_str.chop(1);

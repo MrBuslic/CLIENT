@@ -166,6 +166,7 @@ void DialogPage_ui::load_logs_dialog()
 		Trace T("DialogPage_ui::load_logs_dialog");
 		modules = XMLReader::Instance().getModules();
 
+		show_commands_list.clear();
 		foreach(Module* module, modules)
 			build_tree(module, modules_tree_model->invisibleRootItem());
 	}
@@ -178,7 +179,6 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	try
 	{
-		show_commands_list.clear();
 		bool need_add_module = false;
 		for(auto itr(module->commands.begin()), end(module->commands.end()); itr != end; ++itr)
 		{
