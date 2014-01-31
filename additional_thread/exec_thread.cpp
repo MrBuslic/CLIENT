@@ -422,6 +422,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 					if(!val_from_script.isNull())
 					{
 						values << instruments::QScriptValueToVariant(val_from_script, eng);
+						show_values << instruments::QVariantToString(val, (par_type.contains("int") ||  par_type.contains("List")));
 						++params_count;
 						continue;
 					}
