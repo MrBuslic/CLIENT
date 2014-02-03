@@ -8,6 +8,9 @@ QT += sql
 
 CONFIG += qaxcontainer
 
+win32-msvc* {
+    QMAKE_CXXFLAGS += -Od /MP 
+}
 
 DEFINES += _UNICODE
 DEFINES += _SCL_SECURE_NO_WARNINGS
