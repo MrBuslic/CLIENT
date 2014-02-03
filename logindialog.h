@@ -2,7 +2,7 @@
 #define LOGINDIALOG_H
 
 #include <QtGui>
-#include "../common_functions/instruments.h"
+#include "common_functions/instruments.h"
 
 /**
  *!\class LoginDialog

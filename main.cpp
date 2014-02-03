@@ -10,7 +10,7 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include "scriptExecutor.h"
 #include "client_options.h"
-#include "../MKPA_state.h"
+#include "MKPA_state.h"
 #include <fstream>
 #include "pages/optionspage.h"
 //#include "translator/translatorLib.h"

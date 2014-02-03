@@ -16,7 +16,7 @@
 
 #include <bitset>
 #include "../client_options.h"
-#include "../crashlib/Trace.h"
+#include "../vendor/crashlib/Trace.h"
 #include "proxy.h"
 
 ///Макрос обработки исключений
