@@ -6,3 +6,7 @@ debug/*
 !debug/*.dll
 !debug/*.ini
 !debug/*.xml
+/bto_srv.*
+/comapp*
+/common.*
+/kpa_mch2.*
