@@ -170,7 +170,8 @@ public slots:
 	 */
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
 	void keepClientAlive(int& _code);
-	void RemoteCallFromSrv3(QString name, QVariantList args);
+	void SendKPISrv3(QString name, QVariantList args);
+	void getFrameData(QVariant& ret_val, QString data_type_str);
 	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };
 

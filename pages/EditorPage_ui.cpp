@@ -214,26 +214,31 @@ void EditorPage_ui::createActions()
 void EditorPage_ui::availableExec(bool available)
 {
 	Trace T(QString("EditorPage_ui::availableExec available %1").arg(available).toStdString());
-	if(available)
+	auto eng = ITCObject::Instance().getEngine();
+	ExecParams::threadMode mode = ITCObject::Instance().getCurrentThreadMode();
+	bool need_start = (mode != ExecParams::DM) ? false : !(eng && eng->isEvaluating());
+	block_exe = !available;
+	if(mode != ExecParams::ED)
 	{
-		block_exe = false;
-		if(textEditors.isEmpty())
-			return;
-
-		execAct->setEnabled(available);
-		debugAct->setEnabled(available);
-		stopAct->setEnabled(!available);
+		if(tbr->count())
+		{
+			execAct->setEnabled(available);
+			debugAct->setEnabled(available);
+			stopAct->setEnabled(!available);
+		}
+		else
+		{
+			execAct->setEnabled(!available);
+			debugAct->setEnabled(!available);
+			stopAct->setEnabled(!available);
+		}
 	}
 	else
 	{
-		block_exe = true;
-		/*previous_exec_state = execAct->isEnabled();
-		previous_stop_state = stopAct->isEnabled();*/
-		execAct->setEnabled(available);
-		debugAct->setEnabled(available);
-		stopAct->setEnabled(available);
+		execAct->setEnabled(need_start);
+		debugAct->setEnabled(need_start);
+		stopAct->setEnabled((block_exe) ? available : !need_start);
 	}
-
 }
 
 void EditorPage_ui::disableActs()
@@ -846,9 +851,8 @@ void EditorPage_ui::stop()
 	{
 		Trace T("EditorPage_ui::stop");
 		if(!ITCObject::Instance().getEngine())
-			return;
-
-		ITCObject::Instance().getEngine()->abortEvaluation();
+			ITCObject::Instance().getEngine()->abortEvaluation();
+		
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		
 		enableExecAndDebug();

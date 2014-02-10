@@ -819,7 +819,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			if(!str_val.isEmpty())
 			{
 				params << i->getDesc() << str_val;
-				str_val = QString("'%1': '%2'").arg(i->getDesc()).arg(str_val);
+				str_val = i->getDesc() + " " + str_val;
 			}
 			QString name = i->getName();
 
@@ -828,7 +828,7 @@ QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 				.arg(key_val)
 				.arg(str_val.isEmpty() ? "Нет описания" : str_val);
 			if(!str_val.isEmpty() || show_name)
-				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(ok_word_wrap ? "\n\t" : "  ");
+				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(ok_word_wrap ? "\n\t" : " ");
 
 		}
 		ret_str.chop(1);

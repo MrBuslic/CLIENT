@@ -422,7 +422,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 					if(!val_from_script.isNull())
 					{
 						values << instruments::QScriptValueToVariant(val_from_script, eng);
-						show_values << instruments::QVariantToString(val, (par_type.contains("int") ||  par_type.contains("List")));
+						show_values << instruments::QVariantToString(values.last(), (par_type.contains("int") ||  par_type.contains("List")));
 						++params_count;
 						continue;
 					}
@@ -1362,10 +1362,16 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind = ITCObject::Instance().readRes().toInt();
-
-		LOGSMODEL::Instance().addProtocol("Выбрано " + str_vals[ind]);
-	
-		return instruments::QVariantToScriptValue(vals[ind], eng);
+		if((ind >= 0) && (ind < str_vals.count()))
+		{
+			LOGSMODEL::Instance().addProtocol("Выбрано " + str_vals[ind]);
+			return instruments::QVariantToScriptValue(vals[ind], eng);
+		}
+		else
+		{
+			LOGSMODEL::Instance().addProtocol("Отмена выбора! Автоматически будет выбран первый элемент!");
+			return 0;
+		}
 	}
 	CATCH_EXCEPTION("Evaluator::chooseVal()");
 	return 1;

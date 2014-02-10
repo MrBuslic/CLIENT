@@ -311,8 +311,12 @@ void DeviceMsgReader::readTag(int parent_ind)
 			indexes[parent_ind] = tmp_num;
 
 		if(parent_ind == indexes_count)
-			devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString(), xml.attributes().value("descr").toString()));
-
+		{
+			auto tmp_arr_tmp = devices_msg[indexes[0]][indexes[1]][indexes[2]];
+			auto f_itr = std::find_if(tmp_arr_tmp.begin(), tmp_arr_tmp.end(), [tmp_num](BitStrVal& val){return (val.getStartBitNum() == tmp_num);});
+			if(f_itr == tmp_arr_tmp.end())
+				devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString(), xml.attributes().value("descr").toString()));
+		}
 		while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
 		{
 			xml.readNext();

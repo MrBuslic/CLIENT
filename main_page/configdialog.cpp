@@ -247,7 +247,7 @@ void ConfigDialog::blockPages(bool blocked)
 		{
 			case confdlg_ui::AUTO_PAGE	 : block_flags = 3;	break;//011
 			case confdlg_ui::DIALOG_PAGE : block_flags = 5; break;//101
-			case confdlg_ui::EDITOR_PAGE : block_flags = 7;	break;//111
+			case confdlg_ui::EDITOR_PAGE : block_flags = 6;	break;//110
 		}
 	}
 	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(2));
