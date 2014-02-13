@@ -483,13 +483,14 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 		//Trace T("Logs_Model::addLogList");
 		for(QVariantList::const_iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
-			QString tmp_str = "";
+			std::stringstream tmp_str;
+			//QString tmp_str = "";
 			if(itr->canConvert<QVariantList>())
 			{
 				QVariantList tmp_vals = itr->toList();
 				if(tmp_vals.count() == 6)
 				{
-					tmp_str += tmp_vals[1].toString();
+					tmp_str << tmp_vals[1].toString().toStdString();
 					
 					int addr = tmp_vals[2].toInt();
 					int sub_addr = tmp_vals[3].toInt();
@@ -514,6 +515,8 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 						}
 						int i = 0;
 						QStringList desc_data;
+						if (!tmp_words_list.empty())
+							tmp_str << "\n";
 						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
 						{
 							int word = words_itr->toInt();
@@ -521,17 +524,20 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 							if(tmp_vals.first().toBool())
 							{
 								QStringList params;
-								decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
-								if(!decode_str.isEmpty())
+								if(show_name)
 								{
-									desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
-									if(!tmp_dev_name.isEmpty())
+									decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
+									if(!decode_str.isEmpty())
 									{
-										for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+										desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
+										if(!tmp_dev_name.isEmpty())
 										{
-											QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
-											QString state = *(++itr);
-											MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
+											for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+											{
+												QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
+												QString state = *(++itr);
+												MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
+											}
 										}
 									}
 								}
@@ -543,13 +549,14 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 							else if ((i > 0) && (i % 4 == 0))
 								fmt = "  %1";
 							
-							tmp_str += QString(fmt)\
-								.arg(word, 4, 16, QChar('0')).toUpper();
+							tmp_str << QString(fmt)\
+								.arg(word, 4, 16, QChar('0')).toUpper().toStdString();
 
 							++i;
 						}
+
 						for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
-							tmp_str += "\n" + *itr;
+							tmp_str << "\n" + (*itr).toStdString();
 					}
 					statusChangeToFile(time_dev_changed);
 				}
@@ -557,26 +564,27 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 					addProtocol("Неправильный формат сообщения: расшифровка невозможна.");
 			}
 			else
-				tmp_str += itr->toString();
+				tmp_str << itr->toString().toStdString();
 			
+			QString full_str = QString().fromStdString(tmp_str.str());
 			int not_show_strs_ind = journalModel->getMaxRowCount(), n = message_list.count();
 			if(not_show_strs_ind < n)
 			{
-				journalModel->writeToFile(tmp_str);
+				journalModel->writeToFile(full_str);
 				++not_show_strs_ind;
 			}
 			else
 			{
-				if(tmp_str.count("\n") > max_prot_rows)
+				if(full_str.count("\n") > max_prot_rows)
 				{
-					QStringList msg_parts = cutMsg(tmp_str);
+					QStringList msg_parts = cutMsg(full_str);
 					int i = 1;
-					journalModel->addStr("Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin());
+					journalModel->addStr("Сообщение превысило допустимое количество строк и было разбито на части.\n" + *msg_parts.begin());
 					for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 						journalModel->addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
 				}
 				else
-					journalModel->addStr(tmp_str);
+					journalModel->addStr(full_str);
 			}
 		}
 		void_updates = 0;
