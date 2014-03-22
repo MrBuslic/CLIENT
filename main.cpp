@@ -244,7 +244,7 @@ int main(int argc, char *argv[])
 			LOGSMODEL::Instance().Init();
 			if(has_devices)
 			{
-				img.hide();
+				//img.hide();
 				//Вызов диалога инициализации устройств МКПА
 				init_dialog init;
 				init.setWindowTitle(title);
@@ -252,7 +252,7 @@ int main(int argc, char *argv[])
 					return 0;
 
 				img.setLabelText("Загрузка графического интерфейса");
-				img.show();
+				//img.show();
 
 				if(!MKPASTATE::Instance().isTested())
 					QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
