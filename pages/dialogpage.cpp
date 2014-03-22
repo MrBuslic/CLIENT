@@ -469,7 +469,7 @@ void DialogPage::load_btn_clicked()
 				prc.values = time_and_values.value("values").toList();
 				prc.show_values = time_and_values.value("show_values").toStringList();
 				int time = QTime(0, 0, 0, 0).msecsTo(time_and_values.value("time").toTime());
-				QString com_name = QString(keys[i]).remove(0, 1);
+				QString com_name = QString(keys[i]).remove(QRegExp("^(\\d+)"));
 			
 				prc.com = ui.find_command(com_name, ui.getModules());
 			

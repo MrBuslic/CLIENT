@@ -845,7 +845,7 @@ void EditorPage_ui::stop()
 	try
 	{
 		Trace T("EditorPage_ui::stop");
-		if(!ITCObject::Instance().getEngine())
+		if(ITCObject::Instance().getEngine())
 			ITCObject::Instance().getEngine()->abortEvaluation();
 		
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
