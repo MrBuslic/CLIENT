@@ -204,7 +204,7 @@ public slots:
 		try
 		{
 			tmp_opt_modules = cur_opt_modules;
-			dep_settings->clear();
+			//dep_settings->clear();
 
 			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 			{

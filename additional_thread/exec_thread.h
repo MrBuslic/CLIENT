@@ -32,11 +32,11 @@ public :
 	{
 		execBV();
 	}
-	void functionEntry(qint64 scriptId)
+	void functionEntry(qint64 /*scriptId*/)
 	{
 		execBV();
 	}
-	void functionExit(qint64 scriptId, const QScriptValue& returnValue)
+	void functionExit(qint64 /*scriptId*/, const QScriptValue& /*returnValue*/)
 	{
 		execBV();
 	}

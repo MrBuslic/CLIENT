@@ -239,25 +239,21 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 
 void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 {
+	connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 	switch(srv_num)
 	{
 		case SRV1 :
-			//connect(srv, SIGNAL(сallAnotherSrvFunction(QString, QVariantList)), this, SLOT(сallAnotherSrvFunction(QString, QVariantList)));
 		case SRV2 :
-			connect(srv, SIGNAL(emitRemoteCall(QString, QVariantList, int&)), this, SLOT(RemoteCallsrv(QString, QVariantList, int&)), Qt::DirectConnection);
 		break;
 		case SRV3 :
 		{
 			QAxObject* obj = getSrvByNum(SRV1);
 			if(obj)
 			{
-				connect(obj, SIGNAL(startReceiveFrames(int, QString, QString)), srv, SLOT(startReceiveFrames(int, QString, QString)));
-				connect(obj, SIGNAL(stopReceiveFrames(int&)), srv, SLOT(stopReceiveFrames(int&)), Qt::DirectConnection);
-				connect(srv, SIGNAL(finishReceiveFrames(QStringList)), obj, SLOT(receiveFrames(QStringList)));
-			}
-			//connect(srv, SIGNAL(сallAnotherSrvFunction(QString, QVariantList)), this, SLOT(сallAnotherSrvFunction(QString, QVariantList)));
+				connect(srv, SIGNAL(needFrameData()),  obj, SLOT(getFrameData()), Qt::DirectConnection);
+				connect(obj, SIGNAL(dataFromFrame(QVariantList)),  srv, SLOT(frameDataSlot(QVariantList)), Qt::DirectConnection);
+			}	
 			connect(srv, SIGNAL(emitSendKPI(QString, QVariantList)), this, SLOT(SendKPISrv3(QString, QVariantList)), Qt::DirectConnection);
-			connect(srv, SIGNAL(needFrameData(QVariant&, QVariantList)),  this, SLOT(getFrameData(QVariant&, QVariantList)), Qt::DirectConnection);
 		}
 		break;
 	}
@@ -780,6 +776,7 @@ void ServerController::SendKPISrv3(QString name, QVariantList args)
 		T << "time stamp" << time.toStdString() << std::endl;
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 		srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
+		srv_data_map[SRV1]->getObj()->dynamicCall("clearKvitRes(int)", QVariantList() << res);
 
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
@@ -818,14 +815,6 @@ bool ServerController::serversHas(const QString& directive)
 			return true;
 	
 	return false;
-}
-
-void ServerController::getFrameData(QVariant& ret_val, QString data_type_str)
-{
-	if(!srv_data_map.contains(SRV1))
-		return;
-
-	ret_val = srv_data_map[SRV1]->getObj()->dynamicCall("getLastFrameData(QString)", QVariantList() << data_type_str);
 }
 
 /*
