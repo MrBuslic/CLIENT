@@ -472,7 +472,7 @@ void LogWindow::changeTab()
 		if(tabBar->count() > 1)
 		{
 			int tb_ind = tabBar->currentIndex();
-			T << "cur tab ind " << tb_ind << std::endl;
+			/*T << "cur tab ind " << tb_ind << std::endl;
 			switch(tabs_names.key(tabBar->tabText(tb_ind)))
 			{
 				case PROTOCOL :
@@ -496,7 +496,7 @@ void LogWindow::changeTab()
 					prot_lw->hideLogs(!prot_dw->isTopLevel());
 				}
 				break;
-			}
+			}*/
 			T << "check tb count" << std::endl;
 			if((++tb_ind) >= tabBar->count())
 				tabBar->setCurrentIndex(0);

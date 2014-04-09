@@ -351,6 +351,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent, const QMa
 
 			tmp_item->setData(in_path, InPathRole);
 			tmp_item->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
+			tmp_item->setToolTip(tmp_item->text());
 			parent->appendRow(tmp_item);	
 
 			if(recent_files.contains(tmp_item->text()))

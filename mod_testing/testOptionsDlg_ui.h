@@ -158,6 +158,7 @@ public:
 					}
 
 					tree_item->setText(0, m_list.at(0).toString());
+					tree_item->setToolTip(0, tree_item->text(0));
 					int active_items = tmp_module.device_list.count();
 					for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
 					{
@@ -179,6 +180,9 @@ public:
 							--active_items;
 							item_child->setToolTip(0, QString("Требуется ") + dev_itr.value().still_wanted_list.join(", "));
 						}
+						else
+							item_child->setToolTip(0, dev_itr.key());
+
 						item_child->setText(0, dev_itr.key());
 						/*if(!inactive_flag)
 							host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());*/
