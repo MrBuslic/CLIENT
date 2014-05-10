@@ -502,6 +502,18 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			if(obj)
 			{
 				T << "directive find in server" << std::endl;
+				QString tmpShowValuesStr = "";
+				for(auto itr(show_values.begin()), end(show_values.end()); itr != end; ++itr)
+				{
+					if((name == "КОНТРОЛЬ_СП_ТЕСТ") && (itr->count() > 500)) 
+					{ 
+						tmpShowValuesStr += itr->left(500) + "...";
+						break;
+					}
+					else
+						tmpShowValuesStr += *itr + ",";
+				}
+				tmpShowValuesStr.chop(1);
 				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(showValuesStr));
 				
 				T << "start exec directive " << head.toStdString() <<  " " << instruments::variantListToString(values).toStdString() <<std::endl;
@@ -509,7 +521,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				//QVariant res = obj->dynamicCall("SetNPKError(int, QString)", QVariantList() << 0 << "TEST NPK!"); //для тестов
 				T << "finish exec directive" << std::endl;
 
-				instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(showValuesStr), res);
+				instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(ITCObject::Instance().getServerTime()).arg(name).arg(tmpShowValuesStr), res);
 				T << "check mode" << std::endl;
 				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				{
