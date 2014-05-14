@@ -1492,6 +1492,7 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ВЫБРАТЬ",				Evaluator::chooseVal);
 	fs_map.insert("СТАРТ_ПРИЕМ_СООБЩ",		Evaluator::startReceiveLogs);
 	fs_map.insert("СТОП_ПРИЕМ_СООБЩ",		Evaluator::stopReceiveLogs);
+	fs_map.insert("ЧТЕНИЕ_ФАЙЛА_МАССИВ",	Evaluator::readFileToByteArray);
 }
 
 void Evaluator::readIndicators()
@@ -1798,5 +1799,41 @@ QScriptValue Evaluator::stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng)
 	Trace T("Evaluator::stopReceiveLogs");
 
 	LOGSMODEL::Instance().stopAdditionalJP();
+	return 0;
+}
+
+QScriptValue Evaluator::readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+	
+	if(n!=2)
+	{
+		errorToProtocol(n, 2, "ЧТЕНИЕ_ФАЙЛА_МАССИВ");
+		return 1;
+	}
+
+	QString fname = ctx->argument(0).toString(), var_name = ctx->argument(1).toString();
+	
+	QFile file(fname);
+
+	if(!file.open(QIODevice::ReadOnly))
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка при открытии файла " + QFileInfo(fname).absoluteFilePath());
+		return 1;
+	}
+	if(file.size() > (0x280000000 * sizeof(BYTE)))
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка размер файла превышает допустимые 100Мбайт");
+		return 1;
+	}
+
+	QByteArray ba = file.readAll();
+	file.close();
+	QScriptValue val = eng->newArray(ba.count());
+	for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr)
+		val.setProperty(std::distance(ba.begin(), itr), *itr);
+
+	findAndSetVar(ctx, var_name, val);
+
 	return 0;
 }

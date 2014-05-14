@@ -470,6 +470,7 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
