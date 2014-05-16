@@ -505,16 +505,16 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				QString tmpShowValuesStr = "";
 				for(auto itr(show_values.begin()), end(show_values.end()); itr != end; ++itr)
 				{
-					if((name == "КОНТРОЛЬ_СП_ТЕСТ") && (itr->count() > 500)) 
+					if((name == "КОНТРОЛЬ_СП_ТЕСТ") && (itr->count() > 200)) 
 					{ 
-						tmpShowValuesStr += itr->left(500) + "...";
+						tmpShowValuesStr += itr->left(200) + "...";
 						break;
 					}
 					else
 						tmpShowValuesStr += *itr + ",";
 				}
 				tmpShowValuesStr.chop(1);
-				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(showValuesStr));
+				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(tmpShowValuesStr));
 				
 				T << "start exec directive " << head.toStdString() <<  " " << instruments::variantListToString(values).toStdString() <<std::endl;
 				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
