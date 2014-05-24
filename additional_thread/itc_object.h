@@ -412,7 +412,7 @@ public:
 	 *	Используется для исполнения в другом(не графическом) потоке
 	 *	\param exeStr - код для исполнения
 	 */
-	void writeExecStr(QString exeStr);
+	void writeExecStr(QString& exeStr);
 	/**
 	 *	\brief Чтение из переменной кода исполняемого напрямую
 	 *	Используется для исполнения в другом(не графическом) потоке
@@ -437,7 +437,7 @@ public:
 	 *	\brief Функция настройки параметров и запуска исполнения программы(директивы) из режима "Диалог"
 	 *	\param program - программа(директива)
 	 */
-	void evalProgram(QString program);
+	void evalProgram(QString& program);
 	/**
 	 *	\brief Функция настройки параметров и запуска исполнения файла ИОК
 	 *	\param fileName - имя файла

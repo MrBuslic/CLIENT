@@ -256,9 +256,8 @@ void DataStructure::waitUser(HANDLE hHandle)
 	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
 
-void DataStructure::evalProgram(QString program)
+void DataStructure::evalProgram(QString& program)
 {
-	Trace T(QString("DataStructure::evalProgram program %1").arg(program).toStdString());
 	cur_th_mode = ExecParams::DM;
 	writeExecStr(program);
 	a_th.addMode(AutoExecThread::NORMAL);
@@ -289,9 +288,8 @@ bool DataStructure::connectSrv(ServerController::Servers srv_num)
 	return a_th.getEvaluator()->srv_controller->connect_srv(srv_num);
 }
 
-void DataStructure::writeExecStr(QString exeStr)
+void DataStructure::writeExecStr(QString&exeStr)
 {
-	Trace T(QString("DataStructure::writeExecStr exeStr %1").arg(exeStr).toStdString());
 	mutex.lock();
 	exe_str = exeStr;
 	mutex.unlock();
@@ -301,7 +299,7 @@ QString DataStructure::readExecStr()
 {
 	Trace T("DataStructure::readExecStr");
 	mutex.lock();
-	QString tmp =  exe_str;
+	QString& tmp =  exe_str;
 	mutex.unlock();
 	return tmp;
 }

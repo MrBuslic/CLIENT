@@ -854,8 +854,8 @@ void Logs_Model::statusChangeToFile(const QString& time)
 		status_file.write(QString("\n%1_%2 %3 %4")
 			.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
-			.arg(MKPASTATE::Instance().getStates()
-			.arg(MKPASTATE::Instance().getIbepState()))
+			.arg(MKPASTATE::Instance().getStates())
+			.arg(MKPASTATE::Instance().getIbepState())
 		.toUtf8());
 		status_file.close();
 		status_file.open(QIODevice::Append | QIODevice::Text);

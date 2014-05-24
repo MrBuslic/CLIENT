@@ -194,7 +194,8 @@ void ConfigDialog::emergency_btn_pressed()
 		if(need_direct_exec)
 		{
 			//ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(&eng);
-			ITCObject::Instance().evalProgram("ПОДКЛ_К_ЦВК(); ПОДКЛ_К_ИБЭП(); ОТКЛ_КОММУТ_БС(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП(); ОТКЛ_ЦВК()");
+			QString val_str = "ПОДКЛ_К_ЦВК(); ПОДКЛ_К_ИБЭП(); ОТКЛ_КОММУТ_БС(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП(); ОТКЛ_ЦВК()";
+			ITCObject::Instance().evalProgram(val_str);
 		}
 		else
 			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
