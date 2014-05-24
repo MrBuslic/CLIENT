@@ -185,7 +185,7 @@ void AutoExecThread::toAM()
 		if(server_error)
 		{
 			T << "return via server error " << std::endl;
-			QString str_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toString());
+			QString str_lc = QString("%1(%2)").arg(last_com.value("name").toString()).arg(last_com.value("show_values").toStringList().join(","));
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "serverError", Qt::QueuedConnection, Q_ARG(QString, "Возврат из диалога. Оператор: " + str_lc), Q_ARG(int, DS::RESUME_BTN | DS::STOP_BTN | DS::DIALOG_BTN));
 		}
 	}
@@ -433,6 +433,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				++params_count;
 			}
 		}
+		T << "func params " << show_values.join(", ").toStdString() << std::endl;
 		T << "check arguments count" << std::endl;
 		if((params_count > par_count) || (params_count < min_par))
 		{
@@ -440,6 +441,8 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 			ITCObject::Instance().writeRes(1);
 			return 1;
 		}
+
+		
 
 		QString showValuesStr = show_values.join(",");
 		if(rem_eng)
@@ -488,7 +491,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				lc.insert("name",		 name);
 				lc.insert("head",		 head);
 				lc.insert("values",		 values);
-				lc.insert("show_values", showValuesStr);
+				lc.insert("show_values", show_values);
 			
 				aet.setParam(AutoExecThread::LAST_COMMAND, lc);
 			}
@@ -510,11 +513,10 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 					else
 						tmpShowValuesStr += *itr + ",";
 				}
-				if(!show_values.isEmpty())
-					tmpShowValuesStr.chop(1);
-
+				tmpShowValuesStr.chop(1);
 				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(tmpShowValuesStr));
-				
+				QCoreApplication::processEvents();
+				T << "start exec directive " << head.toStdString() <<  " " << instruments::variantListToString(values).toStdString() <<std::endl;
 				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
 				//QVariant res = obj->dynamicCall("SetNPKError(int, QString)", QVariantList() << 0 << "TEST NPK!"); //для тестов
 				T << "finish exec directive" << std::endl;
@@ -523,6 +525,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				T << "check mode" << std::endl;
 				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				{
+
 					T << "set return vals" << std::endl;
 					foreach(QVariant ind, ret_par_indexes)
 						findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), instruments::QVariantToScriptValue(values[ind.toInt()], eng));
@@ -736,7 +739,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
 			return 1;
 		}
 		QVariantMap lc_map	= aet.getParam(AutoExecThread::LAST_COMMAND).toMap();
-		QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toString()+")";
+		QString tmp_lc		= lc_map.value("name").toString()+"("+lc_map.value("show_values").toStringList().join(",")+")";
 		LOGSMODEL::Instance().addProtocol("Вызов автоматического обработчика ошибок.");
 		//Вызов окна выбора альтернативы продолжения выполнения директивы
 		T << "emit show window " << std::endl;

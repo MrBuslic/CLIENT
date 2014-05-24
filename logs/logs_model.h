@@ -373,6 +373,7 @@ public:
 	bool containsOptionInDB(int ind);
 	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
 	QString getDbTableName(ClientDB::TABLES table);
+	void saveIbepState(const QString& state_str);
 public slots:
 	void startAdditionalJP(QString common_name);
 	void stopAdditionalJP();
@@ -462,6 +463,7 @@ private:
 	QFile test_file;
 	//Файл содержащий информацию об изменении состояний устройств
 	QFile status_file;
+	QFile ibep_file;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer timer;
 	///Настройки режима фильтрации

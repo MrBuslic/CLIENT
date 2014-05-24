@@ -332,6 +332,7 @@ Logs_Model::~Logs_Model()
 	timer.stop();
 	status_file.close();
 	saveDataToFile();
+	ibep_file.close();
 
 	if(journalModel)
 		delete journalModel;
@@ -363,8 +364,11 @@ void Logs_Model::makeOutPutFiles()
 			appDir.mkpath(dv_dir);
 
 		status_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_statusLog.txt"));
+		ibep_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_ibep_state.txt"));
 
 		status_file.open(QIODevice::Append | QIODevice::Text);
+		ibep_file.open(QIODevice::Append | QIODevice::Text);
+
 
 		QString log_path = instruments::fullPath(op->get(ClientOptions::LOGS).toString());
 		if(!appDir.exists(log_path))
@@ -394,6 +398,8 @@ void Logs_Model::saveDataToFile()
 		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
 		protocolsModel->save();
+		ibep_file.close();
+		ibep_file.open(QIODevice::Append | QIODevice::Text);
 	}
 	CATCH_EXCEPTION("Logs_Model::saveDataToFile()");
 }
@@ -1086,3 +1092,17 @@ void Logs_Model::stopAdditionalJP()
 
 	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "changeLogsTabHeader", Qt::DirectConnection, Q_ARG(QString, ""), Q_ARG(QString, ""));
 }
+
+void Logs_Model::saveIbepState(const QString& state_str)
+{
+	QString time = ITCObject::Instance().getServerTime();
+	ibep_file.write(QString("\n%1_%2 %3")
+		.arg(QDate::currentDate().toString("yyyy.MM.dd"))
+		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
+		.arg(state_str)
+		.toUtf8());
+}
+
+
+
+
