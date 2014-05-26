@@ -373,7 +373,7 @@ public:
 	bool containsOptionInDB(int ind);
 	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
 	QString getDbTableName(ClientDB::TABLES table);
-	void saveIbepState(const QString& state_str);
+	void saveIbepState(QString state_str);
 public slots:
 	void startAdditionalJP(QString common_name);
 	void stopAdditionalJP();

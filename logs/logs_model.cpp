@@ -1093,7 +1093,7 @@ void Logs_Model::stopAdditionalJP()
 	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "changeLogsTabHeader", Qt::DirectConnection, Q_ARG(QString, ""), Q_ARG(QString, ""));
 }
 
-void Logs_Model::saveIbepState(const QString& state_str)
+void Logs_Model::saveIbepState(QString state_str)
 {
 	QString time = ITCObject::Instance().getServerTime();
 	ibep_file.write(QString("\n%1_%2 %3")
