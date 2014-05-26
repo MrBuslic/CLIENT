@@ -341,6 +341,7 @@ public:
 	void sendDepModules();
 	void reconfigModules();
 	///Установление соединения с сервером
+
 	void setConnectToServer();
 	 /**
 	 *	\brief Выдает серверную метку времени на сервере

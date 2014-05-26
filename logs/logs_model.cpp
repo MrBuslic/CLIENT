@@ -1095,7 +1095,7 @@ void Logs_Model::stopAdditionalJP()
 
 void Logs_Model::saveIbepState(QString state_str)
 {
-	QString time = ITCObject::Instance().getServerTime();
+	QString time = "";//ITCObject::Instance().getServerTime();
 	ibep_file.write(QString("\n%1_%2 %3")
 		.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
