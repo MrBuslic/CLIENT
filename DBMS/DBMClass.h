@@ -4,6 +4,7 @@
 
 #include <QtCore>
 #include <QtSql>
+#include <QMutex>
 
 ///БД - база данных
 
@@ -32,19 +33,42 @@ struct DBFileInfo
 	///Имя файла состояния устройств
 	QString dvFile;
 };
+
+struct MsgJournalInfoForDB
+{
+	enum TYPES {ETC = 0, TIME_BU = 1, FOI_IMP = 2, MKO = 3};
+	MsgJournalInfoForDB() : dt(""), msg_type(ETC), offset_b(0), offset_e(0), ab(0), sub_ab(0), words_count(0), os(0), data("")
+	{};
+	QString dt;
+	TYPES msg_type;
+	qint64 offset_b;
+	qint64 offset_e;
+	int ab;
+	int sub_ab;
+	int words_count;
+	unsigned short  os;
+	QString data;
+};
+
 class ClientDB : public QObject
 {
 	Q_OBJECT
 public:
 	ClientDB();
-	enum DBS {ARCHIVE = 0, OPTIONS = 1};
-	enum TABLES {A_FILES = 0, A_PJ_FILES, OP_OPTIONS, OP_RECENT_FILES, OP_FILTERS, OP_CH_FILTERS};
+	~ClientDB();
+	enum DBS {ARCHIVE = 0, OPTIONS = 1, JOURNAL = 2};
+	enum TABLES {A_FILES = 0, A_PJ_FILES, OP_OPTIONS, OP_RECENT_FILES, OP_FILTERS, OP_CH_FILTERS, JOURNAL_DATA};
 	QList<DBFileInfo> getFiles(const QString& query);
 	DBFileInfo getFileInfo(QString f_name);
 	QStringList tables(DBS ind);
 	QSqlQuery query(DBS db, QString query);
 	QString getTableName(TABLES table);
+	void createJournalDB(const QString& name, const QString& out_path);
+	void addJournalMsg(const MsgJournalInfoForDB& j_msg);
+	void flashJournalData();
 private:
+	QMutex mutex;
+	QList<MsgJournalInfoForDB> journal_msg_list;
 	void createTableNameMap();
 	QMap<TABLES, QString> tables_name_map;
 	void createTables();

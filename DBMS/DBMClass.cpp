@@ -9,13 +9,15 @@ ClientDB::ClientDB()
 	QString db_path = "db";
 
 	QDir(QCoreApplication::applicationDirPath()).mkdir(db_path);
+	QString common_db_path = QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(db_path);
 
-	QString archive_db_name = QString("%1/%2/archive.s3db").arg(QCoreApplication::applicationDirPath()).arg(db_path);
-	QString options_db_name = QString("%1/%2/options.s3db").arg(QCoreApplication::applicationDirPath()).arg(db_path);
+	QString archive_db_name = QString("%1/archive.s3db").arg(common_db_path);
+	QString options_db_name = QString("%1/options.s3db").arg(common_db_path);
+	
 
 	addDB(ARCHIVE, archive_db_name, QSqlDatabase::addDatabase("QSQLITE", "db1"));
 	addDB(OPTIONS, options_db_name, QSqlDatabase::addDatabase("QSQLITE", "db2"));
-
+	
 	if(!QFile::exists(options_db_name))
 		createFile(options_db_name);
 
@@ -26,6 +28,12 @@ ClientDB::ClientDB()
 	createTables();
 }
 
+ClientDB::~ClientDB()
+{
+	for(auto itr(db_map.begin()), end(db_map.end()); itr != end; ++itr)
+		itr.value().first.close();
+}
+
 void ClientDB::createTableNameMap()
 {
 	tables_name_map.insert(A_FILES, "files");
@@ -34,6 +42,27 @@ void ClientDB::createTableNameMap()
 	tables_name_map.insert(OP_RECENT_FILES, "recent_files");
 	tables_name_map.insert(OP_FILTERS, "filters");
 	tables_name_map.insert(OP_CH_FILTERS, "choosen_filters");
+	tables_name_map.insert(JOURNAL_DATA, "journal_data");
+}
+void ClientDB::createJournalDB(const QString& name, const QString& out_path)
+{
+	QString journal_db_name = QString("%1/%2.s3db").arg(out_path).arg(name);
+
+	if(!QFile::exists(journal_db_name))
+		createFile(journal_db_name);
+
+	QSqlDatabase j_db = QSqlDatabase::addDatabase("QSQLITE", "db3");
+	addDB(JOURNAL, journal_db_name, j_db);
+
+	j_db.setDatabaseName(journal_db_name);
+	if(!j_db.open())
+			makeErrorMsg(QString("Ошибка: невозможно подключится к %1 %2. ").arg(journal_db_name).arg(j_db.lastError().text()));
+
+	QStringList j_tables = tables(JOURNAL);
+	if(!j_tables.contains(tables_name_map.value(JOURNAL_DATA)))
+		query(JOURNAL, QString("CREATE TABLE %1 (key INTEGER PRIMARY KEY, timestamp TEXT, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);")
+				.arg(tables_name_map.value(JOURNAL_DATA))
+			 );
 }
 
 void ClientDB::createTables()
@@ -136,4 +165,40 @@ QString ClientDB::getTableName(TABLES table)
 	return tables_name_map.value(table, "");
 }
 
+void ClientDB::addJournalMsg(const MsgJournalInfoForDB& j_msg)
+{
+	mutex.lock();
+	journal_msg_list.push_back(j_msg);
+	mutex.unlock();
+}
+
+void ClientDB::flashJournalData()
+{
+	mutex.lock();
+	auto tmp_list = journal_msg_list;
+	journal_msg_list.clear();
+	mutex.unlock();
+	if(tmp_list.isEmpty())
+		return;
+
+	int i = 0, n = tmp_list.count();
+	while(i != n)
+	{
+		QString q = QString("INSERT INTO '%1'").arg(getTableName(ClientDB::JOURNAL_DATA));
+		int end_ind = ((n  - i) > 500) ? i + 500 : n;
+		for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
+		{
+			//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
+			q += (!std::distance(tmp_list.begin(), itr) ? " " : " UNION ") + QString("SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data'")
+				.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
+				.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
+				.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data);
+		}
+		q += ";";
+
+		query(JOURNAL, q);
+		q.clear();
+	}
+	
+}
 

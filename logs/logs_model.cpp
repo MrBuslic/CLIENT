@@ -374,8 +374,13 @@ void Logs_Model::makeOutPutFiles()
 		if(!appDir.exists(log_path))
 			appDir.mkpath(log_path);
 		
+		QString j_name = QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str);
+		
 		journalModel->setMainFile(QString("%1/Журнал %2.txt").arg(log_path).arg(cur_dt_str));
 		protocolsModel->setMainFile(QString("%1/Протокол %2.txt").arg(log_path).arg(cur_dt_str));
+
+		QFileInfo j_fi(j_name);
+		db.createJournalDB(j_fi.completeBaseName(), j_fi.canonicalPath());
 
 		int limit = (op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		journalModel->setLimitVirtualRows(limit);
@@ -397,6 +402,7 @@ void Logs_Model::saveDataToFile()
 	{
 		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
+		db.flashJournalData();
 		protocolsModel->save();
 		ibep_file.close();
 		ibep_file.open(QIODevice::Append | QIODevice::Text);
@@ -438,7 +444,14 @@ void Logs_Model::addLog(const QString& value)
 {
 	try
 	{
+		MsgJournalInfoForDB db_msg_data;
+		//db_msg_data.dt = value
+		QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");
+		int pos = 0;
+		if(rx.indexIn(value, pos) != -1)
+			db_msg_data.dt = rx.cap(0);
 		//Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
+		db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
 		if(value.count("\n") > max_prot_rows)
 		{
 			QStringList msg_parts = cutMsg(value);
@@ -449,6 +462,9 @@ void Logs_Model::addLog(const QString& value)
 		}
 		else
 			journalModel->addStr(value);
+
+		db_msg_data.offset_e = journalModel->getFile().pos();//позиция после записи сообщения
+		db.addJournalMsg(db_msg_data);
 
 		void_updates = 0;
 		if(!updateTimer.isActive())
@@ -473,13 +489,14 @@ void Logs_Model::logsFromMonitor(QVariantList message_list)
 	CATCH_EXCEPTION("Logs_Model::logsFromMonitor()");
 }
 
-void LogListModel::writeToFile(QString& str)
+qint64 LogListModel::writeToFile(QString& str)
 {
 	time.restart();
 	QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
 	str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
 	QString tmp_str(QString("%1%2").arg(row_count_str).arg(str));
-	file.write(QString("%1\n").arg(tmp_str).toUtf8());
+
+	return file.write(QString("%1\n").arg(tmp_str).toUtf8());
 }
 
 void Logs_Model::addLogList(const QVariantList& message_list)
@@ -489,6 +506,12 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 		//Trace T("Logs_Model::addLogList");
 		for(QVariantList::const_iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
+			MsgJournalInfoForDB db_msg_data;
+		//	db_msg_data.dt = value
+			QRegExp rx("\\d+\\:\\d+\\:\\d+\\.\\d+\\.\\d+");
+			int pos = 0;
+			
+			
 			std::stringstream tmp_str;
 			//QString tmp_str = "";
 			if(itr->canConvert<QVariantList>())
@@ -496,6 +519,11 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 				QVariantList tmp_vals = itr->toList();
 				if(tmp_vals.count() == 6)
 				{
+					if(rx.indexIn(tmp_vals[1].toString(), pos) != -1)
+						db_msg_data.dt = rx.cap(0);
+
+					db_msg_data.msg_type = MsgJournalInfoForDB::MKO;
+		
 					tmp_str << tmp_vals[1].toString().toStdString();
 					
 					int addr = tmp_vals[2].toInt();
@@ -523,6 +551,13 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 						QStringList desc_data;
 						if (!tmp_words_list.empty())
 							tmp_str << "\n";
+
+						
+						db_msg_data.ab = addr;
+						db_msg_data.sub_ab = sub_addr;
+
+						db_msg_data.words_count = tmp_words_list.count();
+
 						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
 						{
 							int word = words_itr->toInt();
@@ -549,20 +584,21 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 								}
 							}
 
-							const char* fmt = " %1";
+							QString fmt = " %1";
 							if (i == 16)
 								fmt = "\n %1";
 							else if ((i > 0) && (i % 4 == 0))
 								fmt = "  %1";
 							
-							tmp_str << QString(fmt)\
-								.arg(word, 4, 16, QChar('0')).toUpper().toStdString();
-
+							tmp_str << fmt.arg(word, 4, 16, QChar('0')).toUpper().toStdString();
+							db_msg_data.data += fmt.arg(word, 4, 16, QChar('0')).toUpper();
+							
 							++i;
 						}
+						
 
 						for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
-							tmp_str << "\n" + (*itr).toStdString();
+							tmp_str << "\n" + itr->toStdString();
 					}
 					statusChangeToFile(time_dev_changed);
 				}
@@ -570,28 +606,37 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 					addProtocol("Неправильный формат сообщения: расшифровка невозможна.");
 			}
 			else
+			{
+				if(rx.indexIn(itr->toString(), pos) != -1)
+					db_msg_data.dt = rx.cap(0);
+
 				tmp_str << itr->toString().toStdString();
+			}
 			
-			QString full_str = QString().fromStdString(tmp_str.str());
+			db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
 			int not_show_strs_ind = journalModel->getMaxRowCount(), n = message_list.count();
+
 			if(not_show_strs_ind < n)
 			{
-				journalModel->writeToFile(full_str);
+				journalModel->writeToFile(QString(tmp_str.str().c_str()));
 				++not_show_strs_ind;
 			}
 			else
 			{
-				if(full_str.count("\n") > max_prot_rows)
+				QString full_str(tmp_str.str().c_str());
+				if(full_str.count('\n') > max_prot_rows)
 				{
-					QStringList msg_parts = cutMsg(full_str);
+					QStringList msg_parts = cutMsg(tmp_str.str().c_str());
 					int i = 1;
-					journalModel->addStr("Сообщение превысило допустимое количество строк и было разбито на части.\n" + *msg_parts.begin());
+					journalModel->addStr(QString("Сообщение превысило допустимое количество строк и было разбито на части.\n" + *msg_parts.begin()));
 					for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 						journalModel->addStr(QString("Часть № %1%2").arg(++i).arg(*itr));
 				}
 				else
 					journalModel->addStr(full_str);
 			}
+			db_msg_data.offset_e = journalModel->getFile().pos();//позиция после записи сообщения
+			db.addJournalMsg(db_msg_data);
 		}
 		void_updates = 0;
 		if(!updateTimer.isActive())

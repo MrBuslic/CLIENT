@@ -109,7 +109,11 @@ public :
 	void startWriteToAddFile(const QString& fname);
 	void stopWriteToAddFile();
 	void setMainFile(const QString& name);
-	void writeToFile(QString& str);
+	qint64 writeToFile(QString& str);
+	const QFile& getFile()
+	{
+		return file;
+	}
 private :
 	QMutex mutex;
 	FilterObj filter_obj;

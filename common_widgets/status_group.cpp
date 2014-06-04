@@ -193,7 +193,7 @@ void BVPanel::updateTime(int bv, QDateTime utc)
 	if (utc.isValid())
 		utc_lab->setText("UTC " + utc.toString("hh:mm:ss dd.MM.yyyy"));
 	else
-		utc_lab->setText("Некорректная метка времени");
+		utc_lab->setText(""/*"Некорректная метка времени"*/);
 }
 
 void BVPanel::startBV()
