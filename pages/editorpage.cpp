@@ -8,6 +8,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent, SIGNAL(closeEditorFiles(bool&)),	this, SLOT(closeFiles(bool&)));
+	connect(parent, SIGNAL(editorFontChanged()),		this, SLOT(updateEditorFont()));
 
 	ui.setUpDialog(options);
 
@@ -273,3 +274,4 @@ void EditorPage::showLogs(bool show)
 	Trace T("EditorPage::showLogs");
 	ui.showLogs(show);
 }
+

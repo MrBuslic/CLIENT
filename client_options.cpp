@@ -34,6 +34,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(LN_JOURNAL_FONT_SIZE, "размер шрифта журнала");
 	names_map.insert(LN_EDITOR_FONT_SIZE, "размер шрифта редактора");
 	names_map.insert(LN_SHOW_PJ_ROWS_MAX, "максимальное количество отображаемых в журнале и протоколе сообщений");
+	names_map.insert(LN_EDITOR_FONT, "шрифт редактора");
 	
 	names_map.insert(SYS_START_IMAGE_DEL, "время задержки(в мсек) обновления стартовой картинки(с землей)");
 	names_map.insert(SYS_IOK_DEL, "интервал опроса(в мсек) подтверждения окончания исполнения ИОКа в тестовом(консольном) режиме");
@@ -132,6 +133,7 @@ void ClientOptions::updateConfig()
 		make(LN_JOURNAL_FONT_SIZE, 15);
 		make(LN_EDITOR_FONT_SIZE, 10);
 		make(LN_SHOW_PJ_ROWS_MAX, 100);
+		make(LN_EDITOR_FONT, "Arial");
 		
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);

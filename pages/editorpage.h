@@ -244,6 +244,10 @@ public slots:
 	{
 		ui.updateWordWrap(checked);
 	}
+	void updateEditorFont()
+	{
+		ui.updateEditorFont();
+	}
 };
 
 #endif

@@ -188,6 +188,7 @@ public:
 	///Флаг состояния исполнения и отладки до принудительной блокировки
 	bool previous_exec_state;
 	void updateWordWrap(bool checked);
+	void updateEditorFont();
 private:
 	//Вкладки нижней панели отображения ошибок и сообщений
 	QTabBar* tbr;

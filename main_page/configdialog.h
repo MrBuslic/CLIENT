@@ -82,6 +82,7 @@ signals:
 	*	\brief Сигнал изменения комбинаций "горячих клавиш"
 	*/
 	void hotkeysChanged();
+	void editorFontChanged();
 public slots:
 	void returnSrvSettings();
 	/**

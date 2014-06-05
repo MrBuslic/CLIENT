@@ -5,6 +5,7 @@
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
 
+
 class SRV_KIT : public QObject
 {
 	Q_OBJECT
@@ -223,11 +224,6 @@ public slots:
 	void updateAllOptions();
 	void openLogFile();
 	void showCurrentKit();
-signals:
-	/**
-	*	\brief Сигнал об изменении быстрых клавиш
-	*/
-	void hotkeysChanged();
 };
 
 

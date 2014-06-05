@@ -103,7 +103,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
-
+	
 	QObject::connect(newAct,	 SIGNAL(triggered()), host_widget, SLOT(newFile()));
 	QObject::connect(openAct,	 SIGNAL(triggered()), host_widget, SLOT(open()));
 	QObject::connect(closeAct,	 SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
@@ -932,4 +932,9 @@ void EditorPage_ui::updateWordWrap(bool checked)
 {
 	foreach(QsciScintilla* tmp_editor, textEditors)
 		tmp_editor->setWrapMode(checked ? QsciScintilla::WrapWord : QsciScintilla::WrapNone);
+}
+
+void EditorPage_ui::updateEditorFont()
+{
+	lexer_javascript->setFont(instruments::editorFont());
 }

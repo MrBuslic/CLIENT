@@ -560,6 +560,6 @@ QFont instruments::editorFont()
 	QFont font;
     font.setPointSize(val.isNull() ? 10 : val.toInt());
     font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
+	font.setFamily(LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_EDITOR_FONT).toString());
 	return font;
 }

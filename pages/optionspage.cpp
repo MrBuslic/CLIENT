@@ -3,7 +3,7 @@
 #include "../MKPA_state.h"
 #include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
-
+#include <qfontcombobox.h>
 
 
 MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options), cur_kit(NULL)
@@ -665,17 +665,25 @@ public:
 		h_layout4->addWidget(journal_font_size_sb, 0, Qt::AlignLeft);
 		h_layout4->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
+		font_combo = new QFontComboBox();
+
 		QHBoxLayout* h_layout5 = new QHBoxLayout;
 		h_layout5->addWidget(new QLabel("Размер шрифта редактора"));
 		h_layout5->addWidget(editor_font_size_sb, 0, Qt::AlignLeft);
 		h_layout5->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
-		
+
+		QHBoxLayout* h_layout6 = new QHBoxLayout;
+		h_layout6->addWidget(new QLabel("Шрифт редактора"));
+		h_layout6->addWidget(font_combo, 0, Qt::AlignLeft);
+		h_layout6->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
 		v_layout->addLayout(h_layout4);
 		v_layout->addLayout(h_layout5);
+		v_layout->addLayout(h_layout6);
 
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
@@ -696,6 +704,8 @@ public:
 			op->set(ClientOptions::LN_MAIN_FONT_SIZE, main_font_size_sb->value());
 			op->set(ClientOptions::LN_JOURNAL_FONT_SIZE, journal_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT_SIZE, editor_font_size_sb->value());
+			op->set(ClientOptions::LN_EDITOR_FONT, font_combo->currentText());
+			
 			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
@@ -715,6 +725,7 @@ public:
 			main_font_size_sb->setValue(op->get(ClientOptions::LN_MAIN_FONT_SIZE).toInt());
 			journal_font_size_sb->setValue(op->get(ClientOptions::LN_JOURNAL_FONT_SIZE).toInt());
 			editor_font_size_sb->setValue(op->get(ClientOptions::LN_EDITOR_FONT_SIZE).toInt());
+			font_combo->setCurrentIndex(font_combo->findText(op->get(ClientOptions::LN_EDITOR_FONT).toString()));
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
@@ -731,6 +742,7 @@ private:
 	QSpinBox* main_font_size_sb;
 	QSpinBox* journal_font_size_sb;
 	QSpinBox* editor_font_size_sb;
+	QFontComboBox* font_combo;
 };
 
 /**
@@ -859,7 +871,7 @@ private:
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options), f_path("")
 {
-	connect(this, SIGNAL(hotkeysChanged()), parent, SIGNAL(hotkeysChanged()));
+	
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 
 	tab_w = new QTabWidget();
@@ -883,6 +895,8 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	Loki::Field<1>(w_list.back()) = 2;
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
+	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(editorFontChanged()));
+	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(hotkeysChanged()));
 }
 
 void OptionsPage::saveAllOptions()
@@ -892,8 +906,6 @@ void OptionsPage::saveAllOptions()
 		Trace T("OptionsPage::saveAllOptions");
 		for(int i = 0, end = tab_w->count(); i < end; ++i)
 			static_cast<MyOptions*>(tab_w->widget(i))->save();
-
-		emit hotkeysChanged();
 	}
 	CATCH_EXCEPTION("OptionsPage::saveAllOptions()");
 }
