@@ -181,18 +181,24 @@ void ClientDB::flashJournalData()
 	if(tmp_list.isEmpty())
 		return;
 
+	return;
+
 	int i = 0, n = tmp_list.count();
 	while(i != n)
 	{
 		QString q = QString("INSERT INTO '%1'").arg(getTableName(ClientDB::JOURNAL_DATA));
 		int end_ind = ((n  - i) > 500) ? i + 500 : n;
+		bool first = true;
 		for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
 		{
 			//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
-			q += (!std::distance(tmp_list.begin(), itr) ? " " : " UNION ") + QString("SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data'")
+			q += (first ? " " : " UNION ") + QString("SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data'")
 				.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
 				.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
 				.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data);
+
+			if(first)
+				first = false;
 		}
 		q += ";";
 

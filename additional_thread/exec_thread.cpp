@@ -1828,7 +1828,7 @@ QScriptValue Evaluator::readFileToByteArray(QScriptContext* ctx, QScriptEngine* 
 	file.close();
 	QScriptValue val = eng->newArray(ba.count());
 	for(auto itr(ba.begin()), end(ba.end()); itr != end; ++itr)
-		val.setProperty(std::distance(ba.begin(), itr), *itr);
+		val.setProperty(std::distance(ba.begin(), itr), unsigned char(*itr));
 
 	findAndSetVar(ctx, var_name, val);
 
