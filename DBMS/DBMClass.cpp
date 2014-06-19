@@ -60,7 +60,7 @@ void ClientDB::createJournalDB(const QString& name, const QString& out_path)
 
 	QStringList j_tables = tables(JOURNAL);
 	if(!j_tables.contains(tables_name_map.value(JOURNAL_DATA)))
-		query(JOURNAL, QString("CREATE TABLE %1 (key INTEGER PRIMARY KEY, timestamp TEXT, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);")
+		query(JOURNAL, QString("CREATE TABLE %1 (key INTEGER PRIMARY KEY, timestamp TEXT, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT, receive INT);")
 				.arg(tables_name_map.value(JOURNAL_DATA))
 			 );
 }
@@ -181,8 +181,6 @@ void ClientDB::flashJournalData()
 	if(tmp_list.isEmpty())
 		return;
 
-	return;
-
 	int i = 0, n = tmp_list.count();
 	while(i != n)
 	{
@@ -192,13 +190,25 @@ void ClientDB::flashJournalData()
 		for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
 		{
 			//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
-			q += (first ? " " : " UNION ") + QString("SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data'")
-				.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
-				.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-				.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data);
-
 			if(first)
+			{
+				q += QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data', %10 AS 'receive'")
+					.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
+					.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
+					.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
+					.arg(itr->receive);
+
 				first = false;
+			}
+			else
+			{
+				q += QString(" UNION SELECT NULL, '%1', %2, %3, %4, %5, %6, %7, %8, '%9', %10")
+					.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
+					.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
+					.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
+					.arg(itr->receive);
+			}
+			
 		}
 		q += ";";
 

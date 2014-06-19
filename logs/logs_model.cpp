@@ -519,6 +519,7 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 				QVariantList tmp_vals = itr->toList();
 				if(tmp_vals.count() == 6)
 				{
+					db_msg_data.receive = tmp_vals[1].toInt();
 					if(rx.indexIn(tmp_vals[1].toString(), pos) != -1)
 						db_msg_data.dt = rx.cap(0);
 

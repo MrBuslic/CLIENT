@@ -48,6 +48,7 @@ struct MsgJournalInfoForDB
 	int words_count;
 	unsigned short  os;
 	QString data;
+	int receive;//0 - запись, 1 - чтение
 };
 
 class ClientDB : public QObject
