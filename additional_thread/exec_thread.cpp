@@ -3,6 +3,7 @@
 #include "../common_functions/instruments.h"
 #include "../xmlreader/myxmlreader.h"
 #include <QScriptContextInfo>
+#include <algorithm>
 
 Evaluator* AutoExecThread::getEvaluator()
 {
@@ -1490,6 +1491,8 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("СТАРТ_ПРИЕМ_СООБЩ",		Evaluator::startReceiveLogs);
 	fs_map.insert("СТОП_ПРИЕМ_СООБЩ",		Evaluator::stopReceiveLogs);
 	fs_map.insert("ЧТЕНИЕ_ФАЙЛА_МАССИВ",	Evaluator::readFileToByteArray);
+	fs_map.insert("ЦЕЛОЕ_В_ДЕЙСТВ",			Evaluator::intToDbl);
+	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 }
 
 void Evaluator::readIndicators()
@@ -1833,4 +1836,79 @@ QScriptValue Evaluator::readFileToByteArray(QScriptContext* ctx, QScriptEngine* 
 	findAndSetVar(ctx, var_name, val);
 
 	return 0;
+}
+
+template <int len, typename T>
+union convert_ints
+{
+	static const int DATA_LEN = len;
+
+	explicit convert_ints(QVariantList int_vals)
+	{
+		if(int_vals.count() != DATA_LEN)
+			throw std::runtime_error("Неправильный формат входных данных");
+
+		std::transform(int_vals.begin(), int_vals.end(), s, [](const QVariant& val){return val.toUInt();});
+	}
+	explicit convert_ints(T f_val)
+	{
+		f = f_val;
+	}
+
+	unsigned short s[DATA_LEN];
+	T f;
+};
+
+QScriptValue Evaluator::intToDbl(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+
+	if(n!=1)
+	{
+		errorToProtocol(n, 1, "ЦЕЛОЕ_В_ДЕЙСТВ");
+		return 0;
+	}
+
+	QVariant tmp_val = ctx->argument(0).toVariant();
+	if(!tmp_val.canConvert(QVariant::List))
+	{
+		LOGSMODEL::Instance().addProtocol("Ошибка типа параметра, параметр должен быть массивом байт");
+		return 0;
+	}
+	QVariantList vals = ctx->argument(0).toVariant().toList();
+	
+	if(vals.count() == 4)
+		return convert_ints<4, double>(vals).f;
+	else
+		return convert_ints<2, float>(vals).f;
+}
+
+QScriptValue Evaluator::dblToInt(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+
+	if(n!=2)
+	{
+		errorToProtocol(n, 2, "ДЕЙСТВ_В_ЦЕЛОЕ");
+		return 0;
+	}
+	
+	double val = ctx->argument(0).toVariant().toDouble();
+	int count = ctx->argument(1).toInteger();
+	if(count == 4)
+	{
+		auto vals = convert_ints<4, double>(val).s;
+		QScriptValue result = eng->newArray(4);
+		for(int i = 0; i < 4; ++i)
+			result.setProperty(i, vals[i]);
+
+		return result;
+	}
+
+	auto vals = convert_ints<2, float>(static_cast<float>(val)).s;
+	QScriptValue result = eng->newArray(2);
+	for(int i = 0; i < 2; ++i)
+		result.setProperty(i, vals[i]);
+
+	return result;
 }

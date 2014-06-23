@@ -471,6 +471,8 @@ public :
 	*/
 	static QScriptValue stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue intToDbl(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue dblToInt(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
