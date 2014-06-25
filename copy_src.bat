@@ -15,3 +15,4 @@ copy ..\\Build\\Build_%CONF%\\TLB\\common.h common.h /Y
 copy ..\\Build\\Build_%CONF%\\TLB\\common.cpp common.cpp /Y
 copy ..\\Build\\Build_%CONF%\\TLB\\kpa_mch2.h kpa_mch2.h /Y
 copy ..\\Build\\Build_%CONF%\\TLB\\kpa_mch2.cpp kpa_mch2.cpp /Y
+copy ..\\ServerSide\\src\\Tools\\log_message.hpp log_message.hpp /Y

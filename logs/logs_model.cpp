@@ -2,6 +2,7 @@
 #include "../additional_thread/itc_object.h"
 #include "../MKPA_state.h"
 #include "../xmlreader/myxmlreader.h"
+#include "../log_message.hpp"
 
 MonitorLogsThread::MonitorLogsThread(QObject* parent) : th_running(true)
 {
@@ -19,8 +20,8 @@ void MonitorLogsThread::run()
 			while(!logs.isEmpty())
 			{
 				mutex.lock();
-				QVariantList val = logs;
-				logs.clear();
+				QVariantList val;
+				val.swap(logs);
 				mutex.unlock();
 
 				LOGSMODEL::Instance().addLogList(val);
@@ -503,115 +504,135 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 {
 	try
 	{
-		//Trace T("Logs_Model::addLogList");
 		for(QVariantList::const_iterator itr = message_list.begin(); itr != message_list.end(); ++itr)
 		{
 			MsgJournalInfoForDB db_msg_data;
-		//	db_msg_data.dt = value
-			QRegExp rx("\\d+\\:\\d+\\:\\d+\\.\\d+\\.\\d+");
-			int pos = 0;
-			
 			
 			std::stringstream tmp_str;
-			//QString tmp_str = "";
-			if(itr->canConvert<QVariantList>())
+			if(itr->type() == QVariant::List)
 			{
+				QRegExp rx("\\d+\\:\\d+\\:\\d+\\.\\d+\\.\\d+");
+				int pos = 0;
+
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.count() == 6)
+				if(tmp_vals.first().toInt() < ClientMessage::msgMAX)
 				{
-					db_msg_data.receive = tmp_vals[1].toInt();
-					if(rx.indexIn(tmp_vals[1].toString(), pos) != -1)
-						db_msg_data.dt = rx.cap(0);
-
-					db_msg_data.msg_type = MsgJournalInfoForDB::MKO;
-		
-					tmp_str << tmp_vals[1].toString().toStdString();
-					
-					int addr = tmp_vals[2].toInt();
-					int sub_addr = tmp_vals[3].toInt();
-					QString time_dev_changed = tmp_vals[5].toString();
-					if(tmp_vals[4].canConvert<QVariantList>())
+					db_msg_data.msg_type = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
+					if(db_msg_data.msg_type == ClientMessage::msgMkoMessage)
 					{
-						QVariantList tmp_words_list = tmp_vals[4].toList();
-						QString tmp_dev_name = "";
-						QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
-						if (dev_itr != dev_names.end())
+						db_msg_data.receive = tmp_vals[1].toInt();
+						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
+							db_msg_data.dt = rx.cap(0);
+
+						tmp_str << tmp_vals[2].toString().toStdString();
+
+						int addr = tmp_vals[3].toInt();
+						int sub_addr = tmp_vals[4].toInt();
+						QString time_dev_changed = tmp_vals[6].toString();
+						if(tmp_vals[5].canConvert<QVariantList>())
 						{
-							if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
+							QVariantList tmp_words_list = tmp_vals[5].toList();
+							QString tmp_dev_name = "";
+							QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
+							if (dev_itr != dev_names.end())
 							{
-								if(addr == 2) 
-									tmp_dev_name = "14Р732";
-
-								if(addr == 4)
-									tmp_dev_name = "ЛКА-05";
-							}
-							else
-								tmp_dev_name = dev_itr.value();
-						}
-						int i = 0;
-						QStringList desc_data;
-						if (!tmp_words_list.empty())
-							tmp_str << "\n";
-
-						
-						db_msg_data.ab = addr;
-						db_msg_data.sub_ab = sub_addr;
-
-						db_msg_data.words_count = tmp_words_list.count();
-
-						for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
-						{
-							int word = words_itr->toInt();
-							QString decode_str = "";
-							if(tmp_vals.first().toBool())
-							{
-								QStringList params;
-								if(show_name)
+								if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
 								{
-									decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
-									if(!decode_str.isEmpty())
+									if(addr == 2) 
+										tmp_dev_name = "14Р732";
+
+									if(addr == 4)
+										tmp_dev_name = "ЛКА-05";
+								}
+								else
+									tmp_dev_name = dev_itr.value();
+							}
+							int i = 0;
+							QStringList desc_data;
+							if (!tmp_words_list.empty())
+								tmp_str << "\n";
+
+
+							db_msg_data.ab = addr;
+							db_msg_data.sub_ab = sub_addr;
+
+							db_msg_data.words_count = tmp_words_list.count();
+
+							for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
+								words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
+							{
+								int word = words_itr->toInt();
+								QString decode_str = "";
+								if(tmp_vals.first().toBool())
+								{
+									QStringList params;
+									if(show_name)
 									{
-										desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() + QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
-										if(!tmp_dev_name.isEmpty())
+										decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
+										if(!decode_str.isEmpty())
 										{
-											for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+											desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
+												+ QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
+											if(!tmp_dev_name.isEmpty())
 											{
-												QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
-												QString state = *(++itr);
-												MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
+												for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+												{
+													QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
+													QString state = *(++itr);
+													MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, \
+														QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
+												}
 											}
 										}
 									}
 								}
+
+								QString fmt = " %1";
+								if (i == 16)
+									fmt = "\n %1";
+								else if ((i > 0) && (i % 4 == 0))
+									fmt = "  %1";
+
+								tmp_str << fmt.arg(word, 4, 16, QChar('0')).toUpper().toStdString();
+								db_msg_data.data += fmt.arg(word, 4, 16, QChar('0')).toUpper();
+
+								++i;
 							}
 
-							QString fmt = " %1";
-							if (i == 16)
-								fmt = "\n %1";
-							else if ((i > 0) && (i % 4 == 0))
-								fmt = "  %1";
-							
-							tmp_str << fmt.arg(word, 4, 16, QChar('0')).toUpper().toStdString();
-							db_msg_data.data += fmt.arg(word, 4, 16, QChar('0')).toUpper();
-							
-							++i;
+							for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
+								tmp_str << "\n" + itr->toStdString();
 						}
-						
-
-						for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
-							tmp_str << "\n" + itr->toStdString();
+						statusChangeToFile(time_dev_changed);
 					}
-					statusChangeToFile(time_dev_changed);
+					else
+					{
+						if(tmp_vals.count() > 1)
+						{
+							QString str = tmp_vals.at(1).toString();
+							if(rx.indexIn(str, pos) != -1)
+								db_msg_data.dt = rx.cap(0);
+
+							tmp_str << str.toStdString();
+						}
+						else
+						{
+							addProtocol("Неправильный формат сообщения: пришел только индентификатор.");
+							continue;
+						}
+					}
 				}
 				else
-					addProtocol("Неправильный формат сообщения: расшифровка невозможна.");
+				{
+					addProtocol(QString("Неправильный формат сообщения: неверный индентификатор сообщения: %1")\
+					.arg(tmp_vals.first().toInt()));
+					continue;
+				}
+				
 			}
 			else
 			{
-				if(rx.indexIn(itr->toString(), pos) != -1)
-					db_msg_data.dt = rx.cap(0);
-
-				tmp_str << itr->toString().toStdString();
+				addProtocol("Неправильный формат сообщения: расшифровка невозможна. Нет данных индентификатора и содержания сообщения");
+				continue;
 			}
 			
 			db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения

@@ -20,6 +20,7 @@ HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
 			comapp3.h \
+			log_message.hpp \
 			kpa_mch2.h \
 			bto_srv.h \
 			common.h \

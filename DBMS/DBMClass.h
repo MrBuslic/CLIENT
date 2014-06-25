@@ -5,7 +5,7 @@
 #include <QtCore>
 #include <QtSql>
 #include <QMutex>
-
+#include "../log_message.hpp"
 ///БД - база данных
 
 /**
@@ -36,11 +36,10 @@ struct DBFileInfo
 
 struct MsgJournalInfoForDB
 {
-	enum TYPES {ETC = 0, TIME_BU = 1, FOI_IMP = 2, MKO = 3};
-	MsgJournalInfoForDB() : dt(""), msg_type(ETC), offset_b(0), offset_e(0), ab(0), sub_ab(0), words_count(0), os(0), data("")
+	MsgJournalInfoForDB() : dt(""), msg_type(ClientMessage::msgOther), offset_b(0), offset_e(0), ab(0), sub_ab(0), words_count(0), os(0), data("")
 	{};
 	QString dt;
-	TYPES msg_type;
+	ClientMessage::MsgTypes msg_type;
 	qint64 offset_b;
 	qint64 offset_e;
 	int ab;
