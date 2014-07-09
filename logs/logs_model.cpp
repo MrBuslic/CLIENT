@@ -519,7 +519,14 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 				{
 					db_msg_data.msg_type = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
 					if(db_msg_data.msg_type == ClientMessage::msgMkoMessage)
-					{
+ 					{
+						if((tmp_vals.count() < 7))
+						{
+							addProtocol(QString("Неправильный формат сообщения МКО: неверное количество данных %1 вместо 7")\
+								.arg(tmp_vals.count()));
+
+							continue;
+						}						
 						db_msg_data.receive = tmp_vals[1].toInt();
 						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
 							db_msg_data.dt = rx.cap(0);
@@ -608,11 +615,21 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 					{
 						if(tmp_vals.count() > 1)
 						{
-							QString str = tmp_vals.at(1).toString();
-							if(rx.indexIn(str, pos) != -1)
-								db_msg_data.dt = rx.cap(0);
+							QVariant val = tmp_vals.at(1);
+							if(val.type() == QVariant::String)
+							{
+								QString str = val.toString();
+								if(rx.indexIn(str, pos) != -1)
+									db_msg_data.dt = rx.cap(0);
 
-							tmp_str << str.toStdString();
+								tmp_str << str.toStdString();
+							}
+							else
+							{
+								addProtocol(QString("Неправильный формат сообщения: если тип сообщения не МКО, то после индентификатора должна\
+																		идти строка, по факту %1").arg(val.typeName()));
+								continue;
+							}
 						}
 						else
 						{
