@@ -515,9 +515,10 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 				int pos = 0;
 
 				QVariantList tmp_vals = itr->toList();
-				if(tmp_vals.first().toInt() < ClientMessage::msgMAX)
+				ClientMessage::MsgTypes msgType = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
+				if ((msgType < ClientMessage::msgMAX) && (msgType > ClientMessage::msgINVALID))
 				{
-					db_msg_data.msg_type = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
+					db_msg_data.msg_type = msgType;
 					if(db_msg_data.msg_type == ClientMessage::msgMkoMessage)
  					{
 						if((tmp_vals.count() < 7))
@@ -641,7 +642,7 @@ void Logs_Model::addLogList(const QVariantList& message_list)
 				else
 				{
 					addProtocol(QString("Неправильный формат сообщения: неверный индентификатор сообщения: %1")\
-					.arg(tmp_vals.first().toInt()));
+					.arg(msgType));
 					continue;
 				}
 				
