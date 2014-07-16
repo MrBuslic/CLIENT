@@ -225,7 +225,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
     searchButton = new QPushButton(tr("Поиск"));
 	searchButton->setShortcut(QKeySequence("F3"));
-	searchButton->setDefault(true);
+	searchButton->setAutoDefault(true);
 
     replaceButton = new QPushButton(tr("Заменить"));
 
@@ -241,6 +241,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     buttonBox->addButton(searchButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceAllButton, QDialogButtonBox::ActionRole);
+	
 
     QGroupBox* extension = new QGroupBox("Параметры поиска");
 
@@ -289,6 +290,8 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     setWindowTitle(tr("Поиск и замена"));
 	setFont(instruments::mainFont());
     extension->hide();
+	
+	searchButton->setDefault(true);
 }
 
 QString FindReplaceWidget::getSearchText() 
