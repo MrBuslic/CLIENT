@@ -523,8 +523,8 @@ void Logs_Model::addLogList(const QVariantList& message_list)
  					{
 						if((tmp_vals.count() < 7))
 						{
-							addProtocol(QString("Неправильный формат сообщения МКО: неверное количество данных %1 вместо 7")\
-								.arg(tmp_vals.count()));
+							/*addProtocol(QString("Неправильный формат сообщения МКО: неверное количество данных %1 вместо 7")\
+								.arg(tmp_vals.count()));*/
 
 							continue;
 						}						
