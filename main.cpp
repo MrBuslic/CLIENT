@@ -280,7 +280,7 @@ int main(int argc, char *argv[])
 	
 		////////////////////////////////////////////////////////////
 		img.close();
-		
+		LOGSMODEL::Instance().setShowLogsFromMonitor(true);
 		int ret_exe =  app.exec();
 		QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения

@@ -173,7 +173,7 @@ public:
 	MonitorLogsThread(QObject* parent = 0);
 	void run();
 	void stopThread();
-	void addLogsList(QVariantList log_list);
+	void addLogsList(QVariantList& log_list);
 private:
 	QMutex mutex;
 	Logs_Model* model;
@@ -421,7 +421,15 @@ public slots:
 		return iok_data_list;
 	}
 	void delFileArchiveTable(QString fname);
+void setShowLogsFromMonitor(bool needed)
+	{
+		mutex.lock();
+		need_show_logs = needed;
+		mutex.unlock();
+	}
 private:
+	QMutex mutex;
+	bool need_show_logs;
 	bool save_for_iok;
 	QStringList iok_data_list;
 	QString pj_col_name;

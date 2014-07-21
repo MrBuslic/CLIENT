@@ -40,7 +40,7 @@ void MonitorLogsThread::stopThread()
 	th_running = false;
 }
 
-void MonitorLogsThread::addLogsList(QVariantList log_list)
+void MonitorLogsThread::addLogsList(QVariantList& log_list)
 {
 	//Trace T("MonitorLogsThread::addLogsList");
 	mutex.lock();
@@ -287,7 +287,7 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 
 
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
-	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), save_for_iok(false), filters_settings(NULL)
+	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), save_for_iok(false), filters_settings(NULL), need_show_logs(false)
 {
 	
 	journalModel = new LogListModel;
@@ -482,10 +482,13 @@ void Logs_Model::protocolFromMonitor(QVariantList message_list)
 
 void Logs_Model::logsFromMonitor(QVariantList message_list)
 {
-	try
+try
 	{
-		//Trace T("Logs_Model::logsFromMonitor");
-		monLogsThread.addLogsList(message_list);
+		mutex.lock();
+		bool tmp_flag = need_show_logs;
+		mutex.unlock();
+		if(tmp_flag)
+			monLogsThread.addLogsList(message_list);
 	}
 	CATCH_EXCEPTION("Logs_Model::logsFromMonitor()");
 }
