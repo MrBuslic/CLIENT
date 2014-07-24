@@ -447,7 +447,7 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 }
 
 
-QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng)
+QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* /*eng*/)
 {
 	Trace T("instruments::QScriptValueToVariant");
 	if(val.isString())

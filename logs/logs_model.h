@@ -72,7 +72,9 @@ public :
 	 *	\brief Добавление сообщения в модель
 	 *	\param str - сообщение
 	 */
-	void addStr(QString str);
+	void addStr(QString& str);
+	void showStr(QString& str);
+	void writeStr(QString& str, bool increment_str_num = false);
 	 /**
 	 *	\brief Сохранение сообщений в файл
 	 */
@@ -174,12 +176,66 @@ public:
 	void run();
 	void stopThread();
 	void addLogsList(QVariantList& log_list);
+	void needShow(bool need_show)
+	{
+		show_name = need_show;
+	}
+	void needWordWrap(bool need_ww)
+	{
+		ok_word_wrap = need_ww;
+	}
+	QString getDevName(int addr, int sub_addr)
+	{
+		if(sub_addr == 17)
+		{
+			if(addr == 2)
+				return "14Р732";
+
+			if(addr == 4)
+				return "ЛКА-05";
+		}
+		return dev_names.contains(addr) ? dev_names.value(addr) : "";
+	}
+	/**
+	 *	\brief Декодирование входных слов
+	 *	\param addr - адрес
+	 *	\param sub_addr - подадрес
+	 *	\param word_num - номер слова
+	 *	\param word - слово
+	 *	\return Декодированную информацию
+	 */
+	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
 private:
+	bool show_name;
+	bool ok_word_wrap;
 	QMutex mutex;
 	Logs_Model* model;
 	QVariantList logs;
 	bool th_running;
+	///Список соответствий имен устройств на шине МКО их адресам
+	QMap<int, QString> dev_names;
+	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
+	DecodeX4Vector msg_decoding_mask;
+private:
+	void decodeMsgs(QVariantList& list);
 };
+
+class DBThread : public QThread
+{
+public:
+	DBThread(QObject* parent = 0);
+	void run();
+	void stopThread();
+	void addJournalMsg(const MsgJournalInfoForDB& j_msg);
+	///Объект управления базой данных
+	ClientDB db;
+private:
+	QMutex mutex;
+	QList<MsgJournalInfoForDB> j_list;
+	bool th_running;
+	QSettings* client_settings;
+};
+
 
 /**
  *!\class Logs_Model
@@ -292,7 +348,7 @@ public:
 	*/
 	DBFileInfo getFileInfo(QString fileName)
 	{
-		return db.getFileInfo(fileName);
+		return db_th.db.getFileInfo(fileName);
 	}
 	/**
 	 *	\brief Запись информации состояний устройств в файл
@@ -354,11 +410,6 @@ public:
 	 *	\param add_to_protocol - флаг добавления сообщения в протокол
 	 */
 	void clientCatcherError(QString err, bool add_to_protocol = true);
-	/**
-	 *	\brief Функция добавления списка сообщений в журнал
-	 *	\param message_list - список сообщений
-	 */
-	void addLogList(const QVariantList& message_list);
 	QStringList getFJFilesFromDB(fileTypes type);
 	void setFJFilesToDB(QString f_name, fileTypes type);
 	/**
@@ -378,6 +429,7 @@ public:
 	QSqlQuery queryToDB(ClientDB::DBS db_ind, QString query);
 	QString getDbTableName(ClientDB::TABLES table);
 	void saveIbepState(QString state_str);
+	void processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str);
 public slots:
 	void startAdditionalJP(QString common_name);
 	void stopAdditionalJP();
@@ -394,7 +446,7 @@ public slots:
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные
 	 */
-	void addLog(const QString& value);
+	void addLog(QString& value);
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в протокол
 	 *	\param value - ссылка на данные
@@ -421,13 +473,14 @@ public slots:
 		return iok_data_list;
 	}
 	void delFileArchiveTable(QString fname);
-void setShowLogsFromMonitor(bool needed)
+	void setShowLogsFromMonitor(bool needed)
 	{
 		mutex.lock();
 		need_show_logs = needed;
 		mutex.unlock();
 	}
 private:
+	DBThread db_th;
 	QMutex mutex;
 	bool need_show_logs;
 	bool save_for_iok;
@@ -461,8 +514,6 @@ private:
 	QString test_path;
 	///Флаг графического режима работы: true - консольный, false - графический
 	bool consoleMode;
-	///Объект управления базой данных
-	ClientDB db;
 	///Дата и время запуска
 	QDateTime start_date_time;
 	/**
@@ -470,7 +521,7 @@ private:
 	 */
 	void makeOutPutFiles();
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
-	DecodeX4Vector msg_decoding_mask;
+	//DecodeX4Vector msg_decoding_mask;
 	///Файл с результатами тестовых запусков(консольный режим)
 	QFile test_file;
 	//Файл содержащий информацию об изменении состояний устройств
@@ -481,7 +532,7 @@ private:
 	///Настройки режима фильтрации
 	QSettings* filters_settings;
 	///Список соответствий имен устройств на шине МКО их адресам
-	QMap<int, QString> dev_names;
+	//QMap<int, QString> dev_names;
 signals:
 	void changeLogsTabHeader(QString j_fname, QString p_fname);
 	/**

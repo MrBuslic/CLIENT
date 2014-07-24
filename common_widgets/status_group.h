@@ -10,7 +10,7 @@ class MyTimeEditMsg : public QDialog
 {
 	Q_OBJECT
 public:
-	MyTimeEditMsg(QWidget* edit, QWidget* parent = 0)
+	MyTimeEditMsg(QWidget* edit, QWidget* parent = 0) : QDialog(parent)
 	{
 		QVBoxLayout* v_lay = new QVBoxLayout(this);
 		

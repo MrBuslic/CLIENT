@@ -108,7 +108,7 @@ QList<DBFileInfo> ClientDB::getFiles(const QString& query)
 	return dbfi_list;
 }
 
-DBFileInfo ClientDB::getFileInfo(QString f_name)
+DBFileInfo ClientDB::getFileInfo(const QString& f_name)
 {
 	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2'").arg(getTableName(A_FILES)).arg(f_name);
 	QSqlQuery squery = this->query(ARCHIVE, str_query);
@@ -124,7 +124,7 @@ QStringList ClientDB::tables(DBS ind)
 	return db_map.value(ind).first.tables();
 }
 
-QSqlQuery ClientDB::query(DBS db, QString query)
+QSqlQuery ClientDB::query(DBS db, const QString& query)
 {
 	if(!db_map.contains(db))
 		makeErrorMsg(QString("Ошибка: невозможно выполнить запрос %1 неизвестный индекс БД").arg(query));
@@ -133,7 +133,7 @@ QSqlQuery ClientDB::query(DBS db, QString query)
 	QString err_str = squery.lastError().text();
 	if(!err_str.trimmed().isEmpty())
 		makeErrorMsg(QString("Ошибка %1 при выполнении запроса %2").arg(squery.lastError().text()).arg(query));
-		
+
 	return squery;
 }
 
@@ -151,6 +151,17 @@ void ClientDB::connectToDBs()
 		if(!pair.first.open())
 			makeErrorMsg("Ошибка: невозможно подключится к %1. " + pair.second + pair.first.lastError().text());
 	}
+}
+bool ClientDB::transactionDB(DBS ind)
+{
+	QPair<QSqlDatabase, QString> pair = db_map.value(ind);
+	return pair.first.transaction();
+}
+
+bool ClientDB::commitDB(DBS ind)
+{
+	QPair<QSqlDatabase, QString> pair = db_map.value(ind);
+	return pair.first.commit();
 }
 
 void ClientDB::createFile(QString fname)
@@ -192,10 +203,10 @@ void ClientDB::flashJournalData()
 			//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
 			if(first)
 			{
-				q += QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data', %10 AS 'receive'")
+				q += QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', :val%9 AS 'data', %10 AS 'receive'")
 					.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
 					.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-					.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
+					.arg(itr->words_count)	.arg(itr->os)		.arg(i)
 					.arg(itr->receive);
 
 				first = false;
@@ -211,10 +222,8 @@ void ClientDB::flashJournalData()
 			
 		}
 		q += ";";
-
+		
 		query(JOURNAL, q);
-		q.clear();
 	}
-	
 }
 

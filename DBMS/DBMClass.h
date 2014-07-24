@@ -59,13 +59,15 @@ public:
 	enum DBS {ARCHIVE = 0, OPTIONS = 1, JOURNAL = 2};
 	enum TABLES {A_FILES = 0, A_PJ_FILES, OP_OPTIONS, OP_RECENT_FILES, OP_FILTERS, OP_CH_FILTERS, JOURNAL_DATA};
 	QList<DBFileInfo> getFiles(const QString& query);
-	DBFileInfo getFileInfo(QString f_name);
+	DBFileInfo getFileInfo(const QString& f_name);
 	QStringList tables(DBS ind);
-	QSqlQuery query(DBS db, QString query);
+	QSqlQuery query(DBS db, const QString& query);
 	QString getTableName(TABLES table);
 	void createJournalDB(const QString& name, const QString& out_path);
 	void addJournalMsg(const MsgJournalInfoForDB& j_msg);
 	void flashJournalData();
+	bool transactionDB(DBS ind);
+	bool commitDB(DBS ind);
 private:
 	QMutex mutex;
 	QList<MsgJournalInfoForDB> journal_msg_list;

@@ -205,7 +205,7 @@ void AutoExecThread::savePreviousExecMode()
 	mode_before_dialog = ITCObject::Instance().getCurrentThreadMode();
 }
 
-Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : 
+Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : QObject(parent),
 	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
 	from_alternative(false), stopped(false)
 {
@@ -698,7 +698,7 @@ QScriptValue Evaluator::inInform(QScriptContext* ctx, QScriptEngine*eng)
 	return 0;
 }
 
-QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine *eng)
+QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -722,7 +722,7 @@ QScriptValue Evaluator::printText(QScriptContext *ctx, QScriptEngine *eng)
 	return 0;
 }
 
-QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine *eng)
+QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -926,7 +926,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 	CATCH_EXCEPTION("Evaluator::evaluateFile()");
 }
 
-QScriptValue Evaluator::toDialog(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -959,7 +959,7 @@ QScriptValue Evaluator::toDialog(QScriptContext* ctx, QScriptEngine*eng)
 	return 1;
 }
 
-QScriptValue Evaluator::exit(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::exit(QScriptContext* /*ctx*/, QScriptEngine* eng)
 {
 	try
 	{
@@ -978,7 +978,7 @@ QScriptValue Evaluator::exit(QScriptContext* ctx, QScriptEngine*eng)
 	return 1;
 }
 
-QScriptValue Evaluator::stop(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::stop(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -1043,7 +1043,7 @@ void Evaluator::setEngine(QScriptEngine* _engine, bool need_connect)
 	engine = _engine;
 }
 
-QScriptValue Evaluator::readNestingLvl(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::readNestingLvl(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::readNestingLvl");
 	T << "read nesting lvl" << std::endl;
@@ -1094,7 +1094,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 	return QScriptValue();
 }
 
-QScriptValue Evaluator::writePropertyErrorCatch(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::writePropertyErrorCatch(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -1112,7 +1112,7 @@ QScriptValue Evaluator::writePropertyErrorCatch(QScriptContext* ctx, QScriptEngi
 }
 
 
-QScriptValue Evaluator::textToFile(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::textToFile(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -1165,7 +1165,7 @@ QScriptValue Evaluator::textToFile(QScriptContext* ctx, QScriptEngine*eng)
 	return 1;
 }
 
-QScriptValue Evaluator::convertTime(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::convertTime(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	try
 	{
@@ -1387,7 +1387,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 	return 1;
 }
 
-QScriptValue Evaluator::skipNPK(QScriptContext* ctx, QScriptEngine*eng)
+QScriptValue Evaluator::skipNPK(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::skipNPK");
 	return 0;
@@ -1573,14 +1573,14 @@ void Evaluator::setParam(Evaluator::PARAMS param, QVariant val)
 }
 
 
-QScriptValue Evaluator::setPadding(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::setPadding(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::setPadding");
 	LOGSMODEL::Instance().setPadding(ctx->argument(0).toInt32());
 	return true;
 }
 
-QScriptValue Evaluator::getPadding(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::getPadding(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::getPadding");
 	return LOGSMODEL::Instance().getPadding();
@@ -1685,8 +1685,6 @@ QScriptValue Evaluator::restoreVarsFromFile(QScriptContext* ctx, QScriptEngine* 
 		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		bool res_val = 0;
 		QStringList names_list = ctx->argument(1).toVariant().toStringList();
-		Evaluator* eva = ITCObject::Instance().getAutoExecThread().getEvaluator();
-
 		QString tmp_path = QString("%1/%2.vars").arg(ITCObject::Instance().getEvalParam(CURRENT_PATH).toString()).arg(ctx->argument(0).toString());
 
 		QSettings tmp_vars_settings(tmp_path, QSettings::IniFormat);
@@ -1774,7 +1772,7 @@ QScriptValue Evaluator::storeVarsToFile(QScriptContext* ctx, QScriptEngine* eng)
 }
 
 
-QScriptValue Evaluator::startReceiveLogs(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::startReceiveLogs(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::startReceiveLogs");
 	short n = ctx->argumentCount();
@@ -1794,7 +1792,7 @@ QScriptValue Evaluator::startReceiveLogs(QScriptContext* ctx, QScriptEngine* eng
 	return 0;
 }
 	
-QScriptValue Evaluator::stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::stopReceiveLogs(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	Trace T("Evaluator::stopReceiveLogs");
 
@@ -1859,7 +1857,7 @@ union convert_ints
 	T f;
 };
 
-QScriptValue Evaluator::intToDbl(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::intToDbl(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	short n = ctx->argumentCount();
 
