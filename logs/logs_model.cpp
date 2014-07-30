@@ -3,6 +3,8 @@
 #include "../MKPA_state.h"
 #include "../xmlreader/myxmlreader.h"
 #include "../log_message.hpp"
+
+
 DBThread::DBThread(QObject* parent) : QThread(parent), th_running(true)
 {
 
@@ -27,11 +29,14 @@ void DBThread::run()
 				mutex.unlock();
 
 				db.transactionDB(ClientDB::JOURNAL);
+				QString tmp;
 				
 				int i = 0, n = tmp_list.count();
 				while(i != n)
 				{
-					QString q = QString("INSERT INTO '%1'").arg(table_name);
+					QString q;
+					QTextStream q_stream(&q);
+					q_stream << QString("INSERT INTO '%1'").arg(table_name);
 					int end_ind = ((n  - i) > 500) ? i + 500 : n;
 					bool first = true;
 					for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
@@ -39,7 +44,7 @@ void DBThread::run()
 						//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
 						if(first)
 						{
-							q += QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', '%9' AS 'data', %10 AS 'receive'")
+							q_stream << QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', x'%9' AS 'data', %10 AS 'receive'")
 								.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
 								.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
 								.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
@@ -49,7 +54,7 @@ void DBThread::run()
 						}
 						else
 						{
-							q += QString(" UNION SELECT NULL, '%1', %2, %3, %4, %5, %6, %7, %8, '%9', %10")
+							q_stream << QString(" UNION SELECT NULL, '%1', %2, %3, %4, %5, %6, %7, %8, x'%9', %10")
 								.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
 								.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
 								.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
@@ -57,10 +62,9 @@ void DBThread::run()
 						}
 			
 					}
-					q += ";";
+					q_stream << ";";
 
 					db.query(ClientDB::JOURNAL, q);
-					
 				}
 				
 				if(!th_running)
@@ -205,13 +209,25 @@ void MonitorLogsThread::decodeMsgs(QVariantList& list)
 			QTextStream fs_stream(&full_str), ss_stream(&show_str);
 			if(itr->type() == QVariant::List)
 			{
-				QRegExp rx("\\d+\\:\\d+\\:\\d+\\.\\d+\\.\\d+");
+				QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
+					
 				int pos = 0;
 
 				QVariantList tmp_vals = itr->toList();
 				ClientMessage::MsgTypes msgType = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
 				if ((msgType < ClientMessage::msgMAX) && (msgType > ClientMessage::msgINVALID))
 				{
+					if(tmp_vals.count() > 1)
+					{
+						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
+						{
+							db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
+								+ quint64(rx.cap(2).toUInt()) * 0x03938700 
+								+ quint64(rx.cap(3).toUInt()) * 0x000F4240
+								+ quint64(rx.cap(4).toUInt()) * 0x03E8
+								+ rx.cap(5).toUInt();
+						}
+					}
 					db_msg_data.msg_type = msgType;
 					if(db_msg_data.msg_type == ClientMessage::msgMkoMessage)
  					{
@@ -222,10 +238,8 @@ void MonitorLogsThread::decodeMsgs(QVariantList& list)
 
 							continue;
 						}						
-						db_msg_data.receive = tmp_vals[1].toInt();
-						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
-							db_msg_data.dt = rx.cap(0);
-
+						db_msg_data.receive = tmp_vals[1].toBool();
+					
 						ss_stream << tmp_vals[2].toString();
 
 						int addr = tmp_vals[3].toInt();
@@ -294,7 +308,7 @@ void MonitorLogsThread::decodeMsgs(QVariantList& list)
 									fmt = "\n %1";
 
 								ss_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
-								db_msg_data.data += fmt.arg(word, 4, 16, QChar('0')).toUpper();
+								db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 
 								++i;
 							}
@@ -312,9 +326,6 @@ void MonitorLogsThread::decodeMsgs(QVariantList& list)
 							if(val.type() == QVariant::String)
 							{
 								QString str = val.toString();
-								if(rx.indexIn(str, pos) != -1)
-									db_msg_data.dt = rx.cap(0);
-
 								ss_stream << str;
 								fs_stream << show_str;
 							}
@@ -548,7 +559,6 @@ QVariant LogListModel::data(const QModelIndex& index, int role) const
 void LogListModel::updateVisibleList()
 {
 	//Trace T("LogListModel::updateVisibleList");
-	//filter_obj.
 	FilterObj* tmp_fo = &filter_obj;
 	vis_str_list.clear();
 	if(pause)
@@ -642,16 +652,6 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 
 	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
 
-	/*dev_names.insert(2, "МБК02");
-	dev_names.insert(3, "АСН-Е");
-	dev_names.insert(4, "МБК04");
-	dev_names.insert(5, "БЭЧ-Е");
-	dev_names.insert(6, "14Р733");
-	dev_names.insert(7, "МБК07М");
-	dev_names.insert(9, "БУП-Е");
-	dev_names.insert(10, "БАО-В");
-	dev_names.insert(22, "БКИС");*/
-
 	connect(&updateTimer, SIGNAL(timeout()), this, SLOT(updateModel()));
 
 	updateTimer.setInterval(2000);
@@ -738,7 +738,6 @@ void Logs_Model::saveDataToFile()
 	{
 		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
-		db_th.db.flashJournalData();
 		protocolsModel->save();
 		ibep_file.close();
 		ibep_file.open(QIODevice::Append | QIODevice::Text);
@@ -788,11 +787,18 @@ void Logs_Model::addLog(QString& value)
 	try
 	{
 		MsgJournalInfoForDB db_msg_data;
-		//db_msg_data.dt = value
-		QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");
+		//QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");
+		QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		int pos = 0;
 		if(rx.indexIn(value, pos) != -1)
-			db_msg_data.dt = rx.cap(0);
+		{
+			db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
+				+ quint64(rx.cap(2).toUInt()) * 0x03938700 
+				+ quint64(rx.cap(3).toUInt()) * 0x000F4240
+				+ quint64(rx.cap(4).toUInt()) * 0x03E8
+				+ rx.cap(5).toUInt();
+		}
+
 		//Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
 		db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
 		if(value.count("\n") > max_prot_rows)
@@ -1130,31 +1136,17 @@ void Logs_Model::setOptions(ClientOptions* options)
 
 void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 {
-	/*try
-	{*/
-		//Trace T(QString("Logs_Model::clientCatcherError err %1 add_to_protocol %2").arg(err).arg(add_to_protocol).toStdString());
-		QFile errors_file(QCoreApplication::applicationDirPath() + "/client_errors.txt");
-		QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
-		if(errors_file.open(QIODevice::Append | QIODevice::Text))
-			errors_file.write(str_err.toUtf8());
+	QFile errors_file(QCoreApplication::applicationDirPath() + "/client_errors.txt");
+	QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
+	if(errors_file.open(QIODevice::Append | QIODevice::Text))
+		errors_file.write(str_err.toUtf8());
 
-		if(add_to_protocol)
-			addProtocol("В программе возникла ошибка: " + str_err);
+	if(add_to_protocol)
+		addProtocol("В программе возникла ошибка: " + str_err);
 
-		errors_file.close();
-		if(!consoleMode)
-			showError(str_err);
-	/*}
-	catch(std::exception exp) 
-	{ 
-		if(!consoleMode)
-			showError(QString("Ошибка обработки ошибки ").arg(exp.what()));
-	}
-	catch(...)
-	{
-		if(!consoleMode)
-			showError("Ошибка обработки ошибки НЕИЗВЕСТНАЯ ОШИБКА!");
-	}*/
+	errors_file.close();
+	if(!consoleMode)
+		showError(str_err);
 }
 
 QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)
@@ -1231,7 +1223,6 @@ void Logs_Model::delFileArchiveTable(QString fname)
 
 void Logs_Model::setIokFlag(bool iok_flag)
 {
-	//Trace T(QString("Logs_Model::setIokFlag iok_flag %1").arg(iok_flag).toStdString());
 	save_for_iok = iok_flag;
 	iok_data_list.clear();
 }
@@ -1305,7 +1296,7 @@ void Logs_Model::stopAdditionalJP()
 
 void Logs_Model::saveIbepState(QString state_str)
 {
-	QString time = "";//ITCObject::Instance().getServerTime();
+	QString time = "";//ITCObje  ct::Instance().getServerTime();
 	ibep_file.write(QString("\n%1_%2 %3")
 		.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
@@ -1323,7 +1314,7 @@ void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJou
 				QStringList msg_parts = cutMsg(show_str);
 				int i = 1;
 				journalModel->showStr(QString("Сообщение превысило допустимое количество строк и было разбито на части.\n" + *msg_parts.begin()));
-				journalModel->writeStr(write_str);//в файл пишеться одной частью
+				journalModel->writeStr(write_str);//в файл пишется одной частью
 				for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 					journalModel->showStr(QString("Часть № %1%2").arg(++i).arg(*itr));
 			}

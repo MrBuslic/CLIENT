@@ -55,12 +55,15 @@ void ClientDB::createJournalDB(const QString& name, const QString& out_path)
 	addDB(JOURNAL, journal_db_name, j_db);
 
 	j_db.setDatabaseName(journal_db_name);
+
+
 	if(!j_db.open())
 			makeErrorMsg(QString("Ошибка: невозможно подключится к %1 %2. ").arg(journal_db_name).arg(j_db.lastError().text()));
 
+
 	QStringList j_tables = tables(JOURNAL);
 	if(!j_tables.contains(tables_name_map.value(JOURNAL_DATA)))
-		query(JOURNAL, QString("CREATE TABLE %1 (key INTEGER PRIMARY KEY, timestamp TEXT, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT, receive INT);")
+		query(JOURNAL, QString("CREATE TABLE %1 (key INTEGER PRIMARY KEY, timestamp INTEGER, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data BLOB, receive BOOL);")
 				.arg(tables_name_map.value(JOURNAL_DATA))
 			 );
 }
@@ -175,55 +178,3 @@ QString ClientDB::getTableName(TABLES table)
 {
 	return tables_name_map.value(table, "");
 }
-
-void ClientDB::addJournalMsg(const MsgJournalInfoForDB& j_msg)
-{
-	mutex.lock();
-	journal_msg_list.push_back(j_msg);
-	mutex.unlock();
-}
-
-void ClientDB::flashJournalData()
-{
-	mutex.lock();
-	auto tmp_list = journal_msg_list;
-	journal_msg_list.clear();
-	mutex.unlock();
-	if(tmp_list.isEmpty())
-		return;
-
-	int i = 0, n = tmp_list.count();
-	while(i != n)
-	{
-		QString q = QString("INSERT INTO '%1'").arg(getTableName(ClientDB::JOURNAL_DATA));
-		int end_ind = ((n  - i) > 500) ? i + 500 : n;
-		bool first = true;
-		for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
-		{
-			//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
-			if(first)
-			{
-				q += QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', :val%9 AS 'data', %10 AS 'receive'")
-					.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
-					.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-					.arg(itr->words_count)	.arg(itr->os)		.arg(i)
-					.arg(itr->receive);
-
-				first = false;
-			}
-			else
-			{
-				q += QString(" UNION SELECT NULL, '%1', %2, %3, %4, %5, %6, %7, %8, '%9', %10")
-					.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
-					.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-					.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
-					.arg(itr->receive);
-			}
-			
-		}
-		q += ";";
-		
-		query(JOURNAL, q);
-	}
-}
-

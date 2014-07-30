@@ -36,18 +36,18 @@ struct DBFileInfo
 
 struct MsgJournalInfoForDB
 {
-	MsgJournalInfoForDB() : dt(""), msg_type(ClientMessage::msgOther), offset_b(0), offset_e(0), ab(0), sub_ab(0), words_count(0), os(0), data("")
+	MsgJournalInfoForDB() : dt(0), msg_type(ClientMessage::msgOther), offset_b(0), offset_e(0), ab(0), sub_ab(0), words_count(0), os(0), data("")
 	{};
-	QString dt;
+	quint64 dt;//us count
 	ClientMessage::MsgTypes msg_type;
-	qint64 offset_b;
-	qint64 offset_e;
+	quint64 offset_b;
+	quint64 offset_e;
 	int ab;
 	int sub_ab;
 	int words_count;
 	unsigned short  os;
 	QString data;
-	int receive;//0 - запись, 1 - чтение
+	bool receive;//0 - запись, 1 - чтение
 };
 
 class ClientDB : public QObject
@@ -64,13 +64,10 @@ public:
 	QSqlQuery query(DBS db, const QString& query);
 	QString getTableName(TABLES table);
 	void createJournalDB(const QString& name, const QString& out_path);
-	void addJournalMsg(const MsgJournalInfoForDB& j_msg);
 	void flashJournalData();
 	bool transactionDB(DBS ind);
 	bool commitDB(DBS ind);
 private:
-	QMutex mutex;
-	QList<MsgJournalInfoForDB> journal_msg_list;
 	void createTableNameMap();
 	QMap<TABLES, QString> tables_name_map;
 	void createTables();

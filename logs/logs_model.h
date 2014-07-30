@@ -230,6 +230,11 @@ public:
 	///Объект управления базой данных
 	ClientDB db;
 private:
+	qint64 convertMonitorTimeStrToInt(const QString& time_str) const
+	{
+		QString us = time_str.right(3);
+		return quint64(QTime(0,0,0,0).msecsTo(QTime(0,0,0,0).fromString(time_str, QString("hh:mm:ss.zzz'.%1'").arg(us)))) * 1000 + us.toInt();
+	}
 	QMutex mutex;
 	QList<MsgJournalInfoForDB> j_list;
 	bool th_running;
