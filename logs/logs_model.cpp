@@ -217,7 +217,7 @@ void MonitorLogsThread::decodeMsgs(QVariantList& list)
 				ClientMessage::MsgTypes msgType = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
 				if ((msgType < ClientMessage::msgMAX) && (msgType > ClientMessage::msgINVALID))
 				{
-					if(tmp_vals.count() > 1)
+					if(tmp_vals.count() > 2)
 					{
 						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
 						{
