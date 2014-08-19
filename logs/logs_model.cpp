@@ -437,12 +437,12 @@ void LogListModel::writeStr(QString& str, bool increment_str_num)
 
 		if(increment_str_num)
 			addNumber(str, all_strs_count);
-		else
+		/*else
 		{
 			int tmp = all_strs_count - 1;//-1 чтобы на экране не было пропуска
 			addNumber(str, tmp);
 		}
-		
+		*/
 		file.write(QString("%1\n").arg(str).toUtf8());
 	
 		if((++virtual_rows_count) >= limit_virtual_rows)
@@ -798,9 +798,10 @@ void Logs_Model::addLog(QString& value)
 				+ quint64(rx.cap(4).toUInt()) * 0x03E8
 				+ rx.cap(5).toUInt();
 		}
-
+		bool need_show = true;
+		processDecodedMsg(value, value, db_msg_data, need_show);
 		//Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
-		db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
+		/*db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
 		if(value.count("\n") > max_prot_rows)
 		{
 			QStringList msg_parts = cutMsg(value);
@@ -818,7 +819,7 @@ void Logs_Model::addLog(QString& value)
 			journalModel->writeStr(str);
 		}
 		db_msg_data.offset_e = journalModel->getFile().pos();//позиция после записи сообщения
-		db_th.addJournalMsg(db_msg_data);
+		db_th.addJournalMsg(db_msg_data);*/
 
 		void_updates = 0;
 		if(!updateTimer.isActive())

@@ -64,7 +64,6 @@ public:
 	QSqlQuery query(DBS db, const QString& query);
 	QString getTableName(TABLES table);
 	void createJournalDB(const QString& name, const QString& out_path);
-	void flashJournalData();
 	bool transactionDB(DBS ind);
 	bool commitDB(DBS ind);
 private:
