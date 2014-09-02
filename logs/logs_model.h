@@ -450,8 +450,9 @@ public slots:
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в журнал
 	 *	\param value - ссылка на данные
+	 *	\param message_type - тип сообщения
 	 */
-	void addLog(QString& value);
+	void addLog(QString& value, int message_type = ClientMessage::msgDebugLogging);
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в протокол
 	 *	\param value - ссылка на данные

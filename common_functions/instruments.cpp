@@ -258,7 +258,7 @@ void instruments::makeConnectsToServer(QObject* signal_obj, QObject* slot_obj)
 	QObject::connect(signal_obj, SIGNAL(SelfTestStart(QString)),				  slot_obj, SIGNAL(testStart(QString)), Qt::DirectConnection);
 
 	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),		&LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),			&LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogs(QString, int)),			&LOGSMODEL::Instance(), SLOT(addLog(QString, int)), Qt::DirectConnection);
 }
 
 void instruments::changeModeMsg(const QString& text)

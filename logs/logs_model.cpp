@@ -782,7 +782,7 @@ void Logs_Model::strToTestFile(QString str)
 	}
 	CATCH_EXCEPTION("Logs_Model::setConsoleMode()");
 }
-void Logs_Model::addLog(QString& value)
+void Logs_Model::addLog(QString& value, int msg_type)
 {
 	try
 	{
