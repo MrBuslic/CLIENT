@@ -13,15 +13,23 @@
  */
 class ConfigDialog : public QWidget
 {
-    Q_OBJECT
+      Q_OBJECT
 
+		///Опеределение глобального идентификатора класса
+    Q_CLASSINFO("ClassID",     "{BB0139D6-F911-4498-B53D-56CD9FEFAA4D}")
+		///Опеределение глобального идентификатора интерфейса
+    Q_CLASSINFO("InterfaceID", "{8CAF5142-5A33-4278-8A8A-42E7736D24DA}")
+	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
+	Q_CLASSINFO("EventsID",    "{6F57752F-0C91-4042-9CB5-DA8B7F2BE97C}")
+	///Указание о необходимости регистрации объекта
+    Q_CLASSINFO("RegisterObject", "yes")
 public:
 	/**
 	*	\brief Конструктор класса ConfigDialog
 	*	\param options - настройки программы
 	*	\param parent - родительский графический объект
 	*/
-    ConfigDialog(ClientOptions* options, QWidget* parent = 0);
+    ConfigDialog(ClientOptions* options = 0, QWidget* parent = 0);
 	///Настройка графического интерфейса главного окна
 	confdlg_ui ui;
 	void makeConnectsToRemoteController(QObject* rem_ctrl);

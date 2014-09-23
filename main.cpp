@@ -14,6 +14,48 @@
 #include <fstream>
 #include "pages/optionspage.h"
 //#include "translator/translatorLib.h"
+#include <QtCore/QCoreApplication>
+#include "qaxfactory.h"
+#include "qtservice.h"
+#include "qtservice_p.h"
+
+
+
+#define QAXSERVICE \
+	}\
+	bool isService() const\
+	{\
+		return true;\
+
+
+class ComService : public QtService<QApplication>
+{
+public:
+  ComService(int argc, char **argv)
+	: QtService<QApplication>(argc, argv, "QCOMClient")
+    {
+        setServiceDescription("Net Baryiga");
+        setServiceFlags(NeedsStopOnShutdown);
+    }
+protected:
+    void start()
+    {
+		QAxFactory::startServer();
+    }
+	void stop()
+	{
+		QAxFactory::stopServer();
+	}
+};
+
+
+
+QAXFACTORY_BEGIN("{63FADA42-DE7E-4C45-B055-C991891EAB51}", "{6241A709-4DF7-4A2C-BA6F-0A1A36A84CAE}")
+	QAXCLASS(ConfigBariyga)
+	QAXSERVICE
+QAXFACTORY_END()
+
+
 
 class SingleAppChecker
 {
@@ -44,6 +86,62 @@ int main(int argc, char *argv[])
 {
 	try
 	{
+		
+		////////////////////////////////////////////////////////////
+		
+		namespace po = boost::program_options;
+		po::options_description desc("Options");
+
+		desc.add_options()
+			("help,h","Помощь")
+			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
+			("noremote","Запуск с подключением к локальному серверу")
+			("local,l", "Запуск без подключения к серверам")
+			("debug,d", "Запуск с сообщения для подключения отладки")
+			("service,s","Запуск как службу глобального барыги");
+
+		po::variables_map vm;
+		po::store(po::parse_command_line(argc, argv, desc), vm);
+		po::notify(vm);
+		//аки служба божественна
+	/*	if(vm.count("service"))
+		{
+				//app.quit();
+			
+			
+					CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+					QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+					QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+					QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+					
+					const char* arg = "-i";
+		            if(argc > 1 && !strcmp(argv[1], arg))
+		            {
+					//todo обработка ошибок
+			        ConfigBariyga appobject;
+					
+					
+
+			         return QAxFactory::registerActiveObject(&appobject);
+					}
+					//system("ResMan.exe -o");
+	
+				char **matrix = new char*[2]; 
+					matrix[0]= new char[256];
+					matrix[0]=argv[0];// new char *[256];
+					matrix[1]= "-e";
+					
+					
+					matrix[0] = argv[0];
+					int tmp_argc = 2;
+					
+		
+
+
+					ComService service(tmp_argc, matrix);
+					return service.exec();
+		}*/
+		
 		QApplication app(argc, argv);
 
 		QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
@@ -98,21 +196,6 @@ int main(int argc, char *argv[])
 		//Чтение и разбор списка директив из файла
 		////////////////////////////////////////////////////////////
 		QString fileName = options.get(ClientOptions::DIRECTIVES).toString();
-		////////////////////////////////////////////////////////////
-
-		namespace po = boost::program_options;
-		po::options_description desc("Options");
-
-		desc.add_options()
-			("help,h","Помощь")
-			("run,r", po::value<std::vector<std::string>>()->multitoken(),"Запуск ИОКов")
-			("noremote","Запуск с подключением к локальному серверу")
-			("local,l", "Запуск без подключения к серверам")
-			("debug,d", "Запуск с сообщения для подключения отладки");
-
-		po::variables_map vm;
-		po::store(po::parse_command_line(argc, argv, desc), vm);
-		po::notify(vm);
 
 		if(vm.count("debug"))
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
@@ -140,16 +223,25 @@ int main(int argc, char *argv[])
 			srv_op_map.insert(ServerController::SRV3, ClientOptions::THIRD_SERVER_IP);
 			srv_op_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_IP);
 			
+			
+
 			for(auto itr(srv_op_map.begin()), end(srv_op_map.end()); itr != end; ++itr)
 				ITCObject::Instance().writeServerConnectParam(QString("mkpa:mkpa@%1/").arg(options.get(itr.value()).toString()), itr.key());
 
 			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
+				
+
 
 		}
 		if(vm.count("run"))
 		{
 			LOGSMODEL::Instance().setConsoleMode(true);
+			
+
+		
+
+
 
 			QString err_str = "";
 			if(!XMLReader::Instance().openFile(fileName, err_str))
@@ -190,7 +282,12 @@ int main(int argc, char *argv[])
 			}
 			return 0;
 		}
-
+	
+		
+		//coooooooooom
+		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+		ConfigBariyga appobject;
+		QAxFactory::registerActiveObject(&appobject);
 
 		QString err_str = "";
 		bool directives_err = false;
@@ -210,7 +307,7 @@ int main(int argc, char *argv[])
 			QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &ITCObject::Instance(), SLOT(slotQueryOption(int*, QString)));
 			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 			//img.setLabelText(" Поиск сервера...");
-
+			
 			img.show();
 			/////////////////////////////////////////////////////
 			/*Запускает 3 потока:
@@ -305,6 +402,8 @@ int main(int argc, char *argv[])
 		LOGSMODEL::Instance().showError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
 	}
 	////////////////////////////////////////////////////////////
+	
+	
 	return -1;
 }
 
