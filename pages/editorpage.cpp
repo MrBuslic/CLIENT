@@ -36,7 +36,11 @@ void EditorPage::open()
 	try
 	{
 		Trace T("EditorPage::open");
-		QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
+		QStringList fileNames = QFileDialog::getOpenFileNames(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
+		
+	 for(int i=0; i<=fileNames.count()-1;i++) //тут был вася, и по вопросам обращаться к нему.
+	  {
+		QString fileName = fileNames[i];
 		if (!fileName.isEmpty())
 		{
 			op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
@@ -50,6 +54,7 @@ void EditorPage::open()
 				ui.setConnectsToEditor();
 			}
 		} 
+	  }
 	}
 	CATCH_EXCEPTION("EditorPage::open()");
 }

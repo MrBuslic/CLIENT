@@ -37,7 +37,7 @@ qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS})
 add_executable(client WIN32 ${SOURCES} ${HEADERS} ${MOC_SOURCES} ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES})
 
-set_source_files_properties(comapp1.h comapp1.cpp comapp2.h comapp2.cpp PROPERTIES GENERATED TRUE)
+set_source_files_properties(comapp1.h comapp1.cpp comapp2.h comapp2.cpp comapp3.h comapp3.cpp kpa_mch2.h kpa_mch2.cpp bto_srv.h bto_srv.cpp PROPERTIES GENERATED TRUE)
 
 add_custom_command(OUTPUT ${COMMON_PR_DIR}\\comapp1.cpp ${COMMON_PR_DIR}\\comapp1.h ${COMMON_PR_DIR}\\comapp2.cpp ${COMMON_PR_DIR}\\comapp2.h
 									 COMMAND copy ARGS ${COMMON_PR_DIR}\\ServerSide\\Build\\TLB\\comapp1.cpp 		${COMMON_PR_DIR}\\comapp1.cpp

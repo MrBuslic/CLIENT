@@ -6,7 +6,7 @@ QT += gui
 QT += scripttools
 QT += sql
 
-CONFIG += qaxcontainer
+CONFIG += qaxcontainer qaxserver
 
 win32-msvc* {
     QMAKE_CXXFLAGS += -Od /MP 
@@ -70,8 +70,12 @@ HEADERS  = 	AppServer.h \
 			xmlreader/bitStrVal.h \
 			logindialog.h \
 			logs/FilterText.hpp \
-			logs/strtk.hpp
+			logs/strtk.hpp \
+			../ServerSide/src/qtservice/qtservice.h \
+			../ServerSide/src/qtservice/qtservice_p.h \
+			
 SOURCES  = 	main.cpp \
+			AppServer.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
 			comapp3.cpp \
@@ -114,6 +118,8 @@ SOURCES  = 	main.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
 			common_widgets/rowDDTableView.cpp \
+			../ServerSide/src/qtservice/qtservice.cpp \
+			../ServerSide/src/qtservice/qtservice_win.cpp \
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4

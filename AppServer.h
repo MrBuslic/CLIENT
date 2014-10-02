@@ -9,6 +9,14 @@
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
+#include <QAXBindable>
+#include <QAxFactory>
+#include <qdialog.h>
+#include <qvariant.h>
+#include <qdebug.h>
+#include <Windows.h>
+
+//kpa_mch2Lib::MApplication ktmp1;
 
 class AppServer;
 
@@ -29,3 +37,73 @@ class AppServer : public comapp1Lib::MApplication, public boost::noncopyable
 	AppServer(){};
 	~AppServer(){};
 };
+
+
+class ClientKika : public QObject, public QAxBindable
+{
+	Q_OBJECT
+
+	Q_CLASSINFO("ClassID",     "{A7FB1877-5E5B-4FB7-895A-859830619E4B}")
+		///Опеределение глобального идентификатора интерфейса
+    Q_CLASSINFO("InterfaceID", "{A02940CE-6091-4426-847C-78EB67BD467E}")
+	///Опеределение глобального идентификатора интерфейса асинхронного взаимодействия
+	Q_CLASSINFO("EventsID",    "{1E0BB76D-C2F2-45A4-A9A8-2BF44D40E9F4}")
+
+	///Указание о необходимости регистрации объекта
+    Q_CLASSINFO("RegisterObject", "yes")
+protected:
+     void timerEvent(QTimerEvent *event)
+	 {
+		static int i = 0;
+		emit onBoardTimeStep(++i, QDateTime());
+	 }
+
+public:
+	ClientKika(QObject *parent = 0): QObject(parent)
+	{
+
+	}
+	~ClientKika() {};
+public slots:
+	//ТЕСТ ТЕСТ ТЕЕЕЕЕЕЕСТ
+		int test(int a)
+	{
+		if(a==3) 
+		{ return 0; }
+		else     
+		{  return 1;}
+	}
+	//ЗАКОНЧИЛИ
+
+
+	int operabilityTest();
+	int sendKPI(const QVariantList data);
+	int subscriberCreate(int addr, int mko);
+	int subscriberDelete(int addr, int mko);
+	int subscriberExists(int addr, int mko);
+	int simulatedAbonentSetData(int mko, int addr, int saddr, int time, const QVariantList data);
+	bool turnOnImca();
+	bool turnOffImca();
+	int currentBoardTime(QDateTime  &time);
+	int boardTimeState();
+	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data);
+	int requestSimulatedSubscribersState(QVariantList &data);
+	QString isScriptRunning();
+	int runScript(QString filename);
+	int stopScript();
+	int startSimulatedSubscriber(int addr);
+	int stopSimulatedSubscriber(int addr);
+	int setCallPars(const QVariantList pars);
+	int getCallPars(QVariantList &pars);
+	int copyReport(QString &filename);
+	int getArray(int time, int way, int aid, QVariantList &array);
+	
+	
+signals:
+	void onBoardTimeStep(int stepId, QDateTime time);
+	void onBoardTimeState(bool state);
+	void mkoExchange(QVariantList data);
+private:
+	QDialog dial;
+};
+
