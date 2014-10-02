@@ -366,7 +366,7 @@ QString DataStructure::getServerTime(bool remote_eng)
 	}
 }
 
-QVariant DataStructure::execCommand(QString str)
+/*QVariant DataStructure::execCommand(QString str)
 {
 	Trace T(QString("DataStructure::execCommand str %1").arg(str).toStdString());
 	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
@@ -380,6 +380,27 @@ QVariant DataStructure::execCommand(QString str)
 	}
 	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 	return ITCObject::Instance().readRes();
+}*/
+
+QVariant DataStructure::execCommand(QString command, QVariantList& ret_params)
+{
+setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+cur_th_mode = ExecParams::DM;
+/*
+Флаг этот я использовал для отладчика чтобы он в графике ждал окончание исполнение директивы, чтобы корректно ждало тут, надо блочить исполнение в графике всех кнопок и редактора
+*/
+unblock_gui = true;//обязательно
+writeExecStr(command);
+a_th.addMode(AutoExecThread::NORMAL);
+
+while(unblock_gui)
+{
+Sleep(20);
+QApplication::processEvents();
+}
+setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+ret_params = getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();//сам не сразу нашел :) потом в функции увидел что в отладчик возвращаю параметры так
+return serverResult;
 }
 
 QString DataStructure::getTime(bool shorten)

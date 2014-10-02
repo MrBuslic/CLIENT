@@ -74,6 +74,7 @@ HEADERS  = 	AppServer.h \
 			../ServerSide/src/qtservice/qtservice_p.h \
 			
 SOURCES  = 	main.cpp \
+			AppServer.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
 			comapp3.cpp \

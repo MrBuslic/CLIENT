@@ -16,6 +16,7 @@
 #include <qdebug.h>
 #include <Windows.h>
 
+//kpa_mch2Lib::MApplication ktmp1;
 
 class AppServer;
 
@@ -37,7 +38,8 @@ class AppServer : public comapp1Lib::MApplication, public boost::noncopyable
 	~AppServer(){};
 };
 
-class ConfigBariyga : public QObject, public QAxBindable
+
+class ClientKika : public QObject, public QAxBindable
 {
 	Q_OBJECT
 
@@ -57,12 +59,13 @@ protected:
 	 }
 
 public:
-	ConfigBariyga(QObject *parent = 0): QObject(parent)
+	ClientKika(QObject *parent = 0): QObject(parent)
 	{
 
 	}
-	~ConfigBariyga() {};
+	~ClientKika() {};
 public slots:
+	//ТЕСТ ТЕСТ ТЕЕЕЕЕЕЕСТ
 		int test(int a)
 	{
 		if(a==3) 
@@ -70,99 +73,32 @@ public slots:
 		else     
 		{  return 1;}
 	}
+	//ЗАКОНЧИЛИ
+
+
+	int operabilityTest();
+	int sendKPI(const QVariantList data);
+	int subscriberCreate(int addr, int mko);
+	int subscriberDelete(int addr, int mko);
+	int subscriberExists(int addr, int mko);
+	int simulatedAbonentSetData(int mko, int addr, int saddr, int time, const QVariantList data);
+	bool turnOnImca();
+	bool turnOffImca();
+	int currentBoardTime(QDateTime  &time);
+	int boardTimeState();
+	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data);
+	int requestSimulatedSubscribersState(QVariantList &data);
+	QString isScriptRunning();
+	int runScript(QString filename);
+	int stopScript();
+	int startSimulatedSubscriber(int addr);
+	int stopSimulatedSubscriber(int addr);
+	int setCallPars(const QVariantList pars);
+	int getCallPars(QVariantList &pars);
+	int copyReport(QString &filename);
+	int getArray(int time, int way, int aid, QVariantList &array);
 	
 	
-	int operabilityTest()
-	{
-	return 0;
-	}
-
-
-	int sendKPI(const QVariantList data)
-	{
-		OutputDebugStringA("blabla\n");
-		for (int i = 0; i < data.size(); ++i)
-		{
-			qDebug() << data[i].toUInt();
-		}
-		
-		return 77;
-	}
-
-	//этого надо создать...
-	int subscriberCreate(int addr, int mko)
-	{
-		
-	
-		comapp1Lib::MApplication tmp;
-			if(tmp.PODKLYUCHIT_IMIT_AB(mko, addr)) //та-дам! теперь вы - Демиург!
-			 {
-				 return 0;
-			 }
-			else
-			{
-				return -1; //а может и нет...
-			}
-		
-
-	}
-
-
-	//этого надо убрать...
-	int subscriberDelete(int addr, int mko) 
-	{
-		
-			comapp1Lib::MApplication tmp;
-			if(tmp.OTKLYUCHIT_IMIT_AB(mko, addr)) //с легким хлопком его не станет.
-			 {
-				 return 0;
-			 }
-			else
-			{
-				return -1; //хотя нет, он еще дергается...
-			}
-		
-	
-			//другие два варианта развития событий - вдруг пациент попался буйный и хитрый...
-
-	}
-
-
-	//шерше, как говорится, абонента. уверен у ребят есть способ, найти это несчастное существо
-	int subscriberExists(int addr, int mko)
-	{
-	 return 0;
-	}
-
-
-	//с этой функцией стоит подождать, ибо олег должен внести параметр ВРЕМЕНИ в данные абонента
-	int simulatedAbonentSetData(int mko, int addr, int saddr, int time, const QVariantList data)
-	{ 
-		return 0;
-	}
-	
-	
-	bool turnOnImca(){ return 0;}
-	bool turnOffImca(){ return 0;}
-	int currentBoardTime(QDateTime  &time)
-	{ 
-		time.setTime(QDateTime::currentDateTime().time());
-		return 404;
-	}
-	int boardTimeState()
-	{ return 1; }
-	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data){ return 0;}
-	int requestSimulatedSubscribersState(QVariantList &data){ return 0;}
-	QString isScriptRunning(){ return 0;}
-	int runScript(QString filename){ return 0;}
-	int stopScript(){ return 0;}
-	int stopSimulatedSubscriber(int addr){ return 0;}
-	int setCallPars(const QVariantList pars){ return 0;}
-	int getCallPars(QVariantList &pars){ return 0;}
-	int copyReport(const QString filename){ return 0;}
-	int getArray(int time, int way, int aid, QVariantList &array){ return 0;}
-	
-	int startSimulatedSubscriber(int addr) {return 0;}
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -170,3 +106,4 @@ signals:
 private:
 	QDialog dial;
 };
+

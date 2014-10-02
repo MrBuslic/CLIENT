@@ -51,11 +51,24 @@ protected:
 
 
 QAXFACTORY_BEGIN("{63FADA42-DE7E-4C45-B055-C991891EAB51}", "{6241A709-4DF7-4A2C-BA6F-0A1A36A84CAE}")
-	QAXCLASS(ConfigBariyga)
+	QAXCLASS(ClientKika)
 	QAXSERVICE
 QAXFACTORY_END()
 
+class KIKA_thr : public QThread
+{
+public:
+	KIKA_thr() {}
+	void run()
+	{
+		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+		int kika_argc = 1;
+		char * kika_argv = "-e";
+		ComService service(kika_argc, &kika_argv);
+		service.exec();
+	}
 
+};
 
 class SingleAppChecker
 {
@@ -84,6 +97,7 @@ private :
 
 int main(int argc, char *argv[])
 {
+	KIKA_thr kika_thr;
 	try
 	{
 		
@@ -98,11 +112,12 @@ int main(int argc, char *argv[])
 			("noremote","Запуск с подключением к локальному серверу")
 			("local,l", "Запуск без подключения к серверам")
 			("debug,d", "Запуск с сообщения для подключения отладки")
-			("service,s","Запуск как службу глобального барыги");
+			("service,s","Регистрация com объекта");
 
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc, argv, desc), vm);
 		po::notify(vm);
+
 		//аки служба божественна
 	/*	if(vm.count("service"))
 		{
@@ -285,9 +300,13 @@ int main(int argc, char *argv[])
 	
 		
 		//coooooooooom
-		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-		ConfigBariyga appobject;
-		QAxFactory::registerActiveObject(&appobject);
+		
+		if(vm.count("service"))
+		{
+			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+			ClientKika appobject;
+			QAxFactory::registerActiveObject(&appobject);
+		}
 
 		QString err_str = "";
 		bool directives_err = false;
@@ -378,6 +397,16 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		img.close();
 		
+		if (!vm.count("service"))
+		{
+			//kika_thr.start();
+			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+			int kika_argc = 1;
+			char * kika_argv = "-e";
+			ComService service(kika_argc, &kika_argv);
+			service.exec();
+		}
+
 		int ret_exe =  app.exec();
 		QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения

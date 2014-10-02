@@ -492,7 +492,7 @@ private:
 	QVariantList all_modules;
 	QVariantList reconfig_modules;
 public slots:
-	QVariant execCommand(QString str);
+	QVariant execCommand(QString str, QVariantList& ret_params);
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
 	 *
