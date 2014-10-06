@@ -41,7 +41,8 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									user_wait_time(50),
 									user_ready(false),
 									time_ready(false),
-									property_ready(false)
+									property_ready(false),
+									bkupi_on(false)
 {}
 
 

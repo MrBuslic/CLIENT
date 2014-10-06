@@ -1,6 +1,6 @@
 #include "MKPA_state.h"
 #include "logs/logs_model.h"
-
+#include "additional_thread/itc_object.h"
 void MKPA_state::defaultData()
 {
 	try
@@ -45,6 +45,8 @@ void MKPA_state::addDevice(QStandardItem *parent, QStringList keys_list, QString
 		QStandardItem* tmp_item = findChild(parent,tmp_str);
 		int rows = parent->rowCount();
 		T << "children" << rows << std::endl;
+		if (status.contains("БКУПИ"))
+			ITCObject::Instance().set_bkupi_on(state_code.contains("ВКЛЮЧЕНО"));
 		if((keys_list.count() == 0) && (tmp_item != NULL))
 		{
 			parent->child(tmp_item->row(), 1)->setText(status);

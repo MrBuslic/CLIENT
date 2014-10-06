@@ -446,6 +446,14 @@ public:
 	void evalFile(QString fileName);
 	void urgentEval(QString exec_str);
 	QString getTime(bool shorten = false);
+	void set_bkupi_on(bool _bkupi_on)
+	{
+		bkupi_on = _bkupi_on;
+	}
+	bool get_bkupi_on()
+	{
+		return bkupi_on;
+	}
 private:
 	bool property_ready;
 	bool time_ready;
@@ -491,6 +499,7 @@ private:
 	///Общий список устройств
 	QVariantList all_modules;
 	QVariantList reconfig_modules;
+	bool bkupi_on;
 public slots:
 	QVariant execCommand(QString str, QVariantList& ret_params);
 	 /**
