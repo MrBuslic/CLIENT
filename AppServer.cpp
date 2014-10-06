@@ -19,11 +19,18 @@ int ClientKika::operabilityTest()
 	//ЭТО ВСЕ ДЛЯ ТЕБЯЯЯЯЯЯЯЯЯЯЯЯЯЯ!!!!!!!!!!
 int ClientKika::sendKPI(const QVariantList data)
 	{ //для тебяяя моря и океаны
-	/*	if(ktmp1.PEREDAT_MASSIV_KPI(data)) //для тебя QVariant тот самый...
-			return 0;
-		else
-			return 2;*/
-		return 0;
+		int res = 0;
+		QVariantList tmp_data = data;
+		if (data.isEmpty())
+			return 2;
+		if (ITCObject::Instance().execCommand(QString("КОНТРОЛЬ_КПИ2(\"КС\", %2)").arg(data.front().toUInt()), QVariantList()) != 0)
+			return 2;
+		tmp_data.pop_front();
+		for (int i =0; i < tmp_data.count(); i++)
+			if (ITCObject::Instance().execCommand(QString("КОНТРОЛЬ_КПИ2(\"ИС\", %2)").arg(tmp_data[i].toUInt()), QVariantList()) != 0)
+				return 2;
+
+		return res;
 	}
 
 
