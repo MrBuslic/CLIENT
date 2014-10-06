@@ -5,7 +5,8 @@
 #include "comapp3.h"
 #include "bto_srv.h"
 #include "common.h"
-#include "kpa_mch2.h"
+#include "qdatetime.h"
+#include "qmutex.h"
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
@@ -15,6 +16,7 @@
 #include <qvariant.h>
 #include <qdebug.h>
 #include <Windows.h>
+
 
 //kpa_mch2Lib::MApplication ktmp1;
 
@@ -52,18 +54,14 @@ class ClientKika : public QObject, public QAxBindable
 	///Указание о необходимости регистрации объекта
     Q_CLASSINFO("RegisterObject", "yes")
 protected:
-     void timerEvent(QTimerEvent *event)
-	 {
-		static int i = 0;
-		emit onBoardTimeStep(++i, QDateTime());
-	 }
+
 
 public:
-	ClientKika(QObject *parent = 0): QObject(parent)
-	{
-
-	}
+	//клац клац клац
+	ClientKika(QObject *parent = 0);
+	//ЦКДЫЖЬ!
 	~ClientKika() {};
+
 public slots:
 	//ТЕСТ ТЕСТ ТЕЕЕЕЕЕЕСТ
 		int test(int a)
@@ -74,8 +72,6 @@ public slots:
 		{  return 1;}
 	}
 	//ЗАКОНЧИЛИ
-
-
 	int operabilityTest();
 	int sendKPI(const QVariantList data);
 	int subscriberCreate(int addr, int mko);
@@ -97,13 +93,15 @@ public slots:
 	int getCallPars(QVariantList &pars);
 	int copyReport(QString &filename);
 	int getArray(int time, int way, int aid, QVariantList &array);
-	
+	void UpdCurrentTime(int a, QDateTime &time);
 	
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
 	void mkoExchange(QVariantList data);
+
 private:
-	QDialog dial;
+	QMutex mutex;
+	QDateTime cur_utc;
 };
 

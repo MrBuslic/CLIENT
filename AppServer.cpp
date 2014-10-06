@@ -1,5 +1,11 @@
 #include "AppServer.h"
 #include "additional_thread/itc_object.h"
+#include "additional_thread\itc_object.h"
+
+	ClientKika::ClientKika(QObject *parent): QObject(parent)
+	{
+   	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), this, SIGNAL(onBoardTimeStep(int, QDateTime)));
+	}
 
 
 //ОНО живое?!
@@ -115,14 +121,10 @@ bool ClientKika::turnOffImca()
 
 int ClientKika::currentBoardTime(QDateTime  &time)
 	{ 
-		//тут, значит, берем и спрашиваем, как пройти в библиотеку!
-		//хлорным платочком не дышать!
-		//updateTime функция вызывает при каждом сигнале полученном от монитора
-		//там я формирую строку которую выводи клиент ан панельки справа
-		//если надо заведи переменную и напиши функцию по которой будешь получать это время
-		//в файле status_group.h есть класс BVPanel
-		//
-		return 404;
+		mutex.lock();
+		time = cur_utc;
+		mutex.unlock();
+		return 0;
 	}
 int  ClientKika::boardTimeState()
 	{ return 1; }
@@ -199,17 +201,27 @@ int ClientKika::getCallPars(QVariantList &pars)
 	}
 
 int ClientKika::copyReport(QString &filename)
-{	QVariantList params;
+{	
+	try
+	{
 	filename  = LOGSMODEL::Instance().getLogFileName();
-	
-	//тут, судя по всему, нужно узнать имя файла журнала
-	// вот такая LOGSMODEL::Instance().getLogFileName()
-	//хреновина в помощь
- 	return 0;
+	return 0;
+	}
+	catch(std::exception exp) 
+	{
+		return 1;
+	}
 }
 
 
 int ClientKika::getArray(int time, int way, int aid, QVariantList &array)
 { 
 	return 0;
+}
+
+void ClientKika::UpdCurrentTime(int a, QDateTime &time)
+{
+	ClientKika::mutex.lock();
+	ClientKika::cur_utc = time;
+	ClientKika::mutex.unlock();
 }
