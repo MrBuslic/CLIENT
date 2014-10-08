@@ -1520,6 +1520,21 @@ void Evaluator::readIndicators()
 	CATCH_EXCEPTION("Evaluator::readIndicators()");
 }
 
+QString Evaluator::getIndicatorHead(QString _name)
+{
+	try
+	{
+		Trace T("Evaluator::getIndicatorHead");
+		QMap<QString, QString>::iterator itr = indicators.find(_name);
+		if (itr == indicators.end())
+			return "";
+		else
+			return itr.value();
+	}
+	CATCH_EXCEPTION("Evaluator::getIndicatorHead()");
+
+}
+
 const QMap<QString, int> Evaluator::getTimeMap()
 {
 	Trace T("Evaluator::getTimeMap");

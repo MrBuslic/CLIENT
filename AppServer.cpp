@@ -2,10 +2,11 @@
 #include "additional_thread/itc_object.h"
 #include "additional_thread\itc_object.h"
 
-ClientKika::ClientKika(QObject *parent): QObject(parent), script_running(-1), bv_counter_on(false), bv_signal(true), mko_signal(true)
+ClientKika::ClientKika(QObject *parent): QObject(parent), script_running(-1), bv_counter_on(false), bv_signal(true), mko_signal(true), mko_lines()
 {
    	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), this, SLOT(onBoardTimeStep_slot(int, QDateTime)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVState(int)), this, SLOT(onBoardTimeState_slot(int)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(mkoExchange_slot(QVariantList)));
 	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
 }
 
@@ -85,6 +86,7 @@ int ClientKika::simulatedAbonentSetData(int mko, int addr, int saddr, int time, 
 		return 2;
 	if ( data.isEmpty() || (data.count() > 32))
 		return 3;
+	mko_lines[addr] = mko;
 	QString tmp_data_str = "[";
 	for (int i = 0; i<data.count(); i++)
 		tmp_data_str += QString("%1,").arg(data.at(i).toInt());
@@ -158,7 +160,8 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_АБ_НЕП(%1, %2, %3);").arg(addr).arg(saddr).arg(wordnum), params).toInt() != 0)
 			return 1;
 	}
-	///вернуть ос и данные
+	rw = ITCObject::Instance().getProperty("ОС").toInt();
+	data = ITCObject::Instance().getProperty("МКО_БУФЕР").toList();
 	return 0;
 
 }
@@ -167,8 +170,7 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 int ClientKika::requestSimulatedSubscribersState(QVariantList &data)
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
-	//есть такая маза, как AB_FULL_MAP ab_imitators.
-	//перевести её в вариантлист и выдать строем.
+	data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
 	return 0;
 }
 	
@@ -224,7 +226,7 @@ int ClientKika::startSimulatedSubscriber(int addr)
 {
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск имитации\" по запросу СПО КИ142");
 	QVariantList params;
-	if(ITCObject::Instance().execCommand(QString("ЗАПУСТИТЬ_ИМИТ_АБ(%1, %2);").arg(/*mko*/1).arg(addr), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("ЗАПУСТИТЬ_ИМИТ_АБ(%1, %2);").arg(mko_lines[addr]).arg(addr), params).toInt() != 0)
 		return 1;
 	else
 		return 0;
@@ -234,7 +236,7 @@ int ClientKika::stopSimulatedSubscriber(int addr)
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Останов имитации\" по запросу СПО КИ142");
 	QVariantList params;
-	if(ITCObject::Instance().execCommand(QString("ОЧИСТИТЬ_ИМИТ_АБ(%1, %2);").arg(/*mko*/1).arg(addr), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("ОЧИСТИТЬ_ИМИТ_АБ(%1, %2);").arg(mko_lines[addr]).arg(addr), params).toInt() != 0)
 		return 1;
 	else
 		return 0;
@@ -275,9 +277,23 @@ int ClientKika::copyReport(QString &filename)
 }
 
 
-int ClientKika::getArray(int time, int way, int aid, QVariantList &array)
+int ClientKika::getArray(int time, int way, int aid, QVariantList &_array)
 { 
+	QVariantList params;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос массива\" по запросу СПО КИ142");
+	QString bv_string = QTime::fromString("00:00:00", "hh:mm:ss").addSecs(4*time).toString("hh:mm:ss");
+	if (way == 0)
+	{
+		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_МАССИВА_МКО_СД (\"%1\", \"M%2\", \"ЗНАЧ\");").arg(bv_string).arg(aid), params).toInt() != 0)
+			return 1;
+		_array = params.at(2).toList();
+	}
+	if (way == 1)
+	{
+		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_МАССИВА_УФК_СД (\"%1\", \"M%2\", \"ЗНАЧ\");").arg(bv_string).arg(aid), params).toInt() != 0)
+			return 1;
+		_array = params.at(2).toList();
+	}
 	return 0;
 }
 
@@ -304,5 +320,23 @@ void ClientKika::onBoardTimeState_slot(int _state)
 void ClientKika::mkoExchange_slot(QVariantList _data)
 {
 	if (mko_signal)
-		emit mkoExchange(_data);
+	{
+		QVariantList tmp_data;
+		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
+		{
+			QVariantList tmp_exchange;
+			QVariantList& tmp = itr->toList();
+			tmp_exchange << tmp.at(6);//timestamp
+			tmp_exchange << tmp.at(7);//mko
+			tmp_exchange << tmp.at(8);//line
+			tmp_exchange << tmp.at(1);//direction
+			tmp_exchange << tmp.at(6);//mko
+			tmp_exchange << tmp.at(9);//cwd
+			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
+			tmp_exchange << tmp.at(5);//data
+			tmp_exchange << tmp.at(11);//errors
+			tmp_data << QVariant(tmp_exchange);
+		}
+		emit mkoExchange(tmp_data);
+	}
 }

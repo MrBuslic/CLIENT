@@ -317,6 +317,7 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
+	QString getIndicatorHead(QString _name);
 	QSettings* getSettings();
 		/**
 	*	\brief Функция исполнение директив исполняемых сервером

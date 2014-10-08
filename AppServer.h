@@ -109,5 +109,6 @@ private:
 	bool bv_counter_on;
 	bool bv_signal;
 	bool mko_signal;
+	QMap<int, int> mko_lines;
 };
 

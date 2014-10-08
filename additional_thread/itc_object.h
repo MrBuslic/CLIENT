@@ -427,6 +427,7 @@ public:
 	void setGuiFlag(bool unblockGui);
 	void setPropertyFlag(bool properyReady);
 	bool getPropertyFlag();
+	QVariant getProperty(QString _name);
 	void setTimeFlag(bool timeReady);
 	bool getTimeFlag();
 	/**
@@ -631,6 +632,7 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
+	void logsFromMonitor(QVariantList message_list);
 };
 
 

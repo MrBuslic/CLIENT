@@ -419,6 +419,39 @@ QString DataStructure::getTime(bool shorten)
 	return ret_str;
 }
 
+QVariant DataStructure::getProperty(QString _name)
+{
+	Trace T(QString("DataStructure::getProperty name %1").arg(_name).toStdString());
+	AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+	QString head = aet.getEvaluator()->getIndicatorHead(_name);
+	if (head == "")
+		return QVariant();
+	if(aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool())
+	{
+		T << "remote property call" << std::endl;
+		
+		ITCObject::Instance().setPropertyFlag(true);
+		aet.setParam(AutoExecThread::LAST_IND_NAME, head);
+		aet.addMode(AutoExecThread::PROPERTY);
+		T << "start wait property call" << std::endl;
+		while(ITCObject::Instance().getPropertyFlag())
+		{
+			Sleep(20);
+			QApplication::processEvents();
+		}
+		T << "finish wait property call" << std::endl;
+		return ITCObject::Instance().readRes();
+	}
+	else
+	{
+		T << "direct property call" << std::endl;
+		int srv_num = 0;
+		QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, head, srv_num, true);
+		T << "finish direct property call" << std::endl;
+		return obj ? obj->property(head.toLocal8Bit()) : QVariant();
+	}
+}
+
 void slotObject::askReconnect(QString msg, int& code)
 {
 	Trace T(QString("slotObject::askReconnect msg %1 code %2").arg(msg).arg(code).toStdString());
