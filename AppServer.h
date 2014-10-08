@@ -58,13 +58,11 @@ protected:
 
 
 public:
-	//клац клац клац
 	ClientKika(QObject *parent = 0);
-	//ЦКДЫЖЬ!
 	~ClientKika() {};
 
 public slots:
-	//ТЕСТ ТЕСТ ТЕЕЕЕЕЕЕСТ
+	//ТЕСТ
 		int test(int a)
 	{
 		if(a==3) 
@@ -72,7 +70,6 @@ public slots:
 		else     
 		{  return 1;}
 	}
-	//ЗАКОНЧИЛИ
 	int operabilityTest();
 	int sendKPI(const QVariantList data);
 	int subscriberCreate(int addr, int mko);
@@ -94,8 +91,11 @@ public slots:
 	int getCallPars(QVariantList &pars);
 	int copyReport(QString &filename);
 	int getArray(int time, int way, int aid, QVariantList &array);
-	void UpdCurrentTime(int a, QDateTime &time);
-	
+	void script_finished();
+
+	void onBoardTimeStep_slot(int stepId, QDateTime time);
+	void onBoardTimeState_slot(int state);
+	void mkoExchange_slot(QVariantList data);
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -104,5 +104,10 @@ signals:
 private:
 	QMutex mutex;
 	QDateTime cur_utc;
+	int script_running;
+	QString script_filename;
+	bool bv_counter_on;
+	bool bv_signal;
+	bool mko_signal;
 };
 
