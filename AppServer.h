@@ -89,7 +89,7 @@ public slots:
 	int stopSimulatedSubscriber(int addr);
 	int setCallPars(const QVariantList pars);
 	int getCallPars(QVariantList &pars);
-	int copyReport(QString &filename);
+	int copyReport(const QString filename);
 	int getArray(int time, int way, int aid, QVariantList &array);
 	void script_finished();
 
