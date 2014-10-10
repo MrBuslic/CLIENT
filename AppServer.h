@@ -78,10 +78,10 @@ public slots:
 	int simulatedAbonentSetData(int mko, int addr, int saddr, int time, const QVariantList data);
 	bool turnOnImca();
 	bool turnOffImca();
-	int currentBoardTime(QDateTime  &time);
+	int currentBoardTime(int &stepId, QDateTime  &time);
 	int boardTimeState();
 	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data);
-	int requestSimulatedSubscribersState(QVariantList &data);
+	int requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_s);
 	QString isScriptRunning();
 	int runScript(QString filename);
 	int stopScript();

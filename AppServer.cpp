@@ -128,7 +128,7 @@ bool ClientKika::turnOffImca()
 }
 
 
-int ClientKika::currentBoardTime(QDateTime  &time)
+int ClientKika::currentBoardTime(int &step_Id, QDateTime  &time)
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос бортового времени\" по запросу СПО КИ142");
 	mutex.lock();
@@ -168,12 +168,18 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 }
 	
 	
-int ClientKika::requestSimulatedSubscribersState(QVariantList &data)
+int ClientKika::requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_s)
 { 
-	data.clear();
+	data_a.clear();
+	data_s.clear();
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
 	ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
-	data = ab_data;
+	for(QVariantList::iterator itr = ab_data.begin(); itr != ab_data.end(); ++itr)
+	{
+		data_a << itr->toList().at(0);
+		data_s << itr->toList().at(1);
+	}
+	
 	return 0;
 }
 	
@@ -306,6 +312,12 @@ int ClientKika::getArray(int time, int way, int aid, QVariantList &_array)
 	if (way == 1)
 	{
 		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_МАССИВА_УФК_СД (\"%1\", \"M%2\", \"ЗНАЧ\");").arg(bv_string).arg(aid), params).toInt() != 0)
+			return 1;
+		_array = params.at(2).toList();
+	}
+	if (way == 2)
+	{
+		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_МАССИВА_ВЧ_СД (\"%1\", \"M%2\", \"ЗНАЧ\");").arg(bv_string).arg(aid), params).toInt() != 0)
 			return 1;
 		_array = params.at(2).toList();
 	}
