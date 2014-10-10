@@ -154,6 +154,8 @@ void AutoPage::finishComExec(bool stopped)
 {
 	try
 	{
+		if (ITCObject::Instance().get_ki142_process())
+			return;
 		Trace T("AutoPage::finishComExec");
 		ui.returnToPreviousEP();
 

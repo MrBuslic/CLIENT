@@ -7,7 +7,6 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), script_running(-1), bv
    	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), this, SLOT(onBoardTimeStep_slot(int, QDateTime)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVState(int)), this, SLOT(onBoardTimeState_slot(int)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(mkoExchange_slot(QVariantList)));
-	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
 }
 
 
@@ -147,7 +146,7 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных от абонента\" по запросу СПО КИ142");
 	QVariantList params;
-	if(ITCObject::Instance().execCommand(QString("УСТАНОВИТЬ_ОБМЕН_МКО();"), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("УСТАНОВИТЬ_ОБМЕН_МКО(%1);").arg(mko), params).toInt() != 0)
 		return 1;
 
 	if (ITCObject::Instance().get_bkupi_on())
@@ -160,8 +159,10 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 		if(ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_АБ_НЕП(%1, %2, %3);").arg(addr).arg(saddr).arg(wordnum), params).toInt() != 0)
 			return 1;
 	}
-	rw = ITCObject::Instance().getProperty("ОС").toInt();
-	data = ITCObject::Instance().getProperty("МКО_БУФЕР").toList();
+	mko_os = ITCObject::Instance().getProperty("ОС").toInt();
+	rw = mko_os;
+	mko_data = ITCObject::Instance().getProperty("МКО_БУФЕР").toList();
+	data = mko_data;
 	return 0;
 
 }
@@ -169,8 +170,10 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 	
 int ClientKika::requestSimulatedSubscribersState(QVariantList &data)
 { 
+	data.clear();
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
-	data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
+	ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
+	data = ab_data;
 	return 0;
 }
 	
@@ -188,9 +191,16 @@ QString ClientKika::isScriptRunning()
 
 int ClientKika::runScript(QString fileName)
 { 
+	if (script_running == -1)
+	{
+		QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
+	}
+
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск циклограммы\" по запросу СПО КИ142");
 	if (script_running == 1)
 		return 1;
+	ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
+	ITCObject::Instance().set_ki142_process(true);
 	script_filename = fileName;
 	QString f_name = (fileName.contains(":")) ? fileName : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fileName); 
 	QStringList err_list = instruments::checkFile(f_name);
@@ -219,6 +229,7 @@ int ClientKika::stopScript()
 	if (script_running != 1)
 		return 0;
 	ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
+	ITCObject::Instance().set_ki142_process(false);
 	return 0;
 }
 
@@ -300,7 +311,10 @@ int ClientKika::getArray(int time, int way, int aid, QVariantList &_array)
 void ClientKika::script_finished()
 {
 	if (script_running == 1)
+	{
 		script_running = 0;
+		ITCObject::Instance().set_ki142_process(false);
+	}
 }
 
 void ClientKika::onBoardTimeStep_slot(int stepId, QDateTime _time)

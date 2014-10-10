@@ -42,7 +42,8 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									user_ready(false),
 									time_ready(false),
 									property_ready(false),
-									bkupi_on(false)
+									bkupi_on(false),
+									ki142_process(false)
 {}
 
 
@@ -426,30 +427,19 @@ QVariant DataStructure::getProperty(QString _name)
 	QString head = aet.getEvaluator()->getIndicatorHead(_name);
 	if (head == "")
 		return QVariant();
-	if(aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool())
-	{
-		T << "remote property call" << std::endl;
+	T << "remote property call" << std::endl;
 		
-		ITCObject::Instance().setPropertyFlag(true);
-		aet.setParam(AutoExecThread::LAST_IND_NAME, head);
-		aet.addMode(AutoExecThread::PROPERTY);
-		T << "start wait property call" << std::endl;
-		while(ITCObject::Instance().getPropertyFlag())
-		{
-			Sleep(20);
-			QApplication::processEvents();
-		}
-		T << "finish wait property call" << std::endl;
-		return ITCObject::Instance().readRes();
-	}
-	else
+	ITCObject::Instance().setPropertyFlag(true);
+	aet.setParam(AutoExecThread::LAST_IND_NAME, head);
+	aet.addMode(AutoExecThread::PROPERTY);
+	T << "start wait property call" << std::endl;
+	while(ITCObject::Instance().getPropertyFlag())
 	{
-		T << "direct property call" << std::endl;
-		int srv_num = 0;
-		QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, head, srv_num, true);
-		T << "finish direct property call" << std::endl;
-		return obj ? obj->property(head.toLocal8Bit()) : QVariant();
+		Sleep(20);
+		QApplication::processEvents();
 	}
+	T << "finish wait property call" << std::endl;
+	return ITCObject::Instance().readRes();
 }
 
 void slotObject::askReconnect(QString msg, int& code)

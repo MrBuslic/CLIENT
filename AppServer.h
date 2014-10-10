@@ -110,5 +110,8 @@ private:
 	bool bv_signal;
 	bool mko_signal;
 	QMap<int, int> mko_lines;
+	int mko_os;
+	QVariantList mko_data;
+	QVariantList ab_data;
 };
 

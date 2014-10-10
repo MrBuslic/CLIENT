@@ -455,7 +455,16 @@ public:
 	{
 		return bkupi_on;
 	}
+	void set_ki142_process(bool _flag)
+	{
+		ki142_process = _flag;
+	}
+	bool get_ki142_process()
+	{
+		return ki142_process;
+	}
 private:
+	bool ki142_process;
 	bool property_ready;
 	bool time_ready;
 	QMap<int, QString> srv_ip_map;
@@ -633,6 +642,7 @@ signals:
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
 	void logsFromMonitor(QVariantList message_list);
+	void updateBVState(int _state);
 };
 
 
