@@ -273,13 +273,18 @@ int ClientKika::getCallPars(QVariantList &pars)
 	return 0;
 }
 
-int ClientKika::copyReport(QString &filename)
+int ClientKika::copyReport(const QString filename)
 {	
+	ClientOptions* op;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
 	try
 	{
-		filename  = LOGSMODEL::Instance().getLogFileName();
-		return 0;
+		QString tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
+		
+		/*filename*/ tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
+		
+		if(QFile::copy(tmpname,filename))
+			return 0;
 	}
 	catch(std::exception &exp) 
 	{
