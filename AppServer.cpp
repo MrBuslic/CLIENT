@@ -2,7 +2,14 @@
 #include "additional_thread/itc_object.h"
 #include "additional_thread\itc_object.h"
 
-ClientKika::ClientKika(QObject *parent): QObject(parent), script_running(-1), bv_counter_on(false), bv_signal(true), mko_signal(true), mko_lines()
+QDateTime ClientKika::cur_utc = QDateTime();
+int ClientKika::script_running = -1;
+QString ClientKika::script_filename = "";
+bool ClientKika::bv_counter_on = false;
+bool ClientKika::bv_signal = true;
+bool ClientKika::mko_signal = true;
+
+ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 {
    	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), this, SLOT(onBoardTimeStep_slot(int, QDateTime)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVState(int)), this, SLOT(onBoardTimeState_slot(int)));
@@ -116,6 +123,7 @@ bool ClientKika::turnOnImca()
 bool ClientKika::turnOffImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Выключить ИМЦА\" по запросу СПО КИ142");
+
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
@@ -172,8 +180,12 @@ int ClientKika::requestSimulatedSubscribersState(QVariantList &data)
 { 
 	data.clear();
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
-	ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
-	data = ab_data;
+	//ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
+	//data = ab_data;
+	QVariantList list;
+	list.append(1);
+	list.append(2);
+	data.append((QVariant)list);
 	return 0;
 }
 	
@@ -229,7 +241,6 @@ int ClientKika::stopScript()
 	if (script_running != 1)
 		return 0;
 	ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
-	ITCObject::Instance().set_ki142_process(false);
 	return 0;
 }
 
@@ -325,6 +336,7 @@ void ClientKika::script_finished()
 void ClientKika::onBoardTimeStep_slot(int stepId, QDateTime _time)
 {
 	cur_utc = _time;
+	qDebug() << _time.time();
 	if (bv_signal)
 		emit onBoardTimeStep(stepId, _time);
 }
