@@ -103,12 +103,12 @@ signals:
 
 private:
 	QMutex mutex;
-	QDateTime cur_utc;
-	int script_running;
-	QString script_filename;
-	bool bv_counter_on;
-	bool bv_signal;
-	bool mko_signal;
+	static QDateTime cur_utc;
+	static int script_running;
+	static QString script_filename;
+	static bool bv_counter_on;
+	static bool bv_signal;
+	static bool mko_signal;
 	QMap<int, int> mko_lines;
 	int mko_os;
 	QVariantList mko_data;
