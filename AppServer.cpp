@@ -3,6 +3,7 @@
 #include "additional_thread\itc_object.h"
 
 QDateTime ClientKika::cur_utc = QDateTime();
+int ClientKika::bv_ind = 0;
 int ClientKika::script_running = -1;
 QString ClientKika::script_filename = "";
 bool ClientKika::bv_counter_on = false;
@@ -141,6 +142,7 @@ int ClientKika::currentBoardTime(int &step_Id, QDateTime  &time)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос бортового времени\" по запросу СПО КИ142");
 	mutex.lock();
 	time = cur_utc;
+	step_Id = bv_ind;
 	mutex.unlock();
 	return 0;
 }
@@ -286,7 +288,7 @@ int ClientKika::getCallPars(QVariantList &pars)
 	return 0;
 }
 
-int ClientKika::copyReport(const QString filename)
+int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt)
 {	
 	ClientOptions* op;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
@@ -344,6 +346,7 @@ void ClientKika::script_finished()
 void ClientKika::onBoardTimeStep_slot(int stepId, QDateTime _time)
 {
 	cur_utc = _time;
+	bv_ind = stepId;
 	qDebug() << _time.time();
 	if (bv_signal)
 		emit onBoardTimeStep(stepId, _time);

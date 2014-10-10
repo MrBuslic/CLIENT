@@ -89,7 +89,7 @@ public slots:
 	int stopSimulatedSubscriber(int addr);
 	int setCallPars(const QVariantList pars);
 	int getCallPars(QVariantList &pars);
-	int copyReport(const QString filename);
+	int copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt);
 	int getArray(int time, int way, int aid, QVariantList &array);
 	void script_finished();
 
@@ -104,6 +104,7 @@ signals:
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;
+	static int bv_ind;
 	static int script_running;
 	static QString script_filename;
 	static bool bv_counter_on;
