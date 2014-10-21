@@ -241,6 +241,7 @@ int ClientKika::stopScript()
 	if (script_running != 1)
 		return 0;
 	ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
+	script_filename = "";
 	return 0;
 }
 
