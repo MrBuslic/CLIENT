@@ -353,6 +353,7 @@ public:
 	*/
 	DBFileInfo getFileInfo(QString fileName)
 	{
+		
 		return db_th.db.getFileInfo(fileName);
 	}
 	/**
@@ -376,6 +377,10 @@ public:
 	QString getLogFileName()
 	{
 		return journalModel->getFileName();
+	}
+	QString getProtFileName()
+	{
+		return protocolsModel->getFileName();
 	}
 	/**
 	 *	\brief Возвращает флаг графического режима работы: false - графический, true - консольный
@@ -435,6 +440,7 @@ public:
 	QString getDbTableName(ClientDB::TABLES table);
 	void saveIbepState(QString state_str);
 	void processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str);
+
 public slots:
 	void startAdditionalJP(QString common_name);
 	void stopAdditionalJP();

@@ -78,10 +78,10 @@ public slots:
 	int simulatedAbonentSetData(int mko, int addr, int saddr, int time, const QVariantList data);
 	bool turnOnImca();
 	bool turnOffImca();
-	int currentBoardTime(QDateTime  &time);
+	int currentBoardTime(int &stepId, QDateTime  &time);
 	int boardTimeState();
 	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data);
-	int requestSimulatedSubscribersState(QVariantList &data);
+	int requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_s);
 	QString isScriptRunning();
 	int runScript(QString filename);
 	int stopScript();
@@ -89,7 +89,7 @@ public slots:
 	int stopSimulatedSubscriber(int addr);
 	int setCallPars(const QVariantList pars);
 	int getCallPars(QVariantList &pars);
-	int copyReport(const QString filename);
+	int copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal);
 	int getArray(int time, int way, int aid, QVariantList &array);
 	void script_finished();
 
@@ -104,6 +104,7 @@ signals:
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;
+	static int bv_ind;
 	static int script_running;
 	static QString script_filename;
 	static bool bv_counter_on;

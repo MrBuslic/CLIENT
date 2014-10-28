@@ -1,6 +1,7 @@
 #include "AppServer.h"
 #include "additional_thread/itc_object.h"
 #include "additional_thread\itc_object.h"
+#include "logs\logs_model.h"
 
 QDateTime ClientKika::cur_utc = QDateTime();
 int ClientKika::bv_ind = 0;
@@ -20,11 +21,12 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 
 int ClientKika::operabilityTest()
 {
+	return 0;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Контроль работоспособности\" по запросу СПО КИ142");
 	QVariantList params;
+	
 	if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"СОСТ\")"), params) != 0)
 		return 2;
-
 	return ((params.at(0).toList().at(8).toDouble() > 2.0) ? 0 : 1);
 }
 
@@ -62,11 +64,11 @@ int ClientKika::subscriberCreate(int addr, int mko)
 int ClientKika::subscriberDelete(int addr, int mko) 
 {	QVariantList params;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Удалить абонента\" по запросу СПО КИ142");
-	int tmp = subscriberExists(addr, mko);
-	if (tmp == 0)
-		return 1;
-	if (tmp == 2)
-		return 2;
+	//int tmp = subscriberExists(addr, mko);
+	//if (tmp == 0)
+		//return 1;
+	//if (tmp == 2)
+		//return 2;
 	if(ITCObject::Instance().execCommand(QString("ОТКЛЮЧИТЬ_ИМИТ_АБ(%1, %2);").arg(mko).arg(addr), params).toInt() == 0) 
 		return 0;
 	else
@@ -78,7 +80,8 @@ int ClientKika::subscriberExists(int addr, int mko)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Проверить наличие абонента\" по запросу СПО КИ142");
 	QVariantList params;
 	ITCObject::Instance().execCommand(QString("ОБНАРУЖИТЬ_АБ(%1,%2,\"РЕЗ\");").arg(mko).arg(addr), params);
-	return params.at(2).toInt();
+	int i=params.at(2).toInt();
+	return i;
 }
 
 
@@ -86,17 +89,19 @@ int ClientKika::simulatedAbonentSetData(int mko, int addr, int saddr, int time, 
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Передать данные для абонента\" по запросу СПО КИ142");
 	QVariantList params;
-	int tmp = subscriberExists(addr, mko);
-	if (tmp == 2)
-		return 1;
-	if (tmp == 0)
-		return 2;
+	//int tmp = subscriberExists(addr, mko); 
+	//if (tmp == 2)
+	//	return 1;
+	//if (tmp == 0)
+	//	return 2;
 	if ( data.isEmpty() || (data.count() > 32))
 		return 3;
 	mko_lines[addr] = mko;
 	QString tmp_data_str = "[";
-	for (int i = 0; i<data.count(); i++)
+	int i;
+	for (i = 0; i<data.count()-1; i++)
 		tmp_data_str += QString("%1,").arg(data.at(i).toInt());
+	tmp_data_str += QString("%1]").arg(data.at(i).toInt());
 	if (ITCObject::Instance().execCommand(QString("ЗАДАТЬ_ДАННЫЕ_ИМИТ_АБ(%1,%2,%3,%4,%5);").arg(mko).arg(addr).arg(saddr).arg(tmp_data_str).arg(time), params).toInt() == 0)
 		return 0;
 	else
@@ -288,23 +293,40 @@ int ClientKika::getCallPars(QVariantList &pars)
 	return 0;
 }
 
-int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt)
+int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
-	ClientOptions* op;
-	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
-	try
+		ClientOptions* op;
+		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
+		QString tmpname;
+	if(isJournal)
 	{
-		QString tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
+		tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
 		
-		/*filename*/ tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
-		
-		if(QFile::copy(tmpname,filename))
-			return 0;
+		tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
 	}
-	catch(std::exception &exp) 
+	else if(!isJournal)
 	{
-		return 1;
+	 tmpname = LOGSMODEL::Instance().getProtFileName(); 	
 	}
+	else
+	{
+	 return -1;
+	}
+
+		try
+		{
+			//QString tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
+		
+			/*filename*/ //tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
+		
+			if(QFile::copy(tmpname,filename))
+				return 0;
+		}
+		catch(std::exception &exp) 
+		{
+			return 1;
+		}
+	
 }
 
 
