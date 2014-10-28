@@ -296,35 +296,46 @@ int ClientKika::getCallPars(QVariantList &pars)
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
 		ClientOptions* op;
+		//Товарищ! Не жалей прошлого! Руби сплеча, дабы на пустом построить новое!
+		if(QFile::exists ( filename ))
+		{
+			QFile::remove ( filename );
+		}
+		//Действуй же!
 		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
 		QString tmpname;
-	if(isJournal)
+		//Узнай главное:
+		//Куда идти!
+		tmpname = op->getPath(ClientOptions::LOGS);
+	if(isJournal==1)
 	{
-		tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
-		
+		// - Кого найти!
 		tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
 	}
-	else if(!isJournal)
+	else if(isJournal==0)
 	{
-	 tmpname = LOGSMODEL::Instance().getProtFileName(); 	
+		// - Кого найти!
+		tmpname +="/"+ LOGSMODEL::Instance().getProtFileName(); 	
 	}
 	else
 	{
-	 return -1;
+		//Не найдешь - возвращайся!
+		return 1;
 	}
-
+		// - Что там с ним делать!
 		try
 		{
-			//QString tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
-		
-			/*filename*/ //tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
 		
 			if(QFile::copy(tmpname,filename))
 				return 0;
+			else
+			return 2;
 		}
+		
+		//Коли слаб будешь духом, так и бросай всё!
 		catch(std::exception &exp) 
 		{
-			return 1;
+			return 2;
 		}
 	
 }
