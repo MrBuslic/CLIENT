@@ -104,7 +104,7 @@ void DialogPage::executionCommand(const CCommand& command)
 		{
 			T << "from am" << std::endl;
 			ITCObject::Instance().writeExecStr(program);
-			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+			/*ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().autoThreadExec)*/;
 		}
 		else
 		{

@@ -117,45 +117,6 @@ int main(int argc, char *argv[])
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc, argv, desc), vm);
 		po::notify(vm);
-
-		//аки служба божественна
-	/*	if(vm.count("service"))
-		{
-				//app.quit();
-			
-			
-					CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-					QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
-					QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
-					QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
-					
-					const char* arg = "-i";
-		            if(argc > 1 && !strcmp(argv[1], arg))
-		            {
-					//todo обработка ошибок
-			        ConfigBariyga appobject;
-					
-					
-
-			         return QAxFactory::registerActiveObject(&appobject);
-					}
-					//system("ResMan.exe -o");
-	
-				char **matrix = new char*[2]; 
-					matrix[0]= new char[256];
-					matrix[0]=argv[0];// new char *[256];
-					matrix[1]= "-e";
-					
-					
-					matrix[0] = argv[0];
-					int tmp_argc = 2;
-					
-		
-
-
-					ComService service(tmp_argc, matrix);
-					return service.exec();
-		}*/
 		
 		QApplication app(argc, argv);
 
@@ -245,19 +206,11 @@ int main(int argc, char *argv[])
 
 			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
-				
-
-
 		}
 		if(vm.count("run"))
 		{
 			LOGSMODEL::Instance().setConsoleMode(true);
 			
-
-		
-
-
-
 			QString err_str = "";
 			if(!XMLReader::Instance().openFile(fileName, err_str))
 				LOGSMODEL::Instance().strToTestFile(err_str);
@@ -408,12 +361,11 @@ int main(int argc, char *argv[])
 		}
 
 		int ret_exe =  app.exec();
-		QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
+		//QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
 
-		Sleep(3000);
 		ITCObject::Instance().getAutoExecThread().terminate();
 
 		return ret_exe;

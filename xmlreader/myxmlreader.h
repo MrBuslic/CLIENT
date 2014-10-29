@@ -6,6 +6,7 @@
 #include "../tmp/modcompar.h"
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
+#include <Windows.h>
 
 class ComDataForEval
 {
@@ -169,6 +170,20 @@ private:
 	void readTag(int parent_ind);
 	///Синтаксический анализатор
 	QXmlStreamReader xml;
+};
+
+class COMInitializer 
+{
+public:
+	COMInitializer(LPVOID flags = NULL)
+	{
+		::CoInitialize(flags);
+	}
+
+	~COMInitializer()
+	{
+		::CoUninitialize();
+	}
 };
 
 

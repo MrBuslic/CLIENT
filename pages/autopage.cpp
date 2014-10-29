@@ -8,7 +8,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
 	confirm_msg(true), increment(0), needClearAfterExec(false)
 {
-	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
+	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") +  ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 
@@ -748,7 +748,7 @@ void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 	{
 		Trace T(QString("AutoPage::finishChoiceDlg btn %1").arg(btn->text()).toStdString());
 		ITCObject::Instance().writeRes(btn->property("my_btn_role").toInt());
-		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
+		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
 	}
 	CATCH_EXCEPTION("AutoPage::finishChoiceDlg()");
 }

@@ -4,6 +4,7 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 #include "../MKPA_state.h"
+#include "../delegates/html_delegate.h"
 
 
 MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
@@ -36,6 +37,7 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 
 	setModel(proxyModel);*/
 	setModel(sourceModel);
+	//setItemDelegate(new HtmlDelegate);
 
 	connect(&updateTimer,  SIGNAL(timeout()), this, SLOT(scrollList()));
 	updateTimer.setInterval(250);

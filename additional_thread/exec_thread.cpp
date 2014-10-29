@@ -57,7 +57,7 @@ void AutoExecThread::run()
 {
 	try
 	{
-		::CoInitialize(0);
+		COMInitializer init;
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 
@@ -109,19 +109,19 @@ void AutoExecThread::run()
 					else
 					{
 						int srv_num = 0;
-						QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, srv_num, true);
-						
-						ITCObject::Instance().writeRes(obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant());
+						QVariant ret_val;
+						if(LOGSMODEL::Instance().monitorContains(last_ind_name, true))
+							ret_val = ITCObject::Instance().monitorExec(last_ind_name);
+						else
+						{
+							QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, last_ind_name, srv_num, true);
+							ret_val = obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant();
+						}
+						ITCObject::Instance().writeRes(ret_val);
 						last_ind_name.clear();
 					}
 					ITCObject::Instance().setPropertyFlag(false);
 				}
-				case TIME_MARK :			
-				{
-					srv_time = atev->srv_controller->getTimeMark(execute);
-					ITCObject::Instance().setTimeFlag(false);
-				}
-				break;
 				//Неизвестный режим
 				default:
 				{
@@ -158,7 +158,7 @@ void AutoExecThread::toDM()
 		T << "Start " << std::endl;
 		savePreviousExecMode();
 		cur_alt = MOVE_TO_DM;
-		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+		/*atev->getParam(Evaluator::DEBUG).toBool() ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().autoThreadExec)*/;
 	}
 	CATCH_EXCEPTION("AutoExecThread::toDM()");
 }
@@ -173,14 +173,14 @@ void AutoExecThread::toAM()
 		ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 		ITCObject::Instance().setCurrentThreadMode(mode_before_dialog);
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, mode_before_dialog));
-		if(atev->getParam(Evaluator::DEBUG).toBool())
+		/*if(atev->getParam(Evaluator::DEBUG).toBool())
 		{
-			T << "unblock debugger " << std::endl;
+			T << "unblock debugger " << std::endl;*/
 			QMetaObject::invokeMethod(&ITCObject::Instance(),"setDebuggerBlock", Qt::QueuedConnection, Q_ARG(bool, false));
 			ITCObject::Instance().userReady();
-		}
+		/*}
 		else
-			SetEvent(ITCObject::Instance().autoThreadExec);
+			SetEvent(ITCObject::Instance().autoThreadExec);*/
 
 		typedef DataStructure DS;
 		if(server_error)
@@ -197,6 +197,7 @@ void AutoExecThread::stopThread()
 {
 	Trace T("AutoExecThread::stopThread");
 	execute = false;
+	wait(30000);
 }
 
 void AutoExecThread::savePreviousExecMode()
@@ -209,7 +210,6 @@ Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : QObject(pa
 	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
 	from_alternative(false), stopped(false)
 {
-	::CoInitialize(0);
 	srv_controller = new ServerController(op);
 	connect(srv_controller, SIGNAL(NPKError(int, QString)), this, SLOT(npkError(int, QString)));
 
@@ -298,17 +298,19 @@ void AutoExecThread::resume()
 {
 	Trace T("AutoExecThread::resume");
 	cur_alt = RESUME;
-	if(!ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
+	/*if(!ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
 		SetEvent(ITCObject::Instance().npkWaitUser);
 	else
-		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+		atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);*/
+	ITCObject::Instance().userReady();
 }
 
 void AutoExecThread::restartLC()
 {
 	Trace T("AutoExecThread::restartLC");
 	cur_alt = RESTART;
-	atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+	//atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+	ITCObject::Instance().userReady();
 }
 
 void Evaluator::stopEvaluate()
@@ -341,16 +343,13 @@ void AutoExecThread::stopEvaluateAlt()
 		if(!ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() && (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM))
 			SetEvent(ITCObject::Instance().npkWaitUser);
 		else
-			atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+			ITCObject::Instance().userReady();
+			//atev->getParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+			
 	}
 	CATCH_EXCEPTION("AutoExecThread::stopEvaluateAlt()");
 }
 
-QString AutoExecThread::getSrvTime()
-{
-	Trace T("AutoExecThread::getSrvTime");
-	return srv_time;
-}
 
 QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 {
@@ -494,10 +493,16 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				aet.setParam(AutoExecThread::LAST_COMMAND, lc);
 			}
 			QString time = ITCObject::Instance().getServerTime();
-			T << "lok for directive in server" << std::endl;
 			int srv_num = 0;
-			QAxObject* obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
-			if(obj)
+			QVariant ret_val;
+
+			bool monitor_com = LOGSMODEL::Instance().monitorContains(head, true);//находится ли команда в мониторе
+			
+			QAxObject* obj = nullptr;
+			if(!monitor_com)
+				obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
+
+			if(obj || monitor_com)
 			{
 				T << "directive find in server" << std::endl;
 				QString tmpShowValuesStr = "";
@@ -516,7 +521,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 
 				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)").arg(time).arg(name).arg(tmpShowValuesStr));
 				
-				QVariant res = 	obj->dynamicCall(head.toAscii(), values);
+				QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) : obj->dynamicCall(head.toAscii(), values);
 				//QVariant res = obj->dynamicCall("SetNPKError(int, QString)", QVariantList() << 0 << "TEST NPK!"); //для тестов
 				T << "finish exec directive" << std::endl;
 
@@ -685,7 +690,7 @@ QScriptValue Evaluator::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
-		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
+		ITCObject::Instance().waitUser();
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		QVariant res = ITCObject::Instance().readRes();
@@ -751,7 +756,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 		while(aet.getParam(AutoExecThread::SERVER_ERROR).toBool())
 		{
 			T << "start wait user " << std::endl;
-			ITCObject::Instance().waitUser(ITCObject::Instance().autoThreadExec);
+			ITCObject::Instance().waitUser();
 
 			switch(aet.getParam(AutoExecThread::ALTERNATIVE).toInt())
 			{
@@ -946,7 +951,7 @@ QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/
 		QMetaObject::invokeMethod(&ITCObject::Instance(),"changemode", Qt::DirectConnection, Q_ARG(int, ExecParams::DM));
 		while(true)
 		{
-			ITCObject::Instance().waitUser(ITCObject::Instance().autoThreadExec);
+			ITCObject::Instance().waitUser();
 
 			if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 				break;
@@ -1076,7 +1081,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 			while(ITCObject::Instance().getPropertyFlag())
 			{
 				Sleep(20);
-				QApplication::processEvents();
+				QApplication::processEvents(QEventLoop::EventLoopExec);
 			}
 			T << "finish wait property call" << std::endl;
 			return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
@@ -1085,9 +1090,15 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 		{
 			T << "direct property call" << std::endl;
 			int srv_num = 0;
-			QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, srv_num, true);
-			T << "finish direct property call" << std::endl;
-			return obj ? instruments::QVariantToScriptValue(obj->property(head.toLocal8Bit()), eng) : QScriptValue();
+			QVariant ret_val;
+			if(LOGSMODEL::Instance().monitorContains(head, true))
+				ret_val = ITCObject::Instance().monitorExec(head);
+			else
+			{
+				QAxObject* obj = ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->getServerContainsDirective(head, head, srv_num, true);
+				ret_val = obj ? obj->property(head.toLocal8Bit()) : QVariant();
+			}
+			return instruments::QVariantToScriptValue(ret_val, eng);
 		}
 	}
 	CATCH_EXCEPTION("Evaluator::readProperty()");
@@ -1369,7 +1380,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
-		ITCObject::Instance().waitUser(ITCObject::Instance().inputDataEvent);
+		ITCObject::Instance().waitUser();
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind = ITCObject::Instance().readRes().toInt();
 		if((ind >= 0) && (ind < str_vals.count()))
@@ -1526,13 +1537,11 @@ QString Evaluator::getIndicatorHead(QString _name)
 	{
 		Trace T("Evaluator::getIndicatorHead");
 		QMap<QString, QString>::iterator itr = indicators.find(_name);
-		if (itr == indicators.end())
-			return "";
-		else
+		if (itr != indicators.end())
 			return itr.value();
 	}
 	CATCH_EXCEPTION("Evaluator::getIndicatorHead()");
-
+	return "";
 }
 
 const QMap<QString, int> Evaluator::getTimeMap()

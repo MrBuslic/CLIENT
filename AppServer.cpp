@@ -1,7 +1,6 @@
 #include "AppServer.h"
 #include "additional_thread/itc_object.h"
-#include "additional_thread\itc_object.h"
-#include "logs\logs_model.h"
+#include "logs/logs_model.h"
 
 QDateTime ClientKika::cur_utc = QDateTime();
 int ClientKika::bv_ind = 0;
@@ -21,10 +20,8 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 
 int ClientKika::operabilityTest()
 {
-	return 0;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Контроль работоспособности\" по запросу СПО КИ142");
 	QVariantList params;
-	
 	if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"СОСТ\")"), params) != 0)
 		return 2;
 	return ((params.at(0).toList().at(8).toDouble() > 2.0) ? 0 : 1);
@@ -80,8 +77,7 @@ int ClientKika::subscriberExists(int addr, int mko)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Проверить наличие абонента\" по запросу СПО КИ142");
 	QVariantList params;
 	ITCObject::Instance().execCommand(QString("ОБНАРУЖИТЬ_АБ(%1,%2,\"РЕЗ\");").arg(mko).arg(addr), params);
-	int i=params.at(2).toInt();
-	return i;
+	return params.at(2).toInt();
 }
 
 
@@ -390,28 +386,4 @@ void ClientKika::onBoardTimeState_slot(int _state)
 	bv_counter_on = (_state==1);
 	if (bv_signal)
 		emit onBoardTimeState(bv_counter_on);
-}
-
-void ClientKika::mkoExchange_slot(QVariantList _data)
-{
-	if (mko_signal)
-	{
-		QVariantList tmp_data;
-		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
-		{
-			QVariantList tmp_exchange;
-			QVariantList& tmp = itr->toList();
-			tmp_exchange << tmp.at(6);//timestamp
-			tmp_exchange << tmp.at(7);//mko
-			tmp_exchange << tmp.at(8);//line
-			tmp_exchange << tmp.at(1);//direction
-			tmp_exchange << tmp.at(6);//mko
-			tmp_exchange << tmp.at(9);//cwd
-			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
-			tmp_exchange << tmp.at(5);//data
-			tmp_exchange << tmp.at(11);//errors
-			tmp_data << QVariant(tmp_exchange);
-		}
-		emit mkoExchange(tmp_data);
-	}
 }

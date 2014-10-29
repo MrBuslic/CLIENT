@@ -1,10 +1,10 @@
-
 #include "srvcontroller.h"
 #include "itc_object.h"
 #include "../xmlreader/myxmlreader.h"
+#include "../logs/logs_model.h"
 
 ServerController::ServerController(const ClientOptions* options, QObject* parent) 
-	: op(options), QObject(parent), monitor_connection_lost(false), receive_npk(true)
+	: op(options), QObject(parent), receive_npk(true)
 {
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
@@ -13,6 +13,8 @@ ServerController::ServerController(const ClientOptions* options, QObject* parent
 
 	addMainServers();
 	addAdditionalServers();
+
+	connect(&LOGSMODEL::Instance(), SIGNAL(needReconnectToMonitor()), this, SLOT(reconnectToMonitor()));
 
 }
 
@@ -113,12 +115,13 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 
 		if(!srv_contains_dir)
 		{
-			if(add_srvs.contains(MON) && !mon->isNull() && mon.get()->generateDocumentation().contains(is_property ? QString("object->property(\"%1\")").arg(header) : header))
+			//get_property by monitor
+			/*if(add_srvs.contains(MON) && !mon->isNull() && mon.get()->generateDocumentation().contains(is_property ? QString("object->property(\"%1\")").arg(header) : header))
 					return static_cast<QAxObject*>(mon.get());
 
 			QString msg_head = QString(is_property ? "Свойство %1 не найдено" : "Директива %1 не найдена").arg(name);
 			LOGSMODEL::Instance().addProtocol(msg_head + ". Проверьте конфигурацию серверов");
-			ITCObject::Instance().writeRes(1);
+			ITCObject::Instance().writeRes(1);*/
 			return NULL;
 		}
 
@@ -139,52 +142,21 @@ QAxObject* ServerController::getServerContainsDirective(QString header, QString 
 }
 
 
-QString ServerController::getTimeMark(bool& continue_work)
+void ServerController::reconnectToMonitor()
 {
-	Trace T("ServerController::getTimeMark");
-	if(!add_srvs.contains(MON))
+	if(srv_data_map.contains(SRV1))
 	{
-		LOGSMODEL::Instance().addProtocol("Используется локальное время.\nМонитор не выбран в списке подключаемых серверов");
-		monitor_connection_lost = true;
+		QAxObject* srv = srv_data_map[SRV1]->getObj().get();
+		if(!srv->isNull())
+			srv->dynamicCall("connect_to_monitor()").toBool();
 	}
-	QString tmp_time = "";
-	int connect_attempt = 0;
-	//если потеряно подключение, время ожидания возвращения прошло и удалось снова к монитору подключиться
-	continue_work = true;
-	while(tmp_time.isEmpty() && !monitor_connection_lost)
+
+	if(srv_data_map.contains(SRV2))
 	{
-		mon->timeStamp(tmp_time);
-		if(++connect_attempt >= 4)
-		{
-			if(connect_mon() == CON_SUCCESS)
-			{
-				mon->timeStamp(tmp_time);
-				if(srv_data_map.contains(SRV1))
-				{
-					QAxObject* srv = srv_data_map[SRV1]->getObj().get();
-					if(!srv->isNull() && !srv->dynamicCall("connect_to_monitor()").toBool())
-						continue_work = false;
-				}
-				if(srv_data_map.contains(SRV2))
-				{
-					QAxObject* srv2 = srv_data_map[SRV2]->getObj().get();
-				
-					if(!srv2->isNull() && !srv2->dynamicCall("connect_to_monitor()").toBool())
-						continue_work = false;
-				}
-				break;
-			}
-			else if(connect_mon() == CON_FAIL)
-				continue_work = false;
-
-			LOGSMODEL::Instance().addProtocol("Потеря соединения с монитором(отсутствует временная метка сервера).\nИспользуется локальное время.");
-			monitor_connection_lost = true;
-		}
+		QAxObject* srv2 = srv_data_map[SRV2]->getObj().get();	
+		if(!srv2->isNull())
+			srv2->dynamicCall("connect_to_monitor()").toBool();
 	}
-	if(monitor_connection_lost)
-		tmp_time = QTime::currentTime().toString("HH:mm:ss");
-
-	return tmp_time;
 }
 
 
@@ -217,7 +189,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				case SRV1:
 				case SRV2:
 				{
-					if(add_srvs.contains(MON) && !cur_srv->dynamicCall("connect_to_monitor()").toBool())
+					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 					{
 						ask_code = 0;
 						return false;
@@ -309,63 +281,6 @@ bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_s
 	return is_alive;
 }
 
-int ServerController::connect_mon()
-{
-	try
-	{
-		Trace T("ServerController::connect_mon");
-		QString con_str = QString("%1%2").arg(ITCObject::Instance().readMonitorConnectParam())
-										 .arg("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-		
-		mon.reset();
-		mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-		
-		#ifdef FAST_CONNECT_MONITOR
-			mon->setControl(con_str);
-		#else
-		if (!ITCObject::Instance().readMonitorConnectParam().isEmpty())
-				mon->setControl(con_str);
-		#endif
-
-		while(mon->isNull())
-		{
-			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
-			{
-				LOGSMODEL::Instance().strToTestFile("Монитор недоступен");
-				ask_code = 2;
-				break;
-			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"askReconnect",Qt::DirectConnection,Q_ARG(int*, &ask_code),Q_ARG(QString, ("монитором")));
-			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
-
-			//Продолжить работу без подключения к серверу
-			if((ask_code == CONTINUE) || (ask_code == QDialog::Rejected))
-			{
-				monitor_connection_lost = true;
-				return ask_code;
-			}
-			mon->setControl(con_str);
-		}
-		
-		//////////////////////////////////////////////////////////////////
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&LOGSMODEL::Instance(), SLOT(logsFromMonitor(QVariantList)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toProtocolList(QVariantList)), &LOGSMODEL::Instance(), SLOT(protocolFromMonitor(QVariantList)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
-		return CON_SUCCESS;
-	}
-	CATCH_EXCEPTION("ServerController::connect_mon()");
-	return false;
-}
-
-void ServerController::keepClientAlive(int& _code)
-{
-	_code = 1;
-	_code++;
-}
-
 void ServerController::signals_srv(QAxObject* srvObj)
 {
 	try
@@ -436,8 +351,9 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res/*
 	try
 	{
 		Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
-		QString time;
-		mon->timeStamp(time);
+		//mon->timeStamp(time);
+		QString time = ITCObject::Instance().getServerTime();
+		
 		QString show_values = instruments::variantListToString(args);
 		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
 		
@@ -466,10 +382,7 @@ void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res/*
 			LOGSMODEL::Instance().addProtocol("Ошибка: директива не найдена" + name);
 			res = 1;
 		}
-
-		T << "finish call" << std::endl;
-		mon->timeStamp(time);
-		T << "time stamp" << time.toStdString() << std::endl;
+		time = ITCObject::Instance().getServerTime();
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
@@ -505,12 +418,15 @@ bool ServerController::connect_to_servers()
 		if(add_srvs.contains(MON))
 		{
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString, " Подключение к монитору..."));
-			if(!connect_mon())
+			monitor_connect_res = LOGSMODEL::Instance().connectToMotinor();
+			if(!monitor_connect_res)
 				return false;
-		}
 
+			/*if(!connect_mon())
+				return false;*/
+		}
+		
 		bool ok = true;
-		LOGSMODEL::Instance().statusChangeToFile(getTimeMark(ok));
 		if(!ok)
 			return false;
 
@@ -748,11 +664,8 @@ void ServerController::SendKPISrv3(QString name, QVariantList args)
 {
 	try
 	{
-		Trace T(QString("ServerController::RemoteCallFromSrv3 name %2 args %3").arg(name).arg(instruments::variantListToString(args)).toStdString());
-		QString time;
-		mon->timeStamp(time);
+		QString time = ITCObject::Instance().getServerTime();
 		QString show_values = instruments::variantListToString(args);
-		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << std::endl;
 		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере 1").arg(time).arg(name).arg(show_values));
 		auto tmp_arr = XMLReader::Instance().getCommands();
 		int res = 1;
@@ -773,9 +686,7 @@ void ServerController::SendKPISrv3(QString name, QVariantList args)
 		else
 			LOGSMODEL::Instance().addProtocol("Ошибка: сервер №1 не выбран в текущей конфигурации");
 
-		T << "finish call" << std::endl;
-		mon->timeStamp(time);
-		T << "time stamp" << time.toStdString() << std::endl;
+		time = ITCObject::Instance().getServerTime();
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 		srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
 		srv_data_map[SRV1]->getObj()->dynamicCall("clearKvitRes(int)", QVariantList() << res);

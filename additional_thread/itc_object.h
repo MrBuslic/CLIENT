@@ -169,11 +169,11 @@ public:
 	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока ИКФ для исполнения
-	HANDLE autoThreadExec;
+	//HANDLE autoThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
 	///Событие завершения ввода оператором значения переменной(параметра)
-	HANDLE inputDataEvent;
+	//HANDLE inputDataEvent;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
 	///Событие обновления списка устройств
@@ -398,7 +398,7 @@ public:
 	*	\brief Ожидание пользователя
 	*	\param hHandle - дескриптор события
 	*/
-	void waitUser(HANDLE hHandle);
+	void waitUser(/*HANDLE hHandle*/);
 	/**
 	*	\brief Выставление флага подтверждения окончания действий пользователя
 	*/
@@ -428,8 +428,6 @@ public:
 	void setPropertyFlag(bool properyReady);
 	bool getPropertyFlag();
 	QVariant getProperty(QString _name);
-	void setTimeFlag(bool timeReady);
-	bool getTimeFlag();
 	/**
 	 *	\brief Выдача состояния флага блокировки графического потока
 	 *	\return Флаг блокировки графического потока
@@ -463,10 +461,14 @@ public:
 	{
 		return ki142_process;
 	}
+	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 private:
+	QVariant mon_exec_res;
+	bool mon_exec_ready;
+	bool time_ready;
+	QString srv_time;
 	bool ki142_process;
 	bool property_ready;
-	bool time_ready;
 	QMap<int, QString> srv_ip_map;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
@@ -511,6 +513,16 @@ private:
 	QVariantList reconfig_modules;
 	bool bkupi_on;
 public slots:
+	void setSrvTime(QString new_time)
+	{
+		srv_time = new_time;
+		time_ready = true;
+	}
+	void setMonExecRes(QVariant new_res)
+	{
+		mon_exec_res = new_res;
+		mon_exec_ready = true;
+	}
 	QVariant execCommand(QString str, QVariantList& ret_params);
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
@@ -641,7 +653,6 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
-	void logsFromMonitor(QVariantList message_list);
 	void updateBVState(int _state);
 };
 

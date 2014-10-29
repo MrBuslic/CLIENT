@@ -72,11 +72,6 @@ public:
 	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
 	enum AdditionalServers {MON = 10, MBK07};
 	/**
-	 *	\brief Выдает метку времени сервера
-	 *	\return Метку времени сервера
-	 */
-	QString getTimeMark(bool& continue_work);
-	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
 	 *	\param with_check - флаг необходимости проверки подключения
@@ -136,7 +131,7 @@ private:
 	QList<int> add_srvs;
 	QAxObject* getNewSrvObj(int srv_num);
 	QMap<Servers, SrvData*> srv_data_map;
-	bool monitor_connection_lost;
+	//bool monitor_connection_lost;
 	void addSrv(int srv);
 	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
@@ -153,11 +148,8 @@ private:
 	int ask_code;
 	///Настройки программы
 	const ClientOptions* op;
-	///Время на сервере
-	QString srv_time;
-	///Указатель на монитор
-	std::shared_ptr<commonLib::MonAppl> mon;
 	bool receive_npk;
+	int monitor_connect_res;
 signals:
 	void NPKError(int code, QString msg);
 public slots:
@@ -169,8 +161,8 @@ public slots:
 	 *	\param srv_num - номер сервера
 	 */
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
-	void keepClientAlive(int& _code);
 	void SendKPISrv3(QString name, QVariantList args);
+	void reconnectToMonitor();
 	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };
 

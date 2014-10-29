@@ -556,11 +556,6 @@ public:
 	*/
 	Evaluator* getEvaluator();
 	/**
-	*	\brief Возвращает временную метку сервера
-	*	\return Временная метка сервера
-	*/
-	QString getSrvTime();
-	/**
 	*	\brief Установка параметра потока исполнения
 	*	\param param - имя параметра
 	*	\param val - значение
@@ -603,8 +598,6 @@ signals:
 	void returnToPrevious();
 private:
 	QList<exe_mode> exec_queue;
-	///Последняя временная метка с сервера
-	QString srv_time;
 	///Имя последнего запрашиваемого своства сервера
 	QString last_ind_name;
 	///Список параметров директивы после её выполнения(ради возвращаемых параметров)

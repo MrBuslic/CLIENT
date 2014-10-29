@@ -4,10 +4,13 @@
 #include <msxml6.h>
 #include <QtGui>
 
+
+
 MyXMLReader::MyXMLReader()
 {
 
 }
+
 bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
 	try
@@ -42,7 +45,8 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 	{
 		Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		err_str = "";
-		::CoInitialize(NULL);
+
+		COMInitializer init;
 
 		CComPtr<IXMLDOMDocument> spXMLDom;
 		IXMLDOMParseError *spXMLErr = NULL;
@@ -77,7 +81,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 									.arg(QString((QChar*)bstrSrcText, ::SysStringLen(bstrSrcText)));
 			throw std::exception(tmp_str.toStdString().c_str());
 		}
-		::CoUninitialize();
+
 		return true;
 	}
 	CATCH_EXCEPTION("MyXMLReader::xmlValidate()");

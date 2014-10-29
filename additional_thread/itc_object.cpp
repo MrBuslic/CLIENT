@@ -29,10 +29,10 @@ void MyMsg::updateText()
 }
 
 DataStructure::DataStructure(QObject* parent) : QObject(parent),
-									autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
+									//autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
 									serverErrorEvent(CreateEventA(0, false, false, "ErrorEvent")),
 									devicesStatus(CreateEventA(0, false, false, "Status")),
-									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
+									//inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
 									connectToServer(CreateEventA(0, false, false, "connectToServer")),
 									updateModules(CreateEventA(0, false, false, "updateModules")),
 									npkWaitUser(CreateEventA(0, false, false, "npkWaitUser")),
@@ -235,25 +235,25 @@ void DataStructure::directEvalFile(QString fileName, QScriptEngine* engine)
 	setEvalParam(Evaluator::STOP_EVALUATE, false);
 }
 
-void DataStructure::waitUser(HANDLE hHandle)
+void DataStructure::waitUser(/*HANDLE hHandle*/)
 {
 	try
 	{
 		Trace T("DataStructure::waitUser");
-		if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
+		/*if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
 		{
 			WaitForSingleObject(hHandle, INFINITE);
 			//ResetEvent(hHandle);
 		}
 		else
-		{
+		{*/
 			while(!user_ready)
 			{
-				QCoreApplication::processEvents();
-				Sleep(user_wait_time);
+				QCoreApplication::processEvents(QEventLoop::EventLoopExec);
+				Sleep(1);
 			}
 			user_ready = false;
-		}
+		//}
 	}
 	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
@@ -335,37 +335,28 @@ bool DataStructure::getPropertyFlag()
 	return property_ready;
 }
 
-void DataStructure::setTimeFlag(bool timeReady)
-{
-	Trace T(QString("DataStructure::setTimeFlag timeReady %1").arg(timeReady).toStdString());
-	time_ready = timeReady;
-}
-
-bool DataStructure::getTimeFlag()
-{
-	Trace T("DataStructure::getTimeFlag");
-	return time_ready;
-}
-
 QString DataStructure::getServerTime(bool remote_eng)
 {	
-	Trace T(QString("DataStructure::getServerTime remote_eng %1").arg(remote_eng).toStdString());
-	if(remote_eng)
+	time_ready = false;
+	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needTimeMark");
+	while(!time_ready)
 	{
-		time_ready = true;
-		a_th.addMode(AutoExecThread::TIME_MARK);
-		while(time_ready)
-		{
-			Sleep(20);
-			QApplication::processEvents();
-		}
-		return a_th.getSrvTime();
+		Sleep(1);
+		QApplication::processEvents(QEventLoop::EventLoopExec);
 	}
-	else
+	return srv_time;
+}
+
+QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool is_property)
+{
+	mon_exec_ready = false;
+	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needMonitorExec", Q_ARG(QString, exec_str), Q_ARG(QVariantList, params), Q_ARG(bool, is_property));
+	while(!mon_exec_ready)
 	{
-		bool ok;
-		return a_th.getEvaluator()->srv_controller->getTimeMark(ok);
+		Sleep(1);
+		QApplication::processEvents(QEventLoop::EventLoopExec);
 	}
+	return mon_exec_res;
 }
 
 /*QVariant DataStructure::execCommand(QString str)
@@ -407,7 +398,6 @@ return serverResult;
 
 QString DataStructure::getTime(bool shorten)
 {
-	Trace T(QString("DataStructure::getTime shorten %1").arg(shorten).toStdString());
 	QString ret_str = "";
 	ret_str = ITCObject::Instance().getServerTime(true);
 	if(shorten)
@@ -448,6 +438,9 @@ void slotObject::askReconnect(QString msg, int& code)
 	code = 2;
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+	ResetEvent(ITCObject::Instance().connectToServer);
+	if(!code)//если нажали выход из программы
+		qApp->quit();
 }
 
 void slotObject::queryOption(QString msg, int& flag)

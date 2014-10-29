@@ -163,9 +163,6 @@ void instruments::make_JSDescription()
 {
 	try
 	{
-		Trace T("instruments::make_JSDescription");
-		QApplication::processEvents();
-
 		QScriptEngine engine;
 		QString app_path = QCoreApplication::applicationDirPath();
 		QString path = app_path + "/jsdoc/";
@@ -246,6 +243,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 void instruments::makeProtocolMessage(QString log_str, QVariant res)
 {
 	QString msg("%1 %2");
+	//LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "<font color=\"red\">НЕ НОРМА</font>" : "<font color=\"green\">НОРМА</font>"))));
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "НЕ НОРМА" : "НОРМА"))));
 	
 }
