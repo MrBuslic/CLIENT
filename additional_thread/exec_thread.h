@@ -271,7 +271,7 @@ private :
 	*	\param fileName - имя файла
 	*	\param cur_dir - текущая директория
 	*/
-	void findIncludes(QString fileName, QString cur_dir, QStringList& files);
+	void findIncludes(const QString& fileName, const QString& cur_dir, QStringList& files);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	///Настройки программы
@@ -317,7 +317,7 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
-	QString getIndicatorHead(QString _name);
+	QString getIndicatorHead(const QString& _name);
 	QSettings* getSettings();
 		/**
 	*	\brief Функция исполнение директив исполняемых сервером

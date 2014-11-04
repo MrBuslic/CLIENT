@@ -16,7 +16,7 @@ public:
 		addr(_addr), obj(_obj)
 	{
 }
-	bool containsDirective(QString dir, bool is_property)
+	bool containsDirective(const QString& dir, bool is_property)
 	{
 		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
 		return found;
@@ -65,7 +65,7 @@ public:
 	 *	\param is_property - флаг запроса свойства
 	 *	\return Результат успешности нахождения функции/своства на серверах
 	 */
-	QAxObject* getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property = false);
+	QAxObject* getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - МЕЦ сервер, SRV4 - БКОИ сервер, SRV5 - КПА-МЧ
 	enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5};

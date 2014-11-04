@@ -128,6 +128,8 @@ INCLUDEPATH += ../vendor/QScintilla/Qt4
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
 
+LIBS += -lqtservice
+
 RC_FILE = icon.rc
 
 LIBS += -lqscintilla2

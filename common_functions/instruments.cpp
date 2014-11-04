@@ -502,9 +502,8 @@ QString instruments::getCurDT()
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
 }
 
-QString instruments::fullPath(QString path)
+QString instruments::fullPath(const QString& path)
 {
-	Trace T(QString("instruments::fullPath path %1").arg(path).toStdString());
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
 

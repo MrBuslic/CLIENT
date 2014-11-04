@@ -55,9 +55,9 @@ void AutoExecThread::setParam(exec_params param, QVariant val)
 
 void AutoExecThread::run()
 {
+	::CoInitialize(0);
 	try
 	{
-		COMInitializer init;
 		atev = new Evaluator(op);
 		int event_loop_time_delay = op->get(ClientOptions::SYS_EVENT_LOOP_DEL).toInt();
 
@@ -134,6 +134,7 @@ void AutoExecThread::run()
 		emit finished();
 	}
 	CATCH_EXCEPTION("AutoExecThread::run()");
+	::CoUninitialize();
 };
 
 void AutoExecThread::addMode(exe_mode md)
@@ -807,7 +808,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 	return 0;
 }
 
-void Evaluator::findIncludes(QString program, QString cur_dir, QStringList& files)
+void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QStringList& files)
 {
 	try
 	{
@@ -1531,7 +1532,7 @@ void Evaluator::readIndicators()
 	CATCH_EXCEPTION("Evaluator::readIndicators()");
 }
 
-QString Evaluator::getIndicatorHead(QString _name)
+QString Evaluator::getIndicatorHead(const QString& _name)
 {
 	try
 	{

@@ -91,7 +91,7 @@ ServerController::~ServerController()
 			delete *itr;
 }
 
-QAxObject* ServerController::getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property)
+QAxObject* ServerController::getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property)
 {
 	try
 	{

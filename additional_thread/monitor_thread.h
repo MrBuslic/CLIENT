@@ -6,13 +6,10 @@
 #include <QVector>
 #include <QMutexLocker>
 
-#include "../xmlreader/bitStrVal.h"
 #include "../common.h"
 #include <../DBMS/DBMClass.h>
-
+#include "../xmlreader/myxmlreader.h"
 #include <boost/thread/future.hpp>
-
-typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
 
 class MsgCatcher : public QObject
 {
@@ -32,7 +29,7 @@ public:
 	{
 		dev_names = devNames;
 	}
-	void setDecodingMask(const DecodeX4Vector& decodingMask)
+	void setDecodingMask(const DeviceMsgReader::OkDataMap& decodingMask)
 	{
 		msg_decoding_mask = decodingMask;
 	}
@@ -54,7 +51,7 @@ private:
 	///Список соответствий имен устройств на шине МКО их адресам
 	QMap<int, QString> dev_names;
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
-	DecodeX4Vector msg_decoding_mask;
+	DeviceMsgReader::OkDataMap msg_decoding_mask;
 private:
 		/**
 	 *	\brief Декодирование входных слов
@@ -107,7 +104,7 @@ public:
 
 		if(!msg_decoding_mask.isEmpty())
 		{
-			QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
+			QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask.value(DeviceMsgReader::convertToIndex(addr, sub_addr, word_num), QVector<BitStrVal>());
 
 			for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
 			{
@@ -132,7 +129,7 @@ private:
 	boost::promise<int> con_mon_promise;
 	MsgCatcher* msg_catcher;
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
-	DecodeX4Vector msg_decoding_mask;
+	DeviceMsgReader::OkDataMap msg_decoding_mask;
 signals:
 	void updateLogOptions(bool show, bool word_wrap);
 };

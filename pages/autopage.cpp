@@ -8,7 +8,6 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	ui(this), op(options), ec_ind(0), executed(false), needRestart(false), isNormal(true), 
 	confirm_msg(true), increment(0), needClearAfterExec(false)
 {
-	proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") +  ITCObject::Instance().getTime(true);
 	ui.setUpDialog(options);
 	connect(parent, SIGNAL(closeUserDialogs()), this, SLOT(closeUserDialogs()));
 

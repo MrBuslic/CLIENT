@@ -94,7 +94,7 @@ int MsgCatcher::connect_mon()
 		}
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)));
+		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
 		//connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
@@ -132,7 +132,7 @@ QString MsgCatcher::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 		if(msg_decoding_mask.isEmpty())
 			return "";
 
-		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
+		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask.value(DeviceMsgReader::convertToIndex(addr, sub_addr, word_num), QVector<BitStrVal>());
 
 		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
 		{
@@ -198,9 +198,10 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 	int addr = tmp_vals[3].toInt();
 	int sub_addr = tmp_vals[4].toInt();
 	QString time_dev_changed = tmp_vals[6].toString();
-	if(tmp_vals[5].canConvert<QVariantList>())
+	QVariant val = tmp_vals[5];
+	if(val.canConvert<QVariantList>())
 	{
-		QVariantList tmp_words_list = tmp_vals[5].toList();
+		QVariantList tmp_words_list = val.toList();
 		QString tmp_dev_name = getDevName(addr, sub_addr, dev_names);
 		
 		QStringList desc_data;
@@ -252,9 +253,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			++i;
 		}
 		fs_stream << show_str;
-
-		for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
-			fs_stream << "\n" + *itr;
+		fs_stream << desc_data.join("\n");
 	}
 }
 
@@ -350,7 +349,6 @@ void MsgCatcher::decodeMsgs(QVariantList list)
 					.arg(msgType));
 					continue;
 				}
-				
 			}
 			else
 			{
@@ -384,7 +382,7 @@ MonitorLogsThread::MonitorLogsThread(QObject* parent)
 
 	DeviceMsgReader device_msg_reader;
 
-	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_map.xml"))
+	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/okdata.xml"))
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
 }
 
@@ -401,7 +399,7 @@ int MonitorLogsThread::connectToMonitor()
 
 void MonitorLogsThread::run()
 {	
-	COMInitializer init;
+	::CoInitialize(0);
 
 	setPriority(QThread::HighPriority);
 
@@ -424,6 +422,8 @@ void MonitorLogsThread::run()
 
 	if(msg_catcher)
 		delete msg_catcher;
+	
+	::CoUninitialize();
 }
 
 bool MonitorLogsThread::stopThread()

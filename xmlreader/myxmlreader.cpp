@@ -3,14 +3,12 @@
 #include <atlbase.h> // Includes CComVariant and CComBSTR.
 #include <msxml6.h>
 #include <QtGui>
-
-
+#include "../tmp/modcompar.h"
 
 MyXMLReader::MyXMLReader()
 {
 
 }
-
 bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
 	try
@@ -45,8 +43,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 	{
 		Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		err_str = "";
-
-		COMInitializer init;
+		::CoInitialize(NULL);
 
 		CComPtr<IXMLDOMDocument> spXMLDom;
 		IXMLDOMParseError *spXMLErr = NULL;
@@ -81,7 +78,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 									.arg(QString((QChar*)bstrSrcText, ::SysStringLen(bstrSrcText)));
 			throw std::exception(tmp_str.toStdString().c_str());
 		}
-
+		::CoUninitialize();
 		return true;
 	}
 	CATCH_EXCEPTION("MyXMLReader::xmlValidate()");
@@ -274,12 +271,9 @@ QList<ComDataForEval>& MyXMLReader::getCommands()
 	return com_list;
 }
 
-DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
+DeviceMsgReader::DeviceMsgReader()
 {
-	Trace T("DeviceMsgReader::DeviceMsgReader");
-	indexes = QVector<int>(indexes_count);
-	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
-	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 64), 64), 64);
+
 }
 
 bool DeviceMsgReader::read(QString fileName)
@@ -294,8 +288,59 @@ bool DeviceMsgReader::read(QString fileName)
 			while (!xml.atEnd())
 			{
 				xml.readNext();
-				if (xml.name() == tag_names[0] && xml.isStartElement())//Цикл по устройствам
-					readTag(0);
+
+				if(xml.name() == "device" && xml.isStartElement())//Цикл по устройствам
+				{
+					int adr = 0;//адрес устройства
+					quint32 ind = 0;//текущий индекс в списке описаний ОКов
+					int cur_word_num = 1, cur_sub_adr = -1;
+					QVector<BitStrVal> word_bits;//массив описаний бит слова
+					QString cur_dev_name = xml.attributes().value("name").toString();
+					while(!(xml.name() == "device" && xml.isEndElement()))//Цикл по ОКам устройства
+					{
+						xml.readNext();
+
+						if ((xml.name() == "ok") && xml.isStartElement())
+						{	
+							adr =				xml.attributes().value("mkoAddr").toString().toInt();
+							int sub_adr =		xml.attributes().value("mkoSAddr").toString().toInt();
+							int word =			xml.attributes().value("mkoWord").toString().toInt();
+							int bit_start =		xml.attributes().value("mkoBitStart").toString().toInt();
+							int bit_count =		xml.attributes().value("mkoBitCount").toString().toInt();
+							QString ok_name =	xml.attributes().value("name").toString();
+							QString desc =		xml.attributes().value("descr").toString();
+
+							BitStrVal bs_val(bit_start, bit_count, ok_name, desc);
+							while(!(xml.name() == "ok" && xml.isEndElement()))//Цикл по константным знаечниям ОКа
+							{
+								xml.readNext();
+								if ((xml.name() == "state") && xml.isStartElement())
+									bs_val.setVal(xml.attributes().value("value").toString().toInt(), xml.attributes().value("descr").toString());
+							}
+							if(cur_sub_adr == -1)
+								cur_sub_adr = sub_adr;
+							if((cur_word_num != word) || (cur_sub_adr != sub_adr))//если слово изменилось
+							{
+								devices_msg.insert(ind, word_bits);
+								word_bits.clear();
+								cur_word_num = word;
+							}
+
+							ind = convertToIndex(adr, sub_adr, word);//преобразуем полученные данные в индекс в списка
+							word_bits.push_back(bs_val);
+
+							
+						}
+					}
+
+					if(!word_bits.isEmpty())//если слов больше нет, добавляем последней массив описаний
+					{
+						devices_msg.insert(ind, word_bits);
+						word_bits.clear();
+					}
+
+					devices_names_map.insert(adr, cur_dev_name);
+				}
 			}
 			return !xml.error();
 		}
@@ -303,44 +348,4 @@ bool DeviceMsgReader::read(QString fileName)
 	CATCH_EXCEPTION("DeviceMsgReader::read()");
 	return false;
 }
-
-
-void DeviceMsgReader::readTag(int parent_ind)
-{
-	try
-	{
-		Trace T(QString("DeviceMsgReader::readTag parent_ind %1").arg(parent_ind).toStdString());
-		int tmp_num = xml.attributes().value("num").toString().toInt();
-		if(parent_ind < indexes_count)
-			indexes[parent_ind] = tmp_num;
-
-		if(parent_ind == indexes_count)
-		{
-			auto tmp_arr_tmp = devices_msg[indexes[0]][indexes[1]][indexes[2]];
-			auto f_itr = std::find_if(tmp_arr_tmp.begin(), tmp_arr_tmp.end(), [tmp_num](BitStrVal& val){return (val.getStartBitNum() == tmp_num);});
-			if(f_itr == tmp_arr_tmp.end())
-				devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString(), xml.attributes().value("descr").toString()));
-		}
-		while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
-		{
-			xml.readNext();
-			if ((xml.name() == tag_names[parent_ind + 1]) && xml.isStartElement())
-			{					
-				if(parent_ind==indexes_count)
-				{
-					if (xml.name() == tag_names[parent_ind + 1] && xml.isStartElement())
-					{
-						int bit_num = xml.attributes().value("val").toString().toInt(0, 16);
-						devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num, xml.readElementText());
-					}
-				}
-				else
-					readTag(parent_ind + 1);
-			}
-
-		}
-	}
-	CATCH_EXCEPTION("DeviceMsgReader::readTag()");
-}
-
 

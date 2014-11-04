@@ -327,8 +327,8 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*	\return Редактор
 	*/
-    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
-                          const QModelIndex &index) const
+    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
+                          const QModelIndex &/*index*/) const
 	{
 		try
 		{
@@ -435,8 +435,8 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*	\return Редактор
 	*/
-	QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
-                          const QModelIndex &index) const
+	QWidget *createEditor(QWidget* /*parent*/, const QStyleOptionViewItem& /*option*/,
+                          const QModelIndex& /*index*/) const
 	{
 		return NULL;
 	}
@@ -445,7 +445,7 @@ public:
 	*	\param editor - указатель редактор
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void setEditorData(QWidget *editor, const QModelIndex &index) const
+	void setEditorData(QWidget* /*editor*/, const QModelIndex& /*index*/) const
 	{}
 	/**
 	*	\brief Функция передачи данных в модель
@@ -453,8 +453,8 @@ public:
 	*	\param model - указатель на модель данных
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void setModelData(QWidget *editor, QAbstractItemModel *model,
-                      const QModelIndex &index) const
+	void setModelData(QWidget* /*editor*/, QAbstractItemModel* /*model*/,
+                      const QModelIndex & /*index*/) const
 	{}
 	/**
 	*	\brief Функция стилевого отображения
@@ -462,8 +462,8 @@ public:
 	*	\param option - стилевые опции отображения
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-    void updateEditorGeometry(QWidget *editor,
-        const QStyleOptionViewItem &option, const QModelIndex &index) const
+    void updateEditorGeometry(QWidget* /*editor*/,
+        const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 	{}
 };
 

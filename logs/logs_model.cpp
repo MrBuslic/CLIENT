@@ -73,12 +73,7 @@ void LogListModel::writeStr(QString& str, bool increment_str_num)
 
 		if(increment_str_num)
 			addNumber(str, all_strs_count);
-		/*else
-		{
-			int tmp = all_strs_count - 1;//-1 чтобы на экране не было пропуска
-			addNumber(str, tmp);
-		}
-		*/
+
 		file.write(QString("%1\n").arg(str).toUtf8());
 	
 		if((++virtual_rows_count) >= limit_virtual_rows)
@@ -95,9 +90,10 @@ void LogListModel::showStr(QString& str)
 {
 	try
 	{
+		QMutexLocker locker(&h_p_mutex);
 		addNumber(str, all_strs_count);
-		str_list.push_back(str);
-
+			str_list.push_back(str);
+	
 		if(filter_obj.checkText(str) && !pause)
 			vis_str_list.push_back(str);
 	}
@@ -107,8 +103,11 @@ void LogListModel::showStr(QString& str)
 void LogListModel::addNumber(QString& str, int& str_count)
 {
 	QString row_count_str = QString("%1: ").arg(++str_count, 6, 10, QChar('0'));
-	str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
-	str = QString(QString("%1%2").arg(row_count_str).arg(str));
+	int padding = LOGSMODEL::Instance().getPadding();
+	if(padding > 0)
+		str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
+
+	str = QString("%1%2").arg(row_count_str).arg(str);
 }
 
 
@@ -174,8 +173,10 @@ void LogListModel::clearLogs()
 		beginResetModel();
 		
 		vis_str_list.clear();
-		pause ? pause_str_list.clear() : str_list.clear();
-
+		{
+			QMutexLocker locker(&h_p_mutex);
+			pause ? pause_str_list.clear() : str_list.clear();
+		}
 		endResetModel();
 	}
 	CATCH_EXCEPTION("LogListModel::clearLogs()");
@@ -199,6 +200,8 @@ void LogListModel::updateVisibleList()
 	//Trace T("LogListModel::updateVisibleList");
 	FilterObj* tmp_fo = &filter_obj;
 	vis_str_list.clear();
+	
+	QMutexLocker locker(&h_p_mutex);
 	if(pause)
 		std::copy_if(pause_str_list.begin(), pause_str_list.end(), std::back_inserter(vis_str_list), [tmp_fo](QString str){ return tmp_fo->checkText(str);});
 	else
@@ -212,11 +215,10 @@ void LogListModel::setPause(bool flag)
 	try
 	{
 		//Trace T(QString("LogListModel::setPause flag %1").arg(flag).toStdString());
-		h_p_mutex.lock();
 		pause = flag;
-		h_p_mutex.unlock();
 		if(flag)
 		{
+			QMutexLocker locker(&h_p_mutex);
 			pause_str_list.clear();
 			pause_str_list = str_list;
 		}
@@ -229,21 +231,18 @@ void LogListModel::setPause(bool flag)
 void LogListModel::hide(bool _hide)
 {
 	//Trace T(QString("LogListModel::hide _hide %1").arg(_hide).toStdString());
-	h_p_mutex.lock();
 	hide_logs = _hide;
-	h_p_mutex.unlock();
 }
 
 void LogListModel::updateStrs()
 {
 	//Trace T("LogListModel::updateStrs");
-	h_p_mutex.lock();
 	bool tmp = !hide_logs && !pause;
-	h_p_mutex.unlock();
 	if(tmp)
 	{
 		if(time.elapsed() < max_time_elapsed)
 		{
+			QMutexLocker locker(&h_p_mutex);
 			prev_rows_count = str_list.size();
 			reset();
 		}
@@ -424,7 +423,7 @@ void Logs_Model::strToTestFile(QString str)
 	}
 	CATCH_EXCEPTION("Logs_Model::setConsoleMode()");
 }
-void Logs_Model::addLog(QString value, int msg_type)
+void Logs_Model::addLog(QString& value, int msg_type)
 {
 	try
 	{
@@ -460,40 +459,36 @@ qint64 LogListModel::writeToFile(QString& str)
 {
 	time.restart();
 	QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
-	str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
-	QString tmp_str(QString("%1%2").arg(row_count_str).arg(str));
-
-	return file.write(QString("%1\n").arg(tmp_str).toUtf8());
+	int padding = LOGSMODEL::Instance().getPadding();
+	if(padding > 0)
+		str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
+	return file.write(QString("%1%2\n").arg(row_count_str).arg(str).toUtf8());
 }
 
-QStringList Logs_Model::cutMsg(QString str)
+QStringList Logs_Model::cutMsg(const QString& str)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::cutMsg str %1").arg(str).toStdString());
 		QStringList ret_list;
-		QRegExp rx("\n");
-		int pos = 0, line_counter = 0, st_pos = 0;
-		while((pos = rx.indexIn(str, pos)) != -1)
+		QString msg_str = "";
+		int line_counter = 0;
+		foreach(QString str, str.split('\n'))
 		{
-			++line_counter;
-			if(line_counter == max_prot_rows)
+			msg_str += str;
+			if(++line_counter == max_prot_rows)
 			{
-				ret_list.push_back(str.mid(st_pos, pos - st_pos));
-				st_pos = pos;
+				ret_list.push_back(msg_str);
 				line_counter = 0;
+				msg_str.clear();
 			}
-			pos += rx.matchedLength();
 		}
-		if(str.length() != (st_pos + 1))
-			ret_list.push_back(str.right(str.length() - st_pos));
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::cutMsg()");
 	return QStringList();
 }
 
-void Logs_Model::addProtocol(const QString& value)
+void Logs_Model::addProtocol(QString value)
 {
 	try
 	{
@@ -505,8 +500,8 @@ void Logs_Model::addProtocol(const QString& value)
 			int i = 1;
 			
 			protocolsModel->showStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
-			QString tmp_str = value;
-			protocolsModel->writeStr(tmp_str);
+			//QString tmp_str = value;
+			protocolsModel->writeStr(value);
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 			{
 				QString tmp_str = QString("%1 Часть № %2%3").arg(padding_str).arg(++i).arg(*itr);
@@ -544,43 +539,22 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 	CATCH_EXCEPTION("Logs_Model::makeDefaultFilterSettings()");
 }
 
-QStringList Logs_Model::getFiltersNames()
+QStringList Logs_Model::getFiltersNames(ClientDB::TABLES table)
 {
 	try
 	{
 
 		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1")
-			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)));
+			.arg(db_th.db.getTableName(table)));
 		QSqlRecord rec = squery.record();
 		QStringList ret_list;
+		int ind = rec.indexOf("filter");
 		while(squery.next())
-		{
-			QString filter_name = squery.value(rec.indexOf("filter")).toString();
-			ret_list.push_back(filter_name);
-		}
+			ret_list.push_back(squery.value(ind).toString());
 
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getFiltersNames()");
-	return QStringList();
-}
-
-QStringList Logs_Model::getChosenFiltersNames()
-{
-	try
-	{
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1")
-			.arg(db_th.db.getTableName(ClientDB::OP_CH_FILTERS)));
-		QSqlRecord rec = squery.record();
-		QStringList ret_list;
-		while(squery.next())
-		{
-			QString filter_name = squery.value(rec.indexOf("filter")).toString();
-			ret_list.push_back(filter_name);
-		}
-		return ret_list;
-	}
-	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
 	return QStringList();
 }
 
@@ -661,7 +635,7 @@ void Logs_Model::removeFilterFromSettings(QString key)
 	try
 	{
 		//Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
-		QStringList tmp_list = getChosenFiltersNames();
+		QStringList tmp_list = getFiltersNames(ClientDB::OP_CH_FILTERS);
 		if(tmp_list.contains(key))
 			removeChosenFilter(key);
 
@@ -935,7 +909,7 @@ void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJou
 			journalModel->writeStr(write_str, true);//в файл пишеться одной частью независимо от разбиения
 
 		db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
-		emit addJournalMsg(db_msg_data);
+		//emit addJournalMsg(db_msg_data);
 }
 
 int Logs_Model::connectToMotinor()

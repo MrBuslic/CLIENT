@@ -230,12 +230,7 @@ public:
 	*	\brief Возврат списка имен фильтров
 	*	\return Список имен фильтров
 	*/
-	QStringList getFiltersNames();
-	/**
-	*	\brief Возврат списка имен включенных(выбранных) фильтров
-	*	\return Список имен включенных(выбранных) фильтров
-	*/
-	QStringList getChosenFiltersNames();
+	QStringList getFiltersNames(ClientDB::TABLES table);
 	/**
 	*	\brief Добавление выбранного фильтра
 	*	\param name - имя фильтра
@@ -389,12 +384,12 @@ public slots:
 	 *	\param value - ссылка на данные
 	 *	\param message_type - тип сообщения
 	 */
-	void addLog(QString value, int message_type = ClientMessage::msgOther);
+	void addLog(QString& value, int message_type = ClientMessage::msgOther);
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в протокол
 	 *	\param value - ссылка на данные
 	 */
-	void addProtocol(const QString& value);
+	void addProtocol(QString value);
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
@@ -443,7 +438,7 @@ private:
 	 *	\param str - сообщение
 	 *	\return Список сообщении
 	 */
-	QStringList cutMsg(QString str);
+	QStringList cutMsg(const QString& str);
 	///Максимально допустимое количество строк в сообщении
 	int max_prot_rows;
 	///Модель сообщений журнала
@@ -497,20 +492,20 @@ signals:
 	 *	\param name - имя фильтра
 	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
 	*/
-	void filterStateChanged(QString name, bool state);
+	void filterStateChanged(const QString& name, bool state);
 	/**
 	 *	\brief Сигнал об удалении фильтра
 	 *	\param name - имя фильтра
 	*/
-	void filterRemoved(QString name);
+	void filterRemoved(const QString& name);
 	/**
 	 *	\brief задание текста сообщения о переподключении
 	 *	\param imageText - текст сообщения
 	*/
-	void setImageText(QString imageText);
+	void setImageText(const QString& imageText);
 	void needReconnectToMonitor();
 	void addJournalMsg(MsgJournalInfoForDB j_msg);
-	void needMonitorExec(QString exec_str, QVariantList params, bool is_property);
+	void needMonitorExec(const QString& exec_str, const QVariantList& params, bool is_property);
 	void needTimeMark();
 };
 
