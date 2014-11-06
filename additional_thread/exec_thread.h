@@ -126,13 +126,13 @@ public:
 	 *	\param param - параметр исполнителя
 	 *	\return Значение параметра
 	 */
-	QVariant Evaluator::getParam(Evaluator::PARAMS param);
+	QVariant getParam(Evaluator::PARAMS param);
 	/**
 	 *	\brief Устанавливает значение параметра исполнителя
 	 *	\param param - параметр исполнителя
 	 *	\param val - значение параметра
 	 */
-	void Evaluator::setParam(Evaluator::PARAMS param, QVariant val);
+	void setParam(Evaluator::PARAMS param, QVariant val);
 	/**
 	 *	\brief Возврат указателя на МИИП
  	 *	\return Указатель на МИИП

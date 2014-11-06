@@ -15,7 +15,7 @@ public:
 	SrvData(QString _addr, QAxObject* _obj):
 		addr(_addr), obj(_obj)
 	{
-}
+	}
 	bool containsDirective(const QString& dir, bool is_property)
 	{
 		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);

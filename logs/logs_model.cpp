@@ -117,13 +117,13 @@ void LogListModel::save()
 	{
 		//Trace T("LogListModel::save");
 		mutex.lock();
-		file.close();
-		file.open(QIODevice::Append | QIODevice::Text);
+		file.flush();//close();
+		//file.open(QIODevice::Append | QIODevice::Text);
 		mutex.unlock();
 		if(write_to_add_file)
 		{
-			add_file.close();
-			add_file.open(QIODevice::Append | QIODevice::Text);
+			add_file.flush();//close();
+			//add_file.open(QIODevice::Append | QIODevice::Text);
 		}
 	}
 	CATCH_EXCEPTION("LogListModel::save()");
@@ -299,7 +299,7 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 	updateTimer.setInterval(2000);
 	updateTimer.start();
 
-	db_th.start();
+	//db_th.start();
 };
 
 Logs_Model::~Logs_Model()
@@ -380,15 +380,13 @@ void Logs_Model::saveDataToFile()
 		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
 		protocolsModel->save();
-		ibep_file.close();
-		ibep_file.open(QIODevice::Append | QIODevice::Text);
-		status_file.close();
-		status_file.open(QIODevice::Append | QIODevice::Text);
+		ibep_file.flush();
+		status_file.flush();
 		//для очистки оперативы от ДБ
-		db_th.db.transactionDB(ClientDB::ARCHIVE);
+		/*db_th.db.transactionDB(ClientDB::ARCHIVE);
 		db_th.db.commitDB(ClientDB::ARCHIVE);
 		db_th.db.transactionDB(ClientDB::OPTIONS);
-		db_th.db.commitDB(ClientDB::OPTIONS);
+		db_th.db.commitDB(ClientDB::OPTIONS);*/
 	}
 	CATCH_EXCEPTION("Logs_Model::saveDataToFile()");
 }
@@ -428,18 +426,18 @@ void Logs_Model::addLog(QString& value, int msg_type)
 	try
 	{
 		MsgJournalInfoForDB db_msg_data;
-		QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
+		//QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		int pos = 0;
-		if(rx.indexIn(value, pos) != -1)
+		/*if(rx.indexIn(value, pos) != -1)
 		{
 			db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
 				+ quint64(rx.cap(2).toUInt()) * 0x03938700 
 				+ quint64(rx.cap(3).toUInt()) * 0x000F4240
 				+ quint64(rx.cap(4).toUInt()) * 0x03E8
 				+ rx.cap(5).toUInt();
-		}
+		}*/
 		bool need_show = true;
-		db_msg_data.msg_type = msg_type;
+		//db_msg_data.msg_type = msg_type;
 		processDecodedMsg(value, value, db_msg_data, need_show);
 
 		void_updates = 0;
@@ -710,7 +708,6 @@ void Logs_Model::setOptions(ClientOptions* options)
 		protocolsModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
 		
 		updateLogOptions();
-
 	}
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
@@ -887,7 +884,7 @@ void Logs_Model::saveIbepState(QString state_str)
 
 void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str)
 {
-		db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
+		//db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
 		if(need_show_str)
 		{
 			if(show_str.count('\n') > max_prot_rows)
@@ -908,7 +905,7 @@ void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJou
 		else
 			journalModel->writeStr(write_str, true);//в файл пишеться одной частью независимо от разбиения
 
-		db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
+		//db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
 		//emit addJournalMsg(db_msg_data);
 }
 

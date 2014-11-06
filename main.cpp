@@ -8,7 +8,7 @@
 #include <boost/regex.hpp>
 #include <boost/program_options.hpp>
 #include <boost/exception/diagnostic_information.hpp>
-#include "scriptExecutor.h"
+//#include "scriptExecutor.h"
 #include "client_options.h"
 #include "MKPA_state.h"
 #include <fstream>
@@ -187,7 +187,7 @@ int main(int argc, char *argv[])
 		}
 		if(vm.count("help"))
 		{
-			std::cout << desc << std::endl;
+			//std::cout << desc << std::endl;
 			return 0; 
 		}
 		
@@ -209,7 +209,7 @@ int main(int argc, char *argv[])
 		}
 		if(vm.count("run"))
 		{
-			LOGSMODEL::Instance().setConsoleMode(true);
+			/*LOGSMODEL::Instance().setConsoleMode(true);
 			
 			QString err_str = "";
 			if(!XMLReader::Instance().openFile(fileName, err_str))
@@ -248,7 +248,7 @@ int main(int argc, char *argv[])
 				}
 				ITCObject::Instance().stopThreads();
 			}
-			return 0;
+			return 0;*/
 		}
 	
 		

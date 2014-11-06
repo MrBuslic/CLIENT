@@ -138,13 +138,6 @@ public slots:
 	 *	\param flag - результат запроса; возвращается по ссылке
 	 */
 	void queryOption(QString msg, int& flag);
-	/**
-	 *	\brief Переподключение к серверу
-	 *	После потери соединения с сервером осуществляется автоматическая попытка переподключения,
-	 *	и при отсутствии выводится сообщение о переподключении
-	 *	\param srv_num - индекс сервера
-	 */
-	void server_reconnect(ServerController::Servers srv_num);
 };
 
 /**
@@ -341,14 +334,14 @@ public:
 	void sendDepModules();
 	void reconfigModules();
 	///Установление соединения с сервером
-
+	bool servesContainsDirective(const QString& str) const;
+	void addServersDirectives(int srv_num, const QString& str);
 	void setConnectToServer();
 	 /**
 	 *	\brief Выдает серверную метку времени на сервере
-	 *	\param remote_eng - флаг запроса времени через удаленный МИИП 
 	 *	\return Серверную метку времени на сервере
 	 */
-	QString getServerTime(bool remote_eng = false);
+	QString getServerTime();
 	/**
 	 *	\brief Выставляет настройки потоков
 	 *	\param options - настройки программы
@@ -404,11 +397,6 @@ public:
 	*/
 	void userReady();
 	/**
-	 *	\brief Подключение к серверу
-	 *	\param srv_num - номер сервера
-	 */
-	bool connectSrv(ServerController::Servers srv_num);
-	/**
 	 *	\brief Запись в переменную кода исполняемого напрямую
 	 *	Используется для исполнения в другом(не графическом) потоке
 	 *	\param exeStr - код для исполнения
@@ -463,6 +451,7 @@ public:
 	}
 	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 private:
+	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
 	bool mon_exec_ready;
 	bool time_ready;

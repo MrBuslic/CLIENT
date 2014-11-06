@@ -7,7 +7,7 @@
 #include <QMutexLocker>
 
 #include "../common.h"
-#include <../DBMS/DBMClass.h>
+#include "../DBMS/DBMClass.h"
 #include "../xmlreader/myxmlreader.h"
 #include <boost/thread/future.hpp>
 
@@ -65,7 +65,7 @@ private:
 	void decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB& db_msg_data, QTextStream& ss_stream, QTextStream& fs_stream, QString& show_str);
 public slots:
 	void updateLogOptions(bool show, bool word_wrap);
-	void decodeMsgs(QVariantList list);
+	void decodeMsgs(const QVariantList& list);
 	void exec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 	void getTimeMark();
 	void keepClientAlive(int& _code)

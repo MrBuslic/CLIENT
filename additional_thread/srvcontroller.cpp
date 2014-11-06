@@ -114,16 +114,7 @@ QAxObject* ServerController::getServerContainsDirective(const QString& header, c
 		}
 
 		if(!srv_contains_dir)
-		{
-			//get_property by monitor
-			/*if(add_srvs.contains(MON) && !mon->isNull() && mon.get()->generateDocumentation().contains(is_property ? QString("object->property(\"%1\")").arg(header) : header))
-					return static_cast<QAxObject*>(mon.get());
-
-			QString msg_head = QString(is_property ? "Свойство %1 не найдено" : "Директива %1 не найдена").arg(name);
-			LOGSMODEL::Instance().addProtocol(msg_head + ". Проверьте конфигурацию серверов");
-			ITCObject::Instance().writeRes(1);*/
 			return NULL;
-		}
 
 		bool is_new = false;
 		SrvData* srv_data = srv_data_map[Servers(srv_num)];
@@ -183,7 +174,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 		connectSrvToAnother(srv_num, cur_srv);
 		if(!cur_srv->isNull())
 		{
-			srv_data_map[srv_num]->generateDocs();
+			ITCObject::Instance().addServersDirectives(srv_num, srv_data_map[srv_num]->generateDocs());
 			switch(srv_num)
 			{
 				case SRV1:
@@ -498,7 +489,6 @@ bool ServerController::connect_to_servers()
 		ITCObject::Instance().setOptModules(first_list);
 		ITCObject::Instance().setDepModules(first_list);
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "setImageText", Qt::DirectConnection, Q_ARG(QString," Завершение операции подключения к серверам"));
-		
 		ITCObject::Instance().acceptConnectionToServer(true);
 		return true;
 	}

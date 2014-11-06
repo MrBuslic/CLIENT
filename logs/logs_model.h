@@ -417,6 +417,10 @@ public slots:
 		need_show_logs = needed;
 		mutex.unlock();
 	}
+	bool monitorThreadIsRunning()
+	{
+		return monLogsThread.isRunning();
+	}
 private:
 	QString mon_docs;
 	DBThread db_th;

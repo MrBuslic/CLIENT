@@ -189,7 +189,8 @@ BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
 
 void BVPanel::updateTime(int bv, QDateTime utc)
 {
-	bv_lab->setText(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"));
+	quint16 hours = quint16(bv / 900);// bv * 4 / 3600
+	bv_lab->setText(QString("%1").arg(hours,2, 10, QChar('0')) + QTime(0,0,0,0).addSecs(bv * 4).toString(":mm:ss"));
 	if (utc.isValid())
 		utc_lab->setText("UTC " + utc.toString("hh:mm:ss dd.MM.yyyy"));
 	else

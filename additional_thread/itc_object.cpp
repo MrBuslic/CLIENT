@@ -284,12 +284,6 @@ void DataStructure::userReady()
 	user_ready = true;
 }
 
-bool DataStructure::connectSrv(ServerController::Servers srv_num)
-{
-	Trace T(QString("DataStructure::connectSrv srv_num %1").arg(srv_num).toStdString());
-	return a_th.getEvaluator()->srv_controller->connect_srv(srv_num);
-}
-
 void DataStructure::writeExecStr(QString exeStr)
 {
 	mutex.lock();
@@ -335,7 +329,7 @@ bool DataStructure::getPropertyFlag()
 	return property_ready;
 }
 
-QString DataStructure::getServerTime(bool remote_eng)
+QString DataStructure::getServerTime()
 {	
 	if(!LOGSMODEL::Instance().monitorThreadIsRunning())
 		return srv_time;
@@ -401,7 +395,7 @@ return serverResult;
 QString DataStructure::getTime(bool shorten)
 {
 	QString ret_str = "";
-	ret_str = ITCObject::Instance().getServerTime(true);
+	ret_str = ITCObject::Instance().getServerTime();
 	if(shorten)
 	{
 		if(ret_str.count() > 9)
@@ -459,16 +453,18 @@ void slotObject::queryOption(QString msg, int& flag)
 	CATCH_EXCEPTION("slotObject::queryOption()");
 }
 
-void slotObject::server_reconnect(ServerController::Servers srv_num)
+bool DataStructure::servesContainsDirective(const QString& str) const
 {
-	Trace T(QString("slotObject::server_reconnect srv_num %1").arg(srv_num).toStdString());
-	ITCObject::Instance().connectSrv(srv_num);
+	for(auto itr(srvs_dir_map.begin()), end(srvs_dir_map.end()); itr != end; ++itr)
+	{
+		if(itr.value().contains(str))
+			return true;
+	}
+	return false;
 }
 
-/*void slotObject::connectToServers(QObject* srv)
+void DataStructure::addServersDirectives(int srv_num, const QString& str)
 {
-	Trace T("slotObject::connectToServers");
-	connect(srv, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
-}*/
+	srvs_dir_map.insert(srv_num, str);
+}
 

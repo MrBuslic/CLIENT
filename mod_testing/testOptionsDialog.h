@@ -394,7 +394,7 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
     void updateEditorGeometry(QWidget *editor,
-        const QStyleOptionViewItem &option, const QModelIndex &index) const
+        const QStyleOptionViewItem &option, const QModelIndex& /*index*/) const
 	{
 		try
 		{

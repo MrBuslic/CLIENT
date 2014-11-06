@@ -182,7 +182,7 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 		bool need_add_module = false;
 		for(auto itr(module->commands.begin()), end(module->commands.end()); itr != end; ++itr)
 		{
-			if(ITCObject::Instance().getAutoExecThread().getEvaluator()->srv_controller->serversHas((*itr)->header))
+			if(ITCObject::Instance().servesContainsDirective((*itr)->header))
 			{
 				show_commands_list.push_back((*itr)->name);
 				need_add_module = true;
