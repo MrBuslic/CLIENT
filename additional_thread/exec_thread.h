@@ -474,6 +474,7 @@ public :
 	static QScriptValue readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue intToDbl(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue dblToInt(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setMKOShow(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
@@ -529,6 +530,7 @@ public:
 	 *	\param md - режим работы
 	 */
 	void addMode(exe_mode md);
+	int getCurrentMode();
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -597,6 +599,7 @@ signals:
 	*/
 	void returnToPrevious();
 private:
+	int cur_mode;
 	QList<exe_mode> exec_queue;
 	///Имя последнего запрашиваемого своства сервера
 	QString last_ind_name;

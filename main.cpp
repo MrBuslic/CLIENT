@@ -349,7 +349,6 @@ int main(int argc, char *argv[])
 	
 		////////////////////////////////////////////////////////////
 		img.close();
-		LOGSMODEL::Instance().setShowLogsFromMonitor(true);
 		if (!vm.count("service"))
 		{
 			//kika_thr.start();
@@ -365,8 +364,6 @@ int main(int argc, char *argv[])
 		//Ожидание закрытия всех потоков приложения
 		////////////////////////////////////////////////////////////
 		ITCObject::Instance().stopThreads();
-
-		ITCObject::Instance().getAutoExecThread().terminate();
 
 		return ret_exe;
 	}

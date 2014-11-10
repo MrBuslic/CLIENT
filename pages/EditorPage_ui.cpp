@@ -214,6 +214,9 @@ void EditorPage_ui::createActions()
 void EditorPage_ui::availableExec(bool available)
 {
 	Trace T(QString("EditorPage_ui::availableExec available %1").arg(available).toStdString());
+	if(ITCObject::Instance().getAutoExecThread().getCurrentMode() != AutoExecThread::exe_mode::EVENT_LOOP)
+		return;
+
 	if(available)
 	{
 		block_exe = false;

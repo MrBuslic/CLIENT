@@ -19,7 +19,6 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(CURRENT_KIT, "текущий набор серверов");
 	names_map.insert(ANOTHER_KIT_SERVS, "собственный набор серверов");
 	names_map.insert(SHOW_KITS, "флаг показа окна выбора серверов");
-	
 
 	names_map.insert(CUR_IOK_PATH, "текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)");
 	names_map.insert(CUR_PROT_PATH, "текущий путь диалогового окна сохранения журнала и протокола");
@@ -28,6 +27,8 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 
 	names_map.insert(LN_OK_WORD_WRAP, " флаг переноса ОК в окне сообщений");
 	names_map.insert(LN_OK_SHOW_NAME, "флаг отображения названия ОК в окне сообщений");
+	names_map.insert(LN_OK_SHOW, "флаг расшифровки ОК");
+	names_map.insert(LN_LOG_DB, "флаг записи сообщений в БД");
 	names_map.insert(LN_RECENT_LIST_MAX, "максимальное количество отображаемых в списке(недавних) результатов выполнения");
 	names_map.insert(LN_CONFIRM_MSG, "флаг вывода сообщений о подтверждении выполнения ИОКов/директив");
 	names_map.insert(LN_MAIN_FONT_SIZE, "размер шрифта программы");
@@ -127,6 +128,8 @@ void ClientOptions::updateConfig()
 
 		make(LN_OK_WORD_WRAP, true);
 		make(LN_OK_SHOW_NAME, true);
+		make(LN_OK_SHOW, false);
+		make(LN_LOG_DB, false);
 		make(LN_RECENT_LIST_MAX, 100);
 		make(LN_CONFIRM_MSG, true);
 		make(LN_MAIN_FONT_SIZE, 11);

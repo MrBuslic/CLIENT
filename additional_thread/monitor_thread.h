@@ -16,6 +16,7 @@ class MsgCatcher : public QObject
 	Q_OBJECT
 public:
 	MsgCatcher(QObject* parent = 0);
+	enum OPTIONS {DECODE_OK = 1, SHOW_OK_NAME = 2, WORD_WRAP = 4, SHOW_LOGS = 8};
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	QVariantList getList();
 	bool isEmpty();
@@ -39,14 +40,14 @@ public:
 	}
 	void dataForKika(const QVariantList& data, QVariantList& kika_list);
 private:
+	bool stop_flag;
 	std::shared_ptr<commonLib::MonAppl> mon;
 	QMutex mutex;
 	QString docs;
 	int con_res;
 	bool monitor_connection_lost;
 	QVariantList msg_list;
-	bool show_name;
-	bool ok_word_wrap;
+	quint16 decode_flags;
 	bool need_kika;
 	///Список соответствий имен устройств на шине МКО их адресам
 	QMap<int, QString> dev_names;
@@ -62,9 +63,13 @@ private:
 	 *	\return Декодированную информацию
 	 */
 	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
-	void decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB& db_msg_data, QTextStream& ss_stream, QTextStream& fs_stream, QString& show_str);
+	void decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB& db_msg_data, QTextStream& ss_stream, QTextStream& fs_stream);
 public slots:
-	void updateLogOptions(bool show, bool word_wrap);
+	void stopDecode()
+	{
+		stop_flag = true;
+	}
+	void updateLogOptions(quint16 flags);
 	void decodeMsgs(const QVariantList& list);
 	void exec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 	void getTimeMark();
@@ -131,7 +136,7 @@ private:
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DeviceMsgReader::OkDataMap msg_decoding_mask;
 signals:
-	void updateLogOptions(bool show, bool word_wrap);
+	void updateLogOptions(quint16 flags);
 };
 
 #endif

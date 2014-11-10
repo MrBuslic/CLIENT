@@ -291,6 +291,7 @@ bool DeviceMsgReader::read(QString fileName)
 
 				if(xml.name() == "device" && xml.isStartElement())//Цикл по устройствам
 				{
+					QString device_name = xml.attributes().value("name").toString();
 					int adr = 0;//адрес устройства
 					quint32 ind = 0;//текущий индекс в списке описаний ОКов
 					int cur_word_num = 1, cur_sub_adr = -1;
@@ -302,6 +303,9 @@ bool DeviceMsgReader::read(QString fileName)
 
 						if ((xml.name() == "ok") && xml.isStartElement())
 						{	
+							if(!devices_names_map.contains(adr))
+								devices_names_map.insert(adr, device_name);
+
 							adr =				xml.attributes().value("mkoAddr").toString().toInt();
 							int sub_adr =		xml.attributes().value("mkoSAddr").toString().toInt();
 							int word =			xml.attributes().value("mkoWord").toString().toInt();

@@ -367,6 +367,11 @@ public:
 	int connectToMotinor();
 	bool monitorContains(const QString& str, bool is_property);
 	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
+	void setShowMKOLOgsFlag(bool flag)
+	{
+		show_mko_logs = flag;
+	}
+	void stopThreads();
 public slots:
 	void updateDocs(QString new_docs);
 	void startAdditionalJP(QString common_name);
@@ -411,28 +416,21 @@ public slots:
 		return iok_data_list;
 	}
 	void delFileArchiveTable(QString fname);
-	void setShowLogsFromMonitor(bool needed)
-	{
-		mutex.lock();
-		need_show_logs = needed;
-		mutex.unlock();
-	}
 	bool monitorThreadIsRunning()
 	{
 		return monLogsThread.isRunning();
 	}
 private:
+	bool show_mko_logs;
 	QString mon_docs;
 	DBThread db_th;
 	QMutex mutex;
-	bool need_show_logs;
 	bool save_for_iok;
 	QStringList iok_data_list;
 	QString pj_col_name;
 	int void_updates;
 	QTimer updateTimer;
-	bool ok_word_wrap;
-	bool show_name;
+	bool log_to_db;
 	MonitorLogsThread monLogsThread;
 	int padding;
 	/**

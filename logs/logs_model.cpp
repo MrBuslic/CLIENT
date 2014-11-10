@@ -117,13 +117,11 @@ void LogListModel::save()
 	{
 		//Trace T("LogListModel::save");
 		mutex.lock();
-		file.flush();//close();
-		//file.open(QIODevice::Append | QIODevice::Text);
+		file.flush();
 		mutex.unlock();
 		if(write_to_add_file)
 		{
-			add_file.flush();//close();
-			//add_file.open(QIODevice::Append | QIODevice::Text);
+			add_file.flush();
 		}
 	}
 	CATCH_EXCEPTION("LogListModel::save()");
@@ -276,7 +274,7 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
 	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), 
-	save_for_iok(false), filters_settings(NULL), need_show_logs(false)
+	save_for_iok(false), filters_settings(NULL), log_to_db(false), show_mko_logs(false)
 	//waitMonitorConnect(CreateEventA(0, false, false, "waitMonitorConnect"))
 {
 	qRegisterMetaType<MsgJournalInfoForDB>("MsgJournalInfoForDB");
@@ -298,14 +296,10 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 
 	updateTimer.setInterval(2000);
 	updateTimer.start();
-
-	//db_th.start();
 };
 
 Logs_Model::~Logs_Model()
 {
-	monLogsThread.stopThread();
-	db_th.stopThread();
 	timer.stop();
 	status_file.close();
 	saveDataToFile();
@@ -324,7 +318,11 @@ Logs_Model::~Logs_Model()
 	if(filters_settings)
 		delete filters_settings;
 };
-
+void Logs_Model::stopThreads()
+{
+	monLogsThread.stopThread();
+	db_th.stopThread();
+}
 void Logs_Model::makeOutPutFiles()
 {
 	try
@@ -383,10 +381,10 @@ void Logs_Model::saveDataToFile()
 		ibep_file.flush();
 		status_file.flush();
 		//для очистки оперативы от ДБ
-		/*db_th.db.transactionDB(ClientDB::ARCHIVE);
+		db_th.db.transactionDB(ClientDB::ARCHIVE);
 		db_th.db.commitDB(ClientDB::ARCHIVE);
 		db_th.db.transactionDB(ClientDB::OPTIONS);
-		db_th.db.commitDB(ClientDB::OPTIONS);*/
+		db_th.db.commitDB(ClientDB::OPTIONS);
 	}
 	CATCH_EXCEPTION("Logs_Model::saveDataToFile()");
 }
@@ -426,18 +424,18 @@ void Logs_Model::addLog(QString& value, int msg_type)
 	try
 	{
 		MsgJournalInfoForDB db_msg_data;
-		//QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
+		QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		int pos = 0;
-		/*if(rx.indexIn(value, pos) != -1)
+		if(rx.indexIn(value, pos) != -1)
 		{
 			db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
 				+ quint64(rx.cap(2).toUInt()) * 0x03938700 
 				+ quint64(rx.cap(3).toUInt()) * 0x000F4240
 				+ quint64(rx.cap(4).toUInt()) * 0x03E8
 				+ rx.cap(5).toUInt();
-		}*/
+		}
 		bool need_show = true;
-		//db_msg_data.msg_type = msg_type;
+		db_msg_data.msg_type = msg_type;
 		processDecodedMsg(value, value, db_msg_data, need_show);
 
 		void_updates = 0;
@@ -498,7 +496,6 @@ void Logs_Model::addProtocol(QString value)
 			int i = 1;
 			
 			protocolsModel->showStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
-			//QString tmp_str = value;
 			protocolsModel->writeStr(value);
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 			{
@@ -688,7 +685,16 @@ void Logs_Model::Init()
 
 void Logs_Model::updateLogOptions()
 {
-	QMetaObject::invokeMethod(&monLogsThread, "updateLogOptions", Q_ARG(bool, op->get(ClientOptions::LN_OK_WORD_WRAP).toBool()), Q_ARG(bool, op->get(ClientOptions::LN_OK_SHOW_NAME).toBool()));
+	quint16 flags = 0;
+	if(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool())
+		flags |= MsgCatcher::WORD_WRAP;
+	if(op->get(ClientOptions::LN_OK_SHOW).toBool())
+		flags |= MsgCatcher::DECODE_OK;
+	if(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool())
+		flags |= MsgCatcher::SHOW_OK_NAME;
+	if(show_mko_logs)
+		flags |= MsgCatcher::SHOW_LOGS;
+	QMetaObject::invokeMethod(&monLogsThread, "updateLogOptions", Q_ARG(quint16, flags));
 }
 
 void Logs_Model::setOptions(ClientOptions* options)
@@ -699,6 +705,9 @@ void Logs_Model::setOptions(ClientOptions* options)
 		op = options;
 
 		makeOutPutFiles();
+		log_to_db = op->get(ClientOptions::LN_LOG_DB).toBool();
+		if(log_to_db)
+			db_th.start();
 
 		journalModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		journalModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
@@ -706,8 +715,6 @@ void Logs_Model::setOptions(ClientOptions* options)
 		protocolsModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		protocolsModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		protocolsModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
-		
-		updateLogOptions();
 	}
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
@@ -874,7 +881,7 @@ void Logs_Model::stopAdditionalJP()
 
 void Logs_Model::saveIbepState(QString state_str)
 {
-	QString time = "";//ITCObje  ct::Instance().getServerTime();
+	QString time = "";//ITCObject::Instance().getServerTime();
 	ibep_file.write(QString("\n%1_%2 %3")
 		.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
@@ -884,7 +891,7 @@ void Logs_Model::saveIbepState(QString state_str)
 
 void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str)
 {
-		//db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
+		db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
 		if(need_show_str)
 		{
 			if(show_str.count('\n') > max_prot_rows)
@@ -905,8 +912,9 @@ void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJou
 		else
 			journalModel->writeStr(write_str, true);//в файл пишеться одной частью независимо от разбиения
 
-		//db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
-		//emit addJournalMsg(db_msg_data);
+		db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
+		if(log_to_db)
+			emit addJournalMsg(db_msg_data);
 }
 
 int Logs_Model::connectToMotinor()

@@ -72,6 +72,7 @@ void AutoExecThread::run()
 			 * 7) Нормальный - исполнение директивы
 			 */
 			bool event_loop_flag = true;
+			cur_mode = EVENT_LOOP;
 			do
 			{
 				Sleep(event_loop_time_delay);
@@ -87,9 +88,9 @@ mutex.lock();
 			if(exec_queue.isEmpty())//Если вышел из ожидания  сигналов и очередь пуста значит требуется завершить поток
 				break;
 
-			exe_mode mode = exec_queue.takeFirst();
+			cur_mode = exec_queue.takeFirst();
 
-			switch(mode)
+			switch(cur_mode)
 			{
 				//Основной режим исполнения
 				case NORMAL :
@@ -146,6 +147,11 @@ void AutoExecThread::addMode(exe_mode md)
 {
 	QMutexLocker locker(&mutex);
 	exec_queue.push_back(md);
+}
+
+int AutoExecThread::getCurrentMode()
+{
+	return cur_mode;
 }
 
 void AutoExecThread::toDM()
@@ -1476,6 +1482,7 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ЧТЕНИЕ_ФАЙЛА_МАССИВ",	Evaluator::readFileToByteArray);
 	fs_map.insert("ЦЕЛОЕ_В_ДЕЙСТВ",			Evaluator::intToDbl);
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
+	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
 }
 
 void Evaluator::readIndicators()
@@ -1905,4 +1912,17 @@ QScriptValue Evaluator::dblToInt(QScriptContext* ctx, QScriptEngine* eng)
 		result.setProperty(i, vals[i]);
 
 	return result;
+}
+
+QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* eng)
+{
+	short n = ctx->argumentCount();
+	if(n!=1)
+	{
+		errorToProtocol(n, 1, "УСТ_ОТОБРАЖЕНИЕ_МКО");
+		return 0;
+	}
+	LOGSMODEL::Instance().setShowMKOLOgsFlag(ctx->argument(0).toBool());
+	LOGSMODEL::Instance().updateLogOptions();
+	return 0;
 }

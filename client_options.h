@@ -39,6 +39,8 @@ public:
 	*	Список имен параметров настройки графических элементов
 	*	LN_OK_WORD_WRAP - флаг переноса ОК в окне сообщений
 	*	LN_OK_SHOW_NAME - флаг отображения названия ОК в окне сообщений
+	*	LN_OK_SHOW - флаг расшифровки ОК
+	*	LN_LOG_DB - флаг записи сообщений в БД
 	*	LN_RECENT_LIST_MAX - максимальное количество отображаемых в списке(недавних) результатов выполнения
 	*	LN_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
 	*	LN_MAIN_FONT_SIZE - размер шрифта программы
@@ -48,7 +50,8 @@ public:
 	*	LN_EDITOR_FONT - шрифт редактора
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG,\
-							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX, LN_EDITOR_FONT};
+							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX, LN_EDITOR_FONT, \
+							LN_OK_SHOW, LN_LOG_DB};
 	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)

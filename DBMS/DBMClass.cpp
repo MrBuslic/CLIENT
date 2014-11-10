@@ -207,7 +207,8 @@ void DBThread::run()
 void DBThread::stopThread()
 {
 	quit();
-	wait(30000);
+	if(isRunning())
+		wait(30000);
 }
 
 void JournalDbExec::addToList(MsgJournalInfoForDB j_msg)

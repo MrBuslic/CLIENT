@@ -7,7 +7,8 @@
 #include "../MKPA_state.h"
 
 MsgCatcher::MsgCatcher(QObject* parent) 
-	: QObject(parent), monitor_connection_lost(false), need_kika(false)
+	: QObject(parent), monitor_connection_lost(false), need_kika(false), 
+	decode_flags(0), stop_flag(false)
 {
 
 }
@@ -47,11 +48,10 @@ void MsgCatcher::getTimeMark()
 	emit timeMarkUpdated(tmp_time);
 }
 
-void MsgCatcher::updateLogOptions(bool show, bool word_wrap)
+void MsgCatcher::updateLogOptions(quint16 flags)
 {
 	QMutexLocker lock(&mutex);
-	show_name = show;
-	ok_word_wrap = word_wrap;
+	decode_flags = flags;
 }
 
 int MsgCatcher::connect_mon()
@@ -133,7 +133,8 @@ QString MsgCatcher::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 			return "";
 
 		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask.value(DeviceMsgReader::convertToIndex(addr, sub_addr, word_num), QVector<BitStrVal>());
-
+		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
+		bool show_name = quint16(SHOW_OK_NAME) & decode_flags;
 		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
 		{
 			unsigned short key_val = word;
@@ -188,12 +189,12 @@ QString MsgCatcher::getDevName(int addr, int sub_addr, const QMap<int, QString>&
 }
 
 void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB& db_msg_data, 
-									 QTextStream& ss_stream, QTextStream& fs_stream, QString& show_str)
+									 QTextStream& ss_stream, QTextStream& fs_stream)
 {		
 	QMutexLocker lock(&mutex);
-	//db_msg_data.receive = tmp_vals[1].toBool();
+	db_msg_data.receive = tmp_vals[1].toBool();
 
-	/*ss_stream*/fs_stream << tmp_vals[2].toString();
+	fs_stream << tmp_vals[2].toString();
 
 	int addr = tmp_vals[3].toInt();
 	int sub_addr = tmp_vals[4].toInt();
@@ -204,33 +205,35 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		QVariantList tmp_words_list = val.toList();
 		QString tmp_dev_name = getDevName(addr, sub_addr, dev_names);
 		
-		//QStringList desc_data;
+		QStringList desc_data;
 		if (!tmp_words_list.empty())
-			/*ss_stream*/fs_stream << "\n";
+			fs_stream << "\n";
 
-		/*db_msg_data.ab = addr;
+		db_msg_data.ab = addr;
 		db_msg_data.sub_ab = sub_addr;
 		
-		db_msg_data.words_count = tmp_words_list.count();*/
+		db_msg_data.words_count = tmp_words_list.count();
+		bool decode_ok = quint16(DECODE_OK) & decode_flags;
 		std::stringstream word_str;
 		int i = 0;
+		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
 			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr, ++i)
 		{
 			int word = words_itr->toInt();
-			/*QString decode_str = "";
-
-			QStringList params;
-			if(show_name)
+			
+			if(decode_ok)
 			{
+				QString decode_str = "";
+				QStringList params;
 				decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
 				if(!decode_str.isEmpty())
 				{
 					desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
-						+ QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
+						+ QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str));
 					if(!tmp_dev_name.isEmpty())
 					{
-						for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
+						for(auto itr(params.begin()), end(params.end()); itr != end; ++itr)
 						{
 							QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
 							QString state = *(++itr);
@@ -239,19 +242,17 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 						}
 					}
 				}
-			}*/
+			}
 
 
-			QString fmt = " %1";
-			if (i == 16)
-				fmt = "\n %1";
-
-			/*ss_stream*/fs_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
-			
-			//db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
+			QString fmt = (i == 16) ? "\n %1" : " %1";
+			fs_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
+			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}
-		//fs_stream << show_str;
-		//fs_stream << desc_data.join("\n");
+		if(quint16(SHOW_LOGS) & decode_flags)
+			ss_stream << fs_stream.string()->data();
+		if(decode_ok)
+			fs_stream << desc_data.join("\n");
 	}
 }
 
@@ -277,14 +278,18 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 {
 	try
 	{
-		int n = LOGSMODEL::Instance().getLogsModel()->getMaxRowCount();//, cur_strs_count = list.count();
-		//QVariantList kika_list;
-		//static const QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
+		QVariantList kika_list;
+		static const QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		bool need_str_show = true;
 		for(QVariantList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
 		{
-			/*if(need_kika)
-				dataForKika(itr->toList(), kika_list);*/
+			if(stop_flag)
+			{
+				disconnect(this, SLOT(decodeMsgs(QVariantList)));
+				return;
+			}
+			if(need_kika)
+				dataForKika(itr->toList(), kika_list);
 
 			MsgJournalInfoForDB db_msg_data;
 			
@@ -303,36 +308,33 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 						if((tmp_vals.count() < 7))
 							continue;
 
-						/*	int pos = 0;
-							if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
+						int pos = 0;
+						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
+						{
+							db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
+								+ quint64(rx.cap(2).toUInt()) * 0x03938700 
+								+ quint64(rx.cap(3).toUInt()) * 0x000F4240
+								+ quint64(rx.cap(4).toUInt()) * 0x03E8
+								+ rx.cap(5).toUInt();
+						}
+
+						need_str_show = (decode_flags & SHOW_LOGS);
+						decodeMKOMsg(tmp_vals, db_msg_data, ss_stream, fs_stream);
+					}
+					else
+					{
+						if(tmp_vals.count() > 1)
+						{
+							QVariant val = tmp_vals.at(1);
+							int pos = 0;
+							if(rx.indexIn(val.toString(), pos) != -1)
 							{
 								db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
 									+ quint64(rx.cap(2).toUInt()) * 0x03938700 
 									+ quint64(rx.cap(3).toUInt()) * 0x000F4240
 									+ quint64(rx.cap(4).toUInt()) * 0x03E8
 									+ rx.cap(5).toUInt();
-							}*/
-
-						need_str_show = false;
-						decodeMKOMsg(tmp_vals, db_msg_data, ss_stream, fs_stream, show_str);
-					}
-					else
-					{
-						if(tmp_vals.count() > 1)
-						{
-							/*if(tmp_vals.count() > 2)
-							{
-								int pos = 0;
-								if(rx.indexIn(tmp_vals[1].toString(), pos) != -1)
-								{
-									db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
-										+ quint64(rx.cap(2).toUInt()) * 0x03938700 
-										+ quint64(rx.cap(3).toUInt()) * 0x000F4240
-										+ quint64(rx.cap(4).toUInt()) * 0x03E8
-										+ rx.cap(5).toUInt();
-								}
-							}*/
-							QVariant val = tmp_vals.at(1);
+							}
 							if(val.type() == QVariant::String)
 							{
 								fs_stream << val.toString();
@@ -364,14 +366,10 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 				LOGSMODEL::Instance().addProtocol("Неправильный формат сообщения: расшифровка невозможна. Нет данных индентификатора и содержания сообщения");
 				continue;
 			}
-			//(n > cur_strs_count);
 			LOGSMODEL::Instance().processDecodedMsg(show_str, full_str, db_msg_data, need_str_show);
-	
-			/*if(!need_str_show)
-				--cur_strs_count;*/
 		}
-		/*if(need_kika)
-			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "msgToKika", Qt::QueuedConnection, Q_ARG(QVariantList, kika_list));*/
+		if(need_kika)
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "msgToKika", Qt::QueuedConnection, Q_ARG(QVariantList, kika_list));
 	}
 	CATCH_EXCEPTION("MsgCatcher::decodeMsgs()");
 }
@@ -379,7 +377,7 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 MonitorLogsThread::MonitorLogsThread(QObject* parent) 
 	: QThread(parent), msg_catcher(nullptr)
 {
-	dev_names.insert(2, "МБК02");
+	/*dev_names.insert(2, "МБК02");
 	dev_names.insert(3, "АСН-Е");
 	dev_names.insert(4, "МБК04");
 	dev_names.insert(5, "БЭЧ-Е");
@@ -387,12 +385,15 @@ MonitorLogsThread::MonitorLogsThread(QObject* parent)
 	dev_names.insert(7, "МБК07М");
 	dev_names.insert(9, "БУП-Е");
 	dev_names.insert(10, "БАО-В");
-	dev_names.insert(22, "БКИС");
+	dev_names.insert(22, "БКИС");*/
 
 	DeviceMsgReader device_msg_reader;
 
 	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/okdata.xml"))
+	{
 		msg_decoding_mask = device_msg_reader.getDevicesMsg();
+		dev_names = device_msg_reader.getDevicesNames();
+	}
 }
 
 int MonitorLogsThread::connectToMonitor()
@@ -415,7 +416,7 @@ void MonitorLogsThread::run()
 
 	msg_catcher = new MsgCatcher;
 
-	connect(this, SIGNAL(updateLogOptions(bool, bool)), msg_catcher, SLOT(updateLogOptions(bool, bool)));
+	connect(this, SIGNAL(updateLogOptions(quint16)), msg_catcher, SLOT(updateLogOptions(quint16)));
 
 	msg_catcher->setDevNames(dev_names);
 	msg_catcher->setDecodingMask(msg_decoding_mask);
@@ -431,10 +432,6 @@ void MonitorLogsThread::run()
 
 	QCoreApplication::processEvents();
 	exec();
-
-
-	if(msg_catcher)
-		delete msg_catcher;
 	
 	::CoUninitialize();
 }
@@ -442,10 +439,10 @@ void MonitorLogsThread::run()
 bool MonitorLogsThread::stopThread()
 {
 	//Trace T("MonitorLogsThread::stopThread");
-	//th_running = false;
 	quit();
+	msg_catcher->stopDecode();
 	if(isRunning())
-		return wait(5000);
+		return wait(65000);
 	
 	return true;
 }

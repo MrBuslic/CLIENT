@@ -190,6 +190,7 @@ void DataStructure::acceptConnectionToServer(bool _result)
 void DataStructure::stopThreads()
 {	
 	Trace T("DataStructure::stopThreads");
+	LOGSMODEL::Instance().stopThreads();
 	a_th.stopThread();
 	user_ready = true;
 }
