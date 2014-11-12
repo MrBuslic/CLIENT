@@ -250,7 +250,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}
 		if(quint16(SHOW_LOGS) & decode_flags)
-			ss_stream << fs_stream.string()->data();
+			ss_stream << fs_stream.readAll();
 		if(decode_ok)
 			fs_stream << desc_data.join("\n");
 	}
