@@ -250,7 +250,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}
 		if(quint16(SHOW_LOGS) & decode_flags)
-			ss_stream << fs_stream.string()->data();
+			ss_stream << fs_stream.readAll();
 		if(decode_ok)
 			fs_stream << desc_data.join("\n");
 	}
@@ -427,9 +427,11 @@ void MonitorLogsThread::run()
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "updateDocs", Q_ARG(QString, msg_catcher->getDocumentation()));
 
 	con_mon_promise.set_value(tmp_con_res);
+	if(tmp_con_res != MsgCatcher::CON_SUCCESS)
+		return;
 
 	LOGSMODEL::Instance().updateLogOptions();
-
+	
 	QCoreApplication::processEvents();
 	exec();
 	
@@ -440,9 +442,11 @@ bool MonitorLogsThread::stopThread()
 {
 	//Trace T("MonitorLogsThread::stopThread");
 	quit();
-	msg_catcher->stopDecode();
 	if(isRunning())
+	{
+		msg_catcher->stopDecode();
 		return wait(65000);
+	}
 	
 	return true;
 }
