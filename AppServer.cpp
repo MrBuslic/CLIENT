@@ -64,11 +64,11 @@ int ClientKika::subscriberCreate(int addr, int mko)
 int ClientKika::subscriberDelete(int addr, int mko) 
 {	QVariantList params;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Удалить абонента\" по запросу СПО КИ142");
-	//int tmp = subscriberExists(addr, mko);
-	//if (tmp == 0)
-		//return 1;
-	//if (tmp == 2)
-		//return 2;
+	int tmp = subscriberExists(addr, mko);
+	if (tmp == 0)
+		return 1;
+	if (tmp == 2)
+		return 2;
 	if(ITCObject::Instance().execCommand(QString("ОТКЛЮЧИТЬ_ИМИТ_АБ(%1, %2);").arg(mko).arg(addr), params).toInt() == 0) 
 		return 0;
 	else
@@ -89,11 +89,11 @@ int ClientKika::simulatedAbonentSetData(int mko, int addr, int saddr, int time, 
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Передать данные для абонента\" по запросу СПО КИ142");
 	QVariantList params;
-	//int tmp = subscriberExists(addr, mko); 
-	//if (tmp == 2)
-	//	return 1;
-	//if (tmp == 0)
-	//	return 2;
+	int tmp = subscriberExists(addr, mko); 
+	if (tmp == 2)
+		return 1;
+	if (tmp == 0)
+		return 2;
 	if ( data.isEmpty() || (data.count() > 32))
 		return 3;
 	mko_lines[addr] = mko;
@@ -295,48 +295,35 @@ int ClientKika::getCallPars(QVariantList &pars)
 
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
-		ClientOptions* op;
-		//Товарищ! Не жалей прошлого! Руби сплеча, дабы на пустом построить новое!
-		if(QFile::exists ( filename ))
-		{
-			QFile::remove ( filename );
-		}
-		//Действуй же!
-		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
-		QString tmpname;
-		//Узнай главное:
-		//Куда идти!
-		tmpname = op->getPath(ClientOptions::LOGS);
+	ClientOptions* op;
+	QString tmpname;
+
+	if(QFile::exists ( filename ))
+	 {
+		QFile::remove ( filename );
+     }
+		
+	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
+	
+	tmpname = op->getPath(ClientOptions::LOGS);
+
 	if(isJournal==1)
-	{
-		// - Кого найти!
+	 {
 		tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
-	}
+	 }
 	else if(isJournal==0)
-	{
-		// - Кого найти!
+	 {
 		tmpname +="/"+ LOGSMODEL::Instance().getProtFileName(); 	
-	}
+	 }
 	else
-	{
-		//Не найдешь - возвращайся!
-		return 1;
-	}
-		// - Что там с ним делать!
-		try
-		{
-		
-			if(QFile::copy(tmpname,filename))
-				return 0;
-			else
-			return 2;
-		}
-		
-		//Коли слаб будешь духом, так и бросай всё!
-		catch(std::exception &exp) 
-		{
-			return 2;
-		}
+	 {
+		 return 1;
+	 }
+	
+	if(QFile::copy(tmpname,filename))
+		return 0;
+	else
+		return 2;
 	
 }
 
