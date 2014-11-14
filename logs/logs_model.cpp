@@ -1,370 +1,6 @@
 #include "logs_model.h"
 #include "../additional_thread/itc_object.h"
 #include "../MKPA_state.h"
-#include "../xmlreader/myxmlreader.h"
-#include "../log_message.hpp"
-
-
-DBThread::DBThread(QObject* parent) : QThread(parent), th_running(true)
-{
-
-}
-
-void DBThread::run()
-{
-	try
-	{
-		QString table_name = db.getTableName(ClientDB::JOURNAL_DATA);
-		setPriority(QThread::HighPriority);
-		while(th_running)
-		{
-			Sleep(10);
-			QApplication::processEvents(QEventLoop::EventLoopExec);
-			while(!j_list.isEmpty())
-			{
-				mutex.lock();
-				QList<MsgJournalInfoForDB> tmp_list(j_list);
-				//tmp_list.swap(j_list);
-				j_list.clear();
-				mutex.unlock();
-
-				db.transactionDB(ClientDB::JOURNAL);
-				QString tmp;
-				
-				int i = 0, n = tmp_list.count();
-				while(i != n)
-				{
-					QString q;
-					QTextStream q_stream(&q);
-					q_stream << QString("INSERT INTO '%1'").arg(table_name);
-					int end_ind = ((n  - i) > 500) ? i + 500 : n;
-					bool first = true;
-					for(auto itr(tmp_list.begin() + i), end(tmp_list.begin() + end_ind); itr != end; ++itr, ++i)
-					{
-						//(key INTEGER PRIMARY KEY, timestamp DATETIME, type INT, offset_b UNSIGNED BIG INT, offset_e UNSIGNED BIG INT, ab INT, sub_ab INT, n_words INT, os WORD, data TEXT);"
-						if(first)
-						{
-							q_stream << QString(" SELECT NULL AS 'key', '%1' AS 'timestamp', %2 AS 'type', %3 AS 'offset_b', %4 AS 'offset_e', %5 AS 'ab', %6 AS 'sub_ab', %7 AS 'n_words', %8 AS 'os', x'%9' AS 'data', %10 AS 'receive'")
-								.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
-								.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-								.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
-								.arg(itr->receive);
-
-							first = false;
-						}
-						else
-						{
-							q_stream << QString(" UNION SELECT NULL, '%1', %2, %3, %4, %5, %6, %7, %8, x'%9', %10")
-								.arg(itr->dt)			.arg(itr->msg_type)	.arg(itr->offset_b)
-								.arg(itr->offset_e)		.arg(itr->ab)		.arg(itr->sub_ab)
-								.arg(itr->words_count)	.arg(itr->os)		.arg(itr->data)
-								.arg(itr->receive);
-						}
-			
-					}
-					q_stream << ";";
-
-					db.query(ClientDB::JOURNAL, q);
-				}
-				
-				if(!th_running)
-					break;
-
-				db.commitDB(ClientDB::JOURNAL);
-
-				QCoreApplication::processEvents(QEventLoop::EventLoopExec);
-			}
-		}
-	}
-	CATCH_EXCEPTION("MonitorLogsThread::run()");
-}
-
-void DBThread::stopThread()
-{
-	//Trace T("MonitorLogsThread::stopThread");
-	th_running = false;
-}
-
-void DBThread::addJournalMsg(const MsgJournalInfoForDB& j_msg)
-{
-	//Trace T("MonitorLogsThread::addLogsList");
-	mutex.lock();
-	j_list << j_msg;
-	mutex.unlock();
-}
-
-MonitorLogsThread::MonitorLogsThread(QObject* parent) : QThread(parent), th_running(true)
-{
-	dev_names.insert(2, "МБК02");
-	dev_names.insert(3, "АСН-Е");
-	dev_names.insert(4, "МБК04");
-	dev_names.insert(5, "БЭЧ-Е");
-	dev_names.insert(6, "14Р733");
-	dev_names.insert(7, "МБК07М");
-	dev_names.insert(9, "БУП-Е");
-	dev_names.insert(10, "БАО-В");
-	dev_names.insert(22, "БКИС");
-	
-	DeviceMsgReader device_msg_reader;
-	
-	if(device_msg_reader.read(QCoreApplication::applicationDirPath()+"/devices_map.xml"))
-		msg_decoding_mask = device_msg_reader.getDevicesMsg();
-}
-
-void MonitorLogsThread::run()
-{
-	try
-	{
-		setPriority(QThread::HighPriority);
-		while(th_running)
-		{
-			Sleep(10);
-			QApplication::processEvents(QEventLoop::EventLoopExec);
-			while(!logs.isEmpty())
-			{
-				mutex.lock();
-				QVariantList val(logs);
-				//val.swap(logs);
-				logs.clear();
-				mutex.unlock();
-				decodeMsgs(val);
-				
-				if(!th_running)
-					break;
-			}
-		}
-	}
-	CATCH_EXCEPTION("MonitorLogsThread::run()");
-}
-
-void MonitorLogsThread::stopThread()
-{
-	//Trace T("MonitorLogsThread::stopThread");
-	th_running = false;
-}
-
-void MonitorLogsThread::addLogsList(QVariantList& log_list)
-{
-	//Trace T("MonitorLogsThread::addLogsList");
-	mutex.lock();
-	logs.append(log_list);
-	mutex.unlock();
-}
-
-QString MonitorLogsThread::decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params)
-{
-	try
-	{
-		QString ret_str="";
-
-		//Надо вернуть QMap<QString, QString> description, state
-		if(msg_decoding_mask.isEmpty())
-			return "";
-
-		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask[addr][sub_addr][word_num];
-
-		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
-		{
-			unsigned short key_val = word;
-			unsigned short max_val = (i->getStartBitNum() + i->getBitsCount());
-			if(max_val > 16)
-				return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
-
-			key_val = key_val <<  (16 - max_val);
-			key_val = key_val >> (16 - max_val + i->getStartBitNum());
-
-			QString str_val = i->getStrVal(key_val);
-
-			if(!str_val.isEmpty())
-			{
-				params << i->getDesc() << str_val;
-				str_val = i->getDesc() + " " + str_val;
-			}
-			QString name = i->getName();
-
-			QString tmp_str = QString("%1 = %2(%3)")
-				.arg(name.isEmpty() ? "отсутствует название ОК" : name)
-				.arg(key_val)
-				.arg(str_val.isEmpty() ? "Нет описания" : str_val);
-			if(!str_val.isEmpty() || show_name)
-				ret_str += QString("%1;%2").arg(show_name ? tmp_str : str_val).arg(ok_word_wrap ? "\n\t" : " ");
-		}
-		ret_str.chop(1);
-		return ret_str;
-	}
-	CATCH_EXCEPTION("Logs_Model::decodeSrvWord()");
-	return "";
-}
-
-void MonitorLogsThread::decodeMsgs(QVariantList& list)
-{
-	try
-	{
-		int n = LOGSMODEL::Instance().getLogsModel()->getMaxRowCount(), cur_strs_count = list.count();
-		for(QVariantList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
-		{
-			MsgJournalInfoForDB db_msg_data;
-			
-			QString full_str, show_str;
-			QTextStream fs_stream(&full_str), ss_stream(&show_str);
-			if(itr->type() == QVariant::List)
-			{
-				QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
-					
-				int pos = 0;
-
-				QVariantList tmp_vals = itr->toList();
-				ClientMessage::MsgTypes msgType = static_cast<ClientMessage::MsgTypes>(tmp_vals.first().toInt());
-				if ((msgType < ClientMessage::msgMAX) && (msgType > ClientMessage::msgINVALID))
-				{
-					if(tmp_vals.count() > 2)
-					{
-						if(rx.indexIn(tmp_vals[2].toString(), pos) != -1)
-						{
-							db_msg_data.dt = quint64(rx.cap(1).toUInt()) * 0xD693A400 
-								+ quint64(rx.cap(2).toUInt()) * 0x03938700 
-								+ quint64(rx.cap(3).toUInt()) * 0x000F4240
-								+ quint64(rx.cap(4).toUInt()) * 0x03E8
-								+ rx.cap(5).toUInt();
-						}
-					}
-					db_msg_data.msg_type = msgType;
-					if(db_msg_data.msg_type == ClientMessage::msgMkoMessage)
- 					{
-						if((tmp_vals.count() < 7))
-						{
-							//addProtocol(QString("Неправильный формат сообщения МКО: неверное количество данных %1 вместо 7")\
-							//	.arg(tmp_vals.count()));
-
-							continue;
-						}						
-						db_msg_data.receive = tmp_vals[1].toBool();
-					
-						ss_stream << tmp_vals[2].toString();
-
-						int addr = tmp_vals[3].toInt();
-						int sub_addr = tmp_vals[4].toInt();
-						QString time_dev_changed = tmp_vals[6].toString();
-						if(tmp_vals[5].canConvert<QVariantList>())
-						{
-							QVariantList tmp_words_list = tmp_vals[5].toList();
-							QString tmp_dev_name = "";
-							QMap<int, QString>::iterator dev_itr = dev_names.find(addr);
-							if (dev_itr != dev_names.end())
-							{
-								if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
-								{
-									if(addr == 2) 
-										tmp_dev_name = "14Р732";
-
-									if(addr == 4)
-										tmp_dev_name = "ЛКА-05";
-								}
-								else
-									tmp_dev_name = dev_itr.value();
-							}
-							int i = 0;
-							QStringList desc_data;
-							if (!tmp_words_list.empty())
-								ss_stream << "\n";
-
-
-							db_msg_data.ab = addr;
-							db_msg_data.sub_ab = sub_addr;
-
-							db_msg_data.words_count = tmp_words_list.count();
-							std::stringstream word_str;
-							for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
-								words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
-							{
-								int word = words_itr->toInt();
-								QString decode_str = "";
-								if(tmp_vals.first().toBool())
-								{
-									QStringList params;
-									if(show_name)
-									{
-										decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
-										if(!decode_str.isEmpty())
-										{
-											desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
-												+ QString(" -%1%2").arg(ok_word_wrap ? "\n\t" : " ").arg(decode_str)); 
-											if(!tmp_dev_name.isEmpty())
-											{
-												for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
-												{
-													QString full_dev_name = QString("%1/%2").arg(tmp_dev_name).arg(*itr);
-													QString state = *(++itr);
-													MKPASTATE::Instance().SetBKUPIModuleState(full_dev_name, state, \
-														QString("%1_%2_%3_%4").arg(addr).arg(sub_addr).arg(i).arg(word, 0, 16));
-												}
-											}
-										}
-									}
-								}
-
-								QString fmt = " %1";
-								if (i == 16)
-									fmt = "\n %1";
-
-								ss_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
-								db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
-
-								++i;
-							}
-							fs_stream << show_str;
-
-							for(auto itr(desc_data.begin()), end(desc_data.end());  itr != end; ++itr)
-								fs_stream << "\n" + *itr;
-						}
-					}
-					else
-					{
-						if(tmp_vals.count() > 1)
-						{
-							QVariant val = tmp_vals.at(1);
-							if(val.type() == QVariant::String)
-							{
-								QString str = val.toString();
-								ss_stream << str;
-								fs_stream << show_str;
-							}
-							else
-							{
-								LOGSMODEL::Instance().addProtocol(QString("Неправильный формат сообщения: если тип сообщения не МКО, то после индентификатора должна\
-																		идти строка, по факту %1").arg(val.typeName()));
-								continue;
-							}
-						}
-						else
-						{
-							LOGSMODEL::Instance().addProtocol("Неправильный формат сообщения: пришел только индентификатор.");
-							continue;
-						}
-					}
-				}
-				else
-				{
-					LOGSMODEL::Instance().addProtocol(QString("Неправильный формат сообщения: неверный индентификатор сообщения: %1")\
-					.arg(msgType));
-					continue;
-				}
-				
-			}
-			else
-			{
-				LOGSMODEL::Instance().addProtocol("Неправильный формат сообщения: расшифровка невозможна. Нет данных индентификатора и содержания сообщения");
-				continue;
-			}
-			bool need_str_show = (n > cur_strs_count);
-			LOGSMODEL::Instance().processDecodedMsg(show_str, full_str, db_msg_data, need_str_show);
-	
-			if(!need_str_show)
-				--cur_strs_count;
-		}
-	}
-	CATCH_EXCEPTION("MonitorLogsThread::decodeMsgs()");
-}
 
 int LogListModel::max_time_elapsed = 3000;
 
@@ -437,12 +73,7 @@ void LogListModel::writeStr(QString& str, bool increment_str_num)
 
 		if(increment_str_num)
 			addNumber(str, all_strs_count);
-		/*else
-		{
-			int tmp = all_strs_count - 1;//-1 чтобы на экране не было пропуска
-			addNumber(str, tmp);
-		}
-		*/
+
 		file.write(QString("%1\n").arg(str).toUtf8());
 	
 		if((++virtual_rows_count) >= limit_virtual_rows)
@@ -459,9 +90,10 @@ void LogListModel::showStr(QString& str)
 {
 	try
 	{
+		QMutexLocker locker(&h_p_mutex);
 		addNumber(str, all_strs_count);
-		str_list.push_back(str);
-
+			str_list.push_back(str);
+	
 		if(filter_obj.checkText(str) && !pause)
 			vis_str_list.push_back(str);
 	}
@@ -471,8 +103,11 @@ void LogListModel::showStr(QString& str)
 void LogListModel::addNumber(QString& str, int& str_count)
 {
 	QString row_count_str = QString("%1: ").arg(++str_count, 6, 10, QChar('0'));
-	str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
-	str = QString(QString("%1%2").arg(row_count_str).arg(str));
+	int padding = LOGSMODEL::Instance().getPadding();
+	if(padding > 0)
+		str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
+
+	str = QString("%1%2").arg(row_count_str).arg(str);
 }
 
 
@@ -481,12 +116,12 @@ void LogListModel::save()
 	try
 	{
 		//Trace T("LogListModel::save");
-		file.close();
-		file.open(QIODevice::Append | QIODevice::Text);
+		mutex.lock();
+		file.flush();
+		mutex.unlock();
 		if(write_to_add_file)
 		{
-			add_file.close();
-			add_file.open(QIODevice::Append | QIODevice::Text);
+			add_file.flush();
 		}
 	}
 	CATCH_EXCEPTION("LogListModel::save()");
@@ -536,8 +171,10 @@ void LogListModel::clearLogs()
 		beginResetModel();
 		
 		vis_str_list.clear();
-		pause ? pause_str_list.clear() : str_list.clear();
-
+		{
+			QMutexLocker locker(&h_p_mutex);
+			pause ? pause_str_list.clear() : str_list.clear();
+		}
 		endResetModel();
 	}
 	CATCH_EXCEPTION("LogListModel::clearLogs()");
@@ -561,6 +198,8 @@ void LogListModel::updateVisibleList()
 	//Trace T("LogListModel::updateVisibleList");
 	FilterObj* tmp_fo = &filter_obj;
 	vis_str_list.clear();
+	
+	QMutexLocker locker(&h_p_mutex);
 	if(pause)
 		std::copy_if(pause_str_list.begin(), pause_str_list.end(), std::back_inserter(vis_str_list), [tmp_fo](QString str){ return tmp_fo->checkText(str);});
 	else
@@ -575,8 +214,9 @@ void LogListModel::setPause(bool flag)
 	{
 		//Trace T(QString("LogListModel::setPause flag %1").arg(flag).toStdString());
 		pause = flag;
-		if(pause)
+		if(flag)
 		{
+			QMutexLocker locker(&h_p_mutex);
 			pause_str_list.clear();
 			pause_str_list = str_list;
 		}
@@ -595,11 +235,12 @@ void LogListModel::hide(bool _hide)
 void LogListModel::updateStrs()
 {
 	//Trace T("LogListModel::updateStrs");
-	
-	if(!hide_logs && !pause)
+	bool tmp = !hide_logs && !pause;
+	if(tmp)
 	{
 		if(time.elapsed() < max_time_elapsed)
 		{
+			QMutexLocker locker(&h_p_mutex);
 			prev_rows_count = str_list.size();
 			reset();
 		}
@@ -631,11 +272,12 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 	return ret;
 }
 
-
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
-	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), save_for_iok(false), filters_settings(NULL), need_show_logs(false)
+	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), 
+	save_for_iok(false), filters_settings(NULL), log_to_db(false), show_mko_logs(false)
+	//waitMonitorConnect(CreateEventA(0, false, false, "waitMonitorConnect"))
 {
-	
+	qRegisterMetaType<MsgJournalInfoForDB>("MsgJournalInfoForDB");
 	journalModel = new LogListModel;
 	protocolsModel = new LogListModel;
 	
@@ -644,8 +286,6 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 
 	//Файл содержащий информацию об изменении состояний устройств
 	
-	
-
 	filters_settings->setIniCodec("UTF-8");
 	if(!QFile::exists(filters_settings->fileName()))
 		makeDefaultFilterSettings(filters_settings);
@@ -656,15 +296,10 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 
 	updateTimer.setInterval(2000);
 	updateTimer.start();
-
-	monLogsThread.start();
-	db_th.start();
 };
 
 Logs_Model::~Logs_Model()
 {
-	monLogsThread.stopThread();
-	db_th.stopThread();
 	timer.stop();
 	status_file.close();
 	saveDataToFile();
@@ -683,7 +318,11 @@ Logs_Model::~Logs_Model()
 	if(filters_settings)
 		delete filters_settings;
 };
-
+void Logs_Model::stopThreads()
+{
+	monLogsThread.stopThread();
+	db_th.stopThread();
+}
 void Logs_Model::makeOutPutFiles()
 {
 	try
@@ -739,10 +378,8 @@ void Logs_Model::saveDataToFile()
 		//Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
 		protocolsModel->save();
-		ibep_file.close();
-		ibep_file.open(QIODevice::Append | QIODevice::Text);
-		status_file.close();
-		status_file.open(QIODevice::Append | QIODevice::Text);
+		ibep_file.flush();
+		status_file.flush();
 		//для очистки оперативы от ДБ
 		db_th.db.transactionDB(ClientDB::ARCHIVE);
 		db_th.db.commitDB(ClientDB::ARCHIVE);
@@ -782,12 +419,11 @@ void Logs_Model::strToTestFile(QString str)
 	}
 	CATCH_EXCEPTION("Logs_Model::setConsoleMode()");
 }
-void Logs_Model::addLog(QString value, int msg_type)
+void Logs_Model::addLog(QString& value, int msg_type)
 {
 	try
 	{
 		MsgJournalInfoForDB db_msg_data;
-		//QRegExp rx("\\d+\\.\\d+\\.\\d+_\\d+\\:\\d+\\:\\d+");
 		QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		int pos = 0;
 		if(rx.indexIn(value, pos) != -1)
@@ -799,27 +435,8 @@ void Logs_Model::addLog(QString value, int msg_type)
 				+ rx.cap(5).toUInt();
 		}
 		bool need_show = true;
+		db_msg_data.msg_type = msg_type;
 		processDecodedMsg(value, value, db_msg_data, need_show);
-		//Trace T(QString("Logs_Model::addLog value %1").arg(value).toStdString());
-		/*db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
-		if(value.count("\n") > max_prot_rows)
-		{
-			QStringList msg_parts = cutMsg(value);
-			int i = 1;
-			QString str = "Сообщение превысило допустимое количество строк и было разбито на части." + *msg_parts.begin();
-			journalModel->showStr(str);
-			journalModel->writeStr(value);
-			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
-				journalModel->showStr(QString("Часть № %1%2").arg(++i).arg(*itr));
-		}
-		else
-		{
-			QString str = value;
-			journalModel->showStr(str);
-			journalModel->writeStr(str);
-		}
-		db_msg_data.offset_e = journalModel->getFile().pos();//позиция после записи сообщения
-		db_th.addJournalMsg(db_msg_data);*/
 
 		void_updates = 0;
 		if(!updateTimer.isActive())
@@ -834,57 +451,40 @@ void Logs_Model::protocolFromMonitor(QVariantList message_list)
 		LOGSMODEL::Instance().addProtocol(val.toString());
 }
 
-void Logs_Model::logsFromMonitor(QVariantList message_list)
-{
-try
-	{
-		mutex.lock();
-		bool tmp_flag = need_show_logs;
-		mutex.unlock();
-		if(tmp_flag)
-			monLogsThread.addLogsList(message_list);
-	}
-	CATCH_EXCEPTION("Logs_Model::logsFromMonitor()");
-}
-
 qint64 LogListModel::writeToFile(QString& str)
 {
 	time.restart();
 	QString row_count_str = QString("%1: ").arg(++all_strs_count, 6, 10, QChar('0'));
-	str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
-	QString tmp_str(QString("%1%2").arg(row_count_str).arg(str));
-
-	return file.write(QString("%1\n").arg(tmp_str).toUtf8());
+	int padding = LOGSMODEL::Instance().getPadding();
+	if(padding > 0)
+		str.replace("\n", "\n" + QString().fill(' ', row_count_str.size() + LOGSMODEL::Instance().getPadding()));
+	return file.write(QString("%1%2\n").arg(row_count_str).arg(str).toUtf8());
 }
 
-QStringList Logs_Model::cutMsg(QString str)
+QStringList Logs_Model::cutMsg(const QString& str)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::cutMsg str %1").arg(str).toStdString());
 		QStringList ret_list;
-		QRegExp rx("\n");
-		int pos = 0, line_counter = 0, st_pos = 0;
-		while((pos = rx.indexIn(str, pos)) != -1)
+		QString msg_str = "";
+		int line_counter = 0;
+		foreach(QString str, str.split('\n'))
 		{
-			++line_counter;
-			if(line_counter == max_prot_rows)
+			msg_str += str;
+			if(++line_counter == max_prot_rows)
 			{
-				ret_list.push_back(str.mid(st_pos, pos - st_pos));
-				st_pos = pos;
+				ret_list.push_back(msg_str);
 				line_counter = 0;
+				msg_str.clear();
 			}
-			pos += rx.matchedLength();
 		}
-		if(str.length() != (st_pos + 1))
-			ret_list.push_back(str.right(str.length() - st_pos));
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::cutMsg()");
 	return QStringList();
 }
 
-void Logs_Model::addProtocol(const QString& value)
+void Logs_Model::addProtocol(QString value)
 {
 	try
 	{
@@ -896,8 +496,7 @@ void Logs_Model::addProtocol(const QString& value)
 			int i = 1;
 			
 			protocolsModel->showStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
-			QString tmp_str = value;
-			protocolsModel->writeStr(tmp_str);
+			protocolsModel->writeStr(value);
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 			{
 				QString tmp_str = QString("%1 Часть № %2%3").arg(padding_str).arg(++i).arg(*itr);
@@ -935,43 +534,22 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 	CATCH_EXCEPTION("Logs_Model::makeDefaultFilterSettings()");
 }
 
-QStringList Logs_Model::getFiltersNames()
+QStringList Logs_Model::getFiltersNames(ClientDB::TABLES table)
 {
 	try
 	{
 
 		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1")
-			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)));
+			.arg(db_th.db.getTableName(table)));
 		QSqlRecord rec = squery.record();
 		QStringList ret_list;
+		int ind = rec.indexOf("filter");
 		while(squery.next())
-		{
-			QString filter_name = squery.value(rec.indexOf("filter")).toString();
-			ret_list.push_back(filter_name);
-		}
+			ret_list.push_back(squery.value(ind).toString());
 
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getFiltersNames()");
-	return QStringList();
-}
-
-QStringList Logs_Model::getChosenFiltersNames()
-{
-	try
-	{
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1")
-			.arg(db_th.db.getTableName(ClientDB::OP_CH_FILTERS)));
-		QSqlRecord rec = squery.record();
-		QStringList ret_list;
-		while(squery.next())
-		{
-			QString filter_name = squery.value(rec.indexOf("filter")).toString();
-			ret_list.push_back(filter_name);
-		}
-		return ret_list;
-	}
-	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
 	return QStringList();
 }
 
@@ -1052,7 +630,7 @@ void Logs_Model::removeFilterFromSettings(QString key)
 	try
 	{
 		//Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
-		QStringList tmp_list = getChosenFiltersNames();
+		QStringList tmp_list = getFiltersNames(ClientDB::OP_CH_FILTERS);
 		if(tmp_list.contains(key))
 			removeChosenFilter(key);
 
@@ -1073,10 +651,9 @@ void Logs_Model::setPause(bool pause)
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
 
-QString Logs_Model::decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params)
+QStringList Logs_Model::getWordParams(int addr, int sub_addr, int word_num, int word)
 {
-	
-	return monLogsThread.decodeSrvWord(addr, sub_addr, word_num, word, params);
+	return monLogsThread.getWordParams(addr, sub_addr, word_num, word);
 }
 
 void Logs_Model::statusChangeToFile(const QString& time)
@@ -1108,9 +685,16 @@ void Logs_Model::Init()
 
 void Logs_Model::updateLogOptions()
 {
-	//Trace T("Logs_Model::updateLogOptions");
-	monLogsThread.needWordWrap(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool());
-	monLogsThread.needShow(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
+	quint16 flags = 0;
+	if(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool())
+		flags |= MsgCatcher::WORD_WRAP;
+	if(op->get(ClientOptions::LN_OK_SHOW).toBool())
+		flags |= MsgCatcher::DECODE_OK;
+	if(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool())
+		flags |= MsgCatcher::SHOW_OK_NAME;
+	if(show_mko_logs)
+		flags |= MsgCatcher::SHOW_LOGS;
+	QMetaObject::invokeMethod(&monLogsThread, "updateLogOptions", Q_ARG(quint16, flags));
 }
 
 void Logs_Model::setOptions(ClientOptions* options)
@@ -1121,6 +705,9 @@ void Logs_Model::setOptions(ClientOptions* options)
 		op = options;
 
 		makeOutPutFiles();
+		log_to_db = op->get(ClientOptions::LN_LOG_DB).toBool();
+		if(log_to_db)
+			db_th.start();
 
 		journalModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		journalModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
@@ -1128,9 +715,6 @@ void Logs_Model::setOptions(ClientOptions* options)
 		protocolsModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		protocolsModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		protocolsModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
-		
-		updateLogOptions();
-
 	}
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
@@ -1297,7 +881,7 @@ void Logs_Model::stopAdditionalJP()
 
 void Logs_Model::saveIbepState(QString state_str)
 {
-	QString time = "";//ITCObje  ct::Instance().getServerTime();
+	QString time = "";//ITCObject::Instance().getServerTime();
 	ibep_file.write(QString("\n%1_%2 %3")
 		.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
@@ -1307,7 +891,7 @@ void Logs_Model::saveIbepState(QString state_str)
 
 void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str)
 {
-		db_msg_data.offset_b = journalModel->getFile().pos();//позиция до записи сообщения
+		db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
 		if(need_show_str)
 		{
 			if(show_str.count('\n') > max_prot_rows)
@@ -1328,7 +912,22 @@ void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJou
 		else
 			journalModel->writeStr(write_str, true);//в файл пишеться одной частью независимо от разбиения
 
-		db_msg_data.offset_e = journalModel->getFile().pos();//позиция после записи сообщения
-		db_th.addJournalMsg(db_msg_data);
-		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
+		db_msg_data.offset_e = journalModel->getFilePos();//позиция после записи сообщения
+		if(log_to_db)
+			emit addJournalMsg(db_msg_data);
+}
+
+int Logs_Model::connectToMotinor()
+{
+	return monLogsThread.connectToMonitor();
+}
+
+void Logs_Model::updateDocs(QString new_docs)
+{
+	mon_docs = new_docs;
+}
+
+bool Logs_Model::monitorContains(const QString& str, bool is_property)
+{
+	return mon_docs.contains(is_property ? QString("object->property(\"%1\")").arg(str) : str);
 }

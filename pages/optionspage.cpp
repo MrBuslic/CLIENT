@@ -627,6 +627,8 @@ public:
 
 		word_wrap_chb = new QCheckBox("Перенос ОК");
 		show_ok_name_chb = new QCheckBox("Отображать название ОК");
+		decode_ok_chb = new QCheckBox("Расшифровка ОК");
+		log_to_db_chb = new QCheckBox("Запись журанала в БД");
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 		open_log_btn.setText("Открыть файл журнала/протокола");
 
@@ -677,13 +679,19 @@ public:
 		h_layout6->addWidget(font_combo, 0, Qt::AlignLeft);
 		h_layout6->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
-		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
+		QHBoxLayout* h_layout7 = new QHBoxLayout;
+		h_layout7->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
+		h_layout7->addWidget(log_to_db_chb, 0, Qt::AlignLeft);
+
+		v_layout->addWidget(new QLabel("Настройки окна соо\бщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
+		v_layout->addLayout(h_layout7);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
 		v_layout->addLayout(h_layout4);
 		v_layout->addLayout(h_layout5);
 		v_layout->addLayout(h_layout6);
+		
 
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
@@ -699,6 +707,8 @@ public:
 			Trace T("LogAndNoticeOptions::save");
 			op->set(ClientOptions::LN_OK_WORD_WRAP, word_wrap_chb->isChecked());
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
+			op->set(ClientOptions::LN_OK_SHOW, decode_ok_chb->isChecked());
+			op->set(ClientOptions::LN_LOG_DB, log_to_db_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
 			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
 			op->set(ClientOptions::LN_MAIN_FONT_SIZE, main_font_size_sb->value());
@@ -720,6 +730,8 @@ public:
 			Trace T("LogAndNoticeOptions::load");
 			word_wrap_chb->setChecked(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool());
 			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
+			decode_ok_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW).toBool());
+			log_to_db_chb->setChecked(op->get(ClientOptions::LN_LOG_DB).toBool());
 			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
 			recent_list_sp->setValue(op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt());
 			main_font_size_sb->setValue(op->get(ClientOptions::LN_MAIN_FONT_SIZE).toInt());
@@ -735,6 +747,8 @@ private:
 	QSpinBox* recent_list_sp;
 	///Флаг переноса ОКов
 	QCheckBox* word_wrap_chb;
+	QCheckBox* decode_ok_chb;
+	QCheckBox* log_to_db_chb;
 	///Флаг отображения имени ОКов
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения

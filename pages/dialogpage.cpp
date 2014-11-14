@@ -104,7 +104,7 @@ void DialogPage::executionCommand(const CCommand& command)
 		{
 			T << "from am" << std::endl;
 			ITCObject::Instance().writeExecStr(program);
-			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+			/*ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().autoThreadExec)*/;
 		}
 		else
 		{
@@ -168,37 +168,29 @@ void DialogPage::exe_btn_clicked()
 {	
 	try
 	{
-		Trace T("DialogPage::exe_btn_clicked");
-		
 		if(from_am)
 			cg->enableRetBtn(false);
-		T << "set mode " << std::endl;
+
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
 		QList<int> checked_rows;
 		ec_ind = (ui.getChosenModelCount() > 0) ? getCurrentCommandIndex(checked_rows) : 0;
-		T << "exec ind = " << ec_ind << std::endl;
 		int ch_rows = checked_rows.count();
-		T << "check rows " << std::endl;
 		if(!executed && ((ch_rows > 0) || (!ch_rows && (ui.getParamModelCount() > 0))))
 		{
-			T << "stop exec" << std::endl;
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-			T << "stop timers" << std::endl;
 			exe_timer->stop();
 			update_timer->stop();
-			T << "abort all" << std::endl;
+
 			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
 			if(ch_rows > 0)
 			{
-				T << "stop cur exec directive" << std::endl;
 				exeTimeChanged(ec_ind);
 				ui.setCommandEnable(ec_ind);
 				ui.changeCommandstatus(ec_ind, "Прервано", commandQueue[ec_ind].time_delay);
 			}
-			T << "change buttons state" << std::endl;
 			cg->changeButtonsStatus(true);
 			if(from_am)
 				cg->enableRetBtn(true);
@@ -212,7 +204,6 @@ void DialogPage::exe_btn_clicked()
 		if(currentEditCommandFromQueue == -1)
 		{
 			Command* tmp_command = ui.getCommand();
-			T << "not alone command exec" << std::endl;
 			bool need_exec_queue = true;
 			if(checked_rows.count() && tmp_command)
 			{
@@ -232,7 +223,6 @@ void DialogPage::exe_btn_clicked()
 			{
 				if(increment > 0)
 				{
-					T << "continue exec" << std::endl;
 					if(!instruments::showSimpleMsg("Выполнение директивы", "Не все директивы были выполнены.\nВы хотите продолжить?"))
 					{
 						update_timer->stop();
@@ -250,7 +240,6 @@ void DialogPage::exe_btn_clicked()
 				}
 				else
 				{
-					T << "clear directives status" << std::endl;
 					for(int i = 0, end = ui.getChosenModelCount(); i < end; ++i)
 						ui.resetCommandStatus(i, commandQueue[i].time_delay);
 
@@ -260,18 +249,15 @@ void DialogPage::exe_btn_clicked()
 						ui.disableCommandTimeDelay(i);
 					}
 				}
-				T << "change btn state" << std::endl;
 				cg->changeButtonsStatus(false);
 				ui.disableCommandTimeDelay(ec_ind);
 				update_timer->start(1000);
 				static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
-				T << "start exec" << std::endl;
 				exe_timer->start(commandQueue[ec_ind].time_delay);
 			}
 			else
 			{
 				QVariantList tmp_list = ui.getCommandValues();
-				T << "clear directives status" << std::endl;
 				if(!instruments::makeParamInputCriticalMsg(tmp_list))
 				{
 					executed = false;
@@ -281,7 +267,6 @@ void DialogPage::exe_btn_clicked()
 				CCommand command;
 				if(makeEmptyCommand(command))
 				{
-					T << "make empty command" << std::endl;
 					ec_ind = 0;
 					increment = 0;
 					cg->changeButtonsStatus(false);
@@ -305,7 +290,6 @@ void DialogPage::exe_btn_clicked()
 			ui.disableCommandTimeDelay(currentEditCommandFromQueue);
 			cg->changeButtonsStatus(false);
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
-			T << "exec queue" << std::endl;
 			executionCommand(commandQueue[currentEditCommandFromQueue]);
 		}
 	}

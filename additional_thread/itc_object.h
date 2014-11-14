@@ -138,13 +138,6 @@ public slots:
 	 *	\param flag - результат запроса; возвращается по ссылке
 	 */
 	void queryOption(QString msg, int& flag);
-	/**
-	 *	\brief Переподключение к серверу
-	 *	После потери соединения с сервером осуществляется автоматическая попытка переподключения,
-	 *	и при отсутствии выводится сообщение о переподключении
-	 *	\param srv_num - индекс сервера
-	 */
-	void server_reconnect(ServerController::Servers srv_num);
 };
 
 /**
@@ -169,11 +162,11 @@ public:
 	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
 	///Событие "размораживания" потока ИКФ для исполнения
-	HANDLE autoThreadExec;
+	//HANDLE autoThreadExec;
 	///Событие появления ошибки на сервере при исполнении директивы
 	HANDLE serverErrorEvent;
 	///Событие завершения ввода оператором значения переменной(параметра)
-	HANDLE inputDataEvent;
+	//HANDLE inputDataEvent;
 	///Событие соединения с сервером
 	HANDLE connectToServer;
 	///Событие обновления списка устройств
@@ -341,14 +334,14 @@ public:
 	void sendDepModules();
 	void reconfigModules();
 	///Установление соединения с сервером
-
+	bool servesContainsDirective(const QString& str) const;
+	void addServersDirectives(int srv_num, const QString& str);
 	void setConnectToServer();
 	 /**
 	 *	\brief Выдает серверную метку времени на сервере
-	 *	\param remote_eng - флаг запроса времени через удаленный МИИП 
 	 *	\return Серверную метку времени на сервере
 	 */
-	QString getServerTime(bool remote_eng = false);
+	QString getServerTime();
 	/**
 	 *	\brief Выставляет настройки потоков
 	 *	\param options - настройки программы
@@ -398,16 +391,11 @@ public:
 	*	\brief Ожидание пользователя
 	*	\param hHandle - дескриптор события
 	*/
-	void waitUser(HANDLE hHandle);
+	void waitUser(/*HANDLE hHandle*/);
 	/**
 	*	\brief Выставление флага подтверждения окончания действий пользователя
 	*/
 	void userReady();
-	/**
-	 *	\brief Подключение к серверу
-	 *	\param srv_num - номер сервера
-	 */
-	bool connectSrv(ServerController::Servers srv_num);
 	/**
 	 *	\brief Запись в переменную кода исполняемого напрямую
 	 *	Используется для исполнения в другом(не графическом) потоке
@@ -428,8 +416,6 @@ public:
 	void setPropertyFlag(bool properyReady);
 	bool getPropertyFlag();
 	QVariant getProperty(QString _name);
-	void setTimeFlag(bool timeReady);
-	bool getTimeFlag();
 	/**
 	 *	\brief Выдача состояния флага блокировки графического потока
 	 *	\return Флаг блокировки графического потока
@@ -463,10 +449,15 @@ public:
 	{
 		return ki142_process;
 	}
+	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 private:
+	QMap<int, QString> srvs_dir_map;
+	QVariant mon_exec_res;
+	bool mon_exec_ready;
+	bool time_ready;
+	QString srv_time;
 	bool ki142_process;
 	bool property_ready;
-	bool time_ready;
 	QMap<int, QString> srv_ip_map;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
@@ -511,6 +502,16 @@ private:
 	QVariantList reconfig_modules;
 	bool bkupi_on;
 public slots:
+	void setSrvTime(QString new_time)
+	{
+		srv_time = new_time;
+		time_ready = true;
+	}
+	void setMonExecRes(QVariant new_res)
+	{
+		mon_exec_res = new_res;
+		mon_exec_ready = true;
+	}
 	QVariant execCommand(QString str, QVariantList& ret_params);
 	 /**
 	 *	\brief Обработка сообщений от сервера о состоянии устройств
@@ -641,7 +642,6 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
-	void logsFromMonitor(QVariantList message_list);
 	void updateBVState(int _state);
 };
 

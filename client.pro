@@ -29,6 +29,7 @@ HEADERS  = 	AppServer.h \
 			additional_thread/exec_thread.h \
 			additional_thread/srvcontroller.h \
 			additional_thread/exec_params.h \
+			additional_thread/monitor_thread.h \
 			start_image/startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
@@ -86,6 +87,7 @@ SOURCES  = 	main.cpp \
 			additional_thread/itc_object.cpp \
 			additional_thread/exec_thread.cpp \
 			additional_thread/srvcontroller.cpp \
+			additional_thread/monitor_thread.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \
@@ -131,5 +133,4 @@ RC_FILE = icon.rc
 LIBS += -lqscintilla2
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
 LIBS += -lws2_32
-LIBS += -lqtservice
 LIBS += -l"$$_PRO_FILE_PWD_/../vendor/crashlib/logging"

@@ -15,8 +15,8 @@ public:
 	SrvData(QString _addr, QAxObject* _obj):
 		addr(_addr), obj(_obj)
 	{
-}
-	bool containsDirective(QString dir, bool is_property)
+	}
+	bool containsDirective(const QString& dir, bool is_property)
 	{
 		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
 		return found;
@@ -65,17 +65,12 @@ public:
 	 *	\param is_property - флаг запроса свойства
 	 *	\return Результат успешности нахождения функции/своства на серверах
 	 */
-	QAxObject* getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property = false);
+	QAxObject* getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
 	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - МЕЦ сервер, SRV4 - БКОИ сервер, SRV5 - КПА-МЧ
 	enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5};
 	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
 	enum AdditionalServers {MON = 10, MBK07};
-	/**
-	 *	\brief Выдает метку времени сервера
-	 *	\return Метку времени сервера
-	 */
-	QString getTimeMark(bool& continue_work);
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
@@ -136,7 +131,7 @@ private:
 	QList<int> add_srvs;
 	QAxObject* getNewSrvObj(int srv_num);
 	QMap<Servers, SrvData*> srv_data_map;
-	bool monitor_connection_lost;
+	//bool monitor_connection_lost;
 	void addSrv(int srv);
 	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
 	/**
@@ -153,11 +148,8 @@ private:
 	int ask_code;
 	///Настройки программы
 	const ClientOptions* op;
-	///Время на сервере
-	QString srv_time;
-	///Указатель на монитор
-	std::shared_ptr<commonLib::MonAppl> mon;
 	bool receive_npk;
+	int monitor_connect_res;
 signals:
 	void NPKError(int code, QString msg);
 public slots:
@@ -169,8 +161,8 @@ public slots:
 	 *	\param srv_num - номер сервера
 	 */
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
-	void keepClientAlive(int& _code);
 	void SendKPISrv3(QString name, QVariantList args);
+	void reconnectToMonitor();
 	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };
 

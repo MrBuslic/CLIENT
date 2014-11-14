@@ -4,6 +4,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "../tmp/modcompar.h"
+#include "../logs/logs_model.h"
 
 /**
  *!\class MyComboBox

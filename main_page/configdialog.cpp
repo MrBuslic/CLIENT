@@ -7,6 +7,7 @@
 #include <QScriptEngine>
 #include "../additional_thread/itc_object.h"
 #include "../logindialog.h"
+#include <bitset>
 
 ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent) 
 	: QWidget(parent), ui(this), parentForToastMsg(this), askLogin(true), confirm_msg(true), block_testing(false)

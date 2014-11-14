@@ -33,7 +33,7 @@ void InDialog::finish()
 		Trace T("InDialog::finish");
 		ITCObject::Instance().writeRes(value_field->text());
 
-		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
+		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
 		accept();
 	}
 	CATCH_EXCEPTION("InDialog::finish()");
@@ -818,7 +818,7 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 			ret = ((default_val < vals.count()) && (default_val > 0)) ? default_val : 0;
 			ITCObject::Instance().writeRes(ret);
 		}
-		(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().inputDataEvent);
+		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
 		return ret;
 	}
 	CATCH_EXCEPTION("AutoPage_ui::makeChoiceDlg()");

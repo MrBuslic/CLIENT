@@ -1,7 +1,6 @@
 #include "AppServer.h"
 #include "additional_thread/itc_object.h"
-#include "additional_thread\itc_object.h"
-#include "logs\logs_model.h"
+#include "logs/logs_model.h"
 
 QDateTime ClientKika::cur_utc = QDateTime();
 int ClientKika::bv_ind = 0;
@@ -21,10 +20,8 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 
 int ClientKika::operabilityTest()
 {
-	return 0;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Контроль работоспособности\" по запросу СПО КИ142");
 	QVariantList params;
-	
 	if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"СОСТ\")"), params) != 0)
 		return 2;
 	return ((params.at(0).toList().at(8).toDouble() > 2.0) ? 0 : 1);
@@ -80,8 +77,7 @@ int ClientKika::subscriberExists(int addr, int mko)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Проверить наличие абонента\" по запросу СПО КИ142");
 	QVariantList params;
 	ITCObject::Instance().execCommand(QString("ОБНАРУЖИТЬ_АБ(%1,%2,\"РЕЗ\");").arg(mko).arg(addr), params);
-	int i=params.at(2).toInt();
-	return i;
+	return params.at(2).toInt();
 }
 
 
@@ -296,35 +292,46 @@ int ClientKika::getCallPars(QVariantList &pars)
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
 		ClientOptions* op;
+		//Товарищ! Не жалей прошлого! Руби сплеча, дабы на пустом построить новое!
+		if(QFile::exists ( filename ))
+		{
+			QFile::remove ( filename );
+		}
+		//Действуй же!
 		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
 		QString tmpname;
-	if(isJournal)
+		//Узнай главное:
+		//Куда идти!
+		tmpname = op->getPath(ClientOptions::LOGS);
+	if(isJournal==1)
 	{
-		tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
-		
+		// - Кого найти!
 		tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
 	}
-	else if(!isJournal)
+	else if(isJournal==0)
 	{
-	 tmpname = LOGSMODEL::Instance().getProtFileName(); 	
+		// - Кого найти!
+		tmpname +="/"+ LOGSMODEL::Instance().getProtFileName(); 	
 	}
 	else
 	{
-	 return -1;
+		//Не найдешь - возвращайся!
+		return 1;
 	}
-
+		// - Что там с ним делать!
 		try
 		{
-			//QString tmpname = op->getPath(ClientOptions::LOGS); //instruments::fullPath(op->CUR_PROT_PATH.toString()/*op->get(ClientOptions::PROTOCOLS).toString()*/);
-		
-			/*filename*/ //tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
 		
 			if(QFile::copy(tmpname,filename))
 				return 0;
+			else
+			return 2;
 		}
+		
+		//Коли слаб будешь духом, так и бросай всё!
 		catch(std::exception &exp) 
 		{
-			return 1;
+			return 2;
 		}
 	
 }
@@ -379,28 +386,4 @@ void ClientKika::onBoardTimeState_slot(int _state)
 	bv_counter_on = (_state==1);
 	if (bv_signal)
 		emit onBoardTimeState(bv_counter_on);
-}
-
-void ClientKika::mkoExchange_slot(QVariantList _data)
-{
-	if (mko_signal)
-	{
-		QVariantList tmp_data;
-		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
-		{
-			QVariantList tmp_exchange;
-			QVariantList& tmp = itr->toList();
-			tmp_exchange << tmp.at(6);//timestamp
-			tmp_exchange << tmp.at(7);//mko
-			tmp_exchange << tmp.at(8);//line
-			tmp_exchange << tmp.at(1);//direction
-			tmp_exchange << tmp.at(6);//mko
-			tmp_exchange << tmp.at(9);//cwd
-			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
-			tmp_exchange << tmp.at(5);//data
-			tmp_exchange << tmp.at(11);//errors
-			tmp_data << QVariant(tmp_exchange);
-		}
-		emit mkoExchange(tmp_data);
-	}
 }

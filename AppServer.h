@@ -19,29 +19,6 @@
 #include <Windows.h>
 
 
-//kpa_mch2Lib::MApplication ktmp1;
-
-class AppServer;
-
-///Опредение глобального объекта связи с сервером
-typedef Loki::SingletonHolder<AppServer, Loki::CreateUsingNew, Loki::NoDestroy> TheServer;
-
-/**
- * \brief Класс доступа к функциям сервера
- *
- *	Интерфейс взаимодействия с сервером. Существует в системе в единственном числе.
- *	Используется для:
- *  - вызова операторов и директив сервера
- *  - получения сообщений об обменах по МКО
- */
-class AppServer : public comapp1Lib::MApplication, public boost::noncopyable
-{
-	friend struct Loki::CreateUsingNew<AppServer>;
-	AppServer(){};
-	~AppServer(){};
-};
-
-
 class ClientKika : public QObject, public QAxBindable
 {
 	Q_OBJECT
@@ -95,7 +72,6 @@ public slots:
 
 	void onBoardTimeStep_slot(int stepId, QDateTime time);
 	void onBoardTimeState_slot(int state);
-	void mkoExchange_slot(QVariantList data);
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);

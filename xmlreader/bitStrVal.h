@@ -12,10 +12,12 @@ class BitStrVal
 public:
 	/**
 	*	\brief Конструктор класса BitStrVal
-	*	\param st_bit - номер стартового бита
-	*	\param bit_name - расшифровка
+	*	\param bit_count - количество бит
+	*	\param bit_name - имя 
+	*	\param description - описание
 	*/
-	BitStrVal(int st_bit = 0, QString bit_name = "", QString description = "") : bit(st_bit), count(1), name(bit_name), desc(description) {}
+	BitStrVal(int st_bit = 1, int bit_count = 0, QString bit_name = "", QString description = "") 
+		: bit(st_bit), count(bit_count), name(bit_name), desc(description) {}
 	/**
 	*	\brief Выдает сообщение, соответствующее номеру бита
 	*	\param bit_val - номер бита
@@ -23,7 +25,7 @@ public:
 	*/
 	QString getStrVal(int bit_val)
 	{
-		return (count ? vals.value(bit_val) : "");
+		return vals.value(bit_val, "Нет описания");
 	}
 	/**
 	*	\brief Задает значение бита слова
@@ -32,10 +34,7 @@ public:
 	*/
 	void setVal(int bit_val, QString str)
 	{
-		int tmp_size = QString::number(bit_val, 2).count();
-		if(count < tmp_size)
-			count = tmp_size;
-		vals.insert(bit_val,str);
+		vals.insert(bit_val, str);
 	}
 	/**
 	*	\brief Возвращает количество используемых бит
@@ -84,7 +83,6 @@ private:
 	///Список сообщений
 	QMap<int, QString> vals;
 };
-///Тип четырехмерный(адрес, подадрес, номер слова, номер байта) список объектов с информацией о расшифровке битов слова
-typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
+
 
 #endif // BITSTRVAL_H
