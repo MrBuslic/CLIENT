@@ -73,12 +73,13 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
-    param_table->setModel(param_model);
+	 param_table->setModel(param_model);
  	param_table->setFont(instruments::mainFont());
 	param_table->setMinimumHeight(150);
 	param_table->setToolTip("Таблица задания параметров выбранной из спиcка директивы.");
 	set_param_header();
 
+	
 	chosen_model = new QStandardItemModel;
     chosen_table = new RowDDTableView(host_widget);
 	chosen_table->setFont(instruments::mainFont());
@@ -131,6 +132,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange(QAbstractItemModel*,QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),host_widget,SLOT(showTable(com_param*,QVariant,QString)));
+	QObject::connect(param_table, SIGNAL(clicked(QModelIndex)), host_widget, SLOT(ChangeKeypad(QModelIndex)));
+	
 }
 
 void DialogPage_ui::set_param_header()

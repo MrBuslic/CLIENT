@@ -11,6 +11,7 @@
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
 #include "../common_widgets/rowDDTableView.h"
+#include <Windows.h>
 
 /**
  *!\class DialogPage_ui
