@@ -188,6 +188,10 @@ public slots:
 	*/
 	void finishSearh(QString com_name);
 	void aloneCommandExec(QString cmd);
+		/*
+	*	\brief смена раскладки клавиатуры при клике на таблице отображения параметров директивы
+	*/
+	void ChangeKeypad(const QModelIndex &index);
 };
 
 #endif

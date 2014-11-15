@@ -22,7 +22,7 @@ class CmdAgent : public QScriptEngineAgent
 public :
 	CmdAgent(QScriptEngine* eng) : QScriptEngineAgent(eng)
 	{
-
+		
 	}
 	void contextPop()
 	{
@@ -45,14 +45,7 @@ public :
 		bv_cmd_queue.push_back(bv_cmd);
 	}
 private:
-	void execBV()
-	{
-		if(!bv_cmd_queue.isEmpty())
-		{
-			for(int i = 0, end = bv_cmd_queue.count(); i < end; ++i)
-				engine()->evaluate(bv_cmd_queue.takeFirst());
-		}
-	}
+	void execBV();
 	QStringList bv_cmd_queue;
 };
 

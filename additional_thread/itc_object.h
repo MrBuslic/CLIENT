@@ -450,7 +450,9 @@ public:
 		return ki142_process;
 	}
 	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
+	QStringList getUrgentList();
 private:
+	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
 	bool mon_exec_ready;

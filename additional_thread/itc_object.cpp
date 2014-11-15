@@ -269,12 +269,17 @@ void DataStructure::evalProgram(QString program)
 }
 void DataStructure::urgentEval(QString exec_str)
 {
-	QScriptEngine* eng = ITCObject::Instance().getEngine();
+	if(a_th.getCurrentMode() != AutoExecThread::EVENT_LOOP)
+	{
+		QMutexLocker locker(&mutex);
+		urgent_exec_queue.push_back(exec_str);
+	}
+	/*QScriptEngine* eng = ITCObject::Instance().getEngine();
 	if(eng && eng->isEvaluating())
 	{
 		CmdAgent* cmd_ag = static_cast<CmdAgent*>(eng->agent());
 		cmd_ag->addCommand(exec_str);
-	}
+	}*/
 	else
 		emit needExecAloneCommand(exec_str);
 }
@@ -469,3 +474,11 @@ void DataStructure::addServersDirectives(int srv_num, const QString& str)
 	srvs_dir_map.insert(srv_num, str);
 }
 
+QStringList DataStructure::getUrgentList()
+{
+	QStringList tmp;
+	mutex.lock();
+	tmp.swap(urgent_exec_queue);
+	mutex.unlock();
+	return tmp;
+}

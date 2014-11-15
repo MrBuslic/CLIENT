@@ -1926,3 +1926,13 @@ QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* eng)
 	LOGSMODEL::Instance().updateLogOptions();
 	return 0;
 }
+
+void CmdAgent::execBV()
+{
+	QStringList tmp = ITCObject::Instance().getUrgentList();
+	if(!tmp.isEmpty())
+	{
+		foreach(QString str, tmp)
+			engine()->evaluate(str);
+	}
+}

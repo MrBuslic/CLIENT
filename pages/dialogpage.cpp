@@ -686,3 +686,8 @@ void DialogPage::aloneCommandExec(QString cmd)
 	/*else
 		cg->changeButtonsStatus(true);*/
 }
+
+void DialogPage::ChangeKeypad(const QModelIndex &index)
+{
+	ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+}
