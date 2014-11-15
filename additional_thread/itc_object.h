@@ -642,7 +642,7 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
-	void updateBVState(int _state);
+	void changeKP100(double u);
 };
 
 

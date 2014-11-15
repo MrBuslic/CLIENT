@@ -177,8 +177,9 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			ITCObject::Instance().addServersDirectives(srv_num, srv_data_map[srv_num]->generateDocs());
 			switch(srv_num)
 			{
-				case SRV1:
 				case SRV2:
+					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
+				case SRV1:
 				{
 					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 					{

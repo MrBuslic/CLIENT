@@ -201,7 +201,7 @@ void EditorPage::debug()
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
 		ui.enableExecAndDebug(false);
-
+		ui.setExecFlag(true);
 		QScriptEngineDebugger deb;
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		AutoPage::addLogWindowToDebugger(&deb, op);
@@ -241,6 +241,7 @@ void EditorPage::finishExec()
 {
 	Trace T("EditorPage::finishExec");
 	//ui.enableExecAndDebug();
+	ui.setExecFlag(false);
 	static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 }
 

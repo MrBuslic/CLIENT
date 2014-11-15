@@ -116,6 +116,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(double, double, double, int, int)),			s_gr,		 SLOT(updateIbepState(double, double, double, int, int)));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeKP100(double)),									s_gr,		 SLOT(updateKP100State(double)));
 	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(emergencyStop()),										host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(updateBVandUTC(int, QDateTime)),							bv_panel,	 SLOT(updateTime(int, QDateTime)));
