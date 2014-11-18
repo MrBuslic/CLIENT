@@ -427,9 +427,11 @@ void MonitorLogsThread::run()
 		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "updateDocs", Q_ARG(QString, msg_catcher->getDocumentation()));
 
 	con_mon_promise.set_value(tmp_con_res);
+	if(tmp_con_res != MsgCatcher::CON_SUCCESS)
+		return;
 
 	LOGSMODEL::Instance().updateLogOptions();
-
+	
 	QCoreApplication::processEvents();
 	exec();
 	
@@ -440,9 +442,11 @@ bool MonitorLogsThread::stopThread()
 {
 	//Trace T("MonitorLogsThread::stopThread");
 	quit();
-	msg_catcher->stopDecode();
 	if(isRunning())
+	{
+		msg_catcher->stopDecode();
 		return wait(65000);
+	}
 	
 	return true;
 }

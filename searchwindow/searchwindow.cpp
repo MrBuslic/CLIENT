@@ -7,6 +7,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
     QHBoxLayout* h_layout = new QHBoxLayout(this);
 	
     editor = new QLineEdit();
+	editor->installEventFilter(this);
 	editor->setFixedHeight(24);
 	editor->setToolTip("Поле поиска.");
 
@@ -83,6 +84,17 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 	try
 	{
 		Trace T("SearchBox::eventFilter");
+		if (obj == editor)
+			{
+				if (ev->type() == QEvent::MouseButtonPress)
+					{
+					if (static_cast<QMouseEvent*>(ev)->button() == Qt::LeftButton)
+						{
+							ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+							return true;
+						}
+					}
+			}
 		if (obj != popup)
 			return false;
 		if (ev->type() == QEvent::MouseButtonPress) {
@@ -120,6 +132,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 			}
 			return consumed;
 		}
+
 	}
 	CATCH_EXCEPTION("SearchBox::eventFilter()");
     return false;

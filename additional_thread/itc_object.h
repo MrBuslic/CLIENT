@@ -450,7 +450,9 @@ public:
 		return ki142_process;
 	}
 	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
+	QStringList getUrgentList();
 private:
+	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
 	bool mon_exec_ready;
@@ -642,7 +644,7 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
-	void updateBVState(int _state);
+	void changeKP100(double u);
 };
 
 

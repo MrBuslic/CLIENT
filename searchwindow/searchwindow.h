@@ -3,6 +3,7 @@
 
 #include <QtGui>
 #include <QtCore>
+#include <Windows.h>
 
 /**
  *!\class SearchBox
