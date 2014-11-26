@@ -95,6 +95,7 @@ int MsgCatcher::connect_mon()
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
+		connect(mon.get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
 		//connect(mon.get(), SIGNAL(toLogList(QVariantList)),	&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
