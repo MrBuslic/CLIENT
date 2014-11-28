@@ -504,6 +504,16 @@ private:
 	QVariantList reconfig_modules;
 	bool bkupi_on;
 public slots:
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
+	{
+		emit showDialog(context, buttonList, defaultValue, timeout, &res);
+	}
+
+	void showInputDialogSlot(QString context, QVariant& res)
+	{
+		emit showInputDialog(context, &res);
+	}
+
 	void setSrvTime(QString new_time)
 	{
 		srv_time = new_time;
@@ -643,8 +653,14 @@ signals:
 	*/
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
+	void logsFromMonitor(QVariantList mko_list);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
+	void updateBVState(int _state);
 	void changeKP100(double u);
+	void showInputDialog(QString context, QVariant* res);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
+	void AbImitatorsListUpdate(QVariantList ab_list);
+
 };
 
 

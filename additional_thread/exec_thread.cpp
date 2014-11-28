@@ -669,11 +669,19 @@ QScriptValue Evaluator::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
-		ITCObject::Instance().waitUser();
+		QVariant res;
+		if (ITCObject::Instance().get_ki142_process())
+		{
+			ITCObject::Instance().showInputDialogSlot(QString("%1  %2").arg(text).arg((n != 3) ? "" : ctx->argument(2).toString()), res);
+		}
+		else
+		{
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "inputValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QString, name), Q_ARG(QString, reg_limit));
+			ITCObject::Instance().waitUser();
+			res = ITCObject::Instance().readRes();
+		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
-
-		QVariant res = ITCObject::Instance().readRes();
+		 
 
 		LOGSMODEL::Instance().addProtocol("Было введено " + res.toString());
 	
@@ -1357,10 +1365,21 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		 * Это необходимо из-за невозможности вызова графических элементов вне основного потока приложения
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
-		ITCObject::Instance().waitUser();
+		int ind;
+		if (ITCObject::Instance().get_ki142_process())
+		{
+			QVariantList tmp_list;
+			for (int i =0; i< str_vals.count(); ++i)
+				tmp_list << str_vals.at(i);
+			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind);
+		}
+		else
+		{
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
+			ITCObject::Instance().waitUser();
+			ITCObject::Instance().readRes().toInt();
+		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
-		int ind = ITCObject::Instance().readRes().toInt();
 		if((ind >= 0) && (ind < str_vals.count()))
 		{
 			LOGSMODEL::Instance().addProtocol("Выбрано " + str_vals[ind]);
