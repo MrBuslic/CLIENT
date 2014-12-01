@@ -850,7 +850,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1").arg(fileName));
 
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
-		bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
+		//bool rem_eng = ITCObject::Instance().getAutoExecThread().getParam(AutoExecThread::REMOTE_ENGINE).toBool();
 		
 		if(debug)
 		{
@@ -1377,7 +1377,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		{
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
 			ITCObject::Instance().waitUser();
-			ITCObject::Instance().readRes().toInt();
+			ind = ITCObject::Instance().readRes().toInt();
 		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		if((ind >= 0) && (ind < str_vals.count()))
@@ -1933,7 +1933,7 @@ QScriptValue Evaluator::dblToInt(QScriptContext* ctx, QScriptEngine* eng)
 	return result;
 }
 
-QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* eng)
+QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* /* eng*/)
 {
 	short n = ctx->argumentCount();
 	if(n!=1)

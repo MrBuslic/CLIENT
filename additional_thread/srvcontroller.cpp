@@ -57,10 +57,8 @@ QAxObject* ServerController::getNewSrvObj(int srv_num)
 			ret_srv = static_cast<QAxObject*>(new comapp2Lib::MApplication);
 		break;
 		case SRV3:
-			ret_srv = static_cast<QAxObject*>(new comapp3Lib::MApplication);
+			ret_srv = static_cast<QAxObject*>(new comappFrameLib::MApplication);
 		break;
-		case SRV4:
-			ret_srv = static_cast<QAxObject*>(new bto_srv::MApplication);
 		case SRV5:
 			ret_srv = static_cast<QAxObject*>(new kpa_mch2Lib::MApplication);
 		break;
@@ -76,7 +74,6 @@ void ServerController::addSrv(int srv_num)
 		case SRV1 :	con_str = "{b50a71db-c4a7-4551-8d14-49983566afee}"; break;
 		case SRV2 :	con_str = "{3158df8d-954e-407f-a6ab-ae135f387102}"; break;
 		case SRV3 :	con_str = "{1E6AF7F7-A03B-44CC-91E4-1D454B599D82}"; break;
-		case SRV4 :	con_str = "{f9a1dba0-c063-40ea-ad42-b106cb450d57}"; break;
 		case SRV5 :	con_str = "{064c00c3-4c62-434d-887d-654dbc3e5e93}"; break;
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
@@ -439,9 +436,6 @@ bool ServerController::connect_to_servers()
 		if(!con_to_srv(this, SRV3, " Подключение к серверу №3...", ask_code))
 			return false;
 
-		if(!con_to_srv(this, SRV4, " Подключение к серверу БТО...", ask_code))
-			return false;
-
 		if(!con_to_srv(this, SRV5, " Подключение к серверу КПА-МЧ...", ask_code))
 			return false;
 		/* 
@@ -507,7 +501,7 @@ void ServerController::test_modules()
 		Trace T("ServerController::test_modules");
 		testSrvModules(SRV1);
 		testSrvModules(SRV2);
-		testSrvModules(SRV4);
+		testSrvModules(SRV3);
 		testSrvModules(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
@@ -565,7 +559,7 @@ void ServerController::reconfig_modules()
 		Trace T("ServerController::reconfig_modules");
 		reconfigModulesToSrv(SRV1);
 		reconfigModulesToSrv(SRV2);
-		reconfigModulesToSrv(SRV4);
+		reconfigModulesToSrv(SRV3);
 		reconfigModulesToSrv(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::reconfig_modules()");
@@ -596,7 +590,7 @@ void ServerController::query_modules_status()
 		Trace T("ServerController::query_modules_status");
 		queryModulesStatusFromSrv(SRV1);
 		queryModulesStatusFromSrv(SRV2);
-		queryModulesStatusFromSrv(SRV4);
+		queryModulesStatusFromSrv(SRV3);
 		queryModulesStatusFromSrv(SRV5);
 	}
 	CATCH_EXCEPTION("ServerController::query_modules_status()");
@@ -625,7 +619,7 @@ void ServerController::update_modules_list()
 		Trace T("ServerController::update_modules_list");
 		QVariantList first_list = getSrvModules(SRV1);
 		QVariantList second_list = getSrvModules(SRV2);
-		QVariantList third_list = getSrvModules(SRV4);
+		QVariantList third_list = getSrvModules(SRV3);
 		if(!second_list.isEmpty())
 			mergeModulesList(first_list, second_list);
 		if(!third_list.isEmpty())

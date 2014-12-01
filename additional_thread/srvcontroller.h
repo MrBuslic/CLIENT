@@ -67,7 +67,7 @@ public:
 	 */
 	QAxObject* getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
-	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - МЕЦ сервер, SRV4 - БКОИ сервер, SRV5 - КПА-МЧ
+	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - Кадровый сервер, SRV5 - КПА-МЧ
 	enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5};
 	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
 	enum AdditionalServers {MON = 10, MBK07};

@@ -19,10 +19,9 @@ DEFINES += _CRT_SECURE_NO_WARNINGS
 HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
-			comapp3.h \
+			comappFrame.h \
 			log_message.hpp \
 			kpa_mch2.h \
-			bto_srv.h \
 			common.h \
 			MKPA_state.h \
 			additional_thread/itc_object.h \
@@ -79,9 +78,8 @@ SOURCES  = 	main.cpp \
 			AppServer.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
-			comapp3.cpp \
+			comappFrame.cpp \
 			kpa_mch2.cpp \
-			bto_srv.cpp \
 			common.cpp \
 			MKPA_state.cpp \
 			additional_thread/itc_object.cpp \
