@@ -179,10 +179,13 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			{
 				case SRV1:
 				{
+					connect(cur_srv, SIGNAL(AbImitatorsListUpdate(QVariantList)), &ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)));
 					connect(cur_srv, SIGNAL(changeIbepStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
 				}
 				case SRV2:
 				{
+					
+					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 					{
 						ask_code = 0;

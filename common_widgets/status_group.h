@@ -166,6 +166,7 @@ private:
 public slots:
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
+	void updateKP100State(double u);
 };
 
 class BVPanel : public QGroupBox

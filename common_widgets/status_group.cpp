@@ -118,6 +118,23 @@ void Status_Group::updateTreeColumnSize()
 	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
 }
 
+void Status_Group::updateKP100State(double u)
+{
+	try
+	{
+		QString ibep_state = "";
+		QString err_color = "<font color=\"red\">";
+		QString normal_color = "<font color=\"green\">";
+
+		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((u <= 25) || (u > 30)) ? err_color : normal_color).arg(u, 0, 'g', 5);
+		
+		Trace T("Status_Group::updateKP100State ibep_state");
+		ibep_state_lab->setText(ibep_state);	
+		ibep_state_lab->adjustSize();
+	}
+	CATCH_EXCEPTION("Status_Group::updateKP100State()");
+}
+
 void Status_Group::updateIbepState(QString state_str)
 {
 	try
