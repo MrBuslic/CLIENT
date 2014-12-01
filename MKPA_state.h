@@ -92,7 +92,7 @@ public:
 	*/
 	QString getStates();
 	QString getIbepState();
-	void setIbepState(const double& U, const double& I, const double& P, const int& Rmin, const int& Rmax);
+	void setIbepState(const QString& str);
 private:
 	QString ibep_state;
 	QMap<QString, QString> dev_state_map;

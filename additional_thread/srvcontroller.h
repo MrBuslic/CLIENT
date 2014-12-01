@@ -161,7 +161,6 @@ public slots:
 	 *	\param srv_num - номер сервера
 	 */
 	void RemoteCallsrv(QString name, QVariantList args, int& res);
-	void SendKPISrv3(QString name, QVariantList args);
 	void reconnectToMonitor();
 	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };

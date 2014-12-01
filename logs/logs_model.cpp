@@ -290,8 +290,6 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 	if(!QFile::exists(filters_settings->fileName()))
 		makeDefaultFilterSettings(filters_settings);
 
-	QString cur_dt_str = start_date_time.toString("yyyy.MM.dd_HH.mm.ss");
-
 	connect(&updateTimer, SIGNAL(timeout()), this, SLOT(updateModel()));
 
 	updateTimer.setInterval(2000);

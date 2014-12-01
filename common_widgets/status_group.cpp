@@ -118,25 +118,13 @@ void Status_Group::updateTreeColumnSize()
 	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
 }
 
-void Status_Group::updateIbepState(double U, double I, double P, int Rmin, int Rmax)
+void Status_Group::updateIbepState(QString state_str)
 {
 	try
 	{
-		QString ibep_state = "";
-		QString err_color = "<font color=\"red\">";
-		QString normal_color = "<font color=\"green\">";
-
-		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 25) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 5);
-		ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 40)) ? err_color : normal_color).arg(I, 0, 'g', 5);
-		ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g',5);
-		ibep_state += QString("<br>R-:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
-		ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
-		
-		Trace T("Status_Group::updateIbepState ibep_state");
-
-		MKPASTATE::Instance().setIbepState(U, I, P, Rmin, Rmax);
-		LOGSMODEL::Instance().saveIbepState(MKPASTATE::Instance().getIbepState());
-		ibep_state_lab->setText(ibep_state);	
+		MKPASTATE::Instance().setIbepState(state_str);
+		LOGSMODEL::Instance().saveIbepState(state_str);
+		ibep_state_lab->setText(state_str);	
 		ibep_state_lab->adjustSize();
 	}
 	CATCH_EXCEPTION("Status_Group::updateIbepState()");

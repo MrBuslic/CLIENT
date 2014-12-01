@@ -165,7 +165,7 @@ private:
 	QTreeView* tree;
 public slots:
 	void updateTreeColumnSize();
-	void updateIbepState(double U, double I, double P, int Rmin, int Rmax);
+	void updateIbepState(QString state_str);
 };
 
 class BVPanel : public QGroupBox
