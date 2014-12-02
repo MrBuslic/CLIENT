@@ -24,6 +24,7 @@ void ServerController::addMainServers()
 	QString tmp_str = op->get(ClientOptions::MAIN_SERVERS).toString();
 	if(tmp_str.isEmpty())
 		return;
+
 	QStringList tmp_srv_list = tmp_str.remove('[').remove(']').split(",");
 	foreach(QString srv_num, tmp_srv_list)
 	{

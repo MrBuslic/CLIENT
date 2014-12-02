@@ -117,8 +117,6 @@ void MySrvChooseDialog::makeSrvGroupsBox()
 		addKit("БКУПИ", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[4] << chb_list[5]);
 		addKit("МЦА", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[2] << chb_list[4] << chb_list[5] << chb_list[6]);
 	}
-	if(chb_list.count() >= 4)
-		addKit("БТО", QList<QCheckBox*>() << chb_list[0] << chb_list[3]);
 
 	addKit("Другой", QList<QCheckBox*>());
 		
@@ -156,7 +154,6 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("Сервер №1", "1");
 	addSrvCB("Сервер №2", "2");
 	addSrvCB("Сервер №3", "3");
-	addSrvCB("Сервер БТО", "4");
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
 	addSrvCB("КПА-МЧ", "5");
@@ -531,15 +528,20 @@ public:
 		g_lay->addWidget(second_srv_le, 1, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 1, 2);
 
-		g_lay->addWidget(new QLabel("Адрес монитора  "), 2, 0);
-		monitor_le = createIPLineEdit();
-		g_lay->addWidget(monitor_le, 2, 1);
+		g_lay->addWidget(new QLabel("Адрес сервера №3"), 2, 0);
+		third_srv_le = createIPLineEdit();
+		g_lay->addWidget(third_srv_le, 2, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 2, 2);
 
-		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ"), 3, 0);
-		kpa_mch_srv_le = createIPLineEdit();
-		g_lay->addWidget(kpa_mch_srv_le, 3, 1);
+		g_lay->addWidget(new QLabel("Адрес монитора  "), 3, 0);
+		monitor_le = createIPLineEdit();
+		g_lay->addWidget(monitor_le, 3, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 3, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ"), 4, 0);
+		kpa_mch_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch_srv_le, 4, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 4, 2);
 
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -555,8 +557,8 @@ public:
 			Trace T("NetOptions::save");
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
+			op->set(ClientOptions::THIRD_SERVER_IP, third_srv_le->text());
 			op->set(ClientOptions::KPA_MCH_SERVER_IP, kpa_mch_srv_le->text());
-			
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
@@ -571,6 +573,7 @@ public:
 			Trace T("NetOptions::load");
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+			third_srv_le->setText(op->get(ClientOptions::THIRD_SERVER_IP).toString());
 			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH_SERVER_IP).toString());
 
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
@@ -583,6 +586,7 @@ private:
 	QLineEdit* first_srv_le;
 	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
+	QLineEdit* third_srv_le;
 	QLineEdit* kpa_mch_srv_le;
 	/**
 	 *	\brief Создает графический элемент редактирования и валидации ip - адреса

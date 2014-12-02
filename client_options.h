@@ -21,6 +21,7 @@ public:
 	*	PROCESSES - путь к директории с файлами ИОК
 	*	FIRST_SERVER_IP - ip адрес первого сервера
 	*	SECOND_SERVER_IP - ip адрес второго сервера
+	*	THIRD_SERVER_IP - ip адрес третьего сервера
 	*	MONITOR_IP - ip адрес монитора
 	*	DIRECTIVES - путь к файлу со списком директив
 	*/
