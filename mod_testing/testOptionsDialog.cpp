@@ -51,20 +51,26 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	else
 	{
 		QString res = "";
-		if(!compareDevicesListWithEtalon(GetDepModules(), et_settings.value(et_key_name).toList(), res))
+		QVariantList all_modules_list = ITCObject::Instance().getModulesAsVariantList();
+		if(!compareDevicesListWithEtalon(all_modules_list, et_settings.value(et_key_name).toList(), res))
 		{
-			QMessageBox msg(QMessageBox::Information, "Результат сравнения с эталоном", 
-				"Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-			msg.addButton(new QPushButton("Продолжить"), QMessageBox::AcceptRole);
-			msg.addButton(new QPushButton("Сохранить как новый эталон"), QMessageBox::ResetRole);
-			msg.addButton(new QPushButton("Выход"), QMessageBox::RejectRole);
-			
-			int res = msg.exec();
+			QMessageBox msg(this);
+			msg.setIcon(QMessageBox::Information);
+			msg.setWindowTitle("Результат сравнения с эталоном"); 
+			msg.setText(res);
+			msg.addButton("Продолжить", QMessageBox::AcceptRole);
+			msg.addButton("Сохранить как новый эталон", QMessageBox::ResetRole);
+			msg.addButton("Выход", QMessageBox::RejectRole);
+			msg.setFont(instruments::mainFont());
 
-			if(res == QMessageBox::ResetRole)
+			msg.exec();
+
+			int btn_clicked = msg.buttonRole(msg.clickedButton());
+
+			if(btn_clicked == QMessageBox::ResetRole)
 				saveDevEtalons();
 
-			if(res == QMessageBox::RejectRole)
+			if((btn_clicked == QMessageBox::RejectRole))
 				qApp->quit();
 		}	
 	}
@@ -342,7 +348,8 @@ bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariant
 		}
 		v_mod_list.removeAt(ind);
 
-		QVariantList& v_m_list = vals.at(ind).toList();
+		QVariantList& v_m_list = vals.takeAt(ind).toList();
+
 		if(et_m_list.count() <= 1)
 			continue;
 		
@@ -361,7 +368,7 @@ bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariant
 		foreach(const QVariant& et_dev_val, et_devices_list)
 		{
 			
-			QString dev_name = et_dev_val.toString();
+			QString dev_name = et_dev_val.toList().first().toString();
 			
 			int ind = v_dev_list.indexOf(dev_name);
 			if(ind == -1)
@@ -386,6 +393,6 @@ bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariant
 void testOptionsDialog::saveDevEtalons()
 {
 	et_settings.clear();
-	et_settings.setValue(et_key_name, GetDepModules());
+	et_settings.setValue(et_key_name, ITCObject::Instance().getModulesAsVariantList());
 	et_settings.sync();
 }
