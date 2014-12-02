@@ -183,6 +183,9 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				{
 					
 					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
+				}
+				case SRV3:
+				{
 					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 					{
 						ask_code = 0;
