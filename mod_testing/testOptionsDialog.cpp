@@ -23,7 +23,10 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 	return 0;
 }
 
-testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) : QDialog(parent), ui(this), full(_full)
+testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) 
+	: QDialog(parent), ui(this), full(_full),
+	et_settings(QApplication::applicationDirPath() + QString("/et_modules.ini"), QSettings::IniFormat),
+	dep_settings(QApplication::applicationDirPath() + QString("/dep_modules.ini"), QSettings::IniFormat)
 {
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
@@ -33,8 +36,6 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) : QDialog(pare
 	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
 	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
 	connect(ui.cancelButton,SIGNAL(clicked()),this,SLOT(RestoreModules()));
-
-	dep_settings = new QSettings(QApplication::applicationDirPath()+QString("/dep_modules.ini"), QSettings::IniFormat, this);
 
 	loadDepModules();
 	checkStates();
@@ -109,7 +110,6 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 								item->setDisabled(false);
 								child_item->setDisabled(false);
 							}
-
 						}
 						else
 						{
@@ -147,14 +147,14 @@ void testOptionsDialog::loadDepModules()
 	try
 	{
 		Trace T("testOptionsDialog::loadDepModules");
-		QStringList keys_list = dep_settings->allKeys();
+		QStringList keys_list = dep_settings.allKeys();
 
 		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 		{
 			if(keys_list.contains(itr.key()))
 			{
 				QHash <QString, QString> tmp_hash;
-				QVariantListToQHash(dep_settings->value(itr.key()).toList(), tmp_hash);
+				QVariantListToQHash(dep_settings.value(itr.key()).toList(), tmp_hash);
 				itr.value().tmp_assigned_modules = QHash<QString, QString>();
 				for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
 					if(tmp_hash.keys().contains(dev_itr->dev_name)&&itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
@@ -175,7 +175,7 @@ void testOptionsDialog::loadDepModules()
 		if(keys_list.contains(item->text(0)))
 		{
 			QHash <QString, QString> tmp_hash;
-			QVariantListToQHash(dep_settings->value(item->text(0)).toList(), tmp_hash);
+			QVariantListToQHash(dep_settings.value(item->text(0)).toList(), tmp_hash);
 			for(int j = 0; j < item->childCount(); j++)
 			{
 				if((tmp_hash.find(item->child(j)->text(0)) != tmp_hash.end())&&cur_list.value(item->text(0)).contains(tmp_hash.value(item->child(j)->text(0))))
@@ -289,4 +289,64 @@ void testOptionsDialog::checkStates()
 		}
 	}
 	CATCH_EXCEPTION("testOptionsDialog::checkStates()");
+}
+
+
+bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result)
+{
+	QStringList v_mod_list;
+	foreach(const QVariant& val, vals)
+		v_mod_list << val.toList().first().toString();
+
+	foreach(const QVariant& et_val, etalons)
+	{
+		QVariantList& et_m_list = et_val.toList();
+		QString mod_name = et_m_list.first().toString();
+		
+		int ind = v_mod_list.indexOf(mod_name);
+		if(ind == -1)
+		{
+			result += QString("\nОтсутcтвует модуль %1").arg(mod_name);
+			continue;
+		}
+		v_mod_list.removeAt(ind);
+
+		QVariantList& v_m_list = vals.at(ind).toList();
+		if(et_m_list.count() <= 1)
+			continue;
+		
+		QVariantList& et_devices_list = et_m_list.at(1).toList();
+
+		if(v_m_list.count() <= 1)
+		{
+			result += QString("\nОтсутcтвуют устройства для модуля %1").arg(mod_name);
+			continue;
+		}
+
+		QStringList v_dev_list;
+		foreach(const QVariant& val, v_m_list.at(1).toList())
+			v_dev_list << val.toList().first().toString();
+
+		foreach(const QVariant& et_dev_val, et_devices_list)
+		{
+			
+			QString dev_name = et_dev_val.toString();
+			
+			int ind = v_dev_list.indexOf(dev_name);
+			if(ind == -1)
+			{
+				result += QString("\nОтсутcтвует устройство %1 в модуле %2").arg(dev_name).arg(mod_name);
+				continue;
+			}
+			v_dev_list.removeAt(ind);
+		}
+		
+		foreach(const QString& tmp_val, v_dev_list)
+			result += QString("\nНовое устройство %1 в модуле %2").arg(tmp_val).arg(mod_name);
+	}
+	
+	foreach(const QString& tmp_val, v_mod_list)
+			result += QString("\nНовый модуль %1").arg(tmp_val);
+	
+	return result.isEmpty();
 }

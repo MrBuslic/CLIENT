@@ -133,18 +133,17 @@ QAxObject* ServerController::getServerContainsDirective(const QString& header, c
 
 void ServerController::reconnectToMonitor()
 {
-	if(srv_data_map.contains(SRV1))
-	{
-		QAxObject* srv = srv_data_map[SRV1]->getObj().get();
-		if(!srv->isNull())
-			srv->dynamicCall("connect_to_monitor()").toBool();
-	}
+	typedef ServerController::Servers srv_type;
+	QVector<srv_type> srv_tmp_list = QVector<srv_type>() << SRV1 << SRV2 << SRV3;
 
-	if(srv_data_map.contains(SRV2))
+	foreach(srv_type srv_num, srv_tmp_list)
 	{
-		QAxObject* srv2 = srv_data_map[SRV2]->getObj().get();	
-		if(!srv2->isNull())
-			srv2->dynamicCall("connect_to_monitor()").toBool();
+		if(srv_data_map.contains(srv_num))
+		{
+			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
+			if(!srv->isNull())
+				srv->dynamicCall("connect_to_monitor()").toBool();
+		}
 	}
 }
 

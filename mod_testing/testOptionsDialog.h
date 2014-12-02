@@ -123,7 +123,7 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::QVariantListToQHash()");
 	}
 
-
+	
 	/**
 	*	\brief Конструктор класса testOptionsDialog
 	*	\param parent - родительский графический объект
@@ -174,6 +174,7 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::needToAssign()");
 		return false;
 	}
+	bool compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result);
 	/**
 	* \brief Обработчик изменения зависимости
 	* \param _module - имя модуля
@@ -204,7 +205,7 @@ public slots:
 		try
 		{
 			tmp_opt_modules = cur_opt_modules;
-			//dep_settings->clear();
+			//dep_settings.clear();
 
 			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 			{
@@ -214,10 +215,10 @@ public slots:
 				QHashToQVariantList(itr.value().assigned_modules, tmp_list);
 				if(itr.key().isEmpty())
 					QMessageBox::critical(0, "ОШИБКА!", "пустое имя параметра в функции testOptionsDialog::SaveModules()");
-				dep_settings->setValue(itr.key(), tmp_list);
+				dep_settings.setValue(itr.key(), tmp_list);
 			}
 		
-			dep_settings->sync();
+			dep_settings.sync();
 
 			accept();
 		}
@@ -296,7 +297,8 @@ private:
 	///флаг, используемый для определения режима работы: полный или только недостающие зависимости
 	bool full;
 	///указатель на объект с сохраненными в файле зависимостями
-	QSettings* dep_settings;
+	QSettings dep_settings;
+	QSettings et_settings;
 	///список устройств, которым необходимы другие для возможности тестирования
 	QStringList may_be_inactive_lst;
 };
