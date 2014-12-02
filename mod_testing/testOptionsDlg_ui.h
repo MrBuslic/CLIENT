@@ -191,7 +191,6 @@ public:
 						tree_item->setDisabled(true);
 					items.append(tree_item);
 				}
-			
 			}
 			tests_tree->insertTopLevelItems(0,items);
 			tests_tree->expandAll();

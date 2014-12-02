@@ -377,6 +377,7 @@ public:
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
+		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
 	}
 	 /**
@@ -425,6 +426,7 @@ private:
 	///Кнопка записи образа СПО ЦБК
 	ROMCBKLoader* load_rom_btn;
 	QPushButton* change_kit_btn;
+	QPushButton* save_dev_et_btn;
 };
 
 ///**

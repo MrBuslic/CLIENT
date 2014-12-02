@@ -194,7 +194,7 @@ private:
 	///Настройка графического интерфейса диалога
 	testOptionsDlg_ui<testOptionsDialog> ui;
 public slots:
-
+	void saveDevEtalons();
 	/**
 	 *	\brief Сохранение текущего выбора тестируемых модулей
 	 *
@@ -288,6 +288,7 @@ public slots:
 	void checkStates();
 
 private:
+	const QString et_key_name;
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний

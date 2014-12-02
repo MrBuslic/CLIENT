@@ -26,26 +26,57 @@ int QHashToQVariantList(const QHash<QString, QStringList>& m_map, QVariantList& 
 testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full) 
 	: QDialog(parent), ui(this), full(_full),
 	et_settings(QApplication::applicationDirPath() + QString("/et_modules.ini"), QSettings::IniFormat),
-	dep_settings(QApplication::applicationDirPath() + QString("/dep_modules.ini"), QSettings::IniFormat)
+	dep_settings(QApplication::applicationDirPath() + QString("/dep_modules.ini"), QSettings::IniFormat),
+	et_key_name("et")
 {
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
 	ui.makeTree(ITCObject::Instance().getModulesAsVariantList(), full);
 	ui.tests_tree->setItemDelegateForColumn(1, new ComboDelegate(NULL, modules_list, this));
 	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate(this));
-	connect(ui.uncheckButton,SIGNAL(clicked()),this,SLOT(uncheckStates()));
-	connect(ui.checkButton,SIGNAL(clicked()),this,SLOT(checkStates()));
-	connect(ui.cancelButton,SIGNAL(clicked()),this,SLOT(RestoreModules()));
+
+	connect(&ITCObject::Instance(), SIGNAL(saveEtalons()),	this, SLOT(saveDevEtalons()));
+	connect(ui.uncheckButton,		SIGNAL(clicked()),		this, SLOT(uncheckStates()));
+	connect(ui.checkButton,			SIGNAL(clicked()),		this, SLOT(checkStates()));
+	connect(ui.cancelButton,		SIGNAL(clicked()),		this, SLOT(RestoreModules()));
 
 	loadDepModules();
 	checkStates();
+
+	if(et_settings.allKeys().isEmpty() && 
+		instruments::showSimpleMsg("Отсутствие эталонов", "Отсутствет эталон для \
+			списка устройств.\nСохранить текущий список как эталонный?")
+	  )
+		saveDevEtalons();
+	else
+	{
+		QString res = "";
+		if(!compareDevicesListWithEtalon(GetDepModules(), et_settings.value(et_key_name).toList(), res))
+		{
+			QMessageBox msg(QMessageBox::Information, "Результат сравнения с эталоном", 
+				"Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
+			msg.addButton(new QPushButton("Продолжить"), QMessageBox::AcceptRole);
+			msg.addButton(new QPushButton("Сохранить как новый эталон"), QMessageBox::ResetRole);
+			msg.addButton(new QPushButton("Выход"), QMessageBox::RejectRole);
+			
+			int res = msg.exec();
+
+			if(res == QMessageBox::ResetRole)
+				saveDevEtalons();
+
+			if(res == QMessageBox::RejectRole)
+				qApp->quit();
+		}	
+	}
 }
 
 void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 {
 	try
 	{
-		Trace T(QString("testOptionsDialog::makeNewTable item %1 column %2").arg(item->text(column)).arg(column).toStdString());
+		Trace T(QString("testOptionsDialog::makeNewTable item %1 column %2")
+			.arg(item->text(column))
+			.arg(column).toStdString());
 		if(full&&!column)
 		{
 			QTreeWidgetItem *root = item->parent();
@@ -349,4 +380,12 @@ bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariant
 			result += QString("\nНовый модуль %1").arg(tmp_val);
 	
 	return result.isEmpty();
+}
+
+
+void testOptionsDialog::saveDevEtalons()
+{
+	et_settings.clear();
+	et_settings.setValue(et_key_name, GetDepModules());
+	et_settings.sync();
 }
