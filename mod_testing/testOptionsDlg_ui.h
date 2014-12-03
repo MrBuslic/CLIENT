@@ -97,7 +97,7 @@ public:
 		v_layout->addLayout(h_layout);
 		
 		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(SaveModules()));
-		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(saveDependanceEtalons()));
+		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(checkDependences()));
 
 		QObject::connect(tests_tree, SIGNAL(itemChanged( QTreeWidgetItem*, int)), host_widget, SLOT(checkItem( QTreeWidgetItem*, int)));
 	}

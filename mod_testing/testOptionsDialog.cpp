@@ -247,11 +247,13 @@ void testOptionsDialog::setTreeStates()
 			if(modules_list.find(item->text(0)) != modules_list.end())
 				for(int j = 0; j < item->childCount(); j++)
 				{
-					if(modules_list[item->text(0)].assigned_modules.find(item->child(j)->text(0)) != modules_list[item->text(0)].assigned_modules.end())
+					if(modules_list[item->text(0)].assigned_modules.find(item->child(j)->text(0)) != 
+						modules_list[item->text(0)].assigned_modules.end())
 					{
-						item->child(j)->setText(1, modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
-						modules_list[item->text(0)].dep_list.removeOne(modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)]);
-						depChanged(item->text(0), item->child(j)->text(0), modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)], true);
+						QString tmp_text = modules_list[item->text(0)].assigned_modules[item->child(j)->text(0)];
+						item->child(j)->setText(1, tmp_text);
+						modules_list[item->text(0)].dep_list.removeOne(tmp_text);
+						depChanged(item->text(0), item->child(j)->text(0), tmp_text, true);
 					}
 					else
 						if(!modules_list[item->text(0)].ini_dep_list.isEmpty())
@@ -421,14 +423,14 @@ bool testOptionsDialog::compareDepWithEtalon(QString& result)
 		{
 			QString dev_name = in_itr.key();
 			if( !et_dev_map.contains(dev_name) )
-				result += QString("\nЗависимость устройства(%1) в модуле %2 отсутствует \в эталоне")
+				result += QString("\nЗависимость устройства(%1) в модуле %2 отсутствует в эталоне")
 								.arg(dev_name).arg(module_name);
 			else
 			{
-				dev_keys_list.removeAll(module_name);
+				dev_keys_list.removeAll(dev_name);
 				if(et_dev_map.value(dev_name).toString() != in_itr.value())
-					result += QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует \
-								  эталону %4")
+					result += (QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует") +
+								  "эталону %4")
 											  .arg(dev_name)
 											  .arg(et_dev_map.value(dev_name).toString())
 											  .arg(module_name)
@@ -467,4 +469,27 @@ void testOptionsDialog::saveDependanceEtalons()
 	}
 	et_settings.setValue(et_dep_key_name, tmp_module_map);
 	et_settings.sync();
+}
+
+void testOptionsDialog::checkDependences()
+{
+	QString res = "";
+	if(!compareDepWithEtalon(res))
+	{
+		QStringList btns_list = QStringList() << "Продолжить" 
+											  << "Сохранить как новый эталон"
+											  << "Выход";
+
+		int btn_clicked_ind = instruments::simpleMsgWithButtons(
+									QString("Результат сравнения зависимостей устройств с эталоном"), 
+									res, 
+									btns_list
+								);
+
+		if(btn_clicked_ind == 1)
+			saveDependanceEtalons();
+
+		if(btn_clicked_ind == 2)
+			qApp->quit();
+	}
 }
