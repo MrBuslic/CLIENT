@@ -18,6 +18,26 @@ void init_dialog::test_options_mkpa()
 {
 	Trace T("init_dialog::test_options_mkpa");
 	testDialog.SaveModules();
+	QString res = "";
+	if(!testDialog.compareDepWithEtalon(res))
+	{
+		QStringList btns_list = QStringList() << "Продолжить" 
+											  << "Сохранить как новый эталон"
+											  << "Выход";
+
+		int btn_clicked_ind = instruments::simpleMsgWithButtons(
+									QString("Результат сравнения зависимостей устройств с эталоном"), 
+									res, 
+									btns_list
+								);
+
+		if(btn_clicked_ind == 1)
+			testDialog.saveDependanceEtalons();
+
+		if(btn_clicked_ind == 2)
+			qApp->quit();
+	}
+
 	if(testDialog.exec() != Accepted)
 		testDialog.RestoreModules();
 }

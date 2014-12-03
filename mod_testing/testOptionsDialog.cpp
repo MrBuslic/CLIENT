@@ -27,7 +27,7 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	: QDialog(parent), ui(this), full(_full),
 	et_settings(QApplication::applicationDirPath() + QString("/et_modules.ini"), QSettings::IniFormat),
 	dep_settings(QApplication::applicationDirPath() + QString("/dep_modules.ini"), QSettings::IniFormat),
-	et_key_name("et")
+	et_key_name("et"), et_dep_key_name("dep")
 {
 	ui.setUpDialog();
 	setStyleSheet("background-image: url();");
@@ -36,6 +36,7 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	ui.tests_tree->setItemDelegateForColumn(0, new DevDelegate(this));
 
 	connect(&ITCObject::Instance(), SIGNAL(saveEtalons()),	this, SLOT(saveDevEtalons()));
+	connect(&ITCObject::Instance(), SIGNAL(saveEtalons()),	this, SLOT(saveDependanceEtalons()));
 	connect(ui.uncheckButton,		SIGNAL(clicked()),		this, SLOT(uncheckStates()));
 	connect(ui.checkButton,			SIGNAL(clicked()),		this, SLOT(checkStates()));
 	connect(ui.cancelButton,		SIGNAL(clicked()),		this, SLOT(RestoreModules()));
@@ -43,9 +44,10 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	loadDepModules();
 	checkStates();
 
-	if(et_settings.allKeys().isEmpty() && 
-		instruments::showSimpleMsg("Отсутствие эталонов", "Отсутствет эталон для \
-			списка устройств.\nСохранить текущий список как эталонный?")
+	if(!et_settings.contains(et_key_name) && 
+		instruments::showSimpleMsg("Отсутствие эталонов", QString("Отсутствует эталон для") +
+														  " списка устройств. Сохранить" +
+														  " текущий список как эталонный?")
 	  )
 		saveDevEtalons();
 	else
@@ -54,23 +56,20 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 		QVariantList all_modules_list = ITCObject::Instance().getModulesAsVariantList();
 		if(!compareDevicesListWithEtalon(all_modules_list, et_settings.value(et_key_name).toList(), res))
 		{
-			QMessageBox msg(this);
-			msg.setIcon(QMessageBox::Information);
-			msg.setWindowTitle("Результат сравнения с эталоном"); 
-			msg.setText(res);
-			msg.addButton("Продолжить", QMessageBox::AcceptRole);
-			msg.addButton("Сохранить как новый эталон", QMessageBox::ResetRole);
-			msg.addButton("Выход", QMessageBox::RejectRole);
-			msg.setFont(instruments::mainFont());
+			QStringList btns_list = QStringList() << "Продолжить" 
+												  << "Сохранить как новый эталон"
+												  << "Выход";
 
-			msg.exec();
+			int btn_clicked_ind = instruments::simpleMsgWithButtons(
+										QString("Результат сравнения с эталоном"), 
+										res, 
+										btns_list
+									);
 
-			int btn_clicked = msg.buttonRole(msg.clickedButton());
-
-			if(btn_clicked == QMessageBox::ResetRole)
+			if(btn_clicked_ind == 1)
 				saveDevEtalons();
 
-			if((btn_clicked == QMessageBox::RejectRole))
+			if(btn_clicked_ind == 2)
 				qApp->quit();
 		}	
 	}
@@ -194,7 +193,7 @@ void testOptionsDialog::loadDepModules()
 				QVariantListToQHash(dep_settings.value(itr.key()).toList(), tmp_hash);
 				itr.value().tmp_assigned_modules = QHash<QString, QString>();
 				for (DEVICE_LIST::iterator dev_itr = itr.value().device_list.begin(); dev_itr != itr.value().device_list.end(); dev_itr++)
-					if(tmp_hash.keys().contains(dev_itr->dev_name)&&itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
+					if(tmp_hash.keys().contains(dev_itr->dev_name) && itr.value().ini_dep_list.contains(tmp_hash[dev_itr->dev_name]))
 						itr.value().tmp_assigned_modules[dev_itr->dev_name] = tmp_hash[dev_itr->dev_name];
 
 
@@ -328,9 +327,9 @@ void testOptionsDialog::checkStates()
 	CATCH_EXCEPTION("testOptionsDialog::checkStates()");
 }
 
-
 bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result)
 {
+	result.clear();
 	QStringList v_mod_list;
 	foreach(const QVariant& val, vals)
 		v_mod_list << val.toList().first().toString();
@@ -392,7 +391,80 @@ bool testOptionsDialog::compareDevicesListWithEtalon(QVariantList vals, QVariant
 
 void testOptionsDialog::saveDevEtalons()
 {
-	et_settings.clear();
 	et_settings.setValue(et_key_name, ITCObject::Instance().getModulesAsVariantList());
+	et_settings.sync();
+}
+
+
+bool testOptionsDialog::compareDepWithEtalon(QString& result)
+{
+	if(!et_settings.contains(et_dep_key_name))
+		return true;
+
+	QVariantMap etalons = et_settings.value(et_dep_key_name).toMap();
+	result.clear();
+	QStringList module_keys_list = etalons.keys();
+	for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+	{
+		QString module_name = itr.key();
+		if( !etalons.contains(module_name) )
+		{
+			result += QString("\nЗависимость модуля(%1) отсутствует в эталоне").arg(module_name);
+			continue;
+		}
+		module_keys_list.removeAll(module_name);
+
+		QHash<QString, QString> v_dep_hash = itr.value().assigned_modules;
+		QVariantMap et_dev_map = etalons.value(module_name).toMap();
+		QStringList dev_keys_list = et_dev_map.keys();
+		for(auto in_itr(v_dep_hash.begin()), in_end(v_dep_hash.end()); in_itr != in_end; ++in_itr)
+		{
+			QString dev_name = in_itr.key();
+			if( !et_dev_map.contains(dev_name) )
+				result += QString("\nЗависимость устройства(%1) в модуле %2 отсутствует \в эталоне")
+								.arg(dev_name).arg(module_name);
+			else
+			{
+				dev_keys_list.removeAll(module_name);
+				if(et_dev_map.value(dev_name).toString() != in_itr.value())
+					result += QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует \
+								  эталону %4")
+											  .arg(dev_name)
+											  .arg(et_dev_map.value(dev_name).toString())
+											  .arg(module_name)
+											  .arg(in_itr.value());
+			}
+		}
+		foreach(const QString& tmp_val, dev_keys_list)
+				result += QString("\nОтсутствует зависимость для устройства %1 в модуле %2")
+								.arg(tmp_val).arg(module_name);
+	}
+	foreach(const QString& tmp_val, module_keys_list)
+				result += QString("\nОтсутствует зависимость для модуля %1").arg(tmp_val);
+
+	return result.isEmpty();
+}
+
+void testOptionsDialog::saveDependanceEtalons()
+{
+	if(!et_settings.contains(et_dep_key_name) && 
+		!instruments::showSimpleMsg("Отсутствие эталона зависимостей", 
+			QString("Не найден эталон для зависимостей устройств.\nСохранить") 
+				+ "текущие зависимости как эталон?")
+	  )
+		return;
+
+	QVariantMap tmp_module_map;
+	for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
+	{
+		QHash<QString, QString> v_dev_hash = itr.value().assigned_modules;
+
+		QVariantMap tmp_device_map;
+		for(auto dev_itr(v_dev_hash.begin()), dev_end(v_dev_hash.end()); dev_itr != dev_end; ++dev_itr)
+			tmp_device_map.insert(dev_itr.key(), dev_itr.value());
+
+		tmp_module_map.insert(itr.key(), tmp_device_map);
+	}
+	et_settings.setValue(et_dep_key_name, tmp_module_map);
 	et_settings.sync();
 }

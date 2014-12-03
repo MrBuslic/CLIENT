@@ -65,7 +65,6 @@ public:
 	 */
 	void setUpDialog()
 	{
-		
 		host_widget->setWindowTitle("Список тестов МКПА");
 		host_widget->setFixedSize(722, 435);
 		host_widget->setFont(instruments::mainFont());
@@ -98,6 +97,7 @@ public:
 		v_layout->addLayout(h_layout);
 		
 		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(SaveModules()));
+		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(saveDependanceEtalons()));
 
 		QObject::connect(tests_tree, SIGNAL(itemChanged( QTreeWidgetItem*, int)), host_widget, SLOT(checkItem( QTreeWidgetItem*, int)));
 	}

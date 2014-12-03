@@ -584,7 +584,8 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
-signals:
+signals:	
+	void saveEtalons();
 	void needExecAloneCommand(QString cmd);
 	void emergencyStop();
 	void setBPDataToList(QString fname, int line_num,	int ignore, QString condition, bool single_shot, bool enabled);

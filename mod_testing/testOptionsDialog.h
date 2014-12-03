@@ -174,7 +174,6 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::needToAssign()");
 		return false;
 	}
-	bool compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result);
 	/**
 	* \brief Обработчик изменения зависимости
 	* \param _module - имя модуля
@@ -183,6 +182,7 @@ public:
 	* \param added - признак добавлено/удалено
 	*/
 	void depChanged(QString _module, QString _device, QString _option, bool added);
+	bool compareDepWithEtalon(QString& result);
 private:
 	/**
 	 *	\brief Установка соответствующих состояний элементов дерева
@@ -195,6 +195,7 @@ private:
 	testOptionsDlg_ui<testOptionsDialog> ui;
 public slots:
 	void saveDevEtalons();
+	void saveDependanceEtalons();
 	/**
 	 *	\brief Сохранение текущего выбора тестируемых модулей
 	 *
@@ -286,9 +287,10 @@ public slots:
 	 *	Добавляет все модули в список состояний модулей и устройств. Также выбирает все выбранные элементы дерева
 	 */
 	void checkStates();
-
 private:
+	bool compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result);
 	const QString et_key_name;
+	const QString et_dep_key_name;
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний

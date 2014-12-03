@@ -560,3 +560,20 @@ QFont instruments::editorFont()
 	font.setFamily(LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_EDITOR_FONT).toString());
 	return font;
 }
+
+int instruments::simpleMsgWithButtons(const QString& title, const QString& text, const QStringList& btns)
+{
+	QMessageBox msg;
+	msg.setIcon(QMessageBox::Information);
+	msg.setWindowTitle(title); 
+	msg.setText(text);
+	msg.setFont(instruments::mainFont());
+	QList<QPushButton> btn_list;
+	foreach(QString btn_text, btns)
+		msg.addButton(new QPushButton(btn_text), QMessageBox::NoRole);
+
+	if(msg.exec() == QDialog::Rejected)
+		return -1;
+
+	return btns.indexOf(msg.clickedButton()->text());
+}

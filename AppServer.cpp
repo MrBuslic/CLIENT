@@ -280,7 +280,7 @@ int ClientKika::stopSimulatedSubscriber(int addr)
 
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
-		ClientOptions* op;
+		ClientOptions op;
 		//Товарищ! Не жалей прошлого! Руби сплеча, дабы на пустом построить новое!
 		if(QFile::exists ( filename ))
 		{
@@ -291,7 +291,7 @@ int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTi
 		QString tmpname;
 		//Узнай главное:
 		//Куда идти!
-		tmpname = op->getPath(ClientOptions::LOGS);
+		tmpname = op.getPath(ClientOptions::LOGS);
 	if(isJournal==1)
 	{
 		// - Кого найти!

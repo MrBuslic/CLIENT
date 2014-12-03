@@ -35,15 +35,20 @@ void init_dlg_ui::setUpDialog()
 	
 	test_button = new QPushButton(host_widget);
 	test_button->setText("Протестировать МКПА");
+	test_button->setFont(instruments::mainFont());
 
 	QObject::connect(test_button, SIGNAL(clicked()), host_widget, SLOT(test_mkpa()));
 
 	init_button = new QPushButton;
 	init_button->setText("Вход без тестирования");
+	init_button->setFont(instruments::mainFont());
+	
 	QObject::connect(init_button, SIGNAL(clicked()), host_widget, SLOT(no_test_mkpa()));
 
 	test_options_button = new QPushButton;
 	test_options_button->setText("Настроить");
+	test_options_button->setFont(instruments::mainFont());
+
 	QObject::connect(test_options_button, SIGNAL(clicked()), host_widget, SLOT(test_options_mkpa()));
 	
 	h_layout->addWidget(test_button);

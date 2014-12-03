@@ -516,7 +516,7 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 	}
 	CATCH_EXCEPTION("DialogPage::table_item_doubleclicked()");
 }
-void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex& index)
+void DialogPage::commandDataChange(QAbstractItemModel* /*model*/, const QModelIndex& index)
 {
 	try
 	{
@@ -687,7 +687,7 @@ void DialogPage::aloneCommandExec(QString cmd)
 		cg->changeButtonsStatus(true);*/
 }
 
-void DialogPage::ChangeKeypad(const QModelIndex &index)
+void DialogPage::ChangeKeypad(const QModelIndex& /*index*/)
 {
 	ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
 }

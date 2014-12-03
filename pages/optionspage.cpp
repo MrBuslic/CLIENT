@@ -365,6 +365,8 @@ public:
 		directives_path_dial->setFilesFilter("*.xml");
 		load_rom_btn = new ROMCBKLoader(QString("\\\\%1\\rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
 		change_kit_btn = new QPushButton("Выбор текущего комплекта");
+		save_dev_et_btn = new QPushButton("Сохранить эталоны");
+		save_dev_et_btn->setToolTip("Сохранить эталоны устройств и их зависимостей");
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
@@ -374,6 +376,7 @@ public:
 		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
+		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
 		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
@@ -689,7 +692,7 @@ public:
 		h_layout7->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
 		h_layout7->addWidget(log_to_db_chb, 0, Qt::AlignLeft);
 
-		v_layout->addWidget(new QLabel("Настройки окна соо\бщений"), 0, Qt::AlignLeft);
+		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout7);
 		v_layout->addLayout(h_layout2);
