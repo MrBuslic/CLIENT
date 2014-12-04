@@ -640,12 +640,13 @@ public:
 		log_to_db_chb = new QCheckBox("Запись журанала в БД");
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 		open_log_btn.setText("Открыть файл журнала/протокола");
+		mko_msg_chb = new QCheckBox("Отображение сообщений МКО");
 
 		connect(&open_log_btn, SIGNAL(clicked()), parent, SLOT(openLogFile()));
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
-		h_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		h_layout->addWidget(show_ok_name_chb, 0, Qt::AlignLeft);
+		h_layout->addWidget(mko_msg_chb, 0, Qt::AlignLeft);
 		
 
 		QHBoxLayout* h_layout2 = new QHBoxLayout;
@@ -689,22 +690,29 @@ public:
 		h_layout6->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		QHBoxLayout* h_layout7 = new QHBoxLayout;
-		h_layout7->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
+		h_layout7->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		h_layout7->addWidget(log_to_db_chb, 0, Qt::AlignLeft);
+		
+		QHBoxLayout* h_layout8 = new QHBoxLayout;
+		h_layout8->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
 
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
 		v_layout->addLayout(h_layout7);
+		v_layout->addLayout(h_layout8);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
 		v_layout->addLayout(h_layout4);
 		v_layout->addLayout(h_layout5);
 		v_layout->addLayout(h_layout6);
 		
-
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
+
+		connect(decode_ok_chb, SIGNAL(clicked(bool)), show_ok_name_chb, SLOT(setEnabled(bool)));
+		connect(decode_ok_chb, SIGNAL(clicked(bool)), word_wrap_chb,	SLOT(setEnabled(bool)));
+			
 	}	
 	/**
 	 *	\brief Сохранение настроек в файл
@@ -724,6 +732,7 @@ public:
 			op->set(ClientOptions::LN_JOURNAL_FONT_SIZE, journal_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT_SIZE, editor_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT, font_combo->currentText());
+			op->set(ClientOptions::LN_MKO_MSG_SHOW, mko_msg_chb->isChecked());
 			
 			LOGSMODEL::Instance().updateLogOptions();
 		}
@@ -747,6 +756,10 @@ public:
 			journal_font_size_sb->setValue(op->get(ClientOptions::LN_JOURNAL_FONT_SIZE).toInt());
 			editor_font_size_sb->setValue(op->get(ClientOptions::LN_EDITOR_FONT_SIZE).toInt());
 			font_combo->setCurrentIndex(font_combo->findText(op->get(ClientOptions::LN_EDITOR_FONT).toString()));
+			mko_msg_chb->setChecked(op->get(ClientOptions::LN_MKO_MSG_SHOW).toBool());
+
+			show_ok_name_chb->setEnabled(decode_ok_chb->isChecked());
+			word_wrap_chb->setEnabled(decode_ok_chb->isChecked());
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
@@ -758,6 +771,7 @@ private:
 	QCheckBox* word_wrap_chb;
 	QCheckBox* decode_ok_chb;
 	QCheckBox* log_to_db_chb;
+	QCheckBox* mko_msg_chb;
 	///Флаг отображения имени ОКов
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения
