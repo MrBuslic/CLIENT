@@ -341,7 +341,7 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 	CATCH_EXCEPTION("ServerController::mergeModulesList()");
 }
 
-void ServerController::RemoteCallsrv(QString name, QVariantList args, int& res)
+void ServerController::RemoteCallsrv(QString name, QVariantList& args, int& res)
 {
 	try
 	{
