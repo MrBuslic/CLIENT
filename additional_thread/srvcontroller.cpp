@@ -425,7 +425,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		QAxObject *srv = NULL, *srv2 = NULL, *srv5 = NULL;
+		QAxObject *srv = NULL, *srv2 = NULL, *srv3 = NULL;
 
 		if(ask_code == QDialog::Rejected)
 			return false;
@@ -474,16 +474,16 @@ bool ServerController::connect_to_servers()
 				mergeModulesList(first_list, second_list);
 		}
 
-		if(srv_data_map.contains(SRV2))
-			QAxObject srv5 = srv_data_map[SRV2]->getObj().get();
+		if(srv_data_map.contains(SRV3))
+			srv3 = srv_data_map[SRV3]->getObj().get();
 
-		if(srv5 && !srv5->isNull())
+		if(srv3 && !srv3->isNull())
 		{
-			QVariantList second_list = getSrvModules(SRV5);
+			QVariantList third_list = getSrvModules(SRV3);
 			if(first_list.isEmpty()) 
-				first_list = second_list;
+				first_list = third_list;
 			else
-				mergeModulesList(first_list, second_list);
+				mergeModulesList(first_list, third_list);
 		}
 
 		ITCObject::Instance().setModules(first_list);
