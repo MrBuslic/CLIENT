@@ -656,6 +656,7 @@ signals:
 	void logsFromMonitor(QVariantList mko_list);
 	void changeIbep(double U, double I, double P, int Rmin, int Rmax);
 	void updateBVState(int _state);
+	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void AbImitatorsListUpdate(QVariantList ab_list);
