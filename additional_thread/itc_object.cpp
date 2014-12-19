@@ -29,10 +29,10 @@ void MyMsg::updateText()
 }
 
 DataStructure::DataStructure(QObject* parent) : QObject(parent),
-									autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
+									//autoThreadExec(CreateEventA(0, false, false, "AutoExecThread")),
 									serverErrorEvent(CreateEventA(0, false, false, "ErrorEvent")),
 									devicesStatus(CreateEventA(0, false, false, "Status")),
-									inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
+									//inputDataEvent(CreateEventA(0, false, false, "InputDataEvent")),
 									connectToServer(CreateEventA(0, false, false, "connectToServer")),
 									updateModules(CreateEventA(0, false, false, "updateModules")),
 									npkWaitUser(CreateEventA(0, false, false, "npkWaitUser")),
@@ -190,6 +190,7 @@ void DataStructure::acceptConnectionToServer(bool _result)
 void DataStructure::stopThreads()
 {	
 	Trace T("DataStructure::stopThreads");
+	LOGSMODEL::Instance().stopThreads();
 	a_th.stopThread();
 	user_ready = true;
 }
@@ -235,25 +236,25 @@ void DataStructure::directEvalFile(QString fileName, QScriptEngine* engine)
 	setEvalParam(Evaluator::STOP_EVALUATE, false);
 }
 
-void DataStructure::waitUser(HANDLE hHandle)
+void DataStructure::waitUser(/*HANDLE hHandle*/)
 {
 	try
 	{
 		Trace T("DataStructure::waitUser");
-		if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
+		/*if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
 		{
 			WaitForSingleObject(hHandle, INFINITE);
 			//ResetEvent(hHandle);
 		}
 		else
-		{
+		{*/
 			while(!user_ready)
 			{
-				QCoreApplication::processEvents();
-				Sleep(user_wait_time);
+				QCoreApplication::processEvents(QEventLoop::EventLoopExec);
+				Sleep(1);
 			}
 			user_ready = false;
-		}
+		//}
 	}
 	CATCH_EXCEPTION("AutoExecThread::waitUser()");
 }
@@ -268,12 +269,17 @@ void DataStructure::evalProgram(QString program)
 }
 void DataStructure::urgentEval(QString exec_str)
 {
-	QScriptEngine* eng = ITCObject::Instance().getEngine();
+	if(a_th.getCurrentMode() != AutoExecThread::EVENT_LOOP)
+	{
+		QMutexLocker locker(&mutex);
+		urgent_exec_queue.push_back(exec_str);
+	}
+	/*QScriptEngine* eng = ITCObject::Instance().getEngine();
 	if(eng && eng->isEvaluating())
 	{
 		CmdAgent* cmd_ag = static_cast<CmdAgent*>(eng->agent());
 		cmd_ag->addCommand(exec_str);
-	}
+	}*/
 	else
 		emit needExecAloneCommand(exec_str);
 }
@@ -282,12 +288,6 @@ void DataStructure::userReady()
 {
 	Trace T("DataStructure::userReady");
 	user_ready = true;
-}
-
-bool DataStructure::connectSrv(ServerController::Servers srv_num)
-{
-	Trace T(QString("DataStructure::connectSrv srv_num %1").arg(srv_num).toStdString());
-	return a_th.getEvaluator()->srv_controller->connect_srv(srv_num);
 }
 
 void DataStructure::writeExecStr(QString exeStr)
@@ -335,37 +335,30 @@ bool DataStructure::getPropertyFlag()
 	return property_ready;
 }
 
-void DataStructure::setTimeFlag(bool timeReady)
-{
-	Trace T(QString("DataStructure::setTimeFlag timeReady %1").arg(timeReady).toStdString());
-	time_ready = timeReady;
-}
-
-bool DataStructure::getTimeFlag()
-{
-	Trace T("DataStructure::getTimeFlag");
-	return time_ready;
-}
-
-QString DataStructure::getServerTime(bool remote_eng)
+QString DataStructure::getServerTime()
 {	
-	Trace T(QString("DataStructure::getServerTime remote_eng %1").arg(remote_eng).toStdString());
-	if(remote_eng)
+	if(!LOGSMODEL::Instance().monitorThreadIsRunning())
+		return srv_time;
+	time_ready = false;
+	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needTimeMark");
+	while(!time_ready)
 	{
-		time_ready = true;
-		a_th.addMode(AutoExecThread::TIME_MARK);
-		while(time_ready)
-		{
-			Sleep(20);
-			QApplication::processEvents();
-		}
-		return a_th.getSrvTime();
+		Sleep(1);
+		QApplication::processEvents(QEventLoop::EventLoopExec);
 	}
-	else
+	return srv_time;
+}
+
+QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool is_property)
+{
+	mon_exec_ready = false;
+	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needMonitorExec", Q_ARG(QString, exec_str), Q_ARG(QVariantList, params), Q_ARG(bool, is_property));
+	while(!mon_exec_ready)
 	{
-		bool ok;
-		return a_th.getEvaluator()->srv_controller->getTimeMark(ok);
+		Sleep(1);
+		QApplication::processEvents(QEventLoop::EventLoopExec);
 	}
+	return mon_exec_res;
 }
 
 /*QVariant DataStructure::execCommand(QString str)
@@ -407,9 +400,8 @@ return serverResult;
 
 QString DataStructure::getTime(bool shorten)
 {
-	Trace T(QString("DataStructure::getTime shorten %1").arg(shorten).toStdString());
 	QString ret_str = "";
-	ret_str = ITCObject::Instance().getServerTime(true);
+	ret_str = ITCObject::Instance().getServerTime();
 	if(shorten)
 	{
 		if(ret_str.count() > 9)
@@ -448,6 +440,9 @@ void slotObject::askReconnect(QString msg, int& code)
 	code = 2;
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
 	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
+	ResetEvent(ITCObject::Instance().connectToServer);
+	if(!code)//если нажали выход из программы
+		qApp->quit();
 }
 
 void slotObject::queryOption(QString msg, int& flag)
@@ -464,16 +459,26 @@ void slotObject::queryOption(QString msg, int& flag)
 	CATCH_EXCEPTION("slotObject::queryOption()");
 }
 
-void slotObject::server_reconnect(ServerController::Servers srv_num)
+bool DataStructure::servesContainsDirective(const QString& str) const
 {
-	Trace T(QString("slotObject::server_reconnect srv_num %1").arg(srv_num).toStdString());
-	ITCObject::Instance().connectSrv(srv_num);
+	for(auto itr(srvs_dir_map.begin()), end(srvs_dir_map.end()); itr != end; ++itr)
+	{
+		if(itr.value().contains(str))
+			return true;
+	}
+	return false;
 }
 
-/*void slotObject::connectToServers(QObject* srv)
+void DataStructure::addServersDirectives(int srv_num, const QString& str)
 {
-	Trace T("slotObject::connectToServers");
-	connect(srv, SIGNAL(emitAskReconnect(QString, int&)), this, SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
-	connect(srv, SIGNAL(QueryOption(QString, int&)),	  this, SLOT(queryOption(QString, int&)),  Qt::DirectConnection);
-}*/
+	srvs_dir_map.insert(srv_num, str);
+}
 
+QStringList DataStructure::getUrgentList()
+{
+	QStringList tmp;
+	mutex.lock();
+	tmp.swap(urgent_exec_queue);
+	mutex.unlock();
+	return tmp;
+}

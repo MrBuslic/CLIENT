@@ -6,18 +6,18 @@
 #include <QStringList>
 #include <QFile>
 #include <QCoreApplication>
-#include <QApplication>
 
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include "../common_functions/instruments.h"
-#include "../xmlreader/bitStrVal.h"
 #include <boost/circular_buffer.hpp>
 
-#include <bitset>
 #include "../client_options.h"
 #include "../../vendor/crashlib/Trace.h"
 #include "proxy.h"
+#include "../DBMS/DBMClass.h"
+
+#include "../additional_thread/monitor_thread.h"
 
 ///Макрос обработки исключений
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
@@ -28,8 +28,6 @@
 		{\
 			LOGSMODEL::Instance().clientCatcherError(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname));\
 		}
-
-typedef QVector<QVector<QVector<QVector<BitStrVal> > > > DecodeX4Vector;
 
 /**
  *!\class LogListModel
@@ -112,11 +110,16 @@ public :
 	void stopWriteToAddFile();
 	void setMainFile(const QString& name);
 	qint64 writeToFile(QString& str);
-	const QFile& getFile()
+	const qint64 getFilePos()
 	{
-		return file;
+		mutex.lock();
+		quint64 ret = file.pos();
+		mutex.unlock();
+		return ret;
 	}
 private :
+	QMutex h_p_mutex;
+	QMutex f_mutex;
 	QMutex mutex;
 	FilterObj filter_obj;
 	QTime time;
@@ -168,79 +171,6 @@ public slots:
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
 typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
-
-class MonitorLogsThread : public QThread
-{
-public:
-	MonitorLogsThread(QObject* parent = 0);
-	void run();
-	void stopThread();
-	void addLogsList(QVariantList& log_list);
-	void needShow(bool need_show)
-	{
-		show_name = need_show;
-	}
-	void needWordWrap(bool need_ww)
-	{
-		ok_word_wrap = need_ww;
-	}
-	QString getDevName(int addr, int sub_addr)
-	{
-		if(sub_addr == 17)
-		{
-			if(addr == 2)
-				return "14Р732";
-
-			if(addr == 4)
-				return "ЛКА-05";
-		}
-		return dev_names.contains(addr) ? dev_names.value(addr) : "";
-	}
-	/**
-	 *	\brief Декодирование входных слов
-	 *	\param addr - адрес
-	 *	\param sub_addr - подадрес
-	 *	\param word_num - номер слова
-	 *	\param word - слово
-	 *	\return Декодированную информацию
-	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
-private:
-	bool show_name;
-	bool ok_word_wrap;
-	QMutex mutex;
-	Logs_Model* model;
-	QVariantList logs;
-	bool th_running;
-	///Список соответствий имен устройств на шине МКО их адресам
-	QMap<int, QString> dev_names;
-	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
-	DecodeX4Vector msg_decoding_mask;
-private:
-	void decodeMsgs(QVariantList& list);
-};
-
-class DBThread : public QThread
-{
-public:
-	DBThread(QObject* parent = 0);
-	void run();
-	void stopThread();
-	void addJournalMsg(const MsgJournalInfoForDB& j_msg);
-	///Объект управления базой данных
-	ClientDB db;
-private:
-	qint64 convertMonitorTimeStrToInt(const QString& time_str) const
-	{
-		QString us = time_str.right(3);
-		return quint64(QTime(0,0,0,0).msecsTo(QTime(0,0,0,0).fromString(time_str, QString("hh:mm:ss.zzz'.%1'").arg(us)))) * 1000 + us.toInt();
-	}
-	QMutex mutex;
-	QList<MsgJournalInfoForDB> j_list;
-	bool th_running;
-	QSettings* client_settings;
-};
-
 
 /**
  *!\class Logs_Model
@@ -300,12 +230,7 @@ public:
 	*	\brief Возврат списка имен фильтров
 	*	\return Список имен фильтров
 	*/
-	QStringList getFiltersNames();
-	/**
-	*	\brief Возврат списка имен включенных(выбранных) фильтров
-	*	\return Список имен включенных(выбранных) фильтров
-	*/
-	QStringList getChosenFiltersNames();
+	QStringList getFiltersNames(ClientDB::TABLES table);
 	/**
 	*	\brief Добавление выбранного фильтра
 	*	\param name - имя фильтра
@@ -353,7 +278,6 @@ public:
 	*/
 	DBFileInfo getFileInfo(QString fileName)
 	{
-		
 		return db_th.db.getFileInfo(fileName);
 	}
 	/**
@@ -430,7 +354,7 @@ public:
 	 *	\param word - слово
 	 *	\return Декодированную информацию
 	 */
-	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
+	QStringList getWordParams(int addr, int sub_addr, int word_num, int word);
 	QString getDevName(int addr, int sub_addr);
 	void updateDBOption(int ind, QVariant val, QString desc = "");
 	void insertOptionToDB(int ind, QVariant val, QString desc = "");
@@ -440,12 +364,19 @@ public:
 	QString getDbTableName(ClientDB::TABLES table);
 	void saveIbepState(QString state_str);
 	void processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str);
-
+	int connectToMotinor();
+	bool monitorContains(const QString& str, bool is_property);
+	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
+	void setShowMKOLOgsFlag(bool flag)
+	{
+		show_mko_logs = flag;
+	}
+	void stopThreads();
 public slots:
+	void updateDocs(QString new_docs);
 	void startAdditionalJP(QString common_name);
 	void stopAdditionalJP();
 	void updateModel();
-	void logsFromMonitor(QVariantList message_list);
 	void protocolFromMonitor(QVariantList message_list);
 	/**
 	 *	\brief Появление окна с сообщением об ошибке в работе программы
@@ -458,12 +389,12 @@ public slots:
 	 *	\param value - ссылка на данные
 	 *	\param message_type - тип сообщения
 	 */
-	void addLog(QString value, int message_type = ClientMessage::msgOther);
+	void addLog(QString& value, int message_type = ClientMessage::msgOther);
 	/**
 	 *	\brief Функция добавления данных(сообщений)в модель в протокол
 	 *	\param value - ссылка на данные
 	 */
-	void addProtocol(const QString& value);
+	void addProtocol(QString value);
 	/**
 	*	\brief Сохранение сообщений в файл
 	*/
@@ -485,23 +416,21 @@ public slots:
 		return iok_data_list;
 	}
 	void delFileArchiveTable(QString fname);
-	void setShowLogsFromMonitor(bool needed)
+	bool monitorThreadIsRunning()
 	{
-		mutex.lock();
-		need_show_logs = needed;
-		mutex.unlock();
+		return monLogsThread.isRunning();
 	}
 private:
+	bool show_mko_logs;
+	QString mon_docs;
 	DBThread db_th;
 	QMutex mutex;
-	bool need_show_logs;
 	bool save_for_iok;
 	QStringList iok_data_list;
 	QString pj_col_name;
 	int void_updates;
 	QTimer updateTimer;
-	bool ok_word_wrap;
-	bool show_name;
+	bool log_to_db;
 	MonitorLogsThread monLogsThread;
 	int padding;
 	/**
@@ -511,7 +440,7 @@ private:
 	 *	\param str - сообщение
 	 *	\return Список сообщении
 	 */
-	QStringList cutMsg(QString str);
+	QStringList cutMsg(const QString& str);
 	///Максимально допустимое количество строк в сообщении
 	int max_prot_rows;
 	///Модель сообщений журнала
@@ -543,9 +472,8 @@ private:
 	QTimer timer;
 	///Настройки режима фильтрации
 	QSettings* filters_settings;
-	///Список соответствий имен устройств на шине МКО их адресам
-	//QMap<int, QString> dev_names;
 signals:
+	void msgToKika(QVariantList data);
 	void changeLogsTabHeader(QString j_fname, QString p_fname);
 	/**
 	 *	\brief Сигнал о добавлении нового фильтра
@@ -566,18 +494,23 @@ signals:
 	 *	\param name - имя фильтра
 	 *	\param state - флаг состояния фильтра (true - включающий, false - исключающий)
 	*/
-	void filterStateChanged(QString name, bool state);
+	void filterStateChanged(const QString& name, bool state);
 	/**
 	 *	\brief Сигнал об удалении фильтра
 	 *	\param name - имя фильтра
 	*/
-	void filterRemoved(QString name);
+	void filterRemoved(const QString& name);
 	/**
 	 *	\brief задание текста сообщения о переподключении
 	 *	\param imageText - текст сообщения
 	*/
-	void setImageText(QString imageText);
+	void setImageText(const QString& imageText);
+	void needReconnectToMonitor();
+	void addJournalMsg(MsgJournalInfoForDB j_msg);
+	void needMonitorExec(const QString& exec_str, const QVariantList& params, bool is_property);
+	void needTimeMark();
 };
+
 
 
 

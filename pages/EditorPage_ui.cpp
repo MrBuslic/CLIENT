@@ -3,7 +3,7 @@
 #include "../additional_thread/itc_object.h"
 
 EditorPage_ui::EditorPage_ui(QWidget* host) 
-	: host_widget(host), cur_editor(-1), previous_exec_state(false), previous_stop_state(false), block_exe(false)
+	: host_widget(host), cur_editor(-1), previous_exec_state(false), previous_stop_state(false), block_exe(false), executing(false)
 {
 }
 
@@ -214,6 +214,9 @@ void EditorPage_ui::createActions()
 void EditorPage_ui::availableExec(bool available)
 {
 	Trace T(QString("EditorPage_ui::availableExec available %1").arg(available).toStdString());
+	if(executing)
+		return;
+
 	if(available)
 	{
 		block_exe = false;
@@ -531,7 +534,7 @@ void EditorPage_ui::create_editor()
 		checkAct->setEnabled(true);
 		findAct->setEnabled(true);
 
-		if(!block_exe)
+		if(!block_exe && !executing)
 		{
 			execAct->setEnabled(true);
 			debugAct->setEnabled(true);
@@ -830,6 +833,7 @@ void EditorPage_ui::execute()
 {
 	try
 	{
+		executing = true;
 		Trace T("EditorPage_ui::execute");
 		enableExecAndDebug(false);
 		QString fileName = getCurrentFileName();

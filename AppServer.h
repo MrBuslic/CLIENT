@@ -19,29 +19,6 @@
 #include <Windows.h>
 
 
-//kpa_mch2Lib::MApplication ktmp1;
-
-class AppServer;
-
-///Опредение глобального объекта связи с сервером
-typedef Loki::SingletonHolder<AppServer, Loki::CreateUsingNew, Loki::NoDestroy> TheServer;
-
-/**
- * \brief Класс доступа к функциям сервера
- *
- *	Интерфейс взаимодействия с сервером. Существует в системе в единственном числе.
- *	Используется для:
- *  - вызова операторов и директив сервера
- *  - получения сообщений об обменах по МКО
- */
-class AppServer : public comapp1Lib::MApplication, public boost::noncopyable
-{
-	friend struct Loki::CreateUsingNew<AppServer>;
-	AppServer(){};
-	~AppServer(){};
-};
-
-
 class ClientKika : public QObject, public QAxBindable
 {
 	Q_OBJECT
@@ -60,7 +37,7 @@ protected:
 public:
 	ClientKika(QObject *parent = 0);
 	~ClientKika() {};
-
+	void formSubscribersList(QVariantList ab_list, QVariantList& a_list, QVariantList& s_list);
 public slots:
 	//ТЕСТ
 		int test(int a)
@@ -71,7 +48,7 @@ public slots:
 		{  return 1;}
 	}
 	int operabilityTest();
-	int sendKPI(const QVariantList data);
+	int sendKPI(const QVariantList data, int way);
 	int subscriberCreate(int addr, int mko);
 	int subscriberDelete(int addr, int mko);
 	int subscriberExists(int addr, int mko);
@@ -87,19 +64,24 @@ public slots:
 	int stopScript();
 	int startSimulatedSubscriber(int addr);
 	int stopSimulatedSubscriber(int addr);
-	int setCallPars(const QVariantList pars);
-	int getCallPars(QVariantList &pars);
 	int copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal);
 	int getArray(int time, int way, int aid, QVariantList &array);
 	void script_finished();
 
 	void onBoardTimeStep_slot(int stepId, QDateTime time);
 	void onBoardTimeState_slot(int state);
-	void mkoExchange_slot(QVariantList data);
+	void AbImitatorsListUpdate(QVariantList ab_list);
+	void showInputDialogSlot(QString context, QVariant* res);
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
+
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
 	void mkoExchange(QVariantList data);
+	void simulatedSubscribersState(QVariantList a, QVariantList s);
+	void currentScript(QString name);
+	void showInputDialog(QString context, QString &res);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
 
 private:
 	QMutex mutex;

@@ -22,7 +22,7 @@ class CmdAgent : public QScriptEngineAgent
 public :
 	CmdAgent(QScriptEngine* eng) : QScriptEngineAgent(eng)
 	{
-
+		
 	}
 	void contextPop()
 	{
@@ -45,14 +45,7 @@ public :
 		bv_cmd_queue.push_back(bv_cmd);
 	}
 private:
-	void execBV()
-	{
-		if(!bv_cmd_queue.isEmpty())
-		{
-			for(int i = 0, end = bv_cmd_queue.count(); i < end; ++i)
-				engine()->evaluate(bv_cmd_queue.takeFirst());
-		}
-	}
+	void execBV();
 	QStringList bv_cmd_queue;
 };
 
@@ -126,13 +119,13 @@ public:
 	 *	\param param - параметр исполнителя
 	 *	\return Значение параметра
 	 */
-	QVariant Evaluator::getParam(Evaluator::PARAMS param);
+	QVariant getParam(Evaluator::PARAMS param);
 	/**
 	 *	\brief Устанавливает значение параметра исполнителя
 	 *	\param param - параметр исполнителя
 	 *	\param val - значение параметра
 	 */
-	void Evaluator::setParam(Evaluator::PARAMS param, QVariant val);
+	void setParam(Evaluator::PARAMS param, QVariant val);
 	/**
 	 *	\brief Возврат указателя на МИИП
  	 *	\return Указатель на МИИП
@@ -271,7 +264,7 @@ private :
 	*	\param fileName - имя файла
 	*	\param cur_dir - текущая директория
 	*/
-	void findIncludes(QString fileName, QString cur_dir, QStringList& files);
+	void findIncludes(const QString& fileName, const QString& cur_dir, QStringList& files);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	///Настройки программы
@@ -317,7 +310,7 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
-	QString getIndicatorHead(QString _name);
+	QString getIndicatorHead(const QString& _name);
 	QSettings* getSettings();
 		/**
 	*	\brief Функция исполнение директив исполняемых сервером
@@ -474,6 +467,7 @@ public :
 	static QScriptValue readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue intToDbl(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue dblToInt(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setMKOShow(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**
@@ -529,6 +523,7 @@ public:
 	 *	\param md - режим работы
 	 */
 	void addMode(exe_mode md);
+	int getCurrentMode();
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -555,11 +550,6 @@ public:
 	*	\return Указатель на исполнитель директив и файлов ИОК
 	*/
 	Evaluator* getEvaluator();
-	/**
-	*	\brief Возвращает временную метку сервера
-	*	\return Временная метка сервера
-	*/
-	QString getSrvTime();
 	/**
 	*	\brief Установка параметра потока исполнения
 	*	\param param - имя параметра
@@ -602,9 +592,8 @@ signals:
 	*/
 	void returnToPrevious();
 private:
+	int cur_mode;
 	QList<exe_mode> exec_queue;
-	///Последняя временная метка с сервера
-	QString srv_time;
 	///Имя последнего запрашиваемого своства сервера
 	QString last_ind_name;
 	///Список параметров директивы после её выполнения(ради возвращаемых параметров)

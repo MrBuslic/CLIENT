@@ -173,7 +173,7 @@ namespace instruments{
 	*	\brief Возвращает полный путь
 	*	\param path - исходный путь
 	*/
-	QString fullPath(QString path);
+	QString fullPath(const QString& path);
 	/**
 	*	\brief Отображение окна ожидания завершения операции
 	*

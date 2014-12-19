@@ -164,8 +164,6 @@ void MKPA_state::SetBKUPIModuleState(const QString& device, const QString& state
 			return;
 
 		dev_state_map.insert(device, state);
-		Trace T(QString("MKPA_state::SetBKUPIModuleState device %1 state %2 state_code %3").arg(device).arg(state).arg(state_code).toStdString());
-		T << "Start with " << device.toStdString() << " " << state.toStdString() << std::endl;
 		QStringList devices_arr = device.split("/");
 
 		QMetaObject::invokeMethod(&bkupi_devices_model, "layoutAboutToBeChanged");

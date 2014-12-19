@@ -10,7 +10,6 @@
 
 #include <QtCore>
 #include <QtGui>
-#include "../logs/logs_model.h"
 /**
 *!\class ParamMask
 *	\brief Маска допустимых значений параметра
@@ -102,7 +101,10 @@ public:
 				for (int i = 0, end = matrix_params.count(); i < end; ++i)
 					delete matrix_params[i];
 		}
-		CATCH_EXCEPTION("~com_param()");
+		catch(...)
+		{
+
+		}
 	}
 	///Индентификатор ключа
 	bool key;
@@ -154,7 +156,10 @@ public:
 				for (int i = 0, end = params.count(); i < end; ++i)
 					delete params[i];
 		}
-		CATCH_EXCEPTION("~Command()");
+		catch(...)
+		{
+
+		}
 	}
 	///Имя директивы
 	QString name;
@@ -189,7 +194,10 @@ public:
 				for (int i = 0, end = commands.count(); i < end; ++i)
 					delete commands[i];
 		}
-		CATCH_EXCEPTION("~Module()");
+		catch(...)
+		{
+
+		}
 	}
 	///Список внутренних модулей
 	QList<Module*> children;

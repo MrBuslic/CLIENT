@@ -7,6 +7,7 @@
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
+
 class ComDataForEval
 {
 public:
@@ -135,6 +136,12 @@ private:
 class DeviceMsgReader
 {
 public:
+	//key - индекс получаемы смещением адреса на 24 + смещение подадреса на 16 + номер слова
+	typedef QMap<quint32, QVector<BitStrVal> > OkDataMap;
+	static quint32 convertToIndex(const quint8& adr, const quint8& sub_adr, const quint16& word_num)
+	{
+		return quint32((quint32(adr) << 24) | (quint32(sub_adr) << 16) | word_num);
+	}
 	/**
 	*	\brief Конструктор класса DeviceMsgReader
 	*/
@@ -143,9 +150,13 @@ public:
 	*	\brief Выдает сообщения от устройств  
 	*	\return Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств  
 	*/
-	DecodeX4Vector getDevicesMsg()
+	OkDataMap getDevicesMsg()
 	{
 		return devices_msg;
+	}
+	QMap<int, QString> getDevicesNames()
+	{
+		return devices_names_map;
 	}
 	/**
 	*	\brief Функция чтения документа
@@ -154,22 +165,12 @@ public:
 	*/
 	bool read(QString fileName);
 private:
-	///Вспомогательная перменная - количество индексов равное 3(адрес, подадрес, слово)
-	const int indexes_count;
-	///Список имен тегов XML
-	QStringList tag_names;
-	///Список индексов
-	QVector<int> indexes;
-	///Четырехмерный(адрес, подадрес, слово, бит) вектор с информацией для декодирования 
-	DecodeX4Vector devices_msg;
-	/**
-	*	\brief Функция чтения тэга
-	*	\param parent_ind - индекс родителя
-	*/
-	void readTag(int parent_ind);
+	 //адрес устройства, название
+	QMap<int, QString> devices_names_map;
+	///Список где index это беззнаковое число где по байту со двигом занимают(адрес, подадрес, слово, бит)
+	OkDataMap devices_msg;
 	///Синтаксический анализатор
 	QXmlStreamReader xml;
 };
-
 
 #endif // MYXMLREADER_H

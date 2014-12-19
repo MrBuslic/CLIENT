@@ -189,7 +189,12 @@ public:
 	bool previous_exec_state;
 	void updateWordWrap(bool checked);
 	void updateEditorFont();
+	void setExecFlag(bool flag)
+	{
+		executing = flag;
+	}
 private:
+	bool executing;
 	//Вкладки нижней панели отображения ошибок и сообщений
 	QTabBar* tbr;
 	///Открепляемый графический элемент отображения сообщений

@@ -250,7 +250,7 @@ QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString 
 								QStringList params;
 								int addr = num_list[0].toInt(), sub_addr = num_list[1].toInt();
 								QString dev_name = LOGSMODEL::Instance().getDevName(addr, sub_addr);
-								LOGSMODEL::Instance().decodeSrvWord(addr, sub_addr, num_list[2].toInt(), num_list[3].toInt(), params);
+								params = LOGSMODEL::Instance().getWordParams(addr, sub_addr, num_list[2].toInt(), num_list[3].toInt());
 								for(QStringList::const_iterator itr(params.begin()), end(params.end()); itr != end; ++itr)
 								{
 									QString full_name = QString("%1/%2").arg(dev_name).arg(*itr);

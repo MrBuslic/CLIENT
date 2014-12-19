@@ -4,6 +4,7 @@
 #include "../common_functions/instruments.h"
 #include "../delegates/time_edit_delegate.h"
 #include "../MKPA_state.h"
+#include "../delegates/html_delegate.h"
 
 
 MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
@@ -13,8 +14,6 @@ MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent
 	setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
 	connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
 	QFont font = instruments::mainFont();
-	/*QString stl_sh = QString("QTabBar::tab{max-width : 100px; font: bold 14px;}").arg(font.family()).arg(font.pointSize());
-	setStyleSheet(stl_sh);*/
 }
 
 LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_parent)
@@ -29,13 +28,8 @@ LogView::LogView(const ClientOptions* options, LogListModel* model, QWidget *_pa
 	setResizeMode(QListView::Adjust);
 	setToolTip("Окно сообщений.");
 
-	/*proxyModel = new MSortFilterProxyModel();
-	proxyModel->setDynamicSortFilter(true);
-	proxyModel->setFilterKeyColumn(0);
-	proxyModel->setSourceModel(sourceModel);
-
-	setModel(proxyModel);*/
 	setModel(sourceModel);
+	//setItemDelegate(new HtmlDelegate);
 
 	connect(&updateTimer,  SIGNAL(timeout()), this, SLOT(scrollList()));
 	updateTimer.setInterval(250);
@@ -61,21 +55,16 @@ void LogView::topLvlChange(bool toplvl)
 {
 	try
 	{
-		Trace T(QString("Logs_Model::topLvlChange toplvl %1").arg(toplvl).toStdString());
 		if(!tb)
 			return;
 
-		T << "Start with " << toplvl << std::endl;
 		if(toplvl)
-		{
-			T << "window on top - show logs" << std::endl;
 			QMetaObject::invokeMethod(tb, "currentChanged", Q_ARG(int, tb->currentIndex()));
-		}
+
 		else if(tb->count())
 		{
-			T << "hide logs" << std::endl;
 			int index_in_tb = 0;
-			for(int i = 0, end = tb->count(); i <end; ++i)
+			for(int i = 0, end = tb->count(); i < end; ++i)
 			{
 				if(windowTitle() == tb->tabText(i))
 					index_in_tb = i;
@@ -171,7 +160,6 @@ void LogView::setPause(bool _pause)
 {
 	try
 	{
-		Trace T(QString("LogView::setPause").arg(_pause).toStdString());
 		pause = _pause;
 		LOGSMODEL::Instance().setPause(pause);
 		if(!pause)
@@ -720,7 +708,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent, QStri
 			item = new QTreeWidgetItem;
 			item->setFlags(item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
 			instruments::setFilterItemIcon(item,state);
-			QStringList ch_filters = LOGSMODEL::Instance().getChosenFiltersNames();
+			QStringList ch_filters = LOGSMODEL::Instance().getFiltersNames(ClientDB::OP_CH_FILTERS);
 			if(ch_filters.contains(text))
 			{
 				item->setCheckState(0,Qt::Checked);
@@ -752,20 +740,18 @@ void Log_Widget::makeFilterTree()
 		rootItem = new QTreeWidgetItem(filter_tree->invisibleRootItem());
 		rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		rootItem->setText(0, "Фильтры");
-
-		QStringList str_list = LOGSMODEL::Instance().getFiltersNames();
 	
-		for(int i = 0; i<str_list.count(); ++i)
+		foreach(QString str, LOGSMODEL::Instance().getFiltersNames(ClientDB::OP_FILTERS))
 		{	
-			QStringList internal_keys = str_list.at(i).split("/");
-			QVariantList keys_values = LOGSMODEL::Instance().getFilterValue(str_list.at(i));
+			QStringList internal_keys = str.split("/");
+			QVariantList keys_values = LOGSMODEL::Instance().getFilterValue(str);
 			if(internal_keys.count() != keys_values.count())
 			{
-				QMessageBox::critical(0,"Ошибка файла фильтров:\"filter_settings.ini\"","Фильтр "+str_list.at(i)+" содержит неправильный формат данных и будет удален!");
-				LOGSMODEL::Instance().removeFilterFromSettings(str_list.at(i));
+				QMessageBox::critical(0,"Ошибка файла фильтров:\"filter_settings.ini\"","Фильтр "+str+" содержит неправильный формат данных и будет удален!");
+				LOGSMODEL::Instance().removeFilterFromSettings(str);
 			}
 			else
-				makelistbranch(rootItem,internal_keys,keys_values);
+				makelistbranch(rootItem, internal_keys, keys_values);
 		}
 	}
 	CATCH_EXCEPTION("Log_Widget::makeFilterTree()");
