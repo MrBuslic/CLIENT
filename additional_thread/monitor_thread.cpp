@@ -174,16 +174,19 @@ QString MsgCatcher::getDevName(int addr, int sub_addr, const QMap<int, QString>&
 	QMap<int, QString>::iterator dev_itr = devNames.find(addr);
 	if (dev_itr != devNames.end())
 	{
-		if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
-		{
-			if(addr == 2) 
+		tmp_dev_name = dev_itr.value();
+		if(addr == 2) 
+			if (sub_addr == 17)
 				tmp_dev_name = "14Р732";
+			else
+				tmp_dev_name = "МБК02";
 
-			if(addr == 4)
+		if(addr == 4)
+			if (sub_addr == 17)
 				tmp_dev_name = "ЛКА-05";
-		}
-		else
-			tmp_dev_name = dev_itr.value();
+			else
+				tmp_dev_name = "МБК04";
+			
 	}
 	return tmp_dev_name;
 }
@@ -218,7 +221,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		int i = 0;
 		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
-			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr, ++i)
+			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
 		{
 			int word = words_itr->toInt();
 			
@@ -226,7 +229,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			{
 				QString decode_str = "";
 				QStringList params;
-				decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
+				decode_str = decodeSrvWord(addr, sub_addr, ++i, word, params);
 				if(!decode_str.isEmpty())
 				{
 					desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
