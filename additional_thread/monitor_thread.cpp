@@ -135,12 +135,17 @@ QString MsgCatcher::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 		QVector<BitStrVal> bit_str_vals_map = msg_decoding_mask.value(DeviceMsgReader::convertToIndex(addr, sub_addr, word_num), QVector<BitStrVal>());
 		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		bool show_name = quint16(SHOW_OK_NAME) & decode_flags;
-		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); i != end; ++i)
+		for(QVector<BitStrVal>::iterator i(bit_str_vals_map.begin()), end(bit_str_vals_map.end()); 
+				i != end; ++i)
 		{
 			unsigned short key_val = word;
 			unsigned short max_val = (i->getStartBitNum() + i->getBitsCount());
 			if(max_val > 16)
-				return (ret_str += QString("Ошибка выход за пределы слова (номер бита %1 количество бит под значение %2)").arg(i->getStartBitNum()).arg(i->getBitsCount()));
+				return (ret_str += (QString("Ошибка выход за пределы слова (номер бита %1 ") + 
+										"количество бит под значение %2)")
+											.arg(i->getStartBitNum())
+											.arg(i->getBitsCount())
+						);
 
 			key_val = key_val <<  (16 - max_val);
 			key_val = key_val >> (16 - max_val + i->getStartBitNum());

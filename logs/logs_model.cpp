@@ -274,7 +274,7 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
 	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), 
-	save_for_iok(false), filters_settings(NULL), log_to_db(false), show_mko_logs(false)
+	save_for_iok(false), filters_settings(NULL), log_to_db(false), show_mko_logs(true)
 	//waitMonitorConnect(CreateEventA(0, false, false, "waitMonitorConnect"))
 {
 	qRegisterMetaType<MsgJournalInfoForDB>("MsgJournalInfoForDB");
@@ -704,6 +704,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 
 		makeOutPutFiles();
 		log_to_db = op->get(ClientOptions::LN_LOG_DB).toBool();
+		setShowMKOLOgsFlag(op->get(ClientOptions::LN_MKO_MSG_SHOW).toBool());
 		if(log_to_db)
 			db_th.start();
 
@@ -720,7 +721,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 {
 	QFile errors_file(QCoreApplication::applicationDirPath() + "/client_errors.txt");
-	QString str_err = QString("%1 %2").arg(instruments::getCurDT()).arg(err);
+	QString str_err = QString("\n%1 %2").arg(instruments::getCurDT()).arg(err);
 	if(errors_file.open(QIODevice::Append | QIODevice::Text))
 		errors_file.write(str_err.toUtf8());
 
@@ -730,6 +731,12 @@ void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 	errors_file.close();
 	if(!consoleMode)
 		showError(str_err);
+
+	QMessageBox msg;
+	msg.setIcon(QMessageBox::Information);
+	msg.setWindowTitle("Ошибка"); 
+	msg.setText(err);
+	msg.exec();
 }
 
 QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)

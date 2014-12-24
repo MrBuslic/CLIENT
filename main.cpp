@@ -358,7 +358,6 @@ int main(int argc, char *argv[])
 			ComService service(kika_argc, &kika_argv);
 			service.exec();
 		}
-
 		int ret_exe =  app.exec();
 		//QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения
@@ -377,7 +376,7 @@ int main(int argc, char *argv[])
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().showError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
+		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
 	}
 	////////////////////////////////////////////////////////////
 	
