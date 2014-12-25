@@ -219,7 +219,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		int i = 0;
 		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
-			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr, ++i)
+			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
 		{
 			int word = words_itr->toInt();
 			
@@ -227,7 +227,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			{
 				QString decode_str = "";
 				QStringList params;
-				decode_str = decodeSrvWord(addr, sub_addr, i, word, params);
+				decode_str = decodeSrvWord(addr, sub_addr, ++i, word, params);
 				if(!decode_str.isEmpty())
 				{
 					desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
