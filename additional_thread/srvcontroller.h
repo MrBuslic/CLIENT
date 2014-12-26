@@ -160,7 +160,7 @@ public slots:
 	 *	\param res - результат выполнения
 	 *	\param srv_num - номер сервера
 	 */
-	void RemoteCallsrv(QString name, QVariantList args, int& res);
+	void RemoteCallsrv(QString name, QVariantList& args, int& res);
 	void reconnectToMonitor();
 	//void сallAnotherSrvFunction(QString name, QVariantList args);
 };
