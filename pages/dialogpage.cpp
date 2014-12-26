@@ -687,7 +687,13 @@ void DialogPage::aloneCommandExec(QString cmd)
 		cg->changeButtonsStatus(true);*/
 }
 
-void DialogPage::ChangeKeypad(const QModelIndex& /*index*/)
+void DialogPage::ChangeKeypad(const QModelIndex& index)
 {
-	ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	
+	auto tmp_model = index.model();
+	auto tmp_index = tmp_model->index(index.row(), 1);
+	if (tmp_index.data().toString() == "строка")
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	else
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
 }
