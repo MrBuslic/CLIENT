@@ -73,6 +73,7 @@ public slots:
 	void AbImitatorsListUpdate(QVariantList ab_list);
 	void showInputDialogSlot(QString context, QVariant* res);
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
+	void mkoExchange_slot(QVariantList _data);
 
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
