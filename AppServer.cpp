@@ -131,7 +131,7 @@ bool ClientKika::turnOffImca()
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("ВЫКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("ОТКЛ_ИБП();"), params).toInt() != 0)
 		return 1;
 	if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
 		return 1;
