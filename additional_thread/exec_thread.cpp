@@ -1378,7 +1378,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		{
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "chooseValue", Qt::QueuedConnection, Q_ARG(QString, text), Q_ARG(QStringList, str_vals), Q_ARG(int, wait_time), Q_ARG(int, default_val));
 			ITCObject::Instance().waitUser();
-			ITCObject::Instance().readRes().toInt();
+			ind = ITCObject::Instance().readRes().toInt();
 		}
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		if((ind >= 0) && (ind < str_vals.count()))

@@ -112,7 +112,8 @@ int main(int argc, char *argv[])
 			("noremote","Запуск с подключением к локальному серверу")
 			("local,l", "Запуск без подключения к серверам")
 			("debug,d", "Запуск с сообщения для подключения отладки")
-			("service,s","Регистрация com объекта");
+			("service,s","Регистрация com объекта")
+			("notest", "Запуск без необходимости тестирования");
 
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc, argv, desc), vm);
@@ -342,6 +343,9 @@ int main(int argc, char *argv[])
 		//Запуск главного окна приложения
 		////////////////////////////////////////////////////////////
 		ConfigDialog dialog(&options);
+		if(vm.count("notest"))
+			MKPASTATE::Instance().setTestState(true);
+
 		dialog.showMaximized();
 		dialog.setWindowTitle(title);
 		if(directives_err)
