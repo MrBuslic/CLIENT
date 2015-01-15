@@ -34,9 +34,11 @@ int ClientKika::sendKPI(const QVariantList data, int way)
 	QVariantList tmp_data = data;
 	if (data.isEmpty())
 		return 2;
-	QString data_str;
+	QString data_str = "[";
 	for (int i = 0; i < data.count(); ++i)
-		data_str += QString::number(data.at(i).toUInt());
+		data_str += QString("%1, ").arg(data.at(i).toUInt());
+	data_str.chop(2);
+	data_str += "]";
 	if (ITCObject::Instance().execCommand(QString("ВЫДАТЬ_СК(%1, %2)").arg(data_str).arg((way ? "\"ВЧ\"" : "\"МКО\"")), params) != 0)
 		return 2;
 
@@ -105,6 +107,8 @@ int ClientKika::simulatedAbonentSetData(int mko, int addr, int saddr, int time, 
 bool ClientKika::turnOnImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск ИМЦА\" по запросу СПО КИ142");
+	ITCObject::Instance().set_bkupi_on(true);
+	return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("ВКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
 		return 1;
@@ -122,7 +126,8 @@ bool ClientKika::turnOnImca()
 bool ClientKika::turnOffImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Выключить ИМЦА\" по запросу СПО КИ142");
-
+	ITCObject::Instance().set_bkupi_on(false);
+	return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
@@ -216,14 +221,11 @@ QString ClientKika::isScriptRunning()
 
 int ClientKika::runScript(QString fileName)
 { 
-	if (script_running == -1)
-	{
-		QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
-	}
-
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск циклограммы\" по запросу СПО КИ142");
 	if (script_running == 1)
 		return 1;
+	if (fileName == "")
+		return 3;
 	ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 	ITCObject::Instance().set_ki142_process(true);
 	script_filename = fileName;
@@ -240,6 +242,10 @@ int ClientKika::runScript(QString fileName)
 	}
 	else
 	{
+		if (script_running == -1)
+		{
+			QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
+		}
 		LOGSMODEL::Instance().addProtocol(QString("Начато выполнение файла %1").arg(f_name));
 		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 		ITCObject::Instance().evalFile(f_name);
@@ -382,4 +388,31 @@ void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int de
 	tmp = 6;
 	emit showDialog(context, buttonList, defaultValue, timeout, tmp);
 	*res = tmp;
+}
+
+
+void ClientKika::mkoExchange_slot(QVariantList _data)
+{
+	if (mko_signal)
+	{
+		QVariantList tmp_data;
+		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
+		{
+			QVariantList tmp_exchange;
+			QVariantList& tmp = itr->toList();
+			if (tmp.at(0) != ClientMessage::msgMkoMessage)
+				continue;
+			tmp_exchange << tmp.at(6);//timestamp
+			tmp_exchange << tmp.at(7);//mko
+			tmp_exchange << tmp.at(8);//line
+			tmp_exchange << tmp.at(1);//direction
+			tmp_exchange << tmp.at(9);//cwd
+			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
+			tmp_exchange << tmp.at(5);//data
+			tmp_exchange << tmp.at(11);//errors
+			tmp_data << QVariant(tmp_exchange);
+		}
+		if (!tmp_data.isEmpty())
+			emit mkoExchange(tmp_data);
+	}
 }
