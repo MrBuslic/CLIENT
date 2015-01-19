@@ -353,6 +353,7 @@ int main(int argc, char *argv[])
 	
 		////////////////////////////////////////////////////////////
 		img.close();
+		ITCObject::Instance().set_client_started(true);
 		if (!vm.count("service"))
 		{
 			//kika_thr.start();
