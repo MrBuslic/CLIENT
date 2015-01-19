@@ -23,7 +23,7 @@ class SignalCaller : public QObject, public boost::noncopyable
 {
 	Q_OBJECT
 public:
-	SignalCaller() {}
+	SignalCaller() {connections++;}
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -32,6 +32,8 @@ signals:
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString &res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
+public:
+	static int connections;
 public slots:
 	void onBoardTimeStep_slot(int stepId, QDateTime time)
 	{
@@ -83,7 +85,7 @@ protected:
 
 public:
 	ClientKika(QObject *parent = 0);
-	~ClientKika() {};
+	~ClientKika();
 	void formSubscribersList(QVariantList ab_list, QVariantList& a_list, QVariantList& m_list, QVariantList& s_list);
 public slots:
 	//ТЕСТ
@@ -135,6 +137,8 @@ private:
 	QMutex mutex;
 	static QDateTime cur_utc;
 	static int bv_ind;
+	static int all_connections;
+	static int current_connections;
 	static int script_running;
 	static QString script_filename;
 	static bool bv_counter_on;
