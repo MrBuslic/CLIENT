@@ -98,8 +98,8 @@ private :
 int main(int argc, char *argv[])
 {
 	KIKA_thr kika_thr;
-	try
-	{
+	/*try
+	{*/
 		
 		////////////////////////////////////////////////////////////
 		
@@ -365,7 +365,7 @@ int main(int argc, char *argv[])
 		ITCObject::Instance().stopThreads();
 
 		return ret_exe;
-	}
+	/*}
 	catch(boost::exception& exp)
 	{
 		LOGSMODEL::Instance().clientCatcherError(QString("main() %1").arg(boost::diagnostic_information(exp).c_str()));
@@ -377,7 +377,7 @@ int main(int argc, char *argv[])
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("НЕИЗВЕСТНАЯ ОШИБКА! в функции main()");
-	}
+	}*/
 	////////////////////////////////////////////////////////////
 	
 	
