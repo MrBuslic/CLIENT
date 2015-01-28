@@ -27,7 +27,7 @@ void MyToastMsg::startShow(QString device, QString state)
 {
 	try
 	{
-		Trace T(QString("MyToastMsg::startShow").arg(device).arg(state).toStdString());
+		Trace T(QString("MyToastMsg::startShow %1 %2").arg(device).arg(state).toStdString());
 		opacity = 1.0;
 		label->setText("Устройство: "+device+"\nCостояние: "+state);
 

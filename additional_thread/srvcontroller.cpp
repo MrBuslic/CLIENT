@@ -682,7 +682,7 @@ void ServerController::SendKPISrv3(QString name, QVariantList args)
 		time = ITCObject::Instance().getServerTime();
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 		srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
-		srv_data_map[SRV1]->getObj()->dynamicCall("clearKvitRes(int)", QVariantList() << res);
+		//srv_data_map[SRV1]->getObj()->dynamicCall("clearKvitRes(int)", QVariantList() << res); для кадрового сервера надо будет вернуть
 
 	}
 	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
