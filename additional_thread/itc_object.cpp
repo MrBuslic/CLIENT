@@ -462,9 +462,6 @@ void slotObject::queryOption(QString msg, int& flag)
 
 bool DataStructure::servesContainsDirective(const QString& str) const
 {
-	if(str.contains("SOBYTIYA_KB_VCH"))
-		int dd = 10;
-
 	for(auto itr(srvs_dir_map.begin()), end(srvs_dir_map.end()); itr != end; ++itr)
 	{
 		if(itr.value().contains(str))

@@ -317,16 +317,12 @@ int ClientKika::stopSimulatedSubscriber(int addr)
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
 		ClientOptions op;
-		//Товарищ! Не жалей прошлого! Руби сплеча, дабы на пустом построить новое!
 		if(QFile::exists ( filename ))
 		{
 			QFile::remove ( filename );
 		}
-		//Действуй же!
 		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
 		QString tmpname;
-		//Узнай главное:
-		//Куда идти!
 		tmpname = op.getPath(ClientOptions::LOGS);
 	if(isJournal==1)
 	 {
@@ -404,29 +400,6 @@ void ClientKika::onBoardTimeState_slot(int _state)
 		CallerInstance::Instance().onBoardTimeState_slot(bv_counter_on);
 }
 
-void ClientKika::mkoExchange_slot(QVariantList _data)
-{
-	if (mko_signal)
-	{
-		QVariantList tmp_data;
-		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
-		{
-			QVariantList tmp_exchange;
-			QVariantList& tmp = itr->toList();
-			tmp_exchange << tmp.at(6);//timestamp
-			tmp_exchange << tmp.at(7);//mko
-			tmp_exchange << tmp.at(8);//line
-			tmp_exchange << tmp.at(1);//direction
-			tmp_exchange << tmp.at(6);//mko
-			tmp_exchange << tmp.at(9);//cwd
-			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
-			tmp_exchange << tmp.at(5);//data
-			tmp_exchange << tmp.at(11);//errors
-			tmp_data << QVariant(tmp_exchange);
-		}
-		emit mkoExchange(tmp_data);
-	}
-}
 
 void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 {

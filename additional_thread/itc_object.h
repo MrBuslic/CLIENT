@@ -664,7 +664,8 @@ signals:
 	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(QString state_str);
-	void logsFromMonitor(QVariantList mko_list);	void updateBVState(int _state);
+	void logsFromMonitor(QVariantList mko_list);	
+	void updateBVState(int _state);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
