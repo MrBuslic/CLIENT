@@ -43,6 +43,7 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									time_ready(false),
 									property_ready(false),
 									bkupi_on(false),
+									client_started(false),
 									ki142_process(false)
 {}
 

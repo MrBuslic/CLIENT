@@ -650,6 +650,43 @@ QVariantList ServerController::getSrvModules(Servers srv_num)
 	return QVariantList();
 }
 
+
+void ServerController::SendKPISrv3(QString name, QVariantList args)
+{
+	try
+	{
+		QString time = ITCObject::Instance().getServerTime();
+		QString show_values = instruments::variantListToString(args);
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере 1").arg(time).arg(name).arg(show_values));
+		auto tmp_arr = XMLReader::Instance().getCommands();
+		int res = 1;
+		if(srv_data_map.contains(SRV1))
+		{
+			if(srv_data_map.contains(SRV1))
+			{
+					auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
+					if(itr != tmp_arr.end())
+						res = srv_data_map[SRV1]->getObj()->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+					else
+					{
+						LOGSMODEL::Instance().addProtocol("Ошибка: неизвестная директива " + name);
+						res = 1;
+					}
+			}
+		}
+		else
+			LOGSMODEL::Instance().addProtocol("Ошибка: сервер №1 не выбран в текущей конфигурации");
+
+		time = ITCObject::Instance().getServerTime();
+		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
+		srv_data_map[SRV3]->getObj()->dynamicCall("kpiRes(int)", QVariantList() << res);
+		srv_data_map[SRV1]->getObj()->dynamicCall("clearKvitRes(int)", QVariantList() << res); для кадрового сервера надо будет вернуть
+
+	}
+	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
+}
+
+
 QAxObject* ServerController::getSrvByNum(Servers srv_num)
 {
 	if(!srv_data_map.contains(srv_num))

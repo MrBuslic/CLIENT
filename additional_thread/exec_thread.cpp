@@ -125,6 +125,7 @@ mutex.lock();
 						last_ind_name.clear();
 					}
 					ITCObject::Instance().setPropertyFlag(false);
+					break;
 				}
 				//Неизвестный режим
 				default:

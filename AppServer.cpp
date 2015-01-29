@@ -9,6 +9,9 @@ QString ClientKika::script_filename = "";
 bool ClientKika::bv_counter_on = false;
 bool ClientKika::bv_signal = true;
 bool ClientKika::mko_signal = true;
+int SignalCaller::connections = 0;
+int ClientKika::all_connections = 0;
+int ClientKika::current_connections = 0;
 
 ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 {
@@ -18,12 +21,37 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showInputDialog(QString, QVariant *)), this, SLOT(showInputDialogSlot(QString, QVariant *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showDialog(QString, QVariantList, int, int, int *)), this, SLOT(showDialogSlot(QString, QVariantList, int, int, int *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)));
+
+
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( onBoardTimeStep(int, QDateTime)), this, SIGNAL( onBoardTimeStep(int, QDateTime)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( onBoardTimeState(bool)), this, SIGNAL( onBoardTimeState(bool)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( mkoExchange(QVariantList)), this, SIGNAL( mkoExchange(QVariantList)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), this, SIGNAL( simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( currentScript(QString)), this, SIGNAL( currentScript(QString)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( showInputDialog(QString, QString &)), this, SIGNAL( showInputDialog(QString, QString &)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL( showDialog(QString, QVariantList, int, int, int &)), this, SIGNAL( showDialog(QString, QVariantList, int, int, int &)), Qt::DirectConnection);
+	all_connections++;
+	current_connections++;
+}
+
+ClientKika::~ClientKika()
+{
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( onBoardTimeStep(int, QDateTime)), this, SIGNAL( onBoardTimeStep(int, QDateTime)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( onBoardTimeState(bool)), this, SIGNAL( onBoardTimeState(bool)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( mkoExchange(QVariantList)), this, SIGNAL( mkoExchange(QVariantList)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), this, SIGNAL( simulatedSubscribersState(QVariantList, QVariantList, QVariantList)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( currentScript(QString)), this, SIGNAL( currentScript(QString)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( showInputDialog(QString, QString &)), this, SIGNAL( showInputDialog(QString, QString &)));
+	QObject::disconnect(&CallerInstance::Instance(), SIGNAL( showDialog(QString, QVariantList, int, int, int &)), this, SIGNAL( showDialog(QString, QVariantList, int, int, int &)));
+	current_connections--;
 }
 
 
 int ClientKika::operabilityTest()
 {
+	if (!ITCObject::Instance().get_client_started()) return 2;
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Контроль работоспособности\" по запросу СПО КИ142");
+	LOGSMODEL::Instance().addProtocol(QString("Текущих %1 всего %2 рассылок %3").arg(current_connections).arg(all_connections).arg(CallerInstance::Instance().connections));
 	return (ITCObject::Instance().get_bkupi_on() ? 0 : 1);
 }
 
@@ -34,9 +62,11 @@ int ClientKika::sendKPI(const QVariantList data, int way)
 	QVariantList tmp_data = data;
 	if (data.isEmpty())
 		return 2;
-	QString data_str;
+	QString data_str = "[";
 	for (int i = 0; i < data.count(); ++i)
-		data_str += QString::number(data.at(i).toUInt());
+		data_str += QString("%1, ").arg(data.at(i).toUInt());
+	data_str.chop(2);
+	data_str += "]";
 	if (ITCObject::Instance().execCommand(QString("ВЫДАТЬ_СК(%1, %2)").arg(data_str).arg((way ? "\"ВЧ\"" : "\"МКО\"")), params) != 0)
 		return 2;
 
@@ -105,6 +135,8 @@ int ClientKika::simulatedAbonentSetData(int mko, int addr, int saddr, int time, 
 bool ClientKika::turnOnImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск ИМЦА\" по запросу СПО КИ142");
+	ITCObject::Instance().set_bkupi_on(true);
+	return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("ВКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
 		return 1;
@@ -122,11 +154,12 @@ bool ClientKika::turnOnImca()
 bool ClientKika::turnOffImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Выключить ИМЦА\" по запросу СПО КИ142");
-
+	ITCObject::Instance().set_bkupi_on(false);
+	return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("ВЫКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("ОТКЛ_ИБП();"), params).toInt() != 0)
 		return 1;
 	if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
 		return 1;
@@ -176,22 +209,23 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 }
 	
 	
-int ClientKika::requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_s)
+int ClientKika::requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_m, QVariantList &data_s)
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
 	ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
-	formSubscribersList(ab_data, data_a, data_s);
+	formSubscribersList(ab_data, data_a, data_m, data_s);
 	return 0;
 }
 
-void ClientKika::formSubscribersList(QVariantList ab_list, QVariantList& data_a, QVariantList& data_s)
+void ClientKika::formSubscribersList(QVariantList ab_list, QVariantList& data_a, QVariantList& data_m, QVariantList& data_s)
 {
 	data_a.clear();
 	data_s.clear();
 	for(QVariantList::iterator itr = ab_list.begin(); itr != ab_list.end(); ++itr)
 	{
 		data_a << itr->toList().at(0);
-		data_s << itr->toList().at(1);
+		data_m << itr->toList().at(1);
+		data_s << itr->toList().at(2);
 	}
 
 }
@@ -199,9 +233,10 @@ void ClientKika::formSubscribersList(QVariantList ab_list, QVariantList& data_a,
 void ClientKika::AbImitatorsListUpdate(QVariantList	ab_list)
 {
 	QVariantList a_list;
+	QVariantList m_list;
 	QVariantList s_list;
-	formSubscribersList(ab_list, a_list, s_list);
-	emit simulatedSubscribersState(a_list, s_list);
+	formSubscribersList(ab_list, a_list, m_list, s_list);
+	CallerInstance::Instance().simulatedSubscribersState_slot(a_list, m_list, s_list);
 }
 	
 QString ClientKika::isScriptRunning()
@@ -216,14 +251,11 @@ QString ClientKika::isScriptRunning()
 
 int ClientKika::runScript(QString fileName)
 { 
-	if (script_running == -1)
-	{
-		QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
-	}
-
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск циклограммы\" по запросу СПО КИ142");
 	if (script_running == 1)
 		return 1;
+	if (fileName == "")
+		return 3;
 	ITCObject::Instance().setCurrentThreadMode(ExecParams::AM);
 	ITCObject::Instance().set_ki142_process(true);
 	script_filename = fileName;
@@ -240,11 +272,15 @@ int ClientKika::runScript(QString fileName)
 	}
 	else
 	{
+		if (script_running == -1)
+		{
+			QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(),	SIGNAL(execFinishAM(bool)), this, SLOT(script_finished()));
+		}
 		LOGSMODEL::Instance().addProtocol(QString("Начато выполнение файла %1").arg(f_name));
 		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 		ITCObject::Instance().evalFile(f_name);
 		script_running = 1;
-		emit currentScript(script_filename);
+		CallerInstance::Instance().currentScript_slot(script_filename);
 	}
 	return 0;
 }
@@ -293,35 +329,22 @@ int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTi
 		//Куда идти!
 		tmpname = op.getPath(ClientOptions::LOGS);
 	if(isJournal==1)
-	{
-		// - Кого найти!
+	 {
 		tmpname +="/"+LOGSMODEL::Instance().getLogFileName();
-	}
+	 }
 	else if(isJournal==0)
-	{
-		// - Кого найти!
+	 {
 		tmpname +="/"+ LOGSMODEL::Instance().getProtFileName(); 	
-	}
+	 }
 	else
-	{
-		//Не найдешь - возвращайся!
-		return 1;
-	}
-		// - Что там с ним делать!
-		try
-		{
-		
-			if(QFile::copy(tmpname,filename))
-				return 0;
-			else
-			return 2;
-		}
-		
-		//Коли слаб будешь духом, так и бросай всё!
-		catch(std::exception &exp) 
-		{
-			return 2;
-		}
+	 {
+		 return 1;
+	 }
+	
+	if(QFile::copy(tmpname,filename))
+		return 0;
+	else
+		return 2;
 	
 }
 
@@ -358,7 +381,7 @@ void ClientKika::script_finished()
 	{
 		script_running = 0;
 		ITCObject::Instance().set_ki142_process(false);
-		emit currentScript("");
+		CallerInstance::Instance().currentScript_slot("");
 	}
 }
 
@@ -370,7 +393,7 @@ void ClientKika::onBoardTimeStep_slot(int stepId, QDateTime _time)
 	if (!bv_counter_on)
 		onBoardTimeState_slot(1);
 	if (bv_signal)
-		emit onBoardTimeStep(stepId, _time);
+		CallerInstance::Instance().onBoardTimeStep_slot(stepId, _time);
 
 }
 
@@ -378,7 +401,7 @@ void ClientKika::onBoardTimeState_slot(int _state)
 {
 	bv_counter_on = (_state==1);
 	if (bv_signal)
-		emit onBoardTimeState(bv_counter_on);
+		CallerInstance::Instance().onBoardTimeState_slot(bv_counter_on);
 }
 
 void ClientKika::mkoExchange_slot(QVariantList _data)
@@ -409,13 +432,40 @@ void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 {
 	QString tmp;
 	tmp = "6";
-	emit showInputDialog(context, tmp);
+	CallerInstance::Instance().showInputDialog_slot(context, tmp);
 	*res = QVariant(tmp);
 }
 void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res)
 {
 	int tmp;
 	tmp = 6;
-	emit showDialog(context, buttonList, defaultValue, timeout, tmp);
+	CallerInstance::Instance().showDialog_slot(context, buttonList, defaultValue, timeout, tmp);
 	*res = tmp;
+}
+
+
+void ClientKika::mkoExchange_slot(QVariantList _data)
+{
+	if (mko_signal)
+	{
+		QVariantList tmp_data;
+		for (QVariantList::iterator itr = _data.begin(); itr != _data.end(); ++itr)
+		{
+			QVariantList tmp_exchange;
+			QVariantList& tmp = itr->toList();
+			if (tmp.at(0) != ClientMessage::msgMkoMessage)
+				continue;
+			tmp_exchange << tmp.at(6);//timestamp
+			tmp_exchange << tmp.at(7);//mko
+			tmp_exchange << tmp.at(8);//line
+			tmp_exchange << tmp.at(1);//direction
+			tmp_exchange << tmp.at(9);//cwd
+			tmp_exchange << (tmp.at(10).toInt()!=0xFF) << tmp.at(10);//swd
+			tmp_exchange << tmp.at(5);//data
+			tmp_exchange << tmp.at(11);//errors
+			tmp_data << QVariant(tmp_exchange);
+		}
+		if (!tmp_data.isEmpty())
+			CallerInstance::Instance().mkoExchange_slot(tmp_data);
+	}
 }

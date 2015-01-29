@@ -441,6 +441,14 @@ public:
 	{
 		return bkupi_on;
 	}
+	void set_client_started(bool _client_started)
+	{
+		client_started = _client_started;
+	}
+	bool get_client_started()
+	{
+		return client_started;
+	}
 	void set_ki142_process(bool _flag)
 	{
 		ki142_process = _flag;
@@ -503,6 +511,7 @@ private:
 	QVariantList all_modules;
 	QVariantList reconfig_modules;
 	bool bkupi_on;
+	bool client_started;
 public slots:
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
 	{

@@ -223,7 +223,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		int i = 0;
 		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
-			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
+			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr, ++i)
 		{
 			int word = words_itr->toInt();
 			
@@ -231,7 +231,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			{
 				QString decode_str = "";
 				QStringList params;
-				decode_str = decodeSrvWord(addr, sub_addr, ++i, word, params);
+				decode_str = decodeSrvWord(addr, sub_addr, i + 1, word, params);
 				if(!decode_str.isEmpty())
 				{
 					desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
@@ -249,8 +249,13 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 				}
 			}
 
+			QString fmt = " %1";
 
-			QString fmt = (i == 16) ? "\n %1" : " %1";
+			if(i && !(i % 16)) 
+				fmt = "\n %1";
+			else if(i && !(i % 4)) 
+				fmt = "  %1";
+
 			fs_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
 			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}
