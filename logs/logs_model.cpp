@@ -468,7 +468,7 @@ QStringList Logs_Model::cutMsg(const QString& str)
 		int line_counter = 0;
 		foreach(QString str, str.split('\n'))
 		{
-			msg_str += str;
+			msg_str += "\n"+str;
 			if(++line_counter == max_prot_rows)
 			{
 				ret_list.push_back(msg_str);
@@ -493,7 +493,7 @@ void Logs_Model::addProtocol(QString value)
 			QStringList msg_parts = cutMsg(value);
 			int i = 1;
 			
-			protocolsModel->showStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(*msg_parts.begin()));
+			protocolsModel->showStr(QString("%1 Сообщение превысило допустимое количество строк и было разбито на части. %2").arg(padding_str).arg(msg_parts.first()));
 			protocolsModel->writeStr(value);
 			for(QStringList::iterator itr(msg_parts.begin() + 1), end(msg_parts.end()); itr != end; ++itr)
 			{
