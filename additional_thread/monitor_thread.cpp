@@ -245,8 +245,13 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 				}
 			}
 
+			QString fmt = " %1";
 
-			QString fmt = (i == 16) ? "\n %1" : " %1";
+			if(!(i % 16)) 
+				fmt = "\n %1";
+			else if(!(i % 4)) 
+				fmt = "  %1";
+
 			fs_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
 			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}
