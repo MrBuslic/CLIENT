@@ -179,16 +179,19 @@ QString MsgCatcher::getDevName(int addr, int sub_addr, const QMap<int, QString>&
 	QMap<int, QString>::iterator dev_itr = devNames.find(addr);
 	if (dev_itr != devNames.end())
 	{
-		if((sub_addr == 17) && ((addr == 2) || (addr == 4)))
-		{
-			if(addr == 2) 
+		tmp_dev_name = dev_itr.value();
+		if(addr == 2) 
+			if (sub_addr == 17)
 				tmp_dev_name = "14Р732";
+			else
+				tmp_dev_name = "МБК02";
 
-			if(addr == 4)
+		if(addr == 4)
+			if (sub_addr == 17)
 				tmp_dev_name = "ЛКА-05";
-		}
-		else
-			tmp_dev_name = dev_itr.value();
+			else
+				tmp_dev_name = "МБК04";
+			
 	}
 	return tmp_dev_name;
 }
