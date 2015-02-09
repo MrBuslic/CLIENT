@@ -125,6 +125,7 @@ SOURCES  = 	main.cpp \
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4
+INCLUDEPATH += ../vendor/breakpad/src
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
 
