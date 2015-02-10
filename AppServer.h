@@ -23,7 +23,7 @@ class SignalCaller : public QObject, public boost::noncopyable
 {
 	Q_OBJECT
 public:
-	SignalCaller() {connections++;}
+	SignalCaller() {}
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -32,38 +32,16 @@ signals:
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString &res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
-public:
-	static int connections;
+
 public slots:
-	void onBoardTimeStep_slot(int stepId, QDateTime time)
-	{
-		emit onBoardTimeStep(stepId, time);
-	}
 	void onBoardTimeState_slot(bool state)
 	{
 		emit onBoardTimeState(state);
-	}
-	void mkoExchange_slot(QVariantList data)
-	{
-		emit mkoExchange(data);
-	}
-	void simulatedSubscribersState_slot(QVariantList a, QVariantList m, QVariantList s)
-	{
-		emit simulatedSubscribersState(a, m, s);
 	}
 	void currentScript_slot(QString name)
 	{
 		emit currentScript(name);
 	}
-	void showInputDialog_slot(QString context, QString &res)
-	{
-		emit showInputDialog(context, res);
-	}
-	void showDialog_slot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
-	{
-		emit showDialog(context, buttonList, defaultValue, timeout, res);
-	}
-
 };
 
 typedef Loki::SingletonHolder<SignalCaller, Loki::CreateUsingNew,Loki::NoDestroy> CallerInstance;
@@ -143,8 +121,6 @@ private:
 	QMutex mutex;
 	static QDateTime cur_utc;
 	static int bv_ind;
-	static int all_connections;
-	static int current_connections;
 	static int script_running;
 	static QString script_filename;
 	static bool bv_counter_on;
