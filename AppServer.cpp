@@ -486,9 +486,7 @@ QVariant ClientKika::checkAttenuationPower()
 	{
 		checkresults.push_back(powerin);
 		checkresults.push_back(powerout);
-		
-		return QVariant(checkresults);
 	}
-	
+	return QVariant(checkresults);
 }
 
