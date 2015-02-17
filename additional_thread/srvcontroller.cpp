@@ -217,7 +217,7 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 			if(obj)
 			{
 				connect(srv, SIGNAL(dataFromFrame(QVariantList)),  obj, 
-							 SLOT(dataFromFrame(QVariantList)));
+							 SLOT(dataFromFrameSlot(QVariantList)));
 				connect(obj, SIGNAL(kpiSend()),			 srv, SLOT(kpiSended()));
 				connect(obj, SIGNAL(stopSendFrameInf()), srv, SLOT(stopSendFrameInf()), 
 								Qt::DirectConnection);
