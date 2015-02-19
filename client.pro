@@ -133,5 +133,8 @@ RC_FILE = icon.rc
 
 LIBS += -lqscintilla2
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
+LIBS += -L"../vendor/breakpad/src/client/windows/Debug/lib"
+LIBS += -lcommon
+LIBS += -lcrash_generation_client
 LIBS += -lws2_32
 LIBS += -l"$$_PRO_FILE_PWD_/../vendor/crashlib/logging"
