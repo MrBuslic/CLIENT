@@ -251,7 +251,9 @@ bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_s
 			break;
 		}
 		//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-		QMetaObject::invokeMethod(&ITCObject::Instance()," askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code), Q_ARG(QString, QString("сервером №%1").arg(srv_num+1)));
+		QMetaObject::invokeMethod(&ITCObject::Instance()," askReconnect", 
+			Qt::DirectConnection, Q_ARG(int*, &ask_code), Q_ARG(QString, QString("сервером №%1").arg(srv_num+1)), 
+			Q_ARG(int, ask_reconnect::bfAll));
 		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 		
 

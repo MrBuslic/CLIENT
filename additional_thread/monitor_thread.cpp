@@ -72,8 +72,11 @@ int MsgCatcher::connect_mon()
 		if (!ITCObject::Instance().readMonitorConnectParam().isEmpty())
 				mon->setControl(con_str);
 		#endif
+		QString err_str = "";
+		if (!mon->isNull())
+			mon->getLastError(err_str);
 
-		while(mon->isNull())
+		while(mon->isNull() || !err_str.isEmpty())
 		{
 			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
 			{
@@ -81,7 +84,10 @@ int MsgCatcher::connect_mon()
 				con_res = CONTINUE;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, ("монитором")));
+			int flags = err_str.isEmpty() ? ask_reconnect::bfAll : ask_reconnect::bfContinue | ask_reconnect::bfCancel;
+
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", 
+				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором \n%1").arg(err_str)), Q_ARG(int, flags));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 			ResetEvent(ITCObject::Instance().connectToServer);
 			//Продолжить работу без подключения к серверу
@@ -91,7 +97,9 @@ int MsgCatcher::connect_mon()
 				return con_res;
 			}
 			mon->setControl(con_str);
+			mon->getLastError(err_str);
 		}
+		
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);

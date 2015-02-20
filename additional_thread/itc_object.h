@@ -28,12 +28,19 @@ class ask_reconnect : public QDialog
 {
 	Q_OBJECT
 public:
+	enum ButtonFlags
+	{
+		bfReconnect = 1,
+		bfContinue = 1 << 1,
+		bfCancel = 1 << 2,
+		bfAll = bfReconnect | bfContinue | bfCancel,
+	};
 	/**
 	*	\brief Конструктор класса ask_reconnect
 	*	\param host - родительский графический объект
 	*	\param msg - сообщение
 	*/
-	ask_reconnect(QWidget* parent = 0, QString msg = "") : QDialog(parent)
+	ask_reconnect(QWidget* parent = 0, QString msg = "", int btnFlags = bfAll) : QDialog(parent)
 	{	
 		try
 		{
@@ -43,14 +50,29 @@ public:
 			setWindowTitle(QString("Нет соединения с %1").arg(msg));
 
 			reconnect_btn = new QPushButton("Переподключиться",this);
+			reconnect_btn->setVisible(false);
 			continue_btn = new QPushButton("Продолжить",this);
+			continue_btn->setVisible(false);
 			cancel_btn = new QPushButton("Выход из программы",this);
-			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString(". Нажмите продолжить для локальной работы"),this);
+			cancel_btn->setVisible(false);
+			msg_label = new QLabel(QString("Нет соединения с ")+msg+QString(".\nНажмите продолжить для локальной работы"),this);
 		
 			QHBoxLayout* btns_layout = new QHBoxLayout;
-			btns_layout->addWidget(reconnect_btn);
-			btns_layout->addWidget(continue_btn);
-			btns_layout->addWidget(cancel_btn);
+			if (btnFlags & bfReconnect)
+			{
+				btns_layout->addWidget(reconnect_btn);
+				reconnect_btn->setVisible(true);
+			}
+			if (btnFlags & bfContinue)
+			{
+				btns_layout->addWidget(continue_btn);
+				continue_btn->setVisible(true);
+			}
+			if (btnFlags & bfCancel)
+			{
+				btns_layout->addWidget(cancel_btn);
+				cancel_btn->setVisible(true);
+			}
 
 			main_layout->addWidget(msg_label);
 			main_layout->addLayout(btns_layout);
@@ -566,9 +588,9 @@ public slots:
 	*	\param ret_code - результат выбора пользователя
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
-	void slotAskReconnect(int* ret_code, QString service_name)
+	void slotAskReconnect(int* ret_code, QString service_name, int flags)
 	{
-		*ret_code  = ask_reconnect(0,service_name).exec();
+		*ret_code  = ask_reconnect(0, service_name, flags).exec();
 		SetEvent(ITCObject::Instance().connectToServer);
 	}
 	/**
@@ -603,7 +625,7 @@ signals:
 	*	\param ret_code - результат выбора пользователя
 	*	\param service_name - имя сервиса, соединение к которому закончилось ошибкой
 	*/
-	void askReconnect(int* ret_code, QString service_name);
+	void askReconnect(int* ret_code, QString service_name, int flags);
 	/**
 	*	\brief Запрос на подтверждение действий
 	*	\param flag - результат выбора пользователя
