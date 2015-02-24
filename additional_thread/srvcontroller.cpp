@@ -214,6 +214,7 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 		case SRV3 :
 		{
 			QAxObject* obj = getSrvByNum(SRV1);
+			QAxObject* obj2 = getSrvByNum(SRV2);
 			if(obj)
 			{
 				connect(srv, SIGNAL(dataFromFrame(QVariantList)),  obj, 
@@ -221,6 +222,12 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 				connect(obj, SIGNAL(kpiSend()),			 srv, SLOT(kpiSended()));
 				connect(obj, SIGNAL(stopSendFrameInf()), srv, SLOT(stopSendFrameInf()), 
 								Qt::DirectConnection);
+
+				connect(obj,	SIGNAL(imitInfUpdated(QVariantList, int)), 
+						srv,	SLOT(imitInfUpdate(QVariantList, int)));
+
+				connect(obj2,	SIGNAL(imitInfUpdated(QVariantList, int)), 
+						srv,	SLOT(imitInfUpdate(QVariantList, int)));
 			}
 		}
 		break;
