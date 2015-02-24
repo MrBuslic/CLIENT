@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
 		QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 		
-		//QMessageBox::critical(0, "ddd", "<_^____^_>");
+		//QMessageBox::critical(0, "crab", "<_^____^_>");
 
 		wchar_t mutex_name[] = L"Global\\MKPAClientSpyMutex";
 		SingleAppChecker sap(mutex_name);
@@ -276,7 +276,7 @@ int main(int argc, char *argv[])
 		{
 			//Отображение подключения сервера
 			/////////////////////////////////////////////////////
-			QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString)), &ITCObject::Instance(), SLOT(slotAskReconnect(int* ,QString)));
+			QObject::connect(&ITCObject::Instance(), SIGNAL(askReconnect(int*, QString, int)), &ITCObject::Instance(), SLOT(slotAskReconnect(int* ,QString, int)));
 			QObject::connect(&ITCObject::Instance(), SIGNAL(userAccept(int*, QString)),  &ITCObject::Instance(), SLOT(slotQueryOption(int*, QString)));
 			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 			//img.setLabelText(" Поиск сервера...");
