@@ -57,6 +57,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(HK_DEBUG, "\"горячая клавиша\" проверка всех процессов очереди");
 	names_map.insert(HK_CHECK, "\"горячая клавиша\" запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)");
 	names_map.insert(HK_CHANGE_LOG_TYPE, "\"горячая клавиша\" переключение между журналом и протоколом(где отображается окно с сообщениями)");
+	names_map.insert(HK_LOAD, "\"горячая клавиша\" перемещает фокус на поле поиска директивы)");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -159,6 +160,7 @@ void ClientOptions::updateConfig()
 		make(HK_DEBUG, "Shift+F5");
 		make(HK_CHECK, "Ctrl+H");
 		make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
+		make(HK_FIND,"Ctrl+F");
 
 		QString proc_path = instruments::fullPath(app_path + "/processes");
 		make(CUR_IOK_PATH, proc_path);

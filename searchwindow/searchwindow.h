@@ -47,6 +47,10 @@ private slots:
 	*	При наличии от 2-х и более вариантов выводит список
 	*/
 	void agreeWithOutList();
+	/*
+	*	\brief Фокус на поле поиска директивы
+	*/
+	void SetFocusToSearch();
 private:
 	/*
 	*	\brief Создание меню настройки поиска
@@ -77,6 +81,10 @@ signals:
 	*	\param text - выбранная директива
 	*/
     void finishSearch(QString text);
+	/*
+	*	\brief Фокус на поле поиска директивы
+	*/
+	void FocusToSearch();
 };
 
 /**

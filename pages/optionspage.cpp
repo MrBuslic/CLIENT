@@ -785,7 +785,7 @@ private:
 /**
  *!\class HotkeysOptions
  *	\brief Страница настройки клавиш быстрого вызова
- *	Настройки: выполнить/остановить, добавить, удалить, сохранить, загрузить, очистить очередь, отладить, проверка, запуск/пауза, смена типа сообщений
+ *	Настройки: выполнить/остановить, добавить, удалить, сохранить, загрузить, очистить очередь, отладить, проверка, запуск/пауза, смена типа сообщений, поиск директивы
  */
 class HotkeysOptions: public MyOptions
 {
@@ -818,6 +818,8 @@ public:
 		addHK(play_pause_btn_hk, 8, "Запуск/Пауза");
 		change_log_type_btn_hk = new GrabLineEdit(this);
 		addHK(change_log_type_btn_hk, 9, "Смена типа сообщений");
+		find_btn_hk = new GrabLineEdit(this);
+		addHK(find_btn_hk, 10, "Поиск директивы");
 
 		load();
 	}	
@@ -839,6 +841,7 @@ public:
 			op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
 			op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
 			op->set(ClientOptions::HK_CHANGE_LOG_TYPE, change_log_type_btn_hk->text());
+			op->set(ClientOptions::HK_FIND, find_btn_hk->text());
 		}
 		CATCH_EXCEPTION("HotkeysOptions::save()");
 	}
@@ -860,6 +863,7 @@ public:
 			check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
 			play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
 			change_log_type_btn_hk->setText(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
+			find_btn_hk->setText(op->get(ClientOptions::HK_FIND).toString());
 		}
 		CATCH_EXCEPTION("HotkeysOptions::load()");
 	}
@@ -904,6 +908,8 @@ private:
 	GrabLineEdit* play_pause_btn_hk;
 	///Редактор клавиш быстрого вызова для кнопки "Смена типа сообщений"
 	GrabLineEdit* change_log_type_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Поиск директивы"
+	GrabLineEdit* find_btn_hk;
 };
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options), f_path("")
