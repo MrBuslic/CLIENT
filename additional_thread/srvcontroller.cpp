@@ -79,7 +79,7 @@ void ServerController::addSrv(int srv_num)
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
-	srv_data_map.insert(Servers(srv_num), new SrvData(ITCObject::Instance().readServerConnectParam(Servers(srv_num)) + con_str, getNewSrvObj(srv_num)));
+	srv_data_map.insert(Servers(srv_num), new SrvData(ITCObject::Instance().readServerConnectParam(Servers(srv_num)) + con_str, 0/*getNewSrvObj(srv_num)*/));
 }
 
 
@@ -185,6 +185,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 				}
 				case SRV3:
+				case SRV5:
 				{
 					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 					{
@@ -213,13 +214,20 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 		case SRV3 :
 		{
 			QAxObject* obj = getSrvByNum(SRV1);
+			QAxObject* obj2 = getSrvByNum(SRV2);
 			if(obj)
 			{
 				connect(srv, SIGNAL(dataFromFrame(QVariantList)),  obj, 
-							 SIGNAL(dataFromFrame(QVariantList)));
+							 SLOT(dataFromFrameSlot(QVariantList)));
 				connect(obj, SIGNAL(kpiSend()),			 srv, SLOT(kpiSended()));
 				connect(obj, SIGNAL(stopSendFrameInf()), srv, SLOT(stopSendFrameInf()), 
 								Qt::DirectConnection);
+
+				connect(obj,	SIGNAL(imitInfUpdated(QVariantList, int)), 
+						srv,	SLOT(imitInfUpdate(QVariantList, int)));
+
+				connect(obj2,	SIGNAL(imitInfUpdated(QVariantList, int)), 
+						srv,	SLOT(imitInfUpdate(QVariantList, int)));
 			}
 		}
 		break;
@@ -250,7 +258,9 @@ bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_s
 			break;
 		}
 		//Спросить о дальнийших действиях у пользователя, при отсутствии подключения к серверу
-		QMetaObject::invokeMethod(&ITCObject::Instance()," askReconnect", Qt::DirectConnection,Q_ARG(int*, &ask_code), Q_ARG(QString, QString("сервером №%1").arg(srv_num+1)));
+		QMetaObject::invokeMethod(&ITCObject::Instance()," askReconnect", 
+			Qt::DirectConnection, Q_ARG(int*, &ask_code), Q_ARG(QString, QString("сервером №%1").arg(srv_num+1)), 
+			Q_ARG(int, ask_reconnect::bfAll));
 		WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 		
 
@@ -449,7 +459,7 @@ bool ServerController::connect_to_servers()
 		if(srv_data_map.contains(SRV1))
 			srv = srv_data_map[SRV1]->getObj().get();	
 		////База Данных
-		if(!LOGSMODEL::Instance().isConsoleMode())
+		if(LOGSMODEL::Instance().isConsoleMode())
 				connect(srv, SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
 		////МБК07

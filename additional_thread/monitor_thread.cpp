@@ -72,8 +72,11 @@ int MsgCatcher::connect_mon()
 		if (!ITCObject::Instance().readMonitorConnectParam().isEmpty())
 				mon->setControl(con_str);
 		#endif
+		QString err_str = "";
+		if (!mon->isNull())
+			mon->getLastError(err_str);
 
-		while(mon->isNull())
+		while(mon->isNull() || !err_str.isEmpty())
 		{
 			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
 			{
@@ -81,7 +84,10 @@ int MsgCatcher::connect_mon()
 				con_res = CONTINUE;
 				break;
 			}
-			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, ("монитором")));
+			int flags = err_str.isEmpty() ? ask_reconnect::bfAll : ask_reconnect::bfContinue | ask_reconnect::bfCancel;
+
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", 
+				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором \n%1").arg(err_str)), Q_ARG(int, flags));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 			ResetEvent(ITCObject::Instance().connectToServer);
 			//Продолжить работу без подключения к серверу
@@ -91,7 +97,9 @@ int MsgCatcher::connect_mon()
 				return con_res;
 			}
 			mon->setControl(con_str);
+			mon->getLastError(err_str);
 		}
+		
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
@@ -226,7 +234,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		int i = 0;
 		bool ok_word_wrap = quint16(WORD_WRAP) & decode_flags;
 		for(QVariantList::const_iterator words_itr(tmp_words_list.begin()), \
-			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr)
+			words_end(tmp_words_list.end()); words_itr != words_end; ++words_itr, ++i)
 		{
 			int word = words_itr->toInt();
 			
@@ -234,7 +242,7 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 			{
 				QString decode_str = "";
 				QStringList params;
-				decode_str = decodeSrvWord(addr, sub_addr, ++i, word, params);
+				decode_str = decodeSrvWord(addr, sub_addr, i + 1, word, params);
 				if(!decode_str.isEmpty())
 				{
 					desc_data.push_back(QString("%1").arg(word, 4, 16, QChar('0')).toUpper() \
@@ -252,8 +260,13 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 				}
 			}
 
+			QString fmt = " %1";
 
-			QString fmt = (i == 16) ? "\n %1" : " %1";
+			if(i && !(i % 16)) 
+				fmt = "\n %1";
+			else if(i && !(i % 4)) 
+				fmt = "  %1";
+
 			fs_stream << fmt.arg(word, 4, 16, QChar('0')).toUpper();
 			db_msg_data.data += QString("%1").arg(word, 4, 16, QChar('0')).toUpper();
 		}

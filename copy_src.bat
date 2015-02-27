@@ -19,7 +19,7 @@ copy ..\\Build\\Build_%CONF%\\TLB\\comapp2.cpp ..\\Build\\Build_%CONF%\\client\\
 copy ..\\Build\\Build_%CONF%\\TLB\\comappFrame.cpp ..\\Build\\Build_%CONF%\\client\\comappFrame.cpp /Y
 copy ..\\Build\\Build_%CONF%\\TLB\\kpa_mch2.cpp ..\\Build\\Build_%CONF%\\client\\kpa_mch2.cpp /Y
 mkdir ..\\Build\\Build_%CONF%\\client\\crashlib
-copy ..\\vendor\\crashlib\\%CONF%\\logging.dll ..\\Build\\Build_%CONF%\\client\\%CONF%\\crashlib\\logging.dll /Y
+copy ..\\vendor\\crashlib\\%CONF%\\logging.dll ..\\Build\\Build_%CONF%\\client\\%CONF%\\logging.dll /Y
 copy ..\\vendor\\crashlib\\logging.lib ..\\Build\\Build_%CONF%\\client\\crashlib\\logging.lib /Y
 mkdir ..\\Build\\Build_%CONF%\\client\\%CONF%\\directives
 copy ..\\Build\\Build_%CONF%\\result\\xml\\directive.xml ..\\Build\\Build_%CONF%\\client\\%CONF%\\directives\\directive.xml /Y
