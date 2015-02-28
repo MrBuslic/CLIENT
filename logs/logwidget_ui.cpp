@@ -261,7 +261,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
 		tabs_names.insert(DEVICE_STATUS, devices_dw->windowTitle());
-		tabs_names.insert(FRAME_INF, devices_dw->windowTitle());
+		tabs_names.insert(FRAME_INF, frame_dw->windowTitle());
 
 		main->addDockWidget(Qt::BottomDockWidgetArea, log_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, prot_dw);

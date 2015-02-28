@@ -25,19 +25,16 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	
 	errorList = new QListView();
 	errorList->setFont(instruments::mainFont());
-	errorList->setMinimumHeight(100);
+	errorList->setFixedHeight(70);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
 
-	QGroupBox* gb = new QGroupBox();
+	/*QGroupBox* gb = new QGroupBox();
+	gb->setFixedHeight(75);
 	QVBoxLayout* gb_lay = new QVBoxLayout(gb);
 	gb_lay->setSpacing(0);
 	gb_lay->setMargin(0);
-	gb_lay->addWidget(errorList);
-
-	tbr = new QTabBar;
-	tbr->addTab("Список ошибок");
-	tbr->addTab("Окно сообщений");
+	gb_lay->addWidget(errorList);*/
 
 	tab_widget = new QTabWidget;
     tab_widget->setTabsClosable(true);
@@ -46,22 +43,12 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
 	v_lay->setMargin(0);
    	v_lay->addWidget(tab_widget);
-	v_lay->addWidget(tbr, 0, Qt::AlignLeft | Qt::AlignBottom);
 
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
 	
-	error_dock = new QDockWidget(main);
-	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
-	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	error_dock->setWidget(gb);
-	error_dock->setTitleBarWidget(new QWidget());
-	error_dock->titleBarWidget()->close();
-
-
-	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
-
 	v_layout->addWidget(main);
+	v_layout->addWidget(errorList);
 
 	/*lexer_cpp = new QsciLexerCPP;
     lexer_cpp->setFoldComments(true);*/

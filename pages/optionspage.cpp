@@ -922,14 +922,6 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 
 	pageLayout->addWidget(tab_w);
 	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
-	pageLayout->addItem(new QSpacerItem(1, 80, QSizePolicy::Minimum,QSizePolicy::Expanding));
-
-	QWidget* space_widg = new QWidget;
-	space_widg->setMinimumHeight(200);
-
-	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = space_widg;
-	Loki::Field<1>(w_list.back()) = 2;
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
 	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(editorFontChanged()));
