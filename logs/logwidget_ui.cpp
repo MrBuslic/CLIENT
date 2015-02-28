@@ -5,7 +5,7 @@
 #include "../delegates/time_edit_delegate.h"
 #include "../MKPA_state.h"
 #include "../delegates/html_delegate.h"
-
+#include "../additional_thread/itc_object.h"
 
 MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
 {
@@ -252,15 +252,25 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		devices_dw = new MyDockWidget(device_tree);
 		devices_dw->setWindowTitle("Абоненты МЦА");
 
+		frame_te = new QTextEdit("ТЕСТ ТЕСТ ТЕСТ!");
+		frame_te->setFont(instruments::journalFont());
+
+		frame_dw = new MyDockWidget(frame_te);
+		frame_dw->setWindowTitle("Кадровая информация");
+
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
 		tabs_names.insert(DEVICE_STATUS, devices_dw->windowTitle());
+		tabs_names.insert(FRAME_INF, devices_dw->windowTitle());
 
 		main->addDockWidget(Qt::BottomDockWidgetArea, log_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, prot_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, devices_dw);
+		main->addDockWidget(Qt::BottomDockWidgetArea, frame_dw);
+
 		main->tabifyDockWidget(log_dw, prot_dw);
 		main->tabifyDockWidget(prot_dw, devices_dw);
+		main->tabifyDockWidget(devices_dw, frame_dw);
 
 		QList<QTabBar *> tabList = main->findChildren<QTabBar *>();
 		if(!tabList.isEmpty())
@@ -271,6 +281,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 			log_lw->setTabBar(tabBar);
 			prot_lw->setTabBar(tabBar);
 			devices_dw->setTabBar(tabBar);
+			frame_dw->setTabBar(tabBar);
 		}
 		else
 			throw std::exception("Ошибка создания меню вкладок(журнал, протокол и статус устройств).");
@@ -292,6 +303,8 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		v_layout->addLayout(h_layout);
 		v_layout->setSpacing(0);
 
+
+		connect(&ITCObject::Instance(), SIGNAL(addFrameLog(QString)), this, SLOT(addFrameLog(QString)));
 		connect(pause_btn, SIGNAL(clicked()), this, SLOT(changePauseMode()));
 		connect(save_btn,  SIGNAL(clicked()), this, SLOT(save()));
 		connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
@@ -506,6 +519,9 @@ void LogWindow::clear()
 		if(log_dw->isTopLevel())
 			log_lw->clearModel();
 
+		if(frame_dw->isTopLevel())
+			frame_te->clear();
+
 		if(tabBar->count() > 0)
 		{
 			tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
@@ -515,6 +531,9 @@ void LogWindow::clear()
 
 			if(cur_tab == LOGS)
 				return log_lw->clearModel();
+
+			if(cur_tab == FRAME_INF)
+				frame_te->clear();
 		}
 	}
 	CATCH_EXCEPTION("LogWindow::clear()");
@@ -569,6 +588,11 @@ void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
 	//log_dw->setStyleSheet(QString("QTabBar::tab{max-width : 100px}"));
 	prot_dw->setWindowTitle(p_fname.isEmpty() ? "Протокол" : QString("Протокол(Доп. вывод в файл: %1)").arg(p_fname));
 	//prot_dw->setStyleSheet(QString("QTabBar::tab{max-width : 100px}"));
+}
+
+void LogWindow::addFrameLog(QString msg)
+{
+	frame_te->append(msg);
 }
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
@@ -993,4 +1017,3 @@ void Log_Widget::excludeItem()
 	}
 	CATCH_EXCEPTION("Log_Widget::excludeItem()");
 }
-

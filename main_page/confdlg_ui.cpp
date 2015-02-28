@@ -76,8 +76,25 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	AddPage<EditorPage>	("Редактор",	":/images/editor.PNG",	op, EDITOR_PAGE);
 	AddPage<OptionsPage>("Настройки",	":/images/options.png", op, OPTIONS_PAGE);
 
+	QWidget* centralWidget = new QWidget;
+	QVBoxLayout* central_vlay = new QVBoxLayout(centralWidget);
+		///Окно упраления списком сообщений
+	LogWindow* log_w = new LogWindow(options, host_widget);
+	Log_Widget* l_widget = new Log_Widget();
+	log_w->makeInteraction(l_widget);
+	log_w->setFixedHeight(200);
+	l_widget->setFixedSize(300, 200);
+
+	QHBoxLayout* central_hlay = new QHBoxLayout;
+	central_hlay->addWidget(log_w);
+	central_hlay->addWidget(l_widget, 0, Qt::AlignRight);
+
+	central_vlay->addWidget(pagesWidget);
+	central_vlay->addLayout(central_hlay, 0);
+
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(pagesWidget);
+
+	main->setCentralWidget(centralWidget);
 	pagesWidget->setMinimumWidth(450);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
@@ -112,6 +129,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
+	QObject::connect(host_widget,				SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
 	QObject::connect(contentsWidget,			SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),	host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
@@ -245,13 +263,6 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 	}
 	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
 	return OPTIONS_PAGE;
-}
-
-void confdlg_ui::changeLogsVisiable(pages page_ind, bool visiable)
-{
-	Trace T(QString("confdlg_ui::changeLogsVisiable page_ind %1 visiable %2").arg(page_ind).arg(visiable).toStdString());
-	if((page_ind == AUTO_PAGE) || (page_ind == DIALOG_PAGE) || (page_ind == EDITOR_PAGE))
-		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), "showLogs", Q_ARG(bool, visiable));
 }
 
 QWidget* confdlg_ui::getPageWidget(pages page_ind)

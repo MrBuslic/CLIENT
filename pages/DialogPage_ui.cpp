@@ -108,11 +108,6 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	log_w = new LogWindow(options);
-
-	horizontalLayout_4->addWidget(log_w);
-	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
-
 	pageLayout->addWidget(main);
 	pageLayout->addLayout(h_layout);
 	pageLayout->addLayout(horizontalLayout_2);
@@ -763,14 +758,3 @@ QList<int> DialogPage_ui::getCheckedRows()
 	return QList<int>();
 }
 
-void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
-{
-	Trace T("DialogPage_ui::setConnectsToLogWindow");
-	log_w->makeInteraction(l_widget);
-}
-
-void DialogPage_ui::showLogs(bool show)
-{
-	Trace T(QString("DialogPage_ui::showLogs show " + show ? "true" : "false").toStdString());
-	log_w->updateTab(show);
-}

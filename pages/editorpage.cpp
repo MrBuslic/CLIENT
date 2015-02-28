@@ -275,9 +275,3 @@ void EditorPage::blockExe(bool blocked)
 	ui.availableExec(!blocked);
 }
 
-void EditorPage::showLogs(bool show)
-{
-	Trace T("EditorPage::showLogs");
-	ui.showLogs(show);
-}
-
