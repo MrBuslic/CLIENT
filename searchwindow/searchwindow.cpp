@@ -49,6 +49,7 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
     connect(editor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
 	connect(editor, SIGNAL(returnPressed()), this, SLOT(agreeWithOutList()));
     connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
+	 connect(this, SIGNAL(FocusToSearch()), this, SLOT(SetFocusToSearch));	
 }
 
 
@@ -113,7 +114,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 
 			case Qt::Key_Escape:
 
-				editor->setFocus();
+				//editor->setFocus();
 				popup->hide();
 				consumed = true;
 			case Qt::Key_Down:
@@ -179,6 +180,18 @@ void SearchBox::agreeWithOutList()
 		}
 	}
 	CATCH_EXCEPTION("SearchBox::agreeWithOutList()");
+}
+
+void SearchBox::SetFocusToSearch()
+{
+	try
+	{
+		Trace T("SearchBox::SetFocusToSearch");
+		editor->setFocus();	
+		editor->selectAll();
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	}
+	CATCH_EXCEPTION("SearchBox::SetFocusToSearch()");
 }
 
 void SearchBox::renewSearchList()

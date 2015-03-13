@@ -439,7 +439,8 @@ void slotObject::askReconnect(QString msg, int& code)
 {
 	Trace T(QString("slotObject::askReconnect msg %1 code %2").arg(msg).arg(code).toStdString());
 	code = 2;
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, Q_ARG(int*, &code), Q_ARG(QString, msg));
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, 
+			Q_ARG(int*, &code), Q_ARG(QString, msg), Q_ARG(int, ask_reconnect::bfAll));
 	WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 	ResetEvent(ITCObject::Instance().connectToServer);
 	if(!code)//если нажали выход из программы

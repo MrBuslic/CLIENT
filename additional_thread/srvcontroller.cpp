@@ -79,7 +79,7 @@ void ServerController::addSrv(int srv_num)
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
-	srv_data_map.insert(Servers(srv_num), new SrvData(ITCObject::Instance().readServerConnectParam(Servers(srv_num)) + con_str, getNewSrvObj(srv_num)));
+	srv_data_map.insert(Servers(srv_num), new SrvData(ITCObject::Instance().readServerConnectParam(Servers(srv_num)) + con_str, 0/*getNewSrvObj(srv_num)*/));
 }
 
 
@@ -459,7 +459,7 @@ bool ServerController::connect_to_servers()
 		if(srv_data_map.contains(SRV1))
 			srv = srv_data_map[SRV1]->getObj().get();	
 		////База Данных
-		if(!LOGSMODEL::Instance().isConsoleMode())
+		if(LOGSMODEL::Instance().isConsoleMode())
 				connect(srv, SIGNAL(emitAskReconnect(QString, int&)), &ITCObject::Instance(), SLOT(trap(QString, int&)), Qt::DirectConnection);
 
 		////МБК07

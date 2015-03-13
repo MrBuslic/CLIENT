@@ -81,9 +81,10 @@ public:
 	*	HK_CHECK - проверка всех процессов очереди(АР)
 	*	HK_PLAY_PAUSE - запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)
 	*	HK_CHANGE_LOG_TYPE - переключение между журналом и протоколом(где отображается окно с сообщениями)
+	*	HK_FIND - перемещает фокус на поле поиска директивы
 	*/
 	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, \
-				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE};
+				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE, HK_FIND};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 

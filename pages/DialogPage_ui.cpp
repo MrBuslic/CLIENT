@@ -122,8 +122,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 	chosen_table->setItemDelegateForColumn(1, new TimeEditDelegate(host_widget));
 	load_logs_dialog();
-
 	searchEdit->setListData(show_commands_list);
+
 	QObject::connect(searchEdit,   SIGNAL(finishSearch(QString)), host_widget, SLOT(finishSearh(QString)));
 	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)),    host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(modules_tree->selectionModel(),SIGNAL(currentChanged(QModelIndex,QModelIndex)),host_widget,SLOT(tree_item_clicked(QModelIndex)));
@@ -132,8 +132,8 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(chosen_table,SIGNAL(doubleClicked(QModelIndex)),host_widget,SLOT(table_item_doubleclicked(QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(changeData(QAbstractItemModel*,QModelIndex)),host_widget,SLOT(commandDataChange(QAbstractItemModel*,QModelIndex)));
 	QObject::connect(multidelegate,SIGNAL(needShowTable(com_param*,QVariant,QString)),host_widget,SLOT(showTable(com_param*,QVariant,QString)));
-	QObject::connect(param_table, SIGNAL(clicked(QModelIndex)), host_widget, SLOT(ChangeKeypad(QModelIndex)));
-	
+//	QObject::connect(param_table, SIGNAL(clicked(QModelIndex)), host_widget, SLOT(ChangeKeypad(QModelIndex)));
+	QObject::connect(param_table->selectionModel(), SIGNAL(currentChanged(QModelIndex const&,QModelIndex const&)), host_widget, SLOT(ChangeKeypad(QModelIndex)));
 }
 
 void DialogPage_ui::set_param_header()
@@ -680,6 +680,9 @@ void DialogPage_ui::searchListItemClicked(const QString &com_name)
 			QModelIndex listIndex = modules_list_model->findItems(com_name).at(0)->index();
 			modules_list_item_clicked(listIndex);
 			modules_list->setCurrentIndex(listIndex);
+			QString str = listIndex.data().toString();
+	
+			setFocusToParamTable();
 		}
 	}
 	CATCH_EXCEPTION("DialogPage_ui::searchListItemClicked()");
@@ -773,4 +776,22 @@ void DialogPage_ui::showLogs(bool show)
 {
 	Trace T(QString("DialogPage_ui::showLogs show " + show ? "true" : "false").toStdString());
 	log_w->updateTab(show);
+}
+
+void DialogPage_ui::setFocusToParamTable()
+{
+	
+	param_table->setFocus();
+	QModelIndex SelectIndex = param_table->model()->index(0, 1);
+	if (param_model->data(SelectIndex).toString() == "строка")
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	else
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	SelectIndex = param_table->model()->index(0, 2);
+	param_table->setCurrentIndex(SelectIndex);
+}
+
+QWidget* DialogPage_ui::getSearchWindow()
+{
+	return static_cast<QWidget*>(searchEdit);
 }

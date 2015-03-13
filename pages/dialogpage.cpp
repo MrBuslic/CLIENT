@@ -11,7 +11,6 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	installEventFilter(this);
 
 	ui.setUpDialog(options);
-
 	cg = new control_group(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
 
@@ -29,7 +28,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
-
+	
 	connect(exe_timer,				SIGNAL(timeout()),		this, SLOT(executionCommand()));
 	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
@@ -37,6 +36,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	connect(&ITCObject::Instance(), SIGNAL(needExecAloneCommand(QString)), this, SLOT(aloneCommandExec(QString)));
 
 	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
+	new QShortcut(QKeySequence(op->get(ClientOptions::HK_FIND).toString()), ui.getSearchWindow(), SLOT(SetFocusToSearch()));
 }
 void DialogPage::clearCommandHighlighting()
 {
@@ -82,6 +82,7 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 		Trace T(QString("DialogPage::modules_list_item_doubleclicked row %1").arg(index.row()).toStdString());
 		ui.modules_list_item_doubleclicked(index);
 		clearCommandHighlighting();
+		ui.setFocusToParamTable();
 	}
 	CATCH_EXCEPTION("DialogPage::modules_list_item_doubleclicked()");
 }
@@ -478,6 +479,7 @@ void DialogPage::return_btn_clicked()
 	}
 	CATCH_EXCEPTION("DialogPage::return_btn_clicked()");
 }
+
 void DialogPage::updateCommandDelayTime()
 {
 	try
@@ -542,6 +544,7 @@ void DialogPage::finishSearh(QString com_name)
 {
 	Trace T(QString("DialogPage::finishSearh com_name %1").arg(com_name).toStdString());
 	ui.searchListItemClicked(com_name);
+	
 }
 void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 {
