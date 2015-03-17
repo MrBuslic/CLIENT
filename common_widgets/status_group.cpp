@@ -55,7 +55,7 @@ void MyToastMsg::updateOpacity()
 	CATCH_EXCEPTION("MyToastMsg::startShow()");
 }
 
-Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent)
+Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>")
 {
 	setTitle("Статус");
 	setFixedHeight(280);
@@ -139,10 +139,13 @@ void Status_Group::updateIbepState(QString state_str)
 {
 	try
 	{
-		MKPASTATE::Instance().setIbepState(state_str);
-		LOGSMODEL::Instance().saveIbepState(state_str);
 		ibep_state_lab->setText(state_str);	
 		ibep_state_lab->adjustSize();
+		
+		state_str.remove(rx);//удаляем теги html
+		MKPASTATE::Instance().setIbepState(state_str);
+		LOGSMODEL::Instance().saveIbepState(state_str);
+	
 	}
 	CATCH_EXCEPTION("Status_Group::updateIbepState()");
 }

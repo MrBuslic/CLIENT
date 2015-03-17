@@ -156,6 +156,7 @@ public:
 	*/
 	void expandAll();
 private:
+	QRegExp rx;
 	QLabel* ibep_state_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
