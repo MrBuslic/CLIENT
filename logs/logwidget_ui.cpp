@@ -7,6 +7,7 @@
 #include "../delegates/html_delegate.h"
 #include "../additional_thread/itc_object.h"
 
+
 MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
 {
 	setWidget(input_widget);
@@ -252,7 +253,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		devices_dw = new MyDockWidget(device_tree);
 		devices_dw->setWindowTitle("Абоненты МЦА");
 
-		frame_te = new QTextEdit("ТЕСТ ТЕСТ ТЕСТ!");
+		frame_te = new QTextEdit();
 		frame_te->setFont(instruments::journalFont());
 
 		frame_dw = new MyDockWidget(frame_te);
@@ -1017,3 +1018,4 @@ void Log_Widget::excludeItem()
 	}
 	CATCH_EXCEPTION("Log_Widget::excludeItem()");
 }
+

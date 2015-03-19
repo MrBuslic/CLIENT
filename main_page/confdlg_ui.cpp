@@ -81,7 +81,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	Log_Widget* l_widget = new Log_Widget();
 	log_w->makeInteraction(l_widget);
 	log_w->setMinimumHeight(200);
-	l_widget->setFixedSize(300, 200);
+	l_widget->setFixedSize(300, 250);
 
 	
 
