@@ -18,6 +18,8 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showInputDialog(QString, QVariant *)), this, SLOT(showInputDialogSlot(QString, QVariant *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showDialog(QString, QVariantList, int, int, int *)), this, SLOT(showDialogSlot(QString, QVariantList, int, int, int *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(newPUPS(int)), this, SIGNAL(getCode732(int)));
+	
 
 
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( onBoardTimeState(bool)), this, SIGNAL( onBoardTimeState(bool)), Qt::DirectConnection);

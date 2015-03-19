@@ -688,6 +688,7 @@ signals:
 	void changeIbep(QString state_str);
 	void logsFromMonitor(QVariantList mko_list);	
 	void updateBVState(int _state);
+	void newPUPS(int pups);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
