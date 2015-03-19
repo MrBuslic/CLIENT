@@ -181,10 +181,13 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				}
 				case SRV2:
 				{
-					
+
 					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 				}
 				case SRV3:
+				{
+					connect(cur_srv, SIGNAL(toFrameLog(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
+				}
 				case SRV5:
 				{
 					if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
