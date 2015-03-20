@@ -390,6 +390,7 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	quint32 frame_log_msg_num;
 	int blocked_tab;
 	///Поле отображения списка сообщений журнала
 	LogView* log_lw;

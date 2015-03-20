@@ -207,7 +207,8 @@ void LogView::hideLogs(bool hide_logs)
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): 
-	QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0), blocked_tab(-1)
+	QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0), blocked_tab(-1),
+	frame_log_msg_num(0)
 {
 	try
 	{
@@ -593,7 +594,7 @@ void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
 
 void LogWindow::addFrameLog(QString msg)
 {
-	frame_te->append(msg);
+	frame_te->append(QString("%1: %2").arg(++frame_log_msg_num, 6, 10, QChar('0')).arg(msg));
 }
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
