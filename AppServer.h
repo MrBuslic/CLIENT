@@ -101,10 +101,10 @@ public slots:
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void mkoExchange_slot(QVariantList _data);
 	
-	int setAttenuationLimit(QString direction, double top, double bottom);
-	int setAttenuationSupression(QString direction, int supression);
-	int switchAntenna(QString direction, QString port);
-	QVariant checkAttenuationPower();
+	int setAttenuationLimit(int direction, double top, double bottom);
+	int setAttenuationSupression(int direction, int supression);
+	int switchAntenna(int direction, QString port);
+	int checkAttenuationPower(double &bkupiPower, double &riusPower);
 	
 
 signals:
