@@ -59,7 +59,8 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	
 	rightPanel = new QGroupBox;
 
-	verticalLayout = new QVBoxLayout(rightPanel);
+	QVBoxLayout* right_panel_lay = new QVBoxLayout(rightPanel);
+	verticalLayout = new QVBoxLayout;
 	s_gr = new Status_Group(host_widget);
 	s_gr->setDefaultModel(MKPASTATE::Instance().getMKPADevicesModel());
 	s_gr->setObjectName("StatusGrid");
@@ -76,8 +77,25 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	AddPage<EditorPage>	("Редактор",	":/images/editor.PNG",	op, EDITOR_PAGE);
 	AddPage<OptionsPage>("Настройки",	":/images/options.png", op, OPTIONS_PAGE);
 
+	LogWindow* log_w = new LogWindow(options, host_widget);
+	Log_Widget* l_widget = new Log_Widget();
+	log_w->makeInteraction(l_widget);
+	log_w->setMinimumHeight(200);
+	l_widget->setFixedSize(300, 250);
+
+	
+
+	right_panel_lay->addLayout(verticalLayout);
+	right_panel_lay->addSpacerItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
+	right_panel_lay->addWidget(l_widget);
+	
+	QMainWindow* centralWidget = new QMainWindow;
+	centralWidget->setCentralWidget(pagesWidget);
+
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(pagesWidget);
+
+	main->setCentralWidget(centralWidget);
+
 	pagesWidget->setMinimumWidth(450);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
@@ -85,9 +103,18 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	pages_dock->setTitleBarWidget(new QWidget());
 	pages_dock->titleBarWidget()->close();
 	pages_dock->setWidget(rightPanel);
-	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
 	pages_dock->setMinimumWidth(250);
 
+	QDockWidget* log_dock = new QDockWidget(centralWidget, Qt::Widget);
+	log_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
+	log_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+	log_dock->setTitleBarWidget(new QWidget());
+	log_dock->titleBarWidget()->close();
+	log_dock->setWidget(log_w);
+	log_dock->setMinimumHeight(200);
+
+	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
+	centralWidget->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
 	QHBoxLayout *horizontalLayout = new QHBoxLayout(host_widget);
 	QVBoxLayout* v_layout = new QVBoxLayout;
 	
@@ -112,6 +139,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
+	QObject::connect(host_widget,				SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
 	QObject::connect(contentsWidget,			SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),	host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
@@ -245,13 +273,6 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 	}
 	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
 	return OPTIONS_PAGE;
-}
-
-void confdlg_ui::changeLogsVisiable(pages page_ind, bool visiable)
-{
-	Trace T(QString("confdlg_ui::changeLogsVisiable page_ind %1 visiable %2").arg(page_ind).arg(visiable).toStdString());
-	if((page_ind == AUTO_PAGE) || (page_ind == DIALOG_PAGE) || (page_ind == EDITOR_PAGE))
-		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), "showLogs", Q_ARG(bool, visiable));
 }
 
 QWidget* confdlg_ui::getPageWidget(pages page_ind)

@@ -25,19 +25,16 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	
 	errorList = new QListView();
 	errorList->setFont(instruments::mainFont());
-	errorList->setMinimumHeight(100);
+	errorList->setFixedHeight(70);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
 
-	QGroupBox* gb = new QGroupBox();
+	/*QGroupBox* gb = new QGroupBox();
+	gb->setFixedHeight(75);
 	QVBoxLayout* gb_lay = new QVBoxLayout(gb);
 	gb_lay->setSpacing(0);
 	gb_lay->setMargin(0);
-	gb_lay->addWidget(errorList);
-
-	tbr = new QTabBar;
-	tbr->addTab("Список ошибок");
-	tbr->addTab("Окно сообщений");
+	gb_lay->addWidget(errorList);*/
 
 	tab_widget = new QTabWidget;
     tab_widget->setTabsClosable(true);
@@ -46,41 +43,12 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
 	v_lay->setMargin(0);
    	v_lay->addWidget(tab_widget);
-	v_lay->addWidget(tbr, 0, Qt::AlignLeft | Qt::AlignBottom);
 
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
 	
-	error_dock = new QDockWidget(main);
-	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
-	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	error_dock->setWidget(gb);
-	error_dock->setTitleBarWidget(new QWidget());
-	error_dock->titleBarWidget()->close();
-
-	QWidget* log_main_widg = new QWidget();
-	
-	log_w = new LogWindow(options);
-	log_w->setShortcutContext(Qt::WidgetShortcut);
-
-	Log_Widget* l_widget =  new Log_Widget();
-	log_w->makeInteraction(l_widget);
-
-	QHBoxLayout* h_layout = new QHBoxLayout(log_main_widg);
-	h_layout->addWidget(log_w);
-	h_layout->addWidget(l_widget, 0, Qt::AlignRight);
-
-	log_dock = new MyDockWidget(log_main_widg);
-	log_dock->setTitleBarWidget(new QWidget());
-	log_dock->titleBarWidget()->close();
-
-	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
-	main->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
-
-	log_dock->hide();
-
-
 	v_layout->addWidget(main);
+	v_layout->addWidget(errorList);
 
 	/*lexer_cpp = new QsciLexerCPP;
     lexer_cpp->setFoldComments(true);*/
@@ -99,7 +67,6 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     createStatusBar();
 	new QShortcut(QKeySequence("Ctrl+Tab"), host_widget, SLOT(changeTab()), 0, Qt::WidgetShortcut);
 
-	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w,  SLOT(updateHotKeys()));
 	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
@@ -124,7 +91,6 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
 
-	QObject::connect(tbr, SIGNAL(currentChanged(int)), host_widget, SLOT(changeLogTB(int)));
 	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
 }
 
@@ -875,33 +841,6 @@ void EditorPage_ui::changeTab()
 	{
 		int prev_ind = tab_widget->currentIndex();
 		tab_widget->setCurrentIndex((prev_ind == (tabs_count - 1)) ? 0 : prev_ind + 1);
-	}
-}
-
-void EditorPage_ui::showLogs(bool show)
-{
-	Trace T(QString("EditorPage_ui::showLogs show %1").arg(show).toStdString());
-	if(log_dock->isVisible())
-		log_w->updateTab(show);
-	else
-		log_w->updateTab(false);
-}
-
-void EditorPage_ui::logTabChanged(int index)
-{
-	Trace T(QString("EditorPage_ui::logTabChanged index %1").arg(index).toStdString());
-	if(index)
-	{
-		log_dock->show();
-		log_w->setFocus();
-		log_w->updateTab(true);
-		error_dock->hide();
-	}
-	else
-	{
-		log_w->updateTab(false);
-		log_dock->hide();
-		error_dock->show();
 	}
 }
 

@@ -213,16 +213,8 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	horizontalLayout_3->addWidget(chosen_table);
 	horizontalLayout_3->addWidget(exec_process_tree);
 
-	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
-
-	log_w = new LogWindow(options);
-	
-	horizontalLayout_4->addWidget(log_w);
-	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
-
 	pageLayout->addLayout(horizontalLayout);
 	pageLayout->addLayout(horizontalLayout_3);
-	pageLayout->addLayout(horizontalLayout_4);
 	
 	chosen_table->setItemDelegateForColumn(1,new TimeEditDelegate(host_widget));
 	in_dial = new InDialog();
@@ -231,7 +223,6 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	multipleChoceMsg->setFont(instruments::journalFont());
 	multipleChoceMsg->setModal(false);
 
-	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
 	QObject::connect(chosen_table,			SIGNAL(shiftRows(int,int)),				 host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(process_tree,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
@@ -358,7 +349,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent, const QMa
 			{
 				QStringList protocols = recent_files.value(tmp_item->text());
 				foreach(QString prot, protocols)
-					makeProtocol(tmp_item, prot);
+					makeProtocol(tmp_item, prot.left(prot.indexOf('/')));
 			}
 			processes.push_back(process);
 		}
@@ -839,12 +830,6 @@ void AutoPage_ui::closeUserDialogs()
 	CATCH_EXCEPTION("AutoPage_ui::closeUserDialogs()");
 }
 
-void AutoPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
-{
-	Trace T("AutoPage_ui::setConnectsToLogWindow");
-	log_w->makeInteraction(l_widget);
-}
-
 void AutoPage_ui::returnToPreviousEP()
 {
 	try
@@ -922,10 +907,4 @@ QStandardItem* AutoPage_ui::findInEPTree(const QString& text)
 	}
 	CATCH_EXCEPTION("AutoPage_ui::findInEPTree()");
 	return NULL;
-}
-
-void AutoPage_ui::showLogs(bool show)
-{
-	Trace T(QString("AutoPage_ui::showLogs(%1)").arg(show).toStdString());
-	log_w->updateTab(show);
 }

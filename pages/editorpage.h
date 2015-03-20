@@ -39,12 +39,6 @@ signals:
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
 	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
-	/**
 	*	\brief Переключение активного состояния страницы на панель интсрументов
 	*/
 	void focusToTB();
@@ -231,14 +225,6 @@ public slots:
     void tabChanged(int index)
 	{
 		ui.tabChanged(index);
-	}
-	/**
-	*	\brief Смена вкладки нижней панели отображения ошибок и сообщений
-	*	\param index - номер вкладки
-	*/
-	void changeLogTB(int index)
-	{
-		ui.logTabChanged(index);
 	}
 	void updateWordWrap(bool checked)
 	{

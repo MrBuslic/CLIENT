@@ -18,14 +18,6 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	Loki::Field<0>(w_list.back()) = cg;
 	Loki::Field<1>(w_list.back()) = 2;
 
-	w_list.push_back(WIDGETS_POS());
-
-	Log_Widget* l_widget =  new Log_Widget();
-	ui.setConnectsToLogWindow(l_widget);
-
-	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 3;
-	
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
 	
@@ -208,14 +200,11 @@ void DialogPage::exe_btn_clicked()
 			bool need_exec_queue = true;
 			if(checked_rows.count() && tmp_command)
 			{
-				QMessageBox msg(QMessageBox::Information, "Внимание", "Вы уверены, что хотите выполнить очередь директив?\n");
-				msg.setFont(instruments::mainFont());
-				msg.addButton(new QPushButton("Очередь"), QMessageBox::AcceptRole);
-				msg.addButton(new QPushButton("Директиву из таблицы"), QMessageBox::ActionRole);
-				msg.addButton(new QPushButton("Отмена"), QMessageBox::RejectRole);
-			
-				 int res = msg.exec();
-				 if(res ==  QMessageBox::ActionRole)
+				QStringList btn_list = QStringList() << "Директиву" << "Очередь" << "Отмена";
+				int res = instruments::simpleMsgWithButtons("Внимание", 
+					"Вы уверены, что хотите выполнить очередь директив?\n", 
+					btn_list);
+				 if(res ==  2)
 					 return;
 
 				 need_exec_queue = !res;
@@ -634,12 +623,6 @@ void DialogPage::blockExe(bool block)
 {
 	Trace T("DialogPage::blockExe");
 	cg->blockExeButtons(block);
-}
-
-void DialogPage::showLogs(bool show)
-{
-	Trace T("DialogPage::showLogs");
-	ui.showLogs(show);
 }
 
 void DialogPage::stop()

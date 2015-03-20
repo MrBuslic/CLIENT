@@ -390,6 +390,7 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	quint32 frame_log_msg_num;
 	int blocked_tab;
 	///Поле отображения списка сообщений журнала
 	LogView* log_lw;
@@ -401,10 +402,13 @@ private:
 	MyDockWidget* prot_dw;
 	///Открепляемый графический элемент-закладка с состояниями устройств БКУПИ
 	MyDockWidget* devices_dw;
+	///Открепляемый графический элемент-закладка с состояниями устройств БКУПИ
+	MyDockWidget* frame_dw;
 	///Дерево отображения состояний устройств БКУПИ
 	QTreeView* device_tree;
+	QTextEdit* frame_te;
 	///Список типов закладок
-	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS};
+	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS, FRAME_INF};
 	///Таблица связи названий закладок с их типом
 	QMap<tab_types, QString> tabs_names;
 	///Предыдущий индекс графического элемента с вкладками списков сообщений
@@ -424,6 +428,7 @@ private:
 	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
 	QTabBar *tabBar;
 public slots:
+	void addFrameLog(QString msg);
 	/**
 	*	\brief Выставляет параметр элемента дерева состояний устройств БКУПИ о необходимости отображения вложенных элементов
 	*	\param index - индекс в модели состояний устройств БКУПИ

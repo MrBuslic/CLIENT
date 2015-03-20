@@ -20,13 +20,6 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
-	w_list.push_back(WIDGETS_POS());
-
-	Log_Widget* l_widget =  new Log_Widget();
-	ui.setConnectsToLogWindow(l_widget);
-
-	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 3;
 
 	exe_timer = new QTimer(this);
 	connect(exe_timer,	SIGNAL(timeout()), this, SLOT(executionFile()));
@@ -41,7 +34,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
 
-	updateTree();
+	//updateTree();
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
@@ -551,7 +544,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 		processName.chop(3);
 		QString prot_res = isNormal ? "Успешно": "Ошибка";
-		QString tmp_str = QString("%1_%2").arg(proc_start_date_time).arg(prot_res);
+		QString tmp_str = QString("%1%2").arg(proc_start_date_time).arg(prot_res);
 		/////////////////////////////////////////////////////////////////////////////////////////////////
 
 		//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
@@ -735,7 +728,6 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
-			QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, true));
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::debugFile()");
@@ -776,12 +768,6 @@ void AutoPage::blockExe(bool blocked)
 {
 	Trace T(QString("AutoPage::blockExe blocked %1").arg(blocked).toStdString());
 	cga->blockExeButtons(blocked);
-}
-
-void AutoPage::showLogs(bool show)
-{
-	Trace T(QString("AutoPage::blockExe blocked %1").arg(show).toStdString());
-	ui.showLogs(show);
 }
 
 bool AutoPage::stopExec()

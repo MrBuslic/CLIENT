@@ -19,7 +19,6 @@ ConfigDialog::ConfigDialog(ClientOptions* options, QWidget* parent)
 	connect(&ITCObject::Instance(),	 SIGNAL(makeToastMsg(QString, QString)), this, SLOT(showToastMsg(QString, QString)));
 	
 	ITCObject::Instance().getModulesStatus();
-	ui.changeLogsVisiable(confdlg_ui::AUTO_PAGE, true);
 }
 
 void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previous)
@@ -48,11 +47,7 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 			disconnect(&login_dialog, SIGNAL(rememberPassword(bool)), this, SLOT(changeLoginFlag(bool)));
 		}
 		ui.SetPage(current);
-		if(current != previous)
-		{
-			ui.changeLogsVisiable(confdlg_ui::pages(prev_page), false);
-			ui.changeLogsVisiable(confdlg_ui::pages(cur_page), true);
-		}
+	
 		switch(cur_page)
 		{
 			

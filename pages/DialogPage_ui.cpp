@@ -108,11 +108,6 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 
 	QHBoxLayout* horizontalLayout_4 = new QHBoxLayout();
 
-	log_w = new LogWindow(options);
-
-	horizontalLayout_4->addWidget(log_w);
-	horizontalLayout_4->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
-
 	pageLayout->addWidget(main);
 	pageLayout->addLayout(h_layout);
 	pageLayout->addLayout(horizontalLayout_2);
@@ -766,32 +761,3 @@ QList<int> DialogPage_ui::getCheckedRows()
 	return QList<int>();
 }
 
-void DialogPage_ui::setConnectsToLogWindow(Log_Widget* l_widget)
-{
-	Trace T("DialogPage_ui::setConnectsToLogWindow");
-	log_w->makeInteraction(l_widget);
-}
-
-void DialogPage_ui::showLogs(bool show)
-{
-	Trace T(QString("DialogPage_ui::showLogs show " + show ? "true" : "false").toStdString());
-	log_w->updateTab(show);
-}
-
-void DialogPage_ui::setFocusToParamTable()
-{
-	
-	param_table->setFocus();
-	QModelIndex SelectIndex = param_table->model()->index(0, 1);
-	if (param_model->data(SelectIndex).toString() == "строка")
-		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
-	else
-		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
-	SelectIndex = param_table->model()->index(0, 2);
-	param_table->setCurrentIndex(SelectIndex);
-}
-
-QWidget* DialogPage_ui::getSearchWindow()
-{
-	return static_cast<QWidget*>(searchEdit);
-}

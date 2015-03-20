@@ -197,11 +197,6 @@ public:
 	*/
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
 	/**
-	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
-	 *	\param l_widget - интерфейс фильтров
-	 */
-	void setConnectsToLogWindow(Log_Widget* l_widget);
-	/**
 	*   \brief Вывод на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
 	*	\param value - предыдущее значение параметра
@@ -239,12 +234,6 @@ public:
 	*	\return Список выбранных директив
 	*/
 	QList<int> getCheckedRows();
-	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
 	QWidget* getSearchWindow();
 private:
 	///Настройки программы
@@ -275,8 +264,6 @@ private:
     QTableView *param_table;
 	///Таблица отображения выбранных директив
 	RowDDTableView *chosen_table;
-	///Окно упраления списком сообщений
-	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	///Меню поиска директив
