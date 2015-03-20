@@ -761,3 +761,20 @@ QList<int> DialogPage_ui::getCheckedRows()
 	return QList<int>();
 }
 
+void DialogPage_ui::setFocusToParamTable()
+{
+	
+	param_table->setFocus();
+	QModelIndex SelectIndex = param_table->model()->index(0, 1);
+	if (param_model->data(SelectIndex).toString() == "строка")
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	else
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	SelectIndex = param_table->model()->index(0, 2);
+	param_table->setCurrentIndex(SelectIndex);
+}
+
+QWidget* DialogPage_ui::getSearchWindow()
+{
+	return static_cast<QWidget*>(searchEdit);
+}
