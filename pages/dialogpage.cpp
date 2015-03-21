@@ -204,10 +204,12 @@ void DialogPage::exe_btn_clicked()
 				int res = instruments::simpleMsgWithButtons("Внимание", 
 					"Вы уверены, что хотите выполнить очередь директив?\n", 
 					btn_list);
-				 if(res ==  2)
-					 return;
-
-				 need_exec_queue = !res;
+				 if((res ==  2) || (res == -1))
+				 {
+					executed = false;
+					return;
+				 }
+				 need_exec_queue = res;
 			}
 			if(checked_rows.count() && need_exec_queue)
 			{

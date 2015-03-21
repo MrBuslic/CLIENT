@@ -572,8 +572,7 @@ int instruments::simpleMsgWithButtons(const QString& title, const QString& text,
 	foreach(QString btn_text, btns)
 		msg.addButton(new QPushButton(btn_text), QMessageBox::NoRole);
 
-	if(msg.exec() == QDialog::Rejected)
-		return -1;
+	msg.exec();
 
 	return btns.indexOf(msg.clickedButton()->text());
 }

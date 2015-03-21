@@ -87,7 +87,7 @@ int MsgCatcher::connect_mon()
 			int flags = err_str.isEmpty() ? ask_reconnect::bfAll : ask_reconnect::bfContinue | ask_reconnect::bfCancel;
 
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", 
-				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором \n%1").arg(err_str)), Q_ARG(int, flags));
+				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором%1").arg(err_str)), Q_ARG(int, flags));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 			ResetEvent(ITCObject::Instance().connectToServer);
 			//Продолжить работу без подключения к серверу

@@ -44,13 +44,13 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	loadDepModules();
 	checkStates();
 
-	if(!et_settings.contains(et_key_name) && 
+	/*if(!et_settings.contains(et_key_name) && 
 		instruments::showSimpleMsg("Отсутствие эталонов", QString("Отсутствует эталон для") +
 														  " списка устройств. Сохранить" +
 														  " текущий список как эталонный?")
 	  )
-		saveDevEtalons();
-	else
+		saveDevEtalons();*/
+	if(et_settings.contains(et_key_name))
 	{
 		QString res = "";
 		QVariantList all_modules_list = ITCObject::Instance().getModulesAsVariantList();
@@ -429,7 +429,7 @@ bool testOptionsDialog::compareDepWithEtalon(QString& result)
 			{
 				dev_keys_list.removeAll(dev_name);
 				if(et_dev_map.value(dev_name).toString() != in_itr.value())
-					result += (QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует") +
+					result += (QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует ") +
 								  "эталону %4")
 											  .arg(dev_name)
 											  .arg(et_dev_map.value(dev_name).toString())
@@ -451,7 +451,7 @@ void testOptionsDialog::saveDependanceEtalons()
 {
 	if(!et_settings.contains(et_dep_key_name) && 
 		!instruments::showSimpleMsg("Отсутствие эталона зависимостей", 
-			QString("Не найден эталон для зависимостей устройств.\nСохранить") 
+			QString("Не найден эталон для зависимостей устройств.\nСохранить ") 
 				+ "текущие зависимости как эталон?")
 	  )
 		return;
@@ -471,7 +471,7 @@ void testOptionsDialog::saveDependanceEtalons()
 	et_settings.sync();
 }
 
-void testOptionsDialog::checkDependences()
+void testOptionsDialog::checkDependences(bool show_msg_without_dep)
 {
 	QString res = "";
 	if(!compareDepWithEtalon(res))
@@ -492,4 +492,6 @@ void testOptionsDialog::checkDependences()
 		if(btn_clicked_ind == 2)
 			qApp->quit();
 	}
+	else if(show_msg_without_dep)
+		saveDependanceEtalons();
 }

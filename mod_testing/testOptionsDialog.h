@@ -194,7 +194,7 @@ private:
 	///Настройка графического интерфейса диалога
 	testOptionsDlg_ui<testOptionsDialog> ui;
 public slots:
-	void checkDependences();
+	void checkDependences(bool show_msg_without_dep = true);
 	void saveDevEtalons();
 	void saveDependanceEtalons();
 	/**

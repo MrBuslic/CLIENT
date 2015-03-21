@@ -18,7 +18,7 @@ void init_dialog::test_options_mkpa()
 {
 	Trace T("init_dialog::test_options_mkpa");
 	testDialog.SaveModules();
-	testDialog.checkDependences();
+	testDialog.checkDependences(false);
 	if(testDialog.exec() != Accepted)
 		testDialog.RestoreModules();
 }
