@@ -102,9 +102,9 @@ public slots:
 	void mkoExchange_slot(QVariantList _data);
 	
 	int setAttenuationLimit(int direction, double top, double bottom);
-	int setAttenuationSupression(int direction, int supression);
+	int setAttenuationSuppression(int direction, int supression);
 	int switchAntenna(int direction, QString port);
-	int checkAttenuationPower(double &bkupiPower, double &riusPower);
+	int requestAttenuationPower(double &bkupiPower, double &riusPower);
 	
 
 signals:
@@ -115,7 +115,7 @@ signals:
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString &res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
-	void getCode732(int code);
+	void code732(int code);
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;

@@ -18,7 +18,7 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showInputDialog(QString, QVariant *)), this, SLOT(showInputDialogSlot(QString, QVariant *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showDialog(QString, QVariantList, int, int, int *)), this, SLOT(showDialogSlot(QString, QVariantList, int, int, int *)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)));
-	QObject::connect(&ITCObject::Instance(), SIGNAL(newPUPS(int)), this, SIGNAL(getCode732(int)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(newPUPS(int)), this, SIGNAL(code732(int)));
 	
 
 
@@ -391,8 +391,9 @@ void ClientKika::onBoardTimeState_slot(int _state)
 void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 {
 	QString tmp;
-	tmp = "6";
+	//tmp = "6";
 	emit showInputDialog(context, tmp);
+	qDebug()<<"xxx="<<tmp;
 	*res = QVariant(tmp);
 }
 void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res)
@@ -435,36 +436,38 @@ int ClientKika::setAttenuationLimit(int direction, double top, double bottom)
 {
 	QVariantList params;
 	QString dir;
-	if ( direction == 0)
+	if ( direction == 1)
 		dir = "БКУПИ_РИУС";
-	if (direction == 1)
+	else
+	if (direction == 0)
 		dir = "РИУС_БКУПИ";
 	else
 		return 1;
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать диапазон аттенюации\" по запросу СПО КИ142");
 	
-		if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\", \"ЗНАЧ\");").arg(dir).arg(top).arg(bottom), params).toInt() != 0)
+		if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom), params).toInt() == 0)
 			return 0;
 	
 	
 	
 }
 
-int ClientKika::setAttenuationSupression(int direction, int supression)
+int ClientKika::setAttenuationSuppression(int direction, int supression)
 {
 	QVariantList params;
 	QString dir;
-	if ( direction == 0)
+	if ( direction == 1)
 		dir = "БКУПИ_РИУС";
-	if (direction == 1)
+	else
+	if (direction == 0)
 		dir = "РИУС_БКУПИ";
 	else
 		return 1;
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать ослабление аттенюатора\" по запросу СПО КИ142");
 	
-	if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\", \"ЗНАЧ\");").arg(dir).arg(supression), params).toInt() != 0)
+	if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
 		return 0;
 	
 	
@@ -474,9 +477,10 @@ int ClientKika::switchAntenna(int direction, QString port)
 {
 	QVariantList params;
 	QString dir;
-	if ( direction == 0)
+	if ( direction == 1)
 		dir = "БКУПИ_РИУС";
-	if (direction == 1)
+	else
+	if (direction == 0)
 		dir = "РИУС_БКУПИ";
 	else
 		return 1;
@@ -484,27 +488,25 @@ int ClientKika::switchAntenna(int direction, QString port)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать коммутацию\" по запросу СПО КИ142");
 	
 
-		if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД  (\"%1\", \"%2\", \"ЗНАЧ\");").arg(dir).arg(port), params).toInt() != 0)
+		if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД  (\"%1\", \"%2\");").arg(dir).arg(port), params).toInt() == 0)
 			return 0;
 
 	return 2;
 }
 
-int ClientKika::checkAttenuationPower(double &bkupiPower, double &riusPower)
+int ClientKika::requestAttenuationPower(double &bkupiPower, double &riusPower)
 {
 	
 	QVariantList params;
-	QVariantList checkresults;
-	double powerin;
-	double powerout;
+	QVariantList params2;
 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Измерить мощность аттенюатора\" по запросу СПО КИ142");
 	
-	if((ITCObject::Instance().execCommand(QString("ИЗМЕР_МОЩ_МВИ (\"%1\", \"%2\", \"ЗНАЧ\");").arg("БКУПИ_РИУС").arg(powerin), params).toInt() !=0)
-	&& (ITCObject::Instance().execCommand(QString("ИЗМЕР_МОЩ_МВИ (\"%1\", \"%2\", \"ЗНАЧ\");").arg("РИУС_БКУПИ").arg(powerout), params).toInt()!=0) )
-	 {
-		bkupiPower = powerin;
-		riusPower = powerout;
+	if((ITCObject::Instance().execCommand(QString("ИЗМЕР_МОЩ_МВИ (\"%1\", \"ЗНАЧ\");").arg("БКУПИ_РИУС"), params).toInt() ==0)
+	&& (ITCObject::Instance().execCommand(QString("ИЗМЕР_МОЩ_МВИ (\"%1\",\"ЗНАЧ\");").arg("РИУС_БКУПИ"), params2).toInt() ==0) )
+	{
+		bkupiPower = params.at(1).toDouble();
+		riusPower = params2.at(1).toDouble();
 		return 0;
 	 }
 	else
