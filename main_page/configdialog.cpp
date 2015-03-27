@@ -29,7 +29,7 @@ void ConfigDialog::changePage(QListWidgetItem *current, QListWidgetItem *previou
 		if (!current)
 			current = previous;
 
-		Trace T(QString("ConfigDialog::changePage current %1 previous %2").arg(current ? current->text() : "").arg(previous ? previous->text() : "").toStdString());
+		//Trace T(QString("ConfigDialog::changePage current %1 previous %2").arg(current ? current->text() : "").arg(previous ? previous->text() : "").toStdString());
 		int prev_page = (previous) ? previous->data(Qt::UserRole).toInt() : confdlg_ui::AUTO_PAGE;
 		int cur_page = current->data(Qt::UserRole).toInt();
 		if(cur_page == confdlg_ui::ARCHIVE_PAGE)
@@ -65,7 +65,7 @@ void ConfigDialog::changeMode(int exe_mode)
 {
 	try
 	{
-		Trace T(QString("ConfigDialog::changeMode exe_mode %1").arg(exe_mode).toStdString());
+		//Trace T(QString("ConfigDialog::changeMode exe_mode %1").arg(exe_mode).toStdString());
 		ITCObject::Instance().setCurrentThreadMode(static_cast<ExecParams::threadMode>(exe_mode));
 		switch(exe_mode)
 		{
@@ -89,13 +89,13 @@ void ConfigDialog::changeMode(int exe_mode)
 
 void ConfigDialog::toPage(int page_ind)
 {
-	Trace T(QString("ConfigDialog::toPage page_ind %1").arg(page_ind).toStdString());
+	//Trace T(QString("ConfigDialog::toPage page_ind %1").arg(page_ind).toStdString());
 	ui.goToPage(static_cast<confdlg_ui::pages>(page_ind));
 }
 
 void ConfigDialog::returnSrvSettings()
 {
-	Trace T("ConfigDialog::returnSrvSettings");
+	//Trace T("ConfigDialog::returnSrvSettings");
 	block_testing = false;
 	initTest();
 	block_testing = true;
@@ -108,7 +108,7 @@ void ConfigDialog::initTest()
 		QWidget widg;
 		instruments::showWaitMsg(&widg, "Запрос списка устройств...");
 		QCoreApplication::processEvents();
-		Trace T("ConfigDialog::initTest");
+		//Trace T("ConfigDialog::initTest");
 		if(block_testing)
 		{
 			QMessageBox::critical(0, "Ошибка тестирования устройтсв", "Тестирование устройств во время исполнения запрещено");
@@ -135,7 +135,7 @@ void ConfigDialog::reconfigTest()
 {
 	try
 	{
-		Trace T("ConfigDialog::reconfigTest");
+		//Trace T("ConfigDialog::reconfigTest");
 		if(block_testing)
 		{
 			QMessageBox::critical(0, "Ошибка реконфигурации устройтсв", "Реконфигурация устройств во время исполнения заперещена");
@@ -165,7 +165,7 @@ void ConfigDialog::emergency_btn_pressed()
 {
 	try
 	{
-		Trace T("ConfigDialog::emergency_btn_pressed");
+		//Trace T("ConfigDialog::emergency_btn_pressed");
 		QPushButton* em_btn = ui.getEmergencyButton();
 		em_btn->setIcon(QIcon(":images/emergency_push.png"));
 		QApplication::processEvents();
@@ -203,7 +203,7 @@ void ConfigDialog::emergency_btn_pressed()
 
 void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
-	Trace T("ConfigDialog::closeEvent");
+	//Trace T("ConfigDialog::closeEvent");
 	bool flag;
 	emit closeEditorFiles(flag);
 	(flag) ? ev->accept() : ev->ignore();
@@ -213,7 +213,7 @@ void ConfigDialog::showToastMsg(QString device, QString state)
 {
 	try
 	{
-		Trace T(QString("ConfigDialog::showToastMsg device %1 state %2").arg(device).arg(state).toStdString());
+		//Trace T(QString("ConfigDialog::showToastMsg device %1 state %2").arg(device).arg(state).toStdString());
 		MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
 		mtm->startShow(device, state);
 	}
@@ -222,19 +222,19 @@ void ConfigDialog::showToastMsg(QString device, QString state)
 
 void ConfigDialog::changeToastMsgParent(QWidget* _parent)
 {
-	Trace T("ConfigDialog::changeToastMsgParent");
+	//Trace T("ConfigDialog::changeToastMsgParent");
 	parentForToastMsg = (_parent == NULL) ? this : _parent;
 }
 
 void ConfigDialog::changeLoginFlag(bool login_flag)
 {
-	Trace T(QString("ConfigDialog::changeLoginFlag login_flag %1").arg(login_flag).toStdString());
+	//Trace T(QString("ConfigDialog::changeLoginFlag login_flag %1").arg(login_flag).toStdString());
 	askLogin = login_flag;
 }
 
 void ConfigDialog::blockPages(bool blocked)
 {
-	Trace T(QString("ConfigDialog::blockPages blocked %1").arg(blocked).toStdString());
+	//Trace T(QString("ConfigDialog::blockPages blocked %1").arg(blocked).toStdString());
 	std::bitset<3> block_flags = 0;
 	block_testing = blocked;
 	if(blocked)

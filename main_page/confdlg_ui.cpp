@@ -9,7 +9,7 @@
 
 void MyListWidget::mousePressEvent(QMouseEvent* ev)
 {
-	Trace T("MyListWidget::mousePressEvent");
+	//Trace T("MyListWidget::mousePressEvent");
 	QListWidgetItem* cur_item = itemAt(ev->pos());
 	if(cur_item && (cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE))
 		return setCurrentItem(cur_item);
@@ -19,7 +19,7 @@ void MyListWidget::mousePressEvent(QMouseEvent* ev)
 
 void MyListWidget::keyPressEvent(QKeyEvent* ev)
 {
-	Trace T("MyListWidget::keyPressEvent");
+	//Trace T("MyListWidget::keyPressEvent");
 	int key = ev->key();
 	if((key == Qt::Key_Down) ||(key == Qt::Key_Up))
 	{
@@ -156,7 +156,7 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 {
 	try
 	{	
-		Trace T(QString("confdlg_ui::SetPage current %1").arg(current->text()).toStdString());
+		//Trace T(QString("confdlg_ui::SetPage current %1").arg(current->text()).toStdString());
 		int row = contentsWidget->row(current);
 		current->setSelected(true);
 		contentsWidget->setCurrentRow(row);
@@ -174,7 +174,7 @@ QWidget* confdlg_ui::getSGTestButton()
 {
 	try
 	{
-		Trace T("confdlg_ui::getSGTestButton");
+		//Trace T("confdlg_ui::getSGTestButton");
 		return static_cast<QWidget*>(s_gr->getTestButton());
 	}
 	CATCH_EXCEPTION("confdlg_ui::getSGTestButton()");
@@ -190,7 +190,7 @@ int confdlg_ui::getPageIndex(pages page_type)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::getPageIndex page_type %1").arg(page_type).toStdString());
+		//Trace T(QString("confdlg_ui::getPageIndex page_type %1").arg(page_type).toStdString());
 		for(int i = 0, end = contentsWidget->count(); i < end; ++i)
 			if(contentsWidget->item(i)->data(Qt::UserRole).toInt() == page_type)
 				return i;
@@ -204,7 +204,7 @@ void confdlg_ui::goToPage(pages page_ind)
 {	
 	try
 	{
-		Trace T(QString("confdlg_ui::getPageIndex page_ind %1").arg(page_ind).toStdString());
+		//Trace T(QString("confdlg_ui::getPageIndex page_ind %1").arg(page_ind).toStdString());
 		contentsWidget->setCurrentRow(getPageIndex(page_ind));
 	}
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
@@ -214,7 +214,7 @@ void confdlg_ui::setFocusToStackWidget()
 {
 	try
 	{
-		Trace T("confdlg_ui::setFocusToStackWidget");
+		//Trace T("confdlg_ui::setFocusToStackWidget");
 		contentsWidget->setFocus();
 	}
 	CATCH_EXCEPTION("confdlg_ui::setFocusToStackWidget()");
@@ -224,7 +224,7 @@ void confdlg_ui::InsertPanelWidget(QWidget* widget, int index)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::InsertPanelWidget index %1").arg(index).toStdString());
+		//Trace T(QString("confdlg_ui::InsertPanelWidget index %1").arg(index).toStdString());
 		widget->show();
 		verticalLayout->insertWidget(index, widget);
 	}
@@ -235,7 +235,7 @@ void confdlg_ui::RemovePanelWidget(int index)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::RemovePanelWidget index %1").arg(index).toStdString());
+		//Trace T(QString("confdlg_ui::RemovePanelWidget index %1").arg(index).toStdString());
 		QLayoutItem* item =  verticalLayout->takeAt(index);
 		if(item)
 			item->widget()->hide();
@@ -247,7 +247,7 @@ QWidget* confdlg_ui::GetControlPanelWidget(const QString& widget) const
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::GetControlPanelWidget widget %1").arg(widget).toStdString());
+		//Trace T(QString("confdlg_ui::GetControlPanelWidget widget %1").arg(widget).toStdString());
 		if(!verticalLayout)
 			return NULL;
 
@@ -268,7 +268,7 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 {
 	try
 	{
-		Trace T("confdlg_ui::getCurrentPage");
+		//Trace T("confdlg_ui::getCurrentPage");
 		return static_cast<pages>(contentsWidget->currentItem()->data(Qt::UserRole).toInt());
 	}
 	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
@@ -277,6 +277,6 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 
 QWidget* confdlg_ui::getPageWidget(pages page_ind)
 {
-	Trace T(QString("confdlg_ui::getPageWidget page_ind %1").arg(page_ind).toStdString());
+	//Trace T(QString("confdlg_ui::getPageWidget page_ind %1").arg(page_ind).toStdString());
 	return pagesWidget->widget(getPageIndex(page_ind));
 }

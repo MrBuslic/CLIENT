@@ -93,8 +93,6 @@ QAxObject* ServerController::getServerContainsDirective(const QString& header, c
 {
 	try
 	{
-		Trace T(QString("ServerController::getServerContainsDirective header %1 name %2 is_property %3")
-			.arg(header).arg(name).arg(is_property).toStdString());
 		int srv_contains_dir = 0;
 		for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
 			if((*itr)->containsDirective(header, is_property))
@@ -152,7 +150,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 {
 	try
 	{
-		Trace T(QString("ServerController::connect_srv srv_num %1")	.arg(srv_num).toStdString());
+		//Trace T(QString("ServerController::connect_srv srv_num %1")	.arg(srv_num).toStdString());
 		if(!srv_data_map.contains(srv_num))
 			return false;
 
@@ -238,7 +236,7 @@ void ServerController::connectSrvToAnother(Servers srv_num, QAxObject* srv)
 
 bool ServerController::IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new)
 {
-	Trace T(QString("ServerController::IsSrvAlive srv_num %1 con_str %2").arg(srv_num).arg(con_str).toStdString());
+	//Trace T(QString("ServerController::IsSrvAlive srv_num %1 con_str %2").arg(srv_num).arg(con_str).toStdString());
 	
 
 	bool is_alive = false;
@@ -292,7 +290,7 @@ void ServerController::signals_srv(QAxObject* srvObj)
 {
 	try
 	{
-		Trace T("ServerController::signals_srv");
+		//Trace T("ServerController::signals_srv");
 		connect(srvObj, SIGNAL(emitAskReconnect(QString, int&)), slot_obj.get(), SLOT(askReconnect(QString, int&)), Qt::DirectConnection);
 		connect(srvObj, SIGNAL(QueryOption(QString, int&)),				  slot_obj.get(), SLOT(queryOption(QString, int&)), Qt::DirectConnection);
 		if(receive_npk)
@@ -309,7 +307,7 @@ QAxObject* ServerController::reset_srv(Servers srv_num)
 		if(!srv_data_map.contains(srv_num))
 			return 0;
 
-		Trace T(QString("ServerController::reset_srv srv_num %1").arg(srv_num).toStdString());
+		//Trace T(QString("ServerController::reset_srv srv_num %1").arg(srv_num).toStdString());
 		QAxObject* ret_srv = getNewSrvObj(srv_num);
 		SrvData* tmp = srv_data_map[srv_num];
 		//std::shared_ptr<QAxObject> obj = tmp->getObj();
@@ -324,7 +322,7 @@ void ServerController::mergeModulesList(QVariantList& first_list, QVariantList s
 {
 	try
 	{
-		Trace T("ServerController::mergeModulesList");
+		//Trace T("ServerController::mergeModulesList");
 		for (int i = 0, end = second_list.count(); i < end; ++i)
 		{
 			QVariantList& second_m_list = second_list.at(i).toList();
@@ -357,12 +355,12 @@ void ServerController::RemoteCallsrv(QString name, QVariantList& args, int& res)
 {
 	try
 	{
-		Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
+		//Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
 		//mon->timeStamp(time);
 		QString time = ITCObject::Instance().getServerTime();
 		
 		QString show_values = instruments::variantListToString(args);
-		T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
+		//T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
 		
 		auto tmp_arr = XMLReader::Instance().getCommands();
 		
@@ -419,7 +417,7 @@ bool ServerController::connect_to_servers()
 			}
 		} con_to_srv;
 
-		Trace T("ServerController::connect_to_servers");
+		//Trace T("ServerController::connect_to_servers");
 		ask_code=-1;
 
 		if(add_srvs.contains(MON))
@@ -513,7 +511,7 @@ void ServerController::test_modules()
 {		
 	try
 	{
-		Trace T("ServerController::test_modules");
+		//Trace T("ServerController::test_modules");
 		testSrvModules(SRV1);
 		testSrvModules(SRV2);
 		testSrvModules(SRV3);
@@ -527,10 +525,10 @@ void ServerController::testSrvModules(Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("try test srv modules srv %1").arg(srv_num + 1).toStdString());
+		//Trace T(QString("try test srv modules srv %1").arg(srv_num + 1).toStdString());
 		if(srv_data_map.contains(srv_num))
 		{
-			T << "test_modules" << std::endl;
+			//T << "test_modules" << std::endl;
 			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
 			if(!srv->isNull())
 				srv->dynamicCall("TestModules(QVariantList)", QVariantList() << QVariant(ITCObject::Instance().getOptModules()));
@@ -543,7 +541,7 @@ void ServerController::set_dep_modules()
 {
 	try
 	{
-		Trace T("set_dep_modules");
+		//Trace T("set_dep_modules");
 		setDepModulesToSrv(SRV1);
 		setDepModulesToSrv(SRV2);
 	}
@@ -555,10 +553,10 @@ void ServerController::setDepModulesToSrv(Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("try set_dep_modules srv %1").arg(srv_num + 1).toStdString());
+		//Trace T(QString("try set_dep_modules srv %1").arg(srv_num + 1).toStdString());
 		if(srv_data_map.contains(srv_num))
 		{
-			T << "set dep modules" << std::endl;
+			//T << "set dep modules" << std::endl;
 			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
 			if(!srv->isNull())
 				srv->dynamicCall("SetDepModules(QVariantList)", QVariantList() << QVariant(ITCObject::Instance().getDepModules()));
@@ -571,7 +569,7 @@ void ServerController::reconfig_modules()
 {
 	try
 	{	
-		Trace T("ServerController::reconfig_modules");
+		//Trace T("ServerController::reconfig_modules");
 		reconfigModulesToSrv(SRV1);
 		reconfigModulesToSrv(SRV2);
 		reconfigModulesToSrv(SRV3);
@@ -585,10 +583,10 @@ void ServerController::reconfigModulesToSrv(Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("try reconfig_modules srv %1").arg(srv_num + 1).toStdString());
+		//Trace T(QString("try reconfig_modules srv %1").arg(srv_num + 1).toStdString());
 		if(srv_data_map.contains(srv_num))
 		{
-			T << "reconfig modules" << std::endl;
+			//T << "reconfig modules" << std::endl;
 			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
 			if(!srv->isNull())
 				srv->dynamicCall("ReconfigModules(QVariantList)", QVariantList() << QVariant(ITCObject::Instance().getReconfigModules()));
@@ -602,7 +600,7 @@ void ServerController::query_modules_status()
 {
 	try
 	{	
-		Trace T("ServerController::query_modules_status");
+		//Trace T("ServerController::query_modules_status");
 		queryModulesStatusFromSrv(SRV1);
 		queryModulesStatusFromSrv(SRV2);
 		queryModulesStatusFromSrv(SRV3);
@@ -615,10 +613,10 @@ void ServerController::queryModulesStatusFromSrv(Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("try get modules status srv %1").arg(srv_num + 1).toStdString());
+		//Trace T(QString("try get modules status srv %1").arg(srv_num + 1).toStdString());
 		if(srv_data_map.contains(srv_num))
 		{
-			T << "getmStatus" << std::endl;
+			//T << "getmStatus" << std::endl;
 			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
 			if(!srv->isNull())
 				srv->dynamicCall("getStatus()", QVariantList());
@@ -631,7 +629,7 @@ void ServerController::update_modules_list()
 {
 	try
 	{
-		Trace T("ServerController::update_modules_list");
+		//Trace T("ServerController::update_modules_list");
 		QVariantList first_list = getSrvModules(SRV1);
 		QVariantList second_list = getSrvModules(SRV2);
 		QVariantList third_list = getSrvModules(SRV3);
@@ -649,10 +647,10 @@ QVariantList ServerController::getSrvModules(Servers srv_num)
 {
 	try
 	{
-		Trace T(QString("try get server modules srv %1").arg(srv_num + 1).toStdString());
+		//Trace T(QString("try get server modules srv %1").arg(srv_num + 1).toStdString());
 		if(srv_data_map.contains(srv_num))
 		{
-			T << "get server modules" << std::endl;
+			//T << "get server modules" << std::endl;
 			QAxObject* srv = srv_data_map[srv_num]->getObj().get();
 			if(!srv->isNull())
 				return srv->dynamicCall("Modules()", QVariantList()).toList();
@@ -672,7 +670,7 @@ QAxObject* ServerController::getSrvByNum(Servers srv_num)
 
 void ServerController::disconnectNPK()
 {
-	Trace T("ServerController::disconnectNPK");
+	//Trace T("ServerController::disconnectNPK");
 	disconnect(this, SIGNAL(NPKError(int, QString)));
 	receive_npk = false;
 }
@@ -681,7 +679,7 @@ void ServerController::connectNPK()
 {
 	disconnectNPK();
 
-	Trace T("ServerController::connectNPK");
+	//Trace T("ServerController::connectNPK");
 	for(auto itr(srv_data_map.begin()), end(srv_data_map.end()); itr != end; ++itr)
 		connect(itr.value()->getObj().get(), SIGNAL(NPKError(int, QString)), this, SIGNAL(NPKError(int, QString)), Qt::DirectConnection);
 	receive_npk = true;

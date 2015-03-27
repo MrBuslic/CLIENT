@@ -373,7 +373,7 @@ void Logs_Model::saveDataToFile()
 {
 	try
 	{
-		//Trace T("Logs_Model::saveDataToFile");
+		////Trace T("Logs_Model::saveDataToFile");
 		journalModel->save();
 		protocolsModel->save();
 		ibep_file.flush();
@@ -391,7 +391,7 @@ void Logs_Model::setConsoleMode(bool enable)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::setConsoleMode enable %1").arg(enable).toStdString());
+		////Trace T(QString("Logs_Model::setConsoleMode enable %1").arg(enable).toStdString());
 		consoleMode = enable;
 		if(enable)
 		{
@@ -411,7 +411,7 @@ void Logs_Model::strToTestFile(QString str)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::strToTestFile str %1").arg(str).toStdString());
+		////Trace T(QString("Logs_Model::strToTestFile str %1").arg(str).toStdString());
 		if(consoleMode)
 			test_file.write(QString(str + "\n").toUtf8());
 	}
@@ -486,7 +486,7 @@ void Logs_Model::addProtocol(QString value)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::addProtocol value %1").arg(value).toStdString());
+		////Trace T(QString("Logs_Model::addProtocol value %1").arg(value).toStdString());
 		QString padding_str = QString().fill(' ', padding);
 		if(value.count("\n") > max_prot_rows)
 		{
@@ -523,7 +523,7 @@ void Logs_Model::makeDefaultFilterSettings(QSettings* settings)
 {
 	try
 	{
-		//Trace T("Logs_Model::makeDefaultFilterSettings");
+		////Trace T("Logs_Model::makeDefaultFilterSettings");
 		QVariantList status_list;
 		status_list.push_back(true);
 		settings->setValue("СЧБИ", status_list);
@@ -565,7 +565,7 @@ QVariantList Logs_Model::getFilterValue(QString name)
 			for(QString::iterator itr(str_state.begin()), end(str_state.end()); itr != end; ++itr)
 				ret_list.push_back(itr->digitValue());
 		}
-		//Trace T(QString("Logs_Model::getFilterValue name %1").arg(name).toStdString());
+		////Trace T(QString("Logs_Model::getFilterValue name %1").arg(name).toStdString());
 		return  ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::getChosenFiltersNames()");
@@ -580,7 +580,7 @@ void Logs_Model::addChosenFilter(QString name)
 			return;
 
 		QString db_table = db_th.db.getTableName(ClientDB::OP_CH_FILTERS);
-		//Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
+		////Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
 		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
 
 		if(squery.next())
@@ -596,7 +596,7 @@ void Logs_Model::removeChosenFilter(QString name)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
+		////Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
 		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'")
 			.arg(db_th.db.getTableName(ClientDB::OP_CH_FILTERS)).arg(name));
 		emit filterChosenChanged(name, Qt::Unchecked);
@@ -608,7 +608,7 @@ void Logs_Model::setFilterValueToSettings(QString full_name, QVariant value)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::setFilterValueToSettings cut_name %1 full_name %2 value %3").arg(cut_name).arg(full_name).arg(instruments::QVariantToString(value, false)).toStdString());
+		////Trace T(QString("Logs_Model::setFilterValueToSettings cut_name %1 full_name %2 value %3").arg(cut_name).arg(full_name).arg(instruments::QVariantToString(value, false)).toStdString());
 		if(full_name.isEmpty())
 			return;
 
@@ -627,7 +627,7 @@ void Logs_Model::removeFilterFromSettings(QString key)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
+		////Trace T(QString("Logs_Model::removeFilterFromSettings cut_name %1 key %2").arg(cut_name).arg(key).toStdString());
 		QStringList tmp_list = getFiltersNames(ClientDB::OP_CH_FILTERS);
 		if(tmp_list.contains(key))
 			removeChosenFilter(key);
@@ -642,7 +642,7 @@ void Logs_Model::setPause(bool pause)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::setPause pause %1").arg(pause).toStdString());
+		////Trace T(QString("Logs_Model::setPause pause %1").arg(pause).toStdString());
 		journalModel->setPause(pause);
 		protocolsModel->setPause(pause);
 	}
@@ -658,7 +658,7 @@ void Logs_Model::statusChangeToFile(const QString& time)
 {
 	try
 	{
-		//Trace T(QString("Logs_Model::statusChangeToFile time %1").arg(time).toStdString());
+		////Trace T(QString("Logs_Model::statusChangeToFile time %1").arg(time).toStdString());
 		status_file.write(QString("\n%1_%2 %3 %4")
 			.arg(QDate::currentDate().toString("yyyy.MM.dd"))
 			.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
@@ -699,7 +699,7 @@ void Logs_Model::setOptions(ClientOptions* options)
 {
 	try
 	{
-		//Trace T("Logs_Model::setOptions");
+		////Trace T("Logs_Model::setOptions");
 		op = options;
 
 		makeOutPutFiles();

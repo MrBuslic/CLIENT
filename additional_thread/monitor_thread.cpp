@@ -59,7 +59,7 @@ int MsgCatcher::connect_mon()
 	try
 	{
 		con_res = CON_FAIL;
-		Trace T("ServerController::connect_mon");
+		//Trace T("ServerController::connect_mon");
 		QString con_str = QString("%1%2").arg(ITCObject::Instance().readMonitorConnectParam())
 										 .arg("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
 		

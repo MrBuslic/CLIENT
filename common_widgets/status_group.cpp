@@ -27,7 +27,7 @@ void MyToastMsg::startShow(QString device, QString state)
 {
 	try
 	{
-		Trace T(QString("MyToastMsg::startShow %1 %2").arg(device).arg(state).toStdString());
+		//Trace T(QString("MyToastMsg::startShow %1 %2").arg(device).arg(state).toStdString());
 		opacity = 1.0;
 		label->setText("Устройство: "+device+"\nCостояние: "+state);
 
@@ -42,7 +42,7 @@ void MyToastMsg::updateOpacity()
 {
 	try
 	{
-		Trace T("MyToastMsg::updateOpacity");
+		//Trace T("MyToastMsg::updateOpacity");
 		opacity -= float(0.025);
 		if(opacity <= 0)
 		{
@@ -90,7 +90,7 @@ void Status_Group::setDefaultModel(QAbstractItemModel* model)
 {
 	try
 	{
-		Trace T("Status_Group::setDefaultModel");
+		//Trace T("Status_Group::setDefaultModel");
 		tree->setModel(model);
 		tree->expandAll();
 		tree->resizeColumnToContents(1);
@@ -101,7 +101,7 @@ void Status_Group::expandAll()
 {
 	try
 	{
-		Trace T("Status_Group::expandAll");
+		//Trace T("Status_Group::expandAll");
 		tree->expandAll();
 	}
 	CATCH_EXCEPTION("Status_Group::expandAll()");
@@ -111,7 +111,7 @@ void Status_Group::updateTreeColumnSize()
 {
 	try
 	{
-		Trace T("Status_Group::updateTreeColumnSize");
+		//Trace T("Status_Group::updateTreeColumnSize");
 		tree->expandAll();
 		tree->resizeColumnToContents(1);
 	}
@@ -128,7 +128,7 @@ void Status_Group::updateKP100State(double u)
 
 		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((u <= 25) || (u > 30)) ? err_color : normal_color).arg(u, 0, 'g', 5);
 		
-		Trace T("Status_Group::updateKP100State ibep_state");
+		//Trace T("Status_Group::updateKP100State ibep_state");
 		ibep_state_lab->setText(ibep_state);	
 		ibep_state_lab->adjustSize();
 	}

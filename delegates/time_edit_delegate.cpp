@@ -27,7 +27,7 @@ void TimeEditDelegate::setEditorData(QWidget *editor,
 {
 	try
 	{
-		Trace T(QString("TimeEditDelegate::setEditorData index %1").arg(index.row()).toStdString());
+		//Trace T(QString("TimeEditDelegate::setEditorData index %1").arg(index.row()).toStdString());
 		QString value = index.model()->data(index, Qt::EditRole).toString();
 
 		QTimeEdit *timeEdit = static_cast<QTimeEdit*>(editor);
@@ -41,7 +41,7 @@ void TimeEditDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
 {
 	try
 	{
-		Trace T(QString("TimeEditDelegate::setModelData index %1").arg(index.row()).toStdString());
+		//Trace T(QString("TimeEditDelegate::setModelData index %1").arg(index.row()).toStdString());
 		QTimeEdit *timeEdit = static_cast<QTimeEdit*>(editor);
 		timeEdit->interpretText();
 		timeEdit->time();

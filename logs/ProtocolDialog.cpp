@@ -34,7 +34,7 @@ void CompareDialog::setDataList(QStringList protList)
 {	
 	try
 	{
-		Trace T(QString("CompareDialog::setDataList protList %1").arg(protList.join(", ")).toStdString());
+		//Trace T(QString("CompareDialog::setDataList protList %1").arg(protList.join(", ")).toStdString());
 		QString tmp_str =f_info.fileName;
 		protList.removeOne(tmp_str.remove(QRegExp(QString("(^.*%1_|\\.log)").arg(common_name))));
 
@@ -52,7 +52,7 @@ void CompareDialog::startCompare()
 {
 	try
 	{
-		Trace T("CompareDialog::startCompare");
+		//Trace T("CompareDialog::startCompare");
 		QString text = view->currentIndex().data().toString();
 		if(text.isEmpty())
 			QMessageBox::critical(0, "Ошибка", "Файл не выбран");
@@ -72,7 +72,7 @@ DBFileInfo CompareDialog::makeFilePaths(QString f_name)
 {
 	try
 	{
-		Trace T(QString("CompareDialog::makeFilePaths f_name %1").arg(f_name).toStdString());
+		//Trace T(QString("CompareDialog::makeFilePaths f_name %1").arg(f_name).toStdString());
 		QString app_dir = QCoreApplication::applicationDirPath(); 
 
 		DBFileInfo fileInfo = LOGSMODEL::Instance().getFileInfo(f_name);
@@ -153,9 +153,6 @@ ProtocolDialog::ProtocolDialog(QString fileName, QStringList prot_list, const Cl
 
 QString ProtocolDialog::findDT(const QString& start, const QString& end, const QString& str, int& pos, QStringList& data)
 {
-
-	Trace T(QString("ProtocolDialog::findDT start %1 end %2 str %3 pos %4 data %5")
-		.arg(start).arg(end).arg(str).arg(pos).arg(data.join(", ")).toStdString());
 	class 
 	{
 		public:
@@ -222,8 +219,6 @@ QMap<QString,QStringList> ProtocolDialog::makeTimeMap(QString fileName, QString 
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::makeTimeMap fileName %1 start_dt %2 end_dt %3")
-			.arg(fileName).arg(start_dt).arg(end_dt).toStdString());
 		class 
 		{
 			public:
@@ -332,7 +327,7 @@ QList<QStandardItem*> ProtocolDialog::makeItemWithDT(QTextStream& in, QString st
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::makeItemWithDT start_dt %1 end_dt %2").arg(start_dt).arg(end_dt).toStdString());
+		//Trace T(QString("ProtocolDialog::makeItemWithDT start_dt %1 end_dt %2").arg(start_dt).arg(end_dt).toStdString());
 		QList<QStandardItem*> ret_list;
 		QString str = "";
 		int pos = -1;
@@ -378,8 +373,6 @@ QList<QStandardItem*> ProtocolDialog::loadProtocolData(QString fileName, QString
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::loadProtocolData fileName %1 start_dt %2 end_dt %3")
-			.arg(fileName).arg(start_dt).arg(end_dt).toStdString());
 		QList<QStandardItem*>  ret_list;
 
 		QFile file(fileName);
@@ -415,8 +408,6 @@ QList<QStandardItem*> ProtocolDialog::loadLogData(QString fileName, QString star
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::loadLogData fileName %1 start_dt %2 end_dt %3")
-			.arg(fileName).arg(start_dt).arg(end_dt).toStdString());
 		QList<QStandardItem*>  ret_list;
 
 		QFile file(fileName);
@@ -439,7 +430,7 @@ void ProtocolDialog::changeStatus(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::changeStatus index %1 ").arg(index.row()).toStdString());
+		//Trace T(QString("ProtocolDialog::changeStatus index %1 ").arg(index.row()).toStdString());
 		main_widg->setRow(index.row());
 		QMap<QString, QString> tmp_map = main_widg->getStatusValues(index.data(Qt::UserRole).toString());
 		for(auto itr = tmp_map.begin(); itr != tmp_map.end(); ++itr)
@@ -452,7 +443,7 @@ void ProtocolDialog::renewList(QString str)
 {
 	try
 	{
-		Trace T(QString("ProtocolDialog::renewList str %1").arg(str).toStdString());
+		//Trace T(QString("ProtocolDialog::renewList str %1").arg(str).toStdString());
 		main_widg->setFilter(str);
 	}
 	CATCH_EXCEPTION("ProtocolDialog::renewList()");
@@ -504,7 +495,7 @@ QMap<QString, QString> ComparePartWidget::getStatusValues(QString cur_time)
 {
 	try
 	{
-		Trace T(QString("ComparePartWidget::getStatusValues cur_time %1").arg(cur_time).toStdString());
+		//Trace T(QString("ComparePartWidget::getStatusValues cur_time %1").arg(cur_time).toStdString());
 		status_model->clear();
 		QStringList header;
 		header.append("Устройство");
@@ -540,8 +531,6 @@ void ComparePartWidget::createDeviceStatus(QStandardItem *parent, QStringList ke
 {
 	try
 	{
-		Trace T(QString("ComparePartWidget::createDeviceStatus parent %1 keys_list %2 status_str %3 st_flag %4 dev_flag %5")
-			.arg(parent->text()).arg(keys_list.join(", ")).arg(status_str).arg(st_flag).arg(dev_flag).toStdString());
 		QString tmp_str = keys_list.takeFirst();
 		QStandardItem* tmp_item = instruments::findTreeItem(parent,tmp_str);
 		int rows = parent->rowCount();
@@ -583,7 +572,7 @@ void ComparePartWidget::setModelData(log_type l_type, QList<QStandardItem*> data
 {
 	try
 	{
-		Trace T("ComparePartWidget::setModelData");
+		//Trace T("ComparePartWidget::setModelData");
 		QStandardItemModel*  model = (l_type == LOGS) ? log_model : prot_model;
 		for(int i = 0, end = data_list.count(); i < end; ++i)
 			model->appendRow(data_list[i]);
@@ -595,7 +584,7 @@ void ComparePartWidget::setVScrollBar(log_type l_type, QScrollBar* scroll_bar, b
 {
 	try
 	{
-		Trace T("ComparePartWidget::setVScrollBar");
+		//Trace T("ComparePartWidget::setVScrollBar");
 		QListView* lw = (l_type == LOGS) ? log_view : prot_view;
 		if(!visible)
 			lw->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -608,7 +597,7 @@ void ComparePartWidget::setRow(int row)
 {
 	try
 	{
-		Trace T(QString("ComparePartWidget::setVScrollBar row %1").arg(row).toStdString());
+		//Trace T(QString("ComparePartWidget::setVScrollBar row %1").arg(row).toStdString());
 		QListView* lw = static_cast<QListView*>(tab_w->currentWidget());
 		if(lw->currentIndex().row() != row)
 			lw->setCurrentIndex(lw->model()->index(row,0));
@@ -631,7 +620,7 @@ void ComparePartWidget::setTab(int tab_num)
 {
 	try
 	{
-		Trace T(QString("ComparePartWidget::setTab tab_num %1").arg(tab_num).toStdString());
+		//Trace T(QString("ComparePartWidget::setTab tab_num %1").arg(tab_num).toStdString());
 		if(tab_num != tab_w->currentIndex())
 			tab_w->setCurrentIndex(tab_num);
 	}
@@ -642,7 +631,7 @@ void ComparePartWidget::setFilter(QString str)
 {
 	try
 	{
-		Trace T(QString("ComparePartWidget::setFilter str %1").arg(str).toStdString());
+		//Trace T(QString("ComparePartWidget::setFilter str %1").arg(str).toStdString());
 		prot_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
 		log_sfp_model->setFilterRegExp(QString("%1.*").arg(str));
 	}
@@ -704,7 +693,7 @@ void AdvancedCompareProtDialog::changeTab(int tab_num)
 {
 	try
 	{
-		Trace T(QString("AdvancedCompareProtDialog::changeTab tab_num %1").arg(tab_num).toStdString());
+		//Trace T(QString("AdvancedCompareProtDialog::changeTab tab_num %1").arg(tab_num).toStdString());
 		if(prev_tb_num != tab_num)
 		{
 			left_side->setTab(tab_num);
@@ -729,7 +718,7 @@ void AdvancedCompareProtDialog::compareData(QList<QStandardItem*>& l_data, QList
 {
 	try
 	{
-		Trace T("AdvancedCompareProtDialog::compareData");
+		//Trace T("AdvancedCompareProtDialog::compareData");
 		QString l_end_time = l_data.isEmpty() ? "" : l_data.last()->data(Qt::UserRole).toString();
 		QString r_end_time = r_data.isEmpty() ? "" : r_data.last()->data(Qt::UserRole).toString();
 		while(l_data.count() < r_data.count())
@@ -767,7 +756,7 @@ void AdvancedCompareProtDialog::compareStrings(QString& l_str, QString& r_str)
 {
 	try
 	{
-		Trace T(QString("AdvancedCompareProtDialog::compareStrings l_str %1 r_str %2").arg(l_str).arg(r_str).toStdString());
+		//Trace T(QString("AdvancedCompareProtDialog::compareStrings l_str %1 r_str %2").arg(l_str).arg(r_str).toStdString());
 		int l_len = l_str.count();
 		int r_len = r_str.count();
 		int ind = l_len;
@@ -811,7 +800,7 @@ void AdvancedCompareProtDialog::changeStatus(const QModelIndex& index)
 	try
 	{
 		int row = index.row();
-		Trace T(QString("AdvancedCompareProtDialog::changeStatus index %1").arg(row).toStdString());
+		//Trace T(QString("AdvancedCompareProtDialog::changeStatus index %1").arg(row).toStdString());
 
 		right_side->setRow(row);
 		left_side->setRow(row);

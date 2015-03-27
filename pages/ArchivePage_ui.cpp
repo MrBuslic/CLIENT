@@ -44,7 +44,7 @@ FileDataWidget::FileDataWidget(QString fileName, QWidget* parent)
 
 void FileDataWidget::updateFileData()
 {
-	Trace T("FileDataWidget::updateFileData");
+	//Trace T("FileDataWidget::updateFileData");
 	model.clear();
 	file_data.clear();
 	QFile file(f_name);
@@ -64,7 +64,7 @@ void FileDataWidget::updateFileData()
 
 void FileDataWidget::updatelogView()
 {
-	Trace T("FileDataWidget::updatelogView");
+	//Trace T("FileDataWidget::updatelogView");
 	model.clear();
 	foreach(QString line_data, file_data)
 	{
@@ -75,13 +75,13 @@ void FileDataWidget::updatelogView()
 
 QString FileDataWidget::getFileName() const
 {
-	Trace T("FileDataWidget::getFileName");
+	//Trace T("FileDataWidget::getFileName");
 	return f_name;
 }
 
 void FileDataWidget::closeEvent(QCloseEvent* ev)
 {
-	Trace T("FileDataWidget::closeEvent");
+	//Trace T("FileDataWidget::closeEvent");
 	emit closed(f_name);
 	ev->accept();
 }
@@ -90,7 +90,7 @@ void FileDataWidget::saveLogs()
 {
 	try
 	{
-		Trace T("FileDataWidget::saveLogs");
+		//Trace T("FileDataWidget::saveLogs");
 		QString cur_path = QCoreApplication::applicationDirPath();
 		QString fileName = QFileDialog::getSaveFileName(this, QString("%1. Сохранение сообщений").arg(windowTitle()), cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
 		if(fileName.isEmpty())
@@ -111,7 +111,7 @@ void FileDataWidget::saveLogs()
 
 bool ArchiveMainSFPModel::lessThan(const QModelIndex &left, const QModelIndex &right ) const
 {
-	Trace T(QString("ArchiveMainSFPModel::closeEvent l_row %1 r_row %2").arg(left.row()).arg(right.row()).toStdString());
+	//Trace T(QString("ArchiveMainSFPModel::closeEvent l_row %1 r_row %2").arg(left.row()).arg(right.row()).toStdString());
 	bool left_is_dir = left.data(Qt::UserRole).toInt() == ArchivePage_ui::DIR;
 	bool right_is_dir = right.data(Qt::UserRole).toInt() == ArchivePage_ui::DIR;
 	if(left_is_dir && right_is_dir || (!left_is_dir && !right_is_dir))
@@ -122,7 +122,7 @@ bool ArchiveMainSFPModel::lessThan(const QModelIndex &left, const QModelIndex &r
 
 void ProtocolView::keyPressEvent(QKeyEvent* ev)
 {
-	Trace T("ProtocolView::keyPressEvent");
+	//Trace T("ProtocolView::keyPressEvent");
 	if(ev->key() == Qt::Key_Delete)
 		emit removeProtocol();
 
@@ -222,7 +222,7 @@ void ArchivePage_ui::updateFilesTree()
 {
 	try
 	{
-		Trace T("ArchivePage_ui::updateFilesTree");
+		//Trace T("ArchivePage_ui::updateFilesTree");
 		QModelIndex ind = main_tree->currentIndex();
 		QString in_path = ind.data(InPathRole).toString();
 		QString name = ind.data(Qt::DisplayRole).toString();
@@ -248,7 +248,7 @@ void ArchivePage_ui::updateFilesTree()
 }
 void ArchivePage_ui::appendPathToTree(QStringList path_list, QString in_path)
 {
-	Trace T(QString("ArchivePage_ui::appendPathToTree path_list %1 in_path %2").arg(path_list.join("/")).arg(in_path).toStdString());
+	//Trace T(QString("ArchivePage_ui::appendPathToTree path_list %1 in_path %2").arg(path_list.join("/")).arg(in_path).toStdString());
 	createTreeProcessInternalPath(path_list, main_tree_model->invisibleRootItem(), in_path);
 }
 
@@ -256,7 +256,7 @@ void ArchivePage_ui::updateFilesList(QString generality, QString in_path)
 {
 	try
 	{
-		Trace T(QString("ArchivePage_ui::appendPathToTree generality %1 in_path %2 ").arg(generality).arg(in_path).toStdString());
+		//Trace T(QString("ArchivePage_ui::appendPathToTree generality %1 in_path %2 ").arg(generality).arg(in_path).toStdString());
 		prot_list_model->clear();
 		foreach(DBFileInfo f_info, LOGSMODEL::Instance().getDBFiles(QString("WHERE fname LIKE '%1:_____.__.__:_%' ESCAPE ':' AND in_path = '%2'").arg(generality).arg(in_path)))
 			addItemToProtocolList(f_info.fileName);
@@ -270,7 +270,7 @@ void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QSt
 {
 	try
 	{
-		Trace T(QString("ArchivePage_ui::createTreeProcessInternalPath internalPath %1 parentItem %2 in_path %3").arg(internalPath.join("/")).arg(parentItem->text()).arg(in_path).toStdString());
+		//Trace T(QString("ArchivePage_ui::createTreeProcessInternalPath internalPath %1 parentItem %2 in_path %3").arg(internalPath.join("/")).arg(parentItem->text()).arg(in_path).toStdString());
 		QString itemName = internalPath.takeFirst();
 		for(int i = 0, end = parentItem->rowCount(); i < end; ++i)
 		{
@@ -302,7 +302,7 @@ void ArchivePage_ui::createTreeProcessInternalPath(QStringList internalPath, QSt
 }
 void ArchivePage_ui::filterProtList(QDateTime startDT,QDateTime endDT)
 {
-	Trace T("ArchivePage_ui::filterProtList");
+	//Trace T("ArchivePage_ui::filterProtList");
 	sfp_prot_list_model->setDT(startDT,endDT);
 }
 
@@ -310,7 +310,7 @@ void ArchivePage_ui::addItemToProtocolList(QString protocolFile)
 {
 	try
 	{
-		Trace T(QString("ArchivePage_ui::addItemToProtocolList protocolFile %1").arg(protocolFile).toStdString());
+		//Trace T(QString("ArchivePage_ui::addItemToProtocolList protocolFile %1").arg(protocolFile).toStdString());
 		QStandardItem* tmp_item = new QStandardItem();
 
 		protocolFile.chop(4);
@@ -326,7 +326,7 @@ void ArchivePage_ui::addItemToProtocolList(QString protocolFile)
 
 void ArchivePage_ui::renewProtListWithName(QString name)
 {
-	Trace T(QString("ArchivePage_ui::renewProtListWithName protocolFile %1").arg(name).toStdString());
+	//Trace T(QString("ArchivePage_ui::renewProtListWithName protocolFile %1").arg(name).toStdString());
 	sfp_prot_list_model->setFilterRegExp(QString("%1.*").arg(name));
 //	sfp_prot_list_model->invalidate();
 }
@@ -335,7 +335,7 @@ QStringList ArchivePage_ui::getCurrentProtocols()
 {
 	try
 	{
-		Trace T("ArchivePage_ui::getCurrentProtocols");
+		//Trace T("ArchivePage_ui::getCurrentProtocols");
 		QStringList ret_list;
 
 		for(int i = 0, end = prot_list_model->rowCount(); i < end; ++i)
@@ -351,7 +351,7 @@ QStandardItem* ArchivePage_ui::findProtocolInTree(QStandardItem* item, QString i
 {
 	try
 	{
-		Trace T(QString("ArchivePage_ui::findProtocolInTree item %1 in_path %2 name %3").arg(item->text()).arg(in_path).arg(name).toStdString());
+		//Trace T(QString("ArchivePage_ui::findProtocolInTree item %1 in_path %2 name %3").arg(item->text()).arg(in_path).arg(name).toStdString());
 		if(item->data(InPathRole).toString() == in_path && item->text() == name)
 			return item;
 		for(int i = 0, end = item->rowCount(); i < end; ++i)
@@ -369,7 +369,7 @@ QModelIndex ArchivePage_ui::getSelectedProtocolIndex()
 {
 	try
 	{
-		Trace T("ArchivePage_ui::getSelectedProtocolIndex");
+		//Trace T("ArchivePage_ui::getSelectedProtocolIndex");
 		return prot_list->selectionModel()->currentIndex();//selectedIndexes();
 	}
 	CATCH_EXCEPTION("ArchivePage_ui::getCurrentProtocolIndex()");
@@ -379,7 +379,7 @@ QModelIndex ArchivePage_ui::getSelectedProtocolIndex()
 
 void ArchivePage_ui::addFileToPJ(QString f_name, Logs_Model::fileTypes type)
 {
-	Trace T(QString("ArchivePage_ui::addFileToPJ f_name %1 type %2").arg(f_name).arg(type).toStdString());
+	//Trace T(QString("ArchivePage_ui::addFileToPJ f_name %1 type %2").arg(f_name).arg(type).toStdString());
 	QStandardItem* item = new QStandardItem(f_name.remove(".txt"));
 	item->setEditable(false);
 	(type == Logs_Model::JOURNAL) ? journal_model->appendRow(item) : protocol_model->appendRow(item);
@@ -387,13 +387,13 @@ void ArchivePage_ui::addFileToPJ(QString f_name, Logs_Model::fileTypes type)
 
 void ArchivePage_ui::removeFileFromPJ(int row,  Logs_Model::fileTypes type)
 {
-	Trace T(QString("ArchivePage_ui::removeFileFromPJ row %1").arg(row).toStdString());
+	//Trace T(QString("ArchivePage_ui::removeFileFromPJ row %1").arg(row).toStdString());
 	(type == Logs_Model::JOURNAL) ? journal_model->removeRow(row) : protocol_model->removeRow(row);
 }
 
 void ArchivePage_ui::showFileData(QString f_name)
 {
-	Trace T(QString("ArchivePage_ui::showFileData f_name %1").arg(f_name).toStdString());
+	//Trace T(QString("ArchivePage_ui::showFileData f_name %1").arg(f_name).toStdString());
 	if(obj_names_map.contains(f_name))
 	{
 		FileDataWidget* fdw = host_widget->findChild<FileDataWidget*>(obj_names_map.value(f_name));
@@ -415,6 +415,6 @@ void ArchivePage_ui::showFileData(QString f_name)
 
 void ArchivePage_ui::removeVisibleWidg(QString f_name)
 {
-	Trace T(QString("ArchivePage_ui::removeVisibleWidg f_name %1").arg(f_name).toStdString());
+	//Trace T(QString("ArchivePage_ui::removeVisibleWidg f_name %1").arg(f_name).toStdString());
 	obj_names_map.remove(f_name);
 }

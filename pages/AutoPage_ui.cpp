@@ -30,7 +30,7 @@ void InDialog::finish()
 {
 	try
 	{
-		Trace T("InDialog::finish");
+		//Trace T("InDialog::finish");
 		ITCObject::Instance().writeRes(value_field->text());
 
 		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
@@ -51,7 +51,7 @@ void InDialog::start(QString text, QString _name, QString _reg_limit)
 {
 	try
 	{
-		Trace T(QString("InDialog::start(%1, %2, %3)").arg(text).arg(_name).arg(_reg_limit).toStdString());
+		//Trace T(QString("InDialog::start(%1, %2, %3)").arg(text).arg(_name).arg(_reg_limit).toStdString());
 		value_field->clear();
 		discr_lab->setText(text);
 		name = _name;
@@ -65,7 +65,7 @@ void InDialog::returnTextColor()
 {
 	try
 	{
-		Trace T("InDialog::returnTextColor");
+		//Trace T("InDialog::returnTextColor");
 		pal.setColor(QPalette::Active,QPalette::Text,Qt::black);
 		value_field->setPalette(pal);
 	}
@@ -76,7 +76,7 @@ void InDialog::checkValue()
 {
 	try
 	{
-		Trace T("InDialog::checkValue");
+		//Trace T("InDialog::checkValue");
 		if(reg_limit == "0")
 			finish();
 
@@ -113,7 +113,7 @@ void AutoPage_ui::saveRecentList()
 {
 	try
 	{
-		Trace T("AutoPage_ui::saveRecentList");
+		//Trace T("AutoPage_ui::saveRecentList");
 		QString table_name = LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES);
 		LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("DELETE FROM %1").arg(table_name));
 		for(int i = 0, end = recent_list_model->rowCount(); i < end; ++i)
@@ -235,7 +235,7 @@ void AutoPage_ui::set_chosen_header()
 {
 	try
 	{
-		Trace T("AutoPage_ui::set_chosen_header");
+		//Trace T("AutoPage_ui::set_chosen_header");
 		chosen_model->setHorizontalHeaderLabels(QStringList() << "" << "Время" << "Статус" << "Процесс");
 		chosen_table->setColumnWidth(0, 30);
 		chosen_table->setColumnWidth(1, 120);
@@ -248,7 +248,7 @@ Process* AutoPage_ui::findProcessByPath(QString processPath)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::findProcessByPath(%1)").arg(processPath).toStdString());
+		//Trace T(QString("AutoPage_ui::findProcessByPath(%1)").arg(processPath).toStdString());
 		for(int i = 0, end = processes.count(); i < end; i++)
 			if(processes[i]->path == processPath)
 				return processes[i].get();
@@ -263,7 +263,7 @@ void AutoPage_ui::makeProtocol(QStandardItem* parentItem, QString text)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::makeProtocol(%1, %2)").arg(parentItem ? parentItem->text() : "").arg(text).toStdString());
+		//Trace T(QString("AutoPage_ui::makeProtocol(%1, %2)").arg(parentItem ? parentItem->text() : "").arg(text).toStdString());
 		QStandardItem* tmp_item = new QStandardItem(text);
 		tmp_item->setData(LOG,Qt::UserRole);
 		tmp_item->setIcon(QIcon(":/images/journal.gif"));
@@ -277,7 +277,7 @@ void AutoPage_ui::load_logs_auto()
 {
 	try
 	{
-		Trace T("AutoPage_ui::load_logs_auto");
+		//Trace T("AutoPage_ui::load_logs_auto");
 		QString cur_path = instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()).replace('\\', "/");
 		
 		rli_list.clear();
@@ -310,7 +310,7 @@ void AutoPage_ui::readDirWithFiles(QString path,QStandardItem* parent, const QMa
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::readDirWithFiles(%1, %2)").arg(path).arg(parent ? parent->text() : "").toStdString());
+		//Trace T(QString("AutoPage_ui::readDirWithFiles(%1, %2)").arg(path).arg(parent ? parent->text() : "").toStdString());
 		QDir parentDir(path);
 		QStringList dirslist = parentDir.entryList(QDir::NoDotAndDotDot | QDir::Dirs);
 		foreach(QString dirName, dirslist)
@@ -361,7 +361,7 @@ void AutoPage_ui::load_recent_list()
 {
 	try
 	{
-		Trace T("AutoPage_ui::load_recent_list");
+		//Trace T("AutoPage_ui::load_recent_list");
 		recent_list_model->clear();
 
 		QSqlQuery squery = LOGSMODEL::Instance().queryToDB(ClientDB::OPTIONS, QString("SELECT * FROM %1").arg(LOGSMODEL::Instance().getDbTableName(ClientDB::OP_RECENT_FILES)));
@@ -391,7 +391,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::recent_list_item_clicked(%1)").arg(index.row()).toStdString());
+		//Trace T(QString("AutoPage_ui::recent_list_item_clicked(%1)").arg(index.row()).toStdString());
 		QString internalPath = index.data(InPathRole).toString();
 		QStandardItem* std_item = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
 															process_tree_model->invisibleRootItem());
@@ -409,7 +409,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 }
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	Trace T(QString("AutoPage_ui::recent_list_item_doubleclicked(%1)").arg(index.row()).toStdString());
+	//Trace T(QString("AutoPage_ui::recent_list_item_doubleclicked(%1)").arg(index.row()).toStdString());
 	tree_item_doubleclicked(process_tree->currentIndex());
 }
 
@@ -417,7 +417,7 @@ void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
 {	
 	try
 	{
-		Trace T(QString("AutoPage_ui::tree_item_clicked(%1)").arg(index.row()).toStdString());
+		//Trace T(QString("AutoPage_ui::tree_item_clicked(%1)").arg(index.row()).toStdString());
 		if(updateItem == process_tree_model->itemFromIndex(index))
 			load_logs_auto();
 
@@ -433,7 +433,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 {	
 	try
 	{
-		Trace T(QString("AutoPage_ui::tree_item_doubleclicked(%1)").arg(index.row()).toStdString());
+		//Trace T(QString("AutoPage_ui::tree_item_doubleclicked(%1)").arg(index.row()).toStdString());
 		if(LOG == index.data(Qt::UserRole).toInt())
 		{
 			QStandardItem* parent_item = process_tree_model->itemFromIndex(index.parent());
@@ -455,7 +455,7 @@ QStringList AutoPage_ui::selectedProcessesInTree()
 {
 	try
 	{
-		Trace T("AutoPage_ui::selectedProcessesInTree");
+		//Trace T("AutoPage_ui::selectedProcessesInTree");
 		QStringList processPathList;
 		foreach(QModelIndex index, process_tree_selection_model->selectedIndexes())
 			if(JSFILE == index.data(Qt::UserRole).toInt())
@@ -470,7 +470,7 @@ QStringList AutoPage_ui::addProcessFromTree(bool force)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::tree_item_doubleclicked(%1)").arg(force).toStdString());
+		//Trace T(QString("AutoPage_ui::tree_item_doubleclicked(%1)").arg(force).toStdString());
 		QStringList processList;
 		if(process_tree->isActiveWindow() || force)
 		{
@@ -500,7 +500,7 @@ bool AutoPage_ui::addProcessToQueue(Process* proc, QString filePath, int time)
 {
 	try
 	{	
-		Trace T(QString("AutoPage_ui::addProcessToQueue(%1, %2, %3)").arg(proc ? proc->name : "").arg(filePath).arg(time).toStdString());
+		//Trace T(QString("AutoPage_ui::addProcessToQueue(%1, %2, %3)").arg(proc ? proc->name : "").arg(filePath).arg(time).toStdString());
 		Process* tmp_proc = (proc) ? proc : findProcessByPath(filePath);
 		if(tmp_proc != NULL)
 		{
@@ -535,7 +535,7 @@ void AutoPage_ui::deleteProcessFromChosenModel(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::deleteProcessFromChosenModel(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::deleteProcessFromChosenModel(%1)").arg(row).toStdString());
 		chosen_model->removeRow(row);
 	}
 	CATCH_EXCEPTION("AutoPage_ui::deleteProcessFromChosenModel()");
@@ -545,7 +545,7 @@ void AutoPage_ui::clearChosenModel()
 {
 	try
 	{
-		Trace T("AutoPage_ui::clearChosenModel");
+		//Trace T("AutoPage_ui::clearChosenModel");
 		setVisibleEPTree(false);
 		clearEPTree();
 		chosen_model->clear();
@@ -558,7 +558,7 @@ void AutoPage_ui::enableChosenModel()
 {
 	try
 	{
-		Trace T("AutoPage_ui::enableChosenModel");
+		//Trace T("AutoPage_ui::enableChosenModel");
 		for(int i = 0, end = chosen_model->rowCount(); i < end; ++i)
 			for(int j = 0, end = chosen_model->columnCount(); j < end; ++j)
 				chosen_model->item(i, j)->setEnabled(true);
@@ -569,7 +569,7 @@ void AutoPage_ui::updateTime(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::updateTime(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::updateTime(%1)").arg(row).toStdString());
 		QTime time = chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
 		if(QTime(0, 0, 0, 0).secsTo(time) > 0)
 			time = time.addSecs(-1);
@@ -582,7 +582,7 @@ void AutoPage_ui::disableProcessTimeDelay(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::disableProcessTimeDelay(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::disableProcessTimeDelay(%1)").arg(row).toStdString());
 		int table_rows = chosen_model->rowCount();
 		if((table_rows > 0) && (row <= (table_rows - 1)))
 		{
@@ -596,7 +596,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString startTi
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::addProtocolToTree(%1, %2, %3)").arg(processPath).arg(startTime).arg(prot_res).toStdString());
+		//Trace T(QString("AutoPage_ui::addProtocolToTree(%1, %2, %3)").arg(processPath).arg(startTime).arg(prot_res).toStdString());
 		Process* proc = findProcessByPath(processPath);
 		QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
 	
@@ -625,7 +625,7 @@ void AutoPage_ui::serverErrorDialogInAutoMode(QString error, int btns)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::serverErrorDialogInAutoMode(%1, %2)").arg(error).arg(btns).toStdString());
+		//Trace T(QString("AutoPage_ui::serverErrorDialogInAutoMode(%1, %2)").arg(error).arg(btns).toStdString());
 		chosen_model->setData(chosen_model->index(0, 0), "00:00:00:000");
 		QPushButton* repeat_but = new QPushButton("Повторное выполнение оператора");
 		QPushButton* resume_but = new QPushButton("Продолжить процесс управления");
@@ -685,7 +685,7 @@ QTime AutoPage_ui::getTimeDelay(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::getTimeDelay(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::getTimeDelay(%1)").arg(row).toStdString());
 		if((row >= 0) && (row < chosen_model->rowCount()))
 			return chosen_model->data(chosen_model->index(row, 1), Qt::DisplayRole).toTime();
 	}
@@ -696,7 +696,7 @@ void AutoPage_ui::changeCommandstatus(int row, QString status, int time_delay)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::changeCommandstatus(%1, %2, %3)").arg(row).arg(status).arg(time_delay).toStdString());
+		//Trace T(QString("AutoPage_ui::changeCommandstatus(%1, %2, %3)").arg(row).arg(status).arg(time_delay).toStdString());
 		if((row >= 0) && (row < chosen_model->rowCount()))
 		{
 			chosen_model->setData(chosen_model->index(row, 1), QTime(0, 0, 0, 0).addMSecs(time_delay).toString("hh:mm:ss:zzz"));
@@ -709,7 +709,7 @@ QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
 {
 	try
 	{
-		Trace T("AutoPage_ui::getIndexFocusCommandFromChosenModel");
+		//Trace T("AutoPage_ui::getIndexFocusCommandFromChosenModel");
 		QList<int> list;
 		foreach(QModelIndex index, chosen_table->selectionModel()->selectedIndexes())
 			if(!list.contains(index.row()))
@@ -726,7 +726,7 @@ QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPat
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::getItemByProcessInternalPath(%1, %2)").arg(internalPath.join(", ")).arg(parentItem ? parentItem->text() : "").toStdString());
+		//Trace T(QString("AutoPage_ui::getItemByProcessInternalPath(%1, %2)").arg(internalPath.join(", ")).arg(parentItem ? parentItem->text() : "").toStdString());
 		QString itemName = internalPath.takeFirst();
 		for(int i = 0, end = parentItem->rowCount(); i < end; ++i)
 		{
@@ -742,7 +742,7 @@ void AutoPage_ui::setProcessEnable(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::setProcessEnable(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::setProcessEnable(%1)").arg(row).toStdString());
 		if(chosen_model->item(row, 2)->text() != "Завершено")
 			for(int i = 0, end = chosen_model->columnCount(); i < end; ++i)
 				chosen_model->item(row, i)->setEnabled(true);
@@ -754,7 +754,7 @@ void AutoPage_ui::resetProcessStatus(int row, int time)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::resetProcessStatus(%1, %2)").arg(row).arg(time).toStdString());
+		//Trace T(QString("AutoPage_ui::resetProcessStatus(%1, %2)").arg(row).arg(time).toStdString());
 		chosen_model->setData(chosen_model->index(row, 1),QTime(0, 0, 0, 0).addMSecs(time).toString("hh:mm:ss:zzz"));
 		chosen_model->item(row, 2)->setText("В очереди");
 	}
@@ -765,7 +765,7 @@ QList<int> AutoPage_ui::getCheckedRows()
 {
 	try
 	{
-		Trace T("AutoPage_ui::getCheckedRows");
+		//Trace T("AutoPage_ui::getCheckedRows");
 		QList<int> ret_list;
 		QStandardItem* root_item = chosen_model->invisibleRootItem();
 		for(int i = 0, end = root_item->rowCount(); i < end; ++i)
@@ -782,7 +782,7 @@ void AutoPage_ui::processIsMissed(int row)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::processIsMissed(%1)").arg(row).toStdString());
+		//Trace T(QString("AutoPage_ui::processIsMissed(%1)").arg(row).toStdString());
 		if((row < chosen_model->rowCount()) && (row >= 0))
 			chosen_model->setData(chosen_model->index(row, 2), "Пропущено");
 	}
@@ -793,7 +793,7 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::processIsMissed(%1, %2, %3, %4)").arg(text).arg(vals.join(", ")).arg(wait_time).arg(default_val).toStdString());
+		//Trace T(QString("AutoPage_ui::processIsMissed(%1, %2, %3, %4)").arg(text).arg(vals.join(", ")).arg(wait_time).arg(default_val).toStdString());
 		if(multipleChoceMsg)
 			delete multipleChoceMsg;
 
@@ -820,7 +820,7 @@ void AutoPage_ui::closeUserDialogs()
 {
 	try
 	{
-		Trace T("AutoPage_ui::closeUserDialogs");
+		//Trace T("AutoPage_ui::closeUserDialogs");
 		if(in_dial->isVisible())
 			in_dial->finish();
 
@@ -834,7 +834,7 @@ void AutoPage_ui::returnToPreviousEP()
 {
 	try
 	{
-		Trace T("AutoPage_ui::returnToPreviousEP");
+		//Trace T("AutoPage_ui::returnToPreviousEP");
 		if(curEPparent != rootItemEPTree)
 		{
 			curEPparent->setBackground(QBrush(QColor(Qt::white)));
@@ -851,7 +851,7 @@ void AutoPage_ui::addProcessToEPTree(QString name)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::addProcessToEPTree(%1)").arg(name).toStdString());
+		//Trace T(QString("AutoPage_ui::addProcessToEPTree(%1)").arg(name).toStdString());
 		QStandardItem* item = findInEPTree(name);
 		if(curEPparent != rootItemEPTree)
 			curEPparent->setBackground(QBrush(QColor(Qt::white)));
@@ -878,14 +878,14 @@ void AutoPage_ui::addProcessToEPTree(QString name)
 
 void AutoPage_ui::setVisibleEPTree(bool visible)
 {
-	Trace T(QString("AutoPage_ui::setVisibleEPTree(%1)").arg(visible).toStdString());
+	//Trace T(QString("AutoPage_ui::setVisibleEPTree(%1)").arg(visible).toStdString());
 	chosen_table->setFocus();
 	exec_process_tree->setVisible(visible);
 }
 
 void AutoPage_ui::clearEPTree()
 {
-	Trace T("AutoPage_ui::setVisibleEPTree");
+	//Trace T("AutoPage_ui::setVisibleEPTree");
 	exec_process_tree_model->clear();
 
 	rootItemEPTree = new QStandardItem("Процессы");
@@ -897,7 +897,7 @@ QStandardItem* AutoPage_ui::findInEPTree(const QString& text)
 {
 	try
 	{
-		Trace T(QString("AutoPage_ui::findInEPTree(%1)").arg(text).toStdString());
+		//Trace T(QString("AutoPage_ui::findInEPTree(%1)").arg(text).toStdString());
 		for(int i = 0, end = curEPparent->rowCount(); i < end; ++i)
 		{
 			QStandardItem* child_item = curEPparent->child(i,0);

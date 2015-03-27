@@ -13,7 +13,7 @@ bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::openFile fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
+		//Trace T(QString("MyXMLReader::openFile fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		if (fileName.isEmpty())
 			throw std::exception("Имя файла незадано!");
 
@@ -41,7 +41,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
+		//Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		err_str = "";
 		::CoInitialize(NULL);
 
@@ -89,7 +89,7 @@ bool MyXMLReader::read(QIODevice *device)
 {
 	try
 	{
-		Trace T("MyXMLReader::read");
+		//Trace T("MyXMLReader::read");
 		xml.setDevice(device);
 		if (xml.readNextStartElement())
 			readXML();
@@ -103,13 +103,13 @@ bool MyXMLReader::read(QIODevice *device)
 
 QList<Module*> MyXMLReader::getModules()
 {
-	Trace T("MyXMLReader::getModules");
+	//Trace T("MyXMLReader::getModules");
     return modules;
 }
 
 QString MyXMLReader::errorString() const
 {
-	Trace T("MyXMLReader::errorString");
+	//Trace T("MyXMLReader::errorString");
     return QString("%1\nLine %2, column %3")
             .arg(xml.errorString())
             .arg(xml.lineNumber())
@@ -120,7 +120,7 @@ void MyXMLReader::readXML()
 {
 	try
 	{
-		Trace T("MyXMLReader::readXML");
+		//Trace T("MyXMLReader::readXML");
 		Q_ASSERT(xml.isStartElement());
 		while (!xml.atEnd())
 		{
@@ -143,7 +143,7 @@ void MyXMLReader::readModule(Module* module)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readModule module %1").arg(module->name).toStdString());
+		//Trace T(QString("MyXMLReader::readModule module %1").arg(module->name).toStdString());
 		while(!(xml.name()=="module" && xml.isEndElement()))
 		{
 			xml.readNext();
@@ -171,7 +171,7 @@ void MyXMLReader::readCommand(Command* command)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readCommand command %1").arg(command->name).toStdString());
+		//Trace T(QString("MyXMLReader::readCommand command %1").arg(command->name).toStdString());
 		command->name = xml.attributes().value("name").toString();
 		command->header = xml.attributes().value("header").toString();
 		QMap<int, QString> def_list;
@@ -198,7 +198,7 @@ void MyXMLReader::readParamMask(com_param* param, QString _name)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamMask param %1 _name %2").arg(param->name).arg(_name).toStdString());
+		//Trace T(QString("MyXMLReader::readParamMask param %1 _name %2").arg(param->name).arg(_name).toStdString());
 		QString key = xml.attributes().value("key").toString();
 		param->dependence = xml.attributes().value("dependence").toString().toInt();
 		QList<ParamMask*> mask_param_list;
@@ -222,7 +222,7 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamData param %1 _name %2").arg(param->name).arg(_name).toStdString());
+		//Trace T(QString("MyXMLReader::readParamData param %1 _name %2").arg(param->name).arg(_name).toStdString());
 		while(!(xml.name()==_name && xml.isEndElement()))
 		{
 			xml.readNext();
@@ -255,7 +255,7 @@ void MyXMLReader::readParam(com_param* param, QString typeName)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamData param %1 typeName %2").arg(param->name).arg(typeName).toStdString());
+		//Trace T(QString("MyXMLReader::readParamData param %1 typeName %2").arg(param->name).arg(typeName).toStdString());
 		param->name = xml.attributes().value("name").toString();
 		param->param_type = xml.attributes().value("type").toString();
 		param->description = xml.attributes().value("description").toString();
@@ -280,7 +280,7 @@ bool DeviceMsgReader::read(QString fileName)
 {
 	try
 	{
-		Trace T(QString("DeviceMsgReader::read fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("DeviceMsgReader::read fileName %1").arg(fileName).toStdString());
 		QFile file(fileName);
 		if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 		{
