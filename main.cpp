@@ -33,7 +33,6 @@
 
 using namespace google_breakpad;
 
-const wchar_t kPipeName[] = L"\\\\.\\pipe\\BreakpadCrashServices\\TestServer";
 
 #define QAXSERVICE \
 	}\
@@ -161,6 +160,7 @@ int main(int argc, char *argv[])
 		memset(&siStartupInfo, 0, sizeof(siStartupInfo));
 		siStartupInfo.cb = sizeof(siStartupInfo);
 		memset(&piProcessInfo, 0, sizeof(piProcessInfo));
+
 		/*
 	    PROCESSENTRY32 entry;
 		entry.dwSize = sizeof(PROCESSENTRY32);
@@ -184,6 +184,8 @@ int main(int argc, char *argv[])
 
 		CloseHandle(snapshot);
 		*/
+
+		
 		if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
 		{
 			//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
@@ -197,8 +199,7 @@ int main(int argc, char *argv[])
 
 		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
 	
-		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(kPipeName, MiniDumpNormal, &custom_info);
-
+		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\TestServer", MiniDumpNormal, &custom_info);
 
 		ExceptionHandler* g_handler = nullptr;
 		int i = 0;
