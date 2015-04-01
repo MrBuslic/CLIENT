@@ -523,7 +523,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		//Trace T(QString("AutoPage::makeAutoProtocolFile processPath %1").arg(processPath).toStdString());
 		//T << "Start with " << processPath.toStdString() << std::endl;
 		QString proc_finish_dt = QString("%1_%2").arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(ITCObject::Instance().getTime());
-		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
+		
 		
 		QStringList iok_data = LOGSMODEL::Instance().getIokData();
 		LOGSMODEL::Instance().setIokFlag(false);
@@ -531,6 +531,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 			isNormal = false;
 		//T << "find process" << std::endl;
 		Process* proc  = ui.findProcessByPath(processPath);
+		LOGSMODEL::Instance().addProtocol(QString("Окончание процесса выполнения: %1%2").arg(proc_finish_dt).arg(proc->internalPath));
 		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
 											   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 

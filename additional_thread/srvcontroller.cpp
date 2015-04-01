@@ -516,6 +516,7 @@ void ServerController::test_modules()
 		testSrvModules(SRV2);
 		testSrvModules(SRV3);
 		testSrvModules(SRV5);
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "testDevicesFinished", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
 }

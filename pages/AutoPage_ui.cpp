@@ -226,11 +226,11 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(chosen_table,			SIGNAL(shiftRows(int,int)),				 host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(process_tree,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
-	QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
+	//QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(recent_list_item_clicked(QModelIndex)));
 	//QObject::connect(multipleChoceMsg,		SIGNAL(buttonClicked(QAbstractButton*)), host_widget, SLOT(finishChoiceDlg(QAbstractButton*)));
 }
-
+ 
 void AutoPage_ui::set_chosen_header()
 {
 	try
@@ -285,6 +285,7 @@ void AutoPage_ui::load_logs_auto()
 		processpath = cur_path;
 		process_tree_model->clear();
 		updateItem = new QStandardItem(QIcon(":images/refresh.PNG"), "Обновить список");
+		updateItem->setData(-1, Qt::UserRole);
 		updateItem->setFlags(Qt::ItemIsEnabled);
 		process_tree_model->invisibleRootItem()->appendRow(updateItem);
 
@@ -394,7 +395,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 		//Trace T(QString("AutoPage_ui::recent_list_item_clicked(%1)").arg(index.row()).toStdString());
 		QString internalPath = index.data(InPathRole).toString();
 		QStandardItem* std_item = getItemByProcessInternalPath(QStringList() << internalPath.split("/") << index.data(Qt::UserRole).toString(), 
-															process_tree_model->invisibleRootItem());
+															process_tree_model->invisibleRootItem(), LOG);
 
 		if(!std_item)
 			return;
@@ -410,7 +411,7 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
 {
 	//Trace T(QString("AutoPage_ui::recent_list_item_doubleclicked(%1)").arg(index.row()).toStdString());
-	tree_item_doubleclicked(process_tree->currentIndex());
+	//tree_item_doubleclicked(process_tree->currentIndex());
 }
 
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)
@@ -600,7 +601,7 @@ void AutoPage_ui::addProtocolToTree(const QString& processPath,  QString startTi
 		Process* proc = findProcessByPath(processPath);
 		QString in_path = QString("%1%2").arg(proc->internalPath.isEmpty() ? "" : proc->internalPath +"/").arg(proc->name);
 	
-		QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"), process_tree_model->invisibleRootItem());
+		QStandardItem* item = getItemByProcessInternalPath(in_path.split("/"), process_tree_model->invisibleRootItem(), JSFILE);
 
 		QString name = QString("%1_%2").arg(startTime).arg(prot_res);
 		QString full_name = QString("%1/%2").arg(name).arg(in_path);
@@ -722,7 +723,7 @@ QList<int> AutoPage_ui::getIndexFocusCommandFromChosenModel()
 	CATCH_EXCEPTION("AutoPage_ui::getIndexFocusCommandFromChosenModel()");
 	return QList<int>();
 }
-QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPath, QStandardItem *parentItem)
+QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPath, QStandardItem *parentItem, DataTypes f_type)
 {
 	try
 	{
@@ -732,7 +733,19 @@ QStandardItem* AutoPage_ui::getItemByProcessInternalPath(QStringList internalPat
 		{
 			QStandardItem* item = parentItem->child(i, 0);
 			if(item->text() == itemName)
-				return !internalPath.count() ? item : getItemByProcessInternalPath(internalPath, item);
+			{
+				if(!internalPath.count())
+				{
+					if(item->data(Qt::UserRole).toInt() == f_type)
+						return item;
+				}
+				else
+				{
+					QStandardItem* tmp_item = getItemByProcessInternalPath(internalPath, item, f_type);
+					if(tmp_item && (tmp_item->data(Qt::UserRole).toInt() == f_type))
+						return  tmp_item;
+				}
+			}
 		}
 	}
 	CATCH_EXCEPTION("AutoPage_ui::getItemByProcessInternalPath()");

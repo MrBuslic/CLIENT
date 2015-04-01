@@ -81,3 +81,8 @@ void init_dialog::test_start(QString msg)
 	}
 	CATCH_EXCEPTION("init_dialog::test_result()");
 }
+
+void init_dialog::testFinishedSlot()
+{
+	ui.testFinished();
+}

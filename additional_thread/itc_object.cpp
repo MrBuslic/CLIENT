@@ -339,7 +339,7 @@ bool DataStructure::getPropertyFlag()
 QString DataStructure::getServerTime()
 {	
 	if(!LOGSMODEL::Instance().monitorThreadIsRunning())
-		return srv_time;
+		return QTime::currentTime().toString("HH:mm:ss");
 	time_ready = false;
 	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needTimeMark");
 	while(!time_ready)

@@ -461,7 +461,7 @@ private:
 	*	\param parentItem - начальный(старший т.к. поиск сверху вниз по дереву) элемент поиска
 	*	\return Элемент процесса в списке ИОК
 	*/
-	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem);
+	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem, DataTypes f_type);
 	/**
 	*	\brief Рекурсивная функция чтения директорий и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории

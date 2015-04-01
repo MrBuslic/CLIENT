@@ -78,6 +78,9 @@ void init_dlg_ui::setUpDialog()
 	v_layout->addWidget(test_res_view, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addWidget(progressBar, 0, Qt::AlignBottom | Qt::AlignHCenter);
 	v_layout->addLayout(h_layout);
+
+	QObject::connect(&ITCObject::Instance(), SIGNAL(testDevicesFinished()), 
+					 host_widget,			 SLOT(testFinishedSlot()));
 }
 
 void init_dlg_ui::addTestLog(const QString& text)
@@ -114,17 +117,6 @@ void init_dlg_ui::NthTestFinished(int N, QString msg)
 	try
 	{
 		//Trace T(QString("init_dlg_ui::NthTestFinished N %1 msg %2").arg(N).arg(msg).toStdString());
-		if(N >= progressBar->maximum())
-		{
-			test_res_view->hide();
-			progressBar->setHidden(true);
-			QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
-			test_button->show();
-			test_options_button->show();
-			if(ITCObject::Instance().hasDevices())
-				MKPASTATE::Instance().setTestState(true);
-			LOGSMODEL::Instance().addProtocol(QString("Тестирование завершено. %1 %2").arg(ITCObject::Instance().getTime(true)).arg(QDate::currentDate().toString("dd.MM.yyyy")));
-		}
 		progressBar->setValue(N);
 		addTestLog(msg);
 		QApplication::processEvents();
@@ -144,4 +136,19 @@ void init_dlg_ui::deleteInitBtn()
 		init_button->hide();
 	}
 	CATCH_EXCEPTION("init_dlg_ui::deleteInitBtn()");
+}
+
+void init_dlg_ui::testFinished()
+{
+	test_res_view->hide();
+	progressBar->setHidden(true);
+	QMetaObject::invokeMethod(&ITCObject::Instance(),"closeInit");
+	test_button->show();
+	test_options_button->show();
+	if(ITCObject::Instance().hasDevices())
+		MKPASTATE::Instance().setTestState(true);
+	LOGSMODEL::Instance().addProtocol(QString("Тестирование завершено. %1 %2")
+							.arg(ITCObject::Instance().getTime(true))
+							.arg(QDate::currentDate().toString("dd.MM.yyyy")));
+
 }
