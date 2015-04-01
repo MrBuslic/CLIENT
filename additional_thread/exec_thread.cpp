@@ -822,7 +822,15 @@ void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QSt
 					QString inc_program = instruments::readFile(fileName);
 					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')), files);
 					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-					engine->evaluate(inc_program, fileName);
+					QStringList err_list = instruments::checkFile(f_name);
+					if(err_list.count()!= 0)
+					{
+						LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));
+						for(int j = 0; j < err_list.count(); j++)
+							LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(f_name).arg(err_list[j]));
+					}
+					else
+						engine->evaluate(inc_program, fileName);
 				}
 			}
 			else
