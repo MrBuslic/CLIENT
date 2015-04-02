@@ -350,8 +350,8 @@ QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 
 QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
-	try
-	{
+	/*try
+	{*/
 		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 
 		bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
@@ -534,11 +534,11 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				return res.toInt();
 			}
 		}
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::execFunction");
-	}
+	}*/
 	return 1;
 }
 
@@ -801,8 +801,8 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 
 void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QStringList& files)
 {
-	try
-	{
+	/*try
+	{*/
 		//Trace T(QString("Evaluator::findIncludes program %1 cur_dir %2").arg(program).arg(cur_dir).toStdString());
 		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\.[a-zA-Z]{1,5}\"?)\\W");
 		int pos = 0;
@@ -838,18 +838,18 @@ void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QSt
 
 			pos += rx.matchedLength();
 		}
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::findIncludes");
-	}
+	}*/
 }
 
 
 void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
-	try
-	{
+	/*try
+	{*/
 		//Trace T(QString("Evaluator::evaluateFile program %1 reset_nesting_level %2").arg(fileName).arg(reset_nesting_level).toStdString());
 		//T << "inc nesting level " << std::endl;
 		if(reset_nesting_level) 
@@ -930,11 +930,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			_engine->abortEvaluation();
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::evaluateFile");
-	}
+	}*/
 }
 
 QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
