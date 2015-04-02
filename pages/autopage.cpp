@@ -545,7 +545,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 		processName.chop(3);
 		QString prot_res = isNormal ? "Успешно": "Ошибка";
-		QString tmp_str = QString("%1%2").arg(proc_start_date_time).arg(prot_res);
+		QString tmp_str = QString("%1_%2").arg(proc_start_date_time).arg(prot_res);
 		/////////////////////////////////////////////////////////////////////////////////////////////////
 
 		//Запись в данных протокола в файл//////////////////////////////////////////////////////////////
