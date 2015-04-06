@@ -55,4 +55,7 @@ public:
 protected:
 	///Список панелей страниц, который должны быть добавлены на панель главного окна
 	QVector<WIDGETS_POS> w_list;
+private:
+	QWidget* parent_widget;
 };
+

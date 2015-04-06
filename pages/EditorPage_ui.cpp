@@ -25,19 +25,16 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	
 	errorList = new QListView();
 	errorList->setFont(instruments::mainFont());
-	errorList->setMinimumHeight(100);
+	errorList->setFixedHeight(70);
 	error_model = new QStandardItemModel();
 	errorList->setModel(error_model);
 
-	QGroupBox* gb = new QGroupBox();
+	/*QGroupBox* gb = new QGroupBox();
+	gb->setFixedHeight(75);
 	QVBoxLayout* gb_lay = new QVBoxLayout(gb);
 	gb_lay->setSpacing(0);
 	gb_lay->setMargin(0);
-	gb_lay->addWidget(errorList);
-
-	tbr = new QTabBar;
-	tbr->addTab("Список ошибок");
-	tbr->addTab("Окно сообщений");
+	gb_lay->addWidget(errorList);*/
 
 	tab_widget = new QTabWidget;
     tab_widget->setTabsClosable(true);
@@ -46,41 +43,12 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
 	v_lay->setMargin(0);
    	v_lay->addWidget(tab_widget);
-	v_lay->addWidget(tbr, 0, Qt::AlignLeft | Qt::AlignBottom);
 
 	main = new QMainWindow;
     main->setCentralWidget(centralWidget);
 	
-	error_dock = new QDockWidget(main);
-	error_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
-	error_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-	error_dock->setWidget(gb);
-	error_dock->setTitleBarWidget(new QWidget());
-	error_dock->titleBarWidget()->close();
-
-	QWidget* log_main_widg = new QWidget();
-	
-	log_w = new LogWindow(options);
-	log_w->setShortcutContext(Qt::WidgetShortcut);
-
-	Log_Widget* l_widget =  new Log_Widget();
-	log_w->makeInteraction(l_widget);
-
-	QHBoxLayout* h_layout = new QHBoxLayout(log_main_widg);
-	h_layout->addWidget(log_w);
-	h_layout->addWidget(l_widget, 0, Qt::AlignRight);
-
-	log_dock = new MyDockWidget(log_main_widg);
-	log_dock->setTitleBarWidget(new QWidget());
-	log_dock->titleBarWidget()->close();
-
-	main->addDockWidget(Qt::BottomDockWidgetArea, error_dock);
-	main->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
-
-	log_dock->hide();
-
-
 	v_layout->addWidget(main);
+	v_layout->addWidget(errorList);
 
 	/*lexer_cpp = new QsciLexerCPP;
     lexer_cpp->setFoldComments(true);*/
@@ -99,7 +67,6 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
     createStatusBar();
 	new QShortcut(QKeySequence("Ctrl+Tab"), host_widget, SLOT(changeTab()), 0, Qt::WidgetShortcut);
 
-	QObject::connect(host_widget->parent(), SIGNAL(hotkeysChanged()), log_w,  SLOT(updateHotKeys()));
 	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
@@ -124,14 +91,13 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
 
-	QObject::connect(tbr, SIGNAL(currentChanged(int)), host_widget, SLOT(changeLogTB(int)));
 	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
 }
 
 
 void EditorPage_ui::documentWasModified()
 {
-	Trace T("EditorPage_ui::documentWasModified");
+	//Trace T("EditorPage_ui::documentWasModified");
     //setWindowModified(textEditors[cur_editor]->isModified());
 	try
 	{
@@ -143,7 +109,7 @@ void EditorPage_ui::documentWasModified()
 
 void EditorPage_ui::createActions()
 {
-	Trace T("EditorPage_ui::createActions");
+	//Trace T("EditorPage_ui::createActions");
     newAct = new QAction(QIcon(":/images/new.png"), "Новый", main);
     newAct->setShortcut(QString("Ctrl+N"));
     newAct->setStatusTip("Создать новый файл");
@@ -213,7 +179,7 @@ void EditorPage_ui::createActions()
 
 void EditorPage_ui::availableExec(bool available)
 {
-	Trace T(QString("EditorPage_ui::availableExec available %1").arg(available).toStdString());
+	//Trace T(QString("EditorPage_ui::availableExec available %1").arg(available).toStdString());
 	if(executing)
 		return;
 
@@ -243,7 +209,7 @@ void EditorPage_ui::disableActs()
 {
 	try
 	{
-		Trace T("EditorPage_ui::disableActs");
+		//Trace T("EditorPage_ui::disableActs");
 		cutAct->setEnabled(false);
 		copyAct->setEnabled(false);
 		closeAct->setEnabled(false);
@@ -267,7 +233,7 @@ void EditorPage_ui::createMenus()
 {
 	try
 	{
-		Trace T("EditorPage_ui::createMenus");
+		//Trace T("EditorPage_ui::createMenus");
 		fileMenu = main->menuBar()->addMenu("Файл");
 		fileMenu->addAction(newAct);
 		fileMenu->addAction(openAct);
@@ -303,7 +269,7 @@ void EditorPage_ui::createToolBars()
 {
 	try
 	{
-		Trace T("EditorPage_ui::createToolBars");
+		//Trace T("EditorPage_ui::createToolBars");
 		fileToolBar = main->addToolBar("Файл");
 		fileToolBar->addAction(newAct);
 		fileToolBar->addAction(openAct);
@@ -338,7 +304,7 @@ bool EditorPage_ui::maybeSave()
 {
 	try
 	{
-		Trace T("EditorPage_ui::maybeSave");
+		//Trace T("EditorPage_ui::maybeSave");
 		if (textEditors[cur_editor]->isModified()) 
 		{
 			QMessageBox msg(QMessageBox::Question, "Редактор", 
@@ -365,7 +331,7 @@ void EditorPage_ui::loadFile(QFile* file)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::loadFile filename %1").arg(file->fileName()).toStdString());
+		//Trace T(QString("EditorPage_ui::loadFile filename %1").arg(file->fileName()).toStdString());
 		if(filenames.contains(file->fileName(),Qt::CaseInsensitive))
 		{
 			for(int i = 0, end = filenames.count(); i < end; ++i)
@@ -417,7 +383,7 @@ bool EditorPage_ui::saveFile(const QString &fileName)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::saveFile filename %1").arg(fileName).toStdString());
+		//Trace T(QString("EditorPage_ui::saveFile filename %1").arg(fileName).toStdString());
 		QFile file(fileName);
 		bool res = file.open(QFile::WriteOnly);
 		if (!res) 
@@ -446,7 +412,7 @@ void EditorPage_ui::setCurrentFile(const QString &fileName)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::setCurrentFile fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("EditorPage_ui::setCurrentFile fileName %1").arg(fileName).toStdString());
 		filenames[cur_editor] = fileName;
 		if (filenames[cur_editor].isEmpty())
 			show_filenames[cur_editor] = "untitled.js";
@@ -466,7 +432,7 @@ void EditorPage_ui::load_java_api()
 {
 	try
 	{
-		Trace T("EditorPage_ui::load_java_api");
+		//Trace T("EditorPage_ui::load_java_api");
 		QFileInfo tmp_file_info(QCoreApplication::applicationDirPath()+"/prepared.api");
 		if (tmp_file_info.exists())
 			api_javascript->loadPrepared(QCoreApplication::applicationDirPath()+"/prepared.api");
@@ -498,7 +464,7 @@ void EditorPage_ui::create_editor()
 {
 	try
 	{
-		Trace T("EditorPage_ui::create_editor");
+		//Trace T("EditorPage_ui::create_editor");
 		QsciScintilla *tmp_editor = new QsciScintilla;
 		tmp_editor->setUtf8(true);
 		tmp_editor->setFolding(QsciScintilla::BoxedTreeFoldStyle);
@@ -547,7 +513,7 @@ QString EditorPage_ui::formDisplayFile(const QString &fileName)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::formDisplayFile fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("EditorPage_ui::formDisplayFile fileName %1").arg(fileName).toStdString());
    		return textEditors[cur_editor]->isModified() ? "*"+ fileName : fileName;
 	}
 	CATCH_EXCEPTION("EditorPage_ui::formDisplayFile()");
@@ -558,7 +524,7 @@ void EditorPage_ui::newFile()
 {
 	try
 	{
-		Trace T("EditorPage_ui::newFile");
+		//Trace T("EditorPage_ui::newFile");
 		create_editor();
 		setCurrentFile("");
 		textEditors[cur_editor]->setLexer(lexer_javascript);
@@ -575,7 +541,7 @@ bool EditorPage_ui::closeTab(int index)
 {	
 	try
 	{
-		Trace T(QString("EditorPage_ui::closeTab index %1").arg(index).toStdString());
+		//Trace T(QString("EditorPage_ui::closeTab index %1").arg(index).toStdString());
 		int tmp_index = cur_editor;
 		if(index >= 0)
 			cur_editor = index;
@@ -604,7 +570,7 @@ bool EditorPage_ui::save()
 {
 	try
 	{
-		Trace T("EditorPage_ui::save");
+		//Trace T("EditorPage_ui::save");
 		return (filenames[cur_editor].isEmpty()) ? saveAs() : saveFile(filenames[cur_editor]);
 	}
 	CATCH_EXCEPTION("EditorPage_ui::save()");
@@ -615,7 +581,7 @@ bool EditorPage_ui::saveAs()
 {
 	try
 	{
-		Trace T("EditorPage_ui::saveAs");
+		//Trace T("EditorPage_ui::saveAs");
 		QString fileName = QFileDialog::getSaveFileName(host_widget, 
 														"Сохранение файла", 
 														instruments::fullPath(op->get(ClientOptions::PROCESSES).toString()), 
@@ -635,7 +601,7 @@ void EditorPage_ui::makeErrorList()
 {
 	try
 	{
-		Trace T("EditorPage_ui::makeErrorList");
+		//Trace T("EditorPage_ui::makeErrorList");
 		error_model->clear();
 		if(cur_editor < 0 || !strMap.count())
 		{
@@ -663,7 +629,7 @@ void EditorPage_ui::makeErrorList()
 
 void EditorPage_ui::tabChanged(int index)
 {
-	Trace T(QString("EditorPage_ui::tabChanged index %1").arg(index).toStdString());
+	//Trace T(QString("EditorPage_ui::tabChanged index %1").arg(index).toStdString());
 	cur_editor = index;
 	makeErrorList();
 	
@@ -673,7 +639,7 @@ void EditorPage_ui::setCursorErrorLine(int line, int column)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::setCursorErrorLine line %1 column %2").arg(line).arg(column).toStdString());
+		//Trace T(QString("EditorPage_ui::setCursorErrorLine line %1 column %2").arg(line).arg(column).toStdString());
 		getCurrentTextEditor()->setFocus(Qt::MouseFocusReason);
 		getCurrentTextEditor()->setCursorPosition(line - 1, column);
 	}
@@ -682,7 +648,7 @@ void EditorPage_ui::setCursorErrorLine(int line, int column)
 
 void EditorPage_ui::setConnectsToEditor()
 {
-	Trace T("EditorPage_ui::setConnectsToEditor");
+	//Trace T("EditorPage_ui::setConnectsToEditor");
 	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),				 host_widget,		SLOT(documentWasModified()));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipShowed(QString)),	 main->statusBar(), SLOT(showMessage(QString)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()),			 main->statusBar(), SLOT(clearMessage()));
@@ -695,7 +661,7 @@ QsciScintilla* EditorPage_ui::getCurrentTextEditor()
 {
 	try
 	{
-		Trace T("EditorPage_ui::getCurrentTextEditor");
+		//Trace T("EditorPage_ui::getCurrentTextEditor");
 		return (cur_editor < 0) ? NULL : textEditors[cur_editor];
 	}
 	CATCH_EXCEPTION("EditorPage_ui::getCurrentTextEditor()");
@@ -706,7 +672,7 @@ QString EditorPage_ui::getCurrentFileName()
 {
 	try
 	{
-		Trace T("EditorPage_ui::getCurrentFileName");
+		//Trace T("EditorPage_ui::getCurrentFileName");
 		return (cur_editor < 0) ? "" : filenames[cur_editor];
 	}
 	CATCH_EXCEPTION("EditorPage_ui::getCurrentFileName()");
@@ -717,7 +683,7 @@ bool EditorPage_ui::setCurrentEditor(int i)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::setCurrentEditor index %1").arg(i).toStdString());
+		//Trace T(QString("EditorPage_ui::setCurrentEditor index %1").arg(i).toStdString());
 		if((i >= 0) && (i < textEditors.count()))
 		{
 			cur_editor = i;
@@ -732,7 +698,7 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 {
 	try
 	{
-		Trace T(QString("EditorPage_ui::doFind text %1 from_start %2").arg(text).arg(from_start).toStdString());
+		//Trace T(QString("EditorPage_ui::doFind text %1 from_start %2").arg(text).arg(from_start).toStdString());
 		int line = -1, index = -1;
 		int flags = find_replace_w->getFlags();
 		if(from_start || (flags & FR_FROMSTART))
@@ -762,7 +728,7 @@ void EditorPage_ui::findText()
 {
 	try
 	{
-		Trace T("EditorPage_ui::findText");
+		//Trace T("EditorPage_ui::findText");
 		QString text = find_replace_w->getSearchText();
 		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 			doFind(text);
@@ -774,7 +740,7 @@ void EditorPage_ui::replaceText()
 {
 	try
 	{
-		Trace T("EditorPage_ui::replaceText");
+		//Trace T("EditorPage_ui::replaceText");
 		QString text = find_replace_w->getSearchText();
 		if((getCurrentTextEditor() != NULL) && !text.isEmpty())
 		{
@@ -800,7 +766,7 @@ void EditorPage_ui::replaceAll()
 {
 	try
 	{
-		Trace T("EditorPage_ui::replaceAll");
+		//Trace T("EditorPage_ui::replaceAll");
 		QString text = find_replace_w->getSearchText();
 		QString r_text = find_replace_w->getReplaceText();
 		int i = 0;
@@ -834,7 +800,7 @@ void EditorPage_ui::execute()
 	try
 	{
 		executing = true;
-		Trace T("EditorPage_ui::execute");
+		//Trace T("EditorPage_ui::execute");
 		enableExecAndDebug(false);
 		QString fileName = getCurrentFileName();
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
@@ -848,7 +814,7 @@ void EditorPage_ui::stop()
 {
 	try
 	{
-		Trace T("EditorPage_ui::stop");
+		//Trace T("EditorPage_ui::stop");
 		if(ITCObject::Instance().getEngine())
 			ITCObject::Instance().getEngine()->abortEvaluation();
 		
@@ -861,7 +827,7 @@ void EditorPage_ui::stop()
 
 void EditorPage_ui::enableExecAndDebug(bool enable)
 {
-	Trace T(QString("EditorPage_ui::enableExecAndDebug enable %1").arg(enable).toStdString());
+	//Trace T(QString("EditorPage_ui::enableExecAndDebug enable %1").arg(enable).toStdString());
 	execAct->setEnabled(enable);
 	debugAct->setEnabled(enable);
 	stopAct->setEnabled(!enable);
@@ -869,7 +835,7 @@ void EditorPage_ui::enableExecAndDebug(bool enable)
 
 void EditorPage_ui::changeTab()
 {
-	Trace T("EditorPage_ui::changeTab");
+	//Trace T("EditorPage_ui::changeTab");
 	int tabs_count = tab_widget->count();
 	if(tabs_count > 0)
 	{
@@ -878,36 +844,9 @@ void EditorPage_ui::changeTab()
 	}
 }
 
-void EditorPage_ui::showLogs(bool show)
-{
-	Trace T(QString("EditorPage_ui::showLogs show %1").arg(show).toStdString());
-	if(log_dock->isVisible())
-		log_w->updateTab(show);
-	else
-		log_w->updateTab(false);
-}
-
-void EditorPage_ui::logTabChanged(int index)
-{
-	Trace T(QString("EditorPage_ui::logTabChanged index %1").arg(index).toStdString());
-	if(index)
-	{
-		log_dock->show();
-		log_w->setFocus();
-		log_w->updateTab(true);
-		error_dock->hide();
-	}
-	else
-	{
-		log_w->updateTab(false);
-		log_dock->hide();
-		error_dock->show();
-	}
-}
-
 int EditorPage_ui::getCheckerFlags()
 {
-	Trace T("EditorPage_ui::getCheckerFlags");
+	//Trace T("EditorPage_ui::getCheckerFlags");
 	int ret_val = 0;
 	if(undefAct->isChecked())
 		ret_val |= instruments::UNDEF;
@@ -918,7 +857,7 @@ int EditorPage_ui::getCheckerFlags()
 
 void EditorPage_ui::showFindReplaceWidget()
 {
-	Trace T("EditorPage_ui::showFindReplaceWidget");
+	//Trace T("EditorPage_ui::showFindReplaceWidget");
 	find_replace_w->getFindField()->setFocus();
 	find_replace_w->getFindField()->selectAll();
 	getCurrentTextEditor()->selectedText();

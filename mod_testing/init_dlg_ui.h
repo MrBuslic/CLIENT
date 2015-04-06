@@ -55,6 +55,7 @@ public:
 	 *	\return Доступность функции настройки
 	 */
 	bool initBtnIsHide();
+	void testFinished();
 private:
 	///Название предприятия
 	QLabel* center_label;

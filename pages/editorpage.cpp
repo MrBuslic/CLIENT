@@ -16,6 +16,13 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 2;
 
+
+	/*w_list.push_back(WIDGETS_POS());
+	QWidget* widg = new QWidget;
+	Loki::Field<0>(w_list.back()) =
+	Loki::Field<1>(w_list.back()) = 3;*/
+	
+	
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
@@ -26,7 +33,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 
 void EditorPage::newFile()
 {
-	Trace T("EditorPage::newFile");
+	//Trace T("EditorPage::newFile");
 	ui.newFile();
 	ui.setConnectsToEditor();
 }
@@ -35,7 +42,7 @@ void EditorPage::open()
 {
 	try
 	{
-		Trace T("EditorPage::open");
+		//Trace T("EditorPage::open");
 		QStringList fileNames = QFileDialog::getOpenFileNames(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
 		
 	 for(int i=0; i<=fileNames.count()-1;i++) //тут был вася, и по вопросам обращаться к нему.
@@ -63,7 +70,7 @@ void EditorPage::check()
 {
 	try
 	{
-		Trace T("EditorPage::check");
+		//Trace T("EditorPage::check");
 		ui.maybeSave();
 		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName(),  ui.getCheckerFlags()));
 		ui.makeErrorList();
@@ -75,7 +82,7 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 {
 	try
 	{
-		Trace T("EditorPage::openFilesAndShowErrors");
+		//Trace T("EditorPage::openFilesAndShowErrors");
 		for(QVariantMap::iterator itr(filesWithErrors.begin()), end(filesWithErrors.end()); itr != end; ++itr)
 		{
 			ui.setFileErrors(itr.key(), itr.value().toStringList());
@@ -92,7 +99,7 @@ void EditorPage::errorListItemClick(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("EditorPage::errorListItemClick").arg(index.row()).toStdString());
+		//Trace T(QString("EditorPage::errorListItemClick").arg(index.row()).toStdString());
 		QStringList tmp_list = index.data().toString().split(":").first().split(" ");
 		ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
 	}
@@ -103,7 +110,7 @@ void EditorPage::make_function_desc()
 {
 	try
 	{
-		Trace T("EditorPage::make_function_desc");
+		//Trace T("EditorPage::make_function_desc");
 		QString func_name = ui.getCurrentTextEditor()->selectedText();
 		QString desc_str;
 	
@@ -140,7 +147,7 @@ void EditorPage::make_function_desc()
 
 void EditorPage::showFindReplaceWidget()
 {
-	Trace T("EditorPage::showFindReplaceWidget");
+	//Trace T("EditorPage::showFindReplaceWidget");
 	ui.showFindReplaceWidget();
 }
 
@@ -148,7 +155,7 @@ void EditorPage::findNext()
 {
 	try
 	{
-		Trace T("EditorPage::findNext");
+		//Trace T("EditorPage::findNext");
 		ui.getCurrentTextEditor()->findNext();
 	}
 	CATCH_EXCEPTION("EditorPage::findNext()");
@@ -156,19 +163,19 @@ void EditorPage::findNext()
 
 void EditorPage::findText()
 {
-	Trace T("EditorPage::findText");
+	//Trace T("EditorPage::findText");
 	ui.findText();
 }
 
 void EditorPage::replaceAll()
 {
-	Trace T("EditorPage::replaceAll");
+	//Trace T("EditorPage::replaceAll");
 	ui.replaceAll();
 }
 
 void EditorPage::replaceText()
 {
-	Trace T("EditorPage::replaceText");
+	//Trace T("EditorPage::replaceText");
 	ui.replaceText();
 }
 
@@ -176,7 +183,7 @@ void EditorPage::closeFiles(bool& flag)
 {
 	try
 	{
-		Trace T("EditorPage::closeFiles");
+		//Trace T("EditorPage::closeFiles");
 		flag = true;
 		for (int i = 0, end = ui.getTextEditorsCount(); i < end; ++i)
 		{
@@ -195,7 +202,7 @@ void EditorPage::debug()
 {
 	try
 	{
-		Trace T("EditorPage::debug");
+		//Trace T("EditorPage::debug");
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
@@ -215,7 +222,7 @@ void EditorPage::execute()
 {
 	try
 	{
-		Trace T("EditorPage::execute");
+		//Trace T("EditorPage::execute");
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
@@ -229,7 +236,7 @@ void EditorPage::stop()
 {
 	try
 	{
-		Trace T("EditorPage::stop");
+		//Trace T("EditorPage::stop");
 		ui.stop();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
@@ -239,7 +246,7 @@ void EditorPage::stop()
 
 void EditorPage::finishExec()
 {
-	Trace T("EditorPage::finishExec");
+	//Trace T("EditorPage::finishExec");
 	//ui.enableExecAndDebug();
 	ui.setExecFlag(false);
 	static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
@@ -247,7 +254,7 @@ void EditorPage::finishExec()
 
 void EditorPage::print()
 {
-	Trace T("EditorPage::print");
+	//Trace T("EditorPage::print");
 	QTextDocument document(ui.getCurrentTextEditor()->text());
 	QPrinter printer;
 	printer.setDocName(ui.getCurrentFileName());
@@ -259,25 +266,19 @@ void EditorPage::print()
 
 void EditorPage::changeTab()
 {
-	Trace T("EditorPage::changeTab");
+	//Trace T("EditorPage::changeTab");
 	ui.changeTab();
 }
 
 void EditorPage::focusToTB()
 {
-	Trace T("EditorPage::focusToTB");
+	//Trace T("EditorPage::focusToTB");
 	ui.setFocusTB();
 }
 
 void EditorPage::blockExe(bool blocked)
 {
-	Trace T("EditorPage::blockExe");
+	//Trace T("EditorPage::blockExe");
 	ui.availableExec(!blocked);
-}
-
-void EditorPage::showLogs(bool show)
-{
-	Trace T("EditorPage::showLogs");
-	ui.showLogs(show);
 }
 

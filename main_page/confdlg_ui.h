@@ -4,7 +4,6 @@
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
-
 /**
  *!\class MyListWidget
  *	\brief Графический элемент отображения списка режимов
@@ -153,12 +152,6 @@ public:
 	{
 		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), slot_name.toLocal8Bit());
 	}
-	/**
-	 *	\brief Смена состояния отображения текущих сообщений
-	 *	\param page_ind - страница режима
-	 *	\param visiable - флаг состояния отображения(по умолчанию включено)
-	 */
-	void changeLogsVisiable(pages page_ind, bool visiable = true);
 	QWidget* getPageWidget(pages page_ind);
 private:
 	/**

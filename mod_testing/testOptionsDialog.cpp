@@ -44,13 +44,13 @@ testOptionsDialog::testOptionsDialog(QWidget *parent, bool _full)
 	loadDepModules();
 	checkStates();
 
-	if(!et_settings.contains(et_key_name) && 
+	/*if(!et_settings.contains(et_key_name) && 
 		instruments::showSimpleMsg("Отсутствие эталонов", QString("Отсутствует эталон для") +
 														  " списка устройств. Сохранить" +
 														  " текущий список как эталонный?")
 	  )
-		saveDevEtalons();
-	else
+		saveDevEtalons();*/
+	if(et_settings.contains(et_key_name))
 	{
 		QString res = "";
 		QVariantList all_modules_list = ITCObject::Instance().getModulesAsVariantList();
@@ -79,9 +79,6 @@ void testOptionsDialog::checkItem( QTreeWidgetItem * item, int column )
 {
 	try
 	{
-		Trace T(QString("testOptionsDialog::makeNewTable item %1 column %2")
-			.arg(item->text(column))
-			.arg(column).toStdString());
 		if(full&&!column)
 		{
 			QTreeWidgetItem *root = item->parent();
@@ -121,8 +118,6 @@ void testOptionsDialog::depChanged(QString _module, QString _device, QString _op
 {
 	try
 	{
-		Trace T(QString("testOptionsDialog::depChanged _module %1 _device %2 _option %3 added %4")
-			.arg(_module).arg(_device).arg(_option).arg(added).toStdString());
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 		QStringList option_items = _option.split(",", QString::SkipEmptyParts);
 		for (QStringList::iterator option_itr = option_items.begin(); option_itr != option_items.end();++option_itr)
@@ -182,7 +177,7 @@ void testOptionsDialog::loadDepModules()
 {
 	try
 	{
-		Trace T("testOptionsDialog::loadDepModules");
+		//Trace T("testOptionsDialog::loadDepModules");
 		QStringList keys_list = dep_settings.allKeys();
 
 		for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
@@ -239,7 +234,7 @@ void testOptionsDialog::setTreeStates()
 {
 	try
 	{
-		Trace T("testOptionsDialog::setTreeStates");
+		//Trace T("testOptionsDialog::setTreeStates");
 		QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
 		for(int i = 0; i < root->childCount(); i++)
 		{
@@ -285,7 +280,7 @@ void testOptionsDialog::uncheckStates()
 {
 	try
 	{
-		Trace T("testOptionsDialog::uncheckStates");
+		//Trace T("testOptionsDialog::uncheckStates");
 		if (full)
 		{
 			QTreeWidgetItem* root = ui.tests_tree->invisibleRootItem();
@@ -307,7 +302,7 @@ void testOptionsDialog::checkStates()
 {
 	try
 	{
-		Trace T("testOptionsDialog::checkStates");
+		//Trace T("testOptionsDialog::checkStates");
 		if (full)
 		{
 			cur_opt_modules.clear();
@@ -429,7 +424,7 @@ bool testOptionsDialog::compareDepWithEtalon(QString& result)
 			{
 				dev_keys_list.removeAll(dev_name);
 				if(et_dev_map.value(dev_name).toString() != in_itr.value())
-					result += (QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует") +
+					result += (QString("\nЗависимость устройства(%1) %2 в модуле %3 не соответствует ") +
 								  "эталону %4")
 											  .arg(dev_name)
 											  .arg(et_dev_map.value(dev_name).toString())
@@ -451,7 +446,7 @@ void testOptionsDialog::saveDependanceEtalons()
 {
 	if(!et_settings.contains(et_dep_key_name) && 
 		!instruments::showSimpleMsg("Отсутствие эталона зависимостей", 
-			QString("Не найден эталон для зависимостей устройств.\nСохранить") 
+			QString("Не найден эталон для зависимостей устройств.\nСохранить ") 
 				+ "текущие зависимости как эталон?")
 	  )
 		return;
@@ -471,7 +466,7 @@ void testOptionsDialog::saveDependanceEtalons()
 	et_settings.sync();
 }
 
-void testOptionsDialog::checkDependences()
+void testOptionsDialog::checkDependences(bool show_msg_without_dep)
 {
 	QString res = "";
 	if(!compareDepWithEtalon(res))
@@ -492,4 +487,6 @@ void testOptionsDialog::checkDependences()
 		if(btn_clicked_ind == 2)
 			qApp->quit();
 	}
+	else if(show_msg_without_dep)
+		saveDependanceEtalons();
 }

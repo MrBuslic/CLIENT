@@ -349,11 +349,6 @@ public:
 	*/
 	void load_logs_auto();
 	/**
-	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
-	 *	\param l_widget - интерфейс фильтров
-	 */
-	void setConnectsToLogWindow(Log_Widget* l_widget);
-	/**
 	 *	\brief Возвращает время задержки до начала исполнения процесса
 	 *	\param row - номер строки в таблице очереди
 	 *	\return Время задержки процесса до начала исполнения
@@ -417,12 +412,6 @@ public:
 	*	\brief Очистка дерева отображения процессов исполнения
 	*/
 	void clearEPTree();
-	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
 private:
 	///Корневой элемент дерева отображения процессов исполнения
 	QStandardItem* rootItemEPTree;
@@ -454,8 +443,6 @@ private:
 	QVector<std::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
     RowDDTableView *chosen_table;
-	///Окно упраления списком сообщений
-	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	///Путь к директории с протоколами ИОК
@@ -474,7 +461,7 @@ private:
 	*	\param parentItem - начальный(старший т.к. поиск сверху вниз по дереву) элемент поиска
 	*	\return Элемент процесса в списке ИОК
 	*/
-	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem);
+	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem, DataTypes f_type);
 	/**
 	*	\brief Рекурсивная функция чтения директорий и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории

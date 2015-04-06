@@ -20,13 +20,6 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 
 	connect(ui.getChosenSelectionModel(), SIGNAL(selectionChanged(QItemSelection,QItemSelection)), this, SLOT(setDebugStatus()));
 
-	w_list.push_back(WIDGETS_POS());
-
-	Log_Widget* l_widget =  new Log_Widget();
-	ui.setConnectsToLogWindow(l_widget);
-
-	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 3;
 
 	exe_timer = new QTimer(this);
 	connect(exe_timer,	SIGNAL(timeout()), this, SLOT(executionFile()));
@@ -41,12 +34,12 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
 
-	updateTree();
+	//updateTree();
 }
 
 void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 {
-	Trace T(QString("AutoPage::tree_item_doubleclicked row %1").arg(index.row()).toStdString());
+	//Trace T(QString("AutoPage::tree_item_doubleclicked row %1").arg(index.row()).toStdString());
 	if(AutoPage_ui::JSFILE == index.data(Qt::UserRole).toInt())
 		add_btn_clicked();
 
@@ -55,19 +48,19 @@ void AutoPage::tree_item_doubleclicked(const QModelIndex &index)
 
 void AutoPage::tree_item_clicked(const QModelIndex &index)
 {
-	Trace T(QString("AutoPage::tree_item_clicked row %1").arg(index.row()).toStdString());
+	//Trace T(QString("AutoPage::tree_item_clicked row %1").arg(index.row()).toStdString());
 	ui.tree_item_clicked(index);
 }
 
 void AutoPage::recent_list_item_doubleclicked(const QModelIndex &index)
 {
-	Trace T(QString("AutoPage::recent_list_item_doubleclicked row %1").arg(index.row()).toStdString());
+	//Trace T(QString("AutoPage::recent_list_item_doubleclicked row %1").arg(index.row()).toStdString());
 	ui.recent_list_item_doubleclicked(index);
 }
 
 void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
-	Trace T(QString("AutoPage::recent_list_item_clicked row %1").arg(index.row()).toStdString());
+	//Trace T(QString("AutoPage::recent_list_item_clicked row %1").arg(index.row()).toStdString());
 	ui.recent_list_item_clicked(index);
 }
 
@@ -75,7 +68,7 @@ void AutoPage::makeProcess(QString name, QString path, int time_delay)
 {
 	try
 	{
-		Trace T(QString("AutoPage::makeProcess name %1 path %2 time_delay %3").arg(name).arg(path).arg(time_delay).toStdString());
+		//Trace T(QString("AutoPage::makeProcess name %1 path %2 time_delay %3").arg(name).arg(path).arg(time_delay).toStdString());
 		std::shared_ptr<CProcess> cproc(new CProcess);
 		cproc->name = name;
 		cproc->path = path;
@@ -112,7 +105,7 @@ void AutoPage::executionFile()
 {
 	try
 	{
-		Trace T("AutoPage::executionFile");
+		//Trace T("AutoPage::executionFile");
 		exe_timer->stop();
 		update_timer->stop();
 		LOGSMODEL::Instance().setIokFlag(true);
@@ -155,17 +148,17 @@ void AutoPage::finishComExec(bool stopped)
 	{
 		if (ITCObject::Instance().get_ki142_process())
 			return;
-		Trace T("AutoPage::finishComExec");
+		//Trace T("AutoPage::finishComExec");
 		ui.returnToPreviousEP();
 
 		QString file_path = ITCObject::Instance().getExeFileName();
 		
 		if(!file_path.isEmpty())
 		{
-			T << "make protocol file" << std::endl;
+			//T << "make protocol file" << std::endl;
 			makeAutoProtocolFile(file_path);
 		}
-		T << "check exec index" << std::endl;
+		//T << "check exec index" << std::endl;
 		if(processQueue.isEmpty() || !executed)
 		{
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
@@ -176,33 +169,33 @@ void AutoPage::finishComExec(bool stopped)
 		int m = processQueue.count();
 		if(ec_ind < m)
 		{
-			T << "change command status" << std::endl;
+			//T << "change command status" << std::endl;
 			ui.changeCommandstatus(ec_ind, "Завершено", processQueue[ec_ind]->time_delay);
 		}
 		int prev_ind = ec_ind;
 		++increment;
 		ec_ind = getCurrentCommandIndex();
-		T << "check exec index" << std::endl;
+		//T << "check exec index" << std::endl;
 		if((ec_ind > 0) && (ec_ind < m) && (m > 0) && !stopped)
 		{
-			T << "continue exec. cur_ind  = " << ec_ind << std::endl;
+			//T << "continue exec. cur_ind  = " << ec_ind << std::endl;
 			for(int i = prev_ind + 1; i < ec_ind; ++i)
 			{
 				ui.processIsMissed(i);
 				ui.disableProcessTimeDelay(i);
 			}
 			ui.disableProcessTimeDelay(ec_ind);
-			T << "update timers" << std::endl;
+			//T << "update timers" << std::endl;
 			update_timer->start(1000);
 			exe_timer->start(processQueue.at(prev_ind)->time_delay);
 		}
 		else
 		{
-			T << "stop exec and reset index" << std::endl;
+			//T << "stop exec and reset index" << std::endl;
 			increment = 0;
 			ui.enableChosenModel();
 			executed = false;
-			T << "change btn status and unblock page" << std::endl;
+			//T << "change btn status and unblock page" << std::endl;
 			cga->changeExeBtnStatus(false);
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 			ui.saveRecentList();
@@ -218,7 +211,7 @@ void AutoPage::finishComExec(bool stopped)
 
 void AutoPage::closeUserDialogs()
 {
-	Trace T("AutoPage::closeUserDialogs");
+	//Trace T("AutoPage::closeUserDialogs");
 	ui.closeUserDialogs();
 }
 
@@ -226,17 +219,17 @@ bool AutoPage::exe_btn_clicked()
 {	
 	try
 	{
-		Trace T("AutoPage::exe_btn_clicked");
+		//Trace T("AutoPage::exe_btn_clicked");
 		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 		executed = !executed;
 		QList<int> checked_rows;
-		T << "current command exec index" << ec_ind << std::endl;
+		//T << "current command exec index" << ec_ind << std::endl;
 		ec_ind = getCurrentCommandIndex(checked_rows);
 		cga->setDebugEnabled(false);
 		if(!executed)
 			return stopExec();
 
-		T << "clear exec process tree" << std::endl;
+		//T << "clear exec process tree" << std::endl;
 		ui.clearEPTree();
 
 		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
@@ -247,12 +240,12 @@ bool AutoPage::exe_btn_clicked()
 		
 		if(checked_rows.count())
 		{
-			T << "process count for exec = "<< checked_rows.count() << std::endl;
+			//T << "process count for exec = "<< checked_rows.count() << std::endl;
 			if(increment > 0)
 			{
 				if(!instruments::showSimpleMsg("Выполнение ИОК","Не все ИОКи были выполнены.\nВы хотите продолжить?"))
 				{
-					T << "continue exec" << std::endl;
+					//T << "continue exec" << std::endl;
 					update_timer->stop();
 					/* Сброс статуса процесса при запуске очереди заново.
 					 * у всех процессов выполненных до последнего восстанавливается время и выставляется статус "В очереди".
@@ -272,7 +265,7 @@ bool AutoPage::exe_btn_clicked()
 			}
 			else
 			{
-				T << "reset process status" << std::endl;
+				//T << "reset process status" << std::endl;
 				for(int i = 0; i < ui.getChosenModelCount(); ++i)
 					ui.resetProcessStatus(i, processQueue.at(i)->time_delay);
 
@@ -282,25 +275,25 @@ bool AutoPage::exe_btn_clicked()
 					ui.disableProcessTimeDelay(i);
 				}
 			}
-			T << "start exec" << std::endl;
+			//T << "start exec" << std::endl;
 			update_timer->start(1000);
 			startExeProcess();
 			return true;
 		}
 		else
 		{
-			T << "check select processes in tree" << std::endl;
+			//T << "check select processes in tree" << std::endl;
 			if(ui.selectedProcessesInTree().count() > 0)
 			{
-				T << "find selected processes in tree" << std::endl;
+				//T << "find selected processes in tree" << std::endl;
 				int cm_count = ui.getChosenModelCount();
 				ec_ind = cm_count;
 				increment = 0;
-				T << "add selected processes to queue" << std::endl;
+				//T << "add selected processes to queue" << std::endl;
 				QStringList proc_list = ui.addProcessFromTree(true);
 				for(int i = 0, end = proc_list.count(); i < end; i += 2)
 					makeProcess(proc_list[i], proc_list[i + 1]);
-				T << "start exec" << std::endl;
+				//T << "start exec" << std::endl;
 				startExeProcess();
 				return true;
 			}
@@ -321,7 +314,7 @@ void AutoPage::add_btn_clicked()
 {
 	try
 	{ 
-		Trace T("AutoPage::add_btn_clicked");
+		//Trace T("AutoPage::add_btn_clicked");
 		QStringList proc_list = ui.addProcessFromTree();
 		for(int i = 0, end = proc_list.count(); i < end; i += 2)
 			makeProcess(proc_list[i], proc_list[i + 1]);
@@ -333,7 +326,7 @@ void AutoPage::del_btn_clicked()
 {
 	try
 	{
-		Trace T("AutoPage::del_btn_clicked");
+		//Trace T("AutoPage::del_btn_clicked");
 		foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 		{
 			processQueue.removeAt(n);
@@ -364,7 +357,7 @@ bool AutoPage::clear_btn_clicked()
 {
 	try
 	{
-		Trace T("AutoPage::clear_btn_clicked");
+		//Trace T("AutoPage::clear_btn_clicked");
 		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
 		{
 			exe_timer->stop();
@@ -392,7 +385,7 @@ void AutoPage::addLogWindowToDebugger(QScriptEngineDebugger* _debugger, const Cl
 {
 	try
 	{
-		Trace T("AutoPage::addLogWindowToDebugger");
+		//Trace T("AutoPage::addLogWindowToDebugger");
 		if(_debugger)
 		{
 			QMainWindow* win = _debugger->standardWindow();
@@ -427,7 +420,7 @@ void AutoPage::debug_btn_clicked()
 {
 	try
 	{
-		Trace T("AutoPage::debug_btn_clicked");
+		//Trace T("AutoPage::debug_btn_clicked");
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
@@ -459,7 +452,7 @@ void AutoPage::debug_btn_clicked()
 
 void AutoPage::restartDebugger()
 {
-	Trace T("AutoPage::restartDebugger");
+	//Trace T("AutoPage::restartDebugger");
 	needRestart = true;
 }
 
@@ -467,7 +460,7 @@ void AutoPage::check_btn_clicked()
 {
 	try
 	{
-		Trace T("AutoPage::check_btn_clicked");
+		//Trace T("AutoPage::check_btn_clicked");
 		QStringList filesList;
 		QVariantMap filesWithErrors;
 		int n = processQueue.count();
@@ -502,7 +495,7 @@ void AutoPage::debuggerFileToEditor(const QString& fileName)
 {
 	try
 	{
-		Trace T(QString("AutoPage::debuggerFileToEditor filename %1").arg(fileName).toStdString());
+		//Trace T(QString("AutoPage::debuggerFileToEditor filename %1").arg(fileName).toStdString());
 		LOGSMODEL::Instance().addProtocol("Переход из отладчика в редактор.");
 		QVariantMap filesWithErrors;
 		//QStringList errors = instruments::checkFile(fileName);
@@ -517,7 +510,7 @@ void AutoPage::setDebugStatus()
 {
 	try
 	{
-		Trace T("AutoPage::setDebugStatus");
+		//Trace T("AutoPage::setDebugStatus");
 		cga->setDebugEnabled(executed ? false : ui.getChosenSelectionModel()->selectedIndexes().count() != 0);
 	}
 	CATCH_EXCEPTION("AutoPage::setDebugStatus()");
@@ -527,17 +520,18 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 {
 	try
 	{
-		Trace T(QString("AutoPage::makeAutoProtocolFile processPath %1").arg(processPath).toStdString());
-		T << "Start with " << processPath.toStdString() << std::endl;
+		//Trace T(QString("AutoPage::makeAutoProtocolFile processPath %1").arg(processPath).toStdString());
+		//T << "Start with " << processPath.toStdString() << std::endl;
 		QString proc_finish_dt = QString("%1_%2").arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(ITCObject::Instance().getTime());
-		LOGSMODEL::Instance().addProtocol("Окончание процесса выполнения: " + proc_finish_dt);
+		
 		
 		QStringList iok_data = LOGSMODEL::Instance().getIokData();
 		LOGSMODEL::Instance().setIokFlag(false);
 		if(iok_data.contains("Ошибка") || iok_data.contains("НЕ НОРМА") || iok_data.contains("Нет доступа к серверу"))
 			isNormal = false;
-		T << "find process" << std::endl;
+		//T << "find process" << std::endl;
 		Process* proc  = ui.findProcessByPath(processPath);
+		LOGSMODEL::Instance().addProtocol(QString("Окончание процесса выполнения: %1%2").arg(proc_finish_dt).arg(proc->internalPath));
 		QString protocolsPath = QString("%1%2").arg(instruments::fullPath(op->get(ClientOptions::PROTOCOLS).toString()))
 											   .arg(proc->internalPath.isEmpty() ? "" : "/" + proc->internalPath);
 
@@ -560,7 +554,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 			tmp_str += QString("(%1)").arg(n);
 	
 		QString f_name = QString("%1_%2.log").arg(proc->name).arg(tmp_str);
-		T << "write data to file " << std::endl;
+		//T << "write data to file " << std::endl;
 		QFile file(QString("%1/%2").arg(protocolsPath).arg(f_name));
 
 		file.open(QIODevice::WriteOnly | QIODevice::Text);
@@ -570,7 +564,7 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 		file.close();
 
 		/////////////////////////////////////////////////////////////////////////////////////////////////
-		T << "add protocol to tree" << std::endl;
+		//T << "add protocol to tree" << std::endl;
 		ui.addProtocolToTree(processPath, proc_start_date_time, prot_res); 
 		
 		makeInputQueryToDB(proc_start_date_time, f_name, proc->internalPath);	//Сборка строки запроса в БД для добавления данных.
@@ -580,8 +574,8 @@ void AutoPage::makeAutoProtocolFile(const QString& processPath)
 
 void AutoPage::makeInputQueryToDB(QString dt, QString fname, QString in_path)
 {
-	Trace T("AutoPage::makeInputQueryToDB");
-	T << "Start with " << dt.toStdString() << " " << fname.toStdString() << " " << in_path.toStdString() << std::endl;
+	//Trace T("AutoPage::makeInputQueryToDB");
+	//T << "Start with " << dt.toStdString() << " " << fname.toStdString() << " " << in_path.toStdString() << std::endl;
 	
 	
 
@@ -604,7 +598,7 @@ void AutoPage::serverError(const QString& error, int btns)
 {
 	try
 	{
-		Trace T(QString("AutoPage::serverError serverError %1 btns %2").arg(error).arg(btns).toStdString());
+		//Trace T(QString("AutoPage::serverError serverError %1 btns %2").arg(error).arg(btns).toStdString());
 		update_timer->stop();
 		ui.serverErrorDialogInAutoMode(error, btns);
 		if(btns == DataStructure::ALL)
@@ -617,7 +611,7 @@ void AutoPage::updateCommandDelayTime()
 {
 	try
 	{
-		Trace T("AutoPage::updateCommandDelayTime");
+		//Trace T("AutoPage::updateCommandDelayTime");
 		int m = processQueue.count();
 		((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
 	}
@@ -628,7 +622,7 @@ void AutoPage::exeTimeChanged(int row)
 {	
 	try
 	{
-		Trace T(QString("AutoPage::exeTimeChanged row %1").arg(row).toStdString());
+		//Trace T(QString("AutoPage::exeTimeChanged row %1").arg(row).toStdString());
 		processQueue[row]->time_delay = QTime(0,0,0,0).msecsTo(ui.getTimeDelay(row));
 	}
 	CATCH_EXCEPTION("AutoPage::exeTimeChanged()");
@@ -638,7 +632,7 @@ void AutoPage::shiftCommands(int old_ind, int new_ind)
 {
 	try
 	{
-		Trace T(QString("AutoPage::shiftCommands old_ind %1 new_ind %2").arg(old_ind).arg(new_ind).toStdString());
+		//Trace T(QString("AutoPage::shiftCommands old_ind %1 new_ind %2").arg(old_ind).arg(new_ind).toStdString());
 		processQueue.insert(new_ind,processQueue[old_ind]);
 	
 		if(new_ind < old_ind)
@@ -655,7 +649,7 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 	foreach(int ind, ind_list)
 		tmp += QString("%1, ").arg(ind);
 
-	Trace T(QString("AutoPage::getCurrentCommandIndex ind_list_count %1").arg(tmp).toStdString());
+	//Trace T(QString("AutoPage::getCurrentCommandIndex ind_list_count %1").arg(tmp).toStdString());
 	ind_list = ui.getCheckedRows();
 	int count = ind_list.count();
 	return ((count > 0) && ((increment >= 0) && (increment < count))) ? ind_list[increment] : -1;
@@ -663,7 +657,7 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 
 int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
 {
-	Trace T(QString("AutoPage::makeChoiceDlg text %1 vals %2 wait_time %3 def_val %4").arg(text).arg(vals.join(", ")).arg(wait_time).arg(default_val).toStdString());
+	//Trace T(QString("AutoPage::makeChoiceDlg text %1 vals %2 wait_time %3 def_val %4").arg(text).arg(vals.join(", ")).arg(wait_time).arg(default_val).toStdString());
 	return ui.makeChoiceDlg(text, vals, wait_time, default_val);
 }
 
@@ -671,12 +665,12 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 {
 	try
 	{
-		//Trace T(QString("AutoPage::debugFile fileName %1").arg(fileName).toStdString());
-		//T << "Start with " << fileName.toStdString() << std::endl;
+		////Trace T(QString("AutoPage::debugFile fileName %1").arg(fileName).toStdString());
+		////T << "Start with " << fileName.toStdString() << std::endl;
 		QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, false));
 		if(!fileName.isEmpty())
 		{
-			//T << "Set debug param " << fileName.toStdString() << std::endl;
+			////T << "Set debug param " << fileName.toStdString() << std::endl;
 			AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
@@ -696,10 +690,10 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			}
 
 			QScriptEngine eng;
-			//T << "attach debugger " << std::endl;
+			////T << "attach debugger " << std::endl;
 			deb.attachTo(&eng);
 			deb.action(QScriptEngineDebugger::InterruptAction)->trigger();
-			//T << "add breakpoints " << std::endl;
+			////T << "add breakpoints " << std::endl;
 			/*QList<BPInfo> bp_list =	aet.getEvaluator()->getBreakPoints();
 			foreach(BPInfo bp, bp_list)
 			{
@@ -717,25 +711,24 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			connect(&deb, SIGNAL(addBP(QString, int, int, QString, bool, bool)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(setBreakPoint(QString, int, int, QString, bool, bool)));
 			connect(&deb, SIGNAL(removeBP(QString, int)), ITCObject::Instance().getAutoExecThread().getEvaluator(), SLOT(removeBreakPoint(QString, int)));
 			connect(&ITCObject::Instance(),	SIGNAL(setDebuggerBlock(bool)),	 &deb, SIGNAL(block(bool)));
-			//T << "set engine" << std::endl;
+			////T << "set engine" << std::endl;
 			aet.getEvaluator()->setEngine(&eng);
-			//T << "direct eval file" << std::endl;
+			////T << "direct eval file" << std::endl;
 			ITCObject::Instance().directEvalFile(fileName, &eng);
 			deb.detach();
 			aet.getEvaluator()->setEngine(NULL, false);
 			QMetaObject::invokeMethod(toastMsgParent, "changeToastMsgParent", Qt::DirectConnection, Q_ARG(QWidget*, parent));
 			if(restart)
 			{
-				//T << "restart" << std::endl;
+				////T << "restart" << std::endl;
 				restart = false;
 				LOGSMODEL::Instance().addProtocol("Повторный запуск отладчика.");
 				debugFile(fileName, toastMsgParent, parent, deb, op, restart);
 			}
-			//T << "return debug param vals" << std::endl;
+			////T << "return debug param vals" << std::endl;
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
-			QMetaObject::invokeMethod(parent, "showLogs", Q_ARG(bool, true));
 		}
 	}
 	CATCH_EXCEPTION("AutoPage::debugFile()");
@@ -745,7 +738,7 @@ void AutoPage::finishChoiceDlg(QAbstractButton* btn)
 {
 	try
 	{
-		Trace T(QString("AutoPage::finishChoiceDlg btn %1").arg(btn->text()).toStdString());
+		//Trace T(QString("AutoPage::finishChoiceDlg btn %1").arg(btn->text()).toStdString());
 		ITCObject::Instance().writeRes(btn->property("my_btn_role").toInt());
 		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
 	}
@@ -756,7 +749,7 @@ void AutoPage::currentExecProcess(QString name)
 {
 	try
 	{
-		Trace T(QString("AutoPage::currentExecProcess name %1").arg(name).toStdString());
+		//Trace T(QString("AutoPage::currentExecProcess name %1").arg(name).toStdString());
 		ui.addProcessToEPTree(name);
 	}
 	CATCH_EXCEPTION("AutoPage::currentExecProcess()");
@@ -766,7 +759,7 @@ void AutoPage::returnToPreviousEP()
 {
 	try
 	{
-		Trace T("AutoPage::returnToPreviousEP");
+		//Trace T("AutoPage::returnToPreviousEP");
 		ui.returnToPreviousEP();
 	}
 	CATCH_EXCEPTION("AutoPage::returnToPreviousEP()");
@@ -774,35 +767,29 @@ void AutoPage::returnToPreviousEP()
 
 void AutoPage::blockExe(bool blocked)
 {
-	Trace T(QString("AutoPage::blockExe blocked %1").arg(blocked).toStdString());
+	//Trace T(QString("AutoPage::blockExe blocked %1").arg(blocked).toStdString());
 	cga->blockExeButtons(blocked);
-}
-
-void AutoPage::showLogs(bool show)
-{
-	Trace T(QString("AutoPage::blockExe blocked %1").arg(show).toStdString());
-	ui.showLogs(show);
 }
 
 bool AutoPage::stopExec()
 {
 	try
 	{
-		Trace T("AutoPage::stopExec");
-		T << "stop exec" << std::endl;
+		//Trace T("AutoPage::stopExec");
+		//T << "stop exec" << std::endl;
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-		T << "stop engine" << std::endl;
+		//T << "stop engine" << std::endl;
 		ITCObject::Instance().getAutoExecThread().getEvaluator()->stopEvaluate();
 		ui.closeUserDialogs();
-		T << "stop timers" << std::endl;
+		//T << "stop timers" << std::endl;
 		exe_timer->stop();
 		update_timer->stop();
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
-		T << "update stop directive time" << std::endl;
+		//T << "update stop directive time" << std::endl;
 		exeTimeChanged(ec_ind);
 		ui.setProcessEnable(ec_ind);
 		ui.changeCommandstatus(ec_ind, "Прервано", processQueue[ec_ind]->time_delay);
-		T << "unblock buttons" << std::endl;
+		//T << "unblock buttons" << std::endl;
 		cga->changeExeBtnStatus(false);
 		return true;
 	}

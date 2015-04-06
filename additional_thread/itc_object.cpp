@@ -14,7 +14,7 @@ MyMsg::MyMsg(QString _text):QMessageBox(QMessageBox::Information, "Смена р
 
 void MyMsg::updateText()
 {
-	Trace T("MyMsg::updateText");
+	//Trace T("MyMsg::updateText");
 	--i;
 	if(i == 0)
 	{
@@ -50,25 +50,25 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
 {
-	Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverParam).arg(srv_num).toStdString());
+	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverParam).arg(srv_num).toStdString());
 	srv_ip_map.insert(srv_num, serverParam);
 }
 
 void DataStructure::writeMonitorConnectParam(QString monitorParam)
 {
-	Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
+	//Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
 	monitorConnectParam = monitorParam;
 }
 
 QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
 {
-	Trace T(QString("DataStructure::readServerConnectParam srv_num %1").arg(srv_num).toStdString());
+	//Trace T(QString("DataStructure::readServerConnectParam srv_num %1").arg(srv_num).toStdString());
 	return srv_ip_map.value(srv_num);
 }
 
 QString DataStructure::readMonitorConnectParam()
 {
-	Trace T("DataStructure::readMonitorConnectParam");
+	//Trace T("DataStructure::readMonitorConnectParam");
 	return monitorConnectParam;
 }
 
@@ -77,7 +77,7 @@ void DataStructure::changeDeviceStatus(QString device, QString Msg, QString time
 {
 	try
 	{
-		Trace T(QString("DataStructure::changeDeviceStatus device %1 Msg %2 time %3").arg(device).arg(Msg).arg(time).toStdString());
+		//Trace T(QString("DataStructure::changeDeviceStatus device %1 Msg %2 time %3").arg(device).arg(Msg).arg(time).toStdString());
 		if(show_msg)
 			emit makeToastMsg(device,Msg);
 		MKPASTATE::Instance().SetMKPAModuleState(device, Msg);
@@ -91,7 +91,7 @@ void DataStructure::clearDeviceStatus(QString device)
 {
 	try
 	{
-		Trace T(QString("DataStructure::clearDeviceStatus device %1").arg(device).toStdString());
+		//Trace T(QString("DataStructure::clearDeviceStatus device %1").arg(device).toStdString());
 		MKPASTATE::Instance().ClearBKUPIDevicesModuleState(device);
 	}
 	CATCH_EXCEPTION("DataStructure::changeDeviceStatus()");
@@ -101,7 +101,7 @@ void DataStructure::writeRes(QVariant _serverResult)
 {
 	try
 	{
-		Trace T("DataStructure::writeRes");
+		//Trace T("DataStructure::writeRes");
 		mutex.lock();
 		serverResult = _serverResult;
 		mutex.unlock();
@@ -111,7 +111,7 @@ void DataStructure::writeRes(QVariant _serverResult)
 
 QVariant DataStructure::readRes()
 {
-	Trace T("DataStructure::readRes");
+	//Trace T("DataStructure::readRes");
 	return serverResult;
 }
 
@@ -119,7 +119,7 @@ void DataStructure::updateModuleList()
 {
 	try
 	{
-		Trace T("DataStructure::updateModuleList");
+		//Trace T("DataStructure::updateModuleList");
 		QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 		QApplication::processEvents();
 		a_th.addMode(AutoExecThread::UPDATE_MODULES_LIST);
@@ -131,7 +131,7 @@ void DataStructure::updateModuleList()
 
 void DataStructure::evalFile(QString fileName)
 {
-	Trace T(QString("DataStructure::evalFile fileName %1").arg(fileName).toStdString());
+	//Trace T(QString("DataStructure::evalFile fileName %1").arg(fileName).toStdString());
 	filePath = fileName;
 	a_th.addMode(AutoExecThread::NORMAL);
 }
@@ -140,7 +140,7 @@ void DataStructure::testModules()
 {
 	try
 	{
-		Trace T("DataStructure::testModules");
+		//Trace T("DataStructure::testModules");
 		a_th.addMode(AutoExecThread::TEST_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::testModules()");
@@ -150,7 +150,7 @@ void DataStructure::getModulesStatus()
 {
 	try
 	{
-		Trace T("DataStructure::getModulesStatus");
+		//Trace T("DataStructure::getModulesStatus");
 		a_th.addMode(AutoExecThread::QUERY_MODULES_STATUS);
 	}
 	CATCH_EXCEPTION("DataStructure::getModulesStatus()");
@@ -160,7 +160,7 @@ void DataStructure::sendDepModules()
 {
 	try
 	{
-		Trace T("DataStructure::sendDepModules");
+		//Trace T("DataStructure::sendDepModules");
 		a_th.addMode(AutoExecThread::SET_DEP_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::sendDepModules()");
@@ -170,7 +170,7 @@ void DataStructure::reconfigModules()
 {
 	try
 	{
-		Trace T("DataStructure::reconfigModules");
+		//Trace T("DataStructure::reconfigModules");
 		a_th.addMode(AutoExecThread::RECONFIG_MODULES);
 	}
 	CATCH_EXCEPTION("DataStructure::reconfigModules()");
@@ -178,7 +178,7 @@ void DataStructure::reconfigModules()
 
 void DataStructure::setConnectToServer()
 {
-	Trace T("DataStructure::setConnectToServer");
+	//Trace T("DataStructure::setConnectToServer");
 	a_th.addMode(AutoExecThread::CONNECT_SERVER);
 }
 
@@ -190,7 +190,7 @@ void DataStructure::acceptConnectionToServer(bool _result)
 
 void DataStructure::stopThreads()
 {	
-	Trace T("DataStructure::stopThreads");
+	//Trace T("DataStructure::stopThreads");
 	LOGSMODEL::Instance().stopThreads();
 	a_th.stopThread();
 	user_ready = true;
@@ -198,31 +198,31 @@ void DataStructure::stopThreads()
 
 void DataStructure::startThreads()
 {
-	Trace T("DataStructure::startThreads");
+	//Trace T("DataStructure::startThreads");
 	a_th.start();
 }
 
 QVariant DataStructure::getEvalParam(Evaluator::PARAMS atev_prop)
 {
-	Trace T("DataStructure::getEvalParam");
+	//Trace T("DataStructure::getEvalParam");
 	return a_th.getEvaluator()->getParam(atev_prop);
 }
 
 void DataStructure::setEvalParam(Evaluator::PARAMS atev_prop, QVariant val)
 {
-	Trace T("DataStructure::setEvalParam");
+	//Trace T("DataStructure::setEvalParam");
 	a_th.getEvaluator()->setParam(atev_prop, val);
 }
 
 QScriptEngine* DataStructure::getEngine()
 {
-	Trace T("DataStructure::getEngine");
+	//Trace T("DataStructure::getEngine");
 	return a_th.getEvaluator()->getEngine();
 }
 
 void DataStructure::setOptions(const ClientOptions* options)
 {
-	Trace T("DataStructure::setOptions");
+	//Trace T("DataStructure::setOptions");
 	op = options;
 	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
 
@@ -231,7 +231,7 @@ void DataStructure::setOptions(const ClientOptions* options)
 
 void DataStructure::directEvalFile(QString fileName, QScriptEngine* engine)
 {
-	Trace T(QString("DataStructure::directEvalFile fileName %1").arg(fileName).toStdString());
+	//Trace T(QString("DataStructure::directEvalFile fileName %1").arg(fileName).toStdString());
 	filePath = fileName;
 	a_th.getEvaluator()->evaluateFile(fileName, engine, true);
 	setEvalParam(Evaluator::STOP_EVALUATE, false);
@@ -241,7 +241,7 @@ void DataStructure::waitUser(/*HANDLE hHandle*/)
 {
 	try
 	{
-		Trace T("DataStructure::waitUser");
+		//Trace T("DataStructure::waitUser");
 		/*if(!a_th.getEvaluator()->getParam(Evaluator::DEBUG).toBool())
 		{
 			WaitForSingleObject(hHandle, INFINITE);
@@ -287,7 +287,7 @@ void DataStructure::urgentEval(QString exec_str)
 
 void DataStructure::userReady()
 {
-	Trace T("DataStructure::userReady");
+	//Trace T("DataStructure::userReady");
 	user_ready = true;
 }
 
@@ -300,7 +300,7 @@ void DataStructure::writeExecStr(QString exeStr)
 
 QString DataStructure::readExecStr()
 {
-	Trace T("DataStructure::readExecStr");
+	//Trace T("DataStructure::readExecStr");
 	mutex.lock();
 	QString tmp =  exe_str;
 	mutex.unlock();
@@ -309,7 +309,7 @@ QString DataStructure::readExecStr()
 
 void DataStructure::setGuiFlag(bool unblockGui)
 {
-	Trace T(QString("DataStructure::setGuiFlag unblockGui %1").arg(unblockGui).toStdString());
+	//Trace T(QString("DataStructure::setGuiFlag unblockGui %1").arg(unblockGui).toStdString());
 	mutex.lock();
 	unblock_gui = unblockGui;
 	mutex.unlock();
@@ -317,7 +317,7 @@ void DataStructure::setGuiFlag(bool unblockGui)
 
 bool DataStructure::getGuiFlag()
 {
-	Trace T("DataStructure::getGuiFlag");
+	//Trace T("DataStructure::getGuiFlag");
 	mutex.lock();
 	bool tmp = unblock_gui;
 	mutex.unlock();
@@ -326,20 +326,20 @@ bool DataStructure::getGuiFlag()
 
 void DataStructure::setPropertyFlag(bool properyReady)
 {
-	Trace T(QString("DataStructure::setPropertyFlag properyReady %1").arg(properyReady).toStdString());
+	//Trace T(QString("DataStructure::setPropertyFlag properyReady %1").arg(properyReady).toStdString());
 	property_ready = properyReady;
 }
 
 bool DataStructure::getPropertyFlag()
 {
-	Trace T("DataStructure::getPropertyFlag");
+	//Trace T("DataStructure::getPropertyFlag");
 	return property_ready;
 }
 
 QString DataStructure::getServerTime()
 {	
 	if(!LOGSMODEL::Instance().monitorThreadIsRunning())
-		return srv_time;
+		return QTime::currentTime().toString("HH:mm:ss");
 	time_ready = false;
 	QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needTimeMark");
 	while(!time_ready)
@@ -364,7 +364,7 @@ QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool 
 
 /*QVariant DataStructure::execCommand(QString str)
 {
-	Trace T(QString("DataStructure::execCommand str %1").arg(str).toStdString());
+	//Trace T(QString("DataStructure::execCommand str %1").arg(str).toStdString());
 	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 	cur_th_mode = ExecParams::DM;
 	writeExecStr(str);
@@ -415,29 +415,29 @@ QString DataStructure::getTime(bool shorten)
 
 QVariant DataStructure::getProperty(QString _name)
 {
-	Trace T(QString("DataStructure::getProperty name %1").arg(_name).toStdString());
+	//Trace T(QString("DataStructure::getProperty name %1").arg(_name).toStdString());
 	AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 	QString head = aet.getEvaluator()->getIndicatorHead(_name);
 	if (head == "")
 		return QVariant();
-	T << "remote property call" << std::endl;
+	//T << "remote property call" << std::endl;
 		
 	ITCObject::Instance().setPropertyFlag(true);
 	aet.setParam(AutoExecThread::LAST_IND_NAME, head);
 	aet.addMode(AutoExecThread::PROPERTY);
-	T << "start wait property call" << std::endl;
+	//T << "start wait property call" << std::endl;
 	while(ITCObject::Instance().getPropertyFlag())
 	{
 		Sleep(20);
 		QApplication::processEvents();
 	}
-	T << "finish wait property call" << std::endl;
+	//T << "finish wait property call" << std::endl;
 	return ITCObject::Instance().readRes();
 }
 
 void slotObject::askReconnect(QString msg, int& code)
 {
-	Trace T(QString("slotObject::askReconnect msg %1 code %2").arg(msg).arg(code).toStdString());
+	//Trace T(QString("slotObject::askReconnect msg %1 code %2").arg(msg).arg(code).toStdString());
 	code = 2;
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", Qt::DirectConnection, 
 			Q_ARG(int*, &code), Q_ARG(QString, msg), Q_ARG(int, ask_reconnect::bfAll));
@@ -451,7 +451,7 @@ void slotObject::queryOption(QString msg, int& flag)
 {
 	try
 	{
-		Trace T(QString("slotObject::queryOption msg %1 flag %2").arg(msg).arg(flag).toStdString());
+		//Trace T(QString("slotObject::queryOption msg %1 flag %2").arg(msg).arg(flag).toStdString());
 		if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
 			return;	
 

@@ -616,6 +616,8 @@ public slots:
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
 signals:	
+	void testDevicesFinished();
+	void addFrameLog(QString msg);
 	void saveEtalons();
 	void needExecAloneCommand(QString cmd);
 	void emergencyStop();

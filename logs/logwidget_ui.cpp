@@ -5,6 +5,7 @@
 #include "../delegates/time_edit_delegate.h"
 #include "../MKPA_state.h"
 #include "../delegates/html_delegate.h"
+#include "../additional_thread/itc_object.h"
 
 
 MyDockWidget::MyDockWidget(QWidget* input_widget, QString title, QWidget* parent) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
@@ -45,7 +46,7 @@ void LogView::setTabBar(QTabBar* tabBar)
 {
 	try
 	{
-		Trace T("LogView::setTabBar");
+		//Trace T("LogView::setTabBar");
 		tb = tabBar;
 	}
 	CATCH_EXCEPTION("LogView::setTabBar()")
@@ -79,7 +80,7 @@ void LogView::clearModel()
 {
 	try
 	{
-		Trace T("LogView::clearModel");
+		//Trace T("LogView::clearModel");
 		sourceModel->clearLogs();
 	}
 	CATCH_EXCEPTION("LogView::clearModel()")
@@ -89,7 +90,7 @@ void LogView::scrollList()
 {
 	try
 	{
-		Trace T("LogView::scrollList");
+		//Trace T("LogView::scrollList");
 		if(!pause && !hide_model)
 		{
 			if(scrolling)
@@ -105,7 +106,7 @@ void LogView::mousePressEvent(QMouseEvent * ev)
 {
 	try
 	{
-		Trace T("LogView::mousePressEvent");
+		//Trace T("LogView::mousePressEvent");
 		if(!pause && (ev->button() == Qt::LeftButton))
 			scrolling = false;
 		QListView::mousePressEvent(ev);
@@ -117,7 +118,7 @@ void LogView::keyPressEvent(QKeyEvent * ev)
 {
 	try
 	{
-		Trace T("LogView::keyPressEvent");
+		//Trace T("LogView::keyPressEvent");
 		if(!pause)
 		{
 			if((ev->key() == Qt::Key_Down) || (ev->key() == Qt::Key_Up))
@@ -134,7 +135,7 @@ void LogView::focusOutEvent(QFocusEvent * ev)
 {
 	try
 	{
-		Trace T("LogView::focusOutEvent");
+		//Trace T("LogView::focusOutEvent");
 		if(!pause)
 			scrolling = true;
 
@@ -147,7 +148,7 @@ void LogView::wheelEvent(QWheelEvent * ev)
 {
 	try
 	{
-		Trace T("LogView::wheelEvent");
+		//Trace T("LogView::wheelEvent");
 		if(!pause)
 			scrolling = false;
 
@@ -173,7 +174,7 @@ void LogView::saveLogs()
 {
 	try
 	{
-		Trace T("LogView::saveLogs");
+		//Trace T("LogView::saveLogs");
 		QString cur_path = op->getPath(ClientOptions::CUR_PROT_PATH);
 		QString fileName = QFileDialog::getSaveFileName(this, QString("%1. Сохранение сообщений").arg(windowTitle()), cur_path, "Текстовые файлы (*.txt);;Все(*.*)");
 		if(fileName.isEmpty())
@@ -195,8 +196,8 @@ void LogView::saveLogs()
 
 void LogView::hideLogs(bool hide_logs)
 {
-	Trace T("LogView::hideLogs");
-	T << "Start with " << hide_logs << std::endl;
+	//Trace T("LogView::hideLogs");
+	//T << "Start with " << hide_logs << std::endl;
 	hide_model = hide_logs;
 	sourceModel->hide(hide_logs);
 	
@@ -206,7 +207,8 @@ void LogView::hideLogs(bool hide_logs)
 
 //WINDOW А НЕ WIDGET!!!!!!!!!!!!!!!
 LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent): 
-	QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0), blocked_tab(-1)
+	QGroupBox(_parent), pause(false), op(options), prev_tb_ind(0), blocked_tab(-1),
+	frame_log_msg_num(0)
 {
 	try
 	{
@@ -252,15 +254,25 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		devices_dw = new MyDockWidget(device_tree);
 		devices_dw->setWindowTitle("Абоненты МЦА");
 
+		frame_te = new QTextEdit();
+		frame_te->setFont(instruments::journalFont());
+
+		frame_dw = new MyDockWidget(frame_te);
+		frame_dw->setWindowTitle("Кадровая информация");
+
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
 		tabs_names.insert(DEVICE_STATUS, devices_dw->windowTitle());
+		tabs_names.insert(FRAME_INF, frame_dw->windowTitle());
 
 		main->addDockWidget(Qt::BottomDockWidgetArea, log_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, prot_dw);
 		main->addDockWidget(Qt::BottomDockWidgetArea, devices_dw);
+		main->addDockWidget(Qt::BottomDockWidgetArea, frame_dw);
+
 		main->tabifyDockWidget(log_dw, prot_dw);
 		main->tabifyDockWidget(prot_dw, devices_dw);
+		main->tabifyDockWidget(devices_dw, frame_dw);
 
 		QList<QTabBar *> tabList = main->findChildren<QTabBar *>();
 		if(!tabList.isEmpty())
@@ -271,6 +283,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 			log_lw->setTabBar(tabBar);
 			prot_lw->setTabBar(tabBar);
 			devices_dw->setTabBar(tabBar);
+			frame_dw->setTabBar(tabBar);
 		}
 		else
 			throw std::exception("Ошибка создания меню вкладок(журнал, протокол и статус устройств).");
@@ -292,6 +305,8 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		v_layout->addLayout(h_layout);
 		v_layout->setSpacing(0);
 
+
+		connect(&ITCObject::Instance(), SIGNAL(addFrameLog(QString)), this, SLOT(addFrameLog(QString)));
 		connect(pause_btn, SIGNAL(clicked()), this, SLOT(changePauseMode()));
 		connect(save_btn,  SIGNAL(clicked()), this, SLOT(save()));
 		connect(clear_btn, SIGNAL(clicked()), this, SLOT(clear()));
@@ -308,13 +323,13 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 
 void LogWindow::ItemIsExpanded(const QModelIndex& index)
 {
-	Trace T(QString("LogWindow::ItemIsExpanded row %1").arg(index.row()).toStdString());
+	//Trace T(QString("LogWindow::ItemIsExpanded row %1").arg(index.row()).toStdString());
 	device_tree->model()->setData(index, true, Qt::UserRole);
 }
 
 void LogWindow::ItemIsCollapsed(const QModelIndex& index)
 {
-	Trace T(QString("LogWindow::ItemIsCollapsed row %1").arg(index.row()).toStdString());
+	//Trace T(QString("LogWindow::ItemIsCollapsed row %1").arg(index.row()).toStdString());
 	device_tree->model()->setData(index, false, Qt::UserRole);
 }
 
@@ -322,7 +337,7 @@ void LogWindow::setShortcutContext(Qt::ShortcutContext context)
 {
 	try
 	{
-		Trace T(QString("LogWindow::setShortcutContext context %1").arg(context).toStdString());
+		//Trace T(QString("LogWindow::setShortcutContext context %1").arg(context).toStdString());
 		sc_change_log_type->setContext(context);
 	}
 	CATCH_EXCEPTION("LogWindow::setShortcutContext()");
@@ -332,7 +347,7 @@ void LogWindow::makeInteraction(Log_Widget* l_widget)
 {
 	try
 	{
-		Trace T("LogWindow::makeInteraction");
+		//Trace T("LogWindow::makeInteraction");
 		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   prot_lw->model(), SLOT(addFilter(QString, bool)));
 		connect(l_widget, SIGNAL(removeFilter(QString, bool)), prot_lw->model(), SLOT(removeFilter(QString, bool)));
 		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   log_lw->model(),  SLOT(addFilter(QString, bool)));
@@ -347,7 +362,7 @@ void LogWindow::save()
 {
 	try
 	{
-		Trace T("LogWindow::save");
+		//Trace T("LogWindow::save");
 		if(log_dw->isTopLevel())
 			log_lw->saveLogs();
 
@@ -371,15 +386,15 @@ void LogWindow::changeLogsHide(int tb_ind)
 {
 	try
 	{
-		Trace T("LogWindow::changeLogsHide");
-		T << "Start with " << tb_ind << std::endl;
+		//Trace T("LogWindow::changeLogsHide");
+		//T << "Start with " << tb_ind << std::endl;
 		tab_types curtab = tabs_names.key(tabBar->tabText(tb_ind));
 		bool need_block_tab = (tabBar->count() == 1);
 		switch(curtab)
 		{
 			case PROTOCOL :
 			{
-				T << "protocol " << std::endl;
+				//T << "protocol " << std::endl;
 				prot_lw->hideLogs(false);
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				if(need_block_tab)
@@ -388,7 +403,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 			break;
 			case LOGS :
 			{
-				T << "logs " << std::endl;
+				//T << "logs " << std::endl;
 				log_lw->hideLogs(false);
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
 				if(need_block_tab)
@@ -397,7 +412,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 			break;
 			case DEVICE_STATUS :
 			{
-				T << "device status " << std::endl;
+				//T << "device status " << std::endl;
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
 				if(need_block_tab)
@@ -405,12 +420,12 @@ void LogWindow::changeLogsHide(int tb_ind)
 			}
 			break;
 		}
-		T << "check tab block" << std::endl;
+		//T << "check tab block" << std::endl;
 		if(need_block_tab)
 			blocked_tab = curtab; 
 		else if(blocked_tab != -1)
 		{
-			T << "unblock tab" << std::endl;
+			//T << "unblock tab" << std::endl;
 			switch(blocked_tab)
 			{
 				case PROTOCOL      : prot_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);	break;
@@ -427,17 +442,17 @@ void LogWindow::updateTab(bool show_logs)
 {
 	try
 	{
-		Trace T("LogView::updateTab");
-		T << "Start with " << show_logs << std::endl;
+		//Trace T("LogView::updateTab");
+		//T << "Start with " << show_logs << std::endl;
 		if(show_logs)
 		{
-			T << "update hide flags" << std::endl;
+			//T << "update hide flags" << std::endl;
 			prot_lw->hideLogs(!prot_dw->isTopLevel());
 			log_lw->hideLogs(!log_dw->isTopLevel());
 
 			if(tabBar->count() > 0)
 			{
-				T << "set show logs" << std::endl;
+				//T << "set show logs" << std::endl;
 				tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
 
 				if(cur_tab == PROTOCOL)
@@ -455,37 +470,37 @@ void LogWindow::changeTab()
 {
 	try
 	{	
-		Trace T("LogView::changeTab");
-		T << "Start" << std::endl;
+		//Trace T("LogView::changeTab");
+		//T << "Start" << std::endl;
 		if(tabBar->count() > 1)
 		{
 			int tb_ind = tabBar->currentIndex();
-			/*T << "cur tab ind " << tb_ind << std::endl;
+			/*//T << "cur tab ind " << tb_ind << std::endl;
 			switch(tabs_names.key(tabBar->tabText(tb_ind)))
 			{
 				case PROTOCOL :
 				{
-					T << "protocol" << std::endl;
+					//T << "protocol" << std::endl;
 					prot_lw->hideLogs(false);
 					log_lw->hideLogs(!log_dw->isTopLevel());
 				}
 				break;
 				case LOGS :
 				{
-					T << "logs" << std::endl;
+					//T << "logs" << std::endl;
 					log_lw->hideLogs(false);
 					prot_lw->hideLogs(!prot_dw->isTopLevel());
 				}
 				break;
 				case DEVICE_STATUS :
 				{
-					T << "device status" << std::endl;
+					//T << "device status" << std::endl;
 					log_lw->hideLogs(!log_dw->isTopLevel());
 					prot_lw->hideLogs(!prot_dw->isTopLevel());
 				}
 				break;
 			}*/
-			T << "check tb count" << std::endl;
+			//T << "check tb count" << std::endl;
 			if((++tb_ind) >= tabBar->count())
 				tabBar->setCurrentIndex(0);
 			else
@@ -499,12 +514,15 @@ void LogWindow::clear()
 {
 	try
 	{
-		Trace T("LogWindow::clear");
+		//Trace T("LogWindow::clear");
 		if(prot_dw->isTopLevel())
 			prot_lw->clearModel();
 
 		if(log_dw->isTopLevel())
 			log_lw->clearModel();
+
+		if(frame_dw->isTopLevel())
+			frame_te->clear();
 
 		if(tabBar->count() > 0)
 		{
@@ -515,6 +533,9 @@ void LogWindow::clear()
 
 			if(cur_tab == LOGS)
 				return log_lw->clearModel();
+
+			if(cur_tab == FRAME_INF)
+				frame_te->clear();
 		}
 	}
 	CATCH_EXCEPTION("LogWindow::clear()");
@@ -525,7 +546,7 @@ void LogWindow::updateHotKeys()
 {
 	try
 	{
-		Trace T("LogWindow::updateHotKeys");
+		//Trace T("LogWindow::updateHotKeys");
 		sc_change_log_type->setKey(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
 		pause_btn->setShortcut(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
 	}
@@ -536,7 +557,7 @@ void LogWindow::changePauseMode()
 {
 	try
 	{
-		Trace T("LogWindow::changePauseMode");
+		//Trace T("LogWindow::changePauseMode");
 		pause = !pause;
 
 		if(prot_dw->isTopLevel())
@@ -571,9 +592,14 @@ void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
 	//prot_dw->setStyleSheet(QString("QTabBar::tab{max-width : 100px}"));
 }
 
+void LogWindow::addFrameLog(QString msg)
+{
+	frame_te->append(QString("%1: %2").arg(++frame_log_msg_num, 6, 10, QChar('0')).arg(msg));
+}
+
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 {
-	Trace T("Log_Widget::Log_Widget");
+	//Trace T("Log_Widget::Log_Widget");
 	setTitle("Фильтрация сообщений");
 	setAttribute(Qt::WA_DeleteOnClose);
 
@@ -631,7 +657,7 @@ void Log_Widget::filter_tree_itemChanged(QTreeWidgetItem * item, int column)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::filter_tree_itemChanged item %1 column %2").arg(item->text(0)).arg(column).toStdString());
+		//Trace T(QString("Log_Widget::filter_tree_itemChanged item %1 column %2").arg(item->text(0)).arg(column).toStdString());
 		int check_state = item->checkState(0);
 		if(item->data(0, PrevCheckStateRole).toInt() == check_state)
 			return;
@@ -656,7 +682,7 @@ QTreeWidgetItem* Log_Widget::findItem(QTreeWidgetItem* item, QString text)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::findItem item %1 text %2").arg(item->text(0)).arg(text).toStdString());
+		//Trace T(QString("Log_Widget::findItem item %1 text %2").arg(item->text(0)).arg(text).toStdString());
 		if(!text.isEmpty())
 		{
 			if(item->text(0) == text)
@@ -682,8 +708,6 @@ void Log_Widget::makelistbranch(QTreeWidgetItem* parent, QStringList str_list, Q
 {
 	try
 	{
-		Trace T(QString("Log_Widget::makelistbranch parent %1 str_list %2 status_list %3")
-			.arg(parent->text(0)).arg(str_list.join(", ")).arg(instruments::variantListToString(status_list)).toStdString());
 		QString tmp_str = str_list.takeFirst();
 		bool state = status_list.takeFirst().toBool();
 		QTreeWidgetItem* tmp_item = findItem(parent,tmp_str);
@@ -701,7 +725,7 @@ QTreeWidgetItem* Log_Widget::makeFilterTreeBranch(QTreeWidgetItem* parent, QStri
 {
 	try
 	{
-		Trace T(QString("Log_Widget::makeFilterTreeBranch parent %1 text %2 state %3").arg(parent->text(0)).arg(text).arg(state).toStdString());
+		//Trace T(QString("Log_Widget::makeFilterTreeBranch parent %1 text %2 state %3").arg(parent->text(0)).arg(text).arg(state).toStdString());
 		QTreeWidgetItem* item = findItem(rootItem,text);
 		if(item == NULL)
 		{
@@ -736,7 +760,7 @@ void Log_Widget::makeFilterTree()
 {
 	try
 	{
-		Trace T("Log_Widget::makeFilterTree");
+		//Trace T("Log_Widget::makeFilterTree");
 		rootItem = new QTreeWidgetItem(filter_tree->invisibleRootItem());
 		rootItem->setFlags(Qt::ItemIsSelectable|Qt::ItemIsEnabled);
 		rootItem->setText(0, "Фильтры");
@@ -761,7 +785,7 @@ void Log_Widget::addfilter_btn_clicked()
 {
 	try
 	{
-		Trace T("Log_Widget::addfilter_btn_clicked");
+		//Trace T("Log_Widget::addfilter_btn_clicked");
 		QString text = filter_edit->text();
 		if(text.isEmpty())
 			return;
@@ -794,7 +818,7 @@ void Log_Widget::expandFilterTree(QTreeWidgetItem* item)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::expandFilterTree item %1").arg(item->text(0)).toStdString());
+		//Trace T(QString("Log_Widget::expandFilterTree item %1").arg(item->text(0)).toStdString());
 		item->setExpanded(true);
 
 		if(item == rootItem)
@@ -810,8 +834,6 @@ void Log_Widget::removeFilterWithChildren(QTreeWidgetItem* parentItem, bool remo
 {
 	try
 	{
-		Trace T(QString("Log_Widget::removeFilterWithChildren parentItem %1 removeSettings %2 emit_signal %3")
-			.arg(parentItem->text(0)).arg(removeSettings).arg(emit_signal).toStdString());
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			removeFilterWithChildren(parentItem->child(i), removeSettings);
 		if(removeSettings)
@@ -827,7 +849,7 @@ void Log_Widget::removefilter_btn_clicked()
 {
 	try
 	{
-		Trace T("Log_Widget::removefilter_btn_clicked");
+		//Trace T("Log_Widget::removefilter_btn_clicked");
 		QModelIndex cur_index = filter_tree->currentIndex();
 		QTreeWidgetItem* cur_item = filter_tree->currentItem();
 		if(cur_item == rootItem)
@@ -845,7 +867,7 @@ void Log_Widget::removeFilterItem(QString name)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::removeFilterItem name %1").arg(name).toStdString());
+		//Trace T(QString("Log_Widget::removeFilterItem name %1").arg(name).toStdString());
 		QTreeWidgetItem* item = findItem(rootItem,name);
 		if(item != NULL)
 		{
@@ -860,7 +882,7 @@ QString Log_Widget::makeFilterPath(QTreeWidgetItem* item, QVariantList& statusLi
 {
 	try
 	{
-		Trace T(QString("Log_Widget::makeFilterPath item %1").arg(item->text(0)).toStdString());
+		//Trace T(QString("Log_Widget::makeFilterPath item %1").arg(item->text(0)).toStdString());
 		QString path ="";
 		if(item != rootItem)
 		{
@@ -877,7 +899,7 @@ void Log_Widget::addFilterWithChildren(QTreeWidgetItem* parentItem)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::addFilterWithChildren parentItem %1").arg(parentItem->text(0)).toStdString());
+		//Trace T(QString("Log_Widget::addFilterWithChildren parentItem %1").arg(parentItem->text(0)).toStdString());
 		for(int i = 0, end = parentItem->childCount(); i < end; ++i)
 			addFilterWithChildren(parentItem->child(i));
 
@@ -890,7 +912,7 @@ void Log_Widget::changeCheckState(QString name, Qt::CheckState check_state)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::changeCheckState name %1 check_state %2").arg(name).arg(check_state).toStdString());
+		//Trace T(QString("Log_Widget::changeCheckState name %1 check_state %2").arg(name).arg(check_state).toStdString());
 		QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),name);
 		if(item != NULL)
 		{
@@ -906,7 +928,7 @@ void Log_Widget::changeFilterState(QString name, bool state)
 {
 	try
 	{
-		Trace T(QString("Log_Widget::changeFilterState name %1 state %2").arg(name).arg(state).toStdString());
+		//Trace T(QString("Log_Widget::changeFilterState name %1 state %2").arg(name).arg(state).toStdString());
 		QTreeWidgetItem* item = findItem(filter_tree->invisibleRootItem(),name);
 		if(item != NULL)
 		{
@@ -925,8 +947,6 @@ void Log_Widget::makeNewFilter(QString name, QString parent_name, Qt::CheckState
 {
 	try
 	{
-		Trace T(QString("Log_Widget::makeNewFilter name %1 parent_name %2 check_state %3 state %4")
-			.arg(name).arg(parent_name).arg(check_state).arg(state).toStdString());
 		QTreeWidgetItem* new_item = new QTreeWidgetItem;
 		new_item->setText(0, name);
 		new_item->setFlags(new_item->flags()|Qt::ItemIsUserCheckable|Qt::ItemIsTristate);
@@ -945,7 +965,7 @@ void Log_Widget::filter_tree_item_dblClicked()
 {
 	try
 	{
-		Trace T("Log_Widget::filter_tree_item_dblClicked");
+		//Trace T("Log_Widget::filter_tree_item_dblClicked");
 		if(filter_tree->currentItem() == rootItem)
 			return;
 
@@ -966,7 +986,7 @@ void Log_Widget::includeItem()
 {
 	try
 	{
-		Trace T("Log_Widget::includeItem");
+		//Trace T("Log_Widget::includeItem");
 		filter_tree->currentItem()->setIcon(0, QIcon(":images/include.png"));
 		filter_tree->currentItem()->setData(0, IncludeRole, true);
 		QVariantList statusList;
@@ -982,7 +1002,7 @@ void Log_Widget::excludeItem()
 {
 	try
 	{
-		Trace T("Log_Widget::excludeItem");
+		//Trace T("Log_Widget::excludeItem");
 		filter_tree->currentItem()->setIcon(0, QIcon(":images/exclude.png"));
 		filter_tree->currentItem()->setData(0, IncludeRole, false);
 		QVariantList statusList;
