@@ -674,6 +674,7 @@ QScriptValue Evaluator::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		if (ITCObject::Instance().get_ki142_process())
 		{
 			ITCObject::Instance().showInputDialogSlot(QString("%1  %2").arg(text).arg((n != 3) ? "" : ctx->argument(2).toString()), res);
+			res = ITCObject::Instance().readRes();
 		}
 		else
 		{
@@ -1373,6 +1374,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 			for (int i =0; i< str_vals.count(); ++i)
 				tmp_list << str_vals.at(i);
 			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind);
+			ind = ITCObject::Instance().readRes().toInt();
 		}
 		else
 		{

@@ -391,17 +391,20 @@ void ClientKika::onBoardTimeState_slot(int _state)
 void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 {
 	QString tmp;
-	//tmp = "6";
+	tmp = "";
 	emit showInputDialog(context, tmp);
-	qDebug()<<"xxx="<<tmp;
 	*res = QVariant(tmp);
+	if (tmp != "")
+		ITCObject::Instance().writeRes(tmp);
 }
 void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res)
 {
 	int tmp;
-	tmp = 6;
+	tmp = -1;
 	emit showDialog(context, buttonList, defaultValue, timeout, tmp);
 	*res = tmp;
+	if (tmp != -1)
+		ITCObject::Instance().writeRes(tmp);
 }
 
 
