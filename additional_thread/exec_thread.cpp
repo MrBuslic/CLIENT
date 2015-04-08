@@ -350,8 +350,8 @@ QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 
 QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 {    
-	try
-	{
+	/*try
+	{*/
 		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
 
 		bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
@@ -534,11 +534,11 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 				return res.toInt();
 			}
 		}
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::execFunction");
-	}
+	}*/
 	return 1;
 }
 
@@ -677,6 +677,7 @@ QScriptValue Evaluator::inInform(QScriptContext* ctx, QScriptEngine*eng)
 		if (ITCObject::Instance().get_ki142_process())
 		{
 			ITCObject::Instance().showInputDialogSlot(QString("%1  %2").arg(text).arg((n != 3) ? "" : ctx->argument(2).toString()), res);
+			res = ITCObject::Instance().readRes();
 		}
 		else
 		{
@@ -801,8 +802,8 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 
 void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QStringList& files)
 {
-	try
-	{
+	/*try
+	{*/
 		//Trace T(QString("Evaluator::findIncludes program %1 cur_dir %2").arg(program).arg(cur_dir).toStdString());
 		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\.[a-zA-Z]{1,5}\"?)\\W");
 		int pos = 0;
@@ -822,7 +823,7 @@ void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QSt
 					QString inc_program = instruments::readFile(fileName);
 					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')), files);
 					//inc_program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(inc_program);
-					QStringList err_list = instruments::checkFile(f_name);
+					QStringList err_list = instruments::checkFile(fileName);
 					if(err_list.count()!= 0)
 					{
 						LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));
@@ -838,18 +839,18 @@ void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QSt
 
 			pos += rx.matchedLength();
 		}
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::findIncludes");
-	}
+	}*/
 }
 
 
 void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
-	try
-	{
+	/*try
+	{*/
 		//Trace T(QString("Evaluator::evaluateFile program %1 reset_nesting_level %2").arg(fileName).arg(reset_nesting_level).toStdString());
 		//T << "inc nesting level " << std::endl;
 		if(reset_nesting_level) 
@@ -930,11 +931,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			_engine->abortEvaluation();
-	}
+	/*}
 	catch(...)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::evaluateFile");
-	}
+	}*/
 }
 
 QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
@@ -1390,6 +1391,7 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 			for (int i =0; i< str_vals.count(); ++i)
 				tmp_list << str_vals.at(i);
 			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind);
+			ind = ITCObject::Instance().readRes().toInt();
 		}
 		else
 		{

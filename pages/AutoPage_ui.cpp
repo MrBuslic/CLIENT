@@ -445,6 +445,7 @@ void AutoPage_ui::tree_item_doubleclicked(const QModelIndex &index)
 			
 			QWidget widg;
 			ProtocolDialog p_dlg(QString("%1_%2.log").arg(parent_item->text()).arg(index.data().toString()), prot_list, op);
+			p_dlg.setMinimumSize(800, 800);
 			widg.close();
 			p_dlg.exec();
 		}

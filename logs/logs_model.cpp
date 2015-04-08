@@ -596,9 +596,18 @@ void Logs_Model::removeChosenFilter(QString name)
 {
 	try
 	{
+		if(name.isEmpty())
+			return;
+
+		QString db_table = db_th.db.getTableName(ClientDB::OP_CH_FILTERS);
+		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
+
+		if(!squery.next())
+			return;
+
 		////Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
-		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'")
-			.arg(db_th.db.getTableName(ClientDB::OP_CH_FILTERS)).arg(name));
+		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
+
 		emit filterChosenChanged(name, Qt::Unchecked);
 	}
 	CATCH_EXCEPTION("Logs_Model::removeChosenFilter()");

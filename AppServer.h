@@ -101,10 +101,10 @@ public slots:
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void mkoExchange_slot(QVariantList _data);
 	
-	int setAttenuationLimit(QString direction, double top, double bottom);
-	int setAttenuationSupression(QString direction, int supression);
-	int switchAntenna(QString direction, QString port);
-	QVariant checkAttenuationPower();
+	int setAttenuationLimit(int direction, double top, double bottom);
+	int setAttenuationSuppression(int direction, int supression);
+	int switchAntenna(int direction, QString port);
+	int requestAttenuationPower(double &bkupiPower, double &riusPower);
 	
 
 signals:
@@ -115,7 +115,7 @@ signals:
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString &res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
-	void getCode732(int code);
+	void code732(int code);
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;

@@ -45,11 +45,11 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	h_layout->setSpacing(0);
 	h_layout->setMargin(0);
 
-    connect(timer, SIGNAL(timeout()), SLOT(renewSearchList()));
+    connect(timer,	SIGNAL(timeout()),	SLOT(renewSearchList()));
     connect(editor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
 	connect(editor, SIGNAL(returnPressed()), this, SLOT(agreeWithOutList()));
-    connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
-	 connect(this, SIGNAL(FocusToSearch()), this, SLOT(SetFocusToSearch));	
+    connect(popup,	SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
+	connect(this,	SIGNAL(FocusToSearch()), this, SLOT(SetFocusToSearch()));	
 }
 
 
