@@ -509,7 +509,7 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 	}
 	CATCH_EXCEPTION("DialogPage::table_item_doubleclicked()");
 }
-void DialogPage::commandDataChange(QAbstractItemModel* /*model*/, const QModelIndex& index)
+void DialogPage::commandDataChange(QAbstractItemModel* /*model*/, const QModelIndex&/* index*/)
 {
 	try
 	{
