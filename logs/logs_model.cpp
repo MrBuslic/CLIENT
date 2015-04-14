@@ -476,6 +476,9 @@ QStringList Logs_Model::cutMsg(const QString& str)
 				msg_str.clear();
 			}
 		}
+		if(!msg_str.isEmpty())
+			ret_list.push_back(msg_str);
+
 		return ret_list;
 	}
 	CATCH_EXCEPTION("Logs_Model::cutMsg()");
