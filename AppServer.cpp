@@ -453,7 +453,7 @@ int ClientKika::setAttenuationLimit(int direction, double top, double bottom)
 			return 0;
 	
 	
-	
+	return 1;
 }
 
 int ClientKika::setAttenuationSuppression(int direction, int supression)
@@ -473,7 +473,7 @@ int ClientKika::setAttenuationSuppression(int direction, int supression)
 	if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
 		return 0;
 	
-	
+	return 1;
 }
 
 int ClientKika::switchAntenna(int direction, QString port)
