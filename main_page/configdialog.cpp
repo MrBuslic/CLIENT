@@ -214,6 +214,8 @@ void ConfigDialog::showToastMsg(QString device, QString state)
 	{
 		//Trace T(QString("ConfigDialog::showToastMsg device %1 state %2").arg(device).arg(state).toStdString());
 		MyToastMsg* mtm = new MyToastMsg(parentForToastMsg);
+		if (device.contains("БКУПИ"))
+			ITCObject::Instance().set_bkupi_on(state.contains("ВКЛЮЧЕНО"));
 		mtm->startShow(device, state);
 	}
 	CATCH_EXCEPTION("ConfigDialog::showToastMsg()");

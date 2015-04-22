@@ -539,6 +539,7 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 	{
 		LOGSMODEL::Instance().clientCatcherError("Отладочная информация: неизвестное в Evaluator::execFunction");
 	}*/
+	ITCObject::Instance().writeRes(1);
 	return 1;
 }
 
