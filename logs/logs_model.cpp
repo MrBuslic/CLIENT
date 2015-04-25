@@ -629,6 +629,9 @@ void Logs_Model::setFilterValueToSettings(QString full_name, QVariant value)
 		for(auto itr(state_list.begin()), end(state_list.end()); itr != end; ++ itr)
 			state_str += QString::number(itr->toInt());
 		
+		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'")
+			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)).arg(full_name));
+
 		db_th.db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES ('%2', '%3');")
 			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)).arg(full_name).arg(state_str));
 	}
