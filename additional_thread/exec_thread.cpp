@@ -78,7 +78,7 @@ void AutoExecThread::run()
 				Sleep(event_loop_time_delay);
 				QApplication::processEvents(QEventLoop::EventLoopExec);
 				
-mutex.lock();
+				mutex.lock();
 				event_loop_flag = exec_queue.isEmpty();
 				mutex.unlock();
 
@@ -592,7 +592,6 @@ QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
 		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное исключение в "\
 													"Evaluator::execFunction()");
 	}
-	ITCObject::Instance().writeRes(1);
 	return 1;
 }
 

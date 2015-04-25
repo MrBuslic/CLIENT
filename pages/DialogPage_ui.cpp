@@ -316,7 +316,7 @@ void DialogPage_ui::fillParamTable(const QVariantList& values, const QStringList
 			tmpDescrValue->setToolTip(current_command->params[i]->description);
 			tmpDescrValue->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
 
-			QString str_val = show_values[i];
+			QString str_val = (show_values.count() > i) ? show_values[i] : "";
 			//str_val = (str_val.isEmpty()  && param_type == "строка") ? "\"\"" : str_val;
 			if((param_type == "строка") && !QRegExp("^\".*\"$").exactMatch(str_val))
 				str_val = QString("\"%1\"").arg(str_val);
