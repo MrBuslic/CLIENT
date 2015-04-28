@@ -406,7 +406,7 @@ private:
 	MyDockWidget* frame_dw;
 	///Дерево отображения состояний устройств БКУПИ
 	QTreeView* device_tree;
-	QTextEdit* frame_te;
+	LogView* frame_lw;
 	///Список типов закладок
 	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS, FRAME_INF};
 	///Таблица связи названий закладок с их типом

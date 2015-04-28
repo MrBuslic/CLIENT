@@ -193,7 +193,7 @@ public:
 	*	\brief Выдает указатель на модель с сообщениями протокола
 	*	\return Указатель на модель с сообщениями протокола
 	*/
-	LogListModel* getProtocolsModel()
+	LogListModel* getProtocolsModel() const
 	{
 		return protocolsModel;
 	}
@@ -201,9 +201,17 @@ public:
 	*	\brief Выдает указатель на модель с сообщениями журнала
 	*	\return Указатель на модель с сообщениями журнала
 	*/
-	LogListModel* getLogsModel()
+	LogListModel* getLogsModel() const
 	{
 		return journalModel;
+	}
+	/**
+	*	\brief Выдает указатель на модель с сообщениями кадрового журнала
+	*	\return Указатель на модель с кадрового журнала
+	*/
+	LogListModel* getFrameModel() const
+	{
+		return frameModel;
 	}
 	/**
 	 *	\brief Инициализация подключение к БД
@@ -443,6 +451,8 @@ private:
 	QStringList cutMsg(const QString& str);
 	///Максимально допустимое количество строк в сообщении
 	int max_prot_rows;
+	///Модель сообщений журнала
+	LogListModel* frameModel;
 	///Модель сообщений журнала
 	LogListModel* journalModel;
 	///Модель сообщений протокола

@@ -254,11 +254,11 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		devices_dw = new MyDockWidget(device_tree);
 		devices_dw->setWindowTitle("Абоненты МЦА");
 
-		frame_te = new QTextEdit();
-		frame_te->setFont(instruments::journalFont());
+		frame_lw = new LogView(options, LOGSMODEL::Instance().getFrameModel());
+		frame_lw->setWindowTitle("Кадровая информация");
+		frame_lw->setAutoScroll(true);
 
-		frame_dw = new MyDockWidget(frame_te);
-		frame_dw->setWindowTitle("Кадровая информация");
+		frame_dw = new MyDockWidget(frame_lw);
 
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
@@ -348,10 +348,12 @@ void LogWindow::makeInteraction(Log_Widget* l_widget)
 	try
 	{
 		//Trace T("LogWindow::makeInteraction");
-		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   prot_lw->model(), SLOT(addFilter(QString, bool)));
-		connect(l_widget, SIGNAL(removeFilter(QString, bool)), prot_lw->model(), SLOT(removeFilter(QString, bool)));
-		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   log_lw->model(),  SLOT(addFilter(QString, bool)));
-		connect(l_widget, SIGNAL(removeFilter(QString, bool)), log_lw->model(),  SLOT(removeFilter(QString, bool)));
+		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   prot_lw->model(),	SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString, bool)), prot_lw->model(),	SLOT(removeFilter(QString, bool)));
+		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   log_lw->model(),		SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString, bool)), log_lw->model(),		SLOT(removeFilter(QString, bool)));
+		connect(l_widget, SIGNAL(addFilter(QString, bool)),	   frame_lw->model(),	SLOT(addFilter(QString, bool)));
+		connect(l_widget, SIGNAL(removeFilter(QString, bool)), frame_lw->model(),	SLOT(removeFilter(QString, bool)));
 		
 		l_widget->makeFilterTree();
 	}
@@ -522,7 +524,7 @@ void LogWindow::clear()
 			log_lw->clearModel();
 
 		if(frame_dw->isTopLevel())
-			frame_te->clear();
+			frame_lw->clearModel();
 
 		if(tabBar->count() > 0)
 		{
@@ -535,7 +537,7 @@ void LogWindow::clear()
 				return log_lw->clearModel();
 
 			if(cur_tab == FRAME_INF)
-				frame_te->clear();
+				frame_lw->clearModel();
 		}
 	}
 	CATCH_EXCEPTION("LogWindow::clear()");
@@ -594,7 +596,8 @@ void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
 
 void LogWindow::addFrameLog(QString msg)
 {
-	frame_te->append(QString("%1: %2").arg(++frame_log_msg_num, 6, 10, QChar('0')).arg(msg));
+	LOGSMODEL::Instance().getFrameModel()->showStr(msg);
+	frame_lw->reset();
 }
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)

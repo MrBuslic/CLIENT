@@ -273,13 +273,14 @@ bool LogListModel::removeFilter(const QString& fl, bool state)
 }
 
 Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false), 
-	journalModel(NULL), protocolsModel(NULL), padding(0), void_updates(0), 
+	journalModel(NULL), protocolsModel(NULL), frameModel(NULL), padding(0), void_updates(0), 
 	save_for_iok(false), filters_settings(NULL), log_to_db(false), show_mko_logs(true)
 	//waitMonitorConnect(CreateEventA(0, false, false, "waitMonitorConnect"))
 {
 	qRegisterMetaType<MsgJournalInfoForDB>("MsgJournalInfoForDB");
 	journalModel = new LogListModel;
 	protocolsModel = new LogListModel;
+	frameModel = new LogListModel;
 	
 	start_date_time = QDateTime(QDateTime::currentDateTime());
 	filters_settings = new QSettings(QCoreApplication::applicationDirPath() + "/filter_settings.ini",QSettings::IniFormat);
@@ -305,6 +306,9 @@ Logs_Model::~Logs_Model()
 
 	if(journalModel)
 		delete journalModel;
+
+	if(frameModel)
+		delete frameModel;
 	
 	if(protocolsModel)
 		delete protocolsModel;
@@ -358,6 +362,7 @@ void Logs_Model::makeOutPutFiles()
 		int limit = (op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		journalModel->setLimitVirtualRows(limit);
 		protocolsModel->setLimitVirtualRows(limit);
+		frameModel->setLimitVirtualRows(limit);
 
 		test_path = QString("%1/Тестовые запуски/%2").arg(appDir.path()).arg(cur_dt_str);
 
@@ -660,6 +665,7 @@ void Logs_Model::setPause(bool pause)
 		////Trace T(QString("Logs_Model::setPause pause %1").arg(pause).toStdString());
 		journalModel->setPause(pause);
 		protocolsModel->setPause(pause);
+		frameModel->setPause(pause);
 	}
 	CATCH_EXCEPTION("Logs_Model::setPause()");
 }
@@ -729,6 +735,9 @@ void Logs_Model::setOptions(ClientOptions* options)
 		protocolsModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
 		protocolsModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
 		protocolsModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
+		frameModel->setMaxRowCount(op->get(ClientOptions::SYS_MAX_VISIBLE_ROWS).toInt());
+		frameModel->setLimitVirtualRows(op->get(ClientOptions::SYS_LIMIT_VIRTUAL_ROWS).toInt());
+		frameModel->setVisibleMaxRowCount(op->get(ClientOptions::LN_SHOW_PJ_ROWS_MAX).toInt());
 	}
 	CATCH_EXCEPTION("Logs_Model::setOptions()");
 }
@@ -788,6 +797,7 @@ void Logs_Model::updateModel()
 	//Trace T("Logs_Model::updateModel");
 	journalModel->updateStrs();
 	protocolsModel->updateStrs();
+	frameModel->updateStrs();
 }
 
 QStringList Logs_Model::getFJFilesFromDB(Logs_Model::fileTypes type)
