@@ -390,7 +390,11 @@ void ServerController::RemoteCallsrv(QString name, QVariantList& args, int& res)
 		time = ITCObject::Instance().getServerTime();
 		instruments::makeProtocolMessage(QString("%1 %2(%3)").arg(time).arg(name).arg(show_values), res);
 	}
-	CATCH_EXCEPTION("ServerController::RemoteCallsrv()");
+	catch(...)
+	{
+		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное исключение в "\
+											"ServerController::RemoteCallsrv()");
+	}
 }
 
 

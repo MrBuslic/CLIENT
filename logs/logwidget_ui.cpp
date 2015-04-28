@@ -256,7 +256,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 
 		frame_lw = new LogView(options, LOGSMODEL::Instance().getFrameModel());
 		frame_lw->setWindowTitle("Кадровая информация");
-		frame_lw->setAutoScroll(true);
+		connect(frame_lw, SIGNAL(topLevelChanged(bool)), frame_lw, SLOT(topLvlChange(bool)));
 
 		frame_dw = new MyDockWidget(frame_lw);
 
@@ -370,14 +370,18 @@ void LogWindow::save()
 
 		if(prot_dw->isTopLevel())
 			prot_lw->saveLogs();
+		
+		if(frame_dw->isTopLevel())
+			frame_lw->saveLogs();
 
-		if((tabBar->count() > 0) && !log_dw->isTopLevel() && !prot_dw->isTopLevel())
+		if((tabBar->count() > 0) && !log_dw->isTopLevel() && !prot_dw->isTopLevel() && !frame_dw->isTopLevel())
 		{
 			switch(tabs_names.key(tabBar->tabText(tabBar->currentIndex())))
 			{
 				case PROTOCOL : prot_lw->saveLogs(); break;
 				case LOGS : log_lw->saveLogs(); break;
 				case DEVICE_STATUS : QMessageBox::information(0, "Операция сохранения не требуется", "Состояния устройств сохраняются атоматически."); break;
+				case FRAME_INF : frame_lw->saveLogs(); break;
 			}
 		}
 	}
@@ -399,6 +403,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 				//T << "protocol " << std::endl;
 				prot_lw->hideLogs(false);
 				log_lw->hideLogs(!log_dw->isTopLevel());
+				frame_lw->hideLogs(!frame_dw->isTopLevel());
 				if(need_block_tab)
 					prot_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
@@ -408,6 +413,17 @@ void LogWindow::changeLogsHide(int tb_ind)
 				//T << "logs " << std::endl;
 				log_lw->hideLogs(false);
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
+				frame_lw->hideLogs(!frame_dw->isTopLevel());
+				if(need_block_tab)
+					log_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
+			}
+			break;
+			case FRAME_INF :
+			{
+				//T << "logs " << std::endl;
+				frame_lw->hideLogs(false);
+				prot_lw->hideLogs(!prot_dw->isTopLevel());
+				log_lw->hideLogs(!log_lw->isTopLevel());
 				if(need_block_tab)
 					log_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
@@ -417,6 +433,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 				//T << "device status " << std::endl;
 				log_lw->hideLogs(!log_dw->isTopLevel());
 				prot_lw->hideLogs(!prot_dw->isTopLevel());
+				frame_lw->hideLogs(!frame_dw->isTopLevel());
 				if(need_block_tab)
 					devices_dw->setFeatures(QDockWidget::NoDockWidgetFeatures);
 			}
@@ -433,6 +450,7 @@ void LogWindow::changeLogsHide(int tb_ind)
 				case PROTOCOL      : prot_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);	break;
 				case LOGS		   : log_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);		break;
 				case DEVICE_STATUS : devices_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable); break;
+				case FRAME_INF	   : frame_dw->setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);	break;
 			}
 			blocked_tab = -1;
 		}
@@ -451,6 +469,7 @@ void LogWindow::updateTab(bool show_logs)
 			//T << "update hide flags" << std::endl;
 			prot_lw->hideLogs(!prot_dw->isTopLevel());
 			log_lw->hideLogs(!log_dw->isTopLevel());
+			frame_lw->hideLogs(!frame_dw->isTopLevel());
 
 			if(tabBar->count() > 0)
 			{
@@ -462,6 +481,9 @@ void LogWindow::updateTab(bool show_logs)
 
 				if(cur_tab == LOGS)
 					return log_lw->hideLogs(false);
+
+				if(cur_tab == FRAME_INF)
+					return frame_lw->hideLogs(false);
 			}
 		}
 	}
@@ -568,15 +590,21 @@ void LogWindow::changePauseMode()
 		if(log_dw->isTopLevel())
 			log_lw->setPause(pause);
 
+		if(frame_dw->isTopLevel())
+			frame_lw->setPause(pause);
+
 		if(tabBar->count() > 0)
 		{
 			tab_types cur_tab = tabs_names.key(tabBar->tabText(tabBar->currentIndex()));
 
 			if(cur_tab == PROTOCOL)
 				prot_lw->setPause(pause);
-			else
-				if(cur_tab == LOGS)
-					log_lw->setPause(pause);
+
+			else if(cur_tab == LOGS)
+				log_lw->setPause(pause);
+				
+			else if(cur_tab == FRAME_INF)
+				frame_lw->setPause(pause);
 		}	
 		pause_btn->setIcon(QIcon(pause ? ":images/log_play.png" : ":images/log_pause.png"));
 		pause_btn->setToolTip(QString(pause ? "Включить " : "Отключить ") + "отображение новых сообщений.");
@@ -597,7 +625,7 @@ void LogWindow::changeTBHeaders(QString j_fname, QString p_fname)
 void LogWindow::addFrameLog(QString msg)
 {
 	LOGSMODEL::Instance().getFrameModel()->showStr(msg);
-	frame_lw->reset();
+	//frame_lw->reset();
 }
 
 Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
