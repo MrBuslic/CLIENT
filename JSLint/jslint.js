@@ -4397,9 +4397,9 @@ klass:              do {
             id = '';
         }
         do_function(this, id);
-        if (funct['(loopage)']) {
+        /*if (funct['(loopage)']) {
             warn('function_loop');
-        }
+        }*/
         this.arity = 'function';
         return this;
     });
