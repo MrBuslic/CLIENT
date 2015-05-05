@@ -187,10 +187,6 @@ private:
     QPushButton *replaceAllButton;
 	///Кнопка расширения настроек поиска
 	QPushButton* moreButton;
-	/**
-	 * \brief Обновление флагов
-	 */
-	void updateFlags();
 public slots:
 	/**
 	 * \brief Изменение текста кнопки расширения настроек поиска
@@ -200,5 +196,11 @@ public slots:
 	{
 		moreButton->setText((toggled) ? "-" : "+");
 	}
+	/**
+	 * \brief Обновление флагов
+	 */
+	void updateFlags();
+signals:
+	void flagsChanged(int flags);
 };
 #endif

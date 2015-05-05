@@ -90,6 +90,7 @@ void LogListModel::showStr(QString& str)
 {
 	try
 	{
+		time.restart();
 		QMutexLocker locker(&h_p_mutex);
 		addNumber(str, all_strs_count);
 			str_list.push_back(str);

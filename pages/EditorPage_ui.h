@@ -182,7 +182,13 @@ public:
 	{
 		executing = flag;
 	}
+	void setSearchFlags(int flags)
+	{
+		search_flags = flags;
+	}
 private:
+	///Битовыми флаги
+	int search_flags;
 	bool executing;
 	///Флаг блокировки исполнения
 	bool block_exe;

@@ -282,3 +282,7 @@ void EditorPage::blockExe(bool blocked)
 	ui.availableExec(!blocked);
 }
 
+void EditorPage::updateSearchFlags(int flags)
+{
+	ui.setSearchFlags(flags);
+}
