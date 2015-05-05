@@ -652,7 +652,7 @@ void EditorPage_ui::setCursorErrorLine(int line, int column)
 void EditorPage_ui::setConnectsToEditor()
 {
 	//Trace T("EditorPage_ui::setConnectsToEditor");
-	QObject::connect(getCurrentTextEditor(), SIGNAL(textChanged()),				 host_widget,		SLOT(documentWasModified()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(modificationChanged(bool)),				 host_widget,		SLOT(documentWasModified()));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipShowed(QString)),	 main->statusBar(), SLOT(showMessage(QString)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(callTipClosed()),			 main->statusBar(), SLOT(clearMessage()));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 cutAct,			SLOT(setEnabled(bool)));
@@ -718,7 +718,7 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 												 search_flags & FR_REGEXP,
 												 true,
 												 search_flags & FR_WHOLEWORD,
-												 !(search_flags & FR_FORWARD),
+												 false,
 												 search_flags & FR_FORWARD,
 												 line,
 												 index);
@@ -781,13 +781,13 @@ void EditorPage_ui::replaceAll()
 				do{
 					long pos = getCurrentTextEditor()->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
 
-					if(pos < prev_pos) 
+					if(pos <= prev_pos) 
 						break;
 					else
 						prev_pos = pos;
 					
 					++i;
-					getCurrentTextEditor()->replaceSelectedText(r_text);
+					getCurrentTextEditor()->replace(r_text);
 				} 
 				while(getCurrentTextEditor()->findNext());
 
