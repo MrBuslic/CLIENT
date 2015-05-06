@@ -38,6 +38,7 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	void updateSearchFlags(int flags);
 	/**
 	*	\brief Переключение активного состояния страницы на панель интсрументов
 	*/

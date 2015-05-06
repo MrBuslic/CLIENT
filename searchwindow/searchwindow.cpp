@@ -318,16 +318,20 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     setWindowTitle(tr("Поиск и замена"));
 	setFont(instruments::mainFont());
     extension->hide();
+
+	connect(wholeWordsCheckBox, SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(fromStartCheckBox,	SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(regExpCheckBox,		SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(forwardCheckBox,	SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
 	
 	searchButton->setDefault(true);
+	updateFlags();
 }
 
 QString FindReplaceWidget::getSearchText() 
 {
 	try
 	{
-		//Trace T("FindReplaceWidget::getSearchText");
-		updateFlags();
 		return searchLineEdit->text();
 	}
 	CATCH_EXCEPTION("FindReplaceWidget::getSearchText()");
@@ -338,11 +342,12 @@ void FindReplaceWidget::updateFlags()
 {
 	try
 	{
-		//Trace T("FindReplaceWidget::updateFlags");
-		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)|
-				(wholeWordsCheckBox->isChecked() ? FR_WW : 0)|
-				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0) |
-				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD);
+		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)	|
+				(wholeWordsCheckBox->isChecked() ? FR_WW : 0)	|
+				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD) |
+				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0);
+		
+		emit flagsChanged(flags);
 	}
 	CATCH_EXCEPTION("FindReplaceWidget::updateFlags()");
 }
