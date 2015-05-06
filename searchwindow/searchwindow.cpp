@@ -256,8 +256,6 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     replaceButton = new QPushButton(tr("Заменить"));
 
 	replaceAllButton = new QPushButton(tr("Заменить все"));
-	replaceAllButton->setEnabled(false);
-	replaceAllButton->setVisible(false);
 
     moreButton = new QPushButton("+");
     moreButton->setCheckable(true);
