@@ -714,7 +714,7 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 				int line_to = 0, index_to = 0;
 				getCurrentTextEditor()->getSelection(&line, &index, &line_to, &index_to);
 			}
-		return getCurrentTextEditor()->findFirst(text,
+		bool res = getCurrentTextEditor()->findFirst(text,
 												 search_flags & FR_REGEXP,
 												 true,
 												 search_flags & FR_WHOLEWORD,
@@ -722,6 +722,11 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 												 search_flags & FR_FORWARD,
 												 line,
 												 index);
+		if(!res)
+		{
+			QMessageBox::information(0, "Результат поиска", "Поиск завершен");
+			find_replace_w->updateFlags();
+		}
 	}
 	CATCH_EXCEPTION("EditorPage_ui::doFind()");
 	return false;
