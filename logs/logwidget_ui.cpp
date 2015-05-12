@@ -255,10 +255,10 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		devices_dw->setWindowTitle("Абоненты МЦА");
 
 		frame_lw = new LogView(options, LOGSMODEL::Instance().getFrameModel());
-		frame_lw->setWindowTitle("Кадровая информация");
+		frame_lw->setWindowTitle("Кадровый журнал");
 		connect(frame_lw, SIGNAL(topLevelChanged(bool)), frame_lw, SLOT(topLvlChange(bool)));
 
-		frame_dw = new MyDockWidget(frame_lw);
+		frame_dw = new MyDockWidget(frame_lw, frame_dw->windowTitle());
 
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
