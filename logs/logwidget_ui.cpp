@@ -258,7 +258,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		frame_lw->setWindowTitle("Кадровый журнал");
 		connect(frame_lw, SIGNAL(topLevelChanged(bool)), frame_lw, SLOT(topLvlChange(bool)));
 
-		frame_dw = new MyDockWidget(frame_lw, frame_dw->windowTitle());
+		frame_dw = new MyDockWidget(frame_lw, frame_lw->windowTitle());
 
 		tabs_names.insert(PROTOCOL, prot_dw->windowTitle());
 		tabs_names.insert(LOGS, log_dw->windowTitle());
