@@ -5,6 +5,7 @@ QT += script
 QT += gui
 QT += scripttools
 QT += sql
+QT += network
 
 CONFIG += qaxcontainer qaxserver
 
@@ -15,6 +16,7 @@ win32-msvc* {
 DEFINES += _UNICODE
 DEFINES += _SCL_SECURE_NO_WARNINGS
 DEFINES += _CRT_SECURE_NO_WARNINGS
+
 
 HEADERS  = 	AppServer.h \
 			comapp1.h \
@@ -73,7 +75,15 @@ HEADERS  = 	AppServer.h \
 			logs/strtk.hpp \
 			../ServerSide/src/qtservice/qtservice.h \
 			../ServerSide/src/qtservice/qtservice_p.h \
-			
+			Ibep/IbepClass.h \
+			Ibep/MyTcpController.hpp \
+			Ibep/IbepController.hpp \
+			Ibep/UIController.hpp \
+			Ibep/NewIbepController.h \
+			Ibep/NewUIController.h \
+			Ibep/Old_ibep_controller.h \
+			Ibep/Old_UIController.h
+				
 SOURCES  = 	main.cpp \
 			AppServer.cpp \
 			comapp1.cpp \
@@ -120,6 +130,11 @@ SOURCES  = 	main.cpp \
 			common_widgets/rowDDTableView.cpp \
 			../ServerSide/src/qtservice/qtservice.cpp \
 			../ServerSide/src/qtservice/qtservice_win.cpp \
+			Ibep/IbepClass.cpp \
+  		Ibep/NewIbepController.cpp \
+  		Ibep/NewUIController.cpp \
+  		Ibep/Old_ibep_controller.cpp \
+  		Ibep/Old_UIController.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4

@@ -45,7 +45,10 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									bkupi_on(false),
 									client_started(false),
 									ki142_process(false)
-{}
+{
+	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SIGNAL(addProtocol(QString)));
+	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
+}
 
 
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
@@ -225,6 +228,8 @@ void DataStructure::setOptions(const ClientOptions* options)
 	//Trace T("DataStructure::setOptions");
 	op = options;
 	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
+	QString ibep_type = op->get(ClientOptions::IBEP_TYPE).toString().toUpper();
+	ibep.setController(op, (ibep_type == "NEW") ? IBEPClass::NEW : IBEPClass::OLD);
 
 	a_th.setOptions(options);
 }

@@ -19,6 +19,11 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(CURRENT_KIT, "текущий набор серверов");
 	names_map.insert(ANOTHER_KIT_SERVS, "собственный набор серверов");
 	names_map.insert(SHOW_KITS, "флаг показа окна выбора серверов");
+	names_map.insert(IBEP_TYPE, "тип ИБЭП(новый/старый)");
+	names_map.insert(UI_IP, "ip адрес измерителя напряжения ИБЭП");
+	names_map.insert(UI_PORT, "порт измерителя напряжения ИБЭП");
+	names_map.insert(IBEP_IP, "ip адрес ИБЭП");
+	names_map.insert(IBEP_PORT, "порт ИБЭП");
 
 	names_map.insert(CUR_IOK_PATH, "текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)");
 	names_map.insert(CUR_PROT_PATH, "текущий путь диалогового окна сохранения журнала и протокола");
@@ -127,6 +132,11 @@ void ClientOptions::updateConfig()
 		make(CURRENT_KIT, "МЦА");
 		make(ANOTHER_KIT_SERVS, "0,1,2,3,4");
 		make(SHOW_KITS, true);
+		make(IBEP_TYPE, "NEW");
+		make(UI_IP, "192.168.0.19");
+		make(UI_PORT, 10001);
+		make(IBEP_IP, "192.168.0.18");
+		make(IBEP_PORT, 10001);
 
 		make(LN_OK_WORD_WRAP, true);
 		make(LN_OK_SHOW_NAME, true);

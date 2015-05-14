@@ -9,6 +9,7 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
+#include "../Ibep/IbepClass.h"
 #include <QScriptEngineAgent>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
@@ -218,6 +219,7 @@ public slots:
 	*	\param lineNumber - номер строки
 	*/
 	void removeBreakPoint(QString fileName, int lineNumber);
+	static str_fs_map getIbepFsMap();
 signals :
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла из редактора
@@ -289,6 +291,7 @@ private :
 	QString curPath;
 	///Список привязки имен функции сервисных директив с их реализацией
 	str_fs_map fs_map;
+	str_fs_map prop_ibep_map;
 	///Настройки хранения переменных
 	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
@@ -468,6 +471,21 @@ public :
 	static QScriptValue intToDbl(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue dblToInt(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue setMKOShow(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue ibepState(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue ibepInf(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectToIbep(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectFromIbep(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setIbepU(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setNPKPower(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getI(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getP(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getU(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getRmin(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getRplus(QScriptContext* ctx, QScriptEngine* eng);
 };
 
 /**

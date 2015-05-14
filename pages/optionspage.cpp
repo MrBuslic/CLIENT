@@ -548,6 +548,33 @@ public:
 		g_lay->addWidget(kpa_mch_srv_le, 4, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 4, 2);
 
+		g_lay->addWidget(new QLabel("Тип ИБЭП"), 5, 0);
+		ibep_type_cb = new QComboBox();
+		ibep_type_cb->addItem("Новый", "New");
+		ibep_type_cb->addItem("Старый", "Old");
+		g_lay->addWidget(ibep_type_cb, 5, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
+
+		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 6, 0);
+		ibep_ip_le = createIPLineEdit();
+		g_lay->addWidget(ibep_ip_le, 6, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 6, 2);
+
+		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 7, 0);
+		ibep_port_sp = new QSpinBox();
+		g_lay->addWidget(ibep_port_sp, 7, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
+
+		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 8, 0);
+		ui_ip_le = createIPLineEdit();
+		g_lay->addWidget(ui_ip_le, 6, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
+
+		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 9, 0);
+		ui_port_sp = new QSpinBox();
+		g_lay->addWidget(ui_port_sp, 9, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
+
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
@@ -565,6 +592,12 @@ public:
 			op->set(ClientOptions::THIRD_SERVER_IP, third_srv_le->text());
 			op->set(ClientOptions::KPA_MCH_SERVER_IP, kpa_mch_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
+			op->set(ClientOptions::IBEP_TYPE, ibep_type_cb->currentIndex());
+			op->set(ClientOptions::IBEP_IP, ibep_ip_le->text());
+			op->set(ClientOptions::IBEP_PORT, ibep_port_sp->value());
+			op->set(ClientOptions::UI_IP, ui_ip_le->text());
+			op->set(ClientOptions::UI_PORT, ui_port_sp->value());
+
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
 	}
@@ -582,6 +615,12 @@ public:
 			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH_SERVER_IP).toString());
 
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
+
+			ibep_type_cb->setCurrentIndex(op->get(ClientOptions::IBEP_TYPE).toInt());
+			ibep_ip_le->setText(op->get(ClientOptions::IBEP_IP).toString());
+			ibep_port_sp->setValue(op->get(ClientOptions::IBEP_PORT).toUInt());
+			ui_ip_le->setText(op->get(ClientOptions::UI_IP).toString());
+			ui_port_sp->setValue(op->get(ClientOptions::UI_PORT).toUInt());
 		}
 		CATCH_EXCEPTION("NetOptions::load()");
 	}
@@ -593,6 +632,11 @@ private:
 	QLineEdit* second_srv_le;
 	QLineEdit* third_srv_le;
 	QLineEdit* kpa_mch_srv_le;
+	QComboBox* ibep_type_cb;
+	QLineEdit* ui_ip_le;
+	QLineEdit* ibep_ip_le;
+	QSpinBox* ui_port_sp;
+	QSpinBox* ibep_port_sp;
 	/**
 	 *	\brief Создает графический элемент редактирования и валидации ip - адреса
 	 *	\return Графический элемент редактирования и валидации ip - адреса
@@ -991,3 +1035,4 @@ void OptionsPage::showCurrentKit()
 			}
 		}
 }
+
