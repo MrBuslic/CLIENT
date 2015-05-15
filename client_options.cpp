@@ -132,7 +132,7 @@ void ClientOptions::updateConfig()
 		make(CURRENT_KIT, "МЦА");
 		make(ANOTHER_KIT_SERVS, "0,1,2,3,4");
 		make(SHOW_KITS, true);
-		make(IBEP_TYPE, "NEW");
+		make(IBEP_TYPE, 1);
 		make(UI_IP, "192.168.0.19");
 		make(UI_PORT, 10001);
 		make(IBEP_IP, "192.168.0.18");

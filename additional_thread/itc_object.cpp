@@ -46,7 +46,8 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									client_started(false),
 									ki142_process(false)
 {
-	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SIGNAL(addProtocol(QString)));
+	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
+	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
@@ -197,6 +198,7 @@ void DataStructure::stopThreads()
 	LOGSMODEL::Instance().stopThreads();
 	a_th.stopThread();
 	user_ready = true;
+	ibep.disconnectFromIbep();
 }
 
 void DataStructure::startThreads()
@@ -228,8 +230,9 @@ void DataStructure::setOptions(const ClientOptions* options)
 	//Trace T("DataStructure::setOptions");
 	op = options;
 	user_wait_time = op->get(ClientOptions::SYS_WAIT_USER_DEL).toInt();
-	QString ibep_type = op->get(ClientOptions::IBEP_TYPE).toString().toUpper();
-	ibep.setController(op, (ibep_type == "NEW") ? IBEPClass::NEW : IBEPClass::OLD);
+	IBEPClass::CTRL_TYPE ibep_type = static_cast<IBEPClass::CTRL_TYPE>(
+																		op->get(ClientOptions::IBEP_TYPE).toUInt());
+	ibep.setController(op, ibep_type);
 
 	a_th.setOptions(options);
 }
@@ -488,4 +491,13 @@ QStringList DataStructure::getUrgentList()
 	tmp.swap(urgent_exec_queue);
 	mutex.unlock();
 	return tmp;
+}
+
+void DataStructure::sendIbepData()
+{
+	float U = 0.0, I = 0.0, P = 0.0;
+	ibep.getCurrentData(U, I, P);
+	ibep.checkLimits();
+
+	emit changeIbep(IBEPClass::strByParams(U, I, P, 0, 0));
 }

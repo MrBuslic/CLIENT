@@ -126,7 +126,7 @@ public:
 		socket->connectToHost(remoteHost, remotePort);
 		bool res = socket->waitForConnected(5000);
 		if(!res)
-			emit toJournal("Отладочная информация: " + socket->errorString());
+			emit toJournal("Отладочная информация(подключение): " + socket->errorString());
 		
 		connected = res;
 		return res;
@@ -170,7 +170,7 @@ public:
 		{
 				if(!socket->waitForReadyRead(5000))
 				{
-					emit toJournal("Отладочная информация: " + socket->errorString());
+					emit toJournal("Отладочная информация(чтение данных): " + socket->errorString());
 					return false;
 				}
 				tmp += socket->readAll();
@@ -208,7 +208,7 @@ public:
 					clearSocketReceiveData();
 				socket->write(command);
 				if(!socket->waitForBytesWritten(5000))
-					throw "Отладочная информация: " + socket->errorString();
+					throw "Отладочная информация(отправка команды): " + socket->errorString();
 				
 				magicSleep();
 				return true;

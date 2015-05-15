@@ -95,6 +95,7 @@ public:
 			}
 		}*/
 	}
+	static QString strByParams(double U, double I, double P, int Rmin, int Rmax);
 private:
 	bool i_utech;
 	bool npk_izol_armed;

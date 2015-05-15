@@ -487,16 +487,6 @@ public:
 	{
 		return ibep;
 	}
-	void startIbepTimer()
-	{
-		if(!ibep_timer.isActive())
-			ibep_timer.start(300);
-	}
-	void stopIbepTimer()
-	{
-		if(ibep_timer.isActive())
-			ibep_timer.stop();
-	}
 private:
 	QTimer ibep_timer;
 	IBEPClass ibep;
@@ -553,6 +543,17 @@ private:
 	bool bkupi_on;
 	bool client_started;
 public slots:
+	void startIbepTimer()
+	{
+		if(!ibep_timer.isActive())
+			ibep_timer.start(500);
+	}
+	void stopIbepTimer()
+	{
+		if(ibep_timer.isActive())
+			ibep_timer.stop();
+	}
+	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
 	{
 		emit showDialog(context, buttonList, defaultValue, timeout, &res);

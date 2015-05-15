@@ -550,8 +550,8 @@ public:
 
 		g_lay->addWidget(new QLabel("Тип ИБЭП"), 5, 0);
 		ibep_type_cb = new QComboBox();
-		ibep_type_cb->addItem("Новый", "New");
-		ibep_type_cb->addItem("Старый", "Old");
+		ibep_type_cb->insertItem(IBEPClass::OLD, "Старый");
+		ibep_type_cb->insertItem(IBEPClass::NEW, "Новый");
 		g_lay->addWidget(ibep_type_cb, 5, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
 
@@ -562,16 +562,18 @@ public:
 
 		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 7, 0);
 		ibep_port_sp = new QSpinBox();
+		ibep_port_sp->setMaximum(0xFFFF);
 		g_lay->addWidget(ibep_port_sp, 7, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
 
 		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 8, 0);
 		ui_ip_le = createIPLineEdit();
-		g_lay->addWidget(ui_ip_le, 6, 1);
+		g_lay->addWidget(ui_ip_le, 8, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
 
 		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 9, 0);
 		ui_port_sp = new QSpinBox();
+		ui_port_sp->setMaximum(0xFFFF);
 		g_lay->addWidget(ui_port_sp, 9, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
 
