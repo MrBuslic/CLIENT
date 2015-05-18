@@ -4,7 +4,7 @@
 #include "../logs/logs_model.h"
 
 ServerController::ServerController(const ClientOptions* options, QObject* parent) 
-	: op(options), QObject(parent), receive_npk(true)
+	: op(options), QObject(parent), receive_npk(true), monitor_connect_res(false)
 {
 	slot_obj = std::shared_ptr<slotObject>(new slotObject());
 
