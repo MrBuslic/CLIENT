@@ -151,9 +151,8 @@ int main(int argc, char *argv[])
 			sap.LockInit();
 
 ///////////////////////////////////////////////////////////////////////////////////////////
-		//std::wstring breakpad_command = cloudRAIS::XMLSettings::Instance().getBreakpadURL();
-		std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
-		//std::wstring breakpad_command(L"crash_service.exe http://okalinin.no-ip.biz:9090/breakpad/breakpad_servlet");
+		//std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
+		std::wstring breakpad_command(L"crash_service.exe");
 		
 		STARTUPINFOW         siStartupInfo;
 		PROCESS_INFORMATION piProcessInfo;
@@ -193,13 +192,13 @@ int main(int argc, char *argv[])
 
 		static int kCustomInfoCount = 2;
 		static CustomInfoEntry kCustomInfoEntries[] =  {
-															CustomInfoEntry(L"prod", L"doYouSync"),
+															CustomInfoEntry(L"prod", L"Client"),
 															CustomInfoEntry(L"ver", L"1.0"),
 														};
 
 		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
 	
-		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\TestServer", MiniDumpNormal, &custom_info);
+		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
 
 		ExceptionHandler* g_handler = nullptr;
 		int i = 0;
