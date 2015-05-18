@@ -27,7 +27,9 @@ public:
 	*/
 	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, 
 						SECOND_SERVER_IP, THIRD_SERVER_IP, MONITOR_IP, DIRECTIVES, 
-						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, SHOW_KITS, KPA_MCH_SERVER_IP};
+						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, 
+						SHOW_KITS, KPA_MCH_SERVER_IP, IBEP_TYPE, UI_IP, UI_PORT, IBEP_IP, 
+						IBEP_PORT};
 	/**
 	*	Список имен параметров текущих выбранных путей диалоговых окон
 	*	CUR_IOK_PATH - текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)

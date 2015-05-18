@@ -179,7 +179,9 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	DataStructure(QObject* parent = 0);
-	enum SRV_ERR_MSG_BTNS {RESTART_BTN = 2, RESUME_BTN = 4, DIALOG_BTN = 8, STOP_BTN = 16, EMERG_BTN = 32, ALL = RESTART_BTN | RESUME_BTN | DIALOG_BTN | STOP_BTN | EMERG_BTN};
+	enum SRV_ERR_MSG_BTNS {RESTART_BTN = 2, RESUME_BTN = 4, DIALOG_BTN = 8, 
+							STOP_BTN = 16,	EMERG_BTN = 32, 
+		ALL = RESTART_BTN | RESUME_BTN | DIALOG_BTN | STOP_BTN | EMERG_BTN};
 	HANDLE npkWaitUser;
 	///Событие "размораживания" потока ИКФ для запроса статуса устройств
 	HANDLE devicesStatus;
@@ -481,7 +483,13 @@ public:
 	}
 	QVariant monitorExec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);
 	QStringList getUrgentList();
+	IBEPClass& getIbep()
+	{
+		return ibep;
+	}
 private:
+	QTimer ibep_timer;
+	IBEPClass ibep;
 	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
@@ -535,6 +543,17 @@ private:
 	bool bkupi_on;
 	bool client_started;
 public slots:
+	void startIbepTimer()
+	{
+		if(!ibep_timer.isActive())
+			ibep_timer.start(500);
+	}
+	void stopIbepTimer()
+	{
+		if(ibep_timer.isActive())
+			ibep_timer.stop();
+	}
+	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
 	{
 		emit showDialog(context, buttonList, defaultValue, timeout, &res);

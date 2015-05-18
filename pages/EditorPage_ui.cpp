@@ -90,8 +90,11 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(find_replace_w->getSearchBtn(),	 SIGNAL(clicked()), host_widget, SLOT(findText()));
 	QObject::connect(find_replace_w->getReplaceBtn(),	 SIGNAL(clicked()), host_widget, SLOT(replaceText()));
 	QObject::connect(find_replace_w->getReplaceAllBtn(), SIGNAL(clicked()), host_widget, SLOT(replaceAll()));
+	QObject::connect(find_replace_w, SIGNAL(flagsChanged(int)), host_widget, SLOT(updateSearchFlags(int)));
 
 	QObject::connect(ITCObject::Instance().getAutoExecThread().getEvaluator(), SIGNAL(finishEditorExec()), host_widget, SLOT(finishExec()));
+
+	search_flags = find_replace_w->getFlags();
 }
 
 
@@ -700,25 +703,30 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 	{
 		//Trace T(QString("EditorPage_ui::doFind text %1 from_start %2").arg(text).arg(from_start).toStdString());
 		int line = -1, index = -1;
-		int flags = find_replace_w->getFlags();
-		if(from_start || (flags & FR_FROMSTART))
+		if(from_start || (search_flags & FR_FROMSTART))
 		{
 			line = 0;
 			index = 0;
+			search_flags ^= FR_FROMSTART;
 		}
-		else if(!(flags & FR_FORWARD))
+		else if(!(search_flags & FR_FORWARD))
 			{
 				int line_to = 0, index_to = 0;
 				getCurrentTextEditor()->getSelection(&line, &index, &line_to, &index_to);
 			}
-		return getCurrentTextEditor()->findFirst(text,
-												 flags & FR_REGEXP,
+		bool res = getCurrentTextEditor()->findFirst(text,
+												 search_flags & FR_REGEXP,
 												 true,
-												 flags & FR_WHOLEWORD,
+												 search_flags & FR_WHOLEWORD,
 												 false,
-												 flags & FR_FORWARD,
+												 search_flags & FR_FORWARD,
 												 line,
 												 index);
+		if(!res)
+		{
+			QMessageBox::information(0, "Результат поиска", "Поиск завершен");
+			find_replace_w->updateFlags();
+		}
 	}
 	CATCH_EXCEPTION("EditorPage_ui::doFind()");
 	return false;

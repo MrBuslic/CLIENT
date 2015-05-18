@@ -113,7 +113,6 @@ public:
 	 *	\brief Обновление списка доступных устройств
 	 */
 	void update_modules_list();	
-	void connectIbep();
 	QAxObject* getSrvByNum(Servers srv_num);
 	void disconnectNPK();
 	void connectNPK();

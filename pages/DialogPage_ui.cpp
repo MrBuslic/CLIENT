@@ -117,6 +117,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 	chosen_table->setItemDelegateForColumn(1, new TimeEditDelegate(host_widget));
 	load_logs_dialog();
+	
 	searchEdit->setListData(show_commands_list);
 
 	QObject::connect(searchEdit,   SIGNAL(finishSearch(QString)), host_widget, SLOT(finishSearh(QString)));
@@ -161,6 +162,7 @@ void DialogPage_ui::load_logs_dialog()
 {
 	try
 	{
+		
 		//Trace T("DialogPage_ui::load_logs_dialog");
 		modules = XMLReader::Instance().getModules();
 
@@ -177,10 +179,11 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 {
 	try
 	{
+		QStringList ibep_commands = Evaluator::getIbepFsMap().keys();
 		bool need_add_module = false;
 		for(auto itr(module->commands.begin()), end(module->commands.end()); itr != end; ++itr)
 		{
-			if(ITCObject::Instance().servesContainsDirective((*itr)->header))
+			if(ITCObject::Instance().servesContainsDirective((*itr)->header) || ibep_commands.contains((*itr)->name))
 			{
 				show_commands_list.push_back((*itr)->name);
 				need_add_module = true;
