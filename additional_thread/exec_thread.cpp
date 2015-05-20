@@ -2435,7 +2435,7 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::connectSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	QString name = "ОТКЛ_КОММУТ_БС";
+	QString name = "ПОКЛ_КОММУТ_БС";
 
 	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
 		.arg(ITCObject::Instance().getServerTime()).arg(name));
