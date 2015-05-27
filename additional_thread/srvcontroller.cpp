@@ -179,6 +179,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				case SRV2:
 				{
 					connect(cur_srv, SIGNAL(resistChanged(double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double)));
+					connect(&ITCObject::Instance(), SIGNAL(changeResistMeasureFlag(bool)), cur_srv, SLOT(changeResistMeasureFlag(bool)));
 					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 					break;
 				}
@@ -697,7 +698,6 @@ bool ServerController::serversHas(const QString& directive)
 	
 	return false;
 }
-
 /*
 void ServerController::сallAnotherSrvFunction(QString name, QVariantList args)
 {

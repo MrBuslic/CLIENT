@@ -715,6 +715,7 @@ signals:
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void AbImitatorsListUpdate(QVariantList ab_list);
+	void changeResistMeasureFlag(bool flag);
 };
 
 
