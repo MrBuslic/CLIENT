@@ -1733,8 +1733,6 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ЦЕЛОЕ_В_ДЕЙСТВ",			Evaluator::intToDbl);
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
-	fs_map.insert("СОСТОЯНИЕ_ИБЭП",			Evaluator::ibepState);
-	fs_map.insert("ИНФОРМАЦИЯ_ИБЭП",		Evaluator::ibepInf);
 
 	prop_ibep_map.insert("ИБЭП_P",		Evaluator::getP);
 	prop_ibep_map.insert("ИБЭП_I",		Evaluator::getI);
@@ -2267,12 +2265,6 @@ QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* /* eng*/)
 	return 1;
 }
 
-/*
-fs_map.insert("УСТАНОВКА_НАПР_ИБЭП",	Evaluator::setIbepU);
-fs_map.insert("ПОДКЛ_КОММУТ_БС",		Evaluator::connectSwitchedBus);
-fs_map.insert("ОТКЛ_КОММУТ_БС",			Evaluator::disconnectSwitchedBus);
-fs_map.insert("ПОДКЛ_НЕКОММУТ_БС",		Evaluator::connectNotSwitchedBus);
-fs_map.insert("ОТКЛ_НЕКОММУТ_БС",		Evaluator::disconnectNotSwitchedBus);*/
 QScriptValue Evaluator::ibepState(QScriptContext* ctx, QScriptEngine* eng)
 {
 	try
@@ -2329,6 +2321,10 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 		float U = 0.0, I = 0.0, P = 0.0;
 		ibep_cl.getCurrentData(U, I, P);
 
+		double Rplus = 0.0, Rmin = 0.0;
+		ibep_cl.getResist(Rplus, Rmin);
+
+
 		LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
 							\n\tнапряжение питания %2,\
 							\n\tмощность %3,\
@@ -2339,8 +2335,8 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 		vmap.insert("U", U);
 		vmap.insert("I", I);
 		vmap.insert("P", P);
-		vmap.insert("Rmin", 0);
-		vmap.insert("Rplus", 0);
+		vmap.insert("Rmin", Rmin);
+		vmap.insert("Rplus", Rplus);
 
 		QString name = ctx->argument(0).toString();
 		findAndSetVar(ctx, name, instruments::QVariantToScriptValue(vmap, eng)); 
@@ -2551,12 +2547,18 @@ QScriptValue Evaluator::getU(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::getRmin(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	return 1e6;
+	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+	double Rplus = 0.0, Rmin = 0.0;
+	ibep_cl.getResist(Rplus, Rmin);
+	return Rmin;
 }
 
 QScriptValue Evaluator::getRplus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	return 1e6;
+	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+	double Rplus = 0.0, Rmin = 0.0;
+	ibep_cl.getResist(Rplus, Rmin);
+	return Rplus;
 }
 
 str_fs_map Evaluator::getIbepFsMap()
@@ -2570,6 +2572,8 @@ str_fs_map Evaluator::getIbepFsMap()
 	fs_ibep_map.insert("ПОДКЛ_НЕКОММУТ_БС",		Evaluator::connectNotSwitchedBus);
 	fs_ibep_map.insert("ОТКЛ_НЕКОММУТ_БС",		Evaluator::disconnectNotSwitchedBus);
 	fs_ibep_map.insert("УСТАНОВИТЬ_НПК_МОЩ",	Evaluator::setNPKPower);
+	fs_ibep_map.insert("СОСТОЯНИЕ_ИБЭП",		Evaluator::ibepState);
+	fs_ibep_map.insert("ИНФОРМАЦИЯ_ИБЭП",		Evaluator::ibepInf);
 	 
 	return fs_ibep_map;
 }

@@ -33,6 +33,7 @@ public:
 	bool setController(const ClientOptions* client_options, CTRL_TYPE type);
 	void setTM(bool tm);
 	char getBSStates();
+	void setResist(double Rplus, double Rmin);
 	void getCurrentData(float& U, float& I, float& P);
 	/*void SetNPKIzolhArmed(bool flag)
 	{
@@ -50,6 +51,7 @@ public:
 	{
 		min_resistance = mr;
 	}*/
+	void getResist(double& Rplus, double& Rmin);
 	void setCtrlIUtech(bool flag)
 	{
 		i_utech = flag;
@@ -97,11 +99,14 @@ public:
 	}
 	static QString strByParams(double U, double I, double P, int Rmin, int Rmax);
 private:
+	QMutex mtx;
 	bool i_utech;
 	bool npk_izol_armed;
 	bool npk_mosch_armed;
 	double max_power;
 	double min_resistance;
+	double Rplus;
+	double Rmin;
 	IBEPController* ibep_con;
 	UIController* ui_con;
 	CTRL_TYPE curCtrlType;

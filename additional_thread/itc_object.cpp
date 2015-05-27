@@ -496,8 +496,17 @@ QStringList DataStructure::getUrgentList()
 void DataStructure::sendIbepData()
 {
 	float U = 0.0, I = 0.0, P = 0.0;
+	double Rplus = 0.0, Rmin = 0.0;
 	ibep.getCurrentData(U, I, P);
 	ibep.checkLimits();
+	ibep.getResist(Rplus, Rmin);
 
-	emit changeIbep(IBEPClass::strByParams(U, I, P, 0, 0));
+	emit changeIbep(IBEPClass::strByParams(U, I, P, Rplus, Rmin));
 }
+
+
+void DataStructure::updateResist(double Rplus, double Rmin)
+{
+	ibep.setResist(Rplus, Rmin);
+}
+

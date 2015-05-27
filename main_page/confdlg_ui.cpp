@@ -139,11 +139,11 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
-	QObject::connect(host_widget,				SIGNAL(hotkeysChanged()),				 log_w,		  SLOT(updateHotKeys()));
+	QObject::connect(host_widget,				SIGNAL(hotkeysChanged()),										log_w,		  SLOT(updateHotKeys()));
 	QObject::connect(contentsWidget,			SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),	host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
-	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(QString)),			s_gr,		 SLOT(updateIbepState(QString)));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(QString)),									s_gr,		 SLOT(updateIbepState(QString)));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeKP100(double)),									s_gr,		 SLOT(updateKP100State(double)));
 	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(emergencyStop()),										host_widget, SLOT(emergency_btn_pressed()));

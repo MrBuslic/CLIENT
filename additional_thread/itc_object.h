@@ -553,6 +553,7 @@ public slots:
 		if(ibep_timer.isActive())
 			ibep_timer.stop();
 	}
+	void updateResist(double Rplus, double Rmin);
 	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
 	{
@@ -714,7 +715,6 @@ signals:
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void AbImitatorsListUpdate(QVariantList ab_list);
-
 };
 
 

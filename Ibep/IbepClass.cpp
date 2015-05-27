@@ -4,7 +4,7 @@
 #include <Windows.h>
 
 IBEPClass::IBEPClass(QObject* parent) 
-	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
+	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0), Rplus(0), Rmin(0)
 		
 {
 }
@@ -336,6 +336,20 @@ void IBEPClass::waitStableU()
 void IBEPClass::getCurrentData(float& U, float& I, float& P)
 {
 	ui_con->getCurrentData(U, I, P);
+}
+
+void IBEPClass::setResist(double Rplus, double Rmin)
+{
+	QMutexLocker lock(&mtx);
+	this->Rplus = Rplus;
+	this->Rmin = Rmin;
+}
+
+void IBEPClass::getResist(double& Rplus, double& Rmin)
+{
+	QMutexLocker lock(&mtx);
+	Rplus = this->Rplus;
+	Rmin = this->Rmin;
 }
 
 void IBEPClass::showContactorsState(unsigned char state_byte)
