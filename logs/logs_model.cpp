@@ -304,6 +304,7 @@ Logs_Model::~Logs_Model()
 	status_file.close();
 	saveDataToFile();
 	ibep_file.close();
+	tm_file.close();
 
 	if(journalModel)
 		delete journalModel;
@@ -343,9 +344,11 @@ void Logs_Model::makeOutPutFiles()
 
 		status_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_statusLog.txt"));
 		ibep_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_ibep_state.txt"));
+		tm_file.setFileName(QString("%1/%2%3").arg(dv_dir).arg(cur_dt_str).arg("_panels_tm.txt"));
 
 		status_file.open(QIODevice::Append | QIODevice::Text);
 		ibep_file.open(QIODevice::Append | QIODevice::Text);
+		tm_file.open(QIODevice::Append | QIODevice::Text);
 
 
 		QString log_path = instruments::fullPath(op->get(ClientOptions::LOGS).toString());
@@ -383,6 +386,7 @@ void Logs_Model::saveDataToFile()
 		journalModel->save();
 		protocolsModel->save();
 		ibep_file.flush();
+		tm_file.flush();
 		status_file.flush();
 		//для очистки оперативы от ДБ
 		db_th.db.transactionDB(ClientDB::ARCHIVE);
@@ -691,6 +695,7 @@ void Logs_Model::statusChangeToFile(const QString& time)
 	CATCH_EXCEPTION("Logs_Model::statusChangeToFile()");
 }
 
+
 void Logs_Model::Init()
 {	
 	try
@@ -918,6 +923,17 @@ void Logs_Model::saveIbepState(QString state_str)
 		.arg(time.isEmpty() ? QTime::currentTime().toString("HH:mm:ss") : time)
 		.arg(state_str)
 		.toUtf8());
+}
+
+void Logs_Model::saveTM(const QVariantList& tm_list)
+{
+	QString tm_str = "";
+	foreach(const QVariant& val, tm_list)
+		tm_str += QString::number(val.toDouble(), 'f', 1) + ' |';
+	
+	tm_str.chop(1);
+	tm_str += '\n';
+	tm_file.write(tm_str.toUtf8());
 }
 
 void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str)

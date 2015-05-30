@@ -55,10 +55,12 @@ void MyToastMsg::updateOpacity()
 	CATCH_EXCEPTION("MyToastMsg::startShow()");
 }
 
-Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>")
+Status_Group::Status_Group(QWidget *_parent) 
+	: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
+	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">")
 {
 	setTitle("Статус");
-	setFixedHeight(280);
+	setFixedHeight(380);
 	tree = new QTreeView(this);
 	tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     tree->header()->setResizeMode(QHeaderView::ResizeToContents);
@@ -72,8 +74,19 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent), rx("<font col
 	
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
+
+	tm_label = new QLabel("");
+	tm_label->setContentsMargins(0,0,0,0);
+
+	QGroupBox* tm_gb = new QGroupBox(this);
+	tm_gb->setContentsMargins(0, 0, 0, 0);
+	tm_gb->setTitle("Температура");
+	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
+	tm_lay->addWidget(tm_label);
+	tm_label->setText("<font color=\"red\">Нет информации</font>");
 	
 	verticalLayout->addWidget(ibep_state_lab);
+	verticalLayout->addWidget(tm_gb);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
@@ -84,6 +97,12 @@ Status_Group::Status_Group(QWidget *_parent) : QGroupBox(_parent), rx("<font col
 	reconfig_btn = new QPushButton("Реконфигурация МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
     verticalLayout->addWidget(reconfig_btn);
+
+	panel_desc_map.insert(B_II, "Б_II(БКУПИ)");
+	panel_desc_map.insert(B_IV, "Б_IV(БРТК)");
+	panel_desc_map.insert(ONA_BKUPI, "ОНА(БКУПИ)");
+	panel_desc_map.insert(ONA_BRTK, "ОНА(БРТК)");
+	panel_desc_map.insert(AFAR, "АФАР(БРТК)");
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
@@ -123,8 +142,6 @@ void Status_Group::updateKP100State(double u)
 	try
 	{
 		QString ibep_state = "";
-		QString err_color = "<font color=\"red\">";
-		QString normal_color = "<font color=\"green\">";
 
 		ibep_state += QString("Напр:%1 %2В</font>; ").arg(((u <= 25) || (u > 30)) ? err_color : normal_color).arg(u, 0, 'g', 5);
 		
@@ -150,6 +167,24 @@ void Status_Group::updateIbepState(QString state_str)
 	CATCH_EXCEPTION("Status_Group::updateIbepState()");
 }
 
+void Status_Group::updateTM(QVariantList tm_list)
+{
+	QString str = "";
+	str += "<table width='100%'>";
+	for(int i = 0; i < tm_list.count(); ++i)
+	{
+		double tm = tm_list[i].toDouble();
+		str += QString("%4<td>%1</td><td>:</td><td align='right'>%2%3C°</td>%5</font>")
+						.arg(panel_desc_map.value(i, "Нет описания"))
+						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
+						.arg(tm, 0, 'f', 1)
+						.arg((i %2 ) ? "" : "<tr>")
+						.arg((i %2 ) ? "</tr>" : "");
+	}
+	str += "</table>";
+	tm_label->setText(str);
+	LOGSMODEL::Instance().saveTM(tm_list);
+}
 
 BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
 {

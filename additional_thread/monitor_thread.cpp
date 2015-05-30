@@ -111,6 +111,8 @@ int MsgCatcher::connect_mon()
 		connect(mon.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(newPUPS(int)), &ITCObject::Instance(), SIGNAL(newPUPS(int)), Qt::DirectConnection);
+		connect(mon.get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
+		
 		docs = mon->generateDocumentation();
 
 		con_res = CON_SUCCESS;

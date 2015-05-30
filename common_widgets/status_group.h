@@ -156,6 +156,7 @@ public:
 	*/
 	void expandAll();
 private:
+	enum Panels{B_II = 0, B_IV, ONA_BKUPI, ONA_BRTK, AFAR};
 	QRegExp rx;
 	QLabel* ibep_state_lab;
 	///Кнопка начала тестирования
@@ -164,7 +165,12 @@ private:
     QPushButton *reconfig_btn;
 	///Дерево состояний устройств
 	QTreeView* tree;
+	QLabel *tm_label;
+	QMap<int, QString> panel_desc_map;
+	const QString err_color;
+	const QString normal_color;
 public slots:
+	void updateTM(QVariantList tm_list);
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
 	void updateKP100State(double u);
@@ -189,4 +195,5 @@ public slots:
 	void setUTC();
 	void updateTime(int bv, QDateTime utc);
 };
+
 #endif

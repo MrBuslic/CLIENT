@@ -380,6 +380,7 @@ public:
 		show_mko_logs = flag;
 	}
 	void stopThreads();
+	void saveTM(const QVariantList& tm_list);
 public slots:
 	void updateDocs(QString new_docs);
 	void startAdditionalJP(QString common_name);
@@ -478,6 +479,7 @@ private:
 	//Файл содержащий информацию об изменении состояний устройств
 	QFile status_file;
 	QFile ibep_file;
+	QFile tm_file;
 	///Таймер синхронного сброса сообщений в файл
 	QTimer timer;
 	///Настройки режима фильтрации
