@@ -929,7 +929,7 @@ void Logs_Model::saveTM(const QVariantList& tm_list)
 {
 	QString tm_str = "";
 	foreach(const QVariant& val, tm_list)
-		tm_str += QString::number(val.toDouble(), 'f', 1) + ' |';
+		tm_str += QString::number(val.toDouble(), 'f', 1) + " |";
 	
 	tm_str.chop(1);
 	tm_str += '\n';

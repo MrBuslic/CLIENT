@@ -231,6 +231,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	static bool ibepFuncCheck(QString name);
 	QString document_path;
 	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type, QVariant def_val);

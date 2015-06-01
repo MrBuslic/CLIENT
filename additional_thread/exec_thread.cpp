@@ -2275,23 +2275,33 @@ QScriptValue Evaluator::ibepState(QScriptContext* ctx, QScriptEngine* eng)
 			errorToProtocol(n, 1, "СОСТОЯНИЕ_ИБЭП");
 			return 1;
 		}
+		QString name = "СОСТОЯНИЕ_ИБЭП";
+
+		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
+			.arg(ITCObject::Instance().getServerTime()).arg(name));
 
 		IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-		BYTE states = ibep_cl.getBSStates();
+		BYTE states = (ibep_cl.isConnected()) ? ibep_cl.getBSStates() : 0;
 		LOGSMODEL::Instance().addProtocol(QString("Состояние ИБЭП: \
-									\n\tпризнак установки сетевого соединения с ИБЭП %1, \
-									\n\tпризнак подключение коммутируемой БС %2,\
-									\n\tпризнак подключение некоммутируемой БС %3,\
-									\n\tпризнак подключение контроля тока утечки %4")
-									.arg(ibep_cl.isConnected()).arg((states & 0x01)).arg((states & 0x02)).arg(ibep_cl.getCtrlIUtech()));
+									\n\tпризнак установки сетевого соединения с ИБЭП: %1 установлено, \
+									\n\tпризнак подключение коммутируемой БС: %2,\
+									\n\tпризнак подключение некоммутируемой БС: %3,\
+									\n\tпризнак подключение контроля тока утечки: %4")
+									.arg(ibep_cl.isConnected() ? "" : "НЕ").arg((states & 0x01)).arg((states & 0x02)).arg(ibep_cl.getCtrlIUtech()));
 		QVariantMap vmap;
 		vmap.insert("ConnIBEP", ibep_cl.isConnected());
 		vmap.insert("CommBC", (states & 0x01));
 		vmap.insert("NoCommBC", (states & 0x02));
 		vmap.insert("CntrIUt", ibep_cl.getCtrlIUtech());
 
-		QString name = ctx->argument(0).toString();
-		findAndSetVar(ctx, name, instruments::QVariantToScriptValue(vmap, eng)); 
+		QString val_name = ctx->argument(0).toString();
+		findAndSetVar(ctx, val_name, instruments::QVariantToScriptValue(vmap, eng)); 
+
+		instruments::makeProtocolMessage(QString("%1 %2(\"%3\")")
+			.arg(ITCObject::Instance().getServerTime())
+			.arg(name)
+			.arg(val_name), 
+			0);
 
 		return 0;
 	}
@@ -2314,23 +2324,27 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 			return 1;
 		}
 
-		IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-
-		QVariantMap vmap;
+		QString name = "ИНФОРМАЦИЯ_ИБЭП";
 
 		float U = 0.0, I = 0.0, P = 0.0;
-		ibep_cl.getCurrentData(U, I, P);
-
 		double Rplus = 0.0, Rmin = 0.0;
-		ibep_cl.getResist(Rplus, Rmin);
+		QVariantMap vmap;
+		int res = 1;
+		if(ibepFuncCheck(name))
+		{
+			IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
 
+			ibep_cl.getCurrentData(U, I, P);
+			ibep_cl.getResist(Rplus, Rmin);
 
-		LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
-							\n\tнапряжение питания %2,\
-							\n\tмощность %3,\
-							\n\tсопротивление изоляции по минусовой шине %4,\
-							\n\tсопротивление изоляции по плюсовой шине %5")
-							.arg(I).arg(U).arg(P).arg(0).arg(0));
+			LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
+													  \n\tнапряжение питания %2,\
+													  \n\tмощность %3,\
+													  \n\tсопротивление изоляции по минусовой шине %4,\
+													  \n\tсопротивление изоляции по плюсовой шине %5")
+													  .arg(I).arg(U).arg(P).arg(0).arg(0));
+			res = 0;
+		}
 
 		vmap.insert("U", U);
 		vmap.insert("I", I);
@@ -2338,8 +2352,14 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 		vmap.insert("Rmin", Rmin);
 		vmap.insert("Rplus", Rplus);
 
-		QString name = ctx->argument(0).toString();
-		findAndSetVar(ctx, name, instruments::QVariantToScriptValue(vmap, eng)); 
+		QString val_name = ctx->argument(0).toString();
+		findAndSetVar(ctx, val_name, instruments::QVariantToScriptValue(vmap, eng)); 
+		
+		instruments::makeProtocolMessage(QString("%1 %2(\"%3\")")
+			.arg(ITCObject::Instance().getServerTime())
+			.arg(name)
+			.arg(val_name), 
+			res);
 
 		return 0;
 	}
@@ -2412,17 +2432,21 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 			return 1;
 		}
 
-		IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-		double U = ctx->argument(0).toNumber();
-		LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)")
-			.arg(ITCObject::Instance().getServerTime()).arg(name).arg(U));
+		int res = 1;
+		double U = 0.0;
+		if(ibepFuncCheck(name))
+		{
+			IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+			U = ctx->argument(0).toNumber();
+			res = !ibep_cl.setU(U);
+		}
 
-		int res = !ibep_cl.setU(U);
 		instruments::makeProtocolMessage(QString("%1 %2(%3)")
 			.arg(ITCObject::Instance().getServerTime())
 			.arg(name)
 			.arg(U), 
 			res);
+
 		return res;
 	}
 	catch(...)
@@ -2436,64 +2460,52 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 QScriptValue Evaluator::connectSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	QString name = "ПОКЛ_КОММУТ_БС";
-
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
-		.arg(ITCObject::Instance().getServerTime()).arg(name));
-
-	int res = !ITCObject::Instance().getIbep().setCommBS(true);
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(true) : 1;
 
 	instruments::makeProtocolMessage(QString("%1 %2()")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name), 
 		res);
+
 	return res;
 }
 
 QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	QString name = "ОТКЛ_КОММУТ_БС";
-
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
-		.arg(ITCObject::Instance().getServerTime()).arg(name));
-
-	int res = !ITCObject::Instance().getIbep().setCommBS(false);
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(false) : 1;
 
 	instruments::makeProtocolMessage(QString("%1 %2()")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name), 
 		res);
+
 	return res;
 }
 
 QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	QString name = "ПОДКЛ_НЕКОММУТ_БС";
-
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
-		.arg(ITCObject::Instance().getServerTime()).arg(name));
-
-	int res = !ITCObject::Instance().getIbep().setNoCommBS(true);
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(true) : 1;
 
 	instruments::makeProtocolMessage(QString("%1 %2()")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name), 
 		res);
+
 	return res;
 }
 
 QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
 	QString name = "ОТКЛ_НЕКОММУТ_БС";
-
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
-		.arg(ITCObject::Instance().getServerTime()).arg(name));
-
-	int res = !ITCObject::Instance().getIbep().setNoCommBS(false);
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(false) : 1;
 
 	instruments::makeProtocolMessage(QString("%1 %2()")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name), 
 		res);
+	
 	return res;
 }
 
@@ -2509,20 +2521,22 @@ QScriptValue Evaluator::setNPKPower(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 	double P = ctx->argument(0).toNumber();
 
-	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)")
-		.arg(ITCObject::Instance().getServerTime()).arg(name).arg(P));
+	int res = 1;
+	if(ibepFuncCheck(name))
+	{
+		IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
 
-	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-	ibep_cl.SetMaxPower(P);
-	ibep_cl.SetNPKMoschArmed(true);
-	
+		ibep_cl.SetMaxPower(P);
+		ibep_cl.SetNPKMoschArmed(true);
+	}
+
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
 		.arg(P), 
-		0);
+		res);
 
-	return 0;
+	return res;
 }
 
 QScriptValue Evaluator::getI(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
@@ -2563,6 +2577,19 @@ QScriptValue Evaluator::getRplus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/
 	double Rplus = 0.0, Rmin = 0.0;
 	ibep_cl.getResist(Rplus, Rmin);
 	return Rplus;
+}
+
+bool Evaluator::ibepFuncCheck(QString name)
+{
+	LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2()")
+		.arg(ITCObject::Instance().getServerTime()).arg(name));
+
+	if(!ITCObject::Instance().getIbep().isConnected())
+	{
+		LOGSMODEL::Instance().addProtocol("Нет подключения к ИБЭП: выполение оператора невозможно.");
+		return false;
+	}
+	return true;
 }
 
 str_fs_map Evaluator::getIbepFsMap()

@@ -110,6 +110,12 @@ bool IBEPClass::disconnectFromIbep()
 
 bool IBEPClass::setU(float Unew)
 {
+	if(!ibep_con->isConnected())
+	{
+		toLog("Нет подключения к ИБЭП: выполение оператора невозможно.");
+		return false;
+	}
+
 	ibep_con->stopTM();
 	bool res =  ibep_con->setU(Unew);
 	ibep_con->startTM();
@@ -243,6 +249,12 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 
 bool IBEPClass::setCommBS(bool on)
 {
+	if(!ibep_con->isConnected())
+	{
+		toLog("Нет подключения к ИБЭП: выполение оператора невозможно.");
+		return false;
+	}
+
 	ibep_con->stopTM();
 	int num = (curCtrlType == OLD) ? 1 : 2;
 	bool res = setBS(on, num, num);
@@ -252,6 +264,11 @@ bool IBEPClass::setCommBS(bool on)
 
 bool IBEPClass::setNoCommBS(bool on)
 {
+	if(!ibep_con->isConnected())
+	{
+		toLog("Нет подключения к ИБЭП: выполение оператора невозможно.");
+		return false;
+	}
 	ibep_con->stopTM();
 	int num = (curCtrlType == OLD) ? 2 : 1;
 	bool res = setBS(on, num, num);
