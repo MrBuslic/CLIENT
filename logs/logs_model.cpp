@@ -759,14 +759,14 @@ void Logs_Model::clientCatcherError(QString err, bool add_to_protocol)
 		addProtocol("В программе возникла ошибка: " + str_err);
 
 	errors_file.close();
-	if(!consoleMode)
-		showError(str_err);
+	/*if(!consoleMode)
+		showError(str_err);*/
 
-	QMessageBox msg;
+	/*QMessageBox msg;
 	msg.setIcon(QMessageBox::Information);
 	msg.setWindowTitle("Ошибка"); 
 	msg.setText(err);
-	msg.exec();
+	msg.exec();*/
 }
 
 QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)
@@ -782,9 +782,10 @@ QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)
 
 void Logs_Model::showError(QString err_msg)
 {
+	//addProtocol(err_msg);
 	//Trace T(QString("Logs_Model::showError err_msg %1").arg(err_msg).toStdString());
-	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	MessageBoxA(NULL, codec->fromUnicode(err_msg + ".\nОбратитесь к разработчику!"), codec->fromUnicode("В программе возникла ошибка"), MB_ICONERROR);
+	//static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	//MessageBoxA(NULL, codec->fromUnicode(err_msg + ".\nОбратитесь к разработчику!"), codec->fromUnicode("В программе возникла ошибка"), MB_ICONERROR);
 }
 
 void Logs_Model::setPadding(int _padding)
