@@ -2337,12 +2337,12 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 			ibep_cl.getCurrentData(U, I, P);
 			ibep_cl.getResist(Rplus, Rmin);
 
-			LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1, \
-													  \n\tнапряжение питания %2,\
-													  \n\tмощность %3,\
-													  \n\tсопротивление изоляции по минусовой шине %4,\
-													  \n\tсопротивление изоляции по плюсовой шине %5")
-													  .arg(I).arg(U).arg(P).arg(0).arg(0));
+			LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1 А, \
+													  \n\tнапряжение питания %2 В,\
+													  \n\tмощность %3 Вт,\
+													  \n\tсопротивление изоляции по минусовой шине %4КОм,\
+													  \n\tсопротивление изоляции по плюсовой шине %5КОм")
+													  .arg(I).arg(U).arg(P).arg(Rmin/1000).arg(Rplus/1000));
 			res = 0;
 		}
 

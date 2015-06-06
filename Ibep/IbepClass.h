@@ -97,7 +97,7 @@ public:
 			}
 		}*/
 	}
-	static QString strByParams(double U, double I, double P, int Rmin, int Rmax);
+	static QString strByParams(double U, double I, double P,  quint64 Rmin, quint64 Rplus);
 private:
 	QMutex mtx;
 	bool i_utech;

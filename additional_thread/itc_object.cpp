@@ -501,7 +501,7 @@ void DataStructure::sendIbepData()
 	ibep.checkLimits();
 	ibep.getResist(Rplus, Rmin);
 
-	emit changeIbep(IBEPClass::strByParams(U, I, P, Rplus, Rmin));
+	emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
 }
 
 

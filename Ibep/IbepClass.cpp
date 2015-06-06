@@ -391,7 +391,7 @@ void IBEPClass::showContactorsState(unsigned char state_byte)
 		toLog("Все контакторы выключены");
 }
 
-QString IBEPClass::strByParams(double U, double I, double P, int Rmin, int Rmax)
+QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint64 Rplus)
 {
 	QString ibep_state = "";
 	QString err_color = "<font color=\"red\">";
@@ -400,8 +400,12 @@ QString IBEPClass::strByParams(double U, double I, double P, int Rmin, int Rmax)
 	ibep_state += QString("Напр:%1 %2В</font>; ").arg(((U <= 25) || (U > 30)) ? err_color : normal_color).arg(U, 0, 'g', 5);
 	ibep_state += QString("Ток:%1 %2А</font>; ").arg(((I <= 0) || (I > 100)) ? err_color : normal_color).arg(I, 0, 'g', 5);
 	ibep_state += QString("Мощ:%1 %2Вт</font>; ").arg((P <= 0) ? err_color : normal_color).arg(P, 0, 'g',5);
-	ibep_state += QString("<br>R-:%1 %2КОм</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(Rmin/1000);
-	ibep_state += QString("R+:%1 %2КОм</font>.").arg((Rmax < 0) ? err_color : normal_color, 5).arg(Rmax/1000);
+
+	QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus/1000);
+	QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin/1000);
+
+	ibep_state += QString("<br>R-:%1 %2</font>; ").arg((Rmin < 0) ? err_color : normal_color, 5).arg(rmin_str);
+	ibep_state += QString("R+:%1 %2</font>.").arg((Rplus < 0) ? err_color : normal_color, 5).arg(rplus_str);
 
 	return ibep_state;
 }
