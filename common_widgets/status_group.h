@@ -166,7 +166,7 @@ private:
 	///Дерево состояний устройств
 	QTreeView* tree;
 	QLabel *tm_label;
-	QMap<int, QString> panel_desc_map;
+	QStringList tm_panel_list;
 	const QString err_color;
 	const QString normal_color;
 public slots:

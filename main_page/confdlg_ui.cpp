@@ -81,9 +81,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	Log_Widget* l_widget = new Log_Widget();
 	log_w->makeInteraction(l_widget);
 	log_w->setMinimumHeight(200);
-	l_widget->setFixedSize(300, 250);
-
-	
+	l_widget->setMinimumSize(300, 250);
 
 	right_panel_lay->addLayout(verticalLayout);
 	right_panel_lay->addSpacerItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -96,14 +94,23 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
 	main->setCentralWidget(centralWidget);
 
+	QScrollArea* r_panel_scroll = new QScrollArea;
+	r_panel_scroll->setWidget(rightPanel);
+	r_panel_scroll->setWidgetResizable(true);
+	r_panel_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	r_panel_scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	r_panel_scroll->show();
+
 	pagesWidget->setMinimumWidth(450);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	pages_dock->setTitleBarWidget(new QWidget());
 	pages_dock->titleBarWidget()->close();
-	pages_dock->setWidget(rightPanel);
-	pages_dock->setMinimumWidth(250);
+	pages_dock->setWidget(r_panel_scroll);
+	pages_dock->setMinimumWidth(350);
+
+
 
 	QDockWidget* log_dock = new QDockWidget(centralWidget, Qt::Widget);
 	log_dock->setAllowedAreas(Qt::BottomDockWidgetArea);

@@ -102,6 +102,7 @@ int MsgCatcher::connect_mon()
 		
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
+		connect(&ITCObject::Instance(), SIGNAL(getPanelNames(QStringList*)), this, SLOT(getPanelNames(QStringList*)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
@@ -114,6 +115,7 @@ int MsgCatcher::connect_mon()
 		connect(mon.get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
 		
 		docs = mon->generateDocumentation();
+		mon.get()->getPanelNames(panel_list);
 
 		con_res = CON_SUCCESS;
 		return con_res;
@@ -473,4 +475,9 @@ bool MonitorLogsThread::stopThread()
 	}
 	
 	return true;
+}
+
+void MsgCatcher::getPanelNames(QStringList* panel_list)
+{
+	*panel_list = this->panel_list;
 }

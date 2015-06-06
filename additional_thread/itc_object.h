@@ -635,6 +635,12 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
+	QStringList getPanelNames()
+	{
+		QStringList ret_list;
+		emit getPanelNames(&ret_list);
+		return ret_list;
+	}
 signals:	
 	void testDevicesFinished();
 	void addFrameLog(QString msg);
@@ -717,6 +723,7 @@ signals:
 	void AbImitatorsListUpdate(QVariantList ab_list);
 	void changeResistMeasureFlag(bool flag);
 	void tmChanged(QVariantList tm_list);
+	void getPanelNames(QStringList* panel_list);
 };
 
 

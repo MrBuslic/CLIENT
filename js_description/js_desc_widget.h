@@ -20,7 +20,8 @@ public:
 	*/
 	JSDescW(QWidget* _parent) : QGroupBox(_parent)
 	{
-		setMinimumHeight(310);
+		setMinimumHeight(200);
+			
 		setTitle("Описание функции");
 
 		QVBoxLayout* v_layout = new QVBoxLayout(this);

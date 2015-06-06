@@ -60,7 +60,7 @@ Status_Group::Status_Group(QWidget *_parent)
 	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">")
 {
 	setTitle("Статус");
-	setFixedHeight(380);
+	setMinimumHeight(400);
 	tree = new QTreeView(this);
 	tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     tree->header()->setResizeMode(QHeaderView::ResizeToContents);
@@ -98,11 +98,8 @@ Status_Group::Status_Group(QWidget *_parent)
 	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
     verticalLayout->addWidget(reconfig_btn);
 
-	panel_desc_map.insert(B_II, "Б_II(БКУПИ)");
-	panel_desc_map.insert(B_IV, "Б_IV(БРТК)");
-	panel_desc_map.insert(ONA_BKUPI, "ОНА(БКУПИ)");
-	panel_desc_map.insert(ONA_BRTK, "ОНА(БРТК)");
-	panel_desc_map.insert(AFAR, "АФАР(БРТК)");
+	tm_panel_list = ITCObject::Instance().getPanelNames();
+	LOGSMODEL::Instance().headerTMToFIle(tm_panel_list);
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
@@ -174,12 +171,10 @@ void Status_Group::updateTM(QVariantList tm_list)
 	for(int i = 0; i < tm_list.count(); ++i)
 	{
 		double tm = tm_list[i].toDouble();
-		str += QString("%4<td>%1</td><td>:</td><td align='right'>%2%3C°</td>%5</font>")
-						.arg(panel_desc_map.value(i, "Нет описания"))
+		str += QString("<tr><td>%1</td><td>:</td><td align='right'>%2%3C°</td></tr></font>")
+						.arg(tm_panel_list[i])
 						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
-						.arg(tm, 0, 'f', 1)
-						.arg((i %2 ) ? "" : "<tr>")
-						.arg((i %2 ) ? "</tr>" : "");
+						.arg(tm, 0, 'f', 1);
 	}
 	str += "</table>";
 	tm_label->setText(str);
