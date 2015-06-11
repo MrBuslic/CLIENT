@@ -57,10 +57,12 @@ void MyToastMsg::updateOpacity()
 
 Status_Group::Status_Group(QWidget *_parent) 
 	: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
-	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">")
+	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
+	min_h(350), max_h(600)
 {
-	setTitle("Статус");
-	setMinimumHeight(400);
+	setTitle("Параметры бортовой сети");
+	setAlignment(Qt::AlignHCenter);
+	setMinimumHeight(min_h);
 	tree = new QTreeView(this);
 	tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     tree->header()->setResizeMode(QHeaderView::ResizeToContents);
@@ -71,16 +73,21 @@ Status_Group::Status_Group(QWidget *_parent)
 	tree->setFont(instruments::mainFont());
 
 	ibep_state_lab = new QLabel("<font color=\"red\">Нет соединения c ИБЭП</font>");
+	ibep_state_lab->setAlignment(Qt::AlignHCenter);
 	
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 
-	tm_label = new QLabel("");
+	tm_label = new QLabel(this);
 	tm_label->setContentsMargins(0,0,0,0);
+	tm_label->setAlignment(Qt::AlignHCenter);
 
-	QGroupBox* tm_gb = new QGroupBox(this);
+	tm_gb = new QGroupBox(this);
+	tm_gb->setCheckable(true);
 	tm_gb->setContentsMargins(0, 0, 0, 0);
-	tm_gb->setTitle("Температура");
+	tm_gb->setTitle("Температура бортовых систем");
+	tm_gb->setAlignment(Qt::AlignHCenter);
+	tm_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
 	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
 	tm_lay->addWidget(tm_label);
 	tm_label->setText("<font color=\"red\">Нет информации</font>");
@@ -99,7 +106,12 @@ Status_Group::Status_Group(QWidget *_parent)
     verticalLayout->addWidget(reconfig_btn);
 
 	tm_panel_list = ITCObject::Instance().getPanelNames();
-	LOGSMODEL::Instance().headerTMToFIle(tm_panel_list);
+
+	setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+
+	tm_label->setVisible(false);
+	tm_gb->setChecked(false);
+	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
@@ -167,18 +179,23 @@ void Status_Group::updateIbepState(QString state_str)
 void Status_Group::updateTM(QVariantList tm_list)
 {
 	QString str = "";
-	str += "<table width='100%'>";
+	str += "<table width='100%'>";// border='1' bordercolor='black'>";
 	for(int i = 0; i < tm_list.count(); ++i)
 	{
 		double tm = tm_list[i].toDouble();
-		str += QString("<tr><td>%1</td><td>:</td><td align='right'>%2%3C°</td></tr></font>")
+		str += QString("<tr><td>%1</td><td align='right'>%2%3C°</td></tr></font>")
 						.arg(tm_panel_list[i])
 						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
 						.arg(tm, 0, 'f', 1);
 	}
 	str += "</table>";
 	tm_label->setText(str);
-	LOGSMODEL::Instance().saveTM(tm_list);
+}
+
+void Status_Group::changeTMShow(bool is_show)
+{
+	tm_label->setVisible(is_show);
+	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h);
 }
 
 BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)
@@ -263,5 +280,3 @@ void BVPanel::setUTC()
 	if(QDialog::Accepted == edit_msg.exec())
 		ITCObject::Instance().urgentEval(QString("УСТ_UTC(\"%1\")").arg(utc_edit->dateTime().toString("yyyy.MM.dd hh:mm:ss")));
 }
-
-

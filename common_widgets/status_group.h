@@ -156,8 +156,10 @@ public:
 	*/
 	void expandAll();
 private:
-	enum Panels{B_II = 0, B_IV, ONA_BKUPI, ONA_BRTK, AFAR};
+	const int min_h;
+	const int max_h;
 	QRegExp rx;
+	QGroupBox* tm_gb;
 	QLabel* ibep_state_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
@@ -170,6 +172,7 @@ private:
 	const QString err_color;
 	const QString normal_color;
 public slots:
+	void changeTMShow(bool is_show);
 	void updateTM(QVariantList tm_list);
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);

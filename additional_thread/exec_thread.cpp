@@ -2384,8 +2384,6 @@ QScriptValue Evaluator::connectToIbep(QScriptContext* /*ctx*/, QScriptEngine* /*
 	if(ibep_cl.connectToIbep())
 	{
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "startIbepTimer");
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "changeResistMeasureFlag", 
-											Qt::DirectConnection, Q_ARG(bool, true));
 		res = 0;
 	}
 	
@@ -2407,9 +2405,6 @@ QScriptValue Evaluator::disconnectFromIbep(QScriptContext* /*ctx*/, QScriptEngin
 	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
 	int res = !ibep_cl.disconnectFromIbep();
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "stopIbepTimer");
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "changeResistMeasureFlag", 
-											Qt::DirectConnection, Q_ARG(bool, false));
-
 	QMetaObject::invokeMethod(&ITCObject::Instance(), "changeIbep", Q_ARG(QString, "<font color=\"red\">Нет соединения c ИБЭП</font>"));
 
 	instruments::makeProtocolMessage(QString("%1 %2()")

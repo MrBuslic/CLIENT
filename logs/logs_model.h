@@ -380,8 +380,6 @@ public:
 		show_mko_logs = flag;
 	}
 	void stopThreads();
-	void saveTM(const QVariantList& tm_list);
-	void headerTMToFIle(const QStringList& h_tm_list);
 public slots:
 	void updateDocs(QString new_docs);
 	void startAdditionalJP(QString common_name);

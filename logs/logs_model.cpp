@@ -926,23 +926,6 @@ void Logs_Model::saveIbepState(QString state_str)
 		.toUtf8());
 }
 
-void Logs_Model::headerTMToFIle(const QStringList& h_tm_list)
-{
-	tm_file.write(QString("%1\n").arg(h_tm_list.join("|")).toUtf8());
-}
-
-void Logs_Model::saveTM(const QVariantList& tm_list)
-{
-	QString tm_str = "";
-	foreach(const QVariant& val, tm_list)
-		tm_str += QString::number(val.toDouble(), 'f', 1) + " |";
-	
-	tm_str.chop(1);
-	tm_str += '\n';
-	tm_file.write((QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ") 
-					+ tm_str).toUtf8());
-}
-
 void Logs_Model::processDecodedMsg(QString& show_str, QString& write_str, MsgJournalInfoForDB& db_msg_data, bool& need_show_str)
 {
 		db_msg_data.offset_b = journalModel->getFilePos();//позиция до записи сообщения
