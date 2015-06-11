@@ -508,5 +508,6 @@ void DataStructure::sendIbepData()
 void DataStructure::updateResist(double Rplus, double Rmin)
 {
 	ibep.setResist(Rplus, Rmin);
+	LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
 }
 
