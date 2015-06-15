@@ -212,11 +212,6 @@ public slots:
 	*/
 	void debug_btn_clicked();
 	/**
-	*	\brief Обработка двойного нажатия на элемент списка результатов выполнения
-	*	\param index - ссылка на индекс в модели средства отображения
-	*/
-	void recent_list_item_doubleclicked(const QModelIndex &index);
-	/**
 	*	\brief Обработка нажатия на элемент списка результатов выполнения
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/

@@ -52,12 +52,6 @@ void AutoPage::tree_item_clicked(const QModelIndex &index)
 	ui.tree_item_clicked(index);
 }
 
-void AutoPage::recent_list_item_doubleclicked(const QModelIndex &index)
-{
-	//Trace T(QString("AutoPage::recent_list_item_doubleclicked row %1").arg(index.row()).toStdString());
-	ui.recent_list_item_doubleclicked(index);
-}
-
 void AutoPage::recent_list_item_clicked(const QModelIndex &index)
 {
 	//Trace T(QString("AutoPage::recent_list_item_clicked row %1").arg(index.row()).toStdString());

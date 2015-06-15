@@ -573,7 +573,7 @@ void ComparePartWidget::createDeviceStatus(QStandardItem *parent, QStringList ke
 }
 
 
-void ComparePartWidget::setModelData(log_type l_type, QList<QStandardItem*> data_list)
+void ComparePartWidget::setModelData(log_type /*l_type*/, QList<QStandardItem*> data_list)
 {
 	try
 	{

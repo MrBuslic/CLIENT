@@ -226,7 +226,6 @@ void AutoPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(chosen_table,			SIGNAL(shiftRows(int,int)),				 host_widget, SLOT(shiftCommands(int,int)));
 	QObject::connect(process_tree,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(tree_item_clicked(QModelIndex)));
 	QObject::connect(process_tree,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(tree_item_doubleclicked(QModelIndex)));
-	//QObject::connect(recent_list,			SIGNAL(doubleClicked(QModelIndex)),		 host_widget, SLOT(recent_list_item_doubleclicked(QModelIndex)));
 	QObject::connect(recent_list,			SIGNAL(clicked(QModelIndex)),			 host_widget, SLOT(recent_list_item_clicked(QModelIndex)));
 	//QObject::connect(multipleChoceMsg,		SIGNAL(buttonClicked(QAbstractButton*)), host_widget, SLOT(finishChoiceDlg(QAbstractButton*)));
 }
@@ -407,11 +406,6 @@ void AutoPage_ui::recent_list_item_clicked(const QModelIndex &index)
 		current_process = findProcessByPath(QString("%1/%2.js").arg(processpath).arg(internalPath));
 	}
 	CATCH_EXCEPTION("AutoPage_ui::recent_list_item_clicked()");
-}
-void AutoPage_ui::recent_list_item_doubleclicked(const QModelIndex &index)
-{
-	//Trace T(QString("AutoPage_ui::recent_list_item_doubleclicked(%1)").arg(index.row()).toStdString());
-	//tree_item_doubleclicked(process_tree->currentIndex());
 }
 
 void AutoPage_ui::tree_item_clicked(const QModelIndex &index)

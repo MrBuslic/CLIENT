@@ -502,6 +502,12 @@ void DataStructure::sendIbepData()
 	ibep.getResist(Rplus, Rmin);
 
 	emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
+	
+	QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
+							.arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
+
+	MKPASTATE::Instance().setIbepState(state_str);
+	LOGSMODEL::Instance().saveIbepState(state_str);
 }
 
 

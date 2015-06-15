@@ -229,7 +229,7 @@ bool OldIBEPController::setU(float new_U)
 	return execCommand(ba, IbepCommand::ONLY_COMMAND);
 }
 
-bool OldIBEPController::setUWithWrite(float new_U)
+bool OldIBEPController::setUWithWrite(float /*new_U*/)
 {
 	return false;
 }

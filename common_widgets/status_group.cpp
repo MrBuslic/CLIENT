@@ -166,12 +166,6 @@ void Status_Group::updateIbepState(QString state_str)
 	try
 	{
 		ibep_state_lab->setText(state_str);	
-		ibep_state_lab->adjustSize();
-		
-		state_str.remove(rx);//удаляем теги html
-		MKPASTATE::Instance().setIbepState(state_str);
-		LOGSMODEL::Instance().saveIbepState(state_str);
-	
 	}
 	CATCH_EXCEPTION("Status_Group::updateIbepState()");
 }
@@ -183,7 +177,7 @@ void Status_Group::updateTM(QVariantList tm_list)
 	for(int i = 0; i < tm_list.count(); ++i)
 	{
 		double tm = tm_list[i].toDouble();
-		str += QString("<tr><td>%1</td><td width='15%'align='right'>%2%3C°</td></tr></font>")
+		str += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2%3C°</td></tr></font>")
 						.arg(tm_panel_list[i])
 						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
 						.arg(tm, 0, 'f', 1);
