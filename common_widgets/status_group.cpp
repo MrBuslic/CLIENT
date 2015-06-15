@@ -58,7 +58,7 @@ void MyToastMsg::updateOpacity()
 Status_Group::Status_Group(QWidget *_parent) 
 	: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
 	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
-	min_h(350), max_h(600)
+	min_h(400), max_h(650)
 {
 	setTitle("Параметры бортовой сети");
 	setAlignment(Qt::AlignHCenter);
@@ -183,7 +183,7 @@ void Status_Group::updateTM(QVariantList tm_list)
 	for(int i = 0; i < tm_list.count(); ++i)
 	{
 		double tm = tm_list[i].toDouble();
-		str += QString("<tr><td>%1</td><td align='right'>%2%3C°</td></tr></font>")
+		str += QString("<tr><td>%1</td><td width='15%'align='right'>%2%3C°</td></tr></font>")
 						.arg(tm_panel_list[i])
 						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
 						.arg(tm, 0, 'f', 1);

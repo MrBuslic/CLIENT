@@ -396,32 +396,38 @@ QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint
 	QString ibep_state = "";
 	QString err_color = "<font color=\"red\">";
 	QString normal_color = "<font color=\"green\">";
+	QString td_str = "<td width='15%' align='right'>";
 
 	ibep_state += "<table width='100%'>";
-	ibep_state += QString("<tr><td>Напряжение:</td><td align='right'>%1%2В</td></tr></font>")
+	ibep_state += QString("<tr><td>Напряжение:</td>%3%1%2В</td></tr></font>")
 									.arg(((U <= 25) || (U > 30)) ? err_color : normal_color)
-									.arg(U, 0, 'g', 5);
+									.arg(U, 0, 'g', 5)
+									.arg(td_str);
 
-	ibep_state += QString("<tr><td>Ток потребления:</td><td align='right'>%1%2А</td></tr></font>")
+	ibep_state += QString("<tr><td>Ток потребления:</td>%3%1%2А</td></tr></font>")
 									.arg(((I <= 0) || (I > 100)) ? err_color : normal_color)
-									.arg(I, 0, 'g', 5);
+									.arg(I, 0, 'g', 5)
+									.arg(td_str);
 
-	ibep_state += QString("<tr><td>Мощность:</td><td align='right'>%1%2Вт</td></tr></font>")
+	ibep_state += QString("<tr><td>Мощность:</td>%3%1%2Вт</td></tr></font>")
 									.arg((P <= 0) ? err_color : normal_color)
-									.arg(P, 0, 'g', 5);
+									.arg(P, 0, 'g', 5)
+									.arg(td_str);
 
 	QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus/1000);
 	QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin/1000);
 
-	ibep_state += QString("<tr><td>Сопр. шины питания R+:</td>" \
-						  "<td align='right'>%1%2</td></tr></font>")
+	ibep_state += QString("<tr><td>Сопр. шины питания R+</td>" \
+						  "%3%1%2</td></tr></font>")
 							.arg((Rplus < 0) ? err_color : normal_color, 5)
-							.arg(rplus_str);
+							.arg(rplus_str)
+							.arg(td_str);
 
-	ibep_state += QString("<tr><td>Сопр. шины питания R-:</td>" \
-						  "<td align='right'>%1%2</td></tr></font>")
+	ibep_state += QString("<tr><td>Сопр. шины питания R-</td>" \
+						  "%3%1%2</td></tr></font>")
 							.arg((Rmin < 0) ? err_color : normal_color, 5)
-							.arg(rmin_str);
+							.arg(rmin_str)
+							.arg(td_str);
 
 	ibep_state += "</table>";
 
