@@ -56,6 +56,7 @@ public:
 	}
 	int start(QString text, QStringList vals, int wait_time)
 	{
+		
 		time_off = false;
 		foreach(QHBoxLayout* row_lay, lay_rows_list)
 			v_lay.removeItem(row_lay);
@@ -68,17 +69,23 @@ public:
 		QHBoxLayout* first_row_lay = new QHBoxLayout;
 		lay_rows_list.push_back(first_row_lay);
 		v_lay.addLayout(first_row_lay);
+		static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$");
 
 		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
 		{
 			
 			QString val = *itr;
-			if(QRegExp("^\".*\"$").exactMatch(val))
+			if(tmp_rx.exactMatch(val))
 			{
 				val.chop(1);
 				val.remove(0, 1);
 			}
-			if(QRegExp("^\n.*$").exactMatch(val))
+			static QRegExp ;
+			bool is_label = lab_rx.exactMatch(val);
+			if(is_label)
+				val.remove('\l');
+
+			if(n_rx.exactMatch(val))
 			{
 				val.remove(0, 1);
 				QHBoxLayout* new_row_lay = new QHBoxLayout;
@@ -88,10 +95,14 @@ public:
 					
 			}
 			
-			
-			MyBtn* btn = new MyBtn(val, itr - begin, this);
-			connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
-			lay_rows_list.last()->addWidget(btn);
+			if(is_label)
+				lay_rows_list.last()->addWidget(new QLabel(val), 0, Qt::AlignHCenter);
+			else
+			{
+				MyBtn* btn = new MyBtn(val, itr - begin, this);
+				connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
+				lay_rows_list.last()->addWidget(btn);
+			}
 			
 		}
 		if(wait_time > 0)

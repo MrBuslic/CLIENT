@@ -354,16 +354,15 @@ void ServerController::RemoteCallsrv(QString name, QVariantList& args, int& res)
 {
 	try
 	{
-		//Trace T(QString("ServerController::RemoteCallsrv name %1 args %2").arg(name).arg(instruments::variantListToString(args)).toStdString());
-		//mon->timeStamp(time);
 		QString time = ITCObject::Instance().getServerTime();
 		
 		QString show_values = instruments::variantListToString(args);
-		//T << "Start with" << name.toStdString() << " " << show_values.toStdString() << " " << res << std::endl;
+		//удаляем скобки
+		show_values.remove(0, 1);
+		show_values.chop(1);
 		
 		auto tmp_arr = XMLReader::Instance().getCommands();
 		
-
 		auto itr = std::find_if(tmp_arr.begin(), tmp_arr.end(), [name](const ComDataForEval& cdfe){return (cdfe.getName() == name);});
 		if(itr != tmp_arr.end())
 		{
