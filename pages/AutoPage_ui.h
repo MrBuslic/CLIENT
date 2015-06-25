@@ -80,7 +80,6 @@ public:
 				val.chop(1);
 				val.remove(0, 1);
 			}
-			static QRegExp ;
 			bool is_label = lab_rx.exactMatch(val);
 			if(is_label)
 				val.remove('\l');
