@@ -16,8 +16,8 @@ public:
 		rx(">([+,-]?\\d{2,5}\\.\\d\\d)"), cur_U(0), cur_I(0)
 	{
 		setSocket(new QTcpSocket);
-		setHost(cl_op->get(ClientOptions::IBEP_IP).toString(), 
-				cl_op->get(ClientOptions::IBEP_PORT).toUInt());//"192.168.0.18", 10001);
+		setHost(cl_op->get(ClientOptions::UI_IP).toString(), 
+				cl_op->get(ClientOptions::UI_PORT).toUInt());//"192.168.0.18", 10001);
 		//setHost("127.0.0.1", 10002);
 	}
 	void getCurrentData(float& U, float& I, float& P);

@@ -106,7 +106,7 @@ void OldUIController::getCurrentData(float& U, float& I, float& P)
 
 float OldUIController::getValFromString(QByteArray ba)
 {
-	QRegExp rx(">([+,-]?\\d{2,5}\\.\\d\\d)");
+	QRegExp rx(">([+,-]?\\d{2,10}\\.\\d{1,5})");
 	if(rx.indexIn(ba) == -1)
 		return 0;
 
