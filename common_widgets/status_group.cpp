@@ -179,7 +179,7 @@ void Status_Group::updateTM(QVariantList tm_list)
 		double tm = tm_list[i].toDouble();
 		str += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2%3C°</td></tr></font>")
 						.arg(tm_panel_list[i])
-						.arg(((tm > 20) && (tm < 30)) ? normal_color : err_color)
+						.arg(((tm > 15) && (tm < 35)) ? normal_color : err_color)
 						.arg(tm, 0, 'f', 1);
 	}
 	str += "</table>";
