@@ -33,6 +33,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, int)),			  this,				SLOT(serverError(QString, int)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
 	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
+	connect(&ITCObject::Instance(),						SIGNAL(needProcessList(QStringList*)),		  this,				SLOT(getProcessPathList(QStringList*)), Qt::DirectConnection);
 
 	//updateTree();
 }
@@ -791,3 +792,7 @@ bool AutoPage::stopExec()
 	return false;
 }
 
+void AutoPage::getProcessPathList(QStringList* p_list)
+{
+	ui.getProcessPathList(*p_list);
+}

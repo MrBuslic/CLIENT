@@ -916,3 +916,9 @@ QStandardItem* AutoPage_ui::findInEPTree(const QString& text)
 	CATCH_EXCEPTION("AutoPage_ui::findInEPTree()");
 	return NULL;
 }
+
+ void AutoPage_ui::getProcessPathList(QStringList& p_list)
+{
+	for(auto itr(processes.begin()), end(processes.end()); itr != end; ++itr)
+		p_list.push_back(itr->get()->path);
+}
