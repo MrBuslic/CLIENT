@@ -1565,6 +1565,12 @@ var JSLINT = (function () {
                             }
                             hex(2);
                             break;
+			case 'l':
+                            if (json_mode) {
+                                warn_at('unexpected_a', line, character, '\\l');
+                            }
+                            c = '\l';
+                            break;
                         default:
                             c = descapes[c];
                             if (typeof c !== 'string') {
