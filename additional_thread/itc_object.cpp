@@ -517,3 +517,10 @@ void DataStructure::updateResist(double Rplus, double Rmin)
 	LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
 }
 
+
+QStringList DataStructure::getProcessList()
+{
+	QStringList p_list;
+	emit needProcessList(&p_list);
+	return p_list;
+}

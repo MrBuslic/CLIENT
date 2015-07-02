@@ -487,6 +487,7 @@ public:
 	{
 		return ibep;
 	}
+	QStringList getProcessList();
 private:
 	QTimer ibep_timer;
 	IBEPClass ibep;
@@ -642,6 +643,7 @@ public slots:
 		return ret_list;
 	}
 signals:	
+	void needProcessList(QStringList* p_list);
 	void testDevicesFinished();
 	void addFrameLog(QString msg);
 	void saveEtalons();

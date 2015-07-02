@@ -417,6 +417,7 @@ public:
 	*	\brief Очистка дерева отображения процессов исполнения
 	*/
 	void clearEPTree();
+	void getProcessPathList(QStringList& p_list);
 private:
 	///Корневой элемент дерева отображения процессов исполнения
 	QStandardItem* rootItemEPTree;

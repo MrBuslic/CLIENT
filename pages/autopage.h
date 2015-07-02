@@ -93,6 +93,7 @@ private:
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 
 public slots:
+	void getProcessPathList(QStringList* p_list);
 	bool stopExec();
 	/**
 	*	\brief Блокирование запуска исполнения(отладки)
