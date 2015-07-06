@@ -230,8 +230,8 @@ void ClientKika::AbImitatorsListUpdate(QVariantList	ab_list)
 int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 {
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных о циклограммах\" по запросу СПО КИ142");
-	auto qsProcList = DataStructure().getProcessList();
-	QVariantList dest;
+	auto qsProcList =ITCObject::Instance().getProcessList();
+		QVariantList dest;
 		std::transform(qsProcList.begin(), qsProcList.end(), std::back_inserter(dest),
 		[=](const QString& src)
 	{
