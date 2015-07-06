@@ -94,6 +94,37 @@ protected:
 	ClientOptions* op;
 };
 
+class FramesPathEditor : public QGroupBox
+{
+	Q_OBJECT
+public:
+	FramesPathEditor(QWidget* parent = 0);
+	QString getPath()
+    {
+		try
+		{
+			return line_edit->text();
+		}
+		CATCH_EXCEPTION("MyPathEditor::getPath()");
+		return "";
+    }
+	void setPath(QString path)
+	{
+		try
+		{
+			line_edit->setText(path);
+		}
+		CATCH_EXCEPTION("FramesPathEditor::setPath()");
+	}
+private:
+	QLabel* label;
+	///Полев вода пути
+    QLineEdit* line_edit;
+	QString prev_path;
+public slots:
+	void validate();
+};
+
 /**
  *!\class MyPathEditor
  *	\brief Графический элемент редактирования пути, как через поле ввода так и через диалог

@@ -185,6 +185,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				case SRV3:
 				{
 					connect(cur_srv, SIGNAL(toFrameLog(QString)), &ITCObject::Instance(), SIGNAL(addFrameLog(QString)));
+					connect(&ITCObject::Instance(), SIGNAL(updateDefaultFramePath(QString)), cur_srv, SLOT(setDefaultPath(QString)));
 					break;
 				}
 				case SRV5:{}break;

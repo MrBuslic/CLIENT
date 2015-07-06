@@ -643,6 +643,7 @@ public slots:
 		return ret_list;
 	}
 signals:	
+	void updateDefaultFramePath(QString path);
 	void needProcessList(QStringList* p_list);
 	void testDevicesFinished();
 	void addFrameLog(QString msg);

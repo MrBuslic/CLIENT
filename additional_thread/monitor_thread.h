@@ -64,7 +64,9 @@ private:
 	 *	\return Декодированную информацию
 	 */
 	QString decodeSrvWord(int addr, int sub_addr, int word_num, int word, QStringList& params);
+	QMutex log_mutex;
 	void decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB& db_msg_data, QTextStream& ss_stream, QTextStream& fs_stream);
+	QVariantList loglist;
 public slots:
 	void stopDecode()
 	{
@@ -80,6 +82,7 @@ public slots:
 		_code = 1;
 		_code++;
 	}
+	void log_timer_timeout();
 signals:
 	void timeMarkUpdated(QString new_tm);
 	void finishedExec(QVariant val);
@@ -137,6 +140,7 @@ private:
 	MsgCatcher* msg_catcher;
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DeviceMsgReader::OkDataMap msg_decoding_mask;
+	QTimer* log_timer;
 signals:
 	void updateLogOptions(quint16 flags);
 };

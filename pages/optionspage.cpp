@@ -5,6 +5,11 @@
 #include "../common_functions/instruments.h"
 #include <qfontcombobox.h>
 
+static QString getIPRegExp()
+{
+	QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
+	return QString("^%1\\.%1\\.%1\\.%1$").arg(octet);
+}
 
 MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options), cur_kit(NULL)
 {
@@ -219,7 +224,8 @@ void ROMCBKLoader::load()
 	CATCH_EXCEPTION("ROMCBKLoader::load()");
 }
 
-MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
+MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) 
+	:	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
 	//Trace T(QString("MyPathEditor::MyPathEditor msg %1 _type %2").arg(msg).arg(_type).toStdString());
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
@@ -245,6 +251,7 @@ bool MyPathEditor::browse()
 {
 	try
 	{
+
 		//Trace T("MyPathEditor::browse");
 		QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
 											   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
@@ -272,6 +279,46 @@ void MyPathEditor::validate()
 		}
 	}
 	CATCH_EXCEPTION("MyPathEditor::validate()");
+}
+
+FramesPathEditor::FramesPathEditor(QWidget* parent) : prev_path("")
+{
+	QHBoxLayout* h_layout = new QHBoxLayout(this);
+    label = new QLabel("Путь к кадрам по умолчанию(на кадровой сервере)");
+	setFont(instruments::mainFont());
+    line_edit = new QLineEdit();
+    h_layout->addWidget(label);
+    h_layout->addWidget(line_edit);
+	connect(line_edit, SIGNAL(editingFinished()), this, SLOT(validate()));
+}
+
+void FramesPathEditor::validate()
+{
+	QString path = line_edit->text();
+
+	if(prev_path == path)
+		return;
+
+	if(path.contains(QRegExp("^\\w{1,2}\\:.*")))
+		path.remove(QRegExp("^\\w{1,2}\\:"));
+
+	path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
+
+	QDir dir(path);
+
+	bool res = true;
+	bool need_remove = !dir.exists(path);
+	if(need_remove)
+	{
+		res = dir.mkpath(path);
+		if(res)
+			dir.rmpath(path);
+		else
+			QMessageBox::warning(this, label->text(), QString("%1 неправильный формат пути").arg(line_edit->text()));
+	}
+
+	if(res)
+		prev_path = line_edit->text();
 }
 
 /**
@@ -368,16 +415,21 @@ public:
 		save_dev_et_btn = new QPushButton("Сохранить эталоны");
 		save_dev_et_btn->setToolTip("Сохранить эталоны устройств и их зависимостей");
 
+		frame_path_dial = new FramesPathEditor;
+
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(dv_path_dial);
+		v_layout->addWidget(frame_path_dial);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
+		
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
+		
 
 		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
 		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
@@ -396,6 +448,10 @@ public:
 			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
+			op->set(ClientOptions::FRAMES_PATH, frame_path_dial->getPath());
+
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
+						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
 		CATCH_EXCEPTION("MainOptions::save()");
 	}
@@ -412,6 +468,7 @@ public:
 			dv_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
+			frame_path_dial->setPath(op->get(ClientOptions::FRAMES_PATH).toString());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -430,6 +487,7 @@ private:
 	ROMCBKLoader* load_rom_btn;
 	QPushButton* change_kit_btn;
 	QPushButton* save_dev_et_btn;
+	FramesPathEditor* frame_path_dial;
 };
 
 ///**
@@ -649,8 +707,7 @@ private:
 		{
 			//Trace T("NetOptions::createIPLineEdit");
 			QLineEdit* line_edit = new QLineEdit();
-			QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
-			line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
+			line_edit->setValidator(new QRegExpValidator(QRegExp(getIPRegExp()), this));
 			line_edit->setText(ip);
 			return line_edit;
 		}
@@ -758,7 +815,7 @@ public:
 
 		connect(decode_ok_chb, SIGNAL(clicked(bool)), show_ok_name_chb, SLOT(setEnabled(bool)));
 		connect(decode_ok_chb, SIGNAL(clicked(bool)), word_wrap_chb,	SLOT(setEnabled(bool)));
-			
+		
 	}	
 	/**
 	 *	\brief Сохранение настроек в файл
@@ -779,7 +836,7 @@ public:
 			op->set(ClientOptions::LN_EDITOR_FONT_SIZE, editor_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT, font_combo->currentText());
 			op->set(ClientOptions::LN_MKO_MSG_SHOW, mko_msg_chb->isChecked());
-			
+	
 			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
@@ -978,6 +1035,9 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
 	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(editorFontChanged()));
 	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(hotkeysChanged()));
+
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
+		Qt::DirectConnection, Q_ARG(QString, options->get(ClientOptions::FRAMES_PATH).toString()));
 }
 
 void OptionsPage::saveAllOptions()

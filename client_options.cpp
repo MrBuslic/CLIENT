@@ -24,10 +24,12 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(UI_PORT, "порт измерителя напряжения ИБЭП");
 	names_map.insert(IBEP_IP, "ip адрес ИБЭП");
 	names_map.insert(IBEP_PORT, "порт ИБЭП");
+	names_map.insert(FRAMES_PATH, "пусть к кадрам по умолчанию(на кадровом сервере)");
 
 	names_map.insert(CUR_IOK_PATH, "текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)");
 	names_map.insert(CUR_PROT_PATH, "текущий путь диалогового окна сохранения журнала и протокола");
 	names_map.insert(CUR_DIALOG_PATH, "текущий путь диалогового окна открытия и сохранения директив(Диалоговый режим)");
+
 	names_map.insert(ROM_LOAD_PATH, "текущий путь диалогового окна открытия и загрузки прошивки ЦБК");
 
 	names_map.insert(LN_OK_WORD_WRAP, " флаг переноса ОК в окне сообщений");
@@ -137,6 +139,8 @@ void ClientOptions::updateConfig()
 		make(UI_PORT, 10001);
 		make(IBEP_IP, "192.168.0.18");
 		make(IBEP_PORT, 10001);
+		make(FRAMES_PATH, "c:/Program Files (x86)/Cometa/СПО МКПА МЦА/"\
+							"Кадровый сервер/RECEIVE_INFO/frames");
 
 		make(LN_OK_WORD_WRAP, true);
 		make(LN_OK_SHOW_NAME, true);

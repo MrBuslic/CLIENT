@@ -103,7 +103,7 @@ int MsgCatcher::connect_mon()
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
 		connect(&ITCObject::Instance(), SIGNAL(getPanelNames(QStringList*)), this, SLOT(getPanelNames(QStringList*)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
+		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::DirectConnection);
 		connect(mon.get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
@@ -300,11 +300,15 @@ void MsgCatcher::dataForKika(const QVariantList& data, QVariantList& kika_list)
 	kika_list << QVariant(tmp_exchange);
 }
 
-void MsgCatcher::decodeMsgs(const QVariantList& list)
+void MsgCatcher::log_timer_timeout()
 {
 	try
 	{
 		QVariantList kika_list;
+		log_mutex.lock();
+		QVariantList list;
+		list.swap(loglist);
+		log_mutex.unlock();
 		static const QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		bool need_str_show = true;
 		for(QVariantList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
@@ -397,7 +401,15 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 		if(need_kika)
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "msgToKika", Qt::QueuedConnection, Q_ARG(QVariantList, kika_list));
 	}
-	CATCH_EXCEPTION("MsgCatcher::decodeMsgs()");
+	CATCH_EXCEPTION("MsgCatcher::log_timer_timeout()");
+
+}
+
+void MsgCatcher::decodeMsgs(const QVariantList& list)
+{
+	log_mutex.lock();
+	loglist.append(list);
+	log_mutex.unlock();
 }
 
 MonitorLogsThread::MonitorLogsThread(QObject* parent) 
@@ -459,6 +471,9 @@ void MonitorLogsThread::run()
 	LOGSMODEL::Instance().updateLogOptions();
 	
 	QCoreApplication::processEvents();
+	log_timer = new QTimer;
+	connect(log_timer, SIGNAL(timeout()), msg_catcher, SLOT(log_timer_timeout()));
+	log_timer->start(500);
 	exec();
 	
 	::CoUninitialize();
