@@ -213,6 +213,7 @@ void ClientKika::formSubscribersList(QVariantList ab_list, QVariantList& data_a,
 		data_a << itr->toList().at(0);
 		data_m << itr->toList().at(1);
 		data_s << itr->toList().at(2);
+
 	}
 
 }
@@ -226,13 +227,35 @@ void ClientKika::AbImitatorsListUpdate(QVariantList	ab_list)
 	emit simulatedSubscribersState(a_list, m_list, s_list);
 }
 	
-QString ClientKika::isScriptRunning()
+int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 {
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных о циклограммах\" по запросу СПО КИ142");
-	if (script_running != 1)
-		return "";
-	else
-		return script_filename;
+	auto qsProcList =ITCObject::Instance().getProcessList();
+		QVariantList dest;
+		std::transform(qsProcList.begin(), qsProcList.end(), std::back_inserter(dest),
+		[=](const QString& src)
+	{
+		return QVariant(src);
+	}
+	);
+	
+	n.swap(dest);
+	int ind = 0;
+
+	for(int i=0; i<=n.count()-1; i++)
+		{
+			s.push_back(false);
+			if (n[i] == script_filename)
+				ind = i;
+		}
+	
+	if (script_running == 1)
+	{
+		s[ind] = true;
+		return 0;
+	}
+	else 
+		return 1;
 
 }
 

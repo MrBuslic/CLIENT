@@ -8,6 +8,7 @@
 #include "qdatetime.h"
 #include "qmutex.h"
 
+
 #include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <QAXBindable>
@@ -85,7 +86,7 @@ public slots:
 	int boardTimeState();
 	int readSubscriberData(int mko, int addr, int saddr, int wordnum, int &rw, QVariantList &data);
 	int requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_m, QVariantList &data_s);
-	QString isScriptRunning();
+	int scriptsInfo(QVariantList &n, QVariantList &s);
 	int runScript(QString filename);
 	int stopScript();
 	int startSimulatedSubscriber(int addr);
