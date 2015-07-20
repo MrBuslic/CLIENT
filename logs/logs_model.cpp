@@ -968,3 +968,28 @@ bool Logs_Model::monitorContains(const QString& str, bool is_property)
 {
 	return mon_docs.contains(is_property ? QString("object->property(\"%1\")").arg(str) : str);
 }
+
+void Logs_Model::showCHECKSUM()
+{
+	QString str = "";
+	static QStringList names = QStringList() << "comapp" << "common" << "kpa_mch2" << "ASN_Serv" << "MBK07" << "client";
+	QFile file(QCoreApplication::applicationDirPath() + "/CHECKSUM.txt");
+	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return addProtocol("Ошибка при открытие файла с контрольной суммой");
+
+	QStringList lines = QString(file.readAll()).split('\n');
+	file.close();
+
+	foreach(const QString& line, lines)
+	{
+		bool contains = false;
+		foreach(const QString& str, names)
+			if(contains = line.contains(str))
+				break;
+
+		if(contains)
+			str += "\n" + line;
+	}
+	
+	addProtocol("Контрольные суммы:" + str);
+}

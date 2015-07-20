@@ -108,6 +108,7 @@ private :
 	HANDLE mutexEvent;
 };
 
+
 int main(int argc, char *argv[])
 {
 	KIKA_thr kika_thr;
@@ -445,6 +446,8 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		img.close();
 		ITCObject::Instance().set_client_started(true);
+		LOGSMODEL::Instance().showCHECKSUM();
+
 		if (!vm.count("service"))
 		{
 			//kika_thr.start();
