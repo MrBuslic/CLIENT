@@ -8,9 +8,14 @@
 
 MsgCatcher::MsgCatcher(QObject* parent) 
 	: QObject(parent), monitor_connection_lost(false), need_kika(false), 
-	decode_flags(0), stop_flag(false)
+	decode_flags(0), stop_flag(false), log_file(QCoreApplication::applicationDirPath() + "/mon_log_list_size/Длина очереди сообщений " +
+						QDateTime::currentDateTime().toString("hh.mm.ss.dd.MM.yyyy") + ".txt")
 {
+	QDir dir(QCoreApplication::applicationDirPath() + "/mon_log_list_size");
+	if(!dir.exists())
+		dir.mkpath(dir.absolutePath());
 
+	log_file.open(QIODevice::WriteOnly | QIODevice::Text);
 }
 
 void MsgCatcher::getTimeMark()
@@ -409,6 +414,8 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 {
 	log_mutex.lock();
 	loglist.append(list);
+	log_file.write(QString("\n%1 %2").arg(QTime::currentTime().toString("hh.mm.ss")).arg(loglist.count()).toUtf8());
+	log_file.flush();
 	log_mutex.unlock();
 }
 

@@ -380,6 +380,7 @@ public:
 		show_mko_logs = flag;
 	}
 	void stopThreads();
+	void showCHECKSUM();
 public slots:
 	void updateDocs(QString new_docs);
 	void startAdditionalJP(QString common_name);
