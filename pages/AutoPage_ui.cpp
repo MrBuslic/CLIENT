@@ -797,7 +797,7 @@ void AutoPage_ui::processIsMissed(int row)
 	CATCH_EXCEPTION("AutoPage_ui::processIsMissed()");
 }
 
-int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
+int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val, QVariantList cb_states)
 {
 	try
 	{
@@ -809,14 +809,15 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 		multipleChoceMsg->setFont(instruments::journalFont());
 		multipleChoceMsg->setModal(false);
 
-		int ret = multipleChoceMsg->start(text, vals, wait_time);
+		int ret = multipleChoceMsg->start(text, vals, wait_time, cb_states);
 		if(ret != -1)
-			ITCObject::Instance().writeRes(ret);
+			ITCObject::Instance().writeRes(QVariantList() << ret << QVariant(multipleChoceMsg->getCheckStates()));
 		else if(wait_time > 0)
 		{
 			ret = ((default_val < vals.count()) && (default_val > 0)) ? default_val : 0;
-			ITCObject::Instance().writeRes(ret);
+			ITCObject::Instance().writeRes(QVariantList() << ret << QVariant(multipleChoceMsg->getCheckStates()));
 		}
+
 		/*(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool()) ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().inputDataEvent)*/;
 		return ret;
 	}

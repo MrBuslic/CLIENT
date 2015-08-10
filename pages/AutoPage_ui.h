@@ -54,7 +54,15 @@ public:
 
 		connect(&update_timer, SIGNAL(timeout()), this, SLOT(updateWaitTime()));
 	}
-	int start(QString text, QStringList vals, int wait_time)
+	QVariantList getCheckStates()
+	{
+		QVariantList cb_states;
+		foreach(const QCheckBox* cb, findChildren<QCheckBox *>())
+			cb_states.push_back((cb->checkState() == Qt::Checked) ? 1 : 0);
+
+		return cb_states;
+	}
+	int start(QString text, QStringList vals, int wait_time, QVariantList checkbox_states = QVariantList())
 	{
 		
 		time_off = false;
@@ -69,7 +77,7 @@ public:
 		QHBoxLayout* first_row_lay = new QHBoxLayout;
 		lay_rows_list.push_back(first_row_lay);
 		v_lay.addLayout(first_row_lay);
-		static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$");
+		static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$"), cb_rx("^(\\f|\\n\\f).*$");
 
 		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
 		{
@@ -80,9 +88,15 @@ public:
 				val.chop(1);
 				val.remove(0, 1);
 			}
+
 			bool is_label = lab_rx.exactMatch(val);
+			bool is_checkbox = cb_rx.exactMatch(val);
+
 			if(is_label)
 				val.remove('\l');
+
+			else if(is_checkbox)
+				val.remove('\f');
 
 			if(n_rx.exactMatch(val))
 			{
@@ -96,13 +110,23 @@ public:
 			
 			if(is_label)
 				lay_rows_list.last()->addWidget(new QLabel(val), 0, Qt::AlignHCenter);
-			else
+			else 
 			{
-				MyBtn* btn = new MyBtn(val, itr - begin, this);
-				connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
-				lay_rows_list.last()->addWidget(btn);
+				if(is_checkbox)
+				{
+					QCheckBox* cb = new QCheckBox(val);
+					if(!checkbox_states.isEmpty())
+						cb->setCheckState(checkbox_states.takeFirst().toInt() ? Qt::Checked : Qt::Unchecked);
+
+					lay_rows_list.last()->addWidget(cb, 0, Qt::AlignLeft);
+				}
+				else
+				{
+					MyBtn* btn = new MyBtn(val, itr - begin, this);
+					connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
+					lay_rows_list.last()->addWidget(btn);
+				}
 			}
-			
 		}
 		if(wait_time > 0)
 		{
@@ -398,7 +422,7 @@ public:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0, QVariantList cb_states = QVariantList());
 	/**
 	*	\brief Добавление процесса в дерево отображения процессов исполнения
 	*	\param name - имя процесса

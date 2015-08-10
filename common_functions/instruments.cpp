@@ -77,7 +77,7 @@ QString instruments::variantListToString(const QVariantList& list, bool hexforma
 		QString ret_str;
 		ret_str = "[";
 		for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
-			ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat));
+			ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat).replace("\n", "\\n").replace("\f", "\\f"));
 
 		if(list.count() > 0)
 			ret_str.chop(1);
@@ -130,7 +130,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
-			QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
+			MessageBoxA(0,"Проверка синтаксиса невозможна. Отсутствует файл проверки", "Ошибка", MB_SERVICE_NOTIFICATION);
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
 		QTextStream v_in(&v_file);

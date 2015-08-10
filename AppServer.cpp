@@ -16,7 +16,8 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVState(int)), this, SLOT(onBoardTimeState_slot(int)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(mkoExchange_slot(QVariantList)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(showInputDialog(QString, QVariant *)), this, SLOT(showInputDialogSlot(QString, QVariant *)), Qt::BlockingQueuedConnection);
-	QObject::connect(&ITCObject::Instance(), SIGNAL(showDialog(QString, QVariantList, int, int, int *)), this, SLOT(showDialogSlot(QString, QVariantList, int, int, int *)), Qt::BlockingQueuedConnection);
+	QObject::connect(&ITCObject::Instance(), SIGNAL(showDialog(QString, QVariantList, int, int, int */*, QVariantList**/)), 
+					this, SLOT(showDialogSlot(QString, QVariantList, int, int, int */*, QVariantList**/)), Qt::BlockingQueuedConnection);
 	QObject::connect(&ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(newPUPS(int)), this, SIGNAL(code732(int)));
 	
@@ -420,14 +421,14 @@ void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 	if (tmp != "")
 		ITCObject::Instance().writeRes(tmp);
 }
-void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res)
+void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res/*, QVariantList cb_states*/)
 {
 	int tmp;
 	tmp = -1;
-	emit showDialog(context, buttonList, defaultValue, timeout, tmp);
+	emit showDialog(context, buttonList, defaultValue, timeout, tmp/*, cb_states*/);
 	*res = tmp;
 	if (tmp != -1)
-		ITCObject::Instance().writeRes(tmp);
+		ITCObject::Instance().writeRes(tmp/*QVariantList() << tmp << QVariant(cb_states)*/);
 }
 
 

@@ -996,7 +996,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		//T << "check path " << std::endl;
 		if(debug || !fileName.isEmpty())
 		{
-			LOGSMODEL::Instance().addProtocol(QString("%1Начато %2 файла %3")
+			LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3")
 				.arg(ITCObject::Instance().getServerTime())
 				.arg(tmp_str)
 				.arg(fileName)
@@ -1541,24 +1541,22 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		//Trace T("Evaluator::chooseVal");
 		short n = ctx->argumentCount();
 
-		if((n < 2) || (n > 4))
+		if((n < 2) || (n > 5))
 		{
 			LOGSMODEL::Instance().addProtocol(QString("Ошибка выполнения директивы ВЫБРАТЬ: "\
-							"неверное количество входных параметров(%1 вместо 2 или 4(с таймером "\
-							"ожидания и значением по умолчанию)")
+							"неверное количество входных параметров(%1 вместо от 2 до 5)")
 							.arg(n));
 			return 1;  
 		}        
 		QString text = ctx->argument(0).toString();
 		QVariantList vals = ctx->argument(1).toVariant().toList();
 		int wait_time = (n > 2) ? ctx->argument(2).toInt32() : -1;
-		int default_val = (n > 2) ? ctx->argument(3).toInt32() : 0;
+		int default_val = (n > 3) ? ctx->argument(3).toInt32() : 0;
+		QString cb_states_name = (n > 4) ? ctx->argument(4).toString() : "";
 		
 		QStringList str_vals;
 		for(int i = 0; i< vals.count(); ++i)
 			str_vals.push_back(ctx->argument(1).toObject().property(i).toString());
-		/*for(QVariantList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
-			str_vals.push_back(instruments::QVariantToString(*itr, false));*/
 
 
 		LOGSMODEL::Instance().addProtocol(QString("Выполняется оператор ВЫБРАТЬ(\"%1\",%2)")
@@ -1574,13 +1572,22 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		 */
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind;
+		QVariantList cb_states;
+
+		QScriptValue sc_val = findVar(ctx, cb_states_name);
+		if(!sc_val.isUndefined() && sc_val.isValid() && !sc_val.isNull())
+			cb_states = instruments::QScriptValueToVariant(sc_val, eng).toList();
+
 		if (ITCObject::Instance().get_ki142_process())
 		{
 			QVariantList tmp_list;
 			for (int i =0; i< str_vals.count(); ++i)
-				tmp_list << str_vals.at(i);
-			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind);
-			ind = ITCObject::Instance().readRes().toInt();
+				tmp_list << str_vals[i];
+
+			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind/*, cb_states*/);
+			/*QVariantList res_vals = ITCObject::Instance().readRes().toList();
+			ind = res_vals.first().toInt();*/
+			ind =  ITCObject::Instance().readRes().toInt();
 		}
 		else
 		{
@@ -1588,14 +1595,21 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 																			Q_ARG(QString, text), 
 																			Q_ARG(QStringList, str_vals), 
 																			Q_ARG(int, wait_time), 
-																			Q_ARG(int, default_val));
+																			Q_ARG(int, default_val), 
+																			Q_ARG(QVariantList, cb_states));
 			ITCObject::Instance().waitUser();
-			ind = ITCObject::Instance().readRes().toInt();
+			QVariantList res_vals = ITCObject::Instance().readRes().toList();
+			ind = res_vals.first().toInt();
+			cb_states = res_vals.at(1).toList();
 		}
+
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		if((ind >= 0) && (ind < str_vals.count()))
 		{
 			LOGSMODEL::Instance().addProtocol("Выбрано " + str_vals[ind]);
+			if(!cb_states.isEmpty())
+				findAndSetVar(ctx, cb_states_name, instruments::QVariantToScriptValue(cb_states, eng));
+
 			return instruments::QVariantToScriptValue(vals[ind], eng);
 		}
 		else

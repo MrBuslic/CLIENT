@@ -120,7 +120,7 @@ public slots:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0, QVariantList cb_states = QVariantList());
 	/**
 	*	\brief Смена позиций ИОКов в очереди исполнения
 	*	\param old_ind - индекс предыдущей позиции

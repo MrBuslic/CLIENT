@@ -32,7 +32,7 @@ AutoPage::AutoPage(ClientOptions* options, QWidget *parent) : mainWidget(parent)
 	connect(&ITCObject::Instance().getAutoExecThread(),	SIGNAL(returnToPrevious()),					  this,				SLOT(returnToPreviousEP()));
 	connect(&ITCObject::Instance(),						SIGNAL(serverError(QString, int)),			  this,				SLOT(serverError(QString, int)));
 	connect(&ITCObject::Instance(),						SIGNAL(inputValue(QString,QString,QString)),  ui.inputDialog(), SLOT(start(QString,QString,QString)));
-	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int)));
+	connect(&ITCObject::Instance(),						SIGNAL(chooseValue(QString, QStringList, int, int, QVariantList)),	  this,				SLOT(makeChoiceDlg(QString, QStringList, int, int, QVariantList)));
 	connect(&ITCObject::Instance(),						SIGNAL(needProcessList(QStringList*)),		  this,				SLOT(getProcessPathList(QStringList*)), Qt::DirectConnection);
 
 	//updateTree();
@@ -650,10 +650,10 @@ int AutoPage::getCurrentCommandIndex(QList<int>& ind_list)
 	return ((count > 0) && ((increment >= 0) && (increment < count))) ? ind_list[increment] : -1;
 }
 
-int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val)
+int AutoPage::makeChoiceDlg(QString text, QStringList vals, int wait_time, int default_val, QVariantList cb_states)
 {
 	//Trace T(QString("AutoPage::makeChoiceDlg text %1 vals %2 wait_time %3 def_val %4").arg(text).arg(vals.join(", ")).arg(wait_time).arg(default_val).toStdString());
-	return ui.makeChoiceDlg(text, vals, wait_time, default_val);
+	return ui.makeChoiceDlg(text, vals, wait_time, default_val, cb_states);
 }
 
 void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidget* parent, QScriptEngineDebugger& deb, const ClientOptions* op, bool& restart)
