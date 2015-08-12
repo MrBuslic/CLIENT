@@ -4,6 +4,96 @@
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 
+int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantList checkbox_states)
+{
+		
+	time_off = false;
+	foreach(QHBoxLayout* row_lay, lay_rows_list)
+		v_lay.removeItem(row_lay);
+
+	v_lay.removeWidget(&wait_lab);
+
+	text_lab.setText(text);
+	lay_rows_list.clear();
+
+	QHBoxLayout* first_row_lay = new QHBoxLayout;
+	lay_rows_list.push_back(first_row_lay);
+	v_lay.addLayout(first_row_lay);
+	static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$"), cb_rx("^(\\f|\\n\\f).*$");
+
+	for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
+	{
+			
+		QString val = *itr;
+		if(tmp_rx.exactMatch(val))
+		{
+			val.chop(1);
+			val.remove(0, 1);
+		}
+
+		bool is_label = lab_rx.exactMatch(val);
+		bool is_checkbox = cb_rx.exactMatch(val);
+
+		if(is_label)
+			val.remove('\l');
+
+		else if(is_checkbox)
+			val.remove('\f');
+
+		if(n_rx.exactMatch(val))
+		{
+			val.remove(0, 1);
+			QHBoxLayout* new_row_lay = new QHBoxLayout;
+			new_row_lay->setSpacing(10);
+			lay_rows_list.push_back(new_row_lay);
+			v_lay.addLayout(new_row_lay);
+					
+		}
+			
+		if(is_label)
+		{
+			QLabel* lab = new QLabel(val);
+			lay_rows_list.last()->addWidget(lab, 0, Qt::AlignHCenter);
+		}
+		else 
+		{
+			if(is_checkbox)
+			{
+				QCheckBox* cb = new QCheckBox;
+				cb->setFont(instruments::mainFont());
+				MyBtn::setBtnHtmlText(val, cb);
+
+				if(!checkbox_states.isEmpty())
+					cb->setCheckState(checkbox_states.takeFirst().toInt() ? Qt::Checked : Qt::Unchecked);
+
+				lay_rows_list.last()->addWidget(cb, 0, Qt::AlignLeft);
+			}
+			else
+			{
+				MyBtn* btn = new MyBtn(val, itr - begin, this);
+				connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
+				lay_rows_list.last()->addWidget(btn);
+			}
+		}
+	}
+	if(wait_time > 0)
+	{
+		cur_wait_time = wait_time;
+		timer.start(wait_time * 1000);
+
+		connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
+		v_lay.addWidget(&wait_lab, 0, Qt::AlignHCenter);
+		updateWaitTime();
+	}
+	update();
+	update_timer.start(1000);
+	exec();
+	update_timer.stop();
+	timer.stop();
+	disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
+	return (time_off) ?  -1 : ret_btn;
+}
+
 InDialog::InDialog(QWidget *parent): QDialog(parent)
 {
 	setWindowTitle("Ввод значения переменной");
