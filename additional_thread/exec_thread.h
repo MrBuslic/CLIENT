@@ -487,6 +487,8 @@ public :
 	static QScriptValue getU(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getRmin(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getRplus(QScriptContext* ctx, QScriptEngine* eng);
+private:
+	static QScriptValue execFunctionInternal(QScriptContext* ctx, QScriptEngine*eng);
 };
 
 /**
