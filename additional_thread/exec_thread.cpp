@@ -381,218 +381,232 @@ QVariant Evaluator::createEmptyVal(QString val_type, QVariant def_val)
 }
 
 QScriptValue Evaluator::execFunction(QScriptContext* ctx, QScriptEngine*eng)
-{    
+{
 	try
 	{
-		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
-
-		bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
-
-		//Trace T("Evaluator::execFunction");
-		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
-		{
-			eng->abortEvaluation();
-			return 1;
-		}
-		//T << "Start with " << QString(ctx->toString()).toStdString() << std::endl;
-		QScriptValue params = ctx->callee().property("prototype");
-		QString name = params.property("name").toString();
-		QString head = params.property("head").toString();
-		int par_count = params.property("par_count").toInt32();
-		int min_par = params.property("min_par").toInt32();
-		QVariantList ret_par_indexes = params.property("ret_params").toVariant().toList();
-		QScriptValue par_types = params.property("par_types");
-		QScriptValue def_val_map = params.property("default_map");
-		//T << "start read arguments " << std::endl;
-		int script_params_count = ctx->argumentCount(), params_count = 0;
-		//T << "input arguments count " << script_params_count << std::endl;
-		QVariantList values;
-		QStringList show_values;
-		//Чтение аргументов функции
-		////////////////////////////////////////////////////////////////////////
-		//T << "build arguments " << std::endl;
-		for(int i = 0, end = par_count; i <end; ++i)
-		{
-			QString par_type = par_types.property(i).toString();
-			if(i >= script_params_count)
-			{
-				QScriptValue d_val = def_val_map.property(i);
-				if(!ret_par_indexes.contains(i) && !d_val.isValid() && 
-					(ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
-					break;
-
-				QVariant tmp_def_val = instruments::QScriptValueToVariant(def_val_map.property(i), eng);
-				values << Evaluator::createEmptyVal(par_type, tmp_def_val);
-				if(d_val.isValid())
-					show_values << instruments::QVariantToString(tmp_def_val, 
-												(par_type.contains("int") ||  par_type.contains("List"))
-											);
-				++params_count;
-			}
-			else
-			{
-				QVariant val = ctx->argument(i).toVariant();
-				if((ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()) 
-					&& ret_par_indexes.contains(i))
-				{
-					QScriptValue val_from_script = aet.getEvaluator()->findVar(ctx, val.toString());
-					if(!val_from_script.isNull())
-					{
-						values << instruments::QScriptValueToVariant(val_from_script, eng);
-						show_values << instruments::QVariantToString(values.last(), 
-											(par_type.contains("int") ||  par_type.contains("List"))
-										);
-						++params_count;
-						continue;
-					}
-				}
-				
-				values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, 
-									instruments::QScriptValueToVariant(def_val_map.property(i), eng)) 
-								: val);
-
-				show_values << instruments::QVariantToString(val, 
-									(par_type.contains("int") ||  par_type.contains("List"))
-								);//, par_type.contains("int"));
-
-				++params_count;
-			}
-		}
-		//T << "check arguments count" << std::endl;
-		if((params_count > par_count) || (params_count < min_par))
-		{
-			errorToProtocol(params_count, min_par, name);
-			ITCObject::Instance().writeRes(1);
-			return 1;
-		}
-
-		QString showValuesStr = show_values.join(",");
-		if(rem_eng)
-		{
-			//T << "remote exec" << std::endl;
-			aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
-			
-			ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
-			//ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
-			ITCObject::Instance().setGuiFlag(true);
-			ITCObject::Instance().evalProgram(QString("%1(%2);\n").arg(name).arg(showValuesStr));
-			//T << "start wait exec in another thread" << std::endl;
-			while(ITCObject::Instance().getGuiFlag())
-			{
-				Sleep(20);
-				QApplication::processEvents();
-				if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
-				{
-					eng->abortEvaluation();
-					break;
-				}
-			}
-			//T << "finish wait exec in another thread" << std::endl;
-			ITCObject::Instance().setCurrentThreadMode(mode_before);
-			values = aet.getParam(AutoExecThread::RETURN_PARAMS).toList();
-			//T << "need build return values " << ret_par_indexes.count() << std::endl;
-			std::sort(ret_par_indexes.begin(), ret_par_indexes.end(), 
-						[](QVariant a, QVariant b){return a.toInt() < b.toInt();});
-			if(!ret_par_indexes.isEmpty() && (values.count() > ret_par_indexes.last().toInt()))
-			{
-				foreach(QVariant ind, ret_par_indexes)
-				{
-					findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), 
-						instruments::QVariantToScriptValue(values[ind.toInt()], eng));
-				}
-			}
-			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
-			//T << "read res and return it" << std::endl;
-			QVariant res = ITCObject::Instance().readRes();
-			
-			return res.toInt();
-		}
-		else
-		{
-			////////////////////////////////////////////////////////////////////////
-			//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)
-			//T << "build params for exec" << std::endl;
-			if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
-			{
-				QVariantMap lc;
-				lc.insert("name",		 name);
-				lc.insert("head",		 head);
-				lc.insert("values",		 values);
-				lc.insert("show_values", showValuesStr);
-			
-				aet.setParam(AutoExecThread::LAST_COMMAND, lc);
-			}
-			QString time = ITCObject::Instance().getServerTime();
-			int srv_num = 0;
-			QVariant ret_val;
-
-			bool monitor_com = LOGSMODEL::Instance().monitorContains(head, true);//находится ли команда в мониторе
-			
-			QAxObject* obj = nullptr;
-			if(!monitor_com)
-				obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
-
-			if(obj || monitor_com)
-			{
-				QString tmpShowValuesStr = "";
-				for(auto itr(show_values.begin()), end(show_values.end()); itr != end; ++itr)
-				{
-					if((name == "КОНТРОЛЬ_СП_ТЕСТ") && (itr->count() > 200)) 
-					{ 
-						tmpShowValuesStr += itr->left(200) + "...";
-						break;
-					}
-					else
-						tmpShowValuesStr += *itr + ",";
-				}
-				if(!show_values.isEmpty())
-					tmpShowValuesStr.chop(1);
-
-				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)")
-										.arg(time).arg(name).arg(tmpShowValuesStr));
-				
-				QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) 
-											: obj->dynamicCall(head.toAscii(), values);
-
-				instruments::makeProtocolMessage(QString("%1 %2(%3)")
-													.arg(ITCObject::Instance().getServerTime())
-													.arg(name)
-													.arg(tmpShowValuesStr), 
-											res);
-				if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
-				{
-					foreach(QVariant ind, ret_par_indexes)
-						findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), 
-									instruments::QVariantToScriptValue(values[ind.toInt()], eng));
-				}
-				if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
-					aet.setParam(AutoExecThread::RETURN_PARAMS, values);
-
-				ITCObject::Instance().writeRes(res);
-				
-				
-				/*if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() || 
-						(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM))
-				{
-					QVariantList npk_val = ITCObject::Instance().getEvalParam(Evaluator::NPK_ERROR).toList();
-					if(npk_val.count() == 3)
-					{
-						typedef DataStructure DS;
-						int btns = DS::RESUME_BTN | DS::STOP_BTN;// | DS::DIALOG_BTN;
-						eng->evaluate(QString("ALT(\"%1\", %2)").arg(npk_val[1].toString()).arg(btns));
-						ITCObject::Instance().setEvalParam(Evaluator::NPK_ERROR, QVariant());
-					}
-				}*/
-				return res.toInt();
-			}
-		}
+		return execFunctionInternal(ctx, eng);
 	}
 	catch(...)
 	{
 		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное исключение в "\
-													"Evaluator::execFunction()");
+			"Evaluator::execFunction()");
+		LOGSMODEL::Instance().addProtocol("Повторная попытка выполнения");
+		try
+		{
+			return execFunctionInternal(ctx, eng);
+		}
+		catch(...)
+		{
+			LOGSMODEL::Instance().addProtocol("Отладочная информация: повторное неизвестное исключение в "\
+				"Evaluator::execFunction()");
+			return 1;
+		}
 	}
-	return 1;
+}
+QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*eng)
+{    
+	AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+
+	bool rem_eng = aet.getParam(AutoExecThread::REMOTE_ENGINE).toBool();
+
+	//Trace T("Evaluator::execFunction");
+	if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+	{
+		eng->abortEvaluation();
+		return 1;
+	}
+	//T << "Start with " << QString(ctx->toString()).toStdString() << std::endl;
+	QScriptValue params = ctx->callee().property("prototype");
+	QString name = params.property("name").toString();
+	QString head = params.property("head").toString();
+	int par_count = params.property("par_count").toInt32();
+	int min_par = params.property("min_par").toInt32();
+	QVariantList ret_par_indexes = params.property("ret_params").toVariant().toList();
+	QScriptValue par_types = params.property("par_types");
+	QScriptValue def_val_map = params.property("default_map");
+	//T << "start read arguments " << std::endl;
+	int script_params_count = ctx->argumentCount(), params_count = 0;
+	//T << "input arguments count " << script_params_count << std::endl;
+	QVariantList values;
+	QStringList show_values;
+	//Чтение аргументов функции
+	////////////////////////////////////////////////////////////////////////
+	//T << "build arguments " << std::endl;
+	for(int i = 0, end = par_count; i <end; ++i)
+	{
+		QString par_type = par_types.property(i).toString();
+		if(i >= script_params_count)
+		{
+			QScriptValue d_val = def_val_map.property(i);
+			if(!ret_par_indexes.contains(i) && !d_val.isValid() && 
+				(ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()))
+				break;
+
+			QVariant tmp_def_val = instruments::QScriptValueToVariant(def_val_map.property(i), eng);
+			values << Evaluator::createEmptyVal(par_type, tmp_def_val);
+			if(d_val.isValid())
+				show_values << instruments::QVariantToString(tmp_def_val, 
+											(par_type.contains("int") ||  par_type.contains("List"))
+										);
+			++params_count;
+		}
+		else
+		{
+			QVariant val = ctx->argument(i).toVariant();
+			if((ExecParams::DM  != ITCObject::Instance().getCurrentThreadMode()) 
+				&& ret_par_indexes.contains(i))
+			{
+				QScriptValue val_from_script = aet.getEvaluator()->findVar(ctx, val.toString());
+				if(!val_from_script.isNull())
+				{
+					values << instruments::QScriptValueToVariant(val_from_script, eng);
+					show_values << instruments::QVariantToString(values.last(), 
+										(par_type.contains("int") ||  par_type.contains("List"))
+									);
+					++params_count;
+					continue;
+				}
+			}
+				
+			values << (ret_par_indexes.contains(i) ? createEmptyVal(par_type, 
+								instruments::QScriptValueToVariant(def_val_map.property(i), eng)) 
+							: val);
+
+			show_values << instruments::QVariantToString(val, 
+								(par_type.contains("int") ||  par_type.contains("List"))
+							);//, par_type.contains("int"));
+
+			++params_count;
+		}
+	}
+	//T << "check arguments count" << std::endl;
+	if((params_count > par_count) || (params_count < min_par))
+	{
+		errorToProtocol(params_count, min_par, name);
+		ITCObject::Instance().writeRes(1);
+		return 1;
+	}
+
+	QString showValuesStr = show_values.join(",");
+	if(rem_eng)
+	{
+		//T << "remote exec" << std::endl;
+		aet.setParam(AutoExecThread::REMOTE_ENGINE, false);
+			
+		ExecParams::threadMode mode_before = ITCObject::Instance().getCurrentThreadMode();
+		//ITCObject::Instance().getAutoExecThread().savePreviousExecMode();
+		ITCObject::Instance().setGuiFlag(true);
+		ITCObject::Instance().evalProgram(QString("%1(%2);\n").arg(name).arg(showValuesStr));
+		//T << "start wait exec in another thread" << std::endl;
+		while(ITCObject::Instance().getGuiFlag())
+		{
+			Sleep(20);
+			QApplication::processEvents();
+			if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
+			{
+				eng->abortEvaluation();
+				break;
+			}
+		}
+		//T << "finish wait exec in another thread" << std::endl;
+		ITCObject::Instance().setCurrentThreadMode(mode_before);
+		values = aet.getParam(AutoExecThread::RETURN_PARAMS).toList();
+		//T << "need build return values " << ret_par_indexes.count() << std::endl;
+		std::sort(ret_par_indexes.begin(), ret_par_indexes.end(), 
+					[](QVariant a, QVariant b){return a.toInt() < b.toInt();});
+		if(!ret_par_indexes.isEmpty() && (values.count() > ret_par_indexes.last().toInt()))
+		{
+			foreach(QVariant ind, ret_par_indexes)
+			{
+				findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), 
+					instruments::QVariantToScriptValue(values[ind.toInt()], eng));
+			}
+		}
+		aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
+		//T << "read res and return it" << std::endl;
+		QVariant res = ITCObject::Instance().readRes();
+			
+		return res.toInt();
+	}
+	else
+	{
+		////////////////////////////////////////////////////////////////////////
+		//Сохранение имени команды и её параметров(как последней ушедшей на исполнение)
+		//T << "build params for exec" << std::endl;
+		if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
+		{
+			QVariantMap lc;
+			lc.insert("name",		 name);
+			lc.insert("head",		 head);
+			lc.insert("values",		 values);
+			lc.insert("show_values", showValuesStr);
+			
+			aet.setParam(AutoExecThread::LAST_COMMAND, lc);
+		}
+		QString time = ITCObject::Instance().getServerTime();
+		int srv_num = 0;
+		QVariant ret_val;
+
+		bool monitor_com = LOGSMODEL::Instance().monitorContains(head, true);//находится ли команда в мониторе
+			
+		QAxObject* obj = nullptr;
+		if(!monitor_com)
+			obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
+
+		if(obj || monitor_com)
+		{
+			QString tmpShowValuesStr = "";
+			for(auto itr(show_values.begin()), end(show_values.end()); itr != end; ++itr)
+			{
+				if((name == "КОНТРОЛЬ_СП_ТЕСТ") && (itr->count() > 200)) 
+				{ 
+					tmpShowValuesStr += itr->left(200) + "...";
+					break;
+				}
+				else
+					tmpShowValuesStr += *itr + ",";
+			}
+			if(!show_values.isEmpty())
+				tmpShowValuesStr.chop(1);
+
+			LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)")
+									.arg(time).arg(name).arg(tmpShowValuesStr));
+				
+			QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) 
+										: obj->dynamicCall(head.toAscii(), values);
+
+			instruments::makeProtocolMessage(QString("%1 %2(%3)")
+												.arg(ITCObject::Instance().getServerTime())
+												.arg(name)
+												.arg(tmpShowValuesStr), 
+										res);
+			if(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM)
+			{
+				foreach(QVariant ind, ret_par_indexes)
+					findAndSetVar(ctx, ctx->argument(ind.toInt()).toString(), 
+								instruments::QVariantToScriptValue(values[ind.toInt()], eng));
+			}
+			if(!ITCObject::Instance().getEvalParam(Evaluator::FROM_ALTERNATIVE).toBool())
+				aet.setParam(AutoExecThread::RETURN_PARAMS, values);
+
+			ITCObject::Instance().writeRes(res);
+				
+				
+			/*if(ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() || 
+					(ITCObject::Instance().getCurrentThreadMode() != ExecParams::DM))
+			{
+				QVariantList npk_val = ITCObject::Instance().getEvalParam(Evaluator::NPK_ERROR).toList();
+				if(npk_val.count() == 3)
+				{
+					typedef DataStructure DS;
+					int btns = DS::RESUME_BTN | DS::STOP_BTN;// | DS::DIALOG_BTN;
+					eng->evaluate(QString("ALT(\"%1\", %2)").arg(npk_val[1].toString()).arg(btns));
+					ITCObject::Instance().setEvalParam(Evaluator::NPK_ERROR, QVariant());
+				}
+			}*/
+			return res.toInt();
+		}
+	}
 }
 
 void Evaluator::connectFunctionToEngine(QScriptEngine* eng, 
