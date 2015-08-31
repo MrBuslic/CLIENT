@@ -158,12 +158,10 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask, bool with_
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 1) && (curCtrlType == NEW))
+			if(with_protection && (curCtrlType == NEW))
 			{
 				tmp_res = ibep_con->contactorON(num, with_protection); 
-
-				if((num == 1) && (curCtrlType == NEW))
-					waitStableU();//ожидание стабилизации напряжения
+				waitStableU();//ожидание стабилизации напряжения
 			}
 			else
 				tmp_res = ibep_con->contactorON(num, with_protection); 
@@ -188,12 +186,10 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask, bool with_
 
 			bool tmp_res = true;
 			wait_time.start();
-			if((num == 1) && (curCtrlType == NEW))
+			if(with_protection && (curCtrlType == NEW))
 			{
 				tmp_res = ibep_con->contactorOFF(num, with_protection); 
-
-				/*if((num == 2) && (curCtrlType == NEW))
-					waitStableU();//ожидание стабилизации напряжения*/
+				waitStableU();//ожидание стабилизации напряжения*/
 			}
 			else
 				tmp_res = ibep_con->contactorOFF(num, with_protection); 
