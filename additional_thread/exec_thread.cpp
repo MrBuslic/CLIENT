@@ -1587,11 +1587,13 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		int ind;
 		QVariantList cb_states;
-
-		QScriptValue sc_val = findVar(ctx, cb_states_name);
-		if(!sc_val.isUndefined() && sc_val.isValid() && !sc_val.isNull())
-			cb_states = instruments::QScriptValueToVariant(sc_val, eng).toList();
-
+		if(!cb_states_name.isEmpty())
+		{
+			QScriptValue sc_val = findVar(ctx, cb_states_name);
+			if(!sc_val.isUndefined() && sc_val.isValid() && !sc_val.isNull())
+				cb_states = instruments::QScriptValueToVariant(sc_val, eng).toList();
+		}
+	
 		if (ITCObject::Instance().get_ki142_process())
 		{
 			QVariantList tmp_list;
