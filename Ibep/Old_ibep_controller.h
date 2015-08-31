@@ -16,8 +16,8 @@ public:
 		setClearReceiveData(true);
 	}
 	bool readTM();
-	bool contactorON(const unsigned char num);//num 1 - коммутир, 2 - некоммутир, 7 - обе
-	bool contactorOFF(const unsigned char num);//num 1 - коммутир, 2 - некоммутир, 7 - обе
+	bool contactorON(const unsigned char num, bool /*with_protection*/);//num 1 - коммутир, 2 - некоммутир, 7 - обе
+	bool contactorOFF(const unsigned char num, bool /*with_protection*/);//num 1 - коммутир, 2 - некоммутир, 7 - обе
 	bool allContactorStates(unsigned char& states_byte);//0-5 бит = 1-6 номер контактора
 	bool setU(float new_U);
 	bool setUWithWrite(float new_U);

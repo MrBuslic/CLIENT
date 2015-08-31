@@ -150,18 +150,18 @@ bool NewIBEPController::readTM()
 	return false;
 }
 
-bool NewIBEPController::contactorON(const unsigned char num)//num 1 - не коммутир, 2 - коммутир, 7 - обе
+bool NewIBEPController::contactorON(const unsigned char num, bool with_protection)//num 1 - не коммутир, 2 - коммутир, 3 - обе
 {
 	try
 	{
 		if((num != 1) && (num != 2) && (num != 7))
-			throw QString("Неправильный номер контактора %1 вместо: 1 - неком. БС, 2 - ком. БС, 7 - Обе БС").arg(num);
+			throw QString("Неправильный номер контактора %1 вместо: 1 - неком. БС, 2 - ком. БС, 3 - Обе БС").arg(num);
 		
 		QByteArray ba, answer;
 		ba.push_back(0x31);
 		ba.push_back(0x17);
 		ba.push_back(0x02);
-		ba.push_back(num);
+		ba.push_back(with_protection ? num << 4 : num);
 		if(!addCRC(ba))
 			return false;
 
@@ -180,18 +180,18 @@ bool NewIBEPController::contactorON(const unsigned char num)//num 1 - не ко�
 	return false;
 }
 
-bool NewIBEPController::contactorOFF(const unsigned char num)//num 1 - коммутир, 2 - некоммутир, 7 - обе
+bool NewIBEPController::contactorOFF(const unsigned char num, bool with_protection)//num 1 - коммутир, 2 - некоммутир, 3 - обе
 {
 	try
 	{
 		if((num != 1) && (num != 2) && (num != 7))
-			throw QString("Неправильный номер контактора %1 вместо: 1 - ком. БС, 2 - неком. БС, 7 - Обе БС").arg(num);
+			throw QString("Неправильный номер контактора %1 вместо: 1 - ком. БС, 2 - неком. БС, 3 - Обе БС").arg(num);
 		
 		QByteArray ba, answer;
 		ba.push_back(0x31);
 		ba.push_back(0x18);
 		ba.push_back(0x02);
-		ba.push_back(num);
+		ba.push_back(with_protection ? num << 4 : num);
 		if(!addCRC(ba))
 			return false;
 

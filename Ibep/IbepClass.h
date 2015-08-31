@@ -27,8 +27,8 @@ public:
 	bool connectToIbep();
 	bool disconnectFromIbep();
 	bool setU(float Unew);
-	bool setCommBS(bool On);
-	bool setNoCommBS(bool On);
+	bool setCommBS(bool On, bool with_protection);
+	bool setNoCommBS(bool On, bool with_protection);
 	void getIbepData(IbepInfo& P);
 	bool setController(const ClientOptions* client_options, CTRL_TYPE type);
 	void setTM(bool tm);
@@ -110,7 +110,7 @@ private:
 	IBEPController* ibep_con;
 	UIController* ui_con;
 	CTRL_TYPE curCtrlType;
-	bool setBS(bool on, unsigned char num, unsigned char mask);
+	bool setBS(bool on, unsigned char num, unsigned char mask, bool with_protection);
 	void waitStableU();
 	void showContactorsState(unsigned char state_byte);
 public slots:

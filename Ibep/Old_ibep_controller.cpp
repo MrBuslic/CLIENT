@@ -90,7 +90,7 @@ bool OldIBEPController::readTM()
 	return false;
 }
 
-bool OldIBEPController::contactorON(const unsigned char num)//num 1 - коммутир, 2 - некоммутир, 7 - обе
+bool OldIBEPController::contactorON(const unsigned char num, bool /*with_protection*/)//num 1 - коммутир, 2 - некоммутир, 7 - обе
 {
 	try
 	{
@@ -117,7 +117,7 @@ bool OldIBEPController::contactorON(const unsigned char num)//num 1 - комму
 	return false;
 }
 
-bool OldIBEPController::contactorOFF(const unsigned char num)//num 1 - коммутир, 2 - некоммутир, 7 - обе
+bool OldIBEPController::contactorOFF(const unsigned char num, bool /*with_protection*/)//num 1 - коммутир, 2 - некоммутир, 7 - обе, в старом не используется
 {
 	try
 	{

@@ -2466,53 +2466,81 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	return 1;
 }
 
-QScriptValue Evaluator::connectSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
 	QString name = "ПОКЛ_КОММУТ_БС";
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(true) : 1;
+	//Включение с защитой, по умолчанию включено
+	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
 
-	instruments::makeProtocolMessage(QString("%1 %2()")
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(true, with_protection) : 1;
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
-		.arg(name), 
+		.arg(name)
+		.arg(instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+			), 
 		res);
 
 	return res;
 }
 
-QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
 	QString name = "ОТКЛ_КОММУТ_БС";
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(false) : 1;
+	//Выключение с защитой, по умолчанию включено
+	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
 
-	instruments::makeProtocolMessage(QString("%1 %2()")
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(false, with_protection) : 1;
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
-		.arg(name), 
+		.arg(name)
+		.arg(instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+			), 
 		res);
 
 	return res;
 }
 
-QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
 	QString name = "ПОДКЛ_НЕКОММУТ_БС";
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(true) : 1;
+	//Включение с защитой, по умолчанию включено
+	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
 
-	instruments::makeProtocolMessage(QString("%1 %2()")
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(true, with_protection) : 1;
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
-		.arg(name), 
+		.arg(name)
+		.arg(instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+			), 
 		res);
 
 	return res;
 }
 
-QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
 	QString name = "ОТКЛ_НЕКОММУТ_БС";
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(false) : 1;
+	//Выключение с защитой, по умолчанию включено
+	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
 
-	instruments::makeProtocolMessage(QString("%1 %2()")
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(false, with_protection) : 1;
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
-		.arg(name), 
+		.arg(name)
+		.arg(instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+			), 
 		res);
 	
 	return res;

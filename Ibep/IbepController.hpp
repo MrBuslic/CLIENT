@@ -112,8 +112,8 @@ public:
 		disconnectFromDevice();
 	};
 	virtual bool readTM() = 0;
-	virtual bool contactorON(const unsigned char num) = 0;//num 1 - коммутир, 2 - некоммутир, 7 - обе
-	virtual bool contactorOFF(const unsigned char num) = 0;//num 1 - коммутир, 2 - некоммутир, 7 - обе
+	virtual bool contactorON(const unsigned char num, bool with_protection) = 0;//num 1 - коммутир, 2 - некоммутир, 3 - обе
+	virtual bool contactorOFF(const unsigned char num, bool with_protection) = 0;//num 1 - коммутир, 2 - некоммутир, 3 - обе
 	virtual bool allContactorStates(unsigned char& states_byte) = 0;//0-5 бит = 1-6 номер контактора
 	virtual bool setU(float new_U) = 0;
 	virtual bool setUWithWrite(float new_U) = 0;

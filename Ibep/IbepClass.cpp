@@ -132,7 +132,7 @@ char IBEPClass::getBSStates()
 	return res;
 }
 
-bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
+bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask, bool with_protection)
 {
 	ui_con->setMonitorFlag(false);
 
@@ -160,13 +160,13 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			wait_time.start();
 			if((num == 1) && (curCtrlType == NEW))
 			{
-				tmp_res = ibep_con->contactorON(num); 
+				tmp_res = ibep_con->contactorON(num, with_protection); 
 
 				if((num == 1) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения
 			}
 			else
-				tmp_res = ibep_con->contactorON(num); 
+				tmp_res = ibep_con->contactorON(num, with_protection); 
 
 			if(!tmp_res)
 			{
@@ -190,13 +190,13 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 			wait_time.start();
 			if((num == 1) && (curCtrlType == NEW))
 			{
-				tmp_res = ibep_con->contactorOFF(num); 
+				tmp_res = ibep_con->contactorOFF(num, with_protection); 
 
 				/*if((num == 2) && (curCtrlType == NEW))
 					waitStableU();//ожидание стабилизации напряжения*/
 			}
 			else
-				tmp_res = ibep_con->contactorOFF(num); 
+				tmp_res = ibep_con->contactorOFF(num, with_protection); 
 
 			if(!tmp_res)
 			{
@@ -247,7 +247,7 @@ bool IBEPClass::setBS(bool on, unsigned char num, unsigned char mask)
 	return res;
 }
 
-bool IBEPClass::setCommBS(bool on)
+bool IBEPClass::setCommBS(bool on, bool with_protection)
 {
 	if(!ibep_con->isConnected())
 	{
@@ -257,12 +257,12 @@ bool IBEPClass::setCommBS(bool on)
 
 	ibep_con->stopTM();
 	int num = (curCtrlType == OLD) ? 1 : 2;
-	bool res = setBS(on, num, num);
+	bool res = setBS(on, num, num, with_protection);
 	ibep_con->startTM();
 	return res;
 }
 
-bool IBEPClass::setNoCommBS(bool on)
+bool IBEPClass::setNoCommBS(bool on, bool with_protection)
 {
 	if(!ibep_con->isConnected())
 	{
@@ -271,7 +271,7 @@ bool IBEPClass::setNoCommBS(bool on)
 	}
 	ibep_con->stopTM();
 	int num = (curCtrlType == OLD) ? 2 : 1;
-	bool res = setBS(on, num, num);
+	bool res = setBS(on, num, num, with_protection);
 	ibep_con->startTM();
 	return res;
 }
