@@ -6,6 +6,7 @@
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
+#include "../tmp/modcompar.h"
 
 namespace instruments{
 	/**
@@ -41,6 +42,21 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QStringList checkFile(const QString& fileName, int flags = 0);
+	/**
+	*	\brief Проверка операторов и параметров на ошибки
+	*	\param fileName - имя файла
+	*	\param errorList - имя файла
+	*	\return Результат проверки
+	*/
+	QStringList checkSemantic(const QString& fileName, QStringList& errorList);
+	/**
+	*	\brief Проверка аргументов оператора на граничные значения
+	*	\param ParamType - тип аргумента
+	*	\param ParamVal - значение аргумента
+	*	\param etalon - эталон аргумента
+	*	\return Результат проверки
+	*/
+	bool limitsValue(QString ParamType, QString ParamVal, com_param* etalon);
 	/**
 	*	\brief Создание описания функций
 	*/

@@ -178,7 +178,7 @@ public:
 	*	\param modules - список модулей
 	*	\return Директиву
 	*/
-	Command* find_command(QString command_name, const QList<Module*>& modules);
+	static Command* find_command(QString command_name, const QList<Module*>& modules);
 	/**
 	*	\brief Функция возвращает список модулей
 	*	\return Список модулей
