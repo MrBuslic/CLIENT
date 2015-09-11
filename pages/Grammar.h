@@ -1,0 +1,140 @@
+#define BOOST_SPIRIT_DEBUG
+#include <boost/config/warning_disable.hpp>
+#include <boost/spirit/include/qi.hpp>
+#include <boost/spirit/include/phoenix_core.hpp>
+#include <boost/spirit/include/phoenix_operator.hpp>
+#include <boost/spirit/include/phoenix_fusion.hpp>
+#include <boost/spirit/include/phoenix_stl.hpp>
+#include <boost/spirit/include/phoenix_object.hpp>
+#include <boost/spirit/include/phoenix_statement.hpp>
+#include <boost/bind.hpp>
+#define BOOST_SPIRIT_USE_PHOENIX_V3
+#include <iostream>
+#include <string>
+#include <vector>
+
+namespace fusion = boost::fusion;
+namespace phoenix = boost::phoenix;
+namespace qi = boost::spirit::qi;
+namespace ascii = boost::spirit::ascii;
+
+/*
+strcut parseResult
+{
+
+
+};
+*/
+
+//Не ходите сюда
+template<typename Iterator>
+struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::space_type>
+{
+	sparta_grammar():sparta_grammar::base_type(commands, "sspg")
+		{
+			using qi::lit;
+			using qi::lexeme;
+			using qi::on_error;
+			using qi::fail;
+			using qi::omit;
+			using ascii::char_;
+			using ascii::string;
+			using phoenix::construct;
+			using phoenix::val;
+			using phoenix::push_back;
+			//commands = id;
+			//id = *( lexeme[ (qi::standard_wide::alpha) >> *( qi::standard_wide::alnum | qi::lit( '_' ) ) ] );
+		// /*
+			       
+			commands	%= ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -(*qi::standard_wide::char_);
+			params	= (																										
+								( 
+								  paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
+								| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
+								| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+								| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+								| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
+								|	*( MasOp		[push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)] > -MasOp [push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)]
+									> *(( paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
+										| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
+										| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+										| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+										| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
+										) % qi::lit(','))
+										> MasClos	[push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)]
+									) 
+								) 
+							> *( ( ',' >	(	
+												paramStr		[push_back(qi::_val, L"строка")]				[push_back(qi::_val, qi::_1)] 
+												| id				[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
+												| paramHex		[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+												| paramInt		[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+												| paramDoub		[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
+												|	( MasOp	[push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)] > -MasOp [push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)]
+													> *(( paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
+														| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
+														| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+														| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
+														| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
+														) % qi::lit(','))
+													> MasClos	[push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)]
+													) 
+												)
+									
+									)
+								) 
+							);
+
+			paramMas		= ( qi::lit('[') > paramHex > qi::lit(']') );
+			paramStr		= (  qi::lit('"') > id > qi::lit('"')  );
+			paramInt		= ( lexeme[ (+qi::standard_wide::digit >> !qi::double_) ] );
+			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
+				/*( lexeme[ +qi::standard_wide::digit > '.' > +qi::standard_wide::digit ] );*/
+			paramHex		= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
+			id				= ( lexeme[ (qi::standard_wide::alpha) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) ) ] ); 
+			MasOp			= qi::standard_wide::char_('[');
+			MasClos		= qi::standard_wide::char_(']');
+
+			commands.name	("Commands");
+			params.name		("Params");
+			paramStr.name	("Str");
+			paramInt.name	("Int");
+			paramDoub.name	("Doub");
+			paramHex.name	("Hex");
+			paramVar.name	("Var");
+			paramMas.name	("Mas");
+			id.name			("Id");
+
+			on_error<fail>
+			(
+			commands,
+         std::cout << val("Error! Expected ")
+			<< qi::_4
+			<< val(" here: \"")
+			<< construct<std::string>(qi::_3, qi::_2)
+			<< val("\"")
+			<< std::endl
+			);
+ BOOST_SPIRIT_DEBUG_NODE(commands);
+		}
+
+/*
+    qi::rule<Iterator, std::vector<std::string>(), qi::locals<std::string>, ascii::space_type> root;
+    qi::rule<Iterator, std::vector<std::string>(), ascii::space_type> names_and_types, name_and_type, names,
+        create, values, insert, select, where, conditions, condition, delete_, names_and_values, name_and_value,
+        update, alter_add, alter_drop, alter_alter, alter, truncate, drop, desc, show, quit, help;
+    qi::rule<Iterator, std::string(), ascii::space_type> table_name_for_create, type, name, not_null_spec, value,
+        oper, cond;
+ 
+    std::vector<std::string> tokens;
+*/
+
+	 std::vector<std::wstring> vec_test_str;
+
+	 qi::rule<Iterator, std::vector<std::wstring>(), ascii::space_type> commands, params, paramMas;
+	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos;
+	
+	 //std::vector<std::pair<std::string, std::vector<std::string>>> vec_command; // Вектор пар идентификатор + пара тип и значение
+	 
+
+};
