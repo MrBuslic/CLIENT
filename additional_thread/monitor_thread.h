@@ -6,7 +6,7 @@
 #include <QVector>
 #include <QMutexLocker>
 
-#include "../common.h"
+#include <common.h>
 #include "../DBMS/DBMClass.h"
 #include "../xmlreader/myxmlreader.h"
 #include <boost/thread/future.hpp>
