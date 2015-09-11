@@ -18,7 +18,6 @@ public:
 	MsgCatcher(QObject* parent = 0);
 	~MsgCatcher()
 	{
-		log_file.close();
 	}
 	enum OPTIONS {DECODE_OK = 1, SHOW_OK_NAME = 2, WORD_WRAP = 4, SHOW_LOGS = 8};
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
@@ -44,7 +43,6 @@ public:
 	}
 	void dataForKika(const QVariantList& data, QVariantList& kika_list);
 private:
-	QFile log_file;
 	QStringList panel_list;
 	bool stop_flag;
 	std::shared_ptr<commonLib::MonAppl> mon;
