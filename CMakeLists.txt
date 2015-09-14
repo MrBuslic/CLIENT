@@ -38,7 +38,7 @@ ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS del
                               pages searchwindow start_image tmp xmlreader)
 
 include_directories(${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/Qt4)
-link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib)
+link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
 
 qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
 QT4_GENERATE_MOC(qtservice.cpp qtservice.moc)
