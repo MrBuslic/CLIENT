@@ -158,7 +158,7 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	srvCheckButtonsBox->setFlat(true);
 	addSrvCB("Сервер №1", "1");
 	addSrvCB("Сервер №2", "2");
-	addSrvCB("Сервер №3", "3");
+	addSrvCB("Кадровый сервер", "3");
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
 	addSrvCB("КПА-МЧ", "5");
