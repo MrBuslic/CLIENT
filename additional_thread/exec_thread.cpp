@@ -606,6 +606,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 			}*/
 			return res.toInt();
 		}
+		return 1;
 	}
 }
 

@@ -21,10 +21,13 @@ int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantL
 	v_lay.addLayout(first_row_lay);
 	static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$"), cb_rx("^(\\f|\\n\\f).*$");
 
+	static QRegExp lt_rx("<(?![/]{0,1}font)");
+
 	for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
 	{
-			
+		
 		QString val = *itr;
+		val.replace(lt_rx, "&lt;");
 		if(tmp_rx.exactMatch(val))
 		{
 			val.chop(1);
