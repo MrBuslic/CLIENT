@@ -46,7 +46,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			//id = *( lexeme[ (qi::standard_wide::alpha) >> *( qi::standard_wide::alnum | qi::lit( '_' ) ) ] );
 		// /*
 			       
-			commands	%= ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -(*qi::standard_wide::char_);
+			commands	%= ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -(*qi::omit[qi::standard_wide::char_]);
 			params	= (																										
 								( 
 								  paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
@@ -86,7 +86,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 							);
 
 			paramMas		= ( qi::lit('[') > paramHex > qi::lit(']') );
-			paramStr		= (  qi::lit('"') > id > qi::lit('"')  );
+			paramStr		= (  qi::lit('"') > *(qi::standard_wide::char_ - "\"") > qi::lit('"')  );
 			paramInt		= ( lexeme[ (+qi::standard_wide::digit >> !qi::double_) ] );
 			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
 				/*( lexeme[ +qi::standard_wide::digit > '.' > +qi::standard_wide::digit ] );*/

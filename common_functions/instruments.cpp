@@ -217,7 +217,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 								else
 									{
 										secondForBreak = true;
-										errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ ОПЕРАТОРЕ: %2.").arg(CountRow).arg(name));
+										errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->param_type));
 										break;
 									}
 							}
@@ -232,7 +232,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 
 									while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	// Пока не закрылся массив-аргумент
 									{
-										for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
+										for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива-аргумента
 										{
 											if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
 											{
@@ -243,13 +243,13 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 												else
 												{
 													secondForBreak = true;
-													errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2.").arg(CountRow).arg(name));
+													errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
 													break;
 												}
 											}//if параметры не совпадают
 											if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
 											{
-												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - ВЫХОД ЗА ГРАНИЧНЫЕ ЗНАЧЕНИЯ %4-ГО ПАРАМЕТРА В МАССИВЕ-АРГУМЕНТЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ-АРГУМЕНТЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
 												secondForBreak = true;
 												break;
 											}
@@ -268,8 +268,10 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 							}
 							else	//если просто массив
 							{
+								int ParamNum = 0;
 								while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
 								{
+									++ParamNum;
 									for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
 									{
 										if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
@@ -281,7 +283,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 											else
 											{
 												secondForBreak = true;
-												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - ВЫХОД ЗА ГРАНИЧНЫЕ ЗНАЧЕНИЯ %4-ГО ПАРАМЕТРА В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
 												break;
 											}
 										}//if параметры не совпадают
@@ -289,7 +291,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 											break;
 										if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
 										{
-											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - ВЫХОД ЗА ГРАНИЧНЫЕ ЗНАЧЕНИЯ %4-ГО ПАРАМЕТРА В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
 											secondForBreak = true;
 											break;
 										}
@@ -308,7 +310,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 								break;
 							if  ( iteratorVec >= vec.size() ) //если токены закончились раньше, чем параметры оператора
 							{
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
 								break;
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->param_type)
@@ -319,14 +321,14 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 								}
 								else
 								{
-									errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2").arg(CountRow).arg(name));
+									errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
 									break;
 								}
 							}
 
 							if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)))	//проверка на граничные значения
 							{
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ВЫХОД ЗА ГРАНИЧНЫЕ ЗНАЧЕНИЯ %3-ГО АРГУМЕНТА").arg(CountRow).arg(name).arg(iteratorVec / 2));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
 								break;
 							}
 							iteratorVec = iteratorVec + 2;
