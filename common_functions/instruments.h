@@ -200,7 +200,6 @@ namespace instruments{
 	*	\param text - текст сообщения
 	*/
 	void showWaitMsg(QWidget* widg, QString text);
-	QSettings* getSettings(bool& need_make_config, bool ask_user=true);
 	int simpleMsgWithButtons(const QString& title, const QString& text, const QStringList& btns);
 }
 

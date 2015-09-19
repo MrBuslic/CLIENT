@@ -88,6 +88,14 @@ public:
 	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, \
 				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE, HK_FIND};
 	/**
+	*	Параметры коррекции ИБЭП
+	*	IBEP_U_KORR - величина коррекции напряжения
+	*	IBEP_U_MIN - минимально допустимая граница напряжения
+	*	IBEP_U_MAX - максимально допустимая граница напряжения
+	*	IBEP_I_DELTA - погрешность тока
+	*/
+	enum ibep_korr {IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA};
+	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 
 	*	\return Значение параметра

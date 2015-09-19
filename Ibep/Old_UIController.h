@@ -12,7 +12,7 @@ class OldUIController  : public UIController
 	Q_OBJECT
 public:
 	OldUIController(const ClientOptions* client_options, QObject* parent = 0)
-		: UIController(parent), cl_op(client_options),
+		: UIController(client_options, parent), cl_op(client_options),
 		rx(">([+,-]?\\d{2,5}\\.\\d\\d)"), cur_U(0), cur_I(0)
 	{
 		setSocket(new QTcpSocket);

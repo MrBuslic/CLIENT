@@ -803,31 +803,6 @@ void instruments::showWaitMsg(QWidget* widg, QString text)
 	}
 }
 
-QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
-{
-	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-	
-	need_make_config = false;
-
-	if(!QFile::exists(settings->fileName()))
-	{	
-		if(ask_user)
-		{
-			QMessageBox msg(QMessageBox::Information, "Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-			msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
-			msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
-			need_make_config = !msg.exec();
-		}
-		if(!need_make_config)
-		{
-			delete settings;
-			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для МЦА"), QSettings::NativeFormat);
-		}
-	}
-	settings->setIniCodec("UTF-8");
-	return settings;
-}
-
 QFont instruments::editorFont()
 {
 	//Trace T("instruments::editorFont");

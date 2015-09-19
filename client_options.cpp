@@ -65,6 +65,11 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(HK_CHECK, "\"горячая клавиша\" запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)");
 	names_map.insert(HK_CHANGE_LOG_TYPE, "\"горячая клавиша\" переключение между журналом и протоколом(где отображается окно с сообщениями)");
 	names_map.insert(HK_LOAD, "\"горячая клавиша\" перемещает фокус на поле поиска директивы)");
+
+	names_map.insert(IBEP_U_KORR, "величина коррекции напряжения");
+	names_map.insert(IBEP_U_MIN, "минимально допустимая граница напряжения");
+	names_map.insert(IBEP_U_MAX, "максимально допустимая граница напряжения");
+	names_map.insert(IBEP_I_DELTA, "погрешность тока");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -175,6 +180,11 @@ void ClientOptions::updateConfig()
 		make(HK_CHECK, "Ctrl+H");
 		make(HK_CHANGE_LOG_TYPE,"Ctrl+Tab");
 		make(HK_FIND,"Ctrl+F");
+
+		make(IBEP_U_KORR, 40);
+		make(IBEP_U_MIN, 21.15);
+		make(IBEP_U_MAX, 32);
+		make(IBEP_I_DELTA, 0.02);
 
 		QString proc_path = instruments::fullPath(app_path + "/processes");
 		make(CUR_IOK_PATH, proc_path);
