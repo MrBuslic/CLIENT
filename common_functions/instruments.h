@@ -201,6 +201,18 @@ namespace instruments{
 	*/
 	void showWaitMsg(QWidget* widg, QString text);
 	int simpleMsgWithButtons(const QString& title, const QString& text, const QStringList& btns);
+		/**
+	*	\brief Ищет включения других файлов и исполняет их
+	*	\param fileName - имя файла
+	*	\param cur_dir - текущая директория
+	*	\param files - список найденных на текущий момент файлов
+	*	\param errors - список ошибок
+	*	\param eng - указатель на исполнитель(по умолчанию 0), если задан, 
+					файлы не только будут проверяться, но еще и исполняться
+	*/
+	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
+						QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0);
+	
 }
 
 #endif

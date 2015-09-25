@@ -262,12 +262,6 @@ private :
 	*	\return Значение найденной переменной
 	*/
 	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
-	/**
-	*	\brief Ищет включения других файлов и исполняет их
-	*	\param fileName - имя файла
-	*	\param cur_dir - текущая директория
-	*/
-	void findIncludes(const QString& fileName, const QString& cur_dir, QStringList& files);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	///Настройки программы

@@ -129,7 +129,7 @@ public:
 	 *	\brief Загрузка содержимого файла в редактор
 	 *	\param file - указатель на объект файла
 	 */
-	void loadFile(QFile* file);
+	void loadFile(QFile* file, bool need_ask = true);
 	/**
 	*	\brief Подсветка изменения файла после последнего сохранения
 	*/

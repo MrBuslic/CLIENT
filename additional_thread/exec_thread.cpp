@@ -920,58 +920,6 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 	return 1;
 }
 
-void Evaluator::findIncludes(const QString& program, const QString& cur_dir, QStringList& files)
-{
-	try
-	{
-		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\."\
-					"[a-zA-Z]{1,5}\"?)\\W");
-		int pos = 0;
-		while ((pos = rx.indexIn(program, pos)) != -1)
-		{
-			QString format = rx.cap(0);
-			QString f_name = rx.cap(1);
-			if(f_name.contains(QRegExp("^[\"|\']")))
-			{
-				QString tmp_fname = QString("%1/%2").arg(cur_dir).arg(f_name).replace(QRegExp("[\"\']"), "");
-				QString fileName = QFileInfo(tmp_fname).canonicalFilePath();
-				if(!QFile::exists(fileName))
-					return LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1."\
-																	" Файл не найден")
-																	.arg(tmp_fname));
-				if(!files.contains(fileName))
-				{
-					files.push_back(fileName);
-					QString inc_program = instruments::readFile(fileName);
-					findIncludes(inc_program, fileName.left(fileName.lastIndexOf('/')), files);
-					QStringList err_list = instruments::checkFile(fileName);
-					if(err_list.count()!= 0)
-					{
-						LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1"\
-															"\nСинтаксические ошибки:").arg(f_name));
-						for(int j = 0; j < err_list.count(); j++)
-							LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(f_name).arg(err_list[j]));
-					}
-					else
-						engine->evaluate(inc_program, fileName);
-				}
-			}
-			else
-				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. "\
-							"Неправильный формат добавления. Ожидается @include \"имя файла\"")
-						.arg(format)); 
-
-			pos += rx.matchedLength();
-		}
-	}
-	catch(...)
-	{
-		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
-													"Evaluator::findIncludes");
-	}
-}
-
-
 void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
 	try
@@ -1008,7 +956,6 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			}
 		}
 
-		//T << "check path " << std::endl;
 		if(debug || !fileName.isEmpty())
 		{
 			LOGSMODEL::Instance().addProtocol(QString("%1 Начато %2 файла %3")
@@ -1021,14 +968,16 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 		curPath = QFileInfo(fileName).canonicalPath();
 		if(!nesting_lvl)
 			document_path = curPath;
-		//T << "read file " << std::endl;
-		QString program = instruments::readFile(fileName);
-		QStringList inc_list;
-		findIncludes(program, curPath, inc_list);
-		//T << "start evaluate " << std::endl;
-		program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
-		_engine->evaluate(program,fileName);
-		//T << "finish evaluate " << std::endl;
+
+		QMap<QString, QStringList> errors_map;
+		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine);
+
+		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+		{
+			foreach(const QString& err, itr.value())
+				LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(itr.key()).arg(err));
+		}
+
 		if(exception_msg)
 			protocolEngineErrors(_engine);
 		
@@ -1037,7 +986,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		if(!reset_nesting_level)
 			--nesting_lvl;
-		//T << "make msg " << std::endl;
+
 		QFileInfo fi(fileName);
 		if(curPath.isEmpty())
 			LOGSMODEL::Instance().addProtocol(QString("Завершено %1 процесса управления: %2 %3_%4"\

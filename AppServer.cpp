@@ -271,14 +271,21 @@ int ClientKika::runScript(QString fileName)
 	ITCObject::Instance().set_ki142_process(true);
 	script_filename = fileName;
 	QString f_name = (fileName.contains(":")) ? fileName : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fileName); 
-	QStringList err_list = instruments::checkFile(f_name);
-	if(err_list.count()!= 0)
+	QMap<QString, QStringList> errors_map;
+	instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map);
+	if(errors_map.count()!= 0)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));
-		for(int j = 0; j < err_list.count(); j++)
-			LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(f_name).arg(err_list[j]));
-		if (err_list.at(0).contains("невозможно открыть файл"))
-			return 3;
+		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+		{
+			foreach(const QString& err, itr.value())
+			{
+				LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(itr.key()).arg(err));
+				if (err.contains("невозможно открыть файл"))
+					return 3;
+			}
+		}
+		
 		return 2;
 	}
 	else

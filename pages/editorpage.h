@@ -20,6 +20,7 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	EditorPage(const ClientOptions* options, QWidget* parent = 0);
+	static QString msg_err_splitter;
 private:
 	///Настройки программы
 	const ClientOptions* op;

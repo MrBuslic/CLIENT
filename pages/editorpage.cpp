@@ -4,6 +4,8 @@
 #include "autopage.h"
 #include "../MKPA_state.h"
 
+QString EditorPage::msg_err_splitter = "; Error: ";
+
 EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), ui(this), op(options), needRestart(false)
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
@@ -72,7 +74,21 @@ void EditorPage::check()
 	{
 		//Trace T("EditorPage::check");
 		ui.maybeSave();
-		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName(),  ui.getCheckerFlags()));
+		QString fileName = ui.getCurrentFileName();
+		QMap<QString, QStringList> errors_map;
+		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map, 0, ui.getCheckerFlags());
+		QStringList all_errors;
+		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+		{
+			foreach(const QString& err, itr.value())
+			{
+				if(fileName != itr.key())
+					all_errors.push_back(QString("%1%2%3").arg(itr.key()).arg(msg_err_splitter).arg(err));
+				else
+					all_errors.push_back(err);
+			}
+		}
+		ui.setFileErrors(fileName, all_errors);
 		ui.makeErrorList();
 	}
 	CATCH_EXCEPTION("EditorPage::check()");
@@ -90,6 +106,7 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 			file.open(QIODevice::ReadOnly);
 			ui.loadFile(&file);
 			ui.setConnectsToEditor();
+			file.close();
 		}
 	}
 	CATCH_EXCEPTION("EditorPage::openFilesAndShowErrors()");
@@ -99,8 +116,27 @@ void EditorPage::errorListItemClick(const QModelIndex &index)
 {
 	try
 	{
-		//Trace T(QString("EditorPage::errorListItemClick").arg(index.row()).toStdString());
-		QStringList tmp_list = index.data().toString().split(":").first().split(" ");
+		static QRegExp rx(QString("^((.*)%1)?(.*):(.*)$").arg(msg_err_splitter));
+
+		QString str = index.data().toString();
+		rx.indexIn(str, 0);
+
+		QString f_name = rx.cap(2);
+		QString pos_str = rx.cap(3);
+		QString msg = rx.cap(4);
+		QStringList tmp_list = pos_str.split(":").first().split(" ");
+		if(!f_name.isEmpty() && (ui.getCurrentFileName() != f_name))
+		{
+			QFile file(f_name);
+			if (!file.open(QFile::ReadOnly)) 
+				QMessageBox::warning(this, "Редактор", QString("Не удалось открыть файл %1:\n%2.").arg(f_name).arg(file.errorString()));
+			else
+			{
+				ui.loadFile(&file, false);
+				ui.setConnectsToEditor();
+				check();
+			}
+		}
 		ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
 	}
 	CATCH_EXCEPTION("EditorPage::errorListItemClick()");
