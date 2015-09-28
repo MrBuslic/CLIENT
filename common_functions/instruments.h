@@ -16,6 +16,18 @@ namespace instruments{
 	*/
 	enum CheckOptions {UNDEF = 1, UNUSED = 2};
 	/**
+	*	Структура идентификаторов 
+	*	name - имя идентификатора
+	*	type - тип идентификатора
+	*	value - значене(я) идентификатора
+	*/
+	struct Var	//структура переменных
+	{
+		QString name;
+		QString type;
+		std::vector<QString> value;
+	};
+	/**
 	*	\brief Преобразование данных в строку
 	*	\param val - данные
 	*	\param hexformat - флаг отображения целый чисел в шестнадцатиричном виде
@@ -48,7 +60,7 @@ namespace instruments{
 	*	\param errorList - имя файла
 	*	\return Результат проверки
 	*/
-	QStringList checkSemantic(const QString& fileName, QStringList& errorList);
+	QStringList checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
 	/**
 	*	\brief Проверка аргументов оператора на граничные значения
 	*	\param ParamType - тип аргумента
@@ -57,6 +69,12 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	bool limitsValue(QString ParamType, QString ParamVal, com_param* etalon);
+		/**
+	*	\brief заполнение структуры идентификатора(кроме поля name)
+	*	\param var - идентификатор
+	*	\param vec - строка кода с переменной из редактора 
+	*/
+	void makeVar(Var* var, std::vector<std::wstring> vec);
 	/**
 	*	\brief Создание описания функций
 	*/

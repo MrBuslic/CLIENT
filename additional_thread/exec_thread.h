@@ -116,6 +116,13 @@ public:
 	 */
 	const QMap<QString, int> getTimeMap();
 	/**
+	*	\brief Поиск переменной в процесса
+	*	\param ctx - контекст
+	*	\param name - имя переменной
+	*	\return Значение найденной переменной
+	*/
+	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
+	/**
 	 *	\brief Выдает значение параметра исполнителя
 	 *	\param param - параметр исполнителя
 	 *	\return Значение параметра
@@ -255,13 +262,7 @@ private :
 	*	\return Результат выполнения в командный файл
 	*/
 	static void findAndSetVar(QScriptContext* ctx, const QString& name, QScriptValue val);
-	/**
-	*	\brief Поиск переменной в процесса
-	*	\param ctx - контекст
-	*	\param name - имя переменной
-	*	\return Значение найденной переменной
-	*/
-	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
+	
 	/**
 	*	\brief Ищет включения других файлов и исполняет их
 	*	\param fileName - имя файла

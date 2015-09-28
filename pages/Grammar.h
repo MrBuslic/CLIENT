@@ -8,6 +8,8 @@
 #include <boost/spirit/include/phoenix_object.hpp>
 #include <boost/spirit/include/phoenix_statement.hpp>
 #include <boost/bind.hpp>
+#include <boost/lambda/lambda.hpp>
+#include <boost/lambda/bind.hpp>
 #define BOOST_SPIRIT_USE_PHOENIX_V3
 #include <iostream>
 #include <string>
@@ -18,13 +20,9 @@ namespace phoenix = boost::phoenix;
 namespace qi = boost::spirit::qi;
 namespace ascii = boost::spirit::ascii;
 
-/*
-strcut parseResult
-{
 
 
-};
-*/
+  
 
 //Не ходите сюда
 template<typename Iterator>
@@ -46,7 +44,11 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			//id = *( lexeme[ (qi::standard_wide::alpha) >> *( qi::standard_wide::alnum | qi::lit( '_' ) ) ] );
 		// /*
 			       
-			commands	%= ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -(*qi::omit[qi::standard_wide::char_]);
+// 			commands	%= (  ( paramVar[push_back(qi::_val, L"VAR")] > id[push_back(qi::_val, L"identificator")] > -( paramEq[push_back(qi::_val, L"EQ")] > params ) > ';' > -(*qi::omit[qi::standard_wide::char_]) )  // ПЕРЕМЕННАЯ var
+// 								| ( ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -( *qi::omit[qi::standard_wide::char_] ) )	);	//ОПЕРАТОР
+			
+			commands %= ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit(')') ) > ';' > -(*qi::omit[qi::standard_wide::char_]) );
+							  
 			params	= (																										
 								( 
 								  paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
@@ -91,9 +93,11 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
 				/*( lexeme[ +qi::standard_wide::digit > '.' > +qi::standard_wide::digit ] );*/
 			paramHex		= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
-			id				= ( lexeme[ (qi::standard_wide::alpha) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) ) ] ); 
+			id				= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) ) ] ); 
 			MasOp			= qi::standard_wide::char_('[');
 			MasClos		= qi::standard_wide::char_(']');
+			paramVar		= ( qi::standard_wide::string("var") | qi::standard_wide::string("VAR") );
+			paramEq		= ( qi::standard_wide::char_('=') );
 
 			commands.name	("Commands");
 			params.name		("Params");
@@ -132,7 +136,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 	 std::vector<std::wstring> vec_test_str;
 
 	 qi::rule<Iterator, std::vector<std::wstring>(), ascii::space_type> commands, params, paramMas;
-	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos;
+	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq;
 	
 	 //std::vector<std::pair<std::string, std::vector<std::string>>> vec_command; // Вектор пар идентификатор + пара тип и значение
 	 

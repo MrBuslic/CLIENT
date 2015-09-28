@@ -10,6 +10,7 @@
 #include "../common_widgets/status_group.h"
 #include "../pages/Grammar.h"
 #include "../pages/DialogPage_ui.h"
+#include "../additional_thread/exec_thread.h"
 
 
 QString instruments::displayString(const QString& str, bool hexformat)
@@ -154,7 +155,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
 		if (errors.first() != "Error:")	//Если синтаксических ошибок нет, то можно проверять семантику операторов
-			checkSemantic(fileName, errors);
+			checkSemantic(fileName, &engine, errors);
 
 		errors.removeFirst();
 		v_file.close();
@@ -165,19 +166,21 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 	return QStringList();
 }
 
-QStringList instruments::checkSemantic(const QString& fileName, QStringList& errorList)
+QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList)
 {
 
 	QList<ComDataForEval> tmp_arr = XMLReader::Instance().getCommands();
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
 		return errorList;
-	
+
 	QTextStream in(&file);
 	in.setCodec("utf-8");
 
 	sparta_grammar<std::wstring::const_iterator> spar_gram;
 	int CountRow = 0;
+	std::vector<Var> SymbolTable;
+	
 	while(!in.atEnd())
 	{
 		++CountRow;
@@ -186,27 +189,155 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 
 		auto wbegin	= wComStr.begin();
 		auto wend	= wComStr.end();
-
+		int iteratorVec = 0;
 		std::vector<std::wstring> vec;
+		bool err = false;
+		Var var;
 		bool r = phrase_parse(wbegin, wend, spar_gram, boost::spirit::ascii::space, vec);
 		if ( r && wbegin == wend )
 		{
+			std::vector<Var>::iterator ItSymbolTable;
+			if ( QString::fromStdWString(vec[0]) == "VAR" ) 			// ОПЕРАТОР(); проверить такой вариант, перед тем как "переменная =" т.к. возможен выход за пределы вектора vec
+			{
+				
+				iteratorVec = iteratorVec + 2;		// Указываем на идентификатор
+				var.name = QString::fromStdWString(vec[iteratorVec+1]);	//имя переменной
+				var.type = "";
+				var.value.clear();
+				if (  (iteratorVec+2) >= vec.size() )	//если просто объявление
+				{
+					ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной (переопределение)
+					if (ItSymbolTable == SymbolTable.end())
+						SymbolTable.push_back( var );		// В таблице символов имя без типа
+					else
+					{
+						err = true;
+						errorList.append(QString("%1 СТРОКА : ПЕРЕОПРЕДЕЛЕНИЕ ПЕРЕМЕННОЙ: %2.").arg(CountRow).arg(var.name));
+					}
+					continue;
+				}
+				
+				if (QString::fromStdWString(vec[iteratorVec+2]) == "EQ")	// Если объявление с инициализацией
+				{
+					iteratorVec = iteratorVec + 4;	// Тип значения
+
+					var.type = QString::fromStdWString(vec[iteratorVec]);		// TODO запись_целое и подобные в зависимости от типа 
+
+					if (  iteratorVec + 2 >= vec.size() )	//если значения закончились
+					{
+						var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
+						var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+						SymbolTable.push_back( var );
+						continue;
+					}
+					// Если значений несколько, значит массив
+					
+					while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")
+					{
+						if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		// Если предыдущий - массив_закр => мы в массиве массивов, смещать итератор не надо
+						{
+							var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
+							var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+							iteratorVec = iteratorVec + 2;
+						}
+						if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")			// Массив массивов
+						{
+							while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		
+							{
+								var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
+								var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+								iteratorVec = iteratorVec + 2;
+							}
+							if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив-аргумент закрылся - заканчиваем
+							{
+								var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
+								var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+								iteratorVec = iteratorVec + 2;											
+							}
+						}
+
+						if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив закрылся - заканчиваем
+						{
+							var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
+							var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+							SymbolTable.push_back( var );
+							break;
+						}
+
+					}
+					continue;
+				}
+					
+				
+			}		//if var
+
+			//QScriptValue find_par = Evaluator::findVar(eng->currentContext(), "");
+			//if(find_par.isValid())
+
+
+
+
+
+
+
+
+
+
 			QString name	= QString::fromStdWString(vec[1]);
+				
+			if ( iteratorVec + 2 < vec.size() )		
+				if ( QString::fromStdWString(vec[2]) == "EQ" )	//Если присвоение идентификатору
+				{
+					var.name = name;
+					var.type = "";
+					var.value.clear();
+					ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной
+					if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+					{
+//						QScriptValue find_par = Evaluator::findVar(tmp_eng.currentContext(), name);
+						//QVariant qvar =  QScriptValueToVariant(find_par, eng);
+//						QString qstr = find_par.toString();
+//						err = (find_par.isValid());
+						if (!err)
+						{
+							err = true;
+							errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+							continue;
+						}
+						else 
+							err = false;
+					}
+					//найти индекс в таблице символов
+					int ind = std::distance(SymbolTable.begin(), ItSymbolTable);		// Номер найденной переменной в таблице символов
+					iteratorVec = iteratorVec + 4;	//
+					if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )	// Если присвоение переменной	//TODO запись_целое, запись_строка и т.д.
+					{
+						// var.type =
+						// собрать var.value
+						// удалить старую запись и создать новую. Имя останется такое же, тип и значение могут измениться
+						continue;
+					}
+					// var.type =
+					// собрать var.value
+					// удалить старую запись и создать новую. Имя останется такое же, тип и значение могут измениться
+					continue;
+				}	// if присвоение идентификатору
+				
 			auto oper = DialogPage_ui::find_command(name,  XMLReader::Instance().getModules());
 
 			if (dynamic_cast<QString*>(&oper->name))	//если нашли оператор
 			{
 				if (!oper->params.isEmpty())
 				{
-					int iteratorVec = 2; //указываем на третий элемент вектора(тип первого параметра)
+					iteratorVec = 2; //указываем на третий элемент вектора(тип первого параметра)
 					for (int i = 0, end = oper->params.count(); i < end; ++i)	//проверяем параметры оператора
 					{
-						bool secondForBreak = false;
+						err = false;
 						if (oper->params.value(i)->param_type == "массив")
 						{
 							if (  iteratorVec >= vec.size() )
 							{
-								secondForBreak = true;
+								err = true;
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
 								break;
 							}
@@ -216,7 +347,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
 								else
 									{
-										secondForBreak = true;
+										err = true;
 										errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->param_type));
 										break;
 									}
@@ -242,7 +373,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 												}
 												else
 												{
-													secondForBreak = true;
+													err = true;
 													errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
 													break;
 												}
@@ -250,15 +381,15 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 											if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
 											{
 												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ-АРГУМЕНТЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
-												secondForBreak = true;
+												err = true;
 												break;
 											}
 											iteratorVec = iteratorVec + 2;	//	На следующий токен
 										}//	for matrix_params
-										if ( secondForBreak  )
+										if ( err  )
 											break;
 									}// while Проверяем параметры массива-аргумента
-									if ( secondForBreak  )
+									if ( err  )
 										break;
 									
 									iteratorVec = iteratorVec + 2;	// Смещаем с закрытия массива-аргумента, либо на закрытие массива-массивов, либо на следующий массив-аргумент
@@ -282,22 +413,22 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 											}
 											else
 											{
-												secondForBreak = true;
+												err = true;
 												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
 												break;
 											}
 										}//if параметры не совпадают
-										if ( secondForBreak == true )
+										if ( err == true )
 											break;
 										if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
 										{
 											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
-											secondForBreak = true;
+											err = true;
 											break;
 										}
 										iteratorVec = iteratorVec + 2;	//	На следующий токен
 									}//	for matrix_params	
-									if (secondForBreak)
+									if (err)
 										break;
 								}
 								if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
@@ -306,7 +437,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 						}
 						else //if массив
 						{
-							if (secondForBreak) 
+							if (err) 
 								break;
 							if  ( iteratorVec >= vec.size() ) //если токены закончились раньше, чем параметры оператора
 							{
@@ -337,7 +468,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QStringList& err
 					}//for params.count
 				}// if !params.isEmpty()
 
-			}
+			}// if нашли оператор
+
 		}
 	}
 	file.close();
@@ -439,6 +571,11 @@ bool instruments::limitsValue(QString ParamType, QString ParamVal, com_param* et
 		}
 	}
 	return true;
+}
+
+void instruments::makeVar(Var* var, std::vector<std::wstring> vec)
+{
+
 }
 
 void instruments::make_JSDescription()
