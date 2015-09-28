@@ -417,6 +417,23 @@ public:
 
 		frame_path_dial = new FramesPathEditor;
 
+		QGroupBox* ibep_gr = new QGroupBox;
+		ibep_gr->setTitle("Настройки ИБЭП");
+		QHBoxLayout* ibep_lay = new QHBoxLayout(ibep_gr);
+
+
+		ibep_lay->addWidget(new QLabel("Коррекция напр."));
+		ibep_lay->addWidget(&u_korr_sb);
+
+		ibep_lay->addWidget(new QLabel("Погреш. тока"));
+		ibep_lay->addWidget(&i_delta_sb);
+
+		ibep_lay->addWidget(new QLabel("Мин. граница напр."));
+		ibep_lay->addWidget(&u_min_sb);
+
+		ibep_lay->addWidget(new QLabel("Макс. граница напр."));
+		ibep_lay->addWidget(&u_max_sb);
+
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
@@ -424,10 +441,13 @@ public:
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(frame_path_dial);
+		v_layout->addWidget(ibep_gr);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
 		
+		
+
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		
 
@@ -449,6 +469,11 @@ public:
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
 			op->set(ClientOptions::FRAMES_PATH, frame_path_dial->getPath());
+			op->set(ClientOptions::IBEP_U_KORR, u_korr_sb.value());
+			op->set(ClientOptions::IBEP_I_DELTA, i_delta_sb.value());
+			op->set(ClientOptions::IBEP_U_MIN, u_min_sb.value());
+			op->set(ClientOptions::IBEP_U_MAX, u_max_sb.value());
+
 
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
 						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
@@ -469,6 +494,10 @@ public:
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
 			frame_path_dial->setPath(op->get(ClientOptions::FRAMES_PATH).toString());
+			u_korr_sb.setValue(op->get(ClientOptions::DV_STATUS).toDouble());
+			i_delta_sb.setValue(op->get(ClientOptions::DIRECTIVES).toDouble());
+			u_min_sb.setValue(op->get(ClientOptions::PROCESSES).toDouble());
+			u_max_sb.setValue(op->get(ClientOptions::FRAMES_PATH).toDouble());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -488,6 +517,10 @@ private:
 	QPushButton* change_kit_btn;
 	QPushButton* save_dev_et_btn;
 	FramesPathEditor* frame_path_dial;
+	QDoubleSpinBox u_korr_sb;
+	QDoubleSpinBox u_min_sb;
+	QDoubleSpinBox u_max_sb;
+	QDoubleSpinBox i_delta_sb;
 };
 
 ///**

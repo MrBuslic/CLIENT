@@ -124,6 +124,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		deb.attachTo(&engine);
 		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
 		QFile file(fileName);
+
 		if (!file.open(QIODevice::ReadOnly))
 		{
 			return (QStringList()<< "Ошибка: невозможно открыть файл.");
@@ -138,7 +139,6 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
 		QTextStream v_in(&v_file);
-
 		v_in.setCodec("utf-8");
 		engine.evaluate(v_in.readAll(), v_file.fileName());
 
@@ -878,27 +878,6 @@ QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* /*e
 
 	return val.toVariant();
 }
-/*
-QString instruments::getMyCurrentIP()
-{	
-	try
-	{
-		//Trace T("instruments::getMyCurrentIP");
-		boost::system::error_code ec;
-		std::string name = boost::asio::ip::host_name(ec);
-		if(ec)
-			throw std::exception("ip:host_name завершилось с ошибкой");
-		boost::asio::io_service io;
-		boost::asio::ip::tcp::resolver r(io);
-		boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(boost::asio::ip::tcp::v4(),name, "http"), ec);
-		if(ec)
-			throw std::exception("resolve завершилось с ошибкой");
-
-		return QString(ep.address().to_string().c_str());
-	}
-	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
-	return "";
-}*/
 
 QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color)
 {
@@ -942,31 +921,6 @@ void instruments::showWaitMsg(QWidget* widg, QString text)
 	}
 }
 
-QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
-{
-	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-	
-	need_make_config = false;
-
-	if(!QFile::exists(settings->fileName()))
-	{	
-		if(ask_user)
-		{
-			QMessageBox msg(QMessageBox::Information, "Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-			msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
-			msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
-			need_make_config = !msg.exec();
-		}
-		if(!need_make_config)
-		{
-			delete settings;
-			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для МЦА"), QSettings::NativeFormat);
-		}
-	}
-	settings->setIniCodec("UTF-8");
-	return settings;
-}
-
 QFont instruments::editorFont()
 {
 	//Trace T("instruments::editorFont");
@@ -994,4 +948,84 @@ int instruments::simpleMsgWithButtons(const QString& title, const QString& text,
 	msg.exec();
 
 	return btns.indexOf(msg.clickedButton()->text());
+}
+
+bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir, 
+					QStringList& files, QMap<QString, QStringList>& errors_map, QScriptEngine* eng, 
+					int flags)
+{
+	bool ret_val = true, is_main_file = files.isEmpty();
+	try
+	{
+		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\."\
+					"[a-zA-Z]{1,5}\"?)\\W");
+
+		if(!QFile::exists(fname))
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка проверки файла %1."\
+																	" Файл не найден")
+																	.arg(fname));
+			return false;
+		}
+		QFile cur_file(fname);
+		QString program = "";
+		if(cur_file.open(QFile::ReadOnly | QFile::Text))
+			program = cur_file.readAll();
+
+		int pos = 0;
+		while ((pos = rx.indexIn(program, pos)) != -1)
+		{
+			QString format = rx.cap(0);
+			QString f_name = rx.cap(1);
+			if(f_name.contains(QRegExp("^[\"|\']")))
+			{
+				QString tmp_fname = QString("%1/%2").arg(cur_dir).arg(f_name).replace(QRegExp("[\"\']"), "");
+				QString fileName = QFileInfo(tmp_fname).canonicalFilePath();
+				if(!QFile::exists(fileName))
+				{
+					LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1."\
+																	" Файл не найден")
+																	.arg(tmp_fname));
+					ret_val = false;
+				}
+				if(!files.contains(fileName))
+				{
+					files.push_back(fileName);
+					ret_val &= fullFileCheck(fileName, fileName.left(fileName.lastIndexOf('/')), files, errors_map, eng, flags);
+				}
+			}
+			else
+			{
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. "\
+							"Неправильный формат добавления. Ожидается @include \"имя файла\"")
+						.arg(format)); 
+				ret_val = false;
+			}
+			pos += rx.matchedLength();
+		}
+
+		QStringList err_list = instruments::checkFile(fname, flags);
+		if(err_list.count()!= 0)
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1"\
+												"\nСинтаксические ошибки:").arg(fname));
+			
+			errors_map.insert(fname, err_list);
+			ret_val = false;
+		}
+		else if(eng)
+		{
+			if(is_main_file)
+				program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
+
+			eng->evaluate(program, fname);
+		}
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
+													"instruments::fullFileCheck");
+		ret_val = false;
+	}
+	return ret_val;
 }

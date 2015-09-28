@@ -329,7 +329,7 @@ bool EditorPage_ui::maybeSave()
 	return true;
 }
 
-void EditorPage_ui::loadFile(QFile* file)
+void EditorPage_ui::loadFile(QFile* file, bool need_ask)
 {
 	try
 	{
@@ -344,7 +344,7 @@ void EditorPage_ui::loadFile(QFile* file)
 					break;
 				}
 			}
-			if (instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
+			if(need_ask && instruments::showSimpleMsg("Предупреждение","Данный файл "+strippedName(file->fileName())+" уже открыт. Хотите переоткрыть его?") && maybeSave())
 			{
 				textEditors.erase(textEditors.begin() + cur_editor);
 				filenames.erase(filenames.begin() + cur_editor);
@@ -613,6 +613,7 @@ void EditorPage_ui::makeErrorList()
 
 		if(!strMap.contains(filenames[cur_editor]))
 			return;
+
 		QStringList errors = strMap.value(filenames[cur_editor]);
 		if(errors.count())
 		{

@@ -8,12 +8,14 @@
 #include <qsettings.h>
 #include <qdatetime.h>
 #include <QCoreApplication>
+#include "../client_options.h"
 
 class UIController  : public MyTcpController
 {
 	Q_OBJECT
 public:
-	UIController(QObject* parent = 0) : MyTcpController(parent), working(false), need_request(true)
+	UIController(const ClientOptions* _op, QObject* parent = 0) 
+		: MyTcpController(parent), working(false), need_request(true), op(_op)
 	{
 		readSettings();
 	}
@@ -79,29 +81,10 @@ protected:
 	virtual bool addCRC(QByteArray& ba) = 0;
 	virtual void readSettings()
 	{
-		QSettings settings(QCoreApplication::applicationDirPath() + "/" + "ibep_korr.ini", QSettings::IniFormat);
-		const QString u_korr_key = "Ukorr", u_min_key = "Umin", u_max_key = "Umax", i_delta_key = "Idelta";
-		if(!settings.contains(u_korr_key))
-			settings.setValue(u_korr_key, 40);//знач по умолчанию
-
-		korr = settings.value(u_korr_key).toUInt();
-
-		if(!settings.contains(u_min_key))
-			settings.setValue(u_min_key, 21.15);//знач по умолчанию
-
-		Umin = settings.value(u_min_key).toFloat();
-
-		if(!settings.contains(u_max_key))
-			settings.setValue(u_max_key, 32.00);//знач по умолчанию
-		
-		Umax = settings.value(u_max_key).toFloat();
-
-		if(!settings.contains(i_delta_key))
-			settings.setValue(i_delta_key, 0.02);//знач по умолчанию
-		
-		Idelta = settings.value(i_delta_key).toFloat();
-	
-		settings.sync();
+		korr = op->get(ClientOptions::IBEP_U_KORR).toFloat();
+		Umin = op->get(ClientOptions::IBEP_U_MIN).toFloat();
+		Umax = op->get(ClientOptions::IBEP_U_MAX).toFloat();
+		Idelta = op->get(ClientOptions::IBEP_I_DELTA).toFloat();
 	}
 	float getUKorr()
 	{
@@ -120,6 +103,7 @@ protected:
 		return Umin;
 	}
 private:
+	const ClientOptions* op;
 	bool need_request;
 	bool working;
 	float korr;//величина коррекции напряжения

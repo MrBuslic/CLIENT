@@ -113,7 +113,8 @@ void AutoPage::executionFile()
 		
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
-		QStringList errors = instruments::checkFile(filePath);
+		QMap<QString, QStringList> errors_map;
+		instruments::fullFileCheck(filePath, QFileInfo(filePath).absolutePath(), QStringList(), errors_map);
 		
 		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 		ITCObject::Instance().setGuiFlag(false);
@@ -121,14 +122,17 @@ void AutoPage::executionFile()
 		LOGSMODEL::Instance().addProtocol(QString("Начало выполнения процесса управления: %1 %2_%3\nДиректория процесса: %4")
 			.arg(fi.baseName()).arg(QDate::currentDate().toString("yyyy.MM.dd")).arg(ITCObject::Instance().getTime()).arg(fi.canonicalPath()));
 		
-		if(!errors.isEmpty())
+		if(!errors_map.isEmpty())
 		{
 			isNormal = false;
 
 			LOGSMODEL::Instance().addProtocol("Невозможно выполнение файла " + filePath + "\nСинтаксические ошибки: ");
-			foreach(QString err, errors)
-				LOGSMODEL::Instance().addProtocol(filePath + " " + err);
-
+			for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+			{
+				QString fname;
+				foreach(const QString& err, itr.value())
+					LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(itr.key()).arg(err));
+			}
 			finishComExec(false);
 		}
 		else
@@ -467,9 +471,15 @@ void AutoPage::check_btn_clicked()
 
 		foreach(QString fileName,filesList)
 		{
-			QStringList errors = instruments::checkFile(fileName);
-			if(errors.count())
-				filesWithErrors.insert(fileName,errors);
+			QMap<QString, QStringList> errors_map;
+			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map);
+
+			if(errors_map.count())
+			{
+				for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+
+						filesWithErrors.insert(itr.key(), itr.value());
+			}
 		}
 		if(filesWithErrors.count())
 		{
@@ -670,16 +680,35 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			aet.setParam(AutoExecThread::REMOTE_ENGINE, true);
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, true);
-			QStringList errors = instruments::checkFile(fileName);
+			QMap<QString, QStringList> errors_map;
+			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map);
 
-			if(!errors.isEmpty())
+			if(!errors_map.isEmpty())
 			{
-				QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(errors.join("\n"));
+				QStringList all_errors;
+				for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+				{
+					foreach(const QString& err, itr.value())
+						all_errors.push_back(QString("%1 %2").arg(itr.key()).arg(err));
+				}
+				QString msg_err_str = "";
+				if(all_errors.count() > 10)
+				{
+					for(int i = 0; i < 10; ++i)
+						msg_err_str += "\n" + all_errors.at(i);
+
+					msg_err_str += QString("\n ... + %1 ошибок").arg(all_errors.count() - 10);
+				}
+				else
+					msg_err_str = all_errors.join("\n");
+
+				QString msg = QString("Файл %1 содержит синтаксические ошибки:\n%2 \nПродолжить отладку файла?").arg(fileName).arg(msg_err_str);
 				if(!instruments::showSimpleMsg("Предупреждение", msg))
 				{
-					LOGSMODEL::Instance().addProtocol(QString("Невозможна отладка файла %1\nСинтаксические ошибки: ").arg(fileName));
-					foreach(QString err, errors)
-						LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(fileName).arg(err));
+					LOGSMODEL::Instance().addProtocol(QString("Отмена отладки файла %1\nСинтаксические ошибки: ").arg(fileName));
+					foreach(const QString& err, all_errors)
+						LOGSMODEL::Instance().addProtocol(err);
+
 					return;
 				}
 			}
