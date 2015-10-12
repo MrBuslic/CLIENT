@@ -11,6 +11,7 @@
 #include "../pages/Grammar.h"
 #include "../pages/DialogPage_ui.h"
 #include "../additional_thread/exec_thread.h"
+#include <QDebug>
 
 
 QString instruments::displayString(const QString& str, bool hexformat)
@@ -180,19 +181,31 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 	sparta_grammar<std::wstring::const_iterator> spar_gram;
 	int CountRow = 0;
 	std::vector<Var> SymbolTable;
-	
+	int ind;	
+// 	struct Var2	//структура переменных
+// 	{
+// 	public:
+// 		Var2(QString _name= "", QString _type = "", std::vector<std::string> _value = std::vector<std::string>())
+// 			: name(_name), type(_type), value(_value)
+// 		{
+// 		}
+// 		QString name;
+// 		QString type;
+// 		std::vector<std::string> value;
+// 	};
 	while(!in.atEnd())
 	{
 		++CountRow;
+		qDebug() << CountRow;
 		QString qComStr		= in.readLine();
 		std::wstring wComStr = qComStr.toStdWString();
-
+		Var var;
 		auto wbegin	= wComStr.begin();
 		auto wend	= wComStr.end();
 		int iteratorVec = 0;
 		std::vector<std::wstring> vec;
 		bool err = false;
-		Var var;
+		
 		bool r = phrase_parse(wbegin, wend, spar_gram, boost::spirit::ascii::space, vec);
 		if ( r && wbegin == wend )
 		{
@@ -206,8 +219,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 				var.value.clear();
 				if (  (iteratorVec+2) >= vec.size() )	//если просто объявление
 				{
-					ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной (переопределение)
-					if (ItSymbolTable == SymbolTable.end())
+					ind = findVarInTable(SymbolTable, QString::fromStdWString(vec[iteratorVec+1]));
+					if (ind == -1)
 						SymbolTable.push_back( var );		// В таблице символов имя без типа
 					else
 					{
@@ -220,54 +233,113 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 				if (QString::fromStdWString(vec[iteratorVec+2]) == "EQ")	// Если объявление с инициализацией
 				{
 					iteratorVec = iteratorVec + 4;	// Тип значения
-
-					var.type = QString::fromStdWString(vec[iteratorVec]);		// TODO запись_целое и подобные в зависимости от типа 
-
+					if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )		// TODO запись_целое и подобные в зависимости от типа 
+						var.type = "массив";
+					else
+					{
+						if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )		// если присвоение одного идентификатора другому
+						{
+							ind = findVarInTable(SymbolTable, var.name);
+							if ( ind == -1 )
+							{
+								err = true;
+								errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+								continue;
+							}
+							var.type = SymbolTable[ind].type;
+						}
+						else
+							var.type = QString::fromStdWString(vec[iteratorVec]);
+					}
 					if (  iteratorVec + 2 >= vec.size() )	//если значения закончились
 					{
-						var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
-						var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+						if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
+						{
+							var.value = SymbolTable[ind].value;
+							SymbolTable[ind] = SymbolTable.back();			// удалить старую запись 
+							SymbolTable.resize(SymbolTable.size() - 1);	//
+						}
+						else
+						{
+							var.value.push_back( vec[iteratorVec] );			// Записали тип значения
+							var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+						}
 						SymbolTable.push_back( var );
 						continue;
 					}
 					// Если значений несколько, значит массив
-					
-					while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")
+					while( QString::fromStdWString(vec[iteratorVec]) != "массив_закр")
 					{
-						if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		// Если предыдущий - массив_закр => мы в массиве массивов, смещать итератор не надо
+						if ( QString::fromStdWString(vec[iteratorVec - 2]) != "массив_закр")	//первое вхождение. Если предыдущий закр => в массиве массивов
 						{
-							var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
-							var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
-							iteratorVec = iteratorVec + 2;
+						var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+						var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+						iteratorVec = iteratorVec + 2;
 						}
-						if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")			// Массив массивов
+						if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )		// массив массивов
 						{
-							while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		
+							var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+							var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+							iteratorVec = iteratorVec + 2;
+							while( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )
 							{
-								var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
-								var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
+								var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+								var.value.push_back( vec[iteratorVec + 1] );	// и само значение
 								iteratorVec = iteratorVec + 2;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив-аргумент закрылся - заканчиваем
+							var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+							var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+							iteratorVec = iteratorVec + 2;
+						}
+						else
+						{
+							while( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )
 							{
-								var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
-								var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
-								iteratorVec = iteratorVec + 2;											
+								var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+								var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+								iteratorVec = iteratorVec + 2;
 							}
 						}
-
-						if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив закрылся - заканчиваем
-						{
-							var.value.push_back( QString::fromStdWString(vec[iteratorVec]) );			// Записали тип значения
-							var.value.push_back( QString::fromStdWString(vec[iteratorVec + 1]) );	// и само значение
-							SymbolTable.push_back( var );
-							break;
-						}
-
 					}
+					var.value.push_back( vec[iteratorVec] );		// Записали тип значения
+					var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+					SymbolTable.push_back( var );
+						//iteratorVec = iteratorVec + 2;
+// 					while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")
+// 					{
+// 						if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		// Если предыдущий - массив_закр => мы в массиве массивов, смещать итератор не надо
+// 						{
+// 							var.value.push_back( vec[iteratorVec] );			// Записали тип значения
+// 							var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+// 							iteratorVec = iteratorVec + 2;
+// 						}
+// 						if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")			// Массив массивов
+// 						{
+// 							while(QString::fromStdWString(vec[iteratorVec]) != "массив_закр")		
+// 							{
+// 								var.value.push_back( vec[iteratorVec] );			// Записали тип значения
+// 								var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+// 								iteratorVec = iteratorVec + 2;
+// 							}
+// 							if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив-аргумент закрылся - заканчиваем
+// 							{
+// 								var.value.push_back( vec[iteratorVec] );			// Записали тип значения
+// 								var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+// 								iteratorVec = iteratorVec + 2;											
+// 							}
+// 						}
+// 
+// 						if (QString::fromStdWString(vec[iteratorVec]) == "массив_закр")		// Если массив закрылся - заканчиваем
+// 						{
+// 							var.value.push_back( vec[iteratorVec] );			// Записали тип значения
+// 							var.value.push_back( vec[iteratorVec + 1] );	// и само значение
+// 							SymbolTable.push_back( var );
+// 							//break;
+// 						}
+// 					}
 					continue;
 				}
-					
+
 				
 			}		//if var
 
@@ -277,38 +349,23 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 
 
 
-
-
-
-
-
-
 			QString name	= QString::fromStdWString(vec[1]);
 				
 			if ( iteratorVec + 2 < vec.size() )		
 				if ( QString::fromStdWString(vec[2]) == "EQ" )	//Если присвоение идентификатору
 				{
-					var.name = name;
-					var.type = "";
-					var.value.clear();
-					ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной
-					if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+					
+//					QScriptValue find_par = Evaluator::findVar(tmp_eng.currentContext(), name);
+//					QVariant qvar =  QScriptValueToVariant(find_par, eng);
+//					QString qstr = find_par.toString();
+//					err = (find_par.isValid());
+					ind = findVarInTable(SymbolTable, name);
+					if (ind == -1)
 					{
-//						QScriptValue find_par = Evaluator::findVar(tmp_eng.currentContext(), name);
-						//QVariant qvar =  QScriptValueToVariant(find_par, eng);
-//						QString qstr = find_par.toString();
-//						err = (find_par.isValid());
-						if (!err)
-						{
-							err = true;
-							errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
-							continue;
-						}
-						else 
-							err = false;
+						err = true;
+						errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+						continue;
 					}
-					//найти индекс в таблице символов
-					int ind = std::distance(SymbolTable.begin(), ItSymbolTable);		// Номер найденной переменной в таблице символов
 					iteratorVec = iteratorVec + 4;	//
 					if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )	// Если присвоение переменной	//TODO запись_целое, запись_строка и т.д.
 					{
@@ -317,9 +374,13 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 						// удалить старую запись и создать новую. Имя останется такое же, тип и значение могут измениться
 						continue;
 					}
-					// var.type =
-					// собрать var.value
-					// удалить старую запись и создать новую. Имя останется такое же, тип и значение могут измениться
+					var.name = name;
+					var.type = QString::fromStdWString(vec[iteratorVec]);
+					var.value.push_back( vec[iteratorVec] );
+					var.value.push_back( vec[iteratorVec + 1] );
+					SymbolTable[ind] = SymbolTable.back();			// удалить старую запись 
+					SymbolTable.resize(SymbolTable.size() - 1);	// 
+					SymbolTable.push_back(var);				// добавить новую
 					continue;
 				}	// if присвоение идентификатору
 				
@@ -327,7 +388,16 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 
 			if (dynamic_cast<QString*>(&oper->name))	//если нашли оператор
 			{
-				if (!oper->params.isEmpty())
+				if (oper->params.isEmpty())
+				{
+					if ( vec.size() > 2 )	// если в оператор без параментр передаётся что либо
+					{
+						err = true;
+						errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2 НЕ ПРИНИМАЕТ ПАРАМЕТРОВ").arg(CountRow).arg(name));
+						continue;
+					}
+				}
+				else
 				{
 					iteratorVec = 2; //указываем на третий элемент вектора(тип первого параметра)
 					for (int i = 0, end = oper->params.count(); i < end; ++i)	//проверяем параметры оператора
@@ -341,99 +411,135 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
 								break;
 							}
-							if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
+							if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )
 							{
-								if  (  ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" ) )		// Массив массивов закрылся,
-									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
-								else
-									{
-										err = true;
-										errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->param_type));
-										break;
-									}
+								iteratorVec = checkMas(vec, iteratorVec, SymbolTable,  errorList, err, CountRow, name, oper->params.value(i));
+								if (err)
+									break;
 							}
-							iteratorVec = iteratorVec + 2; // переврыгиваем открытие массива
-							if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	//если массив массивов
+							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 							{
-								iteratorVec = iteratorVec + 2;	// переврыгиваем открытие массива-аргумента
-								while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//пока не закрылся массив массивов
+// 								var.name = QString::fromStdWString(vec[iteratorVec + 1]);
+// 								ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной
+// 								if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+// 								{
+// 									// то проверить глобальную таблицу
+// 									err = true;
+// 									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+// 									break;
+// 								}
+// 								int ind = std::distance(SymbolTable.begin(), ItSymbolTable);		// Номер найденной переменной в таблице символов
+								ind = findVarInTable(SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
+								if (ind == -1)	// Если идентификатора нет в таблице символов
 								{
-									if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	// Если открытие массива-аргумента
-										iteratorVec = iteratorVec + 2;	// перепрыгиваем
-
-									while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	// Пока не закрылся массив-аргумент
-									{
-										for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива-аргумента
-										{
-											if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
-											{
-												if ((QString::fromStdWString(vec[iteratorVec]) == "запись" ) // для переменных можно с любым типом
-													|| ( QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->matrix_params.value(j)->param_type == "вещественное" ))	// для целых можно с вещественным
-												{
-												}
-												else
-												{
-													err = true;
-													errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
-													break;
-												}
-											}//if параметры не совпадают
-											if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
-											{
-												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ-АРГУМЕНТЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
-												err = true;
-												break;
-											}
-											iteratorVec = iteratorVec + 2;	//	На следующий токен
-										}//	for matrix_params
-										if ( err  )
-											break;
-									}// while Проверяем параметры массива-аргумента
-									if ( err  )
-										break;
-									
-									iteratorVec = iteratorVec + 2;	// Смещаем с закрытия массива-аргумента, либо на закрытие массива-массивов, либо на следующий массив-аргумент
+									// то проверить глобальную таблицу
+									err = true;
+									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+									break;
 								}
-								if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
-									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
-							}
-							else	//если просто массив
-							{
-								int ParamNum = 0;
-								while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
+								if ( SymbolTable[ind].type != "массив" )
 								{
-									++ParamNum;
-									for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
-									{
-										if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
-										{
-											if ((QString::fromStdWString(vec[iteratorVec]) == "запись" ) // для переменных можно с любым типом
-												|| ( QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->matrix_params.value(j)->param_type == "вещественное" ))	// для целых можно с вещественным
-											{
-											}
-											else
-											{
-												err = true;
-												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
-												break;
-											}
-										}//if параметры не совпадают
-										if ( err == true )
-											break;
-										if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
-										{
-											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
-											err = true;
-											break;
-										}
-										iteratorVec = iteratorVec + 2;	//	На следующий токен
-									}//	for matrix_params	
-									if (err)
-										break;
+									err = true;
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+									break;
 								}
-								if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
-									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+								checkMas(SymbolTable[ind].value, 0, SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
+								if (err)
+									break;
 							}
+// 							if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
+// 							{
+// 								if  (  ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" ) )		// Массив массивов закрылся,
+// 									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+// 								else
+// 									{
+// 										err = true;
+// 										errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->param_type));
+// 										break;
+// 									}
+// 							}
+// 							iteratorVec = iteratorVec + 2; // переврыгиваем открытие массива
+// 							if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	//если массив массивов
+// 							{
+// 								iteratorVec = iteratorVec + 2;	// переврыгиваем открытие массива-аргумента
+// 								while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//пока не закрылся массив массивов
+// 								{
+// 									if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	// Если открытие массива-аргумента
+// 										iteratorVec = iteratorVec + 2;	// перепрыгиваем
+// 
+// 									while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	// Пока не закрылся массив-аргумент
+// 									{
+// 										for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива-аргумента
+// 										{
+// 											if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
+// 											{
+// 												if ((QString::fromStdWString(vec[iteratorVec]) == "запись" ) // для переменных можно с любым типом
+// 													|| ( QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->matrix_params.value(j)->param_type == "вещественное" ))	// для целых можно с вещественным
+// 												{
+// 												}
+// 												else
+// 												{
+// 													err = true;
+// 													errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
+// 													break;
+// 												}
+// 											}//if параметры не совпадают
+// 											if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
+// 											{
+// 												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ-АРГУМЕНТЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+// 												err = true;
+// 												break;
+// 											}
+// 											iteratorVec = iteratorVec + 2;	//	На следующий токен
+// 										}//	for matrix_params
+// 										if ( err  )
+// 											break;
+// 									}// while Проверяем параметры массива-аргумента
+// 									if ( err  )
+// 										break;
+// 									
+// 									iteratorVec = iteratorVec + 2;	// Смещаем с закрытия массива-аргумента, либо на закрытие массива-массивов, либо на следующий массив-аргумент
+// 								}
+// 								if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
+// 									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+// 							}
+// 							else	//если просто массив
+// 							{
+// 								int ParamNum = 0;	// номер параметра. Для текста ошибки
+// 								while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
+// 								{
+// 									++ParamNum;
+// 									for (int j = 0, jend = oper->params.value(i)->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
+// 									{
+// 										if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->matrix_params.value(j)->param_type) // если параметры не совпадают
+// 										{
+// 											if ((QString::fromStdWString(vec[iteratorVec]) == "запись" ) // для переменных можно с любым типом
+// 												|| ( QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->matrix_params.value(j)->param_type == "вещественное" ))	// для целых можно с вещественным
+// 											{
+// 											}
+// 											else
+// 											{
+// 												err = true;
+// 												errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(oper->params.value(i)->matrix_params.value(j)->param_type));
+// 												break;
+// 											}
+// 										}//if параметры не совпадают
+// 										if ( err == true )
+// 											break;
+// 										if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)->matrix_params.value(j)))	//проверка на граничные значения
+// 										{
+// 											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+// 											err = true;
+// 											break;
+// 										}
+// 										iteratorVec = iteratorVec + 2;	//	На следующий токен
+// 									}//	for matrix_params	
+// 									if (err)
+// 										break;
+// 								}
+// 								if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
+// 									iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+// 							}
 						}
 						else //if массив
 						{
@@ -446,21 +552,62 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->param_type)
 							{
-								if ((QString::fromStdWString(vec[iteratorVec]) == "запись" )
-									|| ( QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->param_type == "вещественное" ))
+								if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )		//Если переменная
 								{
+// 									ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) ==  QString::fromStdWString(vec[iteratorVec+1]));	// Поиск переменной в таблице символов
+// 									if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+// 									{
+// 										// Поиск в глобальных
+// 										break;										
+// 									}	// else не определена
+// 									int ind = std::distance(SymbolTable.begin(), ItSymbolTable);		// Номер найденной переменной в таблице символов
+									ind = findVarInTable(SymbolTable, QString::fromStdWString(vec[iteratorVec+1]));
+									if (ind == -1)	// Если идентификатора нет в таблице символов
+									{
+										// Поиск в глобальных
+										break;										
+									}	// else не определена
+
+									if ( SymbolTable[ind].type != oper->params.value(i)->param_type )
+									{
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+										break;
+									}
+									if ( SymbolTable[ind].type == "массив" )	//массив на граничные значения не проверяем
+									{
+										checkMas(SymbolTable[ind].value, 0, SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
+										if (err)
+											break;
+
+									}
+									else
+									{
+										if (!limitsValue(SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
+										{
+											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
+											break;
+										}
+									}
 								}
-								else
+								
+
+								if ( QString::fromStdWString(vec[iteratorVec]) == "целое" )
+									if (oper->params.value(i)->param_type == "вещественное" )
+									{
+									}
+									else
+									{
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+										break;
+									}
+							}
+							if ( QString::fromStdWString(vec[iteratorVec]) != "запись" )	// т.к. переменную уже проверили
+							{
+								if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)))	//проверка на граничные значения
 								{
-									errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
 									break;
 								}
-							}
-
-							if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)))	//проверка на граничные значения
-							{
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-								break;
 							}
 							iteratorVec = iteratorVec + 2;
 							
@@ -471,9 +618,136 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 			}// if нашли оператор
 
 		}
+
 	}
 	file.close();
 	return errorList;
+}
+
+int instruments::checkMas(std::vector<std::wstring> vec, int iteratorVec, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon)
+{
+	int ParamNum = 0;
+	if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
+	{
+		if  (  ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" ) )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+		else
+		{
+			err = true;
+			errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(etalon->param_type));
+			return 0;
+		}
+	}
+	iteratorVec = iteratorVec + 2; // переврыгиваем открытие массива
+	if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	//если массив массивов
+	{
+		iteratorVec = iteratorVec + 2;	// переврыгиваем открытие массива-аргумента
+		while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//пока не закрылся массив массивов
+		{
+			if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	// Если открытие массива-аргумента
+				iteratorVec = iteratorVec + 2;	// перепрыгиваем
+
+			iteratorVec = checkMasInMas(vec, iteratorVec, SymbolTable, ParamNum, errorList, CountRow, name, etalon);		// проверка подмассива
+
+			if ( iteratorVec == -1 )
+			{
+				err = true;
+				break;
+			}
+			iteratorVec = iteratorVec + 2;	// Смещаем с закрытия массива-аргумента, либо на закрытие массива-массивов, либо на следующий массив-аргумент
+		}
+		if  ( iteratorVec < vec.size() )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+	}
+	else	//если просто массив
+	{
+		iteratorVec = checkMasInMas(vec, iteratorVec, SymbolTable, ParamNum, errorList, CountRow, name, etalon);		// проверка массива
+		if ( iteratorVec == -1 )
+			err = true;
+		if  ( iteratorVec + 2 < vec.size() )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+	}
+	return iteratorVec;
+}
+
+int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon)
+{
+	while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
+	{
+		++ParamNum;
+		int ind;
+		for (int j = 0, jend = etalon->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
+		{
+			if ( QString::fromStdWString(vec[iteratorVec]) != etalon->matrix_params.value(j)->param_type) // если параметры не совпадают
+			{
+				bool err = true;
+				if ((QString::fromStdWString(vec[iteratorVec]) == "запись" )) // для переменных можно с любым типом
+				{
+					ind = findVarInTable(SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
+					if ( iteratorVec != -1 )
+					{
+						if ( SymbolTable[ind].type !=  etalon->matrix_params.value(j)->param_type)
+						{
+							if ( SymbolTable[ind].type == "целое" && etalon->matrix_params.value(j)->param_type == "вещественное" )
+							{
+							}
+							else
+								err = true;
+						}
+						else
+							err = false;
+					}
+					else
+						err = true;
+				}
+				if ( QString::fromStdWString(vec[iteratorVec]) == "целое" && etalon->matrix_params.value(j)->param_type == "вещественное" )	// для целых можно с вещественным
+				{
+					err = false;
+				}
+				if ( err )
+				{
+					errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(etalon->matrix_params.value(j)->param_type));
+					return -1;
+				}
+			}//if параметры не совпадают
+			if ((QString::fromStdWString(vec[iteratorVec]) == "запись" ))
+			{
+				if (!limitsValue(SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				{
+					errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+					return -1;
+				}
+			}
+			else
+				if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				{
+					errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+					return -1;
+				}
+			iteratorVec = iteratorVec + 2;	//	На следующий токен
+		}//	for matrix_params	
+	}
+	return iteratorVec;
+}
+
+int instruments::findVarInTable(std::vector<Var>& SymbolTable, QString name)
+{
+	int ind;
+	std::vector<Var>::iterator ItSymbolTable;
+	ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == name);	// Поиск в таблице символов такой идентификатора
+	if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+	{
+		ind = -1;
+		return ind;
+	}
+	ind = std::distance(SymbolTable.begin(), ItSymbolTable);
+	return ind;
+}
+
+void instruments::clearGlobal()
+{
+	globalVars.clear();
+	return;
 }
 
 bool instruments::limitsValue(QString ParamType, QString ParamVal, com_param* etalon)
@@ -954,6 +1228,7 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 					QStringList& files, QMap<QString, QStringList>& errors_map, QScriptEngine* eng, 
 					int flags)
 {
+	QString fistFile = fname;
 	bool ret_val = true, is_main_file = files.isEmpty();
 	try
 	{
@@ -1027,5 +1302,7 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 													"instruments::fullFileCheck");
 		ret_val = false;
 	}
+//	if (ret_val)
+// checkThisFile(firstFile);	// Семантическая проверка файла
 	return ret_val;
 }
