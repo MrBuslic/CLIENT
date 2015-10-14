@@ -205,10 +205,26 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 		int iteratorVec = 0;
 		std::vector<std::wstring> vec;
 		bool err = false;
+		localSymbolTable *lst, *tmp;
+		lst = new localSymbolTable(NULL);
+
 		
 		bool r = phrase_parse(wbegin, wend, spar_gram, boost::spirit::ascii::space, vec);
 		if ( r && wbegin == wend )
 		{
+			if (  QString::fromStdWString(vec[0]) == "oblOp" )
+			{
+				lst->Next = new localSymbolTable(lst);
+				lst = lst->Next;
+			}
+
+			if (  QString::fromStdWString(vec[0]) == "oblEnd" )
+			{
+				lst = lst->Prev;
+				tmp = lst->Next;
+				delete tmp;
+			}
+
 			std::vector<Var>::iterator ItSymbolTable;
 			if ( QString::fromStdWString(vec[0]) == "VAR" ) 			// ОПЕРАТОР(); проверить такой вариант, перед тем как "переменная =" т.к. возможен выход за пределы вектора vec
 			{

@@ -14,6 +14,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <QDebug>
 
 namespace fusion = boost::fusion;
 namespace phoenix = boost::phoenix;
@@ -47,7 +48,9 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 // 			commands	%= (  ( paramVar[push_back(qi::_val, L"VAR")] > id[push_back(qi::_val, L"identificator")] > -( paramEq[push_back(qi::_val, L"EQ")] > params ) > ';' > -(*qi::omit[qi::standard_wide::char_]) )  // ПЕРЕМЕННАЯ var
 // 								| ( ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -( *qi::omit[qi::standard_wide::char_] ) )	);	//ОПЕРАТОР
 			
-			commands %= ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit(')') ) > ';' > -(*qi::omit[qi::standard_wide::char_]) );
+			commands %= (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
+						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
+						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
 							  
 			params	= (																										
 								( 
@@ -98,6 +101,8 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			MasClos		= qi::standard_wide::char_(']');
 			paramVar		= ( qi::standard_wide::string("var") | qi::standard_wide::string("VAR") );
 			paramEq		= ( qi::standard_wide::char_('=') );
+			oblOp			= ( qi::lit('{') );
+			oblEnd		= ( qi::standard_wide::char_('}') );
 
 			commands.name	("Commands");
 			params.name		("Params");
@@ -121,7 +126,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			);
  BOOST_SPIRIT_DEBUG_NODE(commands);
 		}
-
+	
 /*
     qi::rule<Iterator, std::vector<std::string>(), qi::locals<std::string>, ascii::space_type> root;
     qi::rule<Iterator, std::vector<std::string>(), ascii::space_type> names_and_types, name_and_type, names,
@@ -136,7 +141,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 	 std::vector<std::wstring> vec_test_str;
 
 	 qi::rule<Iterator, std::vector<std::wstring>(), ascii::space_type> commands, params, paramMas;
-	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq;
+	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq, oblOp, oblEnd;
 	
 	 //std::vector<std::pair<std::string, std::vector<std::string>>> vec_command; // Вектор пар идентификатор + пара тип и значение
 	 

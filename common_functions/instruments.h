@@ -274,4 +274,23 @@ namespace instruments{
 	
 }
 
+class localSymbolTable
+{
+public:
+	localSymbolTable* Next;
+	localSymbolTable* Prev;
+	std::vector<instruments::Var> SymbolTable;
+
+
+	localSymbolTable(localSymbolTable *lst)
+	{
+		Next = NULL;
+		Prev = lst;
+	}
+
+	~localSymbolTable()
+	{
+		Prev->Next = NULL;
+	}
+};
 #endif
