@@ -50,7 +50,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			
 			commands %= (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
 						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
-						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
+						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
 							  
 			params	= (																										
 								( 
@@ -96,7 +96,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
 				/*( lexeme[ +qi::standard_wide::digit > '.' > +qi::standard_wide::digit ] );*/
 			paramHex		= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
-			id				= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) ) ] ); 
+			id				= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) | qi::standard_wide::char_( '.' ) ) ] ); 
 			MasOp			= qi::standard_wide::char_('[');
 			MasClos		= qi::standard_wide::char_(']');
 			paramVar		= ( qi::standard_wide::string("var") | qi::standard_wide::string("VAR") );

@@ -76,6 +76,7 @@ void EditorPage::check()
 		ui.maybeSave();
 		QString fileName = ui.getCurrentFileName();
 		QMap<QString, QStringList> errors_map;
+		instruments::clearGlobal();
 		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map, 0, ui.getCheckerFlags());
 		QStringList all_errors;
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)

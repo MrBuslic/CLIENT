@@ -114,6 +114,7 @@ void AutoPage::executionFile()
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
 		QMap<QString, QStringList> errors_map;
+		instruments::globalVars.clear();
 		instruments::fullFileCheck(filePath, QFileInfo(filePath).absolutePath(), QStringList(), errors_map);
 		
 		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
@@ -472,6 +473,7 @@ void AutoPage::check_btn_clicked()
 		foreach(QString fileName,filesList)
 		{
 			QMap<QString, QStringList> errors_map;
+			instruments::globalVars.clear();
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map);
 
 			if(errors_map.count())
@@ -681,6 +683,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, true);
 			QMap<QString, QStringList> errors_map;
+			instruments::globalVars.clear();
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map);
 
 			if(!errors_map.isEmpty())
