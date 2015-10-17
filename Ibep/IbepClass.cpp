@@ -272,6 +272,20 @@ bool IBEPClass::setNoCommBS(bool on, bool with_protection)
 	return res;
 }
 
+bool IBEPClass::setTwoBS(bool on, bool with_protection)
+{
+	if(!ibep_con->isConnected())
+	{
+		toLog("Нет подключения к ИБЭП: выполение оператора невозможно.");
+		return false;
+	}
+	ibep_con->stopTM();
+	int num = 3;
+	bool res = setBS(on, num, num, with_protection);
+	ibep_con->startTM();
+	return res;
+}
+
 void IBEPClass::getIbepData(IbepInfo& ibep_inf)
 {
 	float U = 0, I = 0, P = 0;

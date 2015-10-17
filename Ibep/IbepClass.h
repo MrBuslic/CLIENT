@@ -27,6 +27,7 @@ public:
 	bool connectToIbep();
 	bool disconnectFromIbep();
 	bool setU(float Unew);
+	bool setTwoBS(bool On, bool with_protection);
 	bool setCommBS(bool On, bool with_protection);
 	bool setNoCommBS(bool On, bool with_protection);
 	void getIbepData(IbepInfo& P);

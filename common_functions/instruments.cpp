@@ -134,7 +134,10 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
-			MessageBoxA(0,"Проверка синтаксиса невозможна. Отсутствует файл проверки", "Ошибка", MB_SERVICE_NOTIFICATION);
+			QTextCodec* codec = QTextCodec::codecForName("CP1251");
+			MessageBoxA(0, codec->fromUnicode("Проверка синтаксиса невозможна. "\
+					"Отсутствует файл проверки"), codec->fromUnicode("Ошибка"), 
+					MB_SERVICE_NOTIFICATION);
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
 		QTextStream v_in(&v_file);

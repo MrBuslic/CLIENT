@@ -159,7 +159,6 @@ void ConfigDialog::reconfigTest()
 	CATCH_EXCEPTION("ConfigDialog::initTest()");
 }
 
-
 void ConfigDialog::emergency_btn_pressed()
 {
 	try
@@ -169,8 +168,12 @@ void ConfigDialog::emergency_btn_pressed()
 		em_btn->setIcon(QIcon(":images/emergency_push.png"));
 		QApplication::processEvents();
 
-		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
+		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, 
+					"Вы уверены что хотите продолжить аварийный останов?"\
+					"\nБудут отключены обе БС."))
 			return;
+
+		LOGSMODEL::Instance().addProtocol("Подтверждено нажатие кнопки аварийной остановки");
 
 		em_btn->setEnabled(false);
 		ExecParams::threadMode cur_th_mode = ITCObject::Instance().getCurrentThreadMode();
@@ -183,16 +186,22 @@ void ConfigDialog::emergency_btn_pressed()
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
 			emit closeUserDialogs();
 
-		QScriptEngine eng;
-			ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
+		LOGSMODEL::Instance().addProtocol("Аварийное снятие питания");
+		Evaluator* ev = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		ev->connectToIbep(0,0);
+		ev->disconnectNotSwitchedBus(0,0);
+		//QScriptEngine eng;
+		//ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
 		
-		if(need_direct_exec)
+
+		//ITCObject::Instance().evalProgram("ПОДКЛ_К_ИБЭП(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП();");
+		/*if(need_direct_exec)
 		{
 			//ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(&eng);
 			ITCObject::Instance().evalProgram("ПОДКЛ_К_ЦВК(); ПОДКЛ_К_ИБЭП(); ОТКЛ_КОММУТ_БС(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП(); ОТКЛ_ЦВК()");
 		}
 		else
-			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
+			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);*/
 
 		em_btn->setEnabled(true);
 		em_btn->setIcon(QIcon(":images/emergency_pop.png"));

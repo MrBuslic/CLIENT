@@ -2436,17 +2436,21 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 {
 	QString name = "ПОКЛ_КОММУТ_БС";
 	//Включение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = true;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
 	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(true, with_protection) : 1;
+
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "1";
 
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2456,17 +2460,21 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 {
 	QString name = "ОТКЛ_КОММУТ_БС";
 	//Выключение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = true;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
 	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(false, with_protection) : 1;
 
+
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "1";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2476,17 +2484,21 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 {
 	QString name = "ПОДКЛ_НЕКОММУТ_БС";
 	//Включение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = false;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(true, with_protection) : 1;
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+								.setNoCommBS(true, with_protection) : 1;
 
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "0";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2496,17 +2508,25 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 {
 	QString name = "ОТКЛ_НЕКОММУТ_БС";
 	//Выключение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = false;
+	int res = 0;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
+	if(with_protection)//если с защитой то вырубаю только некомметируемую шину а не обе
+		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+									.setTwoBS(false, with_protection) : 1;
+	else
+		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+									.setNoCommBS(false, with_protection) : 1;
 
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(false, with_protection) : 1;
-
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "0";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 	
 	return res;
