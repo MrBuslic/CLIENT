@@ -2514,10 +2514,10 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 		with_protection = ctx->argument(0).toBool();
 	if(with_protection)//если с защитой то вырубаю только некомметируемую шину а не обе
 		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
-									.setTwoBS(false, with_protection) : 1;
+									.setNoCommBS(false, with_protection) : 1;
 	else
 		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
-									.setNoCommBS(false, with_protection) : 1;
+		.setTwoBS(false, with_protection) : 1;
 
 	QString val = (eng && ctx) ? instruments::QVariantToString(
 					instruments::QScriptValueToVariant(ctx->argument(0), eng), 

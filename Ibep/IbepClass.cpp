@@ -350,7 +350,8 @@ void IBEPClass::waitStableU()
 	QTime time;
 	time.start();
 	bool stable_U = false;
-	while((time.elapsed() < 15000) && !stable_U)
+	Sleep(3000);
+	while((time.elapsed() < 30000) && !stable_U)
 	{
 		Sleep(10);
 		QCoreApplication::processEvents();

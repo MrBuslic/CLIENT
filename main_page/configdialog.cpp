@@ -184,7 +184,10 @@ void ConfigDialog::emergency_btn_pressed()
 
 		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
+		{
 			emit closeUserDialogs();
+			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
+		}
 
 		LOGSMODEL::Instance().addProtocol("Аварийное снятие питания");
 		Evaluator* ev = ITCObject::Instance().getAutoExecThread().getEvaluator();

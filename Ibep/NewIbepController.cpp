@@ -154,7 +154,7 @@ bool NewIBEPController::contactorON(const unsigned char num, bool with_protectio
 {
 	try
 	{
-		if((num != 1) && (num != 2) && (num != 7))
+		if((num != 1) && (num != 2) && (num != 3))
 			throw QString("Неправильный номер контактора %1 вместо: 1 - неком. БС, 2 - ком. БС, 3 - Обе БС").arg(num);
 		
 		QByteArray ba, answer;
@@ -184,7 +184,7 @@ bool NewIBEPController::contactorOFF(const unsigned char num, bool with_protecti
 {
 	try
 	{
-		if((num != 1) && (num != 2) && (num != 7))
+		if((num != 1) && (num != 2) && (num != 3))
 			throw QString("Неправильный номер контактора %1 вместо: 1 - ком. БС, 2 - неком. БС, 3 - Обе БС").arg(num);
 		
 		QByteArray ba, answer;
