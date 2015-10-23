@@ -617,6 +617,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								iteratorVec = checkMas(vec, iteratorVec, lst, lst->SymbolTable,  errorList, err, CountRow, name, oper->params.value(i));
 								if (err)
 									break;
+								iteratorVec = iteratorVec + 2;
+								continue;
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 							{
