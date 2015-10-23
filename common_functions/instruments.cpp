@@ -734,7 +734,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 											iteratorVec = iteratorVec + 2;
 											continue;
 										}
-										if ( lst->SymbolTable[ind].type == "массив" )	//массив на граничные значения не проверяем
+										if ( lst->SymbolTable[ind].type == "массив" && oper->params.value(i)->param_type == "массив" )	//массив на граничные значения не проверяем
 										{
 											checkMas(lst->SymbolTable[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
 											if (err)
