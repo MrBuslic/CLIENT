@@ -7,6 +7,7 @@
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
 #include "../tmp/modcompar.h"
+#include "localSymbolTable.h"
 
 namespace instruments{
 	/**
@@ -15,22 +16,23 @@ namespace instruments{
 	*	UNUSED - необъявленные переменные 
 	*/
 	enum CheckOptions {UNDEF = 1, UNUSED = 2};
+
+// 	struct Var	//структура переменных
+// 	{
+// 		Var(QString _name= "", QString _type = "", std::vector<std::wstring> _value = std::vector<std::wstring>())
+// 			: name(_name), type(_type), value(_value)
+// 		{
+// 		}
+// 		QString name;
+// 		QString type;
+// 		std::vector<std::wstring> value;
+// 	};
 	/**
 	*	Структура идентификаторов 
 	*	name - имя идентификатора
 	*	type - тип идентификатора
 	*	value - значене(я) идентификатора
 	*/
-	struct Var	//структура переменных
-	{
-		Var(QString _name= "", QString _type = "", std::vector<std::wstring> _value = std::vector<std::wstring>())
-			: name(_name), type(_type), value(_value)
-		{
-		}
-		QString name;
-		QString type;
-		std::vector<std::wstring> value;
-	};
 	static QList<Var> globalVars;	// Лист глобальных переменных
 	/**
 	*	\brief Очистка списка глобальных переменных
@@ -74,7 +76,7 @@ namespace instruments{
 	*	\brief Проверка параметров массива
 	*	\param vec - вектор с массивом
 	*	\param iteratorVec - указатель на массив
-	*	\param symbolTable - указатель на таблицу символов
+	*	\param SymbolTable - указатель на таблицу символов
 	*	\param errorList - ошибки
 	*	\param err - флаг наличия ошибки
 	*	\param CountRow - номер строки
@@ -82,12 +84,12 @@ namespace instruments{
 	*	\param etalon - эталон аргументов
 	*	\return количество литералов. Нужно для смещения в векторе
 	*/
-	int checkMas(std::vector<std::wstring> vec, int iteratorVec, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
+	int checkMas(std::vector<std::wstring> vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
 	/**
 	*	\brief Проверка элемента(массива) в массиве-массивов. Так же подходит для проверки параметров обчного массива.
 	*	\param vec - вектора с оператором
 	*	\param iteratorVec - указатель вектора с оператором
-	*	\param symbolTable - указатель на таблицу символов
+	*	\param SymbolTable - указатель на таблицу символов
 	*	\param ParamNum - номер неверного параметра
 	*	\param errorList - ошибки
 	*	\param CountRow - номер строки
@@ -95,10 +97,10 @@ namespace instruments{
 	*	\param etalon - эталон аргументов
 	*	\return смещённый указатель вектора с оператором
 	*/
-	int checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon);
+	int checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon);
 	/**
 	*	\brief Поиск идентификатора в таблице символов
-	*	\param symbolTable - указатель на таблицу символов
+	*	\param SymbolTable - указатель на таблицу символов
 	*	\return номер записи в таблице символов
 	*/
 	int findVarInTable(std::vector<Var>& SymbolTable, QString name);
@@ -111,6 +113,17 @@ namespace instruments{
 	*/
 	bool limitsValue(QString ParamType, QString ParamVal, com_param* etalon);
 		/**
+	*	\brief Обрезание "this." у идентификатора
+	*	\param str - идентификатор
+	*	\return Результат проверки
+	*/
+	QString noThis(QString str);
+	/**
+	*	\brief Заполнение листа идентификаторами из заголовка функции
+	*	\param vec - строка кода из редактора
+	*/
+	QStringList AddLocalVatsToList(std::vector<std::wstring>& vec);
+	/**
 	*	\brief заполнение структуры идентификатора(кроме поля name)
 	*	\param var - идентификатор
 	*	\param vec - строка кода с переменной из редактора 
@@ -274,23 +287,23 @@ namespace instruments{
 	
 }
 
-class localSymbolTable
-{
-public:
-	localSymbolTable* Next;
-	localSymbolTable* Prev;
-	std::vector<instruments::Var> SymbolTable;
-
-
-	localSymbolTable(localSymbolTable *lst)
-	{
-		Next = NULL;
-		Prev = lst;
-	}
-
-	~localSymbolTable()
-	{
-		Prev->Next = NULL;
-	}
-};
+// class localSymbolTable
+// {
+// public:
+// 	localSymbolTable* Next;
+// 	localSymbolTable* Prev;
+// 	std::vector<instruments::Var> SymbolTable;
+// 
+// 	localSymbolTable(localSymbolTable *lst)
+// 	{
+// 		Next = NULL;
+// 		Prev = lst;
+// 	}
+// 
+// 	~localSymbolTable()
+// 	{
+// 		if( Prev )
+// 			Prev->Next = NULL;
+// 	}
+// };
 #endif

@@ -50,7 +50,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			
 			commands %= (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
 						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
-						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( ( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
+						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
 							  
 			params	= (																										
 								( 
@@ -103,7 +103,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			paramEq		= ( qi::standard_wide::char_('=') );
 			oblOp			= ( qi::lit('{') );
 			oblEnd		= ( qi::standard_wide::char_('}') );
-
+			
 			commands.name	("Commands");
 			params.name		("Params");
 			paramStr.name	("Str");

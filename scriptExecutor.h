@@ -39,6 +39,7 @@ public:
 			start_dt = ITCObject::Instance().getServerTime();
 
 			QMap<QString, QStringList> errors_map;
+			instruments::globalVars.clear();
 			instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map);
 			if(errors_map.count()!= 0)
 			{
