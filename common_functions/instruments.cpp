@@ -214,7 +214,6 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 		bool r = phrase_parse(wbegin, wend, spar_gram, boost::spirit::ascii::space, vec);
 		if ( r && wbegin == wend )
 		{
-			//ListLocalVars = AddLocalVatsToList(vec);
 			tmp1 = lst;
 			if (  QString::fromStdWString(vec[0]) == "oblOp" )
 			{
@@ -1063,25 +1062,6 @@ int instruments::findVarInTable(std::vector<Var>& SymbolTable, QString name)
 	}
 	ind = std::distance(SymbolTable.begin(), ItSymbolTable);
 	return ind;
-}
-
-QStringList instruments::AddLocalVatsToList(std::vector<std::wstring>& vec)
-{
-	int iteratorVec;
-	QStringList qlst;
-	if (vec.size() > 5)
-	{
-		if ( QString::fromStdWString(vec[5]) == "function" )
-		{
-			iteratorVec = 7;
-			while ( iteratorVec <= vec.size() )
-			{
-				qlst << QString::fromStdWString(vec[iteratorVec]);
-				iteratorVec = iteratorVec + 2;
-			}
-		}
-	}
-	return qlst;
 }
 
 void instruments::clearGlobal()

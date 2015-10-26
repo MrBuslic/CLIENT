@@ -119,11 +119,6 @@ namespace instruments{
 	*/
 	QString noThis(QString str);
 	/**
-	*	\brief Заполнение листа идентификаторами из заголовка функции
-	*	\param vec - строка кода из редактора
-	*/
-	QStringList AddLocalVatsToList(std::vector<std::wstring>& vec);
-	/**
 	*	\brief заполнение структуры идентификатора(кроме поля name)
 	*	\param var - идентификатор
 	*	\param vec - строка кода с переменной из редактора 
