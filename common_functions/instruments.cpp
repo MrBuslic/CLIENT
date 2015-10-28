@@ -326,29 +326,12 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								lst->SymbolTable.push_back( var );
 								continue;
 							}
-							
-// 							ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec+1]));
-// 							if ( ind == -1 )
-// 							{
-// 								err = true;
-// 								errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(QString::fromStdWString(vec[iteratorVec+1])));
-// 								continue;
-// 							}
-// 							var.type = lst->SymbolTable[ind].type;
 						}
 						else
 							var.type = QString::fromStdWString(vec[iteratorVec]);
 					}
 					if (  iteratorVec + 2 >= vec.size() )	//если значения закончились
 					{
-// 						if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
-// 						{
-// 							var.value = lst->SymbolTable[ind].value;
-// 							lst->SymbolTable[ind] = lst->SymbolTable.back();			// удалить старую запись 
-// 							lst->SymbolTable.resize(lst->SymbolTable.size() - 1);	//
-// 						}
-// 						else
-// 						{
 						if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 						{
 							var.type.push_back("запись");
@@ -459,9 +442,6 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 						var.value.clear();
 						globalVars.append(var);
 						indlst = globalVars.size() - 1;
-						//err = true;
-						//errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(QString::fromStdWString(vec[iteratorVec+1])));
-						//continue;
 					}
 					else 
 					{
@@ -470,10 +450,6 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 					iteratorVec = iteratorVec + 4;	//
 					if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )	// Если справа идентификатор
 					{
-						// var.type =
-						// собрать var.value
-						// удалить старую запись и создать новую. Имя останется такое же, тип и значение могут измениться
-						//errorList.append(QString("%1 СТРОКА : нет проверки присвоение одной переменной другой").arg(CountRow).arg(var.name));
 						QString name2 = noThis( QString::fromStdWString(vec[iteratorVec+1]) );
 						tmp = tmp1;		// последняя таблица
 						bool localR = false;
@@ -621,16 +597,6 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 							{
-// 								var.name = QString::fromStdWString(vec[iteratorVec + 1]);
-// 								ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == var.name);	// Поиск в таблице символов такой же переменной
-// 								if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
-// 								{
-// 									// то проверить глобальную таблицу
-// 									err = true;
-// 									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
-// 									break;
-// 								}
-// 								int ind = std::distance(SymbolTable.begin(), ItSymbolTable);		// Номер найденной переменной в таблице символов
 								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
 								if (ind == -1)	// Если идентификатора нет в таблице символов
 								{
