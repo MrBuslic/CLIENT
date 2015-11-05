@@ -136,7 +136,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		{
 			QTextCodec* codec = QTextCodec::codecForName("CP1251");
 			MessageBoxA(0, codec->fromUnicode("Проверка синтаксиса невозможна. "\
-					"Отсутствует файл проверки"), codec->fromUnicode("Ошибка"), 
+					"Отсутствует файл проверки. Убедитесь в наличии папки JSLint в папке с клиентом"), codec->fromUnicode("Ошибка"), 
 					MB_SERVICE_NOTIFICATION);
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
