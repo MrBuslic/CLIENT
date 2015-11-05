@@ -584,7 +584,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							if (  iteratorVec >= vec.size() )
 							{
 								err = true;
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( QString::fromStdWString(vec[iteratorVec]) ).arg(oper->params.value(i)->param_type));
 								break;
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )
@@ -608,7 +608,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								if ( lst->SymbolTable[ind].type != "массив" )
 								{
 									err = true;
-									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( QString::fromStdWString(vec[iteratorVec]) ).arg(oper->params.value(i)->param_type));
 									break;
 								}
 								checkMas(lst->SymbolTable[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
@@ -618,7 +618,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							if ( QString::fromStdWString(vec[iteratorVec]) != "массив" && QString::fromStdWString(vec[iteratorVec]) != "запись" )
 							{
 								err = true;
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР %4").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( QString::fromStdWString(vec[iteratorVec]) ).arg(oper->params.value(i)->param_type));
 								break;
 							}
 
@@ -684,7 +684,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 											{
 												if (!limitsValue(globalVars[ind].type,  QString::fromStdWString(globalVars[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
 												{
-													errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+													errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4: ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(globalVars[ind].type).arg(oper->params.value(i)->param_type));
 													lst = tmp1;		// восстановили последнюю таблицу
 													break;
 												}
@@ -692,7 +692,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 												iteratorVec = iteratorVec + 2;
 												continue;
 											}
-											errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+											errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4: ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(globalVars[ind].type).arg(oper->params.value(i)->param_type));
 											lst = tmp1;		// восстановили последнюю таблицу
 											break;
 										}
@@ -727,7 +727,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 										{
 											if (!limitsValue(lst->SymbolTable[ind].type,  QString::fromStdWString(lst->SymbolTable[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
 											{
-												errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+												errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(lst->SymbolTable[ind].type).arg(oper->params.value(i)->param_type));
 												lst = tmp1;		// восстановили последнюю таблицу
 												break;
 											}
@@ -735,7 +735,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 											iteratorVec = iteratorVec + 2;
 											continue;
 										}
-										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(lst->SymbolTable[ind].type).arg(oper->params.value(i)->param_type));
 										lst = tmp1;		// восстановили последнюю таблицу
 										break;
 									}
@@ -755,7 +755,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									}
 									else
 									{
-										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
 										break;
 									}
 							}
@@ -773,7 +773,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									iteratorVec = iteratorVec + 2;
 									continue;
 								}
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
+								errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
 								lst = tmp1;
 								iteratorVec = iteratorVec + 2;
 								break;
@@ -930,13 +930,13 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 									{
 										if (!limitsValue(globalVars[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
 										{
-											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(j+1));
 											return -1;
 										}
 									}
 									else
 									{
-										errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+										errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(globalVars[ind].type).arg(j+1).arg(etalon->matrix_params.value(j)->param_type));
 										return -1;
 									}
 								}
@@ -946,7 +946,7 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 							// Если совпадают, проверяем
 							if (!limitsValue(globalVars[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
 							{
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(j+1));
 								return -1;
 							}
 							iteratorVec = iteratorVec + 2;
@@ -961,13 +961,13 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 								{
 									if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
 									{
-										errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+										errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(j+1));
 										return -1;
 									}
 								}
 								else
 								{
-									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(lst->SymbolTable[ind].type).arg(j+1).arg(etalon->matrix_params.value(j)->param_type));
 									return -1;
 								}
 							}
@@ -977,7 +977,7 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 						// Если совпадают, проверяем
 						if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
 						{
-							errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+							errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(j+1));
 							return -1;
 						}
 						iteratorVec = iteratorVec + 2;
@@ -1000,14 +1000,14 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 					iteratorVec = iteratorVec + 2;
 					continue;
 				}
-				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕДОПУСТИМЫЙ %4-Й ПАРАМЕТР В МАССИВЕ. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(etalon->matrix_params.value(j)->param_type));
+				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec]) ).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(etalon->matrix_params.value(j)->param_type));
 				return -1;
 				
 			}//if параметры не совпадают
 
 			if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), etalon->matrix_params.value(j)))	//проверка на граничные значения
 			{
-				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ЭЛЕМЕНТ МАССИВА").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
 				return -1;
 			}
 			iteratorVec = iteratorVec + 2;	//	На следующий токен
