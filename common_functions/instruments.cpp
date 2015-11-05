@@ -156,8 +156,9 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QScriptValue val = engine.evaluate(program).toString();
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
-		/*if (errors.first() != "Error:")	//Если синтаксических ошибок нет, то можно проверять семантику операторов
-			checkSemantic(fileName, errors);*/
+
+		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+			checkSemantic(fileName, errors);
 
 		errors.removeFirst();
 		v_file.close();
@@ -818,7 +819,7 @@ int instruments::simpleMsgWithButtons(const QString& title, const QString& text,
 
 bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir, 
 					QStringList& files, QMap<QString, QStringList>& errors_map, QScriptEngine* eng, 
-					int flags)
+					int flags, const ClientOptions* op)
 {
 	bool ret_val = true, is_main_file = files.isEmpty();
 	try
@@ -857,7 +858,7 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 				if(!files.contains(fileName))
 				{
 					files.push_back(fileName);
-					ret_val &= fullFileCheck(fileName, fileName.left(fileName.lastIndexOf('/')), files, errors_map, eng, flags);
+					ret_val &= fullFileCheck(fileName, fileName.left(fileName.lastIndexOf('/')), files, errors_map, eng, flags, op);
 				}
 			}
 			else
@@ -869,7 +870,8 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 			}
 			pos += rx.matchedLength();
 		}
-
+		flags |= op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool() 
+											? instruments::SEMANTIC : 0;
 		QStringList err_list = instruments::checkFile(fname, flags);
 		if(err_list.count()!= 0)
 		{

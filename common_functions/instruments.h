@@ -7,6 +7,7 @@
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
 #include "../tmp/modcompar.h"
+#include "../client_options.h"
 
 namespace instruments{
 	/**
@@ -14,7 +15,7 @@ namespace instruments{
 	*	UNDEF - неиспользуемые переменные
 	*	UNUSED - необъявленные переменные 
 	*/
-	enum CheckOptions {UNDEF = 1, UNUSED = 2};
+	enum CheckOptions {UNDEF = 1, UNUSED = 2, SEMANTIC = 4};
 	/**
 	*	\brief Преобразование данных в строку
 	*	\param val - данные
@@ -211,7 +212,8 @@ namespace instruments{
 					файлы не только будут проверяться, но еще и исполняться
 	*/
 	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
-						QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0);
+		QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0, 
+		const ClientOptions* op = 0);
 	
 }
 

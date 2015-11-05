@@ -237,6 +237,13 @@ void AutoExecThread::restartLC()
 	ITCObject::Instance().userReady();
 }
 
+
+void Evaluator::updateCommands()
+{
+	com_list = XMLReader::Instance().getCommands();
+	connectVarsToEngine(dial_engine);
+}
+
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : QObject(parent),
 	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
 	from_alternative(false), stopped(false)
@@ -970,7 +977,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			document_path = curPath;
 
 		QMap<QString, QStringList> errors_map;
-		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine);
+		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0, op);
 
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
@@ -2434,7 +2441,7 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
-	QString name = "ПОКЛ_КОММУТ_БС";
+	QString name = "ПОДКЛ_КОММУТ_БС";
 	//Включение с защитой, по умолчанию включено
 	bool with_protection = true;
 	if(ctx && (ctx->argumentCount() > 0))

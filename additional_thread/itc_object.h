@@ -643,6 +643,7 @@ public slots:
 		return ret_list;
 	}
 signals:	
+	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);
 	void needProcessList(QStringList* p_list);
 	void testDevicesFinished();

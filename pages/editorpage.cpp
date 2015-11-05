@@ -76,7 +76,8 @@ void EditorPage::check()
 		ui.maybeSave();
 		QString fileName = ui.getCurrentFileName();
 		QMap<QString, QStringList> errors_map;
-		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), QStringList(), errors_map, 0, ui.getCheckerFlags());
+		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
+							QStringList(), errors_map, 0, ui.getCheckerFlags(), op);
 		QStringList all_errors;
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
@@ -137,7 +138,8 @@ void EditorPage::errorListItemClick(const QModelIndex &index)
 				check();
 			}
 		}
-		ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
+		if(tmp_list.count() >= 3)
+			ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
 	}
 	CATCH_EXCEPTION("EditorPage::errorListItemClick()");
 }

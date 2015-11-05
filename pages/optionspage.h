@@ -5,51 +5,14 @@
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
 
-
-class SRV_KIT : public QObject
-{
-	Q_OBJECT
-public :
-	SRV_KIT(QString name, int _num) : num(_num)
-	{
-		rb = new QRadioButton(name);
-		connect(rb, SIGNAL(clicked()), this, SLOT(makeBtnClickSignal()));
-	}
-	QRadioButton* getRB()
-	{
-		return rb;
-	}
-	QList<QCheckBox*> getCBList()
-	{
-		return cb_list;
-	}
-	void setCheckBoxes(QList<QCheckBox*> list)
-	{
-		cb_list = list;
-	}
-private:
-	int num;
-	QList<QCheckBox*> cb_list;
-	QRadioButton* rb;
-signals:
-	void kit_selected(int _num);
-public slots:
-	void makeBtnClickSignal()
-	{
-		emit kit_selected(num);
-	}
-};
-
 class MySrvChooseDialog : public QDialog
 {
 	Q_OBJECT
 public:
 	MySrvChooseDialog(ClientOptions* options, QWidget* parent = 0);
 	void saveChoosenServers();
-	void startKit(QString kit);
+	void showServers();
 private:
-	QList<SRV_KIT*> kit_list;
-	SRV_KIT* cur_kit;
 	ClientOptions* op;
 	QList<QCheckBox*> chb_list;
 	QGroupBox* srvGroupsBox;
@@ -57,9 +20,7 @@ private:
 	QCheckBox* show_dial_cb;
 	QPushButton* accept_btn;
 	QPushButton* reject_btn;
-	void makeSrvGroupsBox();
 	void makeSrvCheckButtons();
-	void addKit(QString name, QList<QCheckBox*> list);
 	QCheckBox* addSrvCB(QString name, QString data, bool is_main = true);
 public slots:
 	void changeGroup(int num);
@@ -254,7 +215,7 @@ public slots:
 	///Загрузка всех параметров из файла
 	void updateAllOptions();
 	void openLogFile();
-	void showCurrentKit();
+	void showServersCB();
 };
 
 

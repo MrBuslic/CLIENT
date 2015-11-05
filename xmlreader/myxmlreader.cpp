@@ -120,6 +120,8 @@ void MyXMLReader::readXML()
 {
 	try
 	{
+		modules.clear();
+		com_list.clear();
 		//Trace T("MyXMLReader::readXML");
 		Q_ASSERT(xml.isStartElement());
 		while (!xml.atEnd())

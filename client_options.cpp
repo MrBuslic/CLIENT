@@ -16,7 +16,6 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(DIRECTIVES, "путь к директори");
 	names_map.insert(MAIN_SERVERS, "список основных серверов");
 	names_map.insert(ADDITIONAL_SERVERS, "список вспомогательных серверов");
-	names_map.insert(CURRENT_KIT, "текущий набор серверов");
 	names_map.insert(ANOTHER_KIT_SERVS, "собственный набор серверов");
 	names_map.insert(SHOW_KITS, "флаг показа окна выбора серверов");
 	names_map.insert(IBEP_TYPE, "тип ИБЭП(новый/старый)");
@@ -44,6 +43,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(LN_SHOW_PJ_ROWS_MAX, "максимальное количество отображаемых в журнале и протоколе сообщений");
 	names_map.insert(LN_EDITOR_FONT, "шрифт редактора");
 	names_map.insert(LN_MKO_MSG_SHOW, "флаг отображения сообщений МКО в журнале");
+	names_map.insert(LN_SEMANTIC_ANALYZER, "флаг проверки синтаксиса операторов");
 	
 	names_map.insert(SYS_START_IMAGE_DEL, "время задержки(в мсек) обновления стартовой картинки(с землей)");
 	names_map.insert(SYS_IOK_DEL, "интервал опроса(в мсек) подтверждения окончания исполнения ИОКа в тестовом(консольном) режиме");
@@ -136,7 +136,6 @@ void ClientOptions::updateConfig()
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 		make(MAIN_SERVERS, "1,2");
 		make(ADDITIONAL_SERVERS, "MON,MBK07");
-		make(CURRENT_KIT, "МЦА");
 		make(ANOTHER_KIT_SERVS, "0,1,2,3,4");
 		make(SHOW_KITS, true);
 		make(IBEP_TYPE, 1);
@@ -159,6 +158,7 @@ void ClientOptions::updateConfig()
 		make(LN_SHOW_PJ_ROWS_MAX, 100);
 		make(LN_EDITOR_FONT, "Arial");
 		make(LN_MKO_MSG_SHOW, true);
+		make(LN_SEMANTIC_ANALYZER, true);
 		
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);

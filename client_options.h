@@ -27,7 +27,7 @@ public:
 	*/
 	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, 
 						SECOND_SERVER_IP, THIRD_SERVER_IP, MONITOR_IP, DIRECTIVES, 
-						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, 
+						MAIN_SERVERS, ADDITIONAL_SERVERS, ANOTHER_KIT_SERVS, 
 						SHOW_KITS, KPA_MCH_SERVER_IP, IBEP_TYPE, UI_IP, UI_PORT, IBEP_IP, 
 						IBEP_PORT, FRAMES_PATH};
 	/**
@@ -55,7 +55,7 @@ public:
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG,\
 							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX, LN_EDITOR_FONT, \
-							LN_OK_SHOW, LN_LOG_DB, LN_MKO_MSG_SHOW};
+							LN_OK_SHOW, LN_LOG_DB, LN_MKO_MSG_SHOW, LN_SEMANTIC_ANALYZER};
 	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)

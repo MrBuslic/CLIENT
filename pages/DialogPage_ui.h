@@ -235,6 +235,11 @@ public:
 	*/
 	QList<int> getCheckedRows();
 	QWidget* getSearchWindow();
+	/**
+	*	\brief Функция загрузки модулей из XML файла
+	*/
+	void load_logs_dialog();
+	void clearModulesData();
 private:
 	///Настройки программы
 	const ClientOptions* op;
@@ -268,10 +273,6 @@ private:
 	QWidget* host_widget;
 	///Меню поиска директив
 	SearchBox* searchEdit;
-	/**
-	*	\brief Функция загрузки модулей из XML файла
-	*/
-	void load_logs_dialog();
 	/**
 	*	\brief Функция создания заголовка таблицы отображения параметров команды
 	*/

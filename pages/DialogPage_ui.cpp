@@ -8,9 +8,8 @@
 
 DialogPage_ui::~DialogPage_ui()
 {
-	for(int i = 0, end = modules.count(); i < end; ++i)
-		delete modules[i];
-
+	clearModulesData();
+	
 	delete modules_list_model;
     delete modules_tree_model;
 	delete param_model;
@@ -47,7 +46,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	modules_list->setToolTip("Список вложенных групп директив и директив текущей группы.");
 
 	searchEdit = new SearchBox();
-	auto tmp_list = XMLReader::Instance().getCommands();
+	//auto tmp_list = XMLReader::Instance().getCommands();
 
 	searchEdit->setToolTip("Панель поиска директив.");
 
@@ -73,7 +72,7 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	
 	param_model = new QStandardItemModel;
     param_table = new QTableView(host_widget);
-	 param_table->setModel(param_model);
+	param_table->setModel(param_model);
  	param_table->setFont(instruments::mainFont());
 	param_table->setMinimumHeight(150);
 	param_table->setToolTip("Таблица задания параметров выбранной из спиcка директивы.");
@@ -117,8 +116,6 @@ void DialogPage_ui::setUpDialog(const ClientOptions* options)
 	multidelegate = new MultiDelegate(host_widget->parentWidget()->parentWidget());
 	chosen_table->setItemDelegateForColumn(1, new TimeEditDelegate(host_widget));
 	load_logs_dialog();
-	
-	searchEdit->setListData(show_commands_list);
 
 	QObject::connect(searchEdit,   SIGNAL(finishSearch(QString)), host_widget, SLOT(finishSearh(QString)));
 	QObject::connect(chosen_table, SIGNAL(shiftRows(int,int)),    host_widget, SLOT(shiftCommands(int,int)));
@@ -162,13 +159,14 @@ void DialogPage_ui::load_logs_dialog()
 {
 	try
 	{
-		
 		//Trace T("DialogPage_ui::load_logs_dialog");
 		modules = XMLReader::Instance().getModules();
 
 		show_commands_list.clear();
 		foreach(Module* module, modules)
 			build_tree(module, modules_tree_model->invisibleRootItem());
+
+		searchEdit->setListData(show_commands_list);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::load_logs_dialog()");
 }
@@ -780,4 +778,19 @@ void DialogPage_ui::setFocusToParamTable()
 QWidget* DialogPage_ui::getSearchWindow()
 {
 	return static_cast<QWidget*>(searchEdit);
+}
+
+
+void DialogPage_ui::clearModulesData()
+{
+	try
+	{
+		param_model->clear();
+		modules_tree_model->clear();
+		modules_list_model->clear();
+
+		for(int i = 0, end = modules.count(); i < end; ++i)
+			delete modules[i];
+	}
+	CATCH_EXCEPTION("DialogPage_ui::clearModulesData()");
 }
