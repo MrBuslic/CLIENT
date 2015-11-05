@@ -215,8 +215,16 @@ void ConfigDialog::emergency_btn_pressed()
 void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
 	//Trace T("ConfigDialog::closeEvent");
+	bool close_flag = instruments::showSimpleMsg("Закрытие приложения", "Вы уверены что хотите закрыть программу \"Клиент\"");
+	
+	if(!close_flag)
+		return ev->ignore();
+
+	LOGSMODEL::Instance().addProtocol("Закрытие приложения оператором");
+
 	bool flag;
 	emit closeEditorFiles(flag);
+	
 	(flag) ? ev->accept() : ev->ignore();
 }
 
