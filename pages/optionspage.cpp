@@ -431,10 +431,10 @@ public:
 
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
 			frame_path_dial->setPath(op->get(ClientOptions::FRAMES_PATH).toString());
-			u_korr_sb.setValue(op->get(ClientOptions::DV_STATUS).toDouble());
-			i_delta_sb.setValue(op->get(ClientOptions::DIRECTIVES).toDouble());
-			u_min_sb.setValue(op->get(ClientOptions::PROCESSES).toDouble());
-			u_max_sb.setValue(op->get(ClientOptions::FRAMES_PATH).toDouble());
+			u_korr_sb.setValue(op->get(ClientOptions::IBEP_U_KORR).toDouble());
+			i_delta_sb.setValue(op->get(ClientOptions::IBEP_I_DELTA).toDouble());
+			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
+			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}

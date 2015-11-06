@@ -214,18 +214,30 @@ void ConfigDialog::emergency_btn_pressed()
 
 void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
-	//Trace T("ConfigDialog::closeEvent");
-	bool close_flag = instruments::showSimpleMsg("Закрытие приложения", "Вы уверены что хотите закрыть программу \"Клиент\"");
-	
-	if(!close_flag)
-		return ev->ignore();
+	try
+	{
+		//Trace T("ConfigDialog::closeEvent");
+		bool close_flag = true;
 
-	LOGSMODEL::Instance().addProtocol("Закрытие приложения оператором");
+		if(block_testing)
+		{
+			QString cur_exe =  (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM) 
+								? "процесса" : "оператора";
+			close_flag = instruments::showSimpleMsg("Закрытие приложения", QString("Вы уверены "\
+							"что хотите прервать выполнение %1 \nи закрыть программу?")
+							.arg(cur_exe));
+		}
+		if(!close_flag)
+			return ev->ignore();
 
-	bool flag;
-	emit closeEditorFiles(flag);
-	
-	(flag) ? ev->accept() : ev->ignore();
+		LOGSMODEL::Instance().addProtocol("Закрытие приложения оператором");
+
+		bool flag;
+		emit closeEditorFiles(flag);
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
+		(flag) ? ev->accept() : ev->ignore();
+	}
+	CATCH_EXCEPTION("ConfigDialog::closeEvent()");
 }
 
 void ConfigDialog::showToastMsg(QString device, QString state)

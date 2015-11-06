@@ -158,7 +158,7 @@ void ClientOptions::updateConfig()
 		make(LN_SHOW_PJ_ROWS_MAX, 100);
 		make(LN_EDITOR_FONT, "Arial");
 		make(LN_MKO_MSG_SHOW, true);
-		make(LN_SEMANTIC_ANALYZER, true);
+		make(LN_SEMANTIC_ANALYZER, false);
 		
 		make(SYS_START_IMAGE_DEL, 50);
 		make(SYS_IOK_DEL, 50);
