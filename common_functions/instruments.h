@@ -86,6 +86,18 @@ namespace instruments{
 	*/
 	int checkMas(std::vector<std::wstring> vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
 	/**
+	*	\brief Проверка параметров массива в глобальном идентификаторе
+	*	\param vec - вектор с массивом
+	*	\param iteratorVec - указатель на массив
+	*	\param errorList - ошибки
+	*	\param err - флаг наличия ошибки
+	*	\param CountRow - номер строки
+	*	\param name - имя оператора
+	*	\param etalon - эталон аргументов
+	*	\return количество литералов. Нужно для смещения в векторе
+	*/
+	int checkGlobalMas(int ind, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
+	/**
 	*	\brief Проверка элемента(массива) в массиве-массивов. Так же подходит для проверки параметров обчного массива.
 	*	\param vec - вектора с оператором
 	*	\param iteratorVec - указатель вектора с оператором

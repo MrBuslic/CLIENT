@@ -183,18 +183,6 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 	int CountRow = 0;
 	std::vector<Var> SymbolTable;
 	int ind;	
-// 	struct Var2	//структура переменных
-// 	{
-// 	public:
-// 		Var2(QString _name= "", QString _type = "", std::vector<std::string> _value = std::vector<std::string>())
-// 			: name(_name), type(_type), value(_value)
-// 		{
-// 		}
-// 		QString name;
-// 		QString type;
-// 		std::vector<std::string> value;
-// 	};
-
 	localSymbolTable *lst, *tmp, *tmp1;
 	lst = new localSymbolTable(NULL);
 	QStringList ListLocalVars;		//локальные переменные из заголовка функции
@@ -597,18 +585,71 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 							{
-								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
-								if (ind == -1)	// Если идентификатора нет в таблице символов
+// 								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
+// 								if (ind == -1)	// Если идентификатора нет в таблице символов
+// 								{
+// 									// то проверить глобальную таблицу
+// 									err = true;
+// 									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+// 									break;
+// 								}
+								bool global = false;
+								tmp = lst;
+								tmp1 = lst;	//запомнили последнюю таблицу
+								while( TRUE )
 								{
-									// то проверить глобальную таблицу
-									err = true;
-									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
-									break;
+									ind = findVarInTable(tmp->SymbolTable, noThis( QString::fromStdWString(vec[iteratorVec+1]) ) );
+									if ( ind != -1 )
+										break;
+									tmp = tmp->Prev;
+									if (!tmp)
+										break;
 								}
+								if ( ind != -1 )		// Если нашли в локальных
+								{
+									lst = tmp;	//сдвинули на нужную таблицу символов
+								}
+								else			// Ищем в глобальных
+								{
+									for ( int i = 0; i < globalVars.size(); i++)
+									{
+										if ( globalVars[i].name == noThis( QString::fromStdWString(vec[iteratorVec+1]) ) )
+										{
+											global = true;
+											ind = i;
+											break;
+										}
+									}
+								}
+								if ( ind == -1 )		//		Если не нашли идентификатор и в глобальных, то пропускаем, тип всё норм
+								{
+									lst = tmp1;		// восстановили последнюю таблицу
+								//	iteratorVec = iteratorVec + 2;
+									continue;
+								}
+								if (global)
+								{
+									if ( globalVars[ind].type == "" )		// Если пусто
+									{
+									//	iteratorVec = iteratorVec + 2;	// типа норм
+										lst = tmp1;
+										continue;
+									}
+									if ( globalVars[ind].type != "массив" )		// Если не совпадают
+									{
+										err = true;
+										errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( globalVars[ind].type ).arg(oper->params.value(i)->param_type));
+										break;
+									}
+									checkGlobalMas(ind, errorList, err, CountRow, name, oper->params.value(i));
+									if (err)
+										break;
+								}
+									
 								if ( lst->SymbolTable[ind].type != "массив" )
 								{
 									err = true;
-									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( QString::fromStdWString(vec[iteratorVec]) ).arg(oper->params.value(i)->param_type));
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( lst->SymbolTable[ind].type ).arg(oper->params.value(i)->param_type));
 									break;
 								}
 								checkMas(lst->SymbolTable[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
@@ -717,12 +758,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 												break;
 											}
 										}
-										if ( lst->SymbolTable[ind].type == "массив" && oper->params.value(i)->param_type == "запись_массив" )
-										{
-											lst = tmp1;
-											iteratorVec = iteratorVec + 2;
-											continue;
-										}
+
 										if ( lst->SymbolTable[ind].type == "целое" && oper->params.value(i)->param_type == "вещественное" )
 										{
 											if (!limitsValue(lst->SymbolTable[ind].type,  QString::fromStdWString(lst->SymbolTable[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
@@ -749,6 +785,16 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									lst = tmp1;		// восстановили последнюю таблицу
 									continue;
 								}		// if вещественное
+
+								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+								{
+									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать обовсех идентификаторах, так что ОК.
+									lst = tmp1;
+									iteratorVec = iteratorVec + 2;
+									continue;
+
+								}
+
 								if ( QString::fromStdWString(vec[iteratorVec]) == "целое" )
 									if (oper->params.value(i)->param_type == "вещественное" )
 									{
@@ -1014,6 +1060,15 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 		}//	for matrix_params	
 	}
 	return iteratorVec;
+}
+
+int instruments::checkGlobalMas(int ind, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon)
+{
+	localSymbolTable *lst = new localSymbolTable(NULL);
+	lst->SymbolTable[0].name = globalVars[ind].name;
+	lst->SymbolTable[0].type = globalVars[ind].type;
+	lst->SymbolTable[0].value = globalVars[ind].value;
+	return checkMas(globalVars[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, etalon);
 }
 
 int instruments::findVarInTable(std::vector<Var>& SymbolTable, QString name)
