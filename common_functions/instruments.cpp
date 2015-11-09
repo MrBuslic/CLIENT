@@ -572,7 +572,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							if (  iteratorVec >= vec.size() )
 							{
 								err = true;
-								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg( QString::fromStdWString(vec[iteratorVec]) ).arg(oper->params.value(i)->param_type));
+								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
 								break;
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )
@@ -580,7 +580,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								iteratorVec = checkMas(vec, iteratorVec, lst, lst->SymbolTable,  errorList, err, CountRow, name, oper->params.value(i));
 								if (err)
 									break;
-								iteratorVec = iteratorVec + 2;
+								//iteratorVec = iteratorVec + 2;
 								continue;
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
