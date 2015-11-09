@@ -670,6 +670,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								break;
 							if  ( iteratorVec >= vec.size() ) //если токены закончились раньше, чем параметры оператора
 							{
+								if (oper->params.value(i)->default_value != "")	// если параметры по умолчанию - всё ок, заканчиваем
+									break;
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
 								break;
 							}
