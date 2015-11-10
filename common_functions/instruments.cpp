@@ -711,6 +711,16 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									if ( ind == -1 )		//		Если не нашли идентификатор и в глобальных, то пропускаем, тип всё норм
 									{
 										lst = tmp1;		// восстановили последнюю таблицу
+										// Если пришла запись, вместо строки
+										if ( oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+										{
+											errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
+											break;;
+										}
+
+										if  ( iteratorVec + 6 < vec.size() )	// если обращение к элементу массива
+											if ( (QString::fromStdWString(vec[iteratorVec + 2]) == "массив_откр") && (QString::fromStdWString(vec[iteratorVec + 4]) == "целое") && (QString::fromStdWString(vec[iteratorVec + 6]) == "массив_закр") )
+												iteratorVec = iteratorVec + 6;
 										iteratorVec = iteratorVec + 2;
 										continue;
 									}
@@ -862,14 +872,14 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									continue;
 								}		// if вещественное
 
-								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
-								{
-									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать обовсех идентификаторах, так что ОК.
-									lst = tmp1;
-									iteratorVec = iteratorVec + 2;
-									continue;
-
-								}
+// 								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+// 								{
+// 									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать о всех идентификаторах, так что ОК.
+// 									lst = tmp1;
+// 									iteratorVec = iteratorVec + 2;
+// 									continue;
+// 
+// 								}
 
 								if ( QString::fromStdWString(vec[iteratorVec]) == "целое" )
 									if (oper->params.value(i)->param_type == "вещественное" )
