@@ -55,7 +55,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 			params	= (																										
 								( 
 								  paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
-								| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
+								| ( id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)] > -( MasOp		[push_back(qi::_val, L"эл_массив_откр")] [push_back(qi::_val, qi::_1)] > paramInt [push_back(qi::_val, L"целое")] [push_back(qi::_val, qi::_1)] >MasClos	[push_back(qi::_val, L"эл_массив_закр")]	[push_back(qi::_val, qi::_1)]))
 								| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
 								| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
 								| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
@@ -68,33 +68,13 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 										) % qi::lit(','))
 										> MasClos	[push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)]
 									) 
-								) 
-							> *( ( ',' >	(	
-												paramStr		[push_back(qi::_val, L"строка")]				[push_back(qi::_val, qi::_1)] 
-												| id				[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
-												| paramHex		[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-												| paramInt		[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-												| paramDoub		[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
-												|	( MasOp	[push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)] > -MasOp [push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)]
-													> *(( paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
-														| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
-														| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-														| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-														| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
-														) % qi::lit(','))
-													> MasClos	[push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)]
-													) 
-												)
-									
-									)
-								) 
+								) % qi::lit(',')
 							);
 
 			paramMas		= ( qi::lit('[') > paramHex > qi::lit(']') );
 			paramStr		= (  qi::lit('"') > *(qi::standard_wide::char_ - "\"") > qi::lit('"')  );
 			paramInt		= ( lexeme[ (+qi::standard_wide::digit >> !qi::double_) ] );
 			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
-				/*( lexeme[ +qi::standard_wide::digit > '.' > +qi::standard_wide::digit ] );*/
 			paramHex		= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
 			id				= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) | qi::standard_wide::char_( '.' ) ) ] ); 
 			MasOp			= qi::standard_wide::char_('[');
@@ -116,15 +96,21 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::
 
 			on_error<fail>
 			(
-			commands,
-         std::cout << val("Error! Expected ")
-			<< qi::_4
-			<< val(" here: \"")
-			<< construct<std::string>(qi::_3, qi::_2)
-			<< val("\"")
-			<< std::endl
+				commands,
+					std::cout << val("Error! Expected ")
+					<< qi::_4
+					<< val(" here: \"")
+					<< construct<std::string>(qi::_3, qi::_2)
+					<< val("\"")
+					<< std::endl
 			);
- BOOST_SPIRIT_DEBUG_NODE(commands);
+			BOOST_SPIRIT_DEBUG_NODE(commands);
+			BOOST_SPIRIT_DEBUG_NODE(params);
+			BOOST_SPIRIT_DEBUG_NODE(id);
+			BOOST_SPIRIT_DEBUG_NODE(MasOp);
+			BOOST_SPIRIT_DEBUG_NODE(paramInt);
+			BOOST_SPIRIT_DEBUG_NODE(MasClos);
+
 		}
 	
 /*
