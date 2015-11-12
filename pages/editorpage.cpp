@@ -72,10 +72,13 @@ void EditorPage::check()
 {
 	try
 	{
-		//Trace T("EditorPage::check");
 		ui.maybeSave();
 		QString fileName = ui.getCurrentFileName();
+
 		QMap<QString, QStringList> errors_map;
+		QWidget widg;
+
+		QCoreApplication::processEvents();
 		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
 							QStringList(), errors_map, 0, ui.getCheckerFlags(), op);
 		QStringList all_errors;

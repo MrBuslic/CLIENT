@@ -117,8 +117,8 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 {
 	try
 	{
-		//Trace T(QString("instruments::checkFile fileName %1 flags %2").arg(fileName).arg(flags).toStdString());
 		QScriptEngine engine;
+		engine.setProcessEventsInterval(10);
 		/*QScriptEngineDebugger deb;
 		deb.attachTo(&engine);
 		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
@@ -143,7 +143,6 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QTextStream v_in(&v_file);
 		v_in.setCodec("utf-8");
 		engine.evaluate(v_in.readAll(), v_file.fileName());
-
 		QString extra_options = "";
 		if(!(flags & UNDEF))
 			extra_options += "undef: true, ";
@@ -163,6 +162,10 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		errors.removeFirst();
 		v_file.close();
 		file.close();
+		
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage", 
+			Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
+		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
@@ -872,7 +875,14 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 		}
 		flags |= op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool() 
 											? instruments::SEMANTIC : 0;
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage", 
+			Qt::QueuedConnection, Q_ARG(QString, "Идет проверка файла \n" + fname));
+		
 		QStringList err_list = instruments::checkFile(fname, flags);
+		
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage", 
+														Qt::QueuedConnection);
+
 		if(err_list.count()!= 0)
 		{
 			LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1"\

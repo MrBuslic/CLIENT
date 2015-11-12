@@ -48,13 +48,17 @@ void MySrvChooseDialog::saveChoosenServers()
 	{
 		if(cb->isChecked())
 		{
-			((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += "," + cb->property("name").toString();
-			another_str += "," + QString::number(cb->property("ind").toInt() + 1);
+			((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += cb->property("name").toString() + ",";
+			another_str += QString::number(cb->property("ind").toInt() + 1) + ",";
 		}
 	}
-	main_srv_str.remove(0, 1);
-	add_srv_str.remove(0, 1);
-	another_str.remove(0, 1);
+
+	main_srv_str.chop(1);
+	add_srv_str.chop(1);
+	if(another_str.isEmpty())
+		another_str = "0";
+	else
+		another_str.chop(1);
 
 	op->set(ClientOptions::MAIN_SERVERS, main_srv_str);
 	op->set(ClientOptions::ADDITIONAL_SERVERS, add_srv_str);

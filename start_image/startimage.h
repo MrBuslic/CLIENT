@@ -3,7 +3,6 @@
 #include <QtGui>
 #include <QtCore>
 #include "../common_functions/instruments.h"
-#include "../additional_thread/itc_object.h"
 
 /**
  *!\class MyLoadImage
@@ -47,9 +46,19 @@ public slots:
 	 *	\brief Задание титульной строки
 	 *	\param newText - новый текст титульной строки
 	 */
-	void setLabelText(QString newText)
+	void setLabelText(const QString& newText)
 	{
 		lab->setText(newText);
+	}
+	void start()
+	{
+		movie->start();
+		show();
+	}
+	void stop()
+	{
+		movie->stop();
+		hide();
 	}
 };
 

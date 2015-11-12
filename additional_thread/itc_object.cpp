@@ -48,6 +48,9 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 {
 	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
+
+	image_start_timer.setSingleShot(true);
+	connect(&image_start_timer, SIGNAL(timeout()), &load_img, SLOT(start()), Qt::QueuedConnection);
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
@@ -524,3 +527,19 @@ QStringList DataStructure::getProcessList()
 	emit needProcessList(&p_list);
 	return p_list;
 }
+
+void DataStructure::showWaitingImage(QString text, int time_for_start)
+{
+	load_img.setLabelText(text);
+	if(!load_img.isVisible())
+		image_start_timer.start(time_for_start);
+	else
+		QCoreApplication::processEvents();
+}
+
+void DataStructure::hideWaitingImage()
+{
+	image_start_timer.stop();
+	load_img.stop();
+}
+

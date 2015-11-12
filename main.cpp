@@ -352,6 +352,7 @@ int main(int argc, char *argv[])
 		MKPASTATE::Instance().defaultData();
 
 		MyLoadImage img;
+		img.start();
 		//В локальном режиме исполнение запрещено
 		if(!vm.count("local") && !directives_err)
 		{
@@ -403,6 +404,7 @@ int main(int argc, char *argv[])
 					return 0;
 
 				img.setLabelText("Загрузка графического интерфейса");
+				img.start();
 				//img.show();
 
 				if(!MKPASTATE::Instance().isTested())
