@@ -718,8 +718,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 											break;;
 										}
 
-										if  ( iteratorVec + 6 < vec.size() )	// если обращение к элементу массива
-											if ( (QString::fromStdWString(vec[iteratorVec + 2]) == "массив_откр") && (QString::fromStdWString(vec[iteratorVec + 4]) == "целое") && (QString::fromStdWString(vec[iteratorVec + 6]) == "массив_закр") )
+										if  ( iteratorVec + 2 < vec.size() )	// если обращение к элементу массива
+											if ( (QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр") )
 												iteratorVec = iteratorVec + 6;
 										iteratorVec = iteratorVec + 2;
 										continue;
@@ -747,7 +747,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 												continue;
 											}
 											if  ( iteratorVec + 6 < vec.size() ) 
-												if ( (globalVars[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "массив_откр") && (QString::fromStdWString(vec[iteratorVec + 4]) == "целое") && (QString::fromStdWString(vec[iteratorVec + 6]) == "массив_закр") )
+												if ( (globalVars[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр") )
 												{
 													QString qstr = QString::fromStdWString(vec[iteratorVec + 5]); 
 													int num		= qstr.toInt();
@@ -821,7 +821,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 											continue;
 										}
 										if  ( iteratorVec + 6 < vec.size() ) 
-											if ( (lst->SymbolTable[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "массив_откр") && (QString::fromStdWString(vec[iteratorVec + 4]) == "целое") && (QString::fromStdWString(vec[iteratorVec + 6]) == "массив_закр") )
+											if ( (lst->SymbolTable[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр") )
 											{
 												QString qstr = QString::fromStdWString(vec[iteratorVec + 5]); 
 												int num		= qstr.toInt();
@@ -870,30 +870,17 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									iteratorVec = iteratorVec + 2;
 									lst = tmp1;		// восстановили последнюю таблицу
 									continue;
-								}		// if вещественное
+								}		// if запись
 
-// 								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
-// 								{
-// 									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать о всех идентификаторах, так что ОК.
-// 									lst = tmp1;
-// 									iteratorVec = iteratorVec + 2;
-// 									continue;
-// 
-// 								}
+								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+								{
+									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать обовсех идентификаторах, так что ОК.
+									lst = tmp1;
+									iteratorVec = iteratorVec + 2;
+									continue;
 
-								if ( QString::fromStdWString(vec[iteratorVec]) == "целое" )
-									if (oper->params.value(i)->param_type == "вещественное" )
-									{
-									}
-									else
-									{
-										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
-										break;
-									}
-							}
-							
-							if ( QString::fromStdWString(vec[iteratorVec]) !=  oper->params.value(i)->param_type )		// если не совпадают
-							{
+								}
+
 								if (QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->param_type == "вещественное" )
 								{
 									if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)))	//проверка на граничные значения
@@ -910,6 +897,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								iteratorVec = iteratorVec + 2;
 								break;
 							}
+
 
 							if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), oper->params.value(i)))	//проверка на граничные значения
 							{
