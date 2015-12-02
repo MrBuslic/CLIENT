@@ -120,6 +120,8 @@ void MyXMLReader::readXML()
 {
 	try
 	{
+		modules.clear();
+		com_list.clear();
 		//Trace T("MyXMLReader::readXML");
 		Q_ASSERT(xml.isStartElement());
 		while (!xml.atEnd())
@@ -229,7 +231,11 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 			if(xml.name() == "value" && xml.isStartElement())
 				param->fix_values.push_back(xml.readElementText());
 			if(xml.name() == "default" && xml.isStartElement())
+			{
 				param->default_value=xml.readElementText();
+				if(param->param_type == "вещественное")
+					param->default_value.replace(',', '.');
+			}
 			if(xml.name() == "limit" && xml.isStartElement())
 			{
 				param->left_include = !xml.attributes().hasAttribute("l_except");

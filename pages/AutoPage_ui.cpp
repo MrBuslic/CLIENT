@@ -170,15 +170,21 @@ void InDialog::checkValue()
 	try
 	{
 		//Trace T("InDialog::checkValue");
-		if(reg_limit == "0")
+		if((reg_limit == "0") || reg_limit.trimmed().isEmpty())
 			finish();
 
-		pal.setColor(QPalette::Active, QPalette::Text,Qt::red);
 		QScriptEngine eng;
 		QString text = value_field->text();
 
 		if(!text.contains(QRegExp("\\[|\\]")))
 			text = instruments::displayString(text);
+		if(text.isEmpty())
+		{
+			text = "\"\"";
+			value_field->setText(text);
+		}
+		
+		pal.setColor(QPalette::Active, QPalette::Text,Qt::red);
 
 		eng.evaluate(QString("var %1 = %2;\n").arg(name).arg(text));
 		eng.evaluate(reg_limit).toBool() ? finish() : value_field->setPalette(pal);

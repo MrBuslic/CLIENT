@@ -109,6 +109,38 @@ private :
 };
 
 
+bool checkDirectives(const QString fileName, ClientOptions* options)
+{
+
+	bool directives_err = false;
+	QString err_str = "";
+	if(!XMLReader::Instance().openFile(fileName, err_str))
+		directives_err = true;
+
+	if(directives_err)
+	{
+		QMessageBox::warning(0, "Отсутствует файл", QString("Отсутствует файл %1."
+					"\nЗапуск процессов не возможен. Выберите другой путь к файлу с директивами.")
+					.arg(fileName));
+
+		for(int i = 0; i < 3; ++i)
+		{
+			QString tmp_fname = QFileDialog::getOpenFileName(0, "Выберите путь к файлу с директивами", 
+								QFileInfo(fileName).absolutePath(), "*.xml");
+			if(!tmp_fname.isEmpty() && QFile::exists(tmp_fname))
+			{
+				if(!(directives_err = !XMLReader::Instance().openFile(tmp_fname, err_str)))
+				{
+					options->set(ClientOptions::DIRECTIVES, tmp_fname);
+					break;
+				}
+			}
+		}
+	}
+	return directives_err;
+}
+
+
 int main(int argc, char *argv[])
 {
 	KIKA_thr kika_thr;
@@ -273,7 +305,7 @@ int main(int argc, char *argv[])
 		if(options.get(ClientOptions::SHOW_KITS).toBool())
 		{
 			MySrvChooseDialog mscd(&options);
-			mscd.startKit(options.get(ClientOptions::CURRENT_KIT).toString());
+			mscd.showServers();
 			if(mscd.exec() == QDialog::Rejected)
 				return 0;
 			mscd.saveChoosenServers();
@@ -300,50 +332,9 @@ int main(int argc, char *argv[])
 			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
 		}
-		if(vm.count("run"))
-		{
-			/*LOGSMODEL::Instance().setConsoleMode(true);
-			
-			QString err_str = "";
-			if(!XMLReader::Instance().openFile(fileName, err_str))
-				LOGSMODEL::Instance().strToTestFile(err_str);
-			else
-			{
-				ITCObject::Instance().startThreads();
-				std::vector<std::string> files_vect = vm["run"].as<std::vector<std::string>>();
-				ITCObject::Instance().setConnectToServer();
-				int sys_mon_delay = options.get(ClientOptions::SYS_MON_DEL).toInt();
-				while(!ITCObject::Instance().isConnectedToServer())
-				{
-					QApplication::processEvents();
-					Sleep(sys_mon_delay);
-					if(ITCObject::Instance().getAutoExecThread().isFinished())
-					{
-						ITCObject::Instance().stopThreads();
-						return 0;
-					}
-				}
-				if(ITCObject::Instance().getServerConnectionResult() && ITCObject::Instance().hasDevices())
-				{
-					CommandExecutor comexecutor;
-					int sys_iok_delay = options.get(ClientOptions::SYS_IOK_DEL).toInt();
 
-					foreach(std::string f_name, files_vect)
-					{
-						QTextCodec* codec = QTextCodec::codecForName("CP1251");
-						comexecutor.start(codec->toUnicode(f_name.c_str()),LOGSMODEL::Instance().getTestPath());
-						while(!comexecutor.isFinishExec())//ждем пока исполнится ИОК
-						{
-							QApplication::processEvents();
-							Sleep(sys_iok_delay);
-						}
-					}
-				}
-				ITCObject::Instance().stopThreads();
-			}
-			return 0;*/
-		}
-	
+		if(vm.count("run"))
+			return -1;
 		
 		//coooooooooom
 		
@@ -354,15 +345,14 @@ int main(int argc, char *argv[])
 			QAxFactory::registerActiveObject(&appobject);
 		}
 
-		QString err_str = "";
-		bool directives_err = false;
-		if(!XMLReader::Instance().openFile(fileName, err_str))
-			directives_err = true;
+		bool directives_err = checkDirectives(fileName, &options);
+
 		//Установка отображения начального состояния устройств
 
 		MKPASTATE::Instance().defaultData();
 
 		MyLoadImage img;
+		img.start();
 		//В локальном режиме исполнение запрещено
 		if(!vm.count("local") && !directives_err)
 		{
@@ -414,6 +404,7 @@ int main(int argc, char *argv[])
 					return 0;
 
 				img.setLabelText("Загрузка графического интерфейса");
+				img.start();
 				//img.show();
 
 				if(!MKPASTATE::Instance().isTested())
@@ -424,7 +415,9 @@ int main(int argc, char *argv[])
 		{
 			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
 			ITCObject::Instance().startThreads();
-			QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+			if(!directives_err)
+				QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен."
+					"Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}
 
 		//Создает описание функций для окна редактора

@@ -1,4 +1,4 @@
-﻿#ifndef MYTCPCONTROLLER_HPP
+#ifndef MYTCPCONTROLLER_HPP
 #define MYTCPCONTROLLER_HPP
 
 #include <qobject.h>

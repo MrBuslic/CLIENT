@@ -55,7 +55,7 @@ public:
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG,\
 							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX, LN_EDITOR_FONT, \
-							LN_OK_SHOW, LN_LOG_DB, LN_MKO_MSG_SHOW};
+							LN_OK_SHOW, LN_LOG_DB, LN_MKO_MSG_SHOW, LN_SEMANTIC_ANALYZER};
 	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)

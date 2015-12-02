@@ -308,6 +308,7 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
+	void updateCommands();
 	QString getIndicatorHead(const QString& _name);
 	QSettings* getSettings();
 		/**
