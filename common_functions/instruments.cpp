@@ -180,12 +180,15 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 	in.setCodec("utf-8");
 
 	sparta_grammar<std::wstring::const_iterator> spar_gram;
+	skip_grammar<std::wstring::const_iterator> skip;
+
 	int CountRow = 0;
 	std::vector<Var> SymbolTable;
 	int ind;	
 	localSymbolTable *lst, *tmp, *tmp1;
 	lst = new localSymbolTable(NULL);
 	QStringList ListLocalVars;		//локальные переменные из заголовка функции
+	bool comments = false;
 	while(!in.atEnd())
 	{
 		++CountRow;
@@ -199,9 +202,24 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 		std::vector<std::wstring> vec;
 		bool err = false;
 		
-		bool r = phrase_parse(wbegin, wend, spar_gram, boost::spirit::ascii::space, vec);
+		bool r = phrase_parse(wbegin, wend, spar_gram, skip, vec);
 		if ( r && wbegin == wend )
 		{
+			if (  QString::fromStdWString(vec[0]) == "commOp" )
+			{
+				comments = true;
+				continue;
+			}
+			
+			if (  QString::fromStdWString(vec[0]) == "commClos" )
+			{
+				comments = false;
+				continue;
+			}
+
+			if (comments)	// если закомментированная строка
+				continue;	// пропускаем
+
 			tmp1 = lst;
 			if (  QString::fromStdWString(vec[0]) == "oblOp" )
 			{
