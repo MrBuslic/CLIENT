@@ -10,6 +10,7 @@
 #include "localSymbolTable.h"
 #include "../client_options.h"
 
+
 namespace instruments{
 	/**
 	*	Список параметров проверки: 
@@ -131,12 +132,6 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QString noThis(QString str);
-	/**
-	*	\brief заполнение структуры идентификатора(кроме поля name)
-	*	\param var - идентификатор
-	*	\param vec - строка кода с переменной из редактора 
-	*/
-	void makeVar(Var* var, std::vector<std::wstring> vec);
 	/**
 	*	\brief Создание описания функций
 	*/

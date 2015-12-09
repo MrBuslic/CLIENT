@@ -11,7 +11,6 @@
 #include "../pages/Grammar.h"
 #include "../pages/DialogPage_ui.h"
 #include "../additional_thread/exec_thread.h"
-
 #include <QDebug>
 
 
@@ -126,7 +125,6 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		deb.attachTo(&engine);
 		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
 		QFile file(fileName);
-
 		if (!file.open(QIODevice::ReadOnly))
 		{
 			return (QStringList()<< "Ошибка: невозможно открыть файл.");
@@ -158,17 +156,21 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QScriptValue val = engine.evaluate(program).toString();
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
-
-		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
-			checkSemantic(fileName, &engine, errors);
-
+		try
+		{
+			if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+				checkSemantic(fileName, &engine, errors);
+		}
+		catch(QStringList &errors)
+		{
+			
+		}
 		errors.removeFirst();
 		v_file.close();
 		file.close();
 		
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage", 
 			Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
-		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
@@ -177,7 +179,6 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 
 QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList)
 {
-
 	QList<ComDataForEval> tmp_arr = XMLReader::Instance().getCommands();
 	QFile file(fileName);
 	if (!file.open(QIODevice::ReadOnly))
@@ -199,7 +200,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 	while(!in.atEnd())
 	{
 		++CountRow;
-		qDebug() << CountRow;
+		qDebug() << CountRow << fileName;
 		QString qComStr		= in.readLine();
 		std::wstring wComStr = qComStr.toStdWString();
 		Var var;
@@ -208,7 +209,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 		int iteratorVec = 0;
 		std::vector<std::wstring> vec;
 		bool err = false;
-		
+
 		bool r = phrase_parse(wbegin, wend, spar_gram, skip, vec);
 		if ( r && wbegin == wend )
 		{
@@ -244,6 +245,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 			ListLocalVars.clear();
 			if (  QString::fromStdWString(vec[0]) == "oblEnd" )
 			{
+ 				if (lst->Prev == NULL) 
+ 					throw errorList;
 				lst = lst->Prev;
 				tmp = lst->Next;
 				delete tmp;
@@ -362,6 +365,11 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 						continue;
 					}
 					// Если значений несколько, значит массив
+					if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )		// защита от аварии
+					{
+						continue;
+					}
+					 
 					while( QString::fromStdWString(vec[iteratorVec]) != "массив_закр")
 					{
 						if ( QString::fromStdWString(vec[iteratorVec - 2]) != "массив_закр")	//первое вхождение. Если предыдущий закр => в массиве массивов
@@ -575,7 +583,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 				
 			auto oper = DialogPage_ui::find_command(name,  XMLReader::Instance().getModules());
 			if (name == "ВЫВЕСТИ")		// ВЫВЕСТИ - исключение, не проверяем.
-				continue;;
+				continue;
 			if (dynamic_cast<QString*>(&oper->name))	//если нашли оператор
 			{
 				if (oper->params.isEmpty())
@@ -611,6 +619,12 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							}
 							if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )
 							{
+
+								// Выключил проверку переменных
+								iteratorVec = iteratorVec + 2;
+								continue;
+								///////////////////////////////
+
 // 								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
 // 								if (ind == -1)	// Если идентификатора нет в таблице символов
 // 								{
@@ -650,14 +664,14 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								if ( ind == -1 )		//		Если не нашли идентификатор и в глобальных, то пропускаем, тип всё норм
 								{
 									lst = tmp1;		// восстановили последнюю таблицу
-								//	iteratorVec = iteratorVec + 2;
+									iteratorVec = iteratorVec + 2;
 									continue;
 								}
 								if (global)
 								{
 									if ( globalVars[ind].type == "" )		// Если пусто
 									{
-									//	iteratorVec = iteratorVec + 2;	// типа норм
+										iteratorVec = iteratorVec + 2;	// типа норм
 										lst = tmp1;
 										continue;
 									}
@@ -705,6 +719,11 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 							{
 								if ( QString::fromStdWString(vec[iteratorVec]) == "запись" )		//Если переменная
 								{
+									// Выключил проверку переменных
+									iteratorVec = iteratorVec + 2;
+									continue;
+									///////////////////////////////
+
 									bool global = false;
 									tmp = lst;
 									tmp1 = lst;	//запомнили последнюю таблицу
@@ -897,7 +916,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 									continue;
 								}		// if запись
 
-								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+								if ( QString::fromStdWString(vec[iteratorVec]) == "строка" &&  ( oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_" || oper->params.value(i)->param_type == "запись" ) )	//так же для остальных типов
 								{
 									// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать обовсех идентификаторах, так что ОК.
 									lst = tmp1;
@@ -939,30 +958,73 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 			}// if нашли оператор
 
 		}
-
-		if (vec.size() > 5)
+		else
 		{
-			if ( QString::fromStdWString(vec[2]) == "function" )
+			if (vec.size() > 1)
 			{
-				iteratorVec = 5;
-				while ( iteratorVec <= vec.size() )
-				{
-					ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
-					iteratorVec = iteratorVec + 2;
-				}
+				if ( QString::fromStdWString(vec[0]) == "commOp" )
+					comments = true;
 			}
-			else
-				if ( QString::fromStdWString(vec[5]) == "function" )
+
+	// 		std::wstring::size_type n;
+	// 		int pos = wComStr.size();
+	// 		n  = wComStr.find("*/", pos);
+	// 		std::string ss;
+	// 		n = ss.find("*/", pos);
+
+			if (qComStr.indexOf("*/", qComStr.size() - 2) != -1)
+				comments = false;
+		
+			if(!comments)
+			{
+				if (vec.size() > 5)
 				{
-					iteratorVec = 7;
-					while ( iteratorVec <= vec.size() )
+					if ( QString::fromStdWString(vec[1]) == "function" )
 					{
-						ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
-						iteratorVec = iteratorVec + 2;
+						iteratorVec = 5;
+						while ( iteratorVec < vec.size() )
+						{
+							ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
+							iteratorVec = iteratorVec + 2;
+						}
+					}
+					else
+						if ( QString::fromStdWString(vec[5]) == "function" )
+						{
+							iteratorVec = 7;
+							while ( iteratorVec < vec.size() )
+							{
+								ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
+								iteratorVec = iteratorVec + 2;
+							}
+						}
+				}
+
+				if (  qComStr.indexOf("{", qComStr.size() - 1) != -1 )
+				{
+					lst->Next = new localSymbolTable(lst);
+					lst = lst->Next;
+					if ( !ListLocalVars.isEmpty() )
+					{
+						for (int i = 0; i < ListLocalVars.size(); i++)
+						{
+							lst->SymbolTable.push_back(ListLocalVars.at(i));
+						}
+						ListLocalVars.clear();
 					}
 				}
+				ListLocalVars.clear();
+				if (  qComStr.indexOf("}", qComStr.size() - 1) != -1 )
+				{
+					if (lst->Prev == NULL) 
+						throw errorList;
+					lst = lst->Prev;
+					tmp = lst->Next;
+					delete tmp;
+				}
+			}
 		}
-		
+
 	}
 	delete lst;
 	file.close();
@@ -971,7 +1033,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 
 int instruments::checkMas(std::vector<std::wstring> vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon)
 {
-	localSymbolTable *tmp, *tmp1;
+	localSymbolTable *tmp1;
 	tmp1 = lst;
 	int ParamNum = 0;
 	if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
@@ -1020,6 +1082,9 @@ int instruments::checkMas(std::vector<std::wstring> vec, int iteratorVec, localS
 
 int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon)
 {
+	bool NullMas = false;	// Флаг пустого массива
+	if ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" )	// Если массив пустой []
+		NullMas = true;																		// помечаем
 	while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
 	{
 		++ParamNum;
@@ -1032,7 +1097,6 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 			lst = tmp;
 			if ( QString::fromStdWString(vec[iteratorVec]) != etalon->matrix_params.value(j)->param_type) // если параметры не совпадают
 			{
-				bool err = true;
 				global = false;
 				if ((QString::fromStdWString(vec[iteratorVec]) == "запись" )) // для переменных можно с любым типом
 				{
@@ -1158,6 +1222,8 @@ int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, 
 			iteratorVec = iteratorVec + 2;	//	На следующий токен
 		}//	for matrix_params	
 	}
+	if (NullMas)								// Если пришёл пустой массив
+		iteratorVec = iteratorVec + 2;	// смещаем с "массив_закр", т.к. в цикл проверки не заходило
 	return iteratorVec;
 }
 
@@ -1294,11 +1360,6 @@ QString instruments::noThis(QString str)
 		str = str.section(".", 1);
 	}
 	return str;
-}
-
-void instruments::makeVar(Var* var, std::vector<std::wstring> vec)
-{
-
 }
 
 void instruments::make_JSDescription()
@@ -1732,7 +1793,6 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 			Qt::QueuedConnection, Q_ARG(QString, "Идет проверка файла \n" + fname));
 		
 		QStringList err_list = instruments::checkFile(fname, flags);
-		
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage", 
 														Qt::QueuedConnection);
 
