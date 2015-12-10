@@ -229,28 +229,28 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 				continue;	// пропускаем
 
 			tmp1 = lst;
-			if (  QString::fromStdWString(vec[0]) == "oblOp" )
-			{
-				lst->Next = new localSymbolTable(lst);
-				lst = lst->Next;
-				if ( !ListLocalVars.isEmpty() )
-				{
-					for (int i = 0; i < ListLocalVars.size(); i++)
-					{
-						lst->SymbolTable.push_back(ListLocalVars.at(i));
-					}
-					ListLocalVars.clear();
-				}
-			}
-			ListLocalVars.clear();
-			if (  QString::fromStdWString(vec[0]) == "oblEnd" )
-			{
- 				if (lst->Prev == NULL) 
- 					throw errorList;
-				lst = lst->Prev;
-				tmp = lst->Next;
-				delete tmp;
-			}
+// 			if (  QString::fromStdWString(vec[0]) == "oblOp" )
+// 			{
+// 				lst->Next = new localSymbolTable(lst);
+// 				lst = lst->Next;
+// 				if ( !ListLocalVars.isEmpty() )
+// 				{
+// 					for (int i = 0; i < ListLocalVars.size(); i++)
+// 					{
+// 						lst->SymbolTable.push_back(ListLocalVars.at(i));
+// 					}
+// 					ListLocalVars.clear();
+// 				}
+// 			}
+// 			ListLocalVars.clear();
+// 			if (  QString::fromStdWString(vec[0]) == "oblEnd" )
+// 			{
+//  				if (lst->Prev == NULL) 
+//  					throw errorList;
+// 				lst = lst->Prev;
+// 				tmp = lst->Next;
+// 				delete tmp;
+// 			}
 
 			std::vector<Var>::iterator ItSymbolTable;
 			if ( QString::fromStdWString(vec[0]) == "VAR" ) 			// ОПЕРАТОР(); проверить такой вариант, перед тем как "переменная =" т.к. возможен выход за пределы вектора vec
@@ -265,11 +265,11 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 					ind = findVarInTable(lst->SymbolTable, var.name);
 					if (ind == -1)
 						lst->SymbolTable.push_back( var );		// В таблице символов имя без типа
-					else
-					{
-						err = true;
-						errorList.append(QString("%1 СТРОКА : ПЕРЕОПРЕДЕЛЕНИЕ ПЕРЕМЕННОЙ: %2.").arg(CountRow).arg(var.name));
-					}
+// 					else
+// 					{
+// 						err = true;
+// 						errorList.append(QString("%1 СТРОКА : ПЕРЕОПРЕДЕЛЕНИЕ ПЕРЕМЕННОЙ: %2.").arg(CountRow).arg(var.name));
+// 					}
 					continue;
 				}
 				tmp = lst;
@@ -277,13 +277,13 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 				if (QString::fromStdWString(vec[iteratorVec+2]) == "EQ")	// Если объявление с инициализацией
 				{
 					ind = findVarInTable(tmp->SymbolTable, var.name);
-					if( ind != -1 )
-					{
-						err = true;
-						errorList.append(QString("%1 СТРОКА : ПЕРЕОПРЕДЕЛЕНИЕ ПЕРЕМЕННОЙ: %2.").arg(CountRow).arg(var.name));
-						lst = tmp1;
-						continue;;
-					}
+// 					if( ind != -1 )
+// 					{
+// 						err = true;
+// 						errorList.append(QString("%1 СТРОКА : ПЕРЕОПРЕДЕЛЕНИЕ ПЕРЕМЕННОЙ: %2.").arg(CountRow).arg(var.name));
+// 						lst = tmp1;
+// 						continue;;
+// 					}
 
 					iteratorVec = iteratorVec + 4;	// Тип значения
 					if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )		// TODO запись_целое и подобные в зависимости от типа 
@@ -625,14 +625,14 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 								continue;
 								///////////////////////////////
 
-// 								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
-// 								if (ind == -1)	// Если идентификатора нет в таблице символов
-// 								{
-// 									// то проверить глобальную таблицу
-// 									err = true;
-// 									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
-// 									break;
-// 								}
+								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
+								if (ind == -1)	// Если идентификатора нет в таблице символов
+								{
+									// то проверить глобальную таблицу
+									err = true;
+									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
+									break;
+								}
 								bool global = false;
 								tmp = lst;
 								tmp1 = lst;	//запомнили последнюю таблицу
@@ -1000,28 +1000,28 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 						}
 				}
 
-				if (  qComStr.indexOf("{", qComStr.size() - 1) != -1 )
-				{
-					lst->Next = new localSymbolTable(lst);
-					lst = lst->Next;
-					if ( !ListLocalVars.isEmpty() )
-					{
-						for (int i = 0; i < ListLocalVars.size(); i++)
-						{
-							lst->SymbolTable.push_back(ListLocalVars.at(i));
-						}
-						ListLocalVars.clear();
-					}
-				}
-				ListLocalVars.clear();
-				if (  qComStr.indexOf("}", qComStr.size() - 1) != -1 )
-				{
-					if (lst->Prev == NULL) 
-						throw errorList;
-					lst = lst->Prev;
-					tmp = lst->Next;
-					delete tmp;
-				}
+// 				if (  qComStr.indexOf("{", qComStr.size() - 1) != -1 )
+// 				{
+// 					lst->Next = new localSymbolTable(lst);
+// 					lst = lst->Next;
+// 					if ( !ListLocalVars.isEmpty() )
+// 					{
+// 						for (int i = 0; i < ListLocalVars.size(); i++)
+// 						{
+// 							lst->SymbolTable.push_back(ListLocalVars.at(i));
+// 						}
+// 						ListLocalVars.clear();
+// 					}
+// 				}
+// 				ListLocalVars.clear();
+// 				if (  qComStr.indexOf("}", qComStr.size() - 1) != -1 )
+// 				{
+// 					if (lst->Prev == NULL) 
+// 						throw errorList;
+// 					lst = lst->Prev;
+// 					tmp = lst->Next;
+//  					delete tmp;
+//  				}
 			}
 		}
 
