@@ -3,6 +3,11 @@
 
 #include <QtGui>
 #include "common_functions/instruments.h"
+#include <QDialogButtonBox>
+#include <QLineEdit>
+#include <QCheckBox>
+#include <QGridLayout>
+#include <QPushButton>
 
 /**
  *!\class LoginDialog

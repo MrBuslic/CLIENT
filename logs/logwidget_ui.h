@@ -5,6 +5,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "logs_model.h"
+#include <QDockWidget>
 
 class MSortFilterProxyModel;
 

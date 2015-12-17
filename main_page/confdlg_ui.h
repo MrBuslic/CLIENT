@@ -4,6 +4,9 @@
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
+#include <QStackedWidget>
+#include <QListWidget>
+#include <QGroupBox>
 /**
  *!\class MyListWidget
  *	\brief Графический элемент отображения списка режимов

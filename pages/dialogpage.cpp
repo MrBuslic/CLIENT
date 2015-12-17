@@ -2,6 +2,8 @@
 #include "../MKPA_state.h"
 #include "../additional_thread/itc_object.h"
 #include "../delegates/table_for_delegate.h"
+#include <QFileDialog>
+#include <QShortcut>
 
 DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), from_am(false),

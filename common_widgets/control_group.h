@@ -3,6 +3,7 @@
 #include <QtCore>
 #include <QtGui>
 #include "../client_options.h"
+#include <QPushButton>
 
 /**
  *!\class control_base

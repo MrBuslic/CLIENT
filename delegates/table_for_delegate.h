@@ -3,6 +3,11 @@
 #include <QtCore>
 #include <QtGui>
 #include "multi_delegate.h"
+#include <QPushButton>
+#include <qdialog.h>
+#include <QHBoxLayout>
+#include <QTableView>
+#include <QMessageBox>
 /**
 *!\class TableForDelegate
 *	\brief Окно ввода данных для матриц, используется в мульти редакторе параметров директивы

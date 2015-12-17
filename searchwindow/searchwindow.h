@@ -4,6 +4,14 @@
 #include <QtGui>
 #include <QtCore>
 #include <Windows.h>
+#include <QToolButton>
+#include <QDialog>
+#include <QLineEdit>
+#include <QWidget>
+#include <QMenu>
+#include <QListView>
+#include <QPushButton>
+#include <QCheckBox>
 
 /**
  *!\class SearchBox

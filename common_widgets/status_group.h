@@ -5,6 +5,12 @@
 #include <QtCore>
 #include <QtGui>
 #include <QTableView>
+#include <QLabel>
+#include <QTimeEdit>
+#include <QGroupBox>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPushButton>
 
 class MyTimeEditMsg : public QDialog
 {
