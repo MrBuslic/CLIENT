@@ -76,7 +76,7 @@ void AutoExecThread::run()
 			do
 			{
 				Sleep(event_loop_time_delay);
-				QApplication::processEvents(QEventLoop::EventLoopExec);
+				QGuiApplication::processEvents(QEventLoop::EventLoopExec);
 				
 				mutex.lock();
 				event_loop_flag = exec_queue.isEmpty();
@@ -139,7 +139,7 @@ void AutoExecThread::run()
 		}//end while
 		if(atev)
 			delete atev;
-		emit finished();
+		emit finished({});
 	}
 	catch(...)
 	{
@@ -501,7 +501,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 		while(ITCObject::Instance().getGuiFlag())
 		{
 			Sleep(20);
-			QApplication::processEvents();
+			QGuiApplication::processEvents();
 			if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			{
 				eng->abortEvaluation();
@@ -573,7 +573,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 									.arg(time).arg(name).arg(tmpShowValuesStr));
 				
 			QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) 
-										: obj->dynamicCall(head.toAscii(), values);
+										: obj->dynamicCall(head.toLatin1(), values);
 
 			instruments::makeProtocolMessage(QString("%1 %2(%3)")
 												.arg(ITCObject::Instance().getServerTime())
@@ -1195,7 +1195,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 			while(ITCObject::Instance().getPropertyFlag())
 			{
 				Sleep(20);
-				QApplication::processEvents(QEventLoop::EventLoopExec);
+				QGuiApplication::processEvents(QEventLoop::EventLoopExec);
 			}
 			return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
 		}
