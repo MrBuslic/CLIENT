@@ -242,7 +242,7 @@ LogWindow::LogWindow(const ClientOptions* options, QWidget* _parent):
 		connect(prot_dw, SIGNAL(topLevelChanged(bool)), prot_lw, SLOT(topLvlChange(bool)));
 	
 		device_tree = new QTreeView(this);
-		device_tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+		device_tree->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
 		device_tree->header()->hide();
 		device_tree->setTextElideMode(Qt::ElideNone);
 		device_tree->setToolTip("Древовидная схема состояний устройств БКУПИ");
@@ -643,7 +643,7 @@ Log_Widget::Log_Widget(QWidget* parent): QGroupBox(parent)
 	filter_tree->setToolTip("Список фильтров. При двойном нажатии на элемент списка\nвыпадает меню с дополнительной настройкой фильтра.");
 	filter_tree->setColumnCount(1);
     filter_tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    filter_tree->header()->setResizeMode(0, QHeaderView::ResizeToContents);
+    filter_tree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     filter_tree->header()->setStretchLastSection(false); 
 
 	combo = new QComboBox();

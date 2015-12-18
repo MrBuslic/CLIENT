@@ -1,6 +1,6 @@
 #include "instruments.h"
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"

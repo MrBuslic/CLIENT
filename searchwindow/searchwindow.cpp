@@ -1,17 +1,7 @@
 #include "searchwindow.h"
 #include "../common_functions/instruments.h"///Only for setFont!
 #include "../logs/logs_model.h"
-#include <qmenu.h>
-#include <qaction.h>
-#include <QHBoxLayout>
-#include <QLineEdit>
-#include <QToolButton>
-#include <QLabel>
-#include <QPushButton>
-#include <QCheckBox>
-#include <QDialogButtonBox>
-#include <QDialog>
-#include <QGroupBox>
+
 
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {

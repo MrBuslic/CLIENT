@@ -1,6 +1,6 @@
 #ifndef DIALOGPAGE_H
 #define DIALOGPAGE_H
-
+#include <QtWidgets>
 #include "base_page.h"
 #include "DialogPage_ui.h"
 

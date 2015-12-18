@@ -2,7 +2,7 @@
 #define SRVCONTROLLER_H
 #include <QtCore>
 #include <QTime>
-#include <QtGui>
+#include <QtWidgets>
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"

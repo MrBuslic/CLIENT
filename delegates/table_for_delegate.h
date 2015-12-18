@@ -1,13 +1,9 @@
 #ifndef TABLE_FOR_DELEGATE_H
 #define	TABLE_FOR_DELEGATE_H
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "multi_delegate.h"
-#include <QPushButton>
-#include <qdialog.h>
-#include <QHBoxLayout>
-#include <QTableView>
-#include <QMessageBox>
+
 /**
 *!\class TableForDelegate
 *	\brief Окно ввода данных для матриц, используется в мульти редакторе параметров директивы

@@ -2,7 +2,7 @@
 #define	MULTI_DELEGATE_H
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 

@@ -1,6 +1,6 @@
 #ifndef ITC_OBJECT_H
 #define ITC_OBJECT_H
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 
 #include "exec_thread.h"
@@ -9,10 +9,6 @@
 #include <windows.h>
 #include <Objbase.h>
 #include "../client_options.h"
-#include <qmessagebox.h>
-#include <QVBoxLayout>
-#include <Qlabel>
-#include <QPushButton>
 
 ///Список сокращений
 ///МИИП - механизм исполнения интерпретируемой программы

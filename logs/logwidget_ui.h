@@ -3,9 +3,9 @@
 #ifndef LOGWIDGET_H
 #define LOGWIDGET_H
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "logs_model.h"
-#include <QDockWidget>
+
 
 class MSortFilterProxyModel;
 

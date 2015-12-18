@@ -2,10 +2,10 @@
 
 #include <QtDebug>
 
-#include <QtGui/QMouseEvent>
-#include <QtGui/QApplication>
-#include <QtGui/QPainter>
-#include <QtGui/QStyleOptionViewItem>
+#include <QtWidgets/QMouseEvent>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QPainter>
+#include <QtWidgets/QStyleOptionViewItem>
 #include "../logs/logs_model.h"
 
 QRect QtCheckHeaderView::checkRect(const QStyleOptionHeader& option, const QRect& bounding) const

@@ -1,13 +1,9 @@
 #ifndef LOGINDIALOG_H
 #define LOGINDIALOG_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include "common_functions/instruments.h"
-#include <QDialogButtonBox>
-#include <QLineEdit>
-#include <QCheckBox>
-#include <QGridLayout>
-#include <QPushButton>
+
 
 /**
  *!\class LoginDialog

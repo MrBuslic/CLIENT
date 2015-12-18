@@ -65,7 +65,7 @@ Status_Group::Status_Group(QWidget *_parent)
 	setMinimumHeight(min_h);
 	tree = new QTreeView(this);
 	tree->header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    tree->header()->setResizeMode(QHeaderView::ResizeToContents);
+    tree->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     tree->header()->setStretchLastSection(false); 
     tree->header()->hide();
 	tree->setTextElideMode(Qt::ElideNone);

@@ -1,7 +1,7 @@
 #ifndef PROTOCOLDIALOG_H
 #define PROTOCOLDIALOG_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 #include "../common_widgets/status_group.h"
 #include "../logs/logs_model.h"

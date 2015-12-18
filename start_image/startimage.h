@@ -1,6 +1,6 @@
 #ifndef STARTIMAGE_H
 #define STARTIMAGE_H
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 #include "../common_functions/instruments.h"
 #include "../additional_thread/itc_object.h"

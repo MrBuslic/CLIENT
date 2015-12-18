@@ -1,12 +1,11 @@
 #ifndef OPTIONSPAGE_H
 #define OPTIONSPAGE_H
+#include <QtWidgets>
 #include "base_page.h"
 #include <QScriptEngine>
 #include <QScriptEngineDebugger>
 #include "../client_options.h"
-#include <QRadioButton>
-#include <QDoubleSpinBox>
-#include <QFileDialog>
+
 
 class SRV_KIT : public QObject
 {

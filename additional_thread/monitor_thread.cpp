@@ -127,7 +127,7 @@ int MsgCatcher::connect_mon()
 void MsgCatcher::exec(QString exec_str, QVariantList params, bool is_property)
 {
 	QVariant exec_val = (is_property) ? mon->property(exec_str.toLocal8Bit())
-							  : mon->dynamicCall(exec_str.toAscii(), params);
+							  : mon->dynamicCall(exec_str.toLatin1(), params);
 	
 	
 	emit finishedExec(exec_val);
