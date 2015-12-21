@@ -188,7 +188,7 @@ QString MsgCatcher::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 QString MsgCatcher::getDevName(int addr, int sub_addr, const QMap<int, QString>& devNames)
 {
 	QString tmp_dev_name = "";
-	QMap<int, QString>::iterator dev_itr = devNames.find(addr);
+	QMap<int, QString>::const_iterator dev_itr = devNames.find(addr);
 	if (dev_itr != devNames.end())
 	{
 		tmp_dev_name = dev_itr.value();
