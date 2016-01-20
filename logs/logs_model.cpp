@@ -206,7 +206,9 @@ void LogListModel::updateVisibleList()
 	else
 		std::copy_if(str_list.begin(), str_list.end(), std::back_inserter(vis_str_list), [tmp_fo](QString str){ return tmp_fo->checkText(str);});
 
-	reset();
+	//reset();
+	beginResetModel();
+	endResetModel();
 }
 
 void LogListModel::setPause(bool flag)
@@ -243,7 +245,9 @@ void LogListModel::updateStrs()
 		{
 			QMutexLocker locker(&h_p_mutex);
 			prev_rows_count = str_list.size();
-			reset();
+//			reset();
+			beginResetModel();
+			endResetModel();
 		}
 	}
 }
