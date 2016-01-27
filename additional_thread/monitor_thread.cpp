@@ -438,7 +438,7 @@ int MonitorLogsThread::connectToMonitor()
 	if(isRunning() && !stopThread())
 		return MsgCatcher::CON_FAIL;
 
-	con_mon_promise = boost::promise<int>();
+	con_mon_promise = /*boost*/std::promise<int>();
 
 	start();
 	return con_mon_promise.get_future().get();

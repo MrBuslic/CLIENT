@@ -5,8 +5,9 @@
 #include "tmp/modcompar.h"
 #include "additional_thread/itc_object.h"
 #include "xmlreader/myxmlreader.h"
-#include <boost/regex.hpp>
-#include <boost/program_options.hpp>
+//#include <boost/regex.hpp>
+//#include <boost/program_options.hpp>
+#include <qvector.h>
 #include <boost/exception/diagnostic_information.hpp>
 //#include "scriptExecutor.h"
 #include "client_options.h"
@@ -117,7 +118,29 @@ int main(int argc, char *argv[])
 		
 		////////////////////////////////////////////////////////////
 		
-		namespace po = boost::program_options;
+		//namespace po = boost::program_options;
+		QApplication a(argc, argv);
+		QCommandLineParser parser;
+		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
+
+		QCommandLineOption help_Option(QStringList() << "h" << "help", QApplication::translate("main", "Помощь"));
+		parser.addOption(help_Option);
+		QCommandLineOption run_Option(QStringList() << "r" << "run", QApplication::translate("main", "апуск ИОКов"));	//TODO po::value<std::vector<std::string>>()->multitoken()
+		parser.addOption(run_Option);
+		QCommandLineOption noremote_Option(QStringList() << "noremote", QApplication::translate("main", "Запуск с подключением к локальному серверу"));
+		parser.addOption(noremote_Option);
+		QCommandLineOption local_Option(QStringList() << "l" << "local", QApplication::translate("main", "Запуск без подключения к серверам"));
+		parser.addOption(local_Option);
+		QCommandLineOption debug_Option(QStringList() << "d" << "debug", QApplication::translate("main", "Запуск с сообщения для подключения отладки"));
+		parser.addOption(debug_Option);
+		QCommandLineOption service_Option(QStringList() << "s" << "service", QApplication::translate("main", "Регистрация com объекта"));
+		parser.addOption(service_Option);
+		QCommandLineOption notest_Option(QStringList() << "notest", QApplication::translate("main", "Запуск без необходимости тестирования"));
+		parser.addOption(notest_Option);
+		
+		parser.addHelpOption();
+		parser.process(a);
+		/*
 		po::options_description desc("Options");
 
 		desc.add_options()
@@ -128,11 +151,11 @@ int main(int argc, char *argv[])
 			("debug,d", "Запуск с сообщения для подключения отладки")
 			("service,s","Регистрация com объекта")
 			("notest", "Запуск без необходимости тестирования");
-
+		
 		po::variables_map vm;
 		po::store(po::parse_command_line(argc, argv, desc), vm);
 		po::notify(vm);
-		
+		*/
 		QApplication app(argc, argv);
 
 		
@@ -232,8 +255,8 @@ int main(int argc, char *argv[])
 			crash_dir.mkpath(crash_dir_path);
 
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
-		Trace::SetOutputStream(code_logging);
-		Trace::SetOutputLevel(Trace::MSG_DEBUG);
+		//Trace::SetOutputStream(code_logging);
+		//Trace::SetOutputLevel(Trace::MSG_DEBUG);
 
 		ClientOptions options;
 		options.updateConfig();
@@ -263,9 +286,10 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		QString fileName = options.get(ClientOptions::DIRECTIVES).toString();
 
-		if(vm.count("debug"))
+		//if(vm.count("debug"))
+		//	QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
+		if (parser.isSet("debug"))
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
-		
 		
 		if(options.get(ClientOptions::SHOW_KITS).toBool())
 		{
@@ -275,13 +299,14 @@ int main(int argc, char *argv[])
 				return 0;
 			mscd.saveChoosenServers();
 		}
-		if(vm.count("help"))
-		{
-			//std::cout << desc << std::endl;
-			return 0; 
-		}
+	//	if(vm.count("help"))
+	//	{
+	//		//std::cout << desc << std::endl;
+	//		return 0; 
+	//	}
 		
-		if(!vm.count("noremote") || vm.count("run"))
+		//if(!vm.count("noremote") || vm.count("run"))
+		if (!parser.isSet("noremote") || parser.isSet("run"))
 		{
 			QMap<ServerController::Servers, int> srv_op_map;
 			srv_op_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
@@ -297,7 +322,8 @@ int main(int argc, char *argv[])
 			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
 		}
-		if(vm.count("run"))
+		//if(vm.count("run"))
+		if (parser.isSet("run"))
 		{
 			/*LOGSMODEL::Instance().setConsoleMode(true);
 			
@@ -344,7 +370,8 @@ int main(int argc, char *argv[])
 		
 		//coooooooooom
 		
-		if(vm.count("service"))
+		//if(vm.count("service"))
+		if (parser.isSet("service"))
 		{
 			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 			ClientKika appobject;
@@ -361,7 +388,8 @@ int main(int argc, char *argv[])
 
 		MyLoadImage img;
 		//В локальном режиме исполнение запрещено
-		if(!vm.count("local") && !directives_err)
+		//if(!vm.count("local") && !directives_err)
+		if (!parser.isSet("local") && !directives_err)
 		{
 			//Отображение подключения сервера
 			/////////////////////////////////////////////////////
@@ -432,7 +460,8 @@ int main(int argc, char *argv[])
 		//Запуск главного окна приложения
 		////////////////////////////////////////////////////////////
 		ConfigDialog dialog(&options);
-		if(vm.count("notest"))
+		//if(vm.count("notest"))
+		if (parser.isSet("notest"))
 			MKPASTATE::Instance().setTestState(true);
 
 		dialog.showMaximized();
@@ -445,7 +474,8 @@ int main(int argc, char *argv[])
 		ITCObject::Instance().set_client_started(true);
 		LOGSMODEL::Instance().showCHECKSUM();
 
-		if (!vm.count("service"))
+		//if (!vm.count("service"))
+		if (!parser.isSet("service"))
 		{
 			//kika_thr.start();
 			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);

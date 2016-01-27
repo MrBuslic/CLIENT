@@ -4,6 +4,7 @@
 #include "EditorPage_ui.h"
 #include <QScriptEngine>
 #include "../client_options.h"
+#include "qprintdialog.h"
 
 /**
  *!\class EditorPage
