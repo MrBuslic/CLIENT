@@ -119,7 +119,7 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		
 		//namespace po = boost::program_options;
-		QApplication a(argc, argv);
+		QApplication app(argc, argv);
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 
@@ -138,8 +138,8 @@ int main(int argc, char *argv[])
 		QCommandLineOption notest_Option(QStringList() << "notest", QApplication::translate("main", "Запуск без необходимости тестирования"));
 		parser.addOption(notest_Option);
 		
-		parser.addHelpOption();
-		parser.process(a);
+
+		parser.process(app);
 		/*
 		po::options_description desc("Options");
 
@@ -156,7 +156,7 @@ int main(int argc, char *argv[])
 		po::store(po::parse_command_line(argc, argv, desc), vm);
 		po::notify(vm);
 		*/
-		QApplication app(argc, argv);
+		//QApplication app(argc, argv);
 
 		
 		//QMessageBox::critical(0, "crab", "<_^____^_>");
@@ -288,7 +288,7 @@ int main(int argc, char *argv[])
 
 		//if(vm.count("debug"))
 		//	QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
-		if (parser.isSet("debug"))
+		if (parser.isSet(debug_Option))
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
 		
 		if(options.get(ClientOptions::SHOW_KITS).toBool())
@@ -306,7 +306,7 @@ int main(int argc, char *argv[])
 	//	}
 		
 		//if(!vm.count("noremote") || vm.count("run"))
-		if (!parser.isSet("noremote") || parser.isSet("run"))
+		if (!parser.isSet(noremote_Option) || parser.isSet(run_Option))
 		{
 			QMap<ServerController::Servers, int> srv_op_map;
 			srv_op_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
@@ -323,7 +323,7 @@ int main(int argc, char *argv[])
 			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
 		}
 		//if(vm.count("run"))
-		if (parser.isSet("run"))
+		if (parser.isSet(run_Option))
 		{
 			/*LOGSMODEL::Instance().setConsoleMode(true);
 			
@@ -371,7 +371,7 @@ int main(int argc, char *argv[])
 		//coooooooooom
 		
 		//if(vm.count("service"))
-		if (parser.isSet("service"))
+		if (parser.isSet(service_Option))
 		{
 			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
 			ClientKika appobject;
@@ -389,7 +389,7 @@ int main(int argc, char *argv[])
 		MyLoadImage img;
 		//В локальном режиме исполнение запрещено
 		//if(!vm.count("local") && !directives_err)
-		if (!parser.isSet("local") && !directives_err)
+		if (!parser.isSet(local_Option) && !directives_err)
 		{
 			//Отображение подключения сервера
 			/////////////////////////////////////////////////////
@@ -461,7 +461,7 @@ int main(int argc, char *argv[])
 		////////////////////////////////////////////////////////////
 		ConfigDialog dialog(&options);
 		//if(vm.count("notest"))
-		if (parser.isSet("notest"))
+		if (parser.isSet(notest_Option))
 			MKPASTATE::Instance().setTestState(true);
 
 		dialog.showMaximized();
@@ -475,7 +475,7 @@ int main(int argc, char *argv[])
 		LOGSMODEL::Instance().showCHECKSUM();
 
 		//if (!vm.count("service"))
-		if (!parser.isSet("service"))
+		if (!parser.isSet(service_Option))
 		{
 			//kika_thr.start();
 			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
