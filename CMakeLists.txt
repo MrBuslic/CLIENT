@@ -65,8 +65,8 @@ include_directories(${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
 
 #qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
-#QT5_GENERATE_MOC(qtservice.cpp qtservice.moc)
-#QT5_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
+QT5_GENERATE_MOC(qtservice.cpp qtservice.moc)
+QT5_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
 QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 
 set_source_files_properties({SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
