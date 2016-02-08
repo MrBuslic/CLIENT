@@ -48,6 +48,9 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 {
 	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
+
+	image_start_timer.setSingleShot(true);
+	connect(&image_start_timer, SIGNAL(timeout()), &load_img, SLOT(start()), Qt::QueuedConnection);
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
@@ -388,23 +391,23 @@ QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool 
 
 QVariant DataStructure::execCommand(QString command, QVariantList& ret_params)
 {
-setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
-cur_th_mode = ExecParams::DM;
-/*
-Флаг этот я использовал для отладчика чтобы он в графике ждал окончание исполнение директивы, чтобы корректно ждало тут, надо блочить исполнение в графике всех кнопок и редактора
-*/
-unblock_gui = true;//обязательно
-writeExecStr(command);
-a_th.addMode(AutoExecThread::NORMAL);
+	setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+	cur_th_mode = ExecParams::DM;
+	/*
+	Флаг этот я использовал для отладчика чтобы он в графике ждал окончание исполнение директивы, чтобы корректно ждало тут, надо блочить исполнение в графике всех кнопок и редактора
+	*/
+	unblock_gui = true;//обязательно
+	writeExecStr(command);
+	a_th.addMode(AutoExecThread::NORMAL);
 
-while(unblock_gui)
-{
-Sleep(20);
-QApplication::processEvents();
-}
-setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
-ret_params = getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();//сам не сразу нашел :) потом в функции увидел что в отладчик возвращаю параметры так
-return serverResult;
+	while(unblock_gui)
+	{
+		Sleep(20);
+		QApplication::processEvents();
+	}
+	setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+	ret_params = getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();//сам не сразу нашел :) потом в функции увидел что в отладчик возвращаю параметры так
+	return serverResult;
 }
 
 QString DataStructure::getTime(bool shorten)
@@ -524,3 +527,19 @@ QStringList DataStructure::getProcessList()
 	emit needProcessList(&p_list);
 	return p_list;
 }
+
+void DataStructure::showWaitingImage(QString text, int time_for_start)
+{
+	load_img.setLabelText(text);
+	if(!load_img.isVisible())
+		image_start_timer.start(time_for_start);
+	else
+		QCoreApplication::processEvents();
+}
+
+void DataStructure::hideWaitingImage()
+{
+	image_start_timer.stop();
+	load_img.stop();
+}
+

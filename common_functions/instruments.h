@@ -8,6 +8,7 @@
 #include "../additional_thread/exec_params.h"
 #include "../tmp/modcompar.h"
 #include "localSymbolTable.h"
+#include "../client_options.h"
 
 namespace instruments{
 	/**
@@ -15,7 +16,7 @@ namespace instruments{
 	*	UNDEF - неиспользуемые переменные
 	*	UNUSED - необъявленные переменные 
 	*/
-	enum CheckOptions {UNDEF = 1, UNUSED = 2};
+	enum CheckOptions {UNDEF = 1, UNUSED = 2, SEMANTIC = 4};
 
 // 	struct Var	//структура переменных
 // 	{

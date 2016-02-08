@@ -11,7 +11,7 @@ static QString getIPRegExp()
 	return QString("^%1\\.%1\\.%1\\.%1$").arg(octet);
 }
 
-MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options), cur_kit(NULL)
+MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options)
 {
 		setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowCloseButtonHint);
 
@@ -20,11 +20,9 @@ MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : 
 		v_lay->addWidget(lab);
 		QHBoxLayout* h_lay = new QHBoxLayout;
 		makeSrvCheckButtons();
-		makeSrvGroupsBox();
 		accept_btn = new QPushButton("Подтвердить");
 		reject_btn = new QPushButton("Отмена");
 		
-		h_lay->addWidget(srvGroupsBox);
 		h_lay->addWidget(srvCheckButtonsBox);
 		v_lay->addLayout(h_lay);
 		show_dial_cb = new QCheckBox(this);
@@ -37,13 +35,6 @@ MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : 
 
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
-
-		if(!kit_list.isEmpty())
-		{
-			cur_kit = kit_list[0];
-			cur_kit->getRB()->setChecked(true);
-			cur_kit->getRB()->click();
-		}
 }
 
 
@@ -51,93 +42,51 @@ void MySrvChooseDialog::saveChoosenServers()
 {
 	op->set(ClientOptions::SHOW_KITS, !show_dial_cb->isChecked());
 
-	if(cur_kit == NULL)
-		return;
-
 	QString add_srv_str = "", main_srv_str = "", another_str = "";
 
-	QList<QCheckBox*> tmp_list;
-	if(cur_kit->getRB()->text() == "Другой") 
+	foreach(QCheckBox* cb, chb_list)
 	{
-		foreach(QCheckBox* cb, chb_list)
-			if(cb->isChecked())
-				tmp_list.push_back(cb);
+		if(cb->isChecked())
+		{
+			((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += cb->property("name").toString() + ",";
+			another_str += QString::number(cb->property("ind").toInt() + 1) + ",";
+		}
 	}
-	else
-		tmp_list = cur_kit->getCBList();
-	
-	foreach(QCheckBox* cb, tmp_list)
-	{
-		((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += "," + cb->property("name").toString();
-		if(cur_kit->getRB()->text() == "Другой")
-			another_str += "," + QString::number(cb->property("ind").toInt() + 1);
-	}
-	main_srv_str.remove(0, 1);
-	add_srv_str.remove(0, 1);
-	another_str.remove(0, 1);
 
-	op->set(ClientOptions::CURRENT_KIT, cur_kit->getRB()->text());
+	main_srv_str.chop(1);
+	add_srv_str.chop(1);
+	if(another_str.isEmpty())
+		another_str = "0";
+	else
+		another_str.chop(1);
+
 	op->set(ClientOptions::MAIN_SERVERS, main_srv_str);
 	op->set(ClientOptions::ADDITIONAL_SERVERS, add_srv_str);
-	if(cur_kit->getRB()->text() == "Другой")
-		op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
-
+	op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
 }
 
-void MySrvChooseDialog::startKit(QString kit)
+void MySrvChooseDialog::showServers()
 {
 	show_dial_cb->setChecked(false);
 
-	QList<QRadioButton *> rbList = findChildren<QRadioButton *>();
-	if(!rbList.isEmpty())
+	foreach(QCheckBox* cb, chb_list)
+			cb->setChecked(false);
+
+	QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
+	if((btns_list.count() == 1 ) && !QRegExp("\\d+").exactMatch(btns_list.at(0)))
 	{
-		auto itr = std::find_if(kit_list.begin(), kit_list.end(), [kit](SRV_KIT * srv_kit){return (srv_kit->getRB()->text() == kit);});
-		if(itr != kit_list.end())
+		foreach(QCheckBox* cb, chb_list)
+			cb->setChecked(true);
+	}
+	else
+	{
+		foreach(QString str, btns_list)
 		{
-			foreach(QCheckBox* cb, chb_list)
-				cb->setChecked(false);
-			if(kit == "Другой")
-			{
-				QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
-				foreach(QString str, btns_list)
-				{
-					int num = str.toInt() - 1;
-					if((num >= 0) && (num < chb_list.count()))
-						chb_list.at(num)->setChecked(true);
-				}
-			}
-			(*itr)->getRB()->click();
-			cur_kit = (*itr);
+			int num = str.toInt() - 1;
+			if((num >= 0) && (num < chb_list.count()))
+				chb_list.at(num)->setChecked(true);
 		}
 	}
-}
-
-void MySrvChooseDialog::makeSrvGroupsBox()
-{
-	srvGroupsBox = new QGroupBox(this);
-	srvGroupsBox->setTitle("Комплекты МКПА:");
-
-	if(chb_list.count() >= 7)
-	{
-		addKit("БКУПИ", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[4] << chb_list[5]);
-		addKit("МЦА", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[2] << chb_list[4] << chb_list[5] << chb_list[6]);
-	}
-
-	addKit("Другой", QList<QCheckBox*>());
-		
-	QVBoxLayout *vbox = new QVBoxLayout;
-	foreach(SRV_KIT* kit, kit_list)
-		vbox->addWidget(kit->getRB());
-	vbox->addStretch(1);
-	srvGroupsBox->setLayout(vbox);
-}
-
-void MySrvChooseDialog::addKit(QString name, QList<QCheckBox*> list)
-{
-	SRV_KIT* kit = new SRV_KIT(name, kit_list.count());
-	kit->setCheckBoxes(list);
-	kit_list.push_back(kit);
-	connect(kit, SIGNAL(kit_selected(int)), this, SLOT(changeGroup(int)));
 }
 
 QCheckBox* MySrvChooseDialog::addSrvCB(QString name, QString data, bool is_main)
@@ -169,26 +118,11 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	
 	vbox->addStretch(1);
 	srvCheckButtonsBox->setLayout(vbox);
-	srvCheckButtonsBox->setEnabled(false);
 	connect(chb_list[0], SLOT(clicked(bool)), chb_list[4], SLOT(setChecked(bool)));//При выборе первого сервера сразу выбирается монитор
 }
 void MySrvChooseDialog::changeGroup(int num)
 {
-	if(kit_list[num]->getRB()->text() != "Другой")
-	{
-		QList<QCheckBox*> list = kit_list[num]->getCBList();
-		foreach(QCheckBox* cb, chb_list)
-			cb->setChecked(false);
-	
-		foreach(QCheckBox* cb, list)
-			cb->setChecked(true);
-		
-		srvCheckButtonsBox->setEnabled(false);
-
-	}
-	else
-		srvCheckButtonsBox->setEnabled(true);
-	cur_kit = kit_list[num];
+	srvCheckButtonsBox->setEnabled(true);
 }
 
 ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent) : QPushButton(parent), path(out_path), op(options)
@@ -451,7 +385,7 @@ public:
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		
 
-		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
+		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showServersCB()));
 		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
 	}
@@ -462,11 +396,17 @@ public:
 	{
 		try
 		{
-			//Trace T("MainOptions::save");
 			op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
 			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
 			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+
+			if(last_directives_path != directives_path_dial->getPath())
+			{
+				XMLReader::Instance().openFile(directives_path_dial->getPath(), QString());
+				QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDialogCommands"); 
+				ITCObject::Instance().getAutoExecThread().getEvaluator()->updateCommands();
+			}
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
 			op->set(ClientOptions::FRAMES_PATH, frame_path_dial->getPath());
 			op->set(ClientOptions::IBEP_U_KORR, u_korr_sb.value());
@@ -487,17 +427,18 @@ public:
 	{
 		try
 		{
-			//Trace T("MainOptions::load");
 			prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
 			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
 			dv_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+			last_directives_path = directives_path_dial->getPath();
+
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
 			frame_path_dial->setPath(op->get(ClientOptions::FRAMES_PATH).toString());
-			u_korr_sb.setValue(op->get(ClientOptions::DV_STATUS).toDouble());
-			i_delta_sb.setValue(op->get(ClientOptions::DIRECTIVES).toDouble());
-			u_min_sb.setValue(op->get(ClientOptions::PROCESSES).toDouble());
-			u_max_sb.setValue(op->get(ClientOptions::FRAMES_PATH).toDouble());
+			u_korr_sb.setValue(op->get(ClientOptions::IBEP_U_KORR).toDouble());
+			i_delta_sb.setValue(op->get(ClientOptions::IBEP_I_DELTA).toDouble());
+			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
+			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -521,6 +462,7 @@ private:
 	QDoubleSpinBox u_min_sb;
 	QDoubleSpinBox u_max_sb;
 	QDoubleSpinBox i_delta_sb;
+	QString last_directives_path;
 };
 
 ///**
@@ -777,6 +719,7 @@ public:
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 		open_log_btn.setText("Открыть файл журнала/протокола");
 		mko_msg_chb = new QCheckBox("Отображение сообщений МКО");
+		semantic_chb = new QCheckBox("Семантический анализ");
 
 		connect(&open_log_btn, SIGNAL(clicked()), parent, SLOT(openLogFile()));
 
@@ -831,6 +774,8 @@ public:
 		
 		QHBoxLayout* h_layout8 = new QHBoxLayout;
 		h_layout8->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
+		h_layout8->addWidget(semantic_chb, 0, Qt::AlignLeft);
+		
 
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
@@ -869,6 +814,7 @@ public:
 			op->set(ClientOptions::LN_EDITOR_FONT_SIZE, editor_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT, font_combo->currentText());
 			op->set(ClientOptions::LN_MKO_MSG_SHOW, mko_msg_chb->isChecked());
+			op->set(ClientOptions::LN_SEMANTIC_ANALYZER, semantic_chb->isChecked());
 	
 			LOGSMODEL::Instance().updateLogOptions();
 		}
@@ -893,6 +839,7 @@ public:
 			editor_font_size_sb->setValue(op->get(ClientOptions::LN_EDITOR_FONT_SIZE).toInt());
 			font_combo->setCurrentIndex(font_combo->findText(op->get(ClientOptions::LN_EDITOR_FONT).toString()));
 			mko_msg_chb->setChecked(op->get(ClientOptions::LN_MKO_MSG_SHOW).toBool());
+			semantic_chb->setChecked(op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool());
 
 			show_ok_name_chb->setEnabled(decode_ok_chb->isChecked());
 			word_wrap_chb->setEnabled(decode_ok_chb->isChecked());
@@ -908,6 +855,7 @@ private:
 	QCheckBox* decode_ok_chb;
 	QCheckBox* log_to_db_chb;
 	QCheckBox* mko_msg_chb;
+	QCheckBox* semantic_chb;
 	///Флаг отображения имени ОКов
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения
@@ -1104,10 +1052,10 @@ void OptionsPage::openLogFile()
 	fdw->show();
 
 }
-void OptionsPage::showCurrentKit()
+void OptionsPage::showServersCB()
 {
 		MySrvChooseDialog mscd(op);
-		mscd.startKit((op->get(ClientOptions::CURRENT_KIT).toString()));
+		mscd.showServers();
 		if(QDialog::Accepted == mscd.exec())
 		{
 			mscd.saveChoosenServers();

@@ -27,6 +27,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
 	connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(stopDialogExec()), this, SLOT(stop()));
 	connect(&ITCObject::Instance(), SIGNAL(needExecAloneCommand(QString)), this, SLOT(aloneCommandExec(QString)));
+	connect(&ITCObject::Instance(), SIGNAL(updateDialogCommands()), this, SLOT(updateDialogCommands()));
 
 	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
 	new QShortcut(QKeySequence(op->get(ClientOptions::HK_FIND).toString()), ui.getSearchWindow(), SLOT(SetFocusToSearch()));
@@ -685,4 +686,10 @@ void DialogPage::ChangeKeypad(const QModelIndex& index)
 		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
 	else
 		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+}
+
+void DialogPage::updateDialogCommands()
+{
+	ui.clearModulesData();
+	ui.load_logs_dialog();
 }

@@ -120,8 +120,8 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 {
 	try
 	{
-		//Trace T(QString("instruments::checkFile fileName %1 flags %2").arg(fileName).arg(flags).toStdString());
 		QScriptEngine engine;
+		engine.setProcessEventsInterval(10);
 		/*QScriptEngineDebugger deb;
 		deb.attachTo(&engine);
 		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
@@ -137,13 +137,15 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
-			MessageBoxA(0,"Проверка синтаксиса невозможна. Отсутствует файл проверки", "Ошибка", MB_SERVICE_NOTIFICATION);
+			QTextCodec* codec = QTextCodec::codecForName("CP1251");
+			MessageBoxA(0, codec->fromUnicode("Проверка синтаксиса невозможна. "\
+					"Отсутствует файл проверки. Убедитесь в наличии папки JSLint в папке с клиентом"), codec->fromUnicode("Ошибка"), 
+					MB_SERVICE_NOTIFICATION);
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
 		QTextStream v_in(&v_file);
 		v_in.setCodec("utf-8");
 		engine.evaluate(v_in.readAll(), v_file.fileName());
-
 		QString extra_options = "";
 		if(!(flags & UNDEF))
 			extra_options += "undef: true, ";
@@ -156,12 +158,17 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QScriptValue val = engine.evaluate(program).toString();
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
-		if (errors.first() != "Error:")	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+
+		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
 			checkSemantic(fileName, &engine, errors);
 
 		errors.removeFirst();
 		v_file.close();
 		file.close();
+		
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage", 
+			Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
+		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");

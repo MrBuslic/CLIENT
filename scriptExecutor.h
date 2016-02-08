@@ -39,8 +39,7 @@ public:
 			start_dt = ITCObject::Instance().getServerTime();
 
 			QMap<QString, QStringList> errors_map;
-			instruments::globalVars.clear();
-			instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map);
+			instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map, 0, instruments::SEMANTIC);
 			if(errors_map.count()!= 0)
 			{
 				LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));

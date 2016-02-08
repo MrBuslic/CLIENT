@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <Objbase.h>
 #include "../client_options.h"
+#include "..\start_image\startimage.h"
 
 ///Список сокращений
 ///МИИП - механизм исполнения интерпретируемой программы
@@ -488,7 +489,9 @@ public:
 	}
 	QStringList getProcessList();
 private:
+	MyLoadImage load_img;
 	QTimer ibep_timer;
+	QTimer image_start_timer;
 	IBEPClass ibep;
 	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
@@ -543,6 +546,8 @@ private:
 	bool bkupi_on;
 	bool client_started;
 public slots:
+	void showWaitingImage(QString text, int time_for_start = 10000);
+	void hideWaitingImage();
 	void startIbepTimer()
 	{
 		if(!ibep_timer.isActive())
@@ -642,6 +647,7 @@ public slots:
 		return ret_list;
 	}
 signals:	
+	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);
 	void needProcessList(QStringList* p_list);
 	void testDevicesFinished();

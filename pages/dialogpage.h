@@ -186,6 +186,7 @@ public slots:
 	*	\brief смена раскладки клавиатуры при клике на таблице отображения параметров директивы
 	*/
 	void ChangeKeypad(const QModelIndex &index);
+	void updateDialogCommands();
 };
 
 #endif

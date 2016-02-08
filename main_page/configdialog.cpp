@@ -159,7 +159,6 @@ void ConfigDialog::reconfigTest()
 	CATCH_EXCEPTION("ConfigDialog::initTest()");
 }
 
-
 void ConfigDialog::emergency_btn_pressed()
 {
 	try
@@ -169,8 +168,12 @@ void ConfigDialog::emergency_btn_pressed()
 		em_btn->setIcon(QIcon(":images/emergency_push.png"));
 		QApplication::processEvents();
 
-		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите продолжить аварийный останов?"))
+		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, 
+					"Вы уверены что хотите продолжить аварийный останов?"\
+					"\nБудут отключены обе БС."))
 			return;
+
+		LOGSMODEL::Instance().addProtocol("Подтверждено нажатие кнопки аварийной остановки");
 
 		em_btn->setEnabled(false);
 		ExecParams::threadMode cur_th_mode = ITCObject::Instance().getCurrentThreadMode();
@@ -181,18 +184,27 @@ void ConfigDialog::emergency_btn_pressed()
 
 		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 		if((cur_th_mode == ExecParams::ED)  || (cur_th_mode == ExecParams::AM)) 
+		{
 			emit closeUserDialogs();
+			LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
+		}
 
-		QScriptEngine eng;
-			ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
+		LOGSMODEL::Instance().addProtocol("Аварийное снятие питания");
+		Evaluator* ev = ITCObject::Instance().getAutoExecThread().getEvaluator();
+		ev->connectToIbep(0,0);
+		ev->disconnectNotSwitchedBus(0,0);
+		//QScriptEngine eng;
+		//ITCObject::Instance().getAutoExecThread().getEvaluator()->connectVarsToEngine(&eng);
 		
-		if(need_direct_exec)
+
+		//ITCObject::Instance().evalProgram("ПОДКЛ_К_ИБЭП(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП();");
+		/*if(need_direct_exec)
 		{
 			//ITCObject::Instance().getAutoExecThread().getEvaluator()->setEngine(&eng);
 			ITCObject::Instance().evalProgram("ПОДКЛ_К_ЦВК(); ПОДКЛ_К_ИБЭП(); ОТКЛ_КОММУТ_БС(); ОТКЛ_НЕКОММУТ_БС(); ОТКЛ_ИБЭП(); ОТКЛ_ЦВК()");
 		}
 		else
-			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);
+			ITCObject::Instance().directEvalFile("аварийное_выключение.js", &eng);*/
 
 		em_btn->setEnabled(true);
 		em_btn->setIcon(QIcon(":images/emergency_pop.png"));
@@ -202,10 +214,30 @@ void ConfigDialog::emergency_btn_pressed()
 
 void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
-	//Trace T("ConfigDialog::closeEvent");
-	bool flag;
-	emit closeEditorFiles(flag);
-	(flag) ? ev->accept() : ev->ignore();
+	try
+	{
+		//Trace T("ConfigDialog::closeEvent");
+		bool close_flag = true;
+
+		if(block_testing)
+		{
+			QString cur_exe =  (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM) 
+								? "процесса" : "оператора";
+			close_flag = instruments::showSimpleMsg("Закрытие приложения", QString("Вы уверены "\
+							"что хотите прервать выполнение %1 \nи закрыть программу?")
+							.arg(cur_exe));
+		}
+		if(!close_flag)
+			return ev->ignore();
+
+		LOGSMODEL::Instance().addProtocol("Закрытие приложения оператором");
+
+		bool flag;
+		emit closeEditorFiles(flag);
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
+		(flag) ? ev->accept() : ev->ignore();
+	}
+	CATCH_EXCEPTION("ConfigDialog::closeEvent()");
 }
 
 void ConfigDialog::showToastMsg(QString device, QString state)

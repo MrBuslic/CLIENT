@@ -237,6 +237,13 @@ void AutoExecThread::restartLC()
 	ITCObject::Instance().userReady();
 }
 
+
+void Evaluator::updateCommands()
+{
+	com_list = XMLReader::Instance().getCommands();
+	connectVarsToEngine(dial_engine);
+}
+
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : QObject(parent),
 	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
 	from_alternative(false), stopped(false)
@@ -693,27 +700,36 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	{
 		if(ctx->argumentCount() == 0)
 		{
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: "\
+																"незадано имя файла.");
 			return 1;
 		}
 		
+		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+		
 		bool isDebug = ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool(); 
 		bool isEditorExec = (ITCObject::Instance().getCurrentThreadMode() == ExecParams::ED);
-		QString f_name = (ctx->argument(0).toString().right(3) == ".js") ? ctx->argument(0).toString() 
-																		 : ctx->argument(0).toString() + ".js";
-		QFileInfo f_info(QString("%1/%2")
-							.arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString())
-							.arg(f_name));
+		QString f_name = (ctx->argument(0).toString().right(3) == ".js") 
+											? ctx->argument(0).toString() 
+											: ctx->argument(0).toString() + ".js";
+
+		QString full_fname = QString("%1/%2")
+							.arg(ITCObject::Instance().getEvalParam(
+								Evaluator::CURRENT_PATH).toString())
+							.arg(f_name);
+
+		QFileInfo f_info(full_fname);
 		fileName = f_info.canonicalFilePath();
 	
 		if(!isDebug && !isEditorExec)
-			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "processExecuting", 
+			QMetaObject::invokeMethod(&aet, "processExecuting", 
 					Qt::DirectConnection, Q_ARG(QString, f_info.fileName()));
 
-		ITCObject::Instance().getAutoExecThread().getEvaluator()->evaluateFile(fileName, eng);
+		if(!aet.getEvaluator()->evaluateFile(full_fname, eng))
+			return 1;
 
 		if(!isDebug && !isEditorExec)
-			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", 
+			QMetaObject::invokeMethod(&aet, "returnToPrevious", 
 						Qt::DirectConnection);
 
 		/*if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
@@ -722,9 +738,10 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Отладочная информация: неизвестное исключение в "\
-													"Evaluator::execScript(). Невозможно выполнить файл %1")
-													.arg(fileName));
+		LOGSMODEL::Instance().addProtocol(
+						QString("Отладочная информация: неизвестное исключение в "\
+						"Evaluator::execScript(). Невозможно выполнить файл %1")
+						.arg(fileName));
 	}
 	return 1;
 }
@@ -920,7 +937,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 	return 1;
 }
 
-void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
+bool Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
 	try
 	{
@@ -934,9 +951,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			++nesting_lvl;
 		
 		if(!QFile::exists(fileName))
-			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1")
-														.arg(fileName));
-
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1")
+															.arg(fileName));
+			return false;
+		}
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		
 		if(debug)
@@ -946,10 +965,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			{
 				if(bp.file_name == fileName)
 				{
-
-					QMetaObject::invokeMethod(&ITCObject::Instance(), "setBPDataToList", Qt::DirectConnection, 
-						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
-						Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
+					QMetaObject::invokeMethod(&ITCObject::Instance(), 
+								"setBPDataToList", Qt::DirectConnection, 
+						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   
+						Q_ARG(int, bp.ignore), Q_ARG(QString, bp.condition), 
+						Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
 					);
 					
 				}
@@ -970,8 +990,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			document_path = curPath;
 
 		QMap<QString, QStringList> errors_map;
-		instruments::globalVars.clear();
-		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine);
+		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0, op);
 
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
@@ -1007,12 +1026,15 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			_engine->abortEvaluation();
+		
+		return true;
 	}
 	catch(...)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Отладочная информация: ошибка в " \
 						"Evaluator::evaluateFile. \nНевозможно выполнить %1").arg(fileName));
 	}
+	return false;
 }
 
 QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
@@ -2435,19 +2457,23 @@ QScriptValue Evaluator::setIbepU(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng)
 {
-	QString name = "ПОКЛ_КОММУТ_БС";
+	QString name = "ПОДКЛ_КОММУТ_БС";
 	//Включение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = true;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
 	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(true, with_protection) : 1;
+
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "1";
 
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2457,17 +2483,21 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 {
 	QString name = "ОТКЛ_КОММУТ_БС";
 	//Выключение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = true;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
 	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setCommBS(false, with_protection) : 1;
 
+
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "1";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2477,17 +2507,21 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 {
 	QString name = "ПОДКЛ_НЕКОММУТ_БС";
 	//Включение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = false;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
 
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(true, with_protection) : 1;
+	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+								.setNoCommBS(true, with_protection) : 1;
 
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "0";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 
 	return res;
@@ -2497,17 +2531,25 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 {
 	QString name = "ОТКЛ_НЕКОММУТ_БС";
 	//Выключение с защитой, по умолчанию включено
-	bool with_protection = (ctx->argumentCount() > 0) ? ctx->argument(0).toBool() : true;
+	bool with_protection = false;
+	int res = 0;
+	if(ctx && (ctx->argumentCount() > 0))
+		with_protection = ctx->argument(0).toBool();
+	if(with_protection)//если с защитой то вырубаю только некомметируемую шину а не обе
+		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+									.setNoCommBS(false, with_protection) : 1;
+	else
+		res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep()
+		.setTwoBS(false, with_protection) : 1;
 
-	int res = (ibepFuncCheck(name)) ? !ITCObject::Instance().getIbep().setNoCommBS(false, with_protection) : 1;
-
+	QString val = (eng && ctx) ? instruments::QVariantToString(
+					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
+					false)
+					: "0";
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg(name)
-		.arg(instruments::QVariantToString(
-					instruments::QScriptValueToVariant(ctx->argument(0), eng), 
-					false)
-			), 
+		.arg(val), 
 		res);
 	
 	return res;
