@@ -990,7 +990,7 @@ bool Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			document_path = curPath;
 
 		QMap<QString, QStringList> errors_map;
-		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0, op);
+		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0);
 
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
