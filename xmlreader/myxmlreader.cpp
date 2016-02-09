@@ -2,7 +2,7 @@
 #include "../logs/logs_model.h"
 #include <atlbase.h> // Includes CComVariant and CComBSTR.
 #include <msxml6.h>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 
 MyXMLReader::MyXMLReader()

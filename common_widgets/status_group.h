@@ -3,8 +3,7 @@
 
 
 #include <QtCore>
-#include <QtGui>
-#include <QTableView>
+#include <QtWidgets>
 
 class MyTimeEditMsg : public QDialog
 {

@@ -136,7 +136,7 @@ void DialogPage_ui::set_param_header()
 		//Trace T("DialogPage_ui::set_param_header");
 		param_model->setHorizontalHeaderLabels(QStringList() << "Параметр" << "Тип" << "Значение" << "Описание");
 		param_table->horizontalHeader()->setStretchLastSection(true);
-		param_table->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
+		param_table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 	}
 	CATCH_EXCEPTION("DialogPage_ui::set_param_header()");
 }

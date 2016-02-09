@@ -1,8 +1,9 @@
 #pragma once
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../client_options.h"
+
 
 /**
  *!\class control_base

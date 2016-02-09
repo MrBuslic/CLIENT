@@ -1,6 +1,6 @@
 #ifndef ITC_OBJECT_H
 #define ITC_OBJECT_H
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 
 #include "exec_thread.h"
@@ -77,8 +77,7 @@ public:
 
 			main_layout->addWidget(msg_label);
 			main_layout->addLayout(btns_layout);
-
-			connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
+			connect(continue_btn, &QPushButton::clicked, this, &ask_reconnect::continue_btn_clicked);
 			connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
 			connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
 

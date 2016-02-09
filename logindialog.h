@@ -1,8 +1,9 @@
 #ifndef LOGINDIALOG_H
 #define LOGINDIALOG_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include "common_functions/instruments.h"
+
 
 /**
  *!\class LoginDialog

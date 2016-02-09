@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 
 #include "../common_widgets/control_group.h"
 #include "../main_page/ConfigDialog.h"

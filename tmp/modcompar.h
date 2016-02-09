@@ -9,7 +9,7 @@
 #define MODCOMPAR_H_
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 /**
 *!\class ParamMask
 *	\brief Маска допустимых значений параметра

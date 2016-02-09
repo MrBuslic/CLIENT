@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"

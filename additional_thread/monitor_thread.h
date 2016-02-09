@@ -9,7 +9,9 @@
 #include <common.h>
 #include "../DBMS/DBMClass.h"
 #include "../xmlreader/myxmlreader.h"
-#include <boost/thread/future.hpp>
+//#include <boost/thread/future.hpp>
+#include <thread>
+#include <future>
 
 class MsgCatcher : public QObject
 {
@@ -139,7 +141,7 @@ public:
 private:
 	///Список соответствий имен устройств на шине МКО их адресам
 	QMap<int, QString> dev_names;
-	boost::promise<int> con_mon_promise;
+	/*boost*/std::promise<int> con_mon_promise;
 	MsgCatcher* msg_catcher;
 	///Четырехмерный(адрес, подадрес, слово, бит) вектор с сообщениями от устройств 
 	DeviceMsgReader::OkDataMap msg_decoding_mask;

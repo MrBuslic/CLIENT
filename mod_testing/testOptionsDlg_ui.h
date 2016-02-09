@@ -1,6 +1,6 @@
 #pragma once
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QDialog>
 #include "../common_functions/instruments.h"
 #include "../logs/logs_model.h"

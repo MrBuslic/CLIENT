@@ -1,6 +1,6 @@
 #ifndef QTCHECKHEADERVIEW_H
 #define QTCHECKHEADERVIEW_H
-#include <QtGui/QHeaderView>
+#include <QHeaderView>
 
 #include <QtCore/QList>
 #include <QtCore/QMap>

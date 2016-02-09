@@ -76,7 +76,7 @@ void AutoExecThread::run()
 			do
 			{
 				Sleep(event_loop_time_delay);
-				QApplication::processEvents(QEventLoop::EventLoopExec);
+				QGuiApplication::processEvents(QEventLoop::EventLoopExec);
 				
 				mutex.lock();
 				event_loop_flag = exec_queue.isEmpty();
@@ -139,7 +139,7 @@ void AutoExecThread::run()
 		}//end while
 		if(atev)
 			delete atev;
-		emit finished();
+		emit finished({});
 	}
 	catch(...)
 	{
@@ -508,7 +508,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 		while(ITCObject::Instance().getGuiFlag())
 		{
 			Sleep(20);
-			QApplication::processEvents();
+			QGuiApplication::processEvents();
 			if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			{
 				eng->abortEvaluation();
@@ -580,7 +580,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 									.arg(time).arg(name).arg(tmpShowValuesStr));
 				
 			QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) 
-										: obj->dynamicCall(head.toAscii(), values);
+										: obj->dynamicCall(head.toLatin1(), values);
 
 			instruments::makeProtocolMessage(QString("%1 %2(%3)")
 												.arg(ITCObject::Instance().getServerTime())
@@ -700,27 +700,36 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	{
 		if(ctx->argumentCount() == 0)
 		{
-			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: незадано имя файла.");
+			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: "\
+																"незадано имя файла.");
 			return 1;
 		}
 		
+		AutoExecThread& aet = ITCObject::Instance().getAutoExecThread();
+		
 		bool isDebug = ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool(); 
 		bool isEditorExec = (ITCObject::Instance().getCurrentThreadMode() == ExecParams::ED);
-		QString f_name = (ctx->argument(0).toString().right(3) == ".js") ? ctx->argument(0).toString() 
-																		 : ctx->argument(0).toString() + ".js";
-		QFileInfo f_info(QString("%1/%2")
-							.arg(ITCObject::Instance().getEvalParam(Evaluator::CURRENT_PATH).toString())
-							.arg(f_name));
+		QString f_name = (ctx->argument(0).toString().right(3) == ".js") 
+											? ctx->argument(0).toString() 
+											: ctx->argument(0).toString() + ".js";
+
+		QString full_fname = QString("%1/%2")
+							.arg(ITCObject::Instance().getEvalParam(
+								Evaluator::CURRENT_PATH).toString())
+							.arg(f_name);
+
+		QFileInfo f_info(full_fname);
 		fileName = f_info.canonicalFilePath();
 	
 		if(!isDebug && !isEditorExec)
-			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "processExecuting", 
+			QMetaObject::invokeMethod(&aet, "processExecuting", 
 					Qt::DirectConnection, Q_ARG(QString, f_info.fileName()));
 
-		ITCObject::Instance().getAutoExecThread().getEvaluator()->evaluateFile(fileName, eng);
+		if(!aet.getEvaluator()->evaluateFile(full_fname, eng))
+			return 1;
 
 		if(!isDebug && !isEditorExec)
-			QMetaObject::invokeMethod(&ITCObject::Instance().getAutoExecThread(), "returnToPrevious", 
+			QMetaObject::invokeMethod(&aet, "returnToPrevious", 
 						Qt::DirectConnection);
 
 		/*if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
@@ -729,9 +738,10 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 	}
 	catch(...)
 	{
-		LOGSMODEL::Instance().addProtocol(QString("Отладочная информация: неизвестное исключение в "\
-													"Evaluator::execScript(). Невозможно выполнить файл %1")
-													.arg(fileName));
+		LOGSMODEL::Instance().addProtocol(
+						QString("Отладочная информация: неизвестное исключение в "\
+						"Evaluator::execScript(). Невозможно выполнить файл %1")
+						.arg(fileName));
 	}
 	return 1;
 }
@@ -927,7 +937,7 @@ QScriptValue Evaluator::alternative(QScriptContext *ctx, QScriptEngine* /*eng*/)
 	return 1;
 }
 
-void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
+bool Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level)
 {
 	try
 	{
@@ -941,9 +951,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			++nesting_lvl;
 		
 		if(!QFile::exists(fileName))
-			return LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1")
-														.arg(fileName));
-
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка: не найден файл %1")
+															.arg(fileName));
+			return false;
+		}
 		QString tmp_str = debug ? "отлаживание" : "выполнение";
 		
 		if(debug)
@@ -953,10 +965,11 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			{
 				if(bp.file_name == fileName)
 				{
-
-					QMetaObject::invokeMethod(&ITCObject::Instance(), "setBPDataToList", Qt::DirectConnection, 
-						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   Q_ARG(int, bp.ignore),
-						Q_ARG(QString, bp.condition), Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
+					QMetaObject::invokeMethod(&ITCObject::Instance(), 
+								"setBPDataToList", Qt::DirectConnection, 
+						Q_ARG(QString, bp.file_name), Q_ARG(int, bp.line_num),	   
+						Q_ARG(int, bp.ignore), Q_ARG(QString, bp.condition), 
+						Q_ARG(bool, bp.single_shot), Q_ARG(bool, bp.enabled)
 					);
 					
 				}
@@ -977,8 +990,7 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 			document_path = curPath;
 
 		QMap<QString, QStringList> errors_map;
-		instruments::globalVars.clear();
-		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine);
+		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0);
 
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
@@ -1014,12 +1026,15 @@ void Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		if(ITCObject::Instance().getEvalParam(Evaluator::STOP_EVALUATE).toBool())
 			_engine->abortEvaluation();
+		
+		return true;
 	}
 	catch(...)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Отладочная информация: ошибка в " \
 						"Evaluator::evaluateFile. \nНевозможно выполнить %1").arg(fileName));
 	}
+	return false;
 }
 
 QScriptValue Evaluator::toDialog(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
@@ -1202,7 +1217,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 			while(ITCObject::Instance().getPropertyFlag())
 			{
 				Sleep(20);
-				QApplication::processEvents(QEventLoop::EventLoopExec);
+				QGuiApplication::processEvents(QEventLoop::EventLoopExec);
 			}
 			return instruments::QVariantToScriptValue(ITCObject::Instance().readRes(), eng);
 		}

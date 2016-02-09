@@ -373,7 +373,7 @@ void ServerController::RemoteCallsrv(QString name, QVariantList& args, int& res)
 			if(obj)
 			{
 				LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива %2(%3) на Сервере%4").arg(time).arg(name).arg(show_values).arg(srv_num + 1));
-				res = obj->dynamicCall((*itr).getHead().toAscii(), args).toInt();
+				res = obj->dynamicCall((*itr).getHead().toLatin1(), args).toInt();
 			}
 			else
 			{

@@ -1,11 +1,10 @@
 #include "QtCheckHeaderView.h"
 
 #include <QtDebug>
-
-#include <QtGui/QMouseEvent>
-#include <QtGui/QApplication>
-#include <QtGui/QPainter>
-#include <QtGui/QStyleOptionViewItem>
+#include <QMouseEvent>
+#include <QtWidgets/QApplication>
+#include <QPainter>
+#include <QtWidgets/QStyleOptionViewItem>
 #include "../logs/logs_model.h"
 
 QRect QtCheckHeaderView::checkRect(const QStyleOptionHeader& option, const QRect& bounding) const
@@ -144,7 +143,7 @@ void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int l
 
 			QPoint cursorPos = mapFromGlobal(cursor().pos());
 			bool containMouse = rect.contains(cursorPos);
-			if (isClickable())
+			if (sectionsClickable())
 			{
 				if (containMouse)
 					state |= QStyle::State_MouseOver;
@@ -190,11 +189,12 @@ void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int l
 			if (opt.icon.isNull())
 				opt.icon = qvariant_cast<QPixmap> (variant);
 			QVariant foregroundBrush = model()->headerData(logicalIndex, orientation(), Qt::ForegroundRole);
-			if (qVariantCanConvert<QBrush> (foregroundBrush))
+//			if (qVariantCanConvert<QBrush> (foregroundBrush))
+			if (foregroundBrush.canConvert(QMetaType::QBrush))
 				opt.palette.setBrush(QPalette::ButtonText, qvariant_cast<QBrush> (foregroundBrush));
 
 			QVariant backgroundBrush = model()->headerData(logicalIndex, orientation(), Qt::BackgroundRole);
-			if (qVariantCanConvert<QBrush> (backgroundBrush))
+			if (backgroundBrush.canConvert(QMetaType::QBrush))
 			{
 				opt.palette.setBrush(QPalette::Button, qvariant_cast<QBrush> (backgroundBrush));
 				opt.palette.setBrush(QPalette::Window, qvariant_cast<QBrush> (backgroundBrush));

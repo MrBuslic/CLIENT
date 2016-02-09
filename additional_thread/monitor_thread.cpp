@@ -127,7 +127,7 @@ int MsgCatcher::connect_mon()
 void MsgCatcher::exec(QString exec_str, QVariantList params, bool is_property)
 {
 	QVariant exec_val = (is_property) ? mon->property(exec_str.toLocal8Bit())
-							  : mon->dynamicCall(exec_str.toAscii(), params);
+							  : mon->dynamicCall(exec_str.toLatin1(), params);
 	
 	
 	emit finishedExec(exec_val);
@@ -188,7 +188,7 @@ QString MsgCatcher::decodeSrvWord(int addr, int sub_addr, int word_num, int word
 QString MsgCatcher::getDevName(int addr, int sub_addr, const QMap<int, QString>& devNames)
 {
 	QString tmp_dev_name = "";
-	QMap<int, QString>::iterator dev_itr = devNames.find(addr);
+	QMap<int, QString>::const_iterator dev_itr = devNames.find(addr);
 	if (dev_itr != devNames.end())
 	{
 		tmp_dev_name = dev_itr.value();
@@ -438,7 +438,7 @@ int MonitorLogsThread::connectToMonitor()
 	if(isRunning() && !stopThread())
 		return MsgCatcher::CON_FAIL;
 
-	con_mon_promise = boost::promise<int>();
+	con_mon_promise = /*boost*/std::promise<int>();
 
 	start();
 	return con_mon_promise.get_future().get();

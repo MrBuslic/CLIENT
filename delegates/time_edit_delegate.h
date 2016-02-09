@@ -1,7 +1,7 @@
 #ifndef DELEGATES_H
 #define	DELEGATES_H
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 /**
  *!\class TimeEditDelegate
  *	\brief Реализация редактора времени

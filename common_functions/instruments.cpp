@@ -1,6 +1,6 @@
 #include "instruments.h"
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"
@@ -161,6 +161,8 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
 
+		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+			checkSemantic(fileName, &engine, errors);
 
 		QFile file2(fileName);
 		if (!file2.open(QIODevice::ReadOnly))
@@ -1775,6 +1777,7 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 					QStringList& files, QMap<QString, QStringList>& errors_map, QScriptEngine* eng, 
 					int flags, const ClientOptions* op)
 {
+	QString fistFile = fname;
 	bool ret_val = true, is_main_file = files.isEmpty();
 	try
 	{

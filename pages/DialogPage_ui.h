@@ -2,7 +2,7 @@
 #define DIALOGPAGE_UI_H
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 #include "../delegates/multi_delegate.h"
 #include "../delegates/time_edit_delegate.h"

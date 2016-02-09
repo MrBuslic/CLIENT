@@ -2,7 +2,7 @@
 #define JS_DESC_WIDGET_H
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../common_functions/instruments.h"
 /**
  *!\class JSDescW

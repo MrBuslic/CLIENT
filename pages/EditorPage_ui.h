@@ -1,10 +1,11 @@
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include <Qsci/qsciscintilla.h>
 #include <Qsci/qscilexercpp.h>
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
 #include <Qsci/qsciprinter.h>
+
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
 #include "../client_options.h"

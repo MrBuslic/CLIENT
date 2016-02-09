@@ -2,6 +2,7 @@
 #include "../common_functions/instruments.h"///Only for setFont!
 #include "../logs/logs_model.h"
 
+
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
     QHBoxLayout* h_layout = new QHBoxLayout(this);

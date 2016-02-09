@@ -21,12 +21,36 @@ find_package (Boost 1.47.0 REQUIRED)
 
 include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${SERVERS_FILES})
 
-find_package (Qt4 COMPONENTS QtCore QtNetwork QtGui QtScript QtScriptTools QtSQL QAxContainer QAxServer REQUIRED)
-include (${QT_USE_FILE})
+find_package (Qt5Core)
+find_package (Qt5Network)
+find_package (Qt5Gui)
+find_package (Qt5Script)
+find_package (Qt5ScriptTools)
+find_package (Qt5SQL)
+find_package (Qt5AxContainer)
+find_package (Qt5AxServer)
+find_package (Qt5PrintSupport)
+
+SET(CMAKE_AUTOMOC ON)
+
+include_directories(${Qt5Core_INCLUDES})
+include_directories(${Qt5Gui_INCLUDES})
+include_directories(${Qt5Widgets_INCLUDES})
+include_directories(${Qt5SQL_INCLUDES})
+include_directories(${Qt5Script_INCLUDES})
+include_directories(${Qt5PrintSupport_INCLUDES})
+include_directories(${QT_QTSCRIPTTOOLS_INCLUDE_DIR})
+
+#target_link_libraries(${QT_QTSCRIPTTOOLS_LIBRARY})
+
+#include (${QT_USE_FILE})
 
 include ("recurse_source_find.txt")
 build_project_recursively("*.h;*.hpp;*.cpp;*.c" "./")
 
+add_definitions(${Qt5Core_DEFINITIONS})
+add_definitions(${Qt5Widgets_DEFINITIONS})
+add_definitions(${Qt5SQL_DEFINITIONS})
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 
 SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
@@ -40,10 +64,10 @@ ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS del
 include_directories(${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/Qt4)
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
 
-qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
-QT4_GENERATE_MOC(qtservice.cpp qtservice.moc)
-QT4_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
-QT4_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
+#qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
+QT5_GENERATE_MOC(qtservice.cpp qtservice.moc)
+QT5_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
+QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 
 set_source_files_properties({SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
 
@@ -51,5 +75,7 @@ add_executable(client WIN32 ${SERVERS_SOURCES} ${SERVERS_HEADERS} ${MOC_SOURCES}
 
 set_source_files_properties(${SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
 
-set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 logging.lib)
+set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 )#logging.lib)
+
+qt5_use_modules(client Core Widgets Gui Network AxServer AxContainer Sql Script ScriptTools PrintSupport)

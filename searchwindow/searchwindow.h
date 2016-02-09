@@ -1,9 +1,10 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 #include <Windows.h>
+
 
 /**
  *!\class SearchBox

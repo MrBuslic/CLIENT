@@ -162,7 +162,7 @@ public:
 	*	\param _engine - МИИП
 	*	\param reset_nesting_level - флаг сброса текущего уровня вложенности
 	*/
-	void evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
+	bool evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
 	/**
 	*	\brief Обработка ошибок, возникших при выполнении ИОКов
 	*	\param eng - МИИП

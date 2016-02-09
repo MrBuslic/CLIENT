@@ -114,8 +114,7 @@ void AutoPage::executionFile()
 		ui.addProcessToEPTree(QFileInfo(filePath).fileName());
 
 		QMap<QString, QStringList> errors_map;
-		instruments::globalVars.clear();
-		instruments::fullFileCheck(filePath, QFileInfo(filePath).absolutePath(), QStringList(), errors_map);
+		instruments::fullFileCheck(filePath, QFileInfo(filePath).absolutePath(), QStringList(), errors_map, 0, 0);
 		
 		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 		ITCObject::Instance().setGuiFlag(false);
@@ -684,7 +683,7 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			ITCObject::Instance().setEvalParam(Evaluator::DEBUG, true);
 			QMap<QString, QStringList> errors_map;
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
-												QStringList(), errors_map, 0, 0, op);
+												QStringList(), errors_map, 0, 0);
 
 			if(!errors_map.isEmpty())
 			{

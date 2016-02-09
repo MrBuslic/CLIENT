@@ -1,9 +1,10 @@
 #pragma once
-#include <QtGui>
+#include <QtWidgets>
 #include <QDialog>
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
+
 /**
  *!\class MyListWidget
  *	\brief Графический элемент отображения списка режимов
