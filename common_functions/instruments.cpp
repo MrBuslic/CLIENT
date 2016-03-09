@@ -135,7 +135,6 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		}
 		QTextStream in(&file);
 		in.setCodec("utf-8");
-
 		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
@@ -161,14 +160,52 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
 
-		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
-			checkSemantic(fileName, &engine, errors);
 
+
+//		QFile file2(fileName);
+//		if (!file2.open(QIODevice::ReadOnly))
+//		{
+//			return (QStringList() << "Ошибка: невозможно открыть файл.");
+//		}
+//		QTextStream in2(&file2);
+//		in2.setCodec("utf-8");
+//		//		in2.setCodec("utf-8");
+//		QFile v_file2(QCoreApplication::applicationDirPath() + "/acorn/src/bin/acorn.js");
+//		if (!v_file2.open(QIODevice::ReadOnly))
+//		{
+//			QTextCodec* codec = QTextCodec::codecForName("CP1251");
+//			MessageBoxA(0, codec->fromUnicode("Проверка синтаксиса невозможна. "\
+//				"Отсутствует файл проверки. Убедитесь в наличии папки espree в папке с клиентом"), codec->fromUnicode("Ошибка"),
+//				MB_SERVICE_NOTIFICATION);
+//			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
+//		}
+//		QTextStream v_in2(&v_file2);
+//		v_in2.setCodec("utf-8");
+//
+//		engine2.evaluate(v_in2.readAll(), v_file2.fileName());
+//		//QString option = QString("{%1devel: false, \"continue\": true, forin: true, bitwise: true, regexp: true, confusion: true, node: false,  debug: true, sloppy: true, eqeq: true, sub: true, vars: true, evil: true, white: true, passfail: true, newcap: true, nomen: true, on: true, plusplus: true}").arg(extra_options);
+//	//	QString option2 = QString("{range: false, loc : false, comment : false, attachComment : false, tokens : true, ecmaVersion : 5, sourceType : 'script', ecmaFeatures : { jsx: true, globalReturn : true, impliedStrict : true, experimentalObjectRestSpread : true}}");
+//
+//		engine2.globalObject().setProperty("my_program", in2.readAll());
+//		
+//		QString program2 = "run(my_program); ";// + option2 +  ");";
+//		QScriptValue val2 = engine2.evaluate(program2).toString();
+//		if (val2.isError())
+//			qDebug() << "Script error:" << val2.toString();
+//		//QStringList errors2;
+//		auto errors2 = val2.toString()/*.split("Problem at line ")*/;
+//		errors2 = errors2;
+////		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+////			checkSemantic(fileName, &engine, errors);
+
+// TODO есприма
+/*
 		QFile file2(fileName);
 		if (!file2.open(QIODevice::ReadOnly))
 		{
 			return (QStringList()<< "Ошибка: невозможно открыть файл.");
 		}
+
 		QTextStream in2(&file2);
 		QString Source = in2.readAll();
 //		in2.setCodec("utf-8");
@@ -193,7 +230,7 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 			qDebug() << "Script error:" << val2.toString();
 		QStringList errors2;
 		errors2 = val2.toString().split("Problem at line ");
-
+*/
 
 		try
 		{
