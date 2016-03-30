@@ -64,9 +64,10 @@ class ChooseDialog : public QDialog
 public:
 	ChooseDialog(QWidget* parent = 0) : QDialog(parent), time_off(false)
 	{
+		v_lay = new QVBoxLayout(this);
 		setWindowTitle("Выберите значение");
-		setLayout(&v_lay);
-		v_lay.addWidget(&text_lab, 0, Qt::AlignHCenter);
+		setLayout(v_lay);
+		v_lay->addWidget(&text_lab, 0, Qt::AlignHCenter);
 		setWindowFlags(Qt::SubWindow);
 
 		connect(&update_timer, SIGNAL(timeout()), this, SLOT(updateWaitTime()));
@@ -84,7 +85,7 @@ private:
 	QTimer update_timer;
 	bool time_off;
 	QTimer timer;
-	QVBoxLayout v_lay;
+	QVBoxLayout* v_lay;
 	QList<QHBoxLayout*> lay_rows_list;
 	QLabel text_lab;
 	QLabel wait_lab;

@@ -6,19 +6,19 @@
 
 int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantList checkbox_states)
 {
-		
+
 	time_off = false;
 	foreach(QHBoxLayout* row_lay, lay_rows_list)
-		v_lay.removeItem(row_lay);
+		v_lay->removeItem(row_lay);
 
-	v_lay.removeWidget(&wait_lab);
+	v_lay->removeWidget(&wait_lab);
 
 	text_lab.setText(text);
 	lay_rows_list.clear();
 
 	QHBoxLayout* first_row_lay = new QHBoxLayout;
 	lay_rows_list.push_back(first_row_lay);
-	v_lay.addLayout(first_row_lay);
+	v_lay->addLayout(first_row_lay);
 	static QRegExp tmp_rx("^\".*\"$"), lab_rx("^(\\l|\\n\\l).*$"), n_rx("^\n.*$"), cb_rx("^(\\f|\\n\\f).*$");
 
 	static QRegExp lt_rx("<(?![/]{0,1}font)");
@@ -49,7 +49,7 @@ int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantL
 			QHBoxLayout* new_row_lay = new QHBoxLayout;
 			new_row_lay->setSpacing(10);
 			lay_rows_list.push_back(new_row_lay);
-			v_lay.addLayout(new_row_lay);
+			v_lay->addLayout(new_row_lay);
 					
 		}
 			
@@ -85,17 +85,16 @@ int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantL
 		timer.start(wait_time * 1000);
 
 		connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
-		v_lay.addWidget(&wait_lab, 0, Qt::AlignHCenter);
+		v_lay->addWidget(&wait_lab, 1, Qt::AlignHCenter);
 		updateWaitTime();
 	}
 
-	QHBoxLayout* empty_row_lay = new QHBoxLayout;
-	empty_row_lay->addItem(new QSpacerItem(40, 20));
-	v_lay.addLayout(empty_row_lay);
-	lay_rows_list.push_back(empty_row_lay);
-	v_lay.setMargin(10);
+	v_lay->setMargin(40);
+	v_lay->addWidget(new QLabel(" "));
+	v_lay->setSpacing(1);
 
 	update();
+
 	update_timer.start(1000);
 	exec();
 	update_timer.stop();
