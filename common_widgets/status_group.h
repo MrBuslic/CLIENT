@@ -22,7 +22,7 @@ public:
 		v_lay->addWidget(edit);
 		v_lay->addLayout(h_lay);
 		setWindowFlags(Qt::SubWindow);
-
+		v_lay->setMargin(40);
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
 	}
@@ -35,8 +35,9 @@ class BVTimeEdit : public QTimeEdit
 {
 	Q_OBJECT
 public:
-	BVTimeEdit(QWidget* parent = 0) : QTimeEdit(parent)
+	BVTimeEdit( QWidget* parent = 0) : QTimeEdit(parent)
 	{
+		QTimeEdit::setDisplayFormat("hh.mm.ss");
 		//setSelectedSection(QTimeEdit::HourSection);
 		connect(this, SIGNAL(editingFinished()), this, SLOT(checkTime()));
 	}
