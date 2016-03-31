@@ -23,7 +23,6 @@ public:
 		v_lay->addLayout(h_lay);
 		setWindowFlags(Qt::SubWindow);
 		v_lay->setMargin(40);
-
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
 	}
@@ -36,11 +35,10 @@ class BVTimeEdit : public QTimeEdit
 {
 	Q_OBJECT
 public:
-	BVTimeEdit(QWidget* parent = 0) : QTimeEdit(parent)
+	BVTimeEdit( QWidget* parent = 0) : QTimeEdit(parent)
 	{
+		QTimeEdit::setDisplayFormat("hh.mm.ss");
 		//setSelectedSection(QTimeEdit::HourSection);
-		QString tm = "hh.mm.ss";
-		QTimeEdit::setDisplayFormat(tm);
 		connect(this, SIGNAL(editingFinished()), this, SLOT(checkTime()));
 	}
 protected:
@@ -71,7 +69,7 @@ protected:
 		if(steps > 0)
 			setTime(time().addSecs(4 * steps - ost));
 		else
-			setTime(QTime(0,0,0).addSecs(QTime(0,0,0).secsTo(time()) + steps * 4 - ost));
+			setTime(QTime(0,0,0,0).addSecs(QTime(0,0,0,0).secsTo(time()) + steps * 4 - ost));
 	}
 public slots:
 	void checkTime()
