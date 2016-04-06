@@ -151,11 +151,11 @@ void EditorPage_ui::createActions()
     findAct->setShortcut(QString("Ctrl+F"));
     findAct->setStatusTip("Поиск в файле");
 
-	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(Ctrl+E)", main);
+	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(F5)", main);
     execAct->setShortcut(QString("Ctrl+E"));
     execAct->setStatusTip("Исполнение файла");
 
-	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(Ctrl+D)", main);
+	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(F7)", main);
     debugAct->setShortcut(QString("Ctrl+D"));
     debugAct->setStatusTip("Исполнение файла");
 
