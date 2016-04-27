@@ -93,7 +93,7 @@ int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantL
 	empty_row_lay->addItem(new QSpacerItem(40, 20));
 	v_lay.addLayout(empty_row_lay);
 	lay_rows_list.push_back(empty_row_lay);
-	v_lay.setMargin(10);
+	v_lay.setMargin(40);
 
 	update();
 	update_timer.start(1000);
