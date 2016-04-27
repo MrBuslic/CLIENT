@@ -860,6 +860,9 @@ int EditorPage_ui::getCheckerFlags()
 		ret_val |= instruments::UNDEF;
 	if(unusedAct->isChecked())
 		ret_val |= instruments::UNUSED;
+	//if(ClientOptions::get(37));
+	if (op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool())
+		ret_val |= instruments::SEMANTIC;
 	return ret_val;
 }
 

@@ -165,18 +165,23 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		errors.removeFirst();
 		v_file.close();
 		file.close();
-		
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage", 
-			Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
+		if (flags & SEMANTIC)
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+				Qt::ConnectionType::DirectConnection);
 		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
+	if (flags & SEMANTIC)
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+		Qt::ConnectionType::DirectConnection);
 	return QStringList();
 }
 
 QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList)
 {
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage",
+		Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
 
 	QList<ComDataForEval> tmp_arr = XMLReader::Instance().getCommands();
 	QFile file(fileName);
