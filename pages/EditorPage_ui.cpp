@@ -151,11 +151,11 @@ void EditorPage_ui::createActions()
     findAct->setShortcut(QString("Ctrl+F"));
     findAct->setStatusTip("Поиск в файле");
 
-	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(Ctrl+E)", main);
+	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(F5)", main);
     execAct->setShortcut(QString("Ctrl+E"));
     execAct->setStatusTip("Исполнение файла");
 
-	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(Ctrl+D)", main);
+	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(F7)", main);
     debugAct->setShortcut(QString("Ctrl+D"));
     debugAct->setStatusTip("Исполнение файла");
 
@@ -860,6 +860,9 @@ int EditorPage_ui::getCheckerFlags()
 		ret_val |= instruments::UNDEF;
 	if(unusedAct->isChecked())
 		ret_val |= instruments::UNUSED;
+	//if(ClientOptions::get(37));
+	if (op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool())
+		ret_val |= instruments::SEMANTIC;
 	return ret_val;
 }
 
