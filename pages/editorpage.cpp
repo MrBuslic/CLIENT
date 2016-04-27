@@ -29,8 +29,8 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
 	new QShortcut(QKeySequence("F3"), this, SLOT(findNext()));
-	new QShortcut(QKeySequence("CTRL+E"), this, SLOT(execute()));
-	new QShortcut(QKeySequence("CTRL+D"), this, SLOT(debug()));
+	new QShortcut(QKeySequence("F5"), this, SLOT(execute()));
+	new QShortcut(QKeySequence("F7"), this, SLOT(debug()));
 }
 
 void EditorPage::newFile()
