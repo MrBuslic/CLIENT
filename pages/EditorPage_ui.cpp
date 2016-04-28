@@ -1,4 +1,5 @@
 #include "EditorPage_ui.h"
+#include <QList>
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"
 EditorPage_ui::EditorPage_ui(QWidget* host) 
@@ -658,6 +659,7 @@ void EditorPage_ui::setConnectsToEditor()
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 cutAct,			SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 copyAct,			SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()), host_widget,		SLOT(make_function_desc()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(DragAndDrop(QString)), host_widget, SLOT(wasDrop(QString)));
 }
 
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
@@ -891,4 +893,18 @@ void EditorPage_ui::updateWordWrap(bool checked)
 void EditorPage_ui::updateEditorFont()
 {
 	lexer_javascript->setFont(instruments::editorFont());
+}
+
+void EditorPage_ui::Drop(QString FileName)
+{
+	try
+	{
+		FileName.remove(0, 8);
+		QFile file(FileName);
+		file.open(QFile::ReadOnly | QFile::Text);
+		loadFile(&file, 1);
+		setConnectsToEditor();
+		file.close();
+	}
+	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
 }

@@ -322,6 +322,8 @@ void EditorPage::focusToTB()
 {
 	//Trace T("EditorPage::focusToTB");
 	ui.setFocusTB();
+	if (ui.getTextEditorsCount() == 0)
+		newFile();
 }
 
 void EditorPage::blockExe(bool blocked)
@@ -333,4 +335,9 @@ void EditorPage::blockExe(bool blocked)
 void EditorPage::updateSearchFlags(int flags)
 {
 	ui.setSearchFlags(flags);
+}
+
+void EditorPage::wasDrop(QString FileName)
+{
+	ui.Drop(FileName);
 }
