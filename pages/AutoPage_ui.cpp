@@ -112,19 +112,21 @@ InDialog::InDialog(QWidget *parent): QDialog(parent)
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-	confirm_btn = new QPushButton("Подтвердить");
+	confirm_btn = new QPushButton("Подтвердить", this);
 	
 	value_field = new QLineEdit(this);
 	value_field->setFocus();
 	discr_lab = new QLabel(this);
+	
 	v_layout->addWidget(discr_lab);
 	v_layout->addWidget(value_field);
 	v_layout->addWidget(confirm_btn);
 
 	connect(value_field, SIGNAL(textChanged(QString)),  this, SLOT(returnTextColor()));
 	connect(confirm_btn, SIGNAL(clicked()),				this, SLOT(checkValue()));
-	
 	confirm_btn->grabShortcut(QKeySequence("Ctrl + M"));
+	show();
+	hide();
 }
 void InDialog::finish() 
 {
