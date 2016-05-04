@@ -268,6 +268,7 @@ void EditorPage::execute()
 	{
 
 		//Trace T("EditorPage::execute");
+		ui.maybeSave();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
@@ -321,6 +322,8 @@ void EditorPage::focusToTB()
 {
 	//Trace T("EditorPage::focusToTB");
 	ui.setFocusTB();
+	if (ui.getTextEditorsCount() == 0)
+		newFile();
 }
 
 void EditorPage::blockExe(bool blocked)
@@ -332,4 +335,9 @@ void EditorPage::blockExe(bool blocked)
 void EditorPage::updateSearchFlags(int flags)
 {
 	ui.setSearchFlags(flags);
+}
+
+void EditorPage::wasDrop(QString FileName)
+{
+	ui.Drop(FileName);
 }
