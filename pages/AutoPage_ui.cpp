@@ -914,6 +914,7 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 		multipleChoceMsg = new ChooseDialog();
 		multipleChoceMsg->setFont(instruments::journalFont());
 		multipleChoceMsg->setModal(false);
+		
 
 		int ret = multipleChoceMsg->start(text, vals, wait_time, cb_states);
 		if(ret != -1)
