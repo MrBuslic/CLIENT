@@ -38,6 +38,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 
 	tab_widget = new QTabWidget;
     tab_widget->setTabsClosable(true);
+	tab_widget->setMovable(true);
 	
 	QWidget	*centralWidget = new QWidget();
     QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
