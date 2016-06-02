@@ -134,6 +134,12 @@ namespace instruments{
 	*/
 	QString noThis(QString str);
 	/**
+	*	\brief заполнение структуры идентификатора(кроме поля name)
+	*	\param var - идентификатор
+	*	\param vec - строка кода с переменной из редактора 
+	*/
+	void makeVar(Var* var, std::vector<std::wstring> vec);
+	/**
 	*	\brief Создание описания функций
 	*/
 	void make_JSDescription();
