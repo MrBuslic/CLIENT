@@ -187,6 +187,8 @@ public:
 	{
 		search_flags = flags;
 	}
+	//Процесс перенесли в клиент
+	void Drop(QString FileName);
 private:
 	///Битовыми флаги
 	int search_flags;

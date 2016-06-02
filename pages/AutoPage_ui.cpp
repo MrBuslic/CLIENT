@@ -88,6 +88,13 @@ int ChooseDialog::start(QString text, QStringList vals, int wait_time, QVariantL
 		v_lay.addWidget(&wait_lab, 0, Qt::AlignHCenter);
 		updateWaitTime();
 	}
+
+	QHBoxLayout* empty_row_lay = new QHBoxLayout;
+	empty_row_lay->addItem(new QSpacerItem(40, 20));
+	v_lay.addLayout(empty_row_lay);
+	lay_rows_list.push_back(empty_row_lay);
+	v_lay.setMargin(40);
+
 	update();
 	update_timer.start(1000);
 	exec();
@@ -105,19 +112,21 @@ InDialog::InDialog(QWidget *parent): QDialog(parent)
 
 	QVBoxLayout* v_layout = new QVBoxLayout(this);
 
-	confirm_btn = new QPushButton("Подтвердить");
+	confirm_btn = new QPushButton("Подтвердить", this);
 	
 	value_field = new QLineEdit(this);
 	value_field->setFocus();
 	discr_lab = new QLabel(this);
+	
 	v_layout->addWidget(discr_lab);
 	v_layout->addWidget(value_field);
 	v_layout->addWidget(confirm_btn);
 
 	connect(value_field, SIGNAL(textChanged(QString)),  this, SLOT(returnTextColor()));
 	connect(confirm_btn, SIGNAL(clicked()),				this, SLOT(checkValue()));
-	
 	confirm_btn->grabShortcut(QKeySequence("Ctrl + M"));
+	show();
+	hide();
 }
 void InDialog::finish() 
 {
@@ -907,6 +916,7 @@ int AutoPage_ui::makeChoiceDlg(QString text, QStringList vals, int wait_time, in
 		multipleChoceMsg = new ChooseDialog();
 		multipleChoceMsg->setFont(instruments::journalFont());
 		multipleChoceMsg->setModal(false);
+		
 
 		int ret = multipleChoceMsg->start(text, vals, wait_time, cb_states);
 		if(ret != -1)

@@ -29,8 +29,8 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
 	new QShortcut(QKeySequence("F3"), this, SLOT(findNext()));
-	new QShortcut(QKeySequence("CTRL+E"), this, SLOT(execute()));
-	new QShortcut(QKeySequence("CTRL+D"), this, SLOT(debug()));
+	new QShortcut(QKeySequence("F5"), this, SLOT(execute()));
+	new QShortcut(QKeySequence("F7"), this, SLOT(debug()));
 }
 
 void EditorPage::newFile()
@@ -248,6 +248,9 @@ void EditorPage::debug()
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
+
+		//if (ui.getCurrentTextEditor() != NULL)
+			//ui = ui.getCurrentTextEditor();
 		ui.enableExecAndDebug(false);
 		ui.setExecFlag(true);
 		QScriptEngineDebugger deb;
@@ -263,11 +266,15 @@ void EditorPage::execute()
 {
 	try
 	{
+
 		//Trace T("EditorPage::execute");
+		ui.maybeSave();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
-	
+		
+		//if (ui.getCurrentTextEditor() != NULL)
+		//ui = ui.getCurrentTextEditor();
 		ui.execute();
 	}
 	CATCH_EXCEPTION("EditorPage::execute()");
@@ -315,6 +322,8 @@ void EditorPage::focusToTB()
 {
 	//Trace T("EditorPage::focusToTB");
 	ui.setFocusTB();
+	if (ui.getTextEditorsCount() == 0)
+		newFile();
 }
 
 void EditorPage::blockExe(bool blocked)
@@ -326,4 +335,9 @@ void EditorPage::blockExe(bool blocked)
 void EditorPage::updateSearchFlags(int flags)
 {
 	ui.setSearchFlags(flags);
+}
+
+void EditorPage::wasDrop(QString FileName)
+{
+	ui.Drop(FileName);
 }

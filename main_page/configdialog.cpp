@@ -216,18 +216,8 @@ void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
 	try
 	{
-		//Trace T("ConfigDialog::closeEvent");
-		bool close_flag = true;
-
-		if(block_testing)
-		{
-			QString cur_exe =  (ITCObject::Instance().getCurrentThreadMode() == ExecParams::DM) 
-								? "процесса" : "оператора";
-			close_flag = instruments::showSimpleMsg("Закрытие приложения", QString("Вы уверены "\
-							"что хотите прервать выполнение %1 \nи закрыть программу?")
-							.arg(cur_exe));
-		}
-		if(!close_flag)
+		if (!instruments::showSimpleMsg("Закрытие приложения", "Вы уверены "\
+											"что хотите закрыть программу?"))
 			return ev->ignore();
 
 		LOGSMODEL::Instance().addProtocol("Закрытие приложения оператором");

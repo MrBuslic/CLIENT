@@ -40,6 +40,11 @@ signals:
 	*/
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
+	/**
+	*	\brief Перетаскивание процесса
+	*	\param FileName - имя файла
+	*/
+	void wasDrop(QString FileName);
 	void updateSearchFlags(int flags);
 	/**
 	*	\brief Переключение активного состояния страницы на панель интсрументов

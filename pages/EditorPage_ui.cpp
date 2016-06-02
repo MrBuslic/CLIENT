@@ -1,4 +1,5 @@
 #include "EditorPage_ui.h"
+#include <QList>
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"
 EditorPage_ui::EditorPage_ui(QWidget* host) 
@@ -37,6 +38,7 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 
 	tab_widget = new QTabWidget;
     tab_widget->setTabsClosable(true);
+	tab_widget->setMovable(true);
 	
 	QWidget	*centralWidget = new QWidget();
     QVBoxLayout* v_lay = new QVBoxLayout(centralWidget);
@@ -151,11 +153,11 @@ void EditorPage_ui::createActions()
     findAct->setShortcut(QString("Ctrl+F"));
     findAct->setStatusTip("Поиск в файле");
 
-	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(Ctrl+E)", main);
+	execAct = new QAction(QIcon(":/images/execute.png"), "Выполнить(F5)", main);
     execAct->setShortcut(QString("Ctrl+E"));
     execAct->setStatusTip("Исполнение файла");
 
-	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(Ctrl+D)", main);
+	debugAct = new QAction(QIcon(":/images/debug.png"), "Отладить(F7)", main);
     debugAct->setShortcut(QString("Ctrl+D"));
     debugAct->setStatusTip("Исполнение файла");
 
@@ -658,6 +660,7 @@ void EditorPage_ui::setConnectsToEditor()
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 cutAct,			SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(copyAvailable(bool)),		 copyAct,			SLOT(setEnabled(bool)));
 	QObject::connect(getCurrentTextEditor(), SIGNAL(SCNMOUSE__DOUBLE_CLICKED()), host_widget,		SLOT(make_function_desc()));
+	QObject::connect(getCurrentTextEditor(), SIGNAL(DragAndDrop(QString)), host_widget, SLOT(wasDrop(QString)));
 }
 
 QsciScintilla* EditorPage_ui::getCurrentTextEditor()
@@ -860,6 +863,9 @@ int EditorPage_ui::getCheckerFlags()
 		ret_val |= instruments::UNDEF;
 	if(unusedAct->isChecked())
 		ret_val |= instruments::UNUSED;
+	//if(ClientOptions::get(37));
+	if (op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool())
+		ret_val |= instruments::SEMANTIC;
 	return ret_val;
 }
 
@@ -888,4 +894,18 @@ void EditorPage_ui::updateWordWrap(bool checked)
 void EditorPage_ui::updateEditorFont()
 {
 	lexer_javascript->setFont(instruments::editorFont());
+}
+
+void EditorPage_ui::Drop(QString FileName)
+{
+	try
+	{
+		FileName.remove(0, 8);
+		QFile file(FileName);
+		file.open(QFile::ReadOnly | QFile::Text);
+		loadFile(&file, 1);
+		setConnectsToEditor();
+		file.close();
+	}
+	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
 }

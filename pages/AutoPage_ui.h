@@ -68,6 +68,7 @@ public:
 		setLayout(&v_lay);
 		v_lay.addWidget(&text_lab, 0, Qt::AlignHCenter);
 		setWindowFlags(Qt::SubWindow);
+		v_lay.setMargin(40);
 
 		connect(&update_timer, SIGNAL(timeout()), this, SLOT(updateWaitTime()));
 	}
