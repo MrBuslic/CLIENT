@@ -10,7 +10,6 @@
 #include <boost/bind.hpp>
 #include <boost/lambda/lambda.hpp>
 #include <boost/lambda/bind.hpp>
-#include <boost/spirit/repository/include/qi_confix.hpp>
 #define BOOST_SPIRIT_USE_PHOENIX_V3
 #include <iostream>
 #include <string>
@@ -27,22 +26,8 @@ namespace ascii = boost::spirit::ascii;
   
 
 //Не ходите сюда
-
-template <typename Iterator>
-struct skip_grammar : public qi::grammar<Iterator>
-{
-	skip_grammar()
-		: skip_grammar::base_type(skip)
-	{
-		skip = boost::spirit::/*qi*/ascii::space | boost::spirit::repository::confix("/*", "*/") [*(qi::char_ - "*/")];
-
-	}
-
-	qi::rule<Iterator> skip;
-};
-
 template<typename Iterator>
-struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_grammar<Iterator>>
+struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), ascii::space_type>
 {
 	sparta_grammar():sparta_grammar::base_type(commands, "sspg")
 		{
@@ -63,10 +48,9 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 // 			commands	%= (  ( paramVar[push_back(qi::_val, L"VAR")] > id[push_back(qi::_val, L"identificator")] > -( paramEq[push_back(qi::_val, L"EQ")] > params ) > ';' > -(*qi::omit[qi::standard_wide::char_]) )  // ПЕРЕМЕННАЯ var
 // 								| ( ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -( *qi::omit[qi::standard_wide::char_] ) )	);	//ОПЕРАТОР
 			
-			commands %= (commOp[push_back(qi::_val, L"commOp")][push_back(qi::_val, L"/*")] | commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")]) 
-						| (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
+			commands %= (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
 						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
-						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > -(oblOp[push_back(qi::_val, L"oblOp")] | oblEnd[push_back(qi::_val, L"oblEnd")]) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
+						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
 							  
 			params	= (																										
 								( 
@@ -99,9 +83,6 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 			paramEq		= ( qi::standard_wide::char_('=') );
 			oblOp			= ( qi::lit('{') );
 			oblEnd		= ( qi::standard_wide::char_('}') );
-			commOp		= ( qi::standard_wide::string("/*") );
-			commClos		= ( qi::standard_wide::string("*/") );
-
 			
 			commands.name	("Commands");
 			params.name		("Params");
@@ -145,11 +126,10 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 
 	 std::vector<std::wstring> vec_test_str;
 
-	 qi::rule<Iterator, std::vector<std::wstring>(), skip_grammar<Iterator>> commands, params, paramMas;
-	 qi::rule<Iterator, std::wstring(), skip_grammar<Iterator>> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq, oblOp, oblEnd, commOp, commClos;
+	 qi::rule<Iterator, std::vector<std::wstring>(), ascii::space_type> commands, params, paramMas;
+	 qi::rule<Iterator, std::wstring(), ascii::space_type> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq, oblOp, oblEnd;
 	
 	 //std::vector<std::pair<std::string, std::vector<std::string>>> vec_command; // Вектор пар идентификатор + пара тип и значение
 	 
 
 };
-

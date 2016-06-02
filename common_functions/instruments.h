@@ -10,7 +10,6 @@
 #include "localSymbolTable.h"
 #include "../client_options.h"
 
-
 namespace instruments{
 	/**
 	*	Список параметров проверки: 
@@ -74,7 +73,6 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QStringList checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
-	QStringList checkSemantic2(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
 	/**
 	*	\brief Проверка параметров массива
 	*	\param vec - вектор с массивом
@@ -133,6 +131,12 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QString noThis(QString str);
+	/**
+	*	\brief заполнение структуры идентификатора(кроме поля name)
+	*	\param var - идентификатор
+	*	\param vec - строка кода с переменной из редактора 
+	*/
+	void makeVar(Var* var, std::vector<std::wstring> vec);
 	/**
 	*	\brief Создание описания функций
 	*/
@@ -287,8 +291,7 @@ namespace instruments{
 					файлы не только будут проверяться, но еще и исполняться
 	*/
 	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
-		QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0, 
-		const ClientOptions* op = 0);
+						QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0);
 	
 }
 
