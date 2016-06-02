@@ -292,9 +292,8 @@ namespace instruments{
 	*	\param eng - указатель на исполнитель(по умолчанию 0), если задан, 
 					файлы не только будут проверяться, но еще и исполняться
 	*/
-	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
-		QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0, 
-		const ClientOptions* op = 0);
+	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files,
+		QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0);
 	
 }
 
