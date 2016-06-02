@@ -80,7 +80,7 @@ void EditorPage::check()
 
 		QCoreApplication::processEvents();
 		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
-							QStringList(), errors_map, 0, ui.getCheckerFlags());
+							QStringList(), errors_map, 0, ui.getCheckerFlags(), op);
 		QStringList all_errors;
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{

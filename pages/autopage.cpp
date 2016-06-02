@@ -473,7 +473,7 @@ void AutoPage::check_btn_clicked()
 		{
 			QMap<QString, QStringList> errors_map;
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
-												QStringList(), errors_map, 0, 0);
+												QStringList(), errors_map, 0, 0, op);
 
 			if(errors_map.count())
 			{
