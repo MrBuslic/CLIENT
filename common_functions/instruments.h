@@ -10,7 +10,6 @@
 #include "localSymbolTable.h"
 #include "../client_options.h"
 
-
 namespace instruments{
 	/**
 	*	Список параметров проверки: 

@@ -34,7 +34,7 @@ struct skip_grammar : public qi::grammar<Iterator>
 	skip_grammar()
 		: skip_grammar::base_type(skip)
 	{
-		skip = boost::spirit::/*qi*/ascii::space | boost::spirit::repository::confix("/*", "*/") [*(qi::char_ - "*/")];
+		skip = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/") [*(qi::char_ - "*/")];
 
 	}
 
@@ -66,7 +66,7 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 			commands %= (commOp[push_back(qi::_val, L"commOp")][push_back(qi::_val, L"/*")] | commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")]) 
 						| (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
 						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
-						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > -(oblOp[push_back(qi::_val, L"oblOp")] | oblEnd[push_back(qi::_val, L"oblEnd")]) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
+						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
 							  
 			params	= (																										
 								( 
