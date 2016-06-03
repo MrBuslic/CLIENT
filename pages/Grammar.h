@@ -34,7 +34,9 @@ struct skip_grammar : public qi::grammar<Iterator>
 	skip_grammar()
 		: skip_grammar::base_type(skip)
 	{
-		skip = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/") [*(qi::char_ - "*/")];
+			skip = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/")[*(qi::char_ - qi::standard_wide::string("*/"))]
+
+				| boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
 
 	}
 
