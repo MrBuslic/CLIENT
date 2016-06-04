@@ -165,14 +165,15 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		errors.removeFirst();
 		v_file.close();
 		file.close();
-		if (flags & SEMANTIC)
-			QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
-				Qt::ConnectionType::DirectConnection);
+		//if (flags & SEMANTIC)
+			//QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			//	Qt::ConnectionType::DirectConnection);
 		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
-	if (flags & SEMANTIC)
+
+	//if (flags & SEMANTIC)
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
 		Qt::ConnectionType::DirectConnection);
 	return QStringList();
@@ -1737,6 +1738,8 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
 													"instruments::fullFileCheck");
 		ret_val = false;
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			Qt::ConnectionType::DirectConnection);
 	}
 //	if (ret_val)
 // checkThisFile(firstFile);	// Семантическая проверка файла

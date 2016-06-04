@@ -115,7 +115,8 @@ void AutoPage::executionFile()
 
 		QMap<QString, QStringList> errors_map;
 		instruments::fullFileCheck(filePath, QFileInfo(filePath).absolutePath(), QStringList(), errors_map, 0, 0);
-		
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			Qt::ConnectionType::DirectConnection);
 		proc_start_date_time = QDate::currentDate().toString("yyyy.MM.dd_") + ITCObject::Instance().getTime(true);
 		ITCObject::Instance().setGuiFlag(false);
 		QFileInfo fi(filePath);
@@ -474,6 +475,8 @@ void AutoPage::check_btn_clicked()
 			QMap<QString, QStringList> errors_map;
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
 												QStringList(), errors_map, 0, 0);
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+				Qt::ConnectionType::DirectConnection);
 
 			if(errors_map.count())
 			{
@@ -684,6 +687,8 @@ void AutoPage::debugFile(const QString& fileName, QWidget* toastMsgParent, QWidg
 			QMap<QString, QStringList> errors_map;
 			instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
 												QStringList(), errors_map, 0, 0);
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+				Qt::ConnectionType::DirectConnection);
 
 			if(!errors_map.isEmpty())
 			{

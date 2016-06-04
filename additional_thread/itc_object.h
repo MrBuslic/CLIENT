@@ -546,7 +546,7 @@ private:
 	bool bkupi_on;
 	bool client_started;
 public slots:
-	void showWaitingImage(QString text, int time_for_start = 10000);
+	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()
 	{
