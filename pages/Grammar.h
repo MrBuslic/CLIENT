@@ -89,20 +89,20 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 								) % qi::lit(',')
 							);
 
-			paramMas		= ( qi::lit('[') > paramHex > qi::lit(']') );
-			paramStr		= (  qi::lit('"') > *(qi::standard_wide::char_ - "\"") > qi::lit('"')  );
-			paramInt		= ( lexeme[ (+qi::standard_wide::digit >> !qi::double_) ] );
+			paramMas	= ( qi::lit('[') > paramHex > qi::lit(']') );
+			paramStr	= (qi::lit('"') > *(qi::standard_wide::char_ - "\"") > qi::lit('"'));
+			paramInt	= ( lexeme[ (+qi::standard_wide::digit >> !qi::double_) ] );
 			paramDoub	= ( lexeme[ qi::raw[ +(qi::double_ ) ] ] );
-			paramHex		= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
-			id				= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) | qi::standard_wide::char_( '.' ) ) ] ); 
-			MasOp			= qi::standard_wide::char_('[');
+			paramHex	= ( lexeme[ (qi::standard_wide::string("0x") | qi::standard_wide::string("0X")) > +qi::standard_wide::char_("a-fA-F0-9") ] );
+			id			= ( lexeme[ (qi::standard_wide::alpha | qi::standard_wide::char_( '_' )) > *( qi::standard_wide::alnum | qi::standard_wide::char_( '_' ) | qi::standard_wide::char_( '.' ) ) ] ); 
+			MasOp		= qi::standard_wide::char_('[');
 			MasClos		= qi::standard_wide::char_(']');
-			paramVar		= ( qi::standard_wide::string("var") | qi::standard_wide::string("VAR") );
+			paramVar	= ( qi::standard_wide::string("var") | qi::standard_wide::string("VAR") );
 			paramEq		= ( qi::standard_wide::char_('=') );
-			oblOp			= ( qi::lit('{') );
+			oblOp		= ( qi::lit('{') );
 			oblEnd		= ( qi::standard_wide::char_('}') );
 			commOp		= ( qi::standard_wide::string("/*") );
-			commClos		= ( qi::standard_wide::string("*/") );
+			commClos	= ( qi::standard_wide::string("*/") );
 
 			
 			commands.name	("Commands");
