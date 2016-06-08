@@ -73,7 +73,6 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QStringList checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
-	QStringList checkSemantic2(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
 	/**
 	*	\brief Проверка параметров массива
 	*	\param vec - вектор с массивом
