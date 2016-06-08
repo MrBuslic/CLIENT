@@ -34,17 +34,18 @@ struct skip_grammar : public qi::grammar<Iterator>
 	skip_grammar()
 		: skip_grammar::base_type(skip)
 	{
-			skip = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/")[*(qi::char_ - qi::standard_wide::string("*/"))]
+			skip = boost::spirit::qi::space; //| boost::spirit::repository::confix("/*", "*/")[*(qi::char_ - "*/")]
 
-				| boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
+				//| boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
+				//qi::omit[ ("//" > *(qi::char_ - qi::eol) > qi::eol)];
 
 	}
 
 	qi::rule<Iterator> skip;
 };
 
-template<typename Iterator>
-struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_grammar<Iterator>>
+template<typename Iterator, typename skip_grammar>
+struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_grammar>
 {
 	sparta_grammar():sparta_grammar::base_type(commands, "sspg")
 		{
@@ -65,15 +66,18 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 // 			commands	%= (  ( paramVar[push_back(qi::_val, L"VAR")] > id[push_back(qi::_val, L"identificator")] > -( paramEq[push_back(qi::_val, L"EQ")] > params ) > ';' > -(*qi::omit[qi::standard_wide::char_]) )  // ПЕРЕМЕННАЯ var
 // 								| ( ( id[push_back(qi::_val, L"identificator")] > '(' > -params > ')' ) > lit(';') > -( *qi::omit[qi::standard_wide::char_] ) )	);	//ОПЕРАТОР
 			
-			commands %= (commOp[push_back(qi::_val, L"commOp")][push_back(qi::_val, L"/*")] | commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")]) 
+			commands %= (commOp[push_back(qi::_val, L"commOp")] > -(*qi::omit[qi::standard_wide::char_ - "*/"]) > -commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")]) 
+						//| (-(*qi::omit[qi::standard_wide::char_ - "*/"]) > commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")])
+						| (commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")])
+						| ("//" > -(*qi::omit[qi::standard_wide::char_]))
 						| (oblOp[push_back(qi::_val, L"oblOp")] > -(*qi::omit[qi::standard_wide::char_] ))
 						| (oblEnd[push_back(qi::_val, L"oblEnd")] > -(*qi::omit[qi::standard_wide::char_])) 
-						| ( -paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -( -( paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')  ) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')') ) > qi::lit(';') > -(*qi::omit[qi::standard_wide::char_]) )	;
+						| (-paramVar[push_back(qi::_val, L"VAR")][push_back(qi::_val, qi::_1)] > id[push_back(qi::_val, L"identificator")] > -(-(paramEq[push_back(qi::_val, L"EQ")][push_back(qi::_val, qi::_1)] | qi::lit('(')) > -params > -qi::lit('(') > -params > -qi::lit('(') > -qi::lit(')')) > (qi::lit(';') | (commClos[push_back(qi::_val, L"commClos")][push_back(qi::_val, L"*/")])) >-(*qi::omit[qi::standard_wide::char_]));
 							  
 			params	= (																										
 								( 
-								  paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
-								| ( id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)] > -( MasOp		[push_back(qi::_val, L"эл_массив_откр")] [push_back(qi::_val, qi::_1)] > paramInt [push_back(qi::_val, L"целое")] [push_back(qi::_val, qi::_1)] >MasClos	[push_back(qi::_val, L"эл_массив_закр")]	[push_back(qi::_val, qi::_1)]))
+								  paramStr	[push_back(qi::_val, L"строка")]		[push_back(qi::_val, qi::_1)]
+								| ( id		[push_back(qi::_val, L"запись")]		[push_back(qi::_val, qi::_1)] > -( MasOp /*[push_back(qi::_val, L"эл_массив_откр")] [push_back(qi::_val, qi::_1)]*/ > paramInt /*[push_back(qi::_val, L"целое")] [push_back(qi::_val, qi::_1)]*/ >MasClos/*[push_back(qi::_val, L"эл_массив_закр")]	[push_back(qi::_val, qi::_1)]*/))
 								| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
 								| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
 								| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
@@ -147,8 +151,8 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 
 	 std::vector<std::wstring> vec_test_str;
 
-	 qi::rule<Iterator, std::vector<std::wstring>(), skip_grammar<Iterator>> commands, params, paramMas;
-	 qi::rule<Iterator, std::wstring(), skip_grammar<Iterator>> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq, oblOp, oblEnd, commOp, commClos;
+	 qi::rule<Iterator, std::vector<std::wstring>(), skip_grammar> commands, params, paramMas;
+	 qi::rule<Iterator, std::wstring(), skip_grammar> id, paramStr, paramInt, paramDoub, paramHex, paramVar, MasOp, MasClos, paramEq, oblOp, oblEnd, commOp, commClos;
 	
 	 //std::vector<std::pair<std::string, std::vector<std::string>>> vec_command; // Вектор пар идентификатор + пара тип и значение
 	 

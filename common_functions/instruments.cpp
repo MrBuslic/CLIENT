@@ -986,8 +986,16 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 			++CountRow;
 			qDebug() << CountRow;
 			QString qComStr = in.readLine();
+			// boost spirit давится
 			qComStr.remove("«");
 			qComStr.remove("»");
+			qComStr.remove("µ");
+			qComStr.remove("§");
+			qComStr.remove("©");
+			qComStr.remove("®");
+			//
+			QString name2;
+			bool for_lish_paran = false;
 			std::wstring wComStr = qComStr.toStdWString();
 			Var var;
 			auto wbegin = wComStr.begin();
@@ -997,14 +1005,27 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 			bool err = false;
 			//qi::rule<decltype(wbegin)> Skipper = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/")[*(qi::char_ - "*/")] | boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
 			//sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
-			sparta_grammar<decltype(wbegin)> spar_gram;
+			
 			skip_grammar<decltype(wbegin)> Skipper;
+			sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
 			bool r = phrase_parse(wbegin, wend, spar_gram, Skipper, vec);
 			if (r && wbegin == wend)
 			{
+				if (vec.size() == 0)
+					continue;
+
 				if (QString::fromStdWString(vec[0]) == "commOp")
 				{
 					comments = true;
+					if (iteratorVec + 2 < vec.size())
+						if (QString::fromStdWString(vec[iteratorVec+2]) == "commClos")
+								comments = false;
+					continue;
+				}
+
+				if (QString::fromStdWString(vec[vec.size() - 2]) == "commClos")
+				{
+					comments = false;
 					continue;
 				}
 
@@ -1219,7 +1240,7 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 				//QScriptValue find_par = Evaluator::findVar(eng->currentContext(), "");
 				//if(find_par.isValid())
 				QString name = noThis(QString::fromStdWString(vec[1]));
-
+				name2 = name;
 				if (iteratorVec + 2 < vec.size())
 				if (QString::fromStdWString(vec[2]) == "EQ")	//Если присвоение идентификатору
 				{
@@ -1390,6 +1411,7 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 					continue;;
 				if (dynamic_cast<QString*>(&oper->name))	//если нашли оператор
 				{
+					for_lish_paran = true;
 					if (oper->params.isEmpty())
 					{
 						if (vec.size() > 2)	// если в оператор без параментр передаётся что либо
@@ -1423,76 +1445,6 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 								}
 								if (QString::fromStdWString(vec[iteratorVec]) == "запись")
 								{
-									// 								ind = findVarInTable(lst->SymbolTable, QString::fromStdWString(vec[iteratorVec + 1]));
-									// 								if (ind == -1)	// Если идентификатора нет в таблице символов
-									// 								{
-									// 									// то проверить глобальную таблицу
-									// 									err = true;
-									// 									errorList.append(QString("%1 СТРОКА : ИДЕНТИФИКАТОР %2 НЕ ОПРЕДЕЛЁН.").arg(CountRow).arg(var.name));
-									// 									break;
-									// 								}
-									//bool global = false;
-									//tmp = lst;
-									//tmp1 = lst;	//запомнили последнюю таблицу
-									//while (TRUE)
-									//{
-									//	ind = findVarInTable(tmp->SymbolTable, noThis(QString::fromStdWString(vec[iteratorVec + 1])));
-									//	if (ind != -1)
-									//		break;
-									//	tmp = tmp->Prev;
-									//	if (!tmp)
-									//		break;
-									//}
-									//if (ind != -1)		// Если нашли в локальных
-									//{
-									//	lst = tmp;	//сдвинули на нужную таблицу символов
-									//}
-									//else			// Ищем в глобальных
-									//{
-									//	for (int i = 0; i < globalVars.size(); i++)
-									//	{
-									//		if (globalVars[i].name == noThis(QString::fromStdWString(vec[iteratorVec + 1])))
-									//		{
-									//			global = true;
-									//			ind = i;
-									//			break;
-									//		}
-									//	}
-									//}
-									//if (ind == -1)		//		Если не нашли идентификатор и в глобальных, то пропускаем, тип всё норм
-									//{
-									//	lst = tmp1;		// восстановили последнюю таблицу
-									//	//	iteratorVec = iteratorVec + 2;
-									//	continue;
-									//}
-									//if (global)
-									//{
-									//	if (globalVars[ind].type == "")		// Если пусто
-									//	{
-									//		//	iteratorVec = iteratorVec + 2;	// типа норм
-									//		lst = tmp1;
-									//		continue;
-									//	}
-									//	if (globalVars[ind].type != "массив")		// Если не совпадают
-									//	{
-									//		err = true;
-									//		errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(globalVars[ind].type).arg(oper->params.value(i)->param_type));
-									//		break;
-									//	}
-									//	checkGlobalMas(ind, errorList, err, CountRow, name, oper->params.value(i));
-									//	if (err)
-									//		break;
-									//}
-
-									//if (lst->SymbolTable[ind].type != "массив")
-									//{
-									//	err = true;
-									//	errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(lst->SymbolTable[ind].type).arg(oper->params.value(i)->param_type));
-									//	break;
-									//}
-									//checkMas(lst->SymbolTable[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
-									//if (err)
-									//	break;
 									iteratorVec += 2;
 									continue;
 								}
@@ -1519,195 +1471,6 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 								{
 									if (QString::fromStdWString(vec[iteratorVec]) == "запись")		//Если переменная
 									{
-										//bool global = false;
-										//tmp = lst;
-										//tmp1 = lst;	//запомнили последнюю таблицу
-										//while (TRUE)
-										//{
-										//	ind = findVarInTable(tmp->SymbolTable, noThis(QString::fromStdWString(vec[iteratorVec + 1])));
-										//	if (ind != -1)
-										//		break;
-										//	tmp = tmp->Prev;
-										//	if (!tmp)
-										//		break;
-										//}
-										//if (ind != -1)		// Если нашли в локальных
-										//{
-										//	lst = tmp;	//сдвинули на нужную таблицу символов
-										//}
-										//else			// Ищем в глобальных
-										//{
-										//	for (int i = 0; i < globalVars.size(); i++)
-										//	{
-										//		if (globalVars[i].name == noThis(QString::fromStdWString(vec[iteratorVec + 1])))
-										//		{
-										//			global = true;
-										//			ind = i;
-										//			break;
-										//		}
-										//	}
-										//}
-										//if (ind == -1)		//		Если не нашли идентификатор и в глобальных, то пропускаем, тип всё норм
-										//{
-										//	lst = tmp1;		// восстановили последнюю таблицу
-										//	// Если пришла запись, вместо запись_<тип>
-										//	if (oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
-										//	{
-										//		//errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
-										//		//То ок
-										//		iteratorVec = iteratorVec + 2;
-										//		continue;
-										//	}
-
-										//	if (iteratorVec + 2 < vec.size())	// если обращение к элементу массива
-										//		if ((QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр"))
-										//			iteratorVec = iteratorVec + 6;
-										//	iteratorVec = iteratorVec + 2;
-										//	continue;
-										//}
-										//if (global)
-										//{
-										//	if (globalVars[ind].type == "")		// Елси пусто
-										//	{
-										//		iteratorVec = iteratorVec + 2;	// типа норм
-										//		lst = tmp1;
-										//		continue;
-										//	}
-										//	if (globalVars[ind].type != oper->params.value(i)->param_type)		// Если не совпадают
-										//	{
-										//		if (globalVars[ind].type == "целое" && oper->params.value(i)->param_type == "вещественное")
-										//		{
-										//			if (!limitsValue(globalVars[ind].type, QString::fromStdWString(globalVars[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
-										//			{
-										//				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-										//				lst = tmp1;		// восстановили последнюю таблицу
-										//				break;
-										//			}
-										//			lst = tmp1;
-										//			iteratorVec = iteratorVec + 2;
-										//			continue;
-										//		}
-										//		if (iteratorVec + 6 < vec.size())
-										//		if ((globalVars[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр"))
-										//		{
-										//			QString qstr = QString::fromStdWString(vec[iteratorVec + 5]);
-										//			int num = qstr.toInt();
-										//			num++;	// номер передоваемого элемента массива
-										//			int numMas = (globalVars[ind].value.size() - 4) / 2;	// Количество элементов массива
-										//			if (num > numMas)		// Выход за пределы
-										//			{
-										//				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР. ВЫХОД ЗА ПРЕДЕЛЫ МАССИВА %4.").arg(CountRow).arg(name).arg(i + 1).arg(globalVars[ind].name));
-										//				lst = tmp1;		// восстановили последнюю таблицу
-										//				break;
-										//			}
-
-										//			if (QString::fromStdWString(globalVars[ind].value.at(num * 2)) != oper->params.value(i)->param_type)
-										//			{
-										//				if (QString::fromStdWString(globalVars[ind].value.at(num * 2)) == "целое" && oper->params.value(i)->param_type == "вещественное")
-										//				{
-										//				}
-										//				else
-										//				{
-										//					errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(globalVars[ind].value.at(num * 2))).arg(oper->params.value(i)->param_type));
-										//					lst = tmp1;		// восстановили последнюю таблицу
-										//					break;
-										//				}
-										//			}
-										//			if (!limitsValue(QString::fromStdWString(globalVars[ind].value.at(num * 2)), QString::fromStdWString(globalVars[ind].value.at(num * 2 + 1)), oper->params.value(i)))
-										//			{
-										//				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-										//				lst = tmp1;		// восстановили последнюю таблицу
-										//				break;
-										//			}
-										//			lst = tmp1;
-										//			iteratorVec = iteratorVec + 8;
-										//			continue;
-										//		}
-										//		errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4: ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(globalVars[ind].type).arg(oper->params.value(i)->param_type));
-										//		lst = tmp1;		// восстановили последнюю таблицу
-										//		break;
-										//	}
-										//	iteratorVec = iteratorVec + 2;
-										//	lst = tmp1;
-										//	continue;
-										//}
-										//if (lst->SymbolTable[ind].type != oper->params.value(i)->param_type)
-										//{
-										//	if (lst->SymbolTable[ind].type == "")	// Если типа нет, проверку пропускаем
-										//	{
-										//		lst = tmp1;		// восстановили последнюю таблицу
-										//		iteratorVec = iteratorVec + 2;
-										//		continue;
-										//	}
-										//	if (lst->SymbolTable[ind].type == "массив" && oper->params.value(i)->param_type == "массив")
-										//	{
-										//		checkMas(lst->SymbolTable[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
-										//		if (err)
-										//		{
-										//			lst = tmp1;		// восстановили последнюю таблицу
-										//			break;
-										//		}
-										//	}
-
-										//	if (lst->SymbolTable[ind].type == "целое" && oper->params.value(i)->param_type == "вещественное")
-										//	{
-										//		if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(lst->SymbolTable[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
-										//		{
-										//			errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-										//			lst = tmp1;		// восстановили последнюю таблицу
-										//			break;
-										//		}
-										//		lst = tmp1;
-										//		iteratorVec = iteratorVec + 2;
-										//		continue;
-										//	}
-										//	if (iteratorVec + 6 < vec.size())
-										//	if ((lst->SymbolTable[ind].type == "массив") && (QString::fromStdWString(vec[iteratorVec + 2]) == "эл_массив_откр"))
-										//	{
-										//		QString qstr = QString::fromStdWString(vec[iteratorVec + 5]);
-										//		int num = qstr.toInt();
-										//		num++;	// номер передоваемого элемента массива
-										//		int numMas = (lst->SymbolTable[ind].value.size() - 4) / 2;	// Количество элементов массива
-										//		if (num > numMas)		// Выход за пределы
-										//		{
-										//			errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР. ВЫХОД ЗА ПРЕДЕЛЫ МАССИВА %4.").arg(CountRow).arg(name).arg(i + 1).arg(lst->SymbolTable[ind].name));
-										//			lst = tmp1;		// восстановили последнюю таблицу
-										//			break;
-										//		}
-
-										//		if (QString::fromStdWString(lst->SymbolTable[ind].value.at(num * 2)) != oper->params.value(i)->param_type)
-										//		{
-										//			if (QString::fromStdWString(lst->SymbolTable[ind].value.at(num * 2)) == "целое" && oper->params.value(i)->param_type == "вещественное")
-										//			{
-										//			}
-										//			else
-										//			{
-										//				errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(QString::fromStdWString(lst->SymbolTable[ind].value.at(num * 2))).arg(oper->params.value(i)->param_type));
-										//				lst = tmp1;		// восстановили последнюю таблицу
-										//				break;
-										//			}
-										//		}
-										//		if (!limitsValue(QString::fromStdWString(lst->SymbolTable[ind].value.at(num * 2)), QString::fromStdWString(lst->SymbolTable[ind].value.at(num * 2 + 1)), oper->params.value(i)))
-										//		{
-										//			errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-										//			lst = tmp1;		// восстановили последнюю таблицу
-										//			break;
-										//		}
-										//		lst = tmp1;
-										//		iteratorVec = iteratorVec + 8;
-										//		continue;
-										//	}
-
-										//	errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(i + 1).arg(lst->SymbolTable[ind].type).arg(oper->params.value(i)->param_type));
-										//	lst = tmp1;		// восстановили последнюю таблицу
-										//	break;
-										//}
-										//if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(lst->SymbolTable[ind].value.at(1)), oper->params.value(i)))	//проверка на граничные значения
-										//{
-										//	errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
-										//	lst = tmp1;		// восстановили последнюю таблицу
-										//	break;
-										//}
 										iteratorVec = iteratorVec + 2;
 										lst = tmp1;		// восстановили последнюю таблицу
 										continue;
@@ -1753,35 +1516,13 @@ QStringList instruments::checkSemantic2(const QString& fileName, QScriptEngine* 
 
 							}//if массив else
 						}//for params.count
+						//if ((iteratorVec + 2 < vec.size()) && (for_lish_paran))
+						//{
+						//	errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2 НЕ ПРИНИМАЕТ СТОЛЬКО ПАРАМЕТРОВ").arg(CountRow).arg(name2));
+						//}
 					}// if !params.isEmpty()
-
 				}// if нашли оператор
-
 			}
-
-			if (vec.size() > 5)
-			{
-				if (QString::fromStdWString(vec[2]) == "function")
-				{
-					iteratorVec = 5;
-					while (iteratorVec <= vec.size())
-					{
-						ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
-						iteratorVec = iteratorVec + 2;
-					}
-				}
-				else
-				if (QString::fromStdWString(vec[5]) == "function")
-				{
-					iteratorVec = 7;
-					while (iteratorVec <= vec.size())
-					{
-						ListLocalVars << QString::fromStdWString(vec[iteratorVec]);
-						iteratorVec = iteratorVec + 2;
-					}
-				}
-			}
-
 		}
 		delete lst;
 		file.close();
