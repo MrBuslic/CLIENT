@@ -365,9 +365,9 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 										continue;
 									}		// if запись
 
-									if (QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0, QString::SectionIncludeTrailingSep) == "запись_")	//так же для остальных типов
+									if (QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0/*, QString::SectionIncludeTrailingSep*/) == "запись")	//так же для остальных типов
 									{
-										// Если пришла строка, а нужно запись_<тип>, то ок. В идеале надо проверить наличие идентификатора в пришедшей строке, но т.к. не могу знать о всех идентификаторах, то ОК.
+										// Если пришла "строка", а ждём запись - ок
 										lst = tmp1;
 										iteratorVec = iteratorVec + 2;
 										continue;
