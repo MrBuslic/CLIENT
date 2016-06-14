@@ -991,8 +991,8 @@ bool Evaluator::evaluateFile(QString fileName, QScriptEngine* _engine, bool rese
 
 		QMap<QString, QStringList> errors_map;
 		instruments::fullFileCheck(fileName, curPath, QStringList(), errors_map, engine, 0);
-		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
-			Qt::ConnectionType::DirectConnection);
+		//QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+		//	Qt::ConnectionType::DirectConnection);
 		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
 		{
 			foreach(const QString& err, itr.value())
