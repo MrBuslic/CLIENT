@@ -189,6 +189,8 @@ public:
 	}
 	//Процесс перенесли в клиент
 	void Drop(QString FileName);
+	//
+	void movabelTabs(int FROM, int TO);
 private:
 	///Битовыми флаги
 	int search_flags;

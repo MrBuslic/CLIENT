@@ -242,6 +242,10 @@ public slots:
 	{
 		ui.updateEditorFont();
 	}
+	void movabelTabs(int FROM, int TO)
+	{
+		ui.movabelTabs(FROM, TO);
+	}
 };
 
 #endif
