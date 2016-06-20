@@ -902,10 +902,12 @@ void EditorPage_ui::Drop(QString FileName)
 	{
 		FileName.remove(0, 8);
 		QFile file(FileName);
-		file.open(QFile::ReadOnly | QFile::Text);
-		loadFile(&file, 1);
-		setConnectsToEditor();
-		file.close();
+		if (file.open(QFile::ReadOnly | QFile::Text))
+		{
+			loadFile(&file, 1);
+			setConnectsToEditor();
+			file.close();
+		}
 	}
 	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
 }
