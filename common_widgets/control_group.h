@@ -65,7 +65,7 @@ protected:
 	*	\brief Обновление комбинаций "горячих" клавиш базовых кнопок
 	*/
 	void updateBaseHotKeys();
-private:
+protected:
 	///Родительский графический элемент
 	QWidget* main_widget;
 	///Настройки программы
