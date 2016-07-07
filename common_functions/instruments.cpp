@@ -206,7 +206,7 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 		while (!in.atEnd())
 		{
 			++CountRow;
-			qDebug() << CountRow;
+			qDebug() << fileName << " " << CountRow;
 			QString qComStr = in.readLine();
 			// boost spirit давится
 			qComStr.remove("«");
@@ -225,10 +225,10 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 			int iteratorVec = 0;
 			std::vector<std::wstring> vec;
 			bool err = false;
-			//qi::rule<decltype(wbegin)> Skipper = boost::spirit::qi::space | boost::spirit::repository::confix("/*", "*/")[*(qi::char_ - "*/")] | boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
+			qi::rule<decltype(wbegin)> Skipper = boost::spirit::qi::space | boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
 			//sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
 			
-			skip_grammar<decltype(wbegin)> Skipper;
+			//skip_grammar<decltype(wbegin)> Skipper;
 			sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
 			bool r = phrase_parse(wbegin, wend, spar_gram, Skipper, vec);
 			if (r && wbegin == wend)
