@@ -111,6 +111,7 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
 	addSrvCB("КПА-МЧ", "5");
+	addSrvCB("РМ МБК04", "6");
 
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
