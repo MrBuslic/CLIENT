@@ -71,7 +71,8 @@ void EditorPage_ui::setUpDialog(const ClientOptions* options)
 	QObject::connect(errorList,	 SIGNAL(clicked(QModelIndex)),	 host_widget, SLOT(errorListItemClick(QModelIndex)));
 	QObject::connect(tab_widget, SIGNAL(currentChanged(int)),	 host_widget, SLOT(tabChanged(int)));
     QObject::connect(tab_widget, SIGNAL(tabCloseRequested(int)), host_widget, SLOT(closeTab(int)));
-	
+	QObject::connect(tab_widget->tabBar(), SIGNAL(tabMoved(int, int)), host_widget, SLOT(movabelTabs(int, int)));
+
 	QObject::connect(newAct,	 SIGNAL(triggered()), host_widget, SLOT(newFile()));
 	QObject::connect(openAct,	 SIGNAL(triggered()), host_widget, SLOT(open()));
 	QObject::connect(closeAct,	 SIGNAL(triggered()), host_widget, SLOT(actionCloseTab()));
@@ -637,7 +638,6 @@ void EditorPage_ui::tabChanged(int index)
 	//Trace T(QString("EditorPage_ui::tabChanged index %1").arg(index).toStdString());
 	cur_editor = index;
 	makeErrorList();
-	
 }
 
 void EditorPage_ui::setCursorErrorLine(int line, int column)
@@ -902,10 +902,19 @@ void EditorPage_ui::Drop(QString FileName)
 	{
 		FileName.remove(0, 8);
 		QFile file(FileName);
-		file.open(QFile::ReadOnly | QFile::Text);
-		loadFile(&file, 1);
-		setConnectsToEditor();
-		file.close();
+		if (file.open(QFile::ReadOnly | QFile::Text))
+		{
+			loadFile(&file, 1);
+			setConnectsToEditor();
+			file.close();
+		}
 	}
 	CATCH_EXCEPTION("EditorPage_ui::documentWasModified()");
+}
+
+void EditorPage_ui::movabelTabs(int FROM, int TO)
+{
+	filenames.swap(FROM, TO);
+	show_filenames.swap(FROM, TO);
+	textEditors.swap(FROM, TO);
 }

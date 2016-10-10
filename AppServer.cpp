@@ -273,6 +273,8 @@ int ClientKika::runScript(QString fileName)
 	QString f_name = (fileName.contains(":")) ? fileName : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fileName); 
 	QMap<QString, QStringList> errors_map;
 	instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map);
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+		Qt::ConnectionType::DirectConnection);
 	if(errors_map.count()!= 0)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));

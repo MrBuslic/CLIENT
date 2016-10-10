@@ -122,6 +122,9 @@ void control_group::changeButtonsStatus(bool status)
 		//Trace T(QString("control_group::changeButtonsStatus status %1").arg(status).toStdString());
 		save_btn->setEnabled(status);
 		load_btn->setEnabled(status);
+		add_btn->setEnabled(status);
+		del_btn->setEnabled(status);
+		clear_btn->setEnabled(status);
 		changeExeBtnStatus(!status);
 	}
 	CATCH_EXCEPTION("control_group::changeButtonsStatus()");
