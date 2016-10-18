@@ -831,7 +831,7 @@ void EditorPage_ui::stop()
 		
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		
-		enableExecAndDebug();
+		//enableExecAndDebug();
 	}
 	CATCH_EXCEPTION("EditorPage::stop()");
 }
