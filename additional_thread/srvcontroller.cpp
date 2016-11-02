@@ -510,9 +510,9 @@ bool ServerController::connect_to_servers()
 		}
 
 		if (srv_data_map.contains(SRV6))
-			srv3 = srv_data_map[SRV6]->getObj().get();
+			srv6 = srv_data_map[SRV6]->getObj().get();
 
-		if (srv3 && !srv3->isNull())
+		if (srv6 && !srv6->isNull())
 		{
 			QVariantList sixth_list = getSrvModules(SRV6);
 			if (first_list.isEmpty())
@@ -572,6 +572,7 @@ void ServerController::set_dep_modules()
 		//Trace T("set_dep_modules");
 		setDepModulesToSrv(SRV1);
 		setDepModulesToSrv(SRV2);
+		setDepModulesToSrv(SRV6);
 	}
 	CATCH_EXCEPTION("ServerController::set_dep_modules()");
 }
