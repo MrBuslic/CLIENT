@@ -546,3 +546,12 @@ void DataStructure::hideWaitingImage()
 	load_img.stop();
 }
 
+void DataStructure::setCanExec(bool flag)
+{
+	canExec = flag;
+}
+
+bool DataStructure::getCanExec()
+{
+	return canExec;
+}

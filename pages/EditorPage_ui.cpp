@@ -814,6 +814,9 @@ void EditorPage_ui::execute()
 		//Trace T("EditorPage_ui::execute");
 		enableExecAndDebug(false);
 		QString fileName = getCurrentFileName();
+		ITCObject::Instance().setCanExec(true);
+		//QMetaObject::invokeMethod(&ITCObject::Instance(), "setCanExec",
+		//	Qt::ConnectionType::DirectConnection, Q_ARG(bool, true));
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		ITCObject::Instance().setEvalParam(Evaluator::DEBUG, false);
 		ITCObject::Instance().evalFile(fileName);
@@ -828,7 +831,9 @@ void EditorPage_ui::stop()
 		//Trace T("EditorPage_ui::stop");
 		if(ITCObject::Instance().getEngine())
 			ITCObject::Instance().getEngine()->abortEvaluation();
-		
+		ITCObject::Instance().setCanExec(false);
+		//QMetaObject::invokeMethod(&ITCObject::Instance(), "setCanExec",
+		//	Qt::ConnectionType::DirectConnection, Q_ARG(bool, false));
 		LOGSMODEL::Instance().addProtocol("Исполнение ИОК было прервано.");
 		
 		//enableExecAndDebug();

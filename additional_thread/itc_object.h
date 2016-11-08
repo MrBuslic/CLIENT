@@ -545,6 +545,8 @@ private:
 	QVariantList reconfig_modules;
 	bool bkupi_on;
 	bool client_started;
+	// Флаг разрешения выполнения процесса
+	bool canExec;
 public slots:
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
@@ -646,6 +648,15 @@ public slots:
 		emit getPanelNames(&ret_list);
 		return ret_list;
 	}
+	/**
+	*	\brief Установка флага разрешения выполнения
+	*	\param flag - флаг разрешения или запрет выполнения
+	*/
+	void setCanExec(bool flag);
+	/**
+	*	\brief Возврат флага разрешения выполнения
+	*/
+	bool getCanExec();
 signals:	
 	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);
