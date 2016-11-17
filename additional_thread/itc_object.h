@@ -45,8 +45,8 @@ public:
 	{	
 		try
 		{
+			LOGSMODEL::Instance().addProtocol(QString("Нет соединения с %1").arg(msg));
 			QVBoxLayout* main_layout = new QVBoxLayout(this);
-
 			setFont(instruments::mainFont());
 			setWindowTitle(QString("Нет соединения с %1").arg(msg));
 
