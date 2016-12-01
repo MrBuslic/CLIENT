@@ -297,7 +297,7 @@ void EditorPage::stop()
 void EditorPage::finishExec()
 {
 	//Trace T("EditorPage::finishExec");
-	//ui.enableExecAndDebug();
+	ui.enableExecAndDebug();
 	ui.setExecFlag(false);
 	static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 }

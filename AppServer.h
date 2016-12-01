@@ -4,6 +4,7 @@
 #include "comapp2.h"
 #include "comappFrame.h"
 #include "kpa_mch2.h"
+#include "mbk04.h"
 #include "common.h"
 #include "qdatetime.h"
 #include "qmutex.h"

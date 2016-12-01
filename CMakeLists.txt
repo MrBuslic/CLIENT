@@ -53,8 +53,8 @@ add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5SQL_DEFINITIONS})
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 
-SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
-SET(SERVERS_HEADERS ${SERVERS_FILES}/common.h ${SERVERS_FILES}/comapp1.h ${SERVERS_FILES}/comapp2.h ${SERVERS_FILES}/comappFrame.h ${SERVERS_FILES}/kpa_mch2.h)
+SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/mbk04.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
+SET(SERVERS_HEADERS ${SERVERS_FILES}/common.h ${SERVERS_FILES}/comapp1.h ${SERVERS_FILES}/comapp2.h ${SERVERS_FILES}/mbk04.h ${SERVERS_FILES}/comappFrame.h ${SERVERS_FILES}/kpa_mch2.h)
 	
 SET(CLIENT_SOURCES client_options.cpp main.cpp MKPA_state.cpp AppServer.cpp qtservice.cpp qtservice_win.cpp)
 SET(CLIENT_HEADERS client_options.h scriptExecutor.h MKPA_state.h AppServer.h log_message.hpp logindialog.h qtservice.h qtservice_p.h scriptExecutor.h)

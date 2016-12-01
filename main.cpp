@@ -344,8 +344,7 @@ int main(int argc, char *argv[])
 			srv_op_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
 			srv_op_map.insert(ServerController::SRV3, ClientOptions::THIRD_SERVER_IP);
 			srv_op_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_IP);
-			
-			
+	
 
 			for(auto itr(srv_op_map.begin()), end(srv_op_map.end()); itr != end; ++itr)
 				ITCObject::Instance().writeServerConnectParam(QString("mkpa:mkpa@%1/").arg(options.get(itr.value()).toString()), itr.key());

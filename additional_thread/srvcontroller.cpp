@@ -63,6 +63,10 @@ QAxObject* ServerController::getNewSrvObj(int srv_num)
 		case SRV5:
 			ret_srv = static_cast<QAxObject*>(new kpa_mch2Lib::MApplication);
 		break;
+		case SRV6:
+			ret_srv = static_cast<QAxObject*>(new mbk04Lib::MApplication);
+			break;
+
 	};
 	return ret_srv;
 }
@@ -76,6 +80,7 @@ void ServerController::addSrv(int srv_num)
 		case SRV2 :	con_str = "{3158df8d-954e-407f-a6ab-ae135f387102}"; break;
 		case SRV3 :	con_str = "{1E6AF7F7-A03B-44CC-91E4-1D454B599D82}"; break;
 		case SRV5 :	con_str = "{064c00c3-4c62-434d-887d-654dbc3e5e93}"; break;
+		case SRV6:	con_str = "{1923782D-048B-462F-8963-C654CF6B8E71}"; break;
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
@@ -189,6 +194,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 					break;
 				}
 				case SRV5:{}break;
+				case SRV6:{}break;
 			};
 			if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->dynamicCall("connect_to_monitor()").toBool())
 			{
@@ -438,7 +444,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		QAxObject *srv = NULL, *srv2 = NULL, *srv3 = NULL;
+		QAxObject *srv = NULL, *srv2 = NULL, *srv3 = NULL, *srv6 = NULL;
 
 		if(ask_code == QDialog::Rejected)
 			return false;
@@ -454,6 +460,10 @@ bool ServerController::connect_to_servers()
 
 		if(!con_to_srv(this, SRV5, " Подключение к серверу КПА-МЧ...", ask_code))
 			return false;
+
+		if (!con_to_srv(this, SRV6, " Подключение к серверу РМ МБК04...", ask_code))
+			return false;
+
 		/* 
 			* Между QAxServer и QAxObject можно передавать только ссылки, а между разнмыи потоками только указатели.
 			* Т. к. окна создаются в потоке графики, сигналы на их создание нужно передать в другой поток, поэтому создан промежуточный объект slotObject
@@ -499,6 +509,19 @@ bool ServerController::connect_to_servers()
 				mergeModulesList(first_list, third_list);
 		}
 
+		if (srv_data_map.contains(SRV6))
+			srv3 = srv_data_map[SRV6]->getObj().get();
+
+		if (srv3 && !srv3->isNull())
+		{
+			QVariantList sixth_list = getSrvModules(SRV6);
+			if (first_list.isEmpty())
+				first_list = sixth_list;
+			else
+				mergeModulesList(first_list, sixth_list);
+		}
+
+
 		ITCObject::Instance().setModules(first_list);
 		ITCObject::Instance().setOptModules(first_list);
 		ITCObject::Instance().setDepModules(first_list);
@@ -519,6 +542,7 @@ void ServerController::test_modules()
 		testSrvModules(SRV2);
 		testSrvModules(SRV3);
 		testSrvModules(SRV5);
+		testSrvModules(SRV6);
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "testDevicesFinished", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
@@ -578,6 +602,7 @@ void ServerController::reconfig_modules()
 		reconfigModulesToSrv(SRV2);
 		reconfigModulesToSrv(SRV3);
 		reconfigModulesToSrv(SRV5);
+		reconfigModulesToSrv(SRV6);
 	}
 	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
@@ -609,6 +634,7 @@ void ServerController::query_modules_status()
 		queryModulesStatusFromSrv(SRV2);
 		queryModulesStatusFromSrv(SRV3);
 		queryModulesStatusFromSrv(SRV5);
+		queryModulesStatusFromSrv(SRV6);
 	}
 	CATCH_EXCEPTION("ServerController::query_modules_status()");
 }
