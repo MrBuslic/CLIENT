@@ -147,7 +147,6 @@ int main(int argc, char *argv[])
 	KIKA_thr kika_thr;
 	try
 	{
-		
 		////////////////////////////////////////////////////////////
 		
 		//namespace po = boost::program_options;

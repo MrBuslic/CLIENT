@@ -93,9 +93,9 @@ bool IBEPClass::disconnectFromIbep()
 	float U = 0, I = 0, P = 0;
 	ui_con->getCurrentData(U, I, P);
 	ibep_con->stopTM();
-	ibep_con->setUWithWrite(U);//сохраняем напряжение перед выключением
+	//сохраняем напряжение перед выключением
+	ibep_con->setUWithWrite((U > ui_con->getUKorr()) ? U + ui_con->getUKorr() : U);
 
-	 
 	bool ibep_res = ibep_con->stopThread();
 	ibep_res &= !ibep_con->isConnected();
 	ibep_con->stopLog();
