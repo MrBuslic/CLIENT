@@ -1,5 +1,6 @@
 #ifndef MULTI_DELEGATE_H
 #define	MULTI_DELEGATE_H
+#include <winsock2.h>
 
 #include <QtCore>
 #include <QtWidgets>

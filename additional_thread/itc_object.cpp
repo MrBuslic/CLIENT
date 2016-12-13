@@ -49,34 +49,83 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
 
-	image_start_timer.setSingleShot(true);
-	connect(&image_start_timer, &QTimer::timeout, &load_img, &MyLoadImage::start);
+        image_start_timer.setSingleShot(true);
+        connect(&image_start_timer, &QTimer::timeout, &load_img, &MyLoadImage::start);
+
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
 
-void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
+void DataStructure::writeServerConnectAddr(QString serverParam, ServerController::Servers srv_num)
 {
 	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverParam).arg(srv_num).toStdString());
 	srv_ip_map.insert(srv_num, serverParam);
 }
 
-void DataStructure::writeMonitorConnectParam(QString monitorParam)
+void DataStructure::writeServerConnectSlotPort(int serverPort, ServerController::Servers srv_num)
 {
-	//Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
-	monitorConnectParam = monitorParam;
+	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverPort).arg(srv_num).toStdString());
+	srv_slot_port_map.insert(srv_num, serverPort);
 }
 
-QString DataStructure::readServerConnectParam(ServerController::Servers srv_num)
+void DataStructure::writeServerConnectSignalPort(int serverPort, ServerController::Servers srv_num)
 {
-	//Trace T(QString("DataStructure::readServerConnectParam srv_num %1").arg(srv_num).toStdString());
+	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverPort).arg(srv_num).toStdString());
+	srv_signal_port_map.insert(srv_num, serverPort);
+}
+
+void DataStructure::writeMonitorConnectAddr(QString monitorParam)
+{
+	//Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
+	monitorConnectAddr = monitorParam;
+}
+
+void DataStructure::writeMonitorConnectSlotPort(int monitorParam)
+{
+	//Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
+	monitorConnectSlotPort = monitorParam;
+}
+
+void DataStructure::writeMonitorConnectSignalPort(int monitorParam)
+{
+	//Trace T(QString("DataStructure::writeMonitorConnectParam monitorParam %1").arg(monitorParam).toStdString());
+	monitorConnectSignalPort = monitorParam;
+}
+
+QString DataStructure::readServerConnectAddr(ServerController::Servers srv_num)
+{
+	//Trace T(QString("DataStructure::readServerConnectAddr srv_num %1").arg(srv_num).toStdString());
 	return srv_ip_map.value(srv_num);
 }
 
-QString DataStructure::readMonitorConnectParam()
+int DataStructure::readServerConnectSlotPort(ServerController::Servers srv_num)
+{
+	//Trace T(QString("DataStructure::readServerConnectParam srv_num %1").arg(srv_num).toStdString());
+	return srv_slot_port_map.value(srv_num);
+}
+
+int DataStructure::readServerConnectSignalPort(ServerController::Servers srv_num)
+{
+	//Trace T(QString("DataStructure::readServerConnectParam srv_num %1").arg(srv_num).toStdString());
+	return srv_signal_port_map.value(srv_num);
+}
+
+QString DataStructure::readMonitorConnectAddr()
 {
 	//Trace T("DataStructure::readMonitorConnectParam");
-	return monitorConnectParam;
+	return monitorConnectAddr;
+}
+
+int DataStructure::readMonitorConnectSlotPort()
+{
+	//Trace T("DataStructure::readMonitorConnectParam");
+	return monitorConnectSlotPort;
+}
+
+int DataStructure::readMonitorConnectSignalPort()
+{
+	//Trace T("DataStructure::readMonitorConnectParam");
+	return monitorConnectSignalPort;
 }
 
 
@@ -391,23 +440,23 @@ QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool 
 
 QVariant DataStructure::execCommand(QString command, QVariantList& ret_params)
 {
-	setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
-	cur_th_mode = ExecParams::DM;
-	/*
-	Флаг этот я использовал для отладчика чтобы он в графике ждал окончание исполнение директивы, чтобы корректно ждало тут, надо блочить исполнение в графике всех кнопок и редактора
-	*/
-	unblock_gui = true;//обязательно
-	writeExecStr(command);
-	a_th.addMode(AutoExecThread::NORMAL);
+setEvalParam(Evaluator::DIRECTIVE_SIGNAL, false);
+cur_th_mode = ExecParams::DM;
+/*
+Флаг этот я использовал для отладчика чтобы он в графике ждал окончание исполнение директивы, чтобы корректно ждало тут, надо блочить исполнение в графике всех кнопок и редактора
+*/
+unblock_gui = true;//обязательно
+writeExecStr(command);
+a_th.addMode(AutoExecThread::NORMAL);
 
-	while(unblock_gui)
-	{
-		Sleep(20);
-		QApplication::processEvents();
-	}
-	setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
-	ret_params = getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();//сам не сразу нашел :) потом в функции увидел что в отладчик возвращаю параметры так
-	return serverResult;
+while(unblock_gui)
+{
+Sleep(20);
+QApplication::processEvents();
+}
+setEvalParam(Evaluator::DIRECTIVE_SIGNAL, true);
+ret_params = getAutoExecThread().getParam(AutoExecThread::RETURN_PARAMS).toList();//сам не сразу нашел :) потом в функции увидел что в отладчик возвращаю параметры так
+return serverResult;
 }
 
 QString DataStructure::getTime(bool shorten)
@@ -498,51 +547,51 @@ QStringList DataStructure::getUrgentList()
 
 void DataStructure::sendIbepData()
 {
-	float U = 0.0, I = 0.0, P = 0.0;
-	double Rplus = 0.0, Rmin = 0.0;
-	ibep.getCurrentData(U, I, P);
-	ibep.checkLimits();
-	ibep.getResist(Rplus, Rmin);
+        float U = 0.0, I = 0.0, P = 0.0;
+        double Rplus = 0.0, Rmin = 0.0;
+        ibep.getCurrentData(U, I, P);
+        ibep.checkLimits();
+        ibep.getResist(Rplus, Rmin);
 
-	emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
-	
-	QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
-							.arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
+        emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
 
-	MKPASTATE::Instance().setIbepState(state_str);
-	LOGSMODEL::Instance().saveIbepState(state_str);
+        QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
+                                                        .arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
+
+        MKPASTATE::Instance().setIbepState(state_str);
+        LOGSMODEL::Instance().saveIbepState(state_str);
 }
 
 
 void DataStructure::updateResist(double Rplus, double Rmin)
 {
-	ibep.setResist(Rplus, Rmin);
-	LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
+        ibep.setResist(Rplus, Rmin);
+        LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
 }
 
 
 QStringList DataStructure::getProcessList()
 {
-	QStringList p_list;
-	emit needProcessList(&p_list);
-	return p_list;
+        QStringList p_list;
+        emit needProcessList(&p_list);
+        return p_list;
 }
 
 void DataStructure::showWaitingImage(QString text, int time_for_start)
 {
-	load_img.setLabelText(text);
-	if (!load_img.isVisible())
-	{
-		image_start_timer.start(time_for_start);
-		QCoreApplication::processEvents();
-	}
-	else
-		QCoreApplication::processEvents();
+        load_img.setLabelText(text);
+        if (!load_img.isVisible())
+        {
+                image_start_timer.start(time_for_start);
+                QCoreApplication::processEvents();
+        }
+        else
+                QCoreApplication::processEvents();
 }
 
 void DataStructure::hideWaitingImage()
 {
-	image_start_timer.stop();
-	load_img.stop();
+        image_start_timer.stop();
+        load_img.stop();
 }
 

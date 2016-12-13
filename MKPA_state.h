@@ -1,5 +1,5 @@
 #pragma once
-
+#include <winsock2.h>
 //#include <QAbstractTableModel>
 #include <QStandardItemModel>
 #include <QVector>

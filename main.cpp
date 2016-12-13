@@ -16,9 +16,6 @@
 #include "pages/optionspage.h"
 //#include "translator/translatorLib.h"
 #include <QtCore/QCoreApplication>
-#include "qaxfactory.h"
-#include "qtservice.h"
-#include "qtservice_p.h"
 
 #include "client/windows/crash_generation/client_info.h"
 #include "client/windows/handler/exception_handler.h"
@@ -30,59 +27,31 @@
 
 #include "common/windows/string_utils-inl.h"
 #include "common/windows/guid_string.h"
+
+#include <socket_rpc.h>
 //#include <tlhelp32.h>
 
 using namespace google_breakpad;
 
 
-#define QAXSERVICE \
-	}\
-	bool isService() const\
-	{\
-		return true;\
-
-
-class ComService : public QtService<QApplication>
-{
-public:
-  ComService(int argc, char **argv)
-	: QtService<QApplication>(argc, argv, "QCOMClient")
-    {
-        setServiceDescription("Net Baryiga");
-        setServiceFlags(NeedsStopOnShutdown);
-    }
-protected:
-    void start()
-    {
-		QAxFactory::startServer();
-    }
-	void stop()
-	{
-		QAxFactory::stopServer();
-	}
-};
 
 
 
-QAXFACTORY_BEGIN("{63FADA42-DE7E-4C45-B055-C991891EAB51}", "{6241A709-4DF7-4A2C-BA6F-0A1A36A84CAE}")
-	QAXCLASS(ClientKika)
-	QAXSERVICE
-QAXFACTORY_END()
 
-class KIKA_thr : public QThread
-{
-public:
-	KIKA_thr() {}
-	void run()
-	{
-		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-		int kika_argc = 1;
-		char * kika_argv = "-e";
-		ComService service(kika_argc, &kika_argv);
-		service.exec();
-	}
-
-};
+//class KIKA_thr : public QThread
+//{
+//public:
+//	KIKA_thr() {}
+//	void run()
+//	{
+//		CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+//		int kika_argc = 1;
+//		char * kika_argv = "-e";
+//		ComService service(kika_argc, &kika_argv);
+//		service.exec();
+//	}
+//
+//};
 
 class SingleAppChecker
 {
@@ -142,16 +111,27 @@ bool checkDirectives(const QString fileName, ClientOptions* options)
 }
 
 
-int main(int argc, char *argv[])
+#ifdef WIN32
+
+int __stdcall WinMain(HINSTANCE, HINSTANCE, LPSTR cmdLine, int)
 {
-	KIKA_thr kika_thr;
+	int argc = __argc;
+	char** argv = __argv;
+
+#else
+int main(int argc, char **argv)
+{
+#endif
+	//KIKA_thr kika_thr;
 	try
 	{
-		
+
 		////////////////////////////////////////////////////////////
 		
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
+		LogWidget log_widget;
+		log_widget.show();
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 
@@ -340,18 +320,45 @@ int main(int argc, char *argv[])
 		//if(!vm.count("noremote") || vm.count("run"))
 		if (!parser.isSet(noremote_Option) || parser.isSet(run_Option))
 		{
-			QMap<ServerController::Servers, int> srv_op_map;
-			srv_op_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
-			srv_op_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
-			srv_op_map.insert(ServerController::SRV3, ClientOptions::THIRD_SERVER_IP);
-			srv_op_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_IP);
-	
+			QMap<ServerController::Servers, int> srv_op_ip_map;
+			srv_op_ip_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_IP);
 
-			for(auto itr(srv_op_map.begin()), end(srv_op_map.end()); itr != end; ++itr)
-				ITCObject::Instance().writeServerConnectParam(QString("mkpa:mkpa@%1/").arg(options.get(itr.value()).toString()), itr.key());
+			QMap<ServerController::Servers, int> srv_op_slot_map;
+			srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SLOT_PORT);
 
-			QString con_str_mon = QString("mkpa:mkpa@%1/").arg(options.get(ClientOptions::MONITOR_IP).toString());
-			ITCObject::Instance().writeMonitorConnectParam(con_str_mon);
+			QMap<ServerController::Servers, int> srv_op_signal_map;
+			srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SIGNAL_PORT);
+
+
+			for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)
+			{
+				ITCObject::Instance().writeServerConnectAddr(options.get(itr.value()).toString(), itr.key());
+				ITCObject::Instance().writeServerConnectSlotPort(options.get(srv_op_slot_map[itr.key()]).toInt(), itr.key());
+				ITCObject::Instance().writeServerConnectSignalPort(options.get(srv_op_signal_map[itr.key()]).toInt(), itr.key());
+			}
+
+			ITCObject::Instance().writeMonitorConnectAddr(options.get(ClientOptions::MONITOR_IP).toString());
+			ITCObject::Instance().writeMonitorConnectSlotPort(options.get(ClientOptions::MONITOR_SLOT_PORT).toInt());
+			ITCObject::Instance().writeMonitorConnectSignalPort(options.get(ClientOptions::MONITOR_SIGNAL_PORT).toInt());
+			
 		}
 		//if(vm.count("run"))
 		if (parser.isSet(run_Option))
@@ -360,12 +367,12 @@ int main(int argc, char *argv[])
 		//coooooooooom
 		
 		//if(vm.count("service"))
-		if (parser.isSet(service_Option))
-		{
-			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-			ClientKika appobject;
-			QAxFactory::registerActiveObject(&appobject);
-		}
+		//if (parser.isSet(service_Option))
+		//{
+		//	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+		//	ClientKika appobject;
+		//	QAxFactory::registerActiveObject(&appobject);
+		//}
 
 		bool directives_err = checkDirectives(fileName, &options);
 
@@ -466,15 +473,15 @@ int main(int argc, char *argv[])
 		LOGSMODEL::Instance().showCHECKSUM();
 
 		//if (!vm.count("service"))
-		if (!parser.isSet(service_Option))
-		{
-			//kika_thr.start();
-			CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-			int kika_argc = 1;
-			char * kika_argv = "-e";
-			ComService service(kika_argc, &kika_argv);
-			service.exec();
-		}
+		//if (!parser.isSet(service_Option))
+		//{
+		//	//kika_thr.start();
+		//	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
+		//	int kika_argc = 1;
+		//	char * kika_argv = "-e";
+		//	ComService service(kika_argc, &kika_argv);
+		//	service.exec();
+		//}
 		int ret_exe =  app.exec();
 		//QObject::connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(finished()), &app, SLOT(quit()));
 		//Ожидание закрытия всех потоков приложения

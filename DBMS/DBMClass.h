@@ -2,6 +2,7 @@
 #ifndef DBMCLASS_H
 #define DBMCLASS_H
 
+#include <winsock2.h>
 #include <QString>
 #include <QMap>
 #include <QThread>

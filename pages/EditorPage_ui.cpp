@@ -720,7 +720,7 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 		bool res = getCurrentTextEditor()->findFirst(text,
 												 search_flags & FR_REGEXP,
 												 true,
-												 search_flags & FR_WHOLEWORD,
+												 search_flags & FR_WW,
 												 false,
 												 search_flags & FR_FORWARD,
 												 line,

@@ -6,7 +6,7 @@
 #include <QVector>
 #include <QMutexLocker>
 
-#include <common.h>
+#include "../../ServerSide/COMMonitor/monitor_rpc.h"
 #include "../DBMS/DBMClass.h"
 #include "../xmlreader/myxmlreader.h"
 //#include <boost/thread/future.hpp>
@@ -47,7 +47,7 @@ public:
 private:
 	QStringList panel_list;
 	bool stop_flag;
-	std::shared_ptr<commonLib::MonAppl> mon;
+	std::shared_ptr<SrvData> mon;
 	QMutex mutex;
 	QString docs;
 	int con_res;

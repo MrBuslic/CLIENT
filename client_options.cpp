@@ -9,10 +9,37 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(DV_STATUS, "main/device_status");
 	names_map.insert(PROCESSES, "корневой путь к директории с файлами ИОК");
 	names_map.insert(FIRST_SERVER_IP, "ip адрес первого сервера");
+	names_map.insert(FIRST_SERVER_SLOT_PORT, "порт для слотов первого сервера");
+	names_map.insert(FIRST_SERVER_SIGNAL_PORT, "порт для сигналов первого сервера");
+
 	names_map.insert(SECOND_SERVER_IP, "ip адрес второго сервера");
-	names_map.insert(THIRD_SERVER_IP, "ip адрес третьего сервера");
+	names_map.insert(SECOND_SERVER_SLOT_PORT, "порт для слотов второго сервера");
+	names_map.insert(SECOND_SERVER_SIGNAL_PORT, "порт для сигналов второго сервера");
+
+	names_map.insert(FRAME_SERVER_IP, "ip адрес кадрового сервера");
+	names_map.insert(FRAME_SERVER_SLOT_PORT, "порт для слотов кадрового сервера");
+	names_map.insert(FRAME_SERVER_SIGNAL_PORT, "порт для сигналов кадрового сервера");
+
 	names_map.insert(KPA_MCH_SERVER_IP, "ip адрес сервера КПА-МЧ");
+	names_map.insert(KPA_MCH_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ");
+	names_map.insert(KPA_MCH_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ");
+
+	names_map.insert(MBK04_SERVER_IP, "ip адрес сервера РМ МБК04");
+	names_map.insert(MBK04_SERVER_SLOT_PORT, "порт для слотов сервера РМ МБК04");
+	names_map.insert(MBK04_SERVER_SIGNAL_PORT, "порт для сигналов сервера РМ МБК04");
+
+	names_map.insert(BKOI1_SERVER_IP, "ip адрес сервера 1 КСО БКОИ");
+	names_map.insert(BKOI1_SERVER_SLOT_PORT, "порт для слотов сервера 1 КСО БКОИ");
+	names_map.insert(BKOI1_SERVER_SIGNAL_PORT, "порт для сигналов сервера 1 КСО БКОИ");
+
+	names_map.insert(BKOI2_SERVER_IP, "ip адрес сервера 2 КСО БКОИ");
+	names_map.insert(BKOI2_SERVER_SLOT_PORT, "порт для слотов cервера 2 КСО БКОИ");
+	names_map.insert(BKOI2_SERVER_SIGNAL_PORT, "порт для сигналов сервера 2 КСО БКОИ");
+
 	names_map.insert(MONITOR_IP, "ip адрес монитора");
+	names_map.insert(MONITOR_SLOT_PORT, "порт для слотов монитора");
+	names_map.insert(MONITOR_SIGNAL_PORT, "порт для сигналов монитора");
+
 	names_map.insert(DIRECTIVES, "путь к директори");
 	names_map.insert(MAIN_SERVERS, "список основных серверов");
 	names_map.insert(ADDITIONAL_SERVERS, "список вспомогательных серверов");
@@ -130,9 +157,17 @@ void ClientOptions::updateConfig()
 		make(PROCESSES, app_path + "/processes");
 		make(FIRST_SERVER_IP, "192.168.1.101");
 		make(SECOND_SERVER_IP, "192.168.1.201");
-		make(THIRD_SERVER_IP, "192.168.1.13");
+		make(FRAME_SERVER_IP, "192.168.1.13");
 		make(KPA_MCH_SERVER_IP, "192.168.0.100");
-		make(MONITOR_IP, "192.168.1.11");
+		make(MONITOR_IP, "127.0.0.1");
+		make(MONITOR_SLOT_PORT, 20001);
+		make(MONITOR_SIGNAL_PORT, 20002);
+		make(BKOI1_SERVER_IP, "127.0.0.1");
+		make(BKOI1_SERVER_SLOT_PORT, 20003);
+		make(BKOI1_SERVER_SIGNAL_PORT, 20004);
+		make(BKOI2_SERVER_IP, "127.0.0.1");
+		make(BKOI2_SERVER_SLOT_PORT, 20005);
+		make(BKOI2_SERVER_SIGNAL_PORT, 20006);
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 		make(MAIN_SERVERS, "1,2");
 		make(ADDITIONAL_SERVERS, "MON,MBK07");

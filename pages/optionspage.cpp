@@ -112,6 +112,8 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("РМ МБК07", "MBK07", false);
 	addSrvCB("КПА-МЧ", "5");
 	addSrvCB("РМ МБК04", "6");
+	addSrvCB("БКОИ 1", "7");
+	addSrvCB("БКОИ 2", "8");
 
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
@@ -625,7 +627,7 @@ public:
 			//Trace T("NetOptions::save");
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
-			op->set(ClientOptions::THIRD_SERVER_IP, third_srv_le->text());
+			op->set(ClientOptions::FRAME_SERVER_IP, third_srv_le->text());
 			op->set(ClientOptions::KPA_MCH_SERVER_IP, kpa_mch_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
 			op->set(ClientOptions::IBEP_TYPE, ibep_type_cb->currentIndex());
@@ -647,7 +649,7 @@ public:
 			//Trace T("NetOptions::load");
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
-			third_srv_le->setText(op->get(ClientOptions::THIRD_SERVER_IP).toString());
+			third_srv_le->setText(op->get(ClientOptions::FRAME_SERVER_IP).toString());
 			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH_SERVER_IP).toString());
 
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());

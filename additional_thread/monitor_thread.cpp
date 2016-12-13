@@ -22,20 +22,19 @@ void MsgCatcher::getTimeMark()
 	int connect_attempt = 0;
 	QString tmp_time = "";
 	//если потеряно подключение, время ожидания возвращения прошло и удалось снова к монитору подключиться
-	while(tmp_time.isEmpty() && !monitor_connection_lost)
+	while (tmp_time.isEmpty() && !monitor_connection_lost)
 	{
-		mon->timeStamp(tmp_time);
+		if (mon->getSLOTObj()->is_connected())
+		{
+			QVariantList tmp_list;
+			tmp_list << tmp_time;
+			mon->getSLOTObj()->dynamic_call("timeStamp(QString&)", tmp_list);
+			tmp_time = tmp_list.at(0).toString();
+		}
+		else
+			connect_mon();
 		if(++connect_attempt >= 4)
 		{
-			if(connect_mon() == CON_SUCCESS)
-			{
-				mon->timeStamp(tmp_time);
-				//QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "needReconnectToMonitor");
-				break;
-			}
-			/*else if(connect_mon() == CON_FAIL)
-				continue_work = false;*/
-
 			LOGSMODEL::Instance().addProtocol("Потеря соединения с монитором(отсутствует временная метка сервера).\nИспользуется локальное время.");
 			monitor_connection_lost = true;
 		}
@@ -59,25 +58,18 @@ int MsgCatcher::connect_mon()
 	{
 		con_res = CON_FAIL;
 		//Trace T("ServerController::connect_mon");
-		QString con_str = QString("%1%2").arg(ITCObject::Instance().readMonitorConnectParam())
-										 .arg("{e05be27a-d9b9-4898-9589-5008b0cbed55}");
-		
-		mon.reset();
-		mon = std::shared_ptr<commonLib::MonAppl>(new commonLib::MonAppl);
-		
-		#ifdef FAST_CONNECT_MONITOR
-			mon->setControl(con_str);
-		#else
-		if (!ITCObject::Instance().readMonitorConnectParam().isEmpty())
-				mon->setControl(con_str);
-		#endif
-		QString err_str = "";
-		if (!mon->isNull())
-			mon->getLastError(err_str);
+		std::shared_ptr<RPC_SLOT_Thread> slot_thr;
+		std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
+		slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_monitor_SLOT_Thread());
+		signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_monitor_SIGNAL_Thread());
+		slot_thr->set_connection_params(ITCObject::Instance().readMonitorConnectAddr(), ITCObject::Instance().readMonitorConnectSlotPort());
+		signal_thr->set_connection_params(ITCObject::Instance().readMonitorConnectAddr(), ITCObject::Instance().readMonitorConnectSignalPort());
+		mon = std::shared_ptr<SrvData>(new SrvData(slot_thr, signal_thr));
 
-		while(mon->isNull() || !err_str.isEmpty())
+		QString err_str;
+		while (!mon->connect_to_srv() || !err_str.isEmpty())
 		{
-			if(LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
+			if (LOGSMODEL::Instance().isConsoleMode())//Если режим из консоли продолжаем без подключения
 			{
 				LOGSMODEL::Instance().strToTestFile("Монитор недоступен");
 				con_res = CONTINUE;
@@ -85,36 +77,39 @@ int MsgCatcher::connect_mon()
 			}
 			int flags = err_str.isEmpty() ? ask_reconnect::bfAll : ask_reconnect::bfContinue | ask_reconnect::bfCancel;
 
-			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect", 
-				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором%1").arg(err_str)), Q_ARG(int, flags));
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "askReconnect",
+				Qt::DirectConnection, Q_ARG(int*, &con_res), Q_ARG(QString, QString("монитором \n%1").arg(err_str)), Q_ARG(int, flags));
 			WaitForSingleObject(ITCObject::Instance().connectToServer, INFINITE);
 			ResetEvent(ITCObject::Instance().connectToServer);
 			//Продолжить работу без подключения к серверу
-			if((con_res == CONTINUE) || (con_res == QDialog::Rejected))
+			if ((con_res == CONTINUE) || (con_res == QDialog::Rejected))
 			{
 				monitor_connection_lost = true;
 				return con_res;
 			}
-			mon->setControl(con_str);
-			mon->getLastError(err_str);
 		}
 		
-		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(),	SLOT(setSrvTime(QString)));
-		connect(this, SIGNAL(finishedExec(QVariant)),	&ITCObject::Instance(),	SLOT(setMonExecRes(QVariant)));
+
+		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(), SLOT(setSrvTime(QString)));
+		connect(this, SIGNAL(finishedExec(QVariant)), &ITCObject::Instance(), SLOT(setMonExecRes(QVariant)));
 		connect(&ITCObject::Instance(), SIGNAL(getPanelNames(QStringList*)), this, SLOT(getPanelNames(QStringList*)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(toProtocolList(QVariantList)), &LOGSMODEL::Instance(), SLOT(protocolFromMonitor(QVariantList)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(newPUPS(int)), &ITCObject::Instance(), SIGNAL(newPUPS(int)), Qt::DirectConnection);
-		connect(mon.get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(toProtocolList(QVariantList)), &LOGSMODEL::Instance(), SLOT(protocolFromMonitor(QVariantList)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(newPUPS(int)), &ITCObject::Instance(), SIGNAL(newPUPS(int)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
+		docs = mon->generateDocs();
 		
-		docs = mon->generateDocumentation();
-		mon.get()->getPanelNames(panel_list);
+		QVariantList tmp_list;
+		tmp_list << QVariant(panel_list);
+		mon->getSLOTObj()->dynamic_call("getPanelNames(QStringList&)", tmp_list);
+		panel_list = tmp_list.at(0).toStringList();
+		//mon.get()->getPanelNames(panel_list);
 
 		con_res = CON_SUCCESS;
 		return con_res;
@@ -126,10 +121,11 @@ int MsgCatcher::connect_mon()
 
 void MsgCatcher::exec(QString exec_str, QVariantList params, bool is_property)
 {
-	QVariant exec_val = (is_property) ? mon->property(exec_str.toLocal8Bit())
-							  : mon->dynamicCall(exec_str.toLatin1(), params);
+	//QVariant exec_val = (is_property) ? mon->property(exec_str.toLocal8Bit())
+	//						  : mon->dynamicCall(exec_str.toLatin1(), params);
 	
-	
+	QVariant exec_val = mon->getSLOTObj()->dynamic_call(exec_str, params);
+
 	emit finishedExec(exec_val);
 }
 

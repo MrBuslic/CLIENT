@@ -9,7 +9,7 @@ if (NOT DEFINED SPO_BUILD_PATH)
 	SET(SPO_BUILD_PATH ${PROJECT_BINARY_DIR})
 endif()
 
-SET(SERVERS_FILES ${SPO_BUILD_PATH}/TLB)
+#SET(SERVERS_FILES ${SPO_BUILD_PATH}/TLB)
 
 SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/bin) 
 SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
@@ -19,7 +19,7 @@ set (Boost_USE_STATIC_LIBS ON)
 set (Boost_USE_MULTITHREADED ON)
 find_package (Boost 1.47.0 REQUIRED)
 
-include_directories(${Boost_INCLUDE_DIRS} $ENV{LOKI_HOME}/include ${SERVERS_FILES})
+include_directories(${Boost_INCLUDE_DIRS} ${PROJECT_SOURCE_DIR}/../ServerSide/rpc/socket_rpc/include $ENV{LOKI_HOME}/include)# ${SERVERS_FILES})
 
 find_package (Qt5Core)
 find_package (Qt5Network)
@@ -27,8 +27,6 @@ find_package (Qt5Gui)
 find_package (Qt5Script)
 find_package (Qt5ScriptTools)
 find_package (Qt5SQL)
-find_package (Qt5AxContainer)
-find_package (Qt5AxServer)
 find_package (Qt5PrintSupport)
 
 SET(CMAKE_AUTOMOC ON)
@@ -52,11 +50,30 @@ add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5SQL_DEFINITIONS})
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
+add_definitions(-DWIN32_LEAN_AND_MEAN)
 
-SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/mbk04.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
-SET(SERVERS_HEADERS ${SERVERS_FILES}/common.h ${SERVERS_FILES}/comapp1.h ${SERVERS_FILES}/comapp2.h ${SERVERS_FILES}/mbk04.h ${SERVERS_FILES}/comappFrame.h ${SERVERS_FILES}/kpa_mch2.h)
+SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv1/comapp1_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv1/comapp1_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv2/comapp2_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv2/comapp2_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/FrameSrv/comappFrame_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/FrameSrv/comappFrame_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/KPA_MCH/kpa_mch_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/KPA_MCH/kpa_mch_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/mbk04/mbk04_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/mbk04/mbk04_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi2/bkoi2_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi2/bkoi2_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/COMMonitor/monitor_rpc.h
+			            ${PROJECT_SOURCE_DIR}/../ServerSide/COMMonitor/monitor_rpc.cpp
+					)
+
+#SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/mbk04.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
+#SET(SERVERS_HEADERS ${SERVERS_FILES}/common.h ${SERVERS_FILES}/comapp1.h ${SERVERS_FILES}/comapp2.h ${SERVERS_FILES}/mbk04.h ${SERVERS_FILES}/comappFrame.h ${SERVERS_FILES}/kpa_mch2.h)
 	
-SET(CLIENT_SOURCES client_options.cpp main.cpp MKPA_state.cpp AppServer.cpp qtservice.cpp qtservice_win.cpp)
+SET(CLIENT_SOURCES client_options.cpp main.cpp MKPA_state.cpp AppServer.cpp)
 SET(CLIENT_HEADERS client_options.h scriptExecutor.h MKPA_state.h AppServer.h log_message.hpp logindialog.h qtservice.h qtservice_p.h scriptExecutor.h)
 ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS delegates Ibep js_description logs main_page mod_testing 
                               pages searchwindow start_image tmp xmlreader)
@@ -65,17 +82,14 @@ include_directories(${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
 
 #qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
-QT5_GENERATE_MOC(qtservice.cpp qtservice.moc)
-QT5_GENERATE_MOC(qtservice_win.cpp qtservice_win.moc)
+
 QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 
-set_source_files_properties({SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
+#set_source_files_properties({SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
 
-add_executable(client WIN32 ${SERVERS_SOURCES} ${SERVERS_HEADERS} ${MOC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS} qtservice.moc qtservice_win.moc)
-
-set_source_files_properties(${SERVERS_SOURCES}  ${SERVERS_HEADERS} PROPERTIES GENERATED TRUE)
+add_executable(client WIN32 ${RPC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 )#logging.lib)
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 )#logging.lib)
 
-qt5_use_modules(client Core Widgets Gui Network AxServer AxContainer Sql Script ScriptTools PrintSupport)
+qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)

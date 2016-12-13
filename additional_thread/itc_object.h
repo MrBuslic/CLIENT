@@ -1,7 +1,8 @@
 #ifndef ITC_OBJECT_H
 #define ITC_OBJECT_H
-#include <QtWidgets>
+#include <QtGui>
 #include <QtCore>
+#include <QTcpSocket>
 
 #include "exec_thread.h"
 #include <loki/Singleton.h>
@@ -10,6 +11,7 @@
 #include <Objbase.h>
 #include "../client_options.h"
 #include "..\start_image\startimage.h"
+
 
 ///Список сокращений
 ///МИИП - механизм исполнения интерпретируемой программы
@@ -77,7 +79,8 @@ public:
 
 			main_layout->addWidget(msg_label);
 			main_layout->addLayout(btns_layout);
-			connect(continue_btn, &QPushButton::clicked, this, &ask_reconnect::continue_btn_clicked);
+
+			connect(continue_btn, SIGNAL(clicked()), this, SLOT(continue_btn_clicked()));
 			connect(reconnect_btn, SIGNAL(clicked()), this, SLOT(accept()));
 			connect(cancel_btn, SIGNAL(clicked()), this, SLOT(reject()));
 
@@ -255,26 +258,34 @@ public:
 	 *	\param serverParam - параметр подключения
 	 *	\param srv_num - номер сервера
 	 */
-	void writeServerConnectParam(QString serverParam, ServerController::Servers srv_num);
+	void writeServerConnectAddr(QString serverParam, ServerController::Servers srv_num);
+	void writeServerConnectSlotPort(int serverParam, ServerController::Servers srv_num);
+	void writeServerConnectSignalPort(int serverParam, ServerController::Servers srv_num);
 	 /**
 	 *	\brief Запись параметра подключения к монитору. 
 	 *	Используется в ГПИД при подключении к монитору.
 	 *	\param monitorParam - параметр подключения
 	 */
-	void writeMonitorConnectParam(QString monitorParam);
+	void writeMonitorConnectAddr(QString monitorParam);
+	void writeMonitorConnectSlotPort(int monitorParam);
+	void writeMonitorConnectSignalPort(int monitorParam);
 	/**
 	 *	\brief Чтение параметра подключения к серверу. 
 	 *	Используется в ГПИД при подключении к серверу.
 	 *	\param srv_num - номер сервера
 	 * 	\return Параметр подключения
 	 */
-	QString readServerConnectParam(ServerController::Servers srv_num);
+	QString readServerConnectAddr(ServerController::Servers srv_num);
+	int readServerConnectSlotPort(ServerController::Servers srv_num);
+	int readServerConnectSignalPort(ServerController::Servers srv_num);
 	/**
 	 *	\brief Чтение параметра подключения к монитору. 
 	 *	Используется в ГПИД при подключении к монитору.
 	 * 	\return Параметр подключения
 	 */
-	QString readMonitorConnectParam();
+	QString readMonitorConnectAddr();
+	int readMonitorConnectSlotPort();
+	int readMonitorConnectSignalPort();
 
 	/**
 	 *	\brief Тестирование модулей устройств МКПА
@@ -487,12 +498,12 @@ public:
 	{
 		return ibep;
 	}
-	QStringList getProcessList();
+        QStringList getProcessList();
 private:
-	MyLoadImage load_img;
-	QTimer ibep_timer;
-	QTimer image_start_timer;
-	IBEPClass ibep;
+        MyLoadImage load_img;
+        QTimer ibep_timer;
+        QTimer image_start_timer;
+        IBEPClass ibep;
 	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
@@ -502,6 +513,8 @@ private:
 	bool ki142_process;
 	bool property_ready;
 	QMap<int, QString> srv_ip_map;
+	QMap<int, int> srv_slot_port_map;
+	QMap<int, int> srv_signal_port_map;
 	///Флаг блокировки графического потока программы
 	bool unblock_gui;
 	///Текст кода исполняемого напрямую
@@ -520,12 +533,10 @@ private:
 	bool allConnections;
 	///Флаг результата подключения к серверу
 	bool scResult;
-	///Параметр подключения к серверу
-	QString serverConnectParam;
-	///Параметр подключения к серверу 2
-	QString server2ConnectParam;
 	///Параметр подключения к монитору
-	QString monitorConnectParam;
+	QString monitorConnectAddr;
+	int monitorConnectSlotPort;
+	int monitorConnectSignalPort;
 	///Результат выполнения директивы
 	QVariant serverResult;
 	///Поток ИКФ
@@ -546,9 +557,9 @@ private:
 	bool bkupi_on;
 	bool client_started;
 public slots:
-	void showWaitingImage(QString text, int time_for_start = 1);
-	void hideWaitingImage();
-	void startIbepTimer()
+        void showWaitingImage(QString text, int time_for_start = 1);
+        void hideWaitingImage();
+        void startIbepTimer()
 	{
 		if(!ibep_timer.isActive())
 			ibep_timer.start(500);
@@ -558,11 +569,11 @@ public slots:
 		if(ibep_timer.isActive())
 			ibep_timer.stop();
 	}
-	void updateResist(double Rplus, double Rmin);
-	void sendIbepData();
-	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res/*, QVariantList& cb_states*/)
+        void updateResist(double Rplus, double Rmin);
+        void sendIbepData();
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
 	{
-		emit showDialog(context, buttonList, defaultValue, timeout, &res/*, &cb_states*/);
+		emit showDialog(context, buttonList, defaultValue, timeout, &res);
 	}
 
 	void showInputDialogSlot(QString context, QVariant& res)
@@ -640,16 +651,16 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
-	QStringList getPanelNames()
-	{
-		QStringList ret_list;
-		emit getPanelNames(&ret_list);
-		return ret_list;
-	}
-signals:	
-	void updateDialogCommands();
-	void updateDefaultFramePath(QString path);
-	void needProcessList(QStringList* p_list);
+        QStringList getPanelNames()
+        {
+                QStringList ret_list;
+                emit getPanelNames(&ret_list);
+                return ret_list;
+        }
+signals:
+        void updateDialogCommands();
+        void updateDefaultFramePath(QString path);
+        void needProcessList(QStringList* p_list);
 	void testDevicesFinished();
 	void addFrameLog(QString msg);
 	void saveEtalons();
@@ -719,7 +730,7 @@ signals:
 	*	\param text - описание
 	*	\param vals - список значений
 	*/
-	void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val, QVariantList cb_states);
+        void chooseValue(const QString& text, const QStringList& vals,  int wait_time, int default_val, QVariantList cb_states);
 	void updateBVandUTC(int bv, QDateTime utc);
 	void changeIbep(QString state_str);
 	void logsFromMonitor(QVariantList mko_list);	
@@ -727,11 +738,13 @@ signals:
 	void newPUPS(int pups);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
-	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res/*, QVariantList* cb_states*/);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void AbImitatorsListUpdate(QVariantList ab_list);
-	void changeResistMeasureFlag(bool flag);
-	void tmChanged(QVariantList tm_list);
-	void getPanelNames(QStringList* panel_list);
+        void changeResistMeasureFlag(bool flag);
+        void tmChanged(QVariantList tm_list);
+        void getPanelNames(QStringList* panel_list);
+
+
 };
 
 

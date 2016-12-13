@@ -118,9 +118,9 @@ void AutoExecThread::run()
 							ret_val = ITCObject::Instance().monitorExec(last_ind_name);
 						else
 						{
-							QAxObject* obj = atev->srv_controller->getServerContainsDirective(last_ind_name, 
+							RPC_SLOT_Object* obj = atev->srv_controller->getServerContainsDirective(last_ind_name,
 																		last_ind_name, srv_num, true);
-							ret_val = obj ? obj->property(last_ind_name.toLocal8Bit()) : QVariant();
+							ret_val = obj ? obj->dynamic_call(last_ind_name, QVariantList()) : QVariant();
 						}
 						ITCObject::Instance().writeRes(ret_val);
 						last_ind_name.clear();
@@ -556,7 +556,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 
 		bool monitor_com = LOGSMODEL::Instance().monitorContains(head, true);//находится ли команда в мониторе
 			
-		QAxObject* obj = nullptr;
+		RPC_SLOT_Object* obj = nullptr;
 		if(!monitor_com)
 			obj = aet.getEvaluator()->srv_controller->getServerContainsDirective(head, name, srv_num);
 
@@ -579,8 +579,7 @@ QScriptValue Evaluator::execFunctionInternal(QScriptContext* ctx, QScriptEngine*
 			LOGSMODEL::Instance().addProtocol(QString("%1 Выполняется директива  %2(%3)")
 									.arg(time).arg(name).arg(tmpShowValuesStr));
 				
-			QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) 
-										: obj->dynamicCall(head.toLatin1(), values);
+			QVariant res = monitor_com ? ITCObject::Instance().monitorExec(head, values, false) : obj->dynamic_call(head, values);
 
 			instruments::makeProtocolMessage(QString("%1 %2(%3)")
 												.arg(ITCObject::Instance().getServerTime())
@@ -1231,8 +1230,8 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 			else
 			{
 				auto ev = ITCObject::Instance().getAutoExecThread().getEvaluator();
-				QAxObject* obj = ev->srv_controller->getServerContainsDirective(head, head, srv_num, true);
-				ret_val = obj ? obj->property(head.toLocal8Bit()) : QVariant();
+				RPC_SLOT_Object* obj = ev->srv_controller->getServerContainsDirective(head, head, srv_num, true);
+				ret_val = obj ? obj->dynamic_call(head, QVariantList()) : QVariant();
 			}
 			return instruments::QVariantToScriptValue(ret_val, eng);
 		}
