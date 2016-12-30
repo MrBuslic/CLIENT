@@ -487,12 +487,17 @@ public:
 	{
 		return ibep;
 	}
+	const ResistClass& getResist()
+	{
+		return resist;
+	}
 	QStringList getProcessList();
 private:
 	MyLoadImage load_img;
 	QTimer ibep_timer;
 	QTimer image_start_timer;
 	IBEPClass ibep;
+	ResistClass resist;
 	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
@@ -560,7 +565,7 @@ public slots:
 		if(ibep_timer.isActive())
 			ibep_timer.stop();
 	}
-	void updateResist(double Rplus, double Rmin);
+	void updateResist(double Rplus, double Rmin, double et);
 	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res/*, QVariantList& cb_states*/)
 	{
@@ -658,6 +663,7 @@ public slots:
 	*/
 	bool getCanExec();
 signals:	
+	void resistMeasureErr();
 	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);
 	void needProcessList(QStringList* p_list);

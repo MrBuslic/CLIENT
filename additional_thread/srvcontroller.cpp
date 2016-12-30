@@ -183,7 +183,8 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				}
 				case SRV2:
 				{
-					connect(cur_srv, SIGNAL(resistChanged(double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double)));
+					connect(cur_srv, SIGNAL(resistChanged(double, double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double, double)));
+					connect(cur_srv, SIGNAL(resistMeasureErr()), &ITCObject::Instance(), SIGNAL(resistMeasureErr()));
 					connect(cur_srv, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 					break;
 				}

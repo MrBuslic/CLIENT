@@ -54,7 +54,6 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
-
 void DataStructure::writeServerConnectParam(QString serverParam, ServerController::Servers srv_num)
 {
 	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverParam).arg(srv_num).toStdString());
@@ -499,27 +498,25 @@ QStringList DataStructure::getUrgentList()
 void DataStructure::sendIbepData()
 {
 	float U = 0.0, I = 0.0, P = 0.0;
-	double Rplus = 0.0, Rmin = 0.0;
+	double Rplus = resist.getRplus(), Rmin = resist.getRmin();
 	ibep.getCurrentData(U, I, P);
 	ibep.checkLimits();
-	ibep.getResist(Rplus, Rmin);
-
-	emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
+	
+	emit changeIbep(IBEPClass::strByParams(U, I, P));
+	QMetaObject::invokeMethod(&resist, "resistChanged",
+		Q_ARG(QString, ResistClass::strByParams(Rplus, Rmin, resist.getCurEtalon())));
 	
 	QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
-							.arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
+						.arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
 
 	MKPASTATE::Instance().setIbepState(state_str);
 	LOGSMODEL::Instance().saveIbepState(state_str);
 }
 
-
-void DataStructure::updateResist(double Rplus, double Rmin)
+void DataStructure::updateResist(double Rplus, double Rmin, double et)
 {
-	ibep.setResist(Rplus, Rmin);
-	LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
+	resist.setData(Rplus, Rmin, et);
 }
-
 
 QStringList DataStructure::getProcessList()
 {

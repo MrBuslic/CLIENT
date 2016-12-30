@@ -4,7 +4,7 @@
 #include <Windows.h>
 
 IBEPClass::IBEPClass(QObject* parent) 
-	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0), Rplus(0), Rmin(0)
+	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		
 {
 }
@@ -366,20 +366,6 @@ void IBEPClass::getCurrentData(float& U, float& I, float& P)
 	ui_con->getCurrentData(U, I, P);
 }
 
-void IBEPClass::setResist(double Rplus, double Rmin)
-{
-	QMutexLocker lock(&mtx);
-	this->Rplus = Rplus;
-	this->Rmin = Rmin;
-}
-
-void IBEPClass::getResist(double& Rplus, double& Rmin)
-{
-	QMutexLocker lock(&mtx);
-	Rplus = this->Rplus;
-	Rmin = this->Rmin;
-}
-
 void IBEPClass::showContactorsState(unsigned char state_byte)
 {
 	unsigned char tmp_mask = 0x01;
@@ -402,7 +388,7 @@ void IBEPClass::showContactorsState(unsigned char state_byte)
 		toLog("Все контакторы выключены");
 }
 
-QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint64 Rplus)
+QString IBEPClass::strByParams(double U, double I, double P)
 {
 	QString ibep_state = "";
 	QString err_color = "<font color=\"red\">";
@@ -424,21 +410,6 @@ QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint
 									.arg((P <= 0) ? err_color : normal_color)
 									.arg(P, 0, 'g', 5)
 									.arg(td_str);
-
-	QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus/1000);
-	QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin/1000);
-
-	ibep_state += QString("<tr><td width='85%'>Сопр. шины питания R+</td>" \
-						  "%3%1%2</td></tr></font>")
-							.arg((Rplus < 0) ? err_color : normal_color, 5)
-							.arg(rplus_str)
-							.arg(td_str);
-
-	ibep_state += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
-						  "%3%1%2</td></tr></font>")
-							.arg((Rmin < 0) ? err_color : normal_color, 5)
-							.arg(rmin_str)
-							.arg(td_str);
 
 	ibep_state += "</table>";
 

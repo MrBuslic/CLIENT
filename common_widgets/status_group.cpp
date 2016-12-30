@@ -3,6 +3,10 @@
 #include "../common_functions/instruments.h"
 #include "../additional_thread/itc_object.h"
 
+const QString resist_err_msg = "Сопротивление шины питания R%1 %2 кОм, \nэталонное значение"\
+								" - не менее %3 кОм.\n Рекомендуется снять бортовое питание \nи"\
+								" проанализировать проблему.";
+
 MyToastMsg::MyToastMsg(QWidget* parent):QWidget(parent)
 {	
 	setWindowFlags(Qt::ToolTip);
@@ -58,7 +62,7 @@ void MyToastMsg::updateOpacity()
 Status_Group::Status_Group(QWidget *_parent) 
 	: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
 	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
-	min_h(400), max_h(650)
+	min_h(400), max_h(650), measure_err_count(0)
 {
 	setTitle("Параметры бортовой сети");
 	setAlignment(Qt::AlignHCenter);
@@ -74,6 +78,8 @@ Status_Group::Status_Group(QWidget *_parent)
 
 	ibep_state_lab = new QLabel("<font color=\"red\">Нет соединения c ИБЭП</font>");
 	ibep_state_lab->setAlignment(Qt::AlignHCenter);
+	resist_lab = new QLabel("<font color=\"red\">Нет данных сопр. шин питания</font>");
+	resist_lab->setAlignment(Qt::AlignHCenter);
 	
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);
     verticalLayout->setContentsMargins(11, 11, 11, 11);
@@ -93,6 +99,7 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_label->setText("<font color=\"red\">Нет информации</font>");
 	
 	verticalLayout->addWidget(ibep_state_lab);
+	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -112,6 +119,11 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_label->setVisible(false);
 	tm_gb->setChecked(false);
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
+
+	resist_err_dial.setFont(instruments::mainFont());
+
+	measure_err_dial.setText("Срыв трех измерений подряд. Рекомендуется остановить процесс, "\
+								"\nснять бортовое питание и проанализировать проблему.");
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
@@ -170,6 +182,16 @@ void Status_Group::updateIbepState(QString state_str)
 	CATCH_EXCEPTION("Status_Group::updateIbepState()");
 }
 
+void Status_Group::updateResist(QString str)
+{
+	try
+	{
+		resist_lab->setText(str);
+		measure_err_count = 0;
+	}
+	CATCH_EXCEPTION("Status_Group::updateResist()");
+}
+
 void Status_Group::updateTM(QVariantList tm_list)
 {
 	QString str = "";
@@ -195,6 +217,34 @@ void Status_Group::changeTMShow(bool is_show)
 {
 	tm_label->setVisible(is_show);
 	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h);
+}
+void Status_Group::errorRp(double Rp, double et)
+{
+	if (!resist_err_dial.getCheckState() && !resist_err_dial.isVisible())
+	{
+		resist_err_dial.setText(resist_err_msg.arg("+").arg(Rp / 1000).arg(et / 1000));
+		resist_err_dial.show();
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
+	}
+}
+
+void Status_Group::errorRm(double Rm, double et)
+{
+	if (!resist_err_dial.getCheckState() && !resist_err_dial.isVisible())
+	{
+		resist_err_dial.setText(resist_err_msg.arg("-").arg(Rm / 1000).arg(et / 1000));
+		resist_err_dial.show();
+		ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
+	}
+}
+
+void Status_Group::showMeasureResistErr()
+{
+	if ((++measure_err_count >= 3) && !measure_err_dial.getCheckState() 
+			&& !measure_err_dial.isVisible())
+	{
+		measure_err_dial.show();
+	}
 }
 
 BVPanel::BVPanel(QWidget* parent) : QGroupBox(parent)

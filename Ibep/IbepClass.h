@@ -17,6 +17,77 @@ struct IbepInfo
 	float P;
 };
 
+class ResistClass : public QObject
+{
+	Q_OBJECT
+public:
+	ResistClass(QObject* parent = 0) : QObject(parent),
+		Rp(0), Rm(0), err_count_Rp(0), err_count_Rm(0), et(100000)
+	{}
+	void setData(const double& Rplus, const double& Rmin, const double& et)
+	{
+		Rp = Rplus;
+		Rm = Rmin;
+		this->et = et;
+		
+		(Rplus < et) ? err_count_Rp = 0 : ++err_count_Rp;
+		(Rmin < et) ? err_count_Rm = 0 : ++err_count_Rm;
+
+		if (err_count_Rp >= 3)
+			return emit errorRp(Rplus, et);
+
+		if (err_count_Rm >= 3)
+			return emit errorRm(Rmin, et);
+
+		emit resistChanged(strByParams(Rplus, Rmin, et));
+	}
+	double getRmin() const
+	{
+		return Rm;
+	}
+	double getRplus() const
+	{
+		return Rp;
+	}
+	double getCurEtalon() const
+	{
+		return et;
+	}
+	static QString strByParams(const double& Rplus, const double& Rmin, const double& et)
+	{
+		QString td_str = "<td width='15%' align='right'>";
+		QString str = "<table width='100%'>";
+		QString err_color = "<font color=\"red\">";
+		QString normal_color = "<font color=\"green\">";
+
+		QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus / 1000);
+		QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin / 1000);
+
+		str += QString("<tr><td width='85%'>Сопр. шины питания R+" \
+			"%3%1%2</font>")
+			.arg(((Rplus < 0) || (Rplus >= et)) ? err_color : normal_color, 5)
+			.arg(rplus_str)
+			.arg(td_str);
+
+		str += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
+			"%3%1%2</td></tr></font>")
+			.arg(((Rmin < 0) || (Rmin >= et)) ? err_color : normal_color, 5)
+			.arg(rmin_str)
+			.arg(td_str);
+
+		str += "</table>";
+
+		return str;
+	}
+private:
+	int err_count_Rp, err_count_Rm;
+	double Rp, Rm, et;
+signals:
+	void resistChanged(QString str);
+	void errorRp(double Rp, double et);
+	void errorRm(double Rm, double et);
+};
+
 class IBEPClass : public QObject
 {
 	Q_OBJECT
@@ -34,7 +105,6 @@ public:
 	bool setController(const ClientOptions* client_options, CTRL_TYPE type);
 	void setTM(bool tm);
 	char getBSStates();
-	void setResist(double Rplus, double Rmin);
 	void getCurrentData(float& U, float& I, float& P);
 	/*void SetNPKIzolhArmed(bool flag)
 	{
@@ -52,7 +122,6 @@ public:
 	{
 		min_resistance = mr;
 	}*/
-	void getResist(double& Rplus, double& Rmin);
 	void setCtrlIUtech(bool flag)
 	{
 		i_utech = flag;
@@ -98,7 +167,7 @@ public:
 			}
 		}*/
 	}
-	static QString strByParams(double U, double I, double P,  quint64 Rmin, quint64 Rplus);
+	static QString strByParams(double U, double I, double P);
 private:
 	QMutex mtx;
 	bool i_utech;
@@ -106,8 +175,6 @@ private:
 	bool npk_mosch_armed;
 	double max_power;
 	double min_resistance;
-	double Rplus;
-	double Rmin;
 	IBEPController* ibep_con;
 	UIController* ui_con;
 	CTRL_TYPE curCtrlType;
