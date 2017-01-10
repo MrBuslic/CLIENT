@@ -114,6 +114,7 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("РМ МБК04", "6");
 	addSrvCB("БКОИ 1", "7");
 	addSrvCB("БКОИ 2", "8");
+	addSrvCB("БКОИ 3", "9");
 
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
@@ -584,33 +585,48 @@ public:
 		g_lay->addWidget(kpa_mch_srv_le, 4, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 4, 2);
 
-		g_lay->addWidget(new QLabel("Тип ИБЭП"), 5, 0);
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №1"), 5, 0);
+		bkoi1_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi1_srv_le, 5, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №2"), 6, 0);
+		bkoi2_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi2_srv_le, 6, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №3"), 7, 0);
+		bkoi3_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi3_srv_le, 7, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+
+		g_lay->addWidget(new QLabel("Тип ИБЭП"), 8, 0);
 		ibep_type_cb = new QComboBox();
 		ibep_type_cb->insertItem(IBEPClass::OLD, "Старый");
 		ibep_type_cb->insertItem(IBEPClass::NEW, "Новый");
-		g_lay->addWidget(ibep_type_cb, 5, 1);
+		g_lay->addWidget(ibep_type_cb, 8, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
 
-		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 6, 0);
+		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 9, 0);
 		ibep_ip_le = createIPLineEdit();
-		g_lay->addWidget(ibep_ip_le, 6, 1);
+		g_lay->addWidget(ibep_ip_le, 9, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 6, 2);
 
-		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 7, 0);
+		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 10, 0);
 		ibep_port_sp = new QSpinBox();
 		ibep_port_sp->setMaximum(0xFFFF);
-		g_lay->addWidget(ibep_port_sp, 7, 1);
+		g_lay->addWidget(ibep_port_sp, 10, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
 
-		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 8, 0);
+		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 11, 0);
 		ui_ip_le = createIPLineEdit();
-		g_lay->addWidget(ui_ip_le, 8, 1);
+		g_lay->addWidget(ui_ip_le, 11, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
 
-		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 9, 0);
+		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 12, 0);
 		ui_port_sp = new QSpinBox();
 		ui_port_sp->setMaximum(0xFFFF);
-		g_lay->addWidget(ui_port_sp, 9, 1);
+		g_lay->addWidget(ui_port_sp, 12, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
 
 		v_layout->addLayout(g_lay);
@@ -630,6 +646,11 @@ public:
 			op->set(ClientOptions::FRAME_SERVER_IP, third_srv_le->text());
 			op->set(ClientOptions::KPA_MCH_SERVER_IP, kpa_mch_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
+
+			op->set(ClientOptions::BKOI1_SERVER_IP, bkoi1_srv_le->text());
+			op->set(ClientOptions::BKOI2_SERVER_IP, bkoi2_srv_le->text());
+			op->set(ClientOptions::BKOI3_SERVER_IP, bkoi3_srv_le->text());
+
 			op->set(ClientOptions::IBEP_TYPE, ibep_type_cb->currentIndex());
 			op->set(ClientOptions::IBEP_IP, ibep_ip_le->text());
 			op->set(ClientOptions::IBEP_PORT, ibep_port_sp->value());
@@ -652,6 +673,10 @@ public:
 			third_srv_le->setText(op->get(ClientOptions::FRAME_SERVER_IP).toString());
 			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH_SERVER_IP).toString());
 
+			bkoi1_srv_le->setText(op->get(ClientOptions::BKOI1_SERVER_IP).toString());
+			bkoi2_srv_le->setText(op->get(ClientOptions::BKOI2_SERVER_IP).toString());
+			bkoi3_srv_le->setText(op->get(ClientOptions::BKOI3_SERVER_IP).toString());
+
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
 
 			ibep_type_cb->setCurrentIndex(op->get(ClientOptions::IBEP_TYPE).toInt());
@@ -670,6 +695,9 @@ private:
 	QLineEdit* second_srv_le;
 	QLineEdit* third_srv_le;
 	QLineEdit* kpa_mch_srv_le;
+	QLineEdit* bkoi1_srv_le;
+	QLineEdit* bkoi2_srv_le;
+	QLineEdit* bkoi3_srv_le;
 	QComboBox* ibep_type_cb;
 	QLineEdit* ui_ip_le;
 	QLineEdit* ibep_ip_le;
