@@ -508,7 +508,7 @@ void DataStructure::sendIbepData()
 
 	QString state_str = QString("U=%1|I=%2|P=%3").arg(U).arg(I).arg(P);
 	
-	if(resist.getCurEtalon())
+	if(resist.getCurEtalon() > 0.1)
 		state_str += QString("|Rplus = %1|Rmin=%2").arg(Rplus).arg(Rmin);
 	else
 		state_str += QString("|Rplus=нет инф|Rmin=нет инф").arg(Rplus).arg(Rmin);

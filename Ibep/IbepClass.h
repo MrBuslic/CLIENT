@@ -30,7 +30,7 @@ public:
 		Rp = Rplus;
 		Rm = Rmin;
 		this->et = et;
-		if (!et)
+		if (et < 0.1)
 			return emit resistChanged(no_inf_str);
 
 		(Rplus > et) ? err_count_Rp = 0 : ++err_count_Rp;
