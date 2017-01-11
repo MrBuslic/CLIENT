@@ -503,11 +503,15 @@ void DataStructure::sendIbepData()
 	ibep.checkLimits();
 	
 	emit changeIbep(IBEPClass::strByParams(U, I, P));
-	QMetaObject::invokeMethod(&resist, "resistChanged",
-		Q_ARG(QString, ResistClass::strByParams(Rplus, Rmin, resist.getCurEtalon())));
+	/*QMetaObject::invokeMethod(&resist, "resistChanged",
+		Q_ARG(QString, ResistClass::strByParams(Rplus, Rmin, resist.getCurEtalon())));*/
+
+	QString state_str = QString("U=%1|I=%2|P=%3").arg(U).arg(I).arg(P);
 	
-	QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
-						.arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
+	if(resist.getCurEtalon())
+		state_str += QString("|Rplus = %1|Rmin=%2").arg(Rplus).arg(Rmin);
+	else
+		state_str += QString("|Rplus=нет инф|Rmin=нет инф").arg(Rplus).arg(Rmin);
 
 	MKPASTATE::Instance().setIbepState(state_str);
 	LOGSMODEL::Instance().saveIbepState(state_str);

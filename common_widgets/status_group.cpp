@@ -78,7 +78,7 @@ Status_Group::Status_Group(QWidget *_parent)
 
 	ibep_state_lab = new QLabel("<font color=\"red\">Нет соединения c ИБЭП</font>");
 	ibep_state_lab->setAlignment(Qt::AlignHCenter);
-	resist_lab = new QLabel("<font color=\"red\">Нет данных сопр. шин питания</font>");
+	resist_lab = new QLabel(ResistClass::no_inf_str);
 	resist_lab->setAlignment(Qt::AlignHCenter);
 	
 	QVBoxLayout *verticalLayout = new QVBoxLayout(this);

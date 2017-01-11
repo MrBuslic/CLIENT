@@ -3,6 +3,8 @@
 
 #include <Windows.h>
 
+const QString ResistClass::no_inf_str = "<font color=\"gray\">Нет инф.</font>";
+
 IBEPClass::IBEPClass(QObject* parent) 
 	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		

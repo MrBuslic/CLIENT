@@ -21,6 +21,7 @@ class ResistClass : public QObject
 {
 	Q_OBJECT
 public:
+	static const QString no_inf_str;
 	ResistClass(QObject* parent = 0) : QObject(parent),
 		Rp(0), Rm(0), err_count_Rp(0), err_count_Rm(0), et(100000)
 	{}
@@ -29,17 +30,19 @@ public:
 		Rp = Rplus;
 		Rm = Rmin;
 		this->et = et;
-		
-		(Rplus < et) ? err_count_Rp = 0 : ++err_count_Rp;
-		(Rmin < et) ? err_count_Rm = 0 : ++err_count_Rm;
+		if (!et)
+			return emit resistChanged(no_inf_str);
+
+		(Rplus > et) ? err_count_Rp = 0 : ++err_count_Rp;
+		(Rmin > et) ? err_count_Rm = 0 : ++err_count_Rm;
+
+		emit resistChanged(strByParams(Rplus, Rmin, et));
 
 		if (err_count_Rp >= 3)
 			return emit errorRp(Rplus, et);
 
 		if (err_count_Rm >= 3)
 			return emit errorRm(Rmin, et);
-
-		emit resistChanged(strByParams(Rplus, Rmin, et));
 	}
 	double getRmin() const
 	{
@@ -60,18 +63,18 @@ public:
 		QString err_color = "<font color=\"red\">";
 		QString normal_color = "<font color=\"green\">";
 
-		QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus / 1000);
-		QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin / 1000);
+		QString rplus_str = /*(Rplus > 1e6) ? "более 1 МОм" : */QString("%1КОм").arg(Rplus / 1000, 4);
+		QString rmin_str = /*(Rmin > 1e6) ? "более 1 МОм" : */QString("%1КОм").arg(Rmin / 1000, 4);
 
 		str += QString("<tr><td width='85%'>Сопр. шины питания R+" \
 			"%3%1%2</font>")
-			.arg(((Rplus < 0) || (Rplus >= et)) ? err_color : normal_color, 5)
+			.arg((Rplus < et) ? err_color : normal_color, 5)
 			.arg(rplus_str)
 			.arg(td_str);
 
 		str += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
 			"%3%1%2</td></tr></font>")
-			.arg(((Rmin < 0) || (Rmin >= et)) ? err_color : normal_color, 5)
+			.arg((Rmin < et) ? err_color : normal_color, 5)
 			.arg(rmin_str)
 			.arg(td_str);
 
