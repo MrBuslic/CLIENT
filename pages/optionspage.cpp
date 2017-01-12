@@ -356,7 +356,6 @@ public:
 		ibep_gr->setTitle("Настройки ИБЭП");
 		QHBoxLayout* ibep_lay = new QHBoxLayout(ibep_gr);
 
-
 		ibep_lay->addWidget(new QLabel("Коррекция напр."));
 		ibep_lay->addWidget(&u_korr_sb);
 
@@ -369,6 +368,18 @@ public:
 		ibep_lay->addWidget(new QLabel("Макс. граница напр."));
 		ibep_lay->addWidget(&u_max_sb);
 
+		QGroupBox* ctrl_resist_gr = new QGroupBox;
+		ctrl_resist_gr->setTitle("Настройки сопр. утечки");
+		QHBoxLayout* ctrl_resist_lay = new QHBoxLayout(ctrl_resist_gr);
+		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
+		ctrl_resist_lay->addWidget(&i_utechki_cb);
+	
+		QHBoxLayout* iur_lay = new QHBoxLayout;
+		iur_lay->addWidget(ibep_gr);
+		iur_lay->addWidget(ctrl_resist_gr);
+		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
+				QSizePolicy::Expanding, QSizePolicy::Minimum));
+
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
 		v_layout->addWidget(new QLabel("Выходная информация"), 0, Qt::AlignHCenter);
@@ -376,7 +387,7 @@ public:
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(frame_path_dial);
-		v_layout->addWidget(ibep_gr);
+		v_layout->addLayout(iur_lay);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
@@ -389,6 +400,8 @@ public:
 		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showServersCB()));
 		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
+
+		ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked());
 	}
 	 /**
 	 *	\brief Сохранение настроек в файл
@@ -414,8 +427,13 @@ public:
 			op->set(ClientOptions::IBEP_I_DELTA, i_delta_sb.value());
 			op->set(ClientOptions::IBEP_U_MIN, u_min_sb.value());
 			op->set(ClientOptions::IBEP_U_MAX, u_max_sb.value());
-
-
+			
+			if (op->get(ClientOptions::CTRL_I_UTECHKI).toBool() != i_utechki_cb.isChecked())
+			{
+				op->set(ClientOptions::CTRL_I_UTECHKI, i_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked());
+			}
+				
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
 						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
@@ -440,6 +458,7 @@ public:
 			i_delta_sb.setValue(op->get(ClientOptions::IBEP_I_DELTA).toDouble());
 			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
 			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
+			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -463,6 +482,7 @@ private:
 	QDoubleSpinBox u_min_sb;
 	QDoubleSpinBox u_max_sb;
 	QDoubleSpinBox i_delta_sb;
+	QCheckBox i_utechki_cb;
 	QString last_directives_path;
 };
 

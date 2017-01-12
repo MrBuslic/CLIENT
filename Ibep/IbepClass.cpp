@@ -3,7 +3,18 @@
 
 #include <Windows.h>
 
-const QString ResistClass::no_inf_str = "<font color=\"gray\">Нет инф.</font>";
+QString createNoInfStr()
+{
+	QString td1 = "<tr><td width='85%'>", td2 = "<td width='15%' align='right'>";
+	
+	QString col = "<font color=\"gray\">";
+	return QString("<table width='100%'>"\
+		"%1%2Сопр. шины питания R+%3%2Нет инф.</td></tr></font>"\
+		"%1%2Сопр. шины питания R-%3%2Нет инф.</td></tr></font></table>")
+		.arg(td1).arg(col).arg(td2);
+}
+
+const QString ResistClass::no_inf_str = createNoInfStr();
 
 IBEPClass::IBEPClass(QObject* parent) 
 	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)

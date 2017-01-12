@@ -553,6 +553,7 @@ private:
 	// Флаг разрешения выполнения процесса
 	bool canExec;
 public slots:
+	void updateFlagResistCtrl(bool flag);
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()

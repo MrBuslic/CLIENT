@@ -556,3 +556,12 @@ bool DataStructure::getCanExec()
 {
 	return canExec;
 }
+
+void DataStructure::updateFlagResistCtrl(bool flag)
+{
+	QString exec_str = QString("РАЗРЕШ_КОНТРОЛЬ_СОПР_УТЕЧКИ(%1);").arg(flag ? "true" : "false");
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}

@@ -63,19 +63,16 @@ public:
 		QString err_color = "<font color=\"red\">";
 		QString normal_color = "<font color=\"green\">";
 
-		QString rplus_str = /*(Rplus > 1e6) ? "более 1 МОм" : */QString("%1КОм").arg(Rplus / 1000, 4);
-		QString rmin_str = /*(Rmin > 1e6) ? "более 1 МОм" : */QString("%1КОм").arg(Rmin / 1000, 4);
-
 		str += QString("<tr><td width='85%'>Сопр. шины питания R+" \
-			"%3%1%2</font>")
+			"%3%1%2кОм</font>")
 			.arg((Rplus < et) ? err_color : normal_color, 5)
-			.arg(rplus_str)
+			.arg(Rplus / 1000, 0, 'g', 6)
 			.arg(td_str);
 
 		str += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
-			"%3%1%2</td></tr></font>")
+			"%3%1%2кОм</td></tr></font>")
 			.arg((Rmin < et) ? err_color : normal_color, 5)
-			.arg(rmin_str)
+			.arg(Rmin / 1000, 0, 'g', 6)
 			.arg(td_str);
 
 		str += "</table>";
