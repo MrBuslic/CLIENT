@@ -42,10 +42,18 @@ public:
 		emit resistChanged(strByParams(Rplus, Rmin, et_p, et_m));
 
 		if (err_count_Rp >= 3)
-			return emit errorRp(Rplus, et_p);
+		{
+			emit errorRp(Rplus, et_p);
+			err_count_Rp = 0;
+			return;
+		}
 
 		if (err_count_Rm >= 3)
-			return emit errorRm(Rmin, et_m);
+		{
+			emit errorRm(Rmin, et_m);
+			err_count_Rm = 0;
+			return;
+		}
 	}
 	double getRmin() const
 	{

@@ -240,10 +240,12 @@ void Status_Group::errorRm(double Rm, double et)
 
 void Status_Group::showMeasureResistErr()
 {
+	resist_lab->setText(ResistClass::no_inf_str);
 	if ((++measure_err_count >= 3) && !measure_err_dial.getCheckState() 
 			&& !measure_err_dial.isVisible())
 	{
 		measure_err_dial.show();
+		measure_err_count = 0;
 	}
 }
 
