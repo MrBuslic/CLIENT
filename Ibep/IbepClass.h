@@ -23,26 +23,29 @@ class ResistClass : public QObject
 public:
 	static const QString no_inf_str;
 	ResistClass(QObject* parent = 0) : QObject(parent),
-		Rp(0), Rm(0), err_count_Rp(0), err_count_Rm(0), et(100000)
+		Rp(0), Rm(0), err_count_Rp(0), err_count_Rm(0), 
+			et_p(100000), et_m(100000)
 	{}
-	void setData(const double& Rplus, const double& Rmin, const double& et)
+	void setData(const double& Rplus, const double& Rmin, 
+					const double& et_p, const double& et_m)
 	{
 		Rp = Rplus;
 		Rm = Rmin;
-		this->et = et;
-		if (et < 0.1)
+		this->et_p = et_p;
+		this->et_m = et_m;
+		if ((et_m < 0.1) && (et_p < 0.1))
 			return emit resistChanged(no_inf_str);
 
-		(Rplus > et) ? err_count_Rp = 0 : ++err_count_Rp;
-		(Rmin > et) ? err_count_Rm = 0 : ++err_count_Rm;
+		(Rplus > et_p) ? err_count_Rp = 0 : ++err_count_Rp;
+		(Rmin > et_m) ? err_count_Rm = 0 : ++err_count_Rm;
 
-		emit resistChanged(strByParams(Rplus, Rmin, et));
+		emit resistChanged(strByParams(Rplus, Rmin, et_p, et_m));
 
 		if (err_count_Rp >= 3)
-			return emit errorRp(Rplus, et);
+			return emit errorRp(Rplus, et_p);
 
 		if (err_count_Rm >= 3)
-			return emit errorRm(Rmin, et);
+			return emit errorRm(Rmin, et_m);
 	}
 	double getRmin() const
 	{
@@ -52,11 +55,15 @@ public:
 	{
 		return Rp;
 	}
-	double getCurEtalon() const
+	double getRplusEt() const
 	{
-		return et;
+		return et_p;
 	}
-	static QString strByParams(const double& Rplus, const double& Rmin, const double& et)
+	double getRminEt() const
+	{
+		return et_m;
+	}
+	static QString strByParams(const double& Rplus, const double& Rmin, const double& et_p, const double& et_m)
 	{
 		QString td_str = "<td width='15%' align='right'>";
 		QString str = "<table width='100%'>";
@@ -65,13 +72,13 @@ public:
 
 		str += QString("<tr><td width='85%'>Сопр. шины питания R+" \
 			"%3%1%2кОм</font>")
-			.arg((Rplus < et) ? err_color : normal_color, 5)
+			.arg((Rplus < et_p) ? err_color : normal_color, 5)
 			.arg(Rplus / 1000, 0, 'g', 6)
 			.arg(td_str);
 
 		str += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
 			"%3%1%2кОм</td></tr></font>")
-			.arg((Rmin < et) ? err_color : normal_color, 5)
+			.arg((Rmin < et_m) ? err_color : normal_color, 5)
 			.arg(Rmin / 1000, 0, 'g', 6)
 			.arg(td_str);
 
@@ -81,7 +88,7 @@ public:
 	}
 private:
 	int err_count_Rp, err_count_Rm;
-	double Rp, Rm, et;
+	double Rp, Rm, et_p, et_m;
 signals:
 	void resistChanged(QString str);
 	void errorRp(double Rp, double et);

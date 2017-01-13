@@ -567,7 +567,7 @@ public slots:
 		if(ibep_timer.isActive())
 			ibep_timer.stop();
 	}
-	void updateResist(double Rplus, double Rmin, double et);
+	void updateResist(double Rplus, double Rmin, double et_p, double et_m);
 	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res/*, QVariantList& cb_states*/)
 	{
