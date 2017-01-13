@@ -400,8 +400,6 @@ public:
 		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showServersCB()));
 		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
-
-		ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked());
 	}
 	 /**
 	 *	\brief Сохранение настроек в файл
@@ -431,7 +429,8 @@ public:
 			if (op->get(ClientOptions::CTRL_I_UTECHKI).toBool() != i_utechki_cb.isChecked())
 			{
 				op->set(ClientOptions::CTRL_I_UTECHKI, i_utechki_cb.isChecked());
-				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked() 
+														&& Evaluator::twoBSReady());
 			}
 				
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 

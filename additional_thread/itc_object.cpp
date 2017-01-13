@@ -565,3 +565,8 @@ void DataStructure::updateFlagResistCtrl(bool flag)
 	else
 		evalProgram(exec_str);
 }
+
+bool DataStructure::resistCtrlFlag() const
+{
+	return op->get(ClientOptions::CTRL_I_UTECHKI).toBool();
+}

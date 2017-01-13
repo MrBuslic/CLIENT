@@ -2418,6 +2418,9 @@ QScriptValue Evaluator::disconnectFromIbep(QScriptContext* /*ctx*/, QScriptEngin
 		.arg(name), 
 		res);
 
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
+
 	return res;
 }
 
@@ -2479,6 +2482,9 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 		.arg(val), 
 		res);
 
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
+
 	return res;
 }
 
@@ -2502,6 +2508,9 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 
 	return res;
 }
@@ -2526,6 +2535,9 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
 
 	return res;
 }
@@ -2554,6 +2566,9 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 		.arg(name)
 		.arg(val), 
 		res);
+
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 	
 	return res;
 }
@@ -2633,6 +2648,13 @@ bool Evaluator::ibepFuncCheck(QString name)
 		return false;
 	}
 	return true;
+}
+
+bool Evaluator::twoBSReady()
+{
+	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+	BYTE states = (ibep_cl.isConnected()) ? ibep_cl.getBSStates() : 0;
+	return (states & 0x3);
 }
 
 str_fs_map Evaluator::getIbepFsMap()

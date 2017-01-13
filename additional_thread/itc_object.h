@@ -492,6 +492,7 @@ public:
 		return resist;
 	}
 	QStringList getProcessList();
+	bool resistCtrlFlag() const;
 private:
 	MyLoadImage load_img;
 	QTimer ibep_timer;
