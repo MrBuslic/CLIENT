@@ -70,6 +70,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv1/comapp1_rpc.h
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi3/bkoi3_rpc.cpp
 						${PROJECT_SOURCE_DIR}/../ServerSide/COMMonitor/monitor_rpc.h
 			            ${PROJECT_SOURCE_DIR}/../ServerSide/COMMonitor/monitor_rpc.cpp
+						${PROJECT_SOURCE_DIR}/client_kika_socket_rpc.h
+						${PROJECT_SOURCE_DIR}/client_kika_socket_rpc.cpp
 					)
 
 #SET(SERVERS_SOURCES ${SERVERS_FILES}/common.cpp ${SERVERS_FILES}/comapp1.cpp ${SERVERS_FILES}/comapp2.cpp ${SERVERS_FILES}/mbk04.cpp ${SERVERS_FILES}/comappFrame.cpp ${SERVERS_FILES}/kpa_mch2.cpp)
@@ -95,3 +97,8 @@ set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\
 target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 )#logging.lib)
 
 qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)
+
+ADD_CUSTOM_COMMAND(TARGET client
+	PRE_BUILD
+	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/AppServer.h ${PROJECT_SOURCE_DIR} client_kika
+)
