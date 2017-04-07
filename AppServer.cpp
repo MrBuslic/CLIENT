@@ -1,7 +1,7 @@
 #include "AppServer.h"
 #include "additional_thread/itc_object.h"
 #include "logs/logs_model.h"
-//#include "client_kika_socket_rpc.h"
+#include "client_kika_socket_rpc.h"
 
 QDateTime ClientKika::cur_utc = QDateTime();
 int ClientKika::bv_ind = 0;
@@ -17,14 +17,14 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QString ip_str = sett.value("client_kika_ip", "").toString();
 	int slot_port = sett.value("client_kika_slot_port", 20030).toInt();
 	int signal_port = sett.value("client_kika_signal_port", 20031).toInt();
-	//Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
-	//rpc_slot_srv->set_app(this);
-	//rpc_slot_srv->set_params(ip_str, slot_port);
-	//rpc_slot_srv->start();
-	//Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
-	//rpc_signal_srv->set_app(this);
-	//rpc_signal_srv->set_params(ip_str, signal_port);
-	//rpc_signal_srv->start();
+	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	rpc_slot_srv->set_app(this);
+	rpc_slot_srv->set_params(ip_str, slot_port);
+	rpc_slot_srv->start();
+	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	rpc_signal_srv->set_app(this);
+	rpc_signal_srv->set_params(ip_str, signal_port);
+	rpc_signal_srv->start();
 
    	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), this, SLOT(onBoardTimeStep_slot(int, QDateTime)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(updateBVState(int)), this, SLOT(onBoardTimeState_slot(int)));
@@ -213,6 +213,7 @@ int ClientKika::readSubscriberData(int mko, int addr, int saddr, int wordnum, in
 int ClientKika::requestSimulatedSubscribersState(QVariantList &data_a, QVariantList &data_m, QVariantList &data_s)
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных об имитации\" по запросу СПО КИ142");
+	return 0;
 	ab_data = ITCObject::Instance().getProperty("ИМИТАТОРЫ_АБ").toList();
 	formSubscribersList(ab_data, data_a, data_m, data_s);
 	return 0;
@@ -263,14 +264,16 @@ int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 			if (n[i] == script_filename)
 				ind = i;
 		}
-	
-	if (script_running == 1)
-	{
-		s[ind] = true;
-		return 0;
-	}
-	else 
-		return 1;
+
+	return 0;
+
+	//if (script_running == 1)
+	//{
+	//	s[ind] = true;
+	//	return 0;
+	//}
+	//else 
+	//	return 1;
 
 }
 

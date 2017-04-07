@@ -34,6 +34,7 @@ public slots:
 	void showInputDialog(QString context, QString& res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
+	void scripts(QVariantList names, QVariantList states);
 
 	void sock_error(QAbstractSocket::SocketError _err);
 private:

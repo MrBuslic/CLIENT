@@ -143,6 +143,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(showInputDialog(QString, QString&)), this, SLOT(showInputDialog(QString, QString&)));
 		disconnect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)));
 		disconnect(app, SIGNAL(code732(int)), this, SLOT(code732(int)));
+		disconnect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(ClientKika* _app)
 	{
@@ -155,6 +156,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		connect(app, SIGNAL(showInputDialog(QString, QString&)), this, SLOT(showInputDialog(QString, QString&)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(code732(int)), this, SLOT(code732(int)), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)), Qt::BlockingQueuedConnection);
 
 	}
 
@@ -337,6 +339,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		send_signal(tmp_arr);
 		read_signal_data();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal code732 finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::scripts(QVariantList names, QVariantList states)
+	{
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("scripts(QVariantList, QVariantList)");
+		tmp_stream << names;
+		tmp_stream << states;
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts").arg(objectName()));
+		send_signal(tmp_arr);
+		read_signal_data();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////

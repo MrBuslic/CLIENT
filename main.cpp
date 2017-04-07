@@ -373,7 +373,7 @@ int main(int argc, char **argv)
 		//if (parser.isSet(service_Option))
 		//{
 		//	CoInitializeSecurity(NULL, 1, NULL, NULL, RPC_C_AUTHN_LEVEL_NONE, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE, NULL);
-		//	ClientKika appobject;
+			ClientKika appobject;
 		//	QAxFactory::registerActiveObject(&appobject);
 		//}
 

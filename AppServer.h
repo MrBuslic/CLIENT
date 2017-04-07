@@ -73,6 +73,7 @@ signals:
 	void showInputDialog(QString context, QString& res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
+	void scripts(QVariantList names, QVariantList states);
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;

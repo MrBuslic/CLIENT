@@ -72,6 +72,7 @@ signals:
 	void showInputDialog(QString context, QString& res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
+	void scripts(QVariantList names, QVariantList states);
 };
 
 class RPC_client_kika_SIGNAL_Thread : public RPC_SIGNAL_Thread
