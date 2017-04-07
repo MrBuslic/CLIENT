@@ -49,11 +49,16 @@ ClientKika::~ClientKika()
 }
 
 
-int ClientKika::operabilityTest()
+int ClientKika::operabilityTest(int& state)
 {
-	if (!ITCObject::Instance().get_client_started()) return 2;
+	if (!ITCObject::Instance().get_client_started())
+	{
+		state = 2;
+		return 0;
+	}
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Контроль работоспособности\" по запросу СПО КИ142");
-	return (ITCObject::Instance().get_bkupi_on() ? 0 : 1);
+	state = ITCObject::Instance().get_bkupi_on() ? 0 : 1;
+	return 0;
 }
 
 int ClientKika::sendKPI(const QVariantList data, int way)
@@ -243,6 +248,15 @@ void ClientKika::AbImitatorsListUpdate(QVariantList	ab_list)
 	emit simulatedSubscribersState(a_list, m_list, s_list);
 }
 	
+
+void ClientKika::scripts_emit()
+{
+	QVariantList n;
+	QVariantList s;
+	if (scriptsInfo(n, s) == 0)
+		CallerInstance::Instance().scripts_slot(n, s);
+}
+
 int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 {
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос данных о циклограммах\" по запросу СПО КИ142");
@@ -254,7 +268,9 @@ int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 		return QVariant(src);
 	}
 	);
-	
+	if (dest.isEmpty())
+		return 1;
+
 	n.swap(dest);
 	int ind = 0;
 
@@ -265,15 +281,10 @@ int ClientKika::scriptsInfo(QVariantList &n, QVariantList &s)
 				ind = i;
 		}
 
-	return 0;
+	if (script_running == 1)
+		s[ind] = true;
 
-	//if (script_running == 1)
-	//{
-	//	s[ind] = true;
-	//	return 0;
-	//}
-	//else 
-	//	return 1;
+	return 0;
 
 }
 
@@ -318,6 +329,7 @@ int ClientKika::runScript(QString fileName)
 		ITCObject::Instance().evalFile(f_name);
 		script_running = 1;
 		CallerInstance::Instance().currentScript_slot(script_filename);
+		scripts_emit();
 	}
 	return 0;
 }
@@ -415,6 +427,7 @@ void ClientKika::script_finished()
 		script_running = 0;
 		ITCObject::Instance().set_ki142_process(false);
 		CallerInstance::Instance().currentScript_slot("");
+		scripts_emit();
 	}
 }
 
@@ -566,3 +579,8 @@ int ClientKika::requestAttenuationPower(double &bkupiPower, double &riusPower)
 		return 1;
 }
 
+int ClientKika::getScript(QString filename)
+{
+	scripts_emit();
+	return 0;
+}

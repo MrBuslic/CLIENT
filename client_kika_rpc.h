@@ -11,7 +11,7 @@ public:
 	virtual void connect_to_server();
 	////////////////////////////////////
 	int test(int a);
-	int operabilityTest();
+	int operabilityTest(int& state);
 	int sendKPI(const QVariantList data, int way);
 	int subscriberCreate(int addr, int mko);
 	int subscriberDelete(int addr, int mko);
@@ -39,6 +39,7 @@ public:
 	int setAttenuationSuppression(int direction, int supression);
 	int switchAntenna(int direction, QString port);
 	int requestAttenuationPower(double& bkupiPower, double& riusPower);
+	int getScript(QString filename);
 	////////////////////////////////////
 };
 

@@ -21,6 +21,7 @@ public:
 	ClientKika(QObject *parent = 0);
 	~ClientKika();
 	void formSubscribersList(QVariantList ab_list, QVariantList& a_list, QVariantList& m_list, QVariantList& s_list);
+	void scripts_emit();
 public slots:
 	//ТЕСТ
 	int test(int a)
@@ -30,7 +31,7 @@ public slots:
 		else     
 		{  return 1;}
 	}
-	int operabilityTest();
+	int operabilityTest(int& state);
 	int sendKPI(const QVariantList data, int way);
 	int subscriberCreate(int addr, int mko);
 	int subscriberDelete(int addr, int mko);
@@ -63,7 +64,7 @@ public slots:
 	int switchAntenna(int direction, QString port);
 	int requestAttenuationPower(double& bkupiPower, double& riusPower);
 	
-
+	int getScript(QString filename);
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -103,7 +104,7 @@ signals:
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString &res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res);
-
+	void scripts(QVariantList names, QVariantList states);
 	public slots:
 	void onBoardTimeState_slot(bool state)
 	{
@@ -112,6 +113,10 @@ signals:
 	void currentScript_slot(QString name)
 	{
 		emit currentScript(name);
+	}
+	void scripts_slot(QVariantList n, QVariantList s)
+	{
+		emit scripts(n, s);
 	}
 };
 

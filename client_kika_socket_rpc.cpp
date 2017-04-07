@@ -71,7 +71,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
 		///////////////////////////////////////////////////////////////////////
 		operators_map["test(int)"] = &Socket_RPC_SLOT_Object::test;
-		operators_map["operabilityTest()"] = &Socket_RPC_SLOT_Object::operabilityTest;
+		operators_map["operabilityTest(int&)"] = &Socket_RPC_SLOT_Object::operabilityTest;
 		operators_map["sendKPI(QVariantList, int)"] = &Socket_RPC_SLOT_Object::sendKPI;
 		operators_map["subscriberCreate(int, int)"] = &Socket_RPC_SLOT_Object::subscriberCreate;
 		operators_map["subscriberDelete(int, int)"] = &Socket_RPC_SLOT_Object::subscriberDelete;
@@ -99,6 +99,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["setAttenuationSuppression(int, int)"] = &Socket_RPC_SLOT_Object::setAttenuationSuppression;
 		operators_map["switchAntenna(int, QString)"] = &Socket_RPC_SLOT_Object::switchAntenna;
 		operators_map["requestAttenuationPower(double&, double&)"] = &Socket_RPC_SLOT_Object::requestAttenuationPower;
+		operators_map["getScript(QString)"] = &Socket_RPC_SLOT_Object::getScript;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 	}
@@ -385,7 +386,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			int res = app->operabilityTest();
+			int state = _values.at(0).value<int>();
+			int res = app->operabilityTest(state);
+			_values[0] = state;
+			with_return = true;
 			return res;
 		}
 		catch(std::exception &err)
@@ -889,6 +893,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			_values[0] = bkupiPower;
 			_values[1] = riusPower;
 			with_return = true;
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::getScript(QVariantList& _values)
+	{
+		try
+		{
+			QString filename = _values.at(0).value<QString>();
+			int res = app->getScript(filename);
 			return res;
 		}
 		catch(std::exception &err)

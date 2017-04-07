@@ -126,6 +126,7 @@ public:
 	QVariant setAttenuationSuppression(QVariantList& _values);
 	QVariant switchAntenna(QVariantList& _values);
 	QVariant requestAttenuationPower(QVariantList& _values);
+	QVariant getScript(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);
