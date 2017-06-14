@@ -39,6 +39,7 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( onBoardTimeState(bool)), this, SIGNAL( onBoardTimeState(bool)), Qt::DirectConnection);
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( currentScript(QString)), this, SIGNAL( currentScript(QString)), Qt::DirectConnection);
+	QObject::connect(&CallerInstance::Instance(), SIGNAL(scripts(QVariantList, QVariantList)), this, SIGNAL(scripts(QVariantList, QVariantList)), Qt::DirectConnection);
 }
 
 ClientKika::~ClientKika()
@@ -301,8 +302,8 @@ int ClientKika::runScript(QString fileName)
 	QString f_name = (fileName.contains(":")) ? fileName : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(fileName); 
 	QMap<QString, QStringList> errors_map;
 	instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map);
-	QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
-		Qt::ConnectionType::DirectConnection);
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage");
+		//Qt::ConnectionType::DirectConnection);
 	if(errors_map.count()!= 0)
 	{
 		LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));
@@ -366,11 +367,13 @@ int ClientKika::stopSimulatedSubscriber(int addr)
 int ClientKika::copyReport(const QString filename, QDateTime time_start, QDateTime time_stop, QVariantList include_filt, QVariantList exclude_filt, int isJournal)
 {	
 		ClientOptions op;
+		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
+		LOGSMODEL::Instance().addProtocol(QString("Передано имя файла %1").arg(filename));
+
 		if(QFile::exists ( filename ))
 		{
 			QFile::remove ( filename );
 		}
-		LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запрос отчета\" по запросу СПО КИ142");
 		QString tmpname;
 		tmpname = op.getPath(ClientOptions::LOGS);
 	if(isJournal==1)
