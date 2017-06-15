@@ -40,6 +40,8 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( onBoardTimeState(bool)), this, SIGNAL( onBoardTimeState(bool)), Qt::DirectConnection);
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( currentScript(QString)), this, SIGNAL( currentScript(QString)), Qt::DirectConnection);
 	QObject::connect(&CallerInstance::Instance(), SIGNAL(scripts(QVariantList, QVariantList)), this, SIGNAL(scripts(QVariantList, QVariantList)), Qt::DirectConnection);
+
+	QObject::connect(&ITCObject::Instance(), SIGNAL(sendIUKP_SIGNAL(QString, int)), this, SIGNAL(sendCtrl(QString, int)));
 }
 
 ClientKika::~ClientKika()
@@ -585,5 +587,11 @@ int ClientKika::requestAttenuationPower(double &bkupiPower, double &riusPower)
 int ClientKika::getScript(QString filename)
 {
 	scripts_emit();
+	return 0;
+}
+
+int ClientKika::rcvMsg(int msgID)
+{
+	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Получено сообщение от ИУКП\" по запросу СПО КИ142");
 	return 0;
 }

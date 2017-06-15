@@ -100,6 +100,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["switchAntenna(int, QString)"] = &Socket_RPC_SLOT_Object::switchAntenna;
 		operators_map["requestAttenuationPower(double&, double&)"] = &Socket_RPC_SLOT_Object::requestAttenuationPower;
 		operators_map["getScript(QString)"] = &Socket_RPC_SLOT_Object::getScript;
+		operators_map["rcvMsg(int)"] = &Socket_RPC_SLOT_Object::rcvMsg;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 	}
@@ -145,6 +146,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)));
 		disconnect(app, SIGNAL(code732(int)), this, SLOT(code732(int)));
 		disconnect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)));
+		disconnect(app, SIGNAL(sendCtrl(QString, int)), this, SLOT(sendCtrl(QString, int)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(ClientKika* _app)
 	{
@@ -158,6 +160,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		connect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(code732(int)), this, SLOT(code732(int)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(sendCtrl(QString, int)), this, SLOT(sendCtrl(QString, int)), Qt::BlockingQueuedConnection);
 
 	}
 
@@ -352,6 +355,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		send_signal(tmp_arr);
 		read_signal_data();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::sendCtrl(QString ctrl, int msgID)
+	{
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("sendCtrl(QString, int)");
+		tmp_stream << ctrl;
+		tmp_stream << msgID;
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal sendCtrl").arg(objectName()));
+		send_signal(tmp_arr);
+		read_signal_data();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal sendCtrl finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -910,6 +925,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			QString filename = _values.at(0).value<QString>();
 			int res = app->getScript(filename);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::rcvMsg(QVariantList& _values)
+	{
+		try
+		{
+			int msgID = _values.at(0).value<int>();
+			int res = app->rcvMsg(msgID);
 			return res;
 		}
 		catch(std::exception &err)

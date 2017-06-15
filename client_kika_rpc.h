@@ -40,6 +40,7 @@ public:
 	int switchAntenna(int direction, QString port);
 	int requestAttenuationPower(double& bkupiPower, double& riusPower);
 	int getScript(QString filename);
+	int rcvMsg(int msgID);
 	////////////////////////////////////
 };
 
@@ -74,6 +75,7 @@ signals:
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
+	void sendCtrl(QString ctrl, int msgID);
 };
 
 class RPC_client_kika_SIGNAL_Thread : public RPC_SIGNAL_Thread

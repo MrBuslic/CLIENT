@@ -198,6 +198,20 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
+		if (op_name == "sendCtrl(QString, int)")
+		{
+			QString ctrl;
+			tmp_stream >> ctrl;
+			int msgID;
+			tmp_stream >> msgID;
+			emit sendCtrl(ctrl, msgID);
+			QByteArray tmp_arr2;
+			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+			tmp_stream2 << op_name;
+			_sock->write(tmp_arr2);
+			_sock->waitForBytesWritten(3000);
+			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
+		}
 	}
 }
 
@@ -560,6 +574,17 @@ int RPC_client_kika_SLOT_Object::getScript(QString filename)
 	dynamic_call("getScript(QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call getScript");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished getScript");
+	return res.toInt();
+}
+int RPC_client_kika_SLOT_Object::rcvMsg(int msgID)
+{
+	if (!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << msgID;
+	SRPCSignalClass::Instance().toLog("client_kika dynamic_call rcvMsg");
+	dynamic_call("rcvMsg(int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call rcvMsg");
+	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished rcvMsg");
 	return res.toInt();
 }
 

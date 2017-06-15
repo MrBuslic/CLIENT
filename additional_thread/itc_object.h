@@ -498,7 +498,10 @@ public:
 	{
 		return ibep;
 	}
-        QStringList getProcessList();
+    QStringList getProcessList();
+
+	void sendIUKP(QString cmd_name, int msg_id);
+
 private:
         MyLoadImage load_img;
         QTimer ibep_timer;
@@ -658,9 +661,12 @@ public slots:
                 return ret_list;
         }
 signals:
-        void updateDialogCommands();
-        void updateDefaultFramePath(QString path);
-        void needProcessList(QStringList* p_list);
+    void updateDialogCommands();
+    void updateDefaultFramePath(QString path);
+    void needProcessList(QStringList* p_list);
+
+	void sendIUKP_SIGNAL(QString cmd_name, int msg_id);
+
 	void testDevicesFinished();
 	void addFrameLog(QString msg);
 	void saveEtalons();
