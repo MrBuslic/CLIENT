@@ -145,7 +145,7 @@ bool ClientKika::turnOnImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск ИМЦА\" по запросу СПО КИ142");
 	ITCObject::Instance().set_bkupi_on(true);
-	return 0;
+	//return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("ВКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
 		return 1;
@@ -164,7 +164,7 @@ bool ClientKika::turnOffImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Выключить ИМЦА\" по запросу СПО КИ142");
 	ITCObject::Instance().set_bkupi_on(false);
-	return 0;
+	//return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
