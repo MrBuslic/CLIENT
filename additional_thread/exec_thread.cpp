@@ -1203,7 +1203,7 @@ QScriptValue Evaluator::readProperty(QScriptContext* ctx, QScriptEngine*eng)
 		QScriptValue prot = ctx->callee().property("prototype");
 		QString head = prot.property("head").toString();
 		QString name = prot.property("name").toString();
-	
+		head += "()";
 		if(head.isEmpty())
 			return QScriptValue();
 
