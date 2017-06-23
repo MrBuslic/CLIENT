@@ -65,6 +65,7 @@ public slots:
 	int requestAttenuationPower(double& bkupiPower, double& riusPower);
 	
 	int getScript(QString filename);
+	int rcvMsg(int msgID);
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -75,6 +76,7 @@ signals:
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
+	void sendCtrl(QString ctrl, int msgID);
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;

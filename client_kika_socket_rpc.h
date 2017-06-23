@@ -35,6 +35,7 @@ public slots:
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
+	void sendCtrl(QString ctrl, int msgID);
 
 	void sock_error(QAbstractSocket::SocketError _err);
 private:
@@ -128,6 +129,7 @@ public:
 	QVariant switchAntenna(QVariantList& _values);
 	QVariant requestAttenuationPower(QVariantList& _values);
 	QVariant getScript(QVariantList& _values);
+	QVariant rcvMsg(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);

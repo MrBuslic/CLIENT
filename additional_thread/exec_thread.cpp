@@ -1736,6 +1736,8 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ЦЕЛОЕ_В_ДЕЙСТВ",			Evaluator::intToDbl);
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
+	fs_map.insert("ВЫДАТЬ_КОМ_ИУКП",		Evaluator::sendIUKP);
+
 
 	prop_ibep_map.insert("ИБЭП_P",		Evaluator::getP);
 	prop_ibep_map.insert("ИБЭП_I",		Evaluator::getI);
@@ -2583,6 +2585,26 @@ QScriptValue Evaluator::setNPKPower(QScriptContext* ctx, QScriptEngine* /*eng*/)
 		res);
 
 	return res;
+}
+
+QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
+{
+	short n = ctx->argumentCount();
+
+	/* Ожидается что будет введено:
+	* 1)массив имен перевенных, значения которых подлежат загрузки из файла
+	*/
+	if (n != 2)
+	{
+		errorToProtocol(n, 2, "ВЫДАТЬ_КОМ_ИУКП");
+		return 1;
+	}
+
+	QString cmd_name = ctx->argument(1).toVariant().toString();
+	int msg_id = ctx->argument(2).toVariant().toInt();
+
+	ITCObject::Instance().sendIUKP(cmd_name, msg_id);
+	return 0;
 }
 
 QScriptValue Evaluator::getI(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)

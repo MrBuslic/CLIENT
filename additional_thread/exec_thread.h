@@ -477,6 +477,7 @@ public :
 	static QScriptValue connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue setNPKPower(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue sendIUKP(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getI(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getP(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getU(QScriptContext* ctx, QScriptEngine* eng);
