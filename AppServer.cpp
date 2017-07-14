@@ -155,8 +155,8 @@ bool ClientKika::turnOnImca()
 		return 1;
 	if (params.at(0).toList().at(8).toDouble() < 2.0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("МКПА_ОУ();"), params).toInt() != 0)
-		return 1;
+	//if(ITCObject::Instance().execCommand(QString("МКПА_ОУ();"), params).toInt() != 0)
+	//	return 1;
 	return 0;		
 }
 
@@ -170,8 +170,8 @@ bool ClientKika::turnOffImca()
 		return 1;
 	if(ITCObject::Instance().execCommand(QString("ОТКЛ_ИБП();"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
-		return 1;
+	//if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
+	//	return 1;
 	bv_counter_on = false;
 	return 0;	
 }
@@ -517,10 +517,11 @@ int ClientKika::setAttenuationLimit(int direction, double top, double bottom)
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать диапазон аттенюации\" по запросу СПО КИ142");
 	
-		if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom), params).toInt() == 0)
-			return 0;
+		//if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom), params).toInt() == 0)
+		//	return 0;
 	
-	
+	ITCObject::Instance().urgentEval(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom));
+	return 0;
 	return 1;
 }
 
@@ -538,9 +539,10 @@ int ClientKika::setAttenuationSuppression(int direction, int supression)
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать ослабление аттенюатора\" по запросу СПО КИ142");
 	
-	if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
-		return 0;
-	
+	//if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
+	//	return 0;
+	ITCObject::Instance().urgentEval(QString("УСТ_АТТЕН_ОСЛ(\"%1\", \"%2\");").arg(dir).arg(supression));
+	return 0;
 	return 1;
 }
 
@@ -559,9 +561,11 @@ int ClientKika::switchAntenna(int direction, QString port)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать коммутацию\" по запросу СПО КИ142");
 	
 
-		if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД  (\"%1\", \"%2\");").arg(dir).arg(port), params).toInt() == 0)
-			return 0;
-
+		//if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД(\"%1\", \"%2\");").arg(dir).arg(port), params).toInt() == 0)
+		//	return 0;
+		
+	ITCObject::Instance().urgentEval(QString("ПОДКЛ_АТТЕН_ВХОД(\"%1\", \"%2\");").arg(dir).arg(port));
+	return 0;
 	return 2;
 }
 
