@@ -440,7 +440,18 @@ QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool 
 
 void DataStructure::sendIUKP(QString cmd_name, int msg_id)
 {
+	iukp_msg = 0;
 	emit sendIUKP_SIGNAL(cmd_name, msg_id);
+}
+
+void DataStructure::set_IUKP_msg(int _msg)
+{
+	iukp_msg = _msg;
+}
+
+int DataStructure::get_IUKP_msg()
+{
+	return iukp_msg;
 }
 
 QVariant DataStructure::execCommand(QString command, QVariantList& ret_params)

@@ -501,8 +501,10 @@ public:
     QStringList getProcessList();
 
 	void sendIUKP(QString cmd_name, int msg_id);
-
+	int get_IUKP_msg();
+	void set_IUKP_msg(int _msg);
 private:
+	int iukp_msg;
         MyLoadImage load_img;
         QTimer ibep_timer;
         QTimer image_start_timer;

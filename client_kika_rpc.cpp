@@ -240,7 +240,6 @@ int RPC_client_kika_SLOT_Object::test(int a)
 	tmp_list << QVariant(a);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call test");
 	dynamic_call("test(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call test");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished test");
 	return res.toInt();
 }
@@ -251,7 +250,6 @@ int RPC_client_kika_SLOT_Object::operabilityTest(int& state)
 	tmp_list << QVariant(state);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call operabilityTest");
 	dynamic_call("operabilityTest(int&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call operabilityTest");
 	state = tmp_list.at(0).toInt();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished operabilityTest");
 	return res.toInt();
@@ -264,7 +262,6 @@ int RPC_client_kika_SLOT_Object::sendKPI(const QVariantList data, int way)
 	tmp_list << QVariant(way);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call sendKPI");
 	dynamic_call("sendKPI(QVariantList, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call sendKPI");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished sendKPI");
 	return res.toInt();
 }
@@ -276,7 +273,6 @@ int RPC_client_kika_SLOT_Object::subscriberCreate(int addr, int mko)
 	tmp_list << QVariant(mko);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call subscriberCreate");
 	dynamic_call("subscriberCreate(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call subscriberCreate");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished subscriberCreate");
 	return res.toInt();
 }
@@ -288,7 +284,6 @@ int RPC_client_kika_SLOT_Object::subscriberDelete(int addr, int mko)
 	tmp_list << QVariant(mko);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call subscriberDelete");
 	dynamic_call("subscriberDelete(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call subscriberDelete");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished subscriberDelete");
 	return res.toInt();
 }
@@ -300,7 +295,6 @@ int RPC_client_kika_SLOT_Object::subscriberExists(int addr, int mko)
 	tmp_list << QVariant(mko);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call subscriberExists");
 	dynamic_call("subscriberExists(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call subscriberExists");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished subscriberExists");
 	return res.toInt();
 }
@@ -315,7 +309,6 @@ int RPC_client_kika_SLOT_Object::simulatedAbonentSetData(int mko, int addr, int 
 	tmp_list << QVariant(data);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call simulatedAbonentSetData");
 	dynamic_call("simulatedAbonentSetData(int, int, int, int, QVariantList)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call simulatedAbonentSetData");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished simulatedAbonentSetData");
 	return res.toInt();
 }
@@ -324,7 +317,6 @@ bool RPC_client_kika_SLOT_Object::turnOnImca()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call turnOnImca");
 	dynamic_call("turnOnImca()", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call turnOnImca");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished turnOnImca");
 	return res.toBool();
 }
@@ -333,7 +325,6 @@ bool RPC_client_kika_SLOT_Object::turnOffImca()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call turnOffImca");
 	dynamic_call("turnOffImca()", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call turnOffImca");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished turnOffImca");
 	return res.toBool();
 }
@@ -345,7 +336,6 @@ int RPC_client_kika_SLOT_Object::currentBoardTime(int& stepId, QDateTime& time)
 	tmp_list << QVariant(time);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call currentBoardTime");
 	dynamic_call("currentBoardTime(int&, QDateTime&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call currentBoardTime");
 	stepId = tmp_list.at(0).toInt();
 	time = tmp_list.at(1).toDateTime();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished currentBoardTime");
@@ -357,7 +347,6 @@ int RPC_client_kika_SLOT_Object::boardTimeState()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call boardTimeState");
 	dynamic_call("boardTimeState()", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call boardTimeState");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished boardTimeState");
 	return res.toInt();
 }
@@ -373,7 +362,6 @@ int RPC_client_kika_SLOT_Object::readSubscriberData(int mko, int addr, int saddr
 	tmp_list << QVariant(data);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call readSubscriberData");
 	dynamic_call("readSubscriberData(int, int, int, int, int&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call readSubscriberData");
 	rw = tmp_list.at(4).toInt();
 	data = tmp_list.at(5).toList();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished readSubscriberData");
@@ -388,7 +376,6 @@ int RPC_client_kika_SLOT_Object::requestSimulatedSubscribersState(QVariantList& 
 	tmp_list << QVariant(data_s);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call requestSimulatedSubscribersState");
 	dynamic_call("requestSimulatedSubscribersState(QVariantList&, QVariantList&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call requestSimulatedSubscribersState");
 	data_a = tmp_list.at(0).toList();
 	data_m = tmp_list.at(1).toList();
 	data_s = tmp_list.at(2).toList();
@@ -403,7 +390,6 @@ int RPC_client_kika_SLOT_Object::scriptsInfo(QVariantList& n, QVariantList& s)
 	tmp_list << QVariant(s);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call scriptsInfo");
 	dynamic_call("scriptsInfo(QVariantList&, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call scriptsInfo");
 	n = tmp_list.at(0).toList();
 	s = tmp_list.at(1).toList();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished scriptsInfo");
@@ -416,7 +402,6 @@ int RPC_client_kika_SLOT_Object::runScript(QString filename)
 	tmp_list << QVariant(filename);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call runScript");
 	dynamic_call("runScript(QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call runScript");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished runScript");
 	return res.toInt();
 }
@@ -426,7 +411,6 @@ int RPC_client_kika_SLOT_Object::stopScript()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call stopScript");
 	dynamic_call("stopScript()", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call stopScript");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished stopScript");
 	return res.toInt();
 }
@@ -437,7 +421,6 @@ int RPC_client_kika_SLOT_Object::startSimulatedSubscriber(int addr)
 	tmp_list << QVariant(addr);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call startSimulatedSubscriber");
 	dynamic_call("startSimulatedSubscriber(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call startSimulatedSubscriber");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished startSimulatedSubscriber");
 	return res.toInt();
 }
@@ -448,7 +431,6 @@ int RPC_client_kika_SLOT_Object::stopSimulatedSubscriber(int addr)
 	tmp_list << QVariant(addr);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call stopSimulatedSubscriber");
 	dynamic_call("stopSimulatedSubscriber(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call stopSimulatedSubscriber");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished stopSimulatedSubscriber");
 	return res.toInt();
 }
@@ -464,7 +446,6 @@ int RPC_client_kika_SLOT_Object::copyReport(const QString filename, QDateTime ti
 	tmp_list << QVariant(isJournal);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call copyReport");
 	dynamic_call("copyReport(QString, QDateTime, QDateTime, QVariantList, QVariantList, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call copyReport");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished copyReport");
 	return res.toInt();
 }
@@ -478,7 +459,6 @@ int RPC_client_kika_SLOT_Object::getArray(int time, int way, int aid, QVariantLi
 	tmp_list << QVariant(array);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call getArray");
 	dynamic_call("getArray(int, int, int, QVariantList&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call getArray");
 	array = tmp_list.at(3).toList();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished getArray");
 	return res.toInt();
@@ -488,7 +468,6 @@ void RPC_client_kika_SLOT_Object::script_finished()
 	QVariantList tmp_list;
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call script_finished");
 	dynamic_call("script_finished()", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call script_finished");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished script_finished");
 }
 void RPC_client_kika_SLOT_Object::onBoardTimeStep_slot(int stepId, QDateTime time)
@@ -498,7 +477,6 @@ void RPC_client_kika_SLOT_Object::onBoardTimeStep_slot(int stepId, QDateTime tim
 	tmp_list << QVariant(time);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call onBoardTimeStep_slot");
 	dynamic_call("onBoardTimeStep_slot(int, QDateTime)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call onBoardTimeStep_slot");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished onBoardTimeStep_slot");
 }
 void RPC_client_kika_SLOT_Object::onBoardTimeState_slot(int state)
@@ -507,7 +485,6 @@ void RPC_client_kika_SLOT_Object::onBoardTimeState_slot(int state)
 	tmp_list << QVariant(state);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call onBoardTimeState_slot");
 	dynamic_call("onBoardTimeState_slot(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call onBoardTimeState_slot");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished onBoardTimeState_slot");
 }
 void RPC_client_kika_SLOT_Object::AbImitatorsListUpdate(QVariantList ab_list)
@@ -516,7 +493,6 @@ void RPC_client_kika_SLOT_Object::AbImitatorsListUpdate(QVariantList ab_list)
 	tmp_list << QVariant(ab_list);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call AbImitatorsListUpdate");
 	dynamic_call("AbImitatorsListUpdate(QVariantList)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call AbImitatorsListUpdate");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished AbImitatorsListUpdate");
 }
 void RPC_client_kika_SLOT_Object::mkoExchange_slot(QVariantList _data)
@@ -525,7 +501,6 @@ void RPC_client_kika_SLOT_Object::mkoExchange_slot(QVariantList _data)
 	tmp_list << QVariant(_data);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call mkoExchange_slot");
 	dynamic_call("mkoExchange_slot(QVariantList)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call mkoExchange_slot");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished mkoExchange_slot");
 }
 int RPC_client_kika_SLOT_Object::setAttenuationLimit(int direction, double top, double bottom)
@@ -537,7 +512,6 @@ int RPC_client_kika_SLOT_Object::setAttenuationLimit(int direction, double top, 
 	tmp_list << QVariant(bottom);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call setAttenuationLimit");
 	dynamic_call("setAttenuationLimit(int, double, double)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call setAttenuationLimit");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished setAttenuationLimit");
 	return res.toInt();
 }
@@ -549,7 +523,6 @@ int RPC_client_kika_SLOT_Object::setAttenuationSuppression(int direction, int su
 	tmp_list << QVariant(supression);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call setAttenuationSuppression");
 	dynamic_call("setAttenuationSuppression(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call setAttenuationSuppression");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished setAttenuationSuppression");
 	return res.toInt();
 }
@@ -561,7 +534,6 @@ int RPC_client_kika_SLOT_Object::switchAntenna(int direction, QString port)
 	tmp_list << QVariant(port);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call switchAntenna");
 	dynamic_call("switchAntenna(int, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call switchAntenna");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished switchAntenna");
 	return res.toInt();
 }
@@ -573,7 +545,6 @@ int RPC_client_kika_SLOT_Object::requestAttenuationPower(double& bkupiPower, dou
 	tmp_list << QVariant(riusPower);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call requestAttenuationPower");
 	dynamic_call("requestAttenuationPower(double&, double&)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call requestAttenuationPower");
 	bkupiPower = tmp_list.at(0).toDouble();
 	riusPower = tmp_list.at(1).toDouble();
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished requestAttenuationPower");
@@ -586,7 +557,6 @@ int RPC_client_kika_SLOT_Object::getScript(QString filename)
 	tmp_list << QVariant(filename);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call getScript");
 	dynamic_call("getScript(QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call getScript");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished getScript");
 	return res.toInt();
 }
@@ -597,7 +567,6 @@ int RPC_client_kika_SLOT_Object::rcvMsg(int msgID)
 	tmp_list << QVariant(msgID);
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call rcvMsg");
 	dynamic_call("rcvMsg(int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished call rcvMsg");
 	SRPCSignalClass::Instance().toLog("client_kika dynamic_call finished rcvMsg");
 	return res.toInt();
 }

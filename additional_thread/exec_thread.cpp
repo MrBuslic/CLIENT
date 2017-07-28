@@ -1737,13 +1737,14 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
 	fs_map.insert("ВЫДАТЬ_КОМ_ИУКП",		Evaluator::sendIUKP);
-
+	fs_map.insert("ТРАНСЛЯЦИЯ_МКО",         Evaluator::setMkoProxyState);
 
 	prop_ibep_map.insert("ИБЭП_P",		Evaluator::getP);
 	prop_ibep_map.insert("ИБЭП_I",		Evaluator::getI);
 	prop_ibep_map.insert("ИБЭП_U",		Evaluator::getU);
 	prop_ibep_map.insert("ИБЭП_Rmin",	Evaluator::getRmin);
 	prop_ibep_map.insert("ИБЭП_Rplus",	Evaluator::getRplus);
+	prop_ibep_map.insert("СООБЩ_ИУКП",  Evaluator::getIUKP);
 }
 
 void Evaluator::readIndicators()
@@ -2587,6 +2588,32 @@ QScriptValue Evaluator::setNPKPower(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	return res;
 }
 
+QScriptValue Evaluator::setMkoProxyState(QScriptContext* ctx, QScriptEngine* /*eng*/)
+{
+	short n = ctx->argumentCount();
+
+	/* Ожидается что будет введено:
+	* 1)массив имен перевенных, значения которых подлежат загрузки из файла
+	*/
+	if (n != 1)
+	{
+		errorToProtocol(n, 1, "ТРАНСЛЯЦИЯ_МКО");
+		return 1;
+	}
+
+	bool flag = ctx->argument(0).toVariant().toBool();
+
+	ClientKika::setMkoProxyState(flag);
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
+		.arg(ITCObject::Instance().getServerTime())
+		.arg("ТРАНСЛЯЦИЯ_МКО")
+		.arg(QString("%1").arg(flag)),
+		0);
+
+	return 0;
+}
+
 QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	short n = ctx->argumentCount();
@@ -2604,7 +2631,19 @@ QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	int msg_id = ctx->argument(1).toVariant().toInt();
 
 	ITCObject::Instance().sendIUKP(cmd_name, msg_id);
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
+		.arg(ITCObject::Instance().getServerTime())
+		.arg("ВЫДАТЬ_КОМ_ИУКП")
+		.arg(QString("%1, %2").arg(cmd_name).arg(msg_id)),
+		0);
+
 	return 0;
+}
+
+QScriptValue Evaluator::getIUKP(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+{
+	return ITCObject::Instance().get_IUKP_msg();
 }
 
 QScriptValue Evaluator::getI(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)

@@ -149,12 +149,12 @@ bool ClientKika::turnOnImca()
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("ВКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("ПОДАТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
-		return 1;
-	if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"aaa\")"), params) != 0)
-		return 1;
-	if (params.at(0).toList().at(8).toDouble() < 2.0)
-		return 1;
+	//if(ITCObject::Instance().execCommand(QString("ПОДАТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
+	//	return 1;
+	//if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"aaa\")"), params) != 0)
+	//	return 1;
+	//if (params.at(0).toList().at(8).toDouble() < 2.0)
+	//	return 1;
 	//if(ITCObject::Instance().execCommand(QString("МКПА_ОУ();"), params).toInt() != 0)
 	//	return 1;
 	return 0;		
@@ -596,6 +596,7 @@ int ClientKika::getScript(QString filename)
 
 int ClientKika::rcvMsg(int msgID)
 {
-	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Получено сообщение от ИУКП\" по запросу СПО КИ142");
+	LOGSMODEL::Instance().addProtocol(QString("Получено сообщение от ИУКП: %1.").arg(msgID));
+	ITCObject::Instance().set_IUKP_msg(msgID);
 	return 0;
 }

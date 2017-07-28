@@ -479,10 +479,12 @@ public :
 	static QScriptValue setNPKPower(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue sendIUKP(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getI(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getIUKP(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getP(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getU(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getRmin(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getRplus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setMkoProxyState(QScriptContext* ctx, QScriptEngine* eng);
 private:
 	static QScriptValue execFunctionInternal(QScriptContext* ctx, QScriptEngine*eng);
 };
