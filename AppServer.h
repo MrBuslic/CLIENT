@@ -60,7 +60,7 @@ public slots:
 	void onBoardTimeState_slot(int state);
 	void AbImitatorsListUpdate(QVariantList ab_list);
 	void showInputDialogSlot(QString context, QVariant* res);
-	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int* res);
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int* res, QVariantList* cb_states);
 	void mkoExchange_slot(QVariantList _data);
 	
 	int setAttenuationLimit(int direction, double top, double bottom);
@@ -77,7 +77,7 @@ signals:
 	void simulatedSubscribersState(QVariantList a, QVariantList m, QVariantList s);
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString& res);
-	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res, QVariantList& cb_states);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
 	void sendCtrl(QString ctrl, int msgID);

@@ -576,9 +576,9 @@ public slots:
 	}
         void updateResist(double Rplus, double Rmin);
         void sendIbepData();
-	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res, QVariantList & cb_states)
 	{
-		emit showDialog(context, buttonList, defaultValue, timeout, &res);
+		emit showDialog(context, buttonList, defaultValue, timeout, &res, &cb_states);
 	}
 
 	void showInputDialogSlot(QString context, QVariant& res)
@@ -746,7 +746,7 @@ signals:
 	void newPUPS(int pups);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
-	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res, QVariantList * cb_states);
 	void AbImitatorsListUpdate(QVariantList ab_list);
         void changeResistMeasureFlag(bool flag);
         void tmChanged(QVariantList tm_list);

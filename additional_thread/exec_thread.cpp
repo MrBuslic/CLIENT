@@ -1573,10 +1573,11 @@ QScriptValue Evaluator::chooseVal(QScriptContext* ctx, QScriptEngine*eng)
 			for (int i =0; i< str_vals.count(); ++i)
 				tmp_list << str_vals[i];
 
-			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind/*, cb_states*/);
-			/*QVariantList res_vals = ITCObject::Instance().readRes().toList();
-			ind = res_vals.first().toInt();*/
-			ind =  ITCObject::Instance().readRes().toInt();
+			ITCObject::Instance().showDialogSlot(text, tmp_list, default_val, wait_time, ind, cb_states);
+			QVariantList res_vals = ITCObject::Instance().readRes().toList();
+			ind = res_vals.first().toInt();
+			cb_states = res_vals.at(1).toList();
+			//ind =  ITCObject::Instance().readRes().toInt();
 		}
 		else
 		{

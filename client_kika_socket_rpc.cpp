@@ -145,7 +145,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), this, SLOT(simulatedSubscribersState(QVariantList, QVariantList, QVariantList)));
 		disconnect(app, SIGNAL(currentScript(QString)), this, SLOT(currentScript(QString)));
 		disconnect(app, SIGNAL(showInputDialog(QString, QString&)), this, SLOT(showInputDialog(QString, QString&)));
-		disconnect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)));
+		disconnect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&, QVariantList&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&, QVariantList&)));
 		disconnect(app, SIGNAL(code732(int)), this, SLOT(code732(int)));
 		disconnect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)));
 		disconnect(app, SIGNAL(sendCtrl(QString, int)), this, SLOT(sendCtrl(QString, int)));
@@ -159,7 +159,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		connect(app, SIGNAL(simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), this, SLOT(simulatedSubscribersState(QVariantList, QVariantList, QVariantList)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(currentScript(QString)), this, SLOT(currentScript(QString)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(showInputDialog(QString, QString&)), this, SLOT(showInputDialog(QString, QString&)), Qt::BlockingQueuedConnection);
-		connect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&)), Qt::BlockingQueuedConnection);
+		connect(app, SIGNAL(showDialog(QString, QVariantList, int, int, int&, QVariantList&)), this, SLOT(showDialog(QString, QVariantList, int, int, int&, QVariantList&)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(code732(int)), this, SLOT(code732(int)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)), Qt::BlockingQueuedConnection);
 		connect(app, SIGNAL(sendCtrl(QString, int)), this, SLOT(sendCtrl(QString, int)), Qt::BlockingQueuedConnection);
@@ -367,16 +367,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showInputDialog finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res)
+	void Socket_RPC_SIGNAL_Object::showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res, QVariantList& cb_states)
 	{
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("showDialog(QString, QVariantList, int, int, int&)");
+		tmp_stream << QString("showDialog(QString, QVariantList, int, int, int&, QVariantList&)");
 		tmp_stream << context;
 		tmp_stream << buttonList;
 		tmp_stream << defaultValue;
 		tmp_stream << timeout;
 		tmp_stream << res;
+		tmp_stream << cb_states;
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog").arg(objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -386,6 +387,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		send_signal(tmp_arr2);
 		QVariantList tmp_list = read_signal_data();
 		res = tmp_list.at(4).toInt();
+		cb_states = tmp_list.at(5).toList();
 		signal_mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog finished").arg(objectName()));
 	}
