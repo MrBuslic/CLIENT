@@ -32,7 +32,7 @@ public slots:
 	void simulatedSubscribersState(QVariantList a, QVariantList m, QVariantList s);
 	void currentScript(QString name);
 	void showInputDialog(QString context, QString& res);
-	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res, QVariantList& cb_states);
+	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
 	void sendCtrl(QString ctrl, int msgID);

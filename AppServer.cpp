@@ -465,19 +465,14 @@ void ClientKika::showInputDialogSlot(QString context, QVariant* res)
 	if (tmp != "")
 		ITCObject::Instance().writeRes(tmp);
 }
-
-void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res, QVariantList * cb_states)
+void ClientKika::showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res/*, QVariantList cb_states*/)
 {
 	int tmp;
 	tmp = -1;
-	QVariantList local_cb_states(*cb_states);
-	emit showDialog(context, buttonList, defaultValue, timeout, tmp, local_cb_states);
+	emit showDialog(context, buttonList, defaultValue, timeout, tmp/*, cb_states*/);
 	*res = tmp;
-	if (tmp != -1) { // TODO: а если всё-таки -1? Не упадёт ли evaluator::chooseVal на вытаскивании cb_states?
-		//ITCObject::Instance().writeRes(tmp/*QVariantList() << tmp << QVariant(cb_states)*/);
-		ITCObject::Instance().writeRes(QVariantList() << tmp << QVariant(local_cb_states));
-		*cb_states = local_cb_states;
-	}
+	if (tmp != -1)
+		ITCObject::Instance().writeRes(tmp/*QVariantList() << tmp << QVariant(cb_states)*/);
 }
 
 

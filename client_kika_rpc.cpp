@@ -159,7 +159,7 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
-		if (op_name == "showDialog(QString, QVariantList, int, int, int&, QVariantList&)")
+		if (op_name == "showDialog(QString, QVariantList, int, int, int&)")
 		{
 			QString context;
 			tmp_stream >> context;
@@ -171,9 +171,7 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			tmp_stream >> timeout;
 			int res;
 			tmp_stream >> res;
-			QVariantList cb_states;
-			tmp_stream >> cb_states;
-			emit showDialog(context, buttonList, defaultValue, timeout, res, cb_states);
+			emit showDialog(context, buttonList, defaultValue, timeout, res);
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
@@ -183,7 +181,6 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			return_list << QVariant(defaultValue);
 			return_list << QVariant(timeout);
 			return_list << QVariant(res);
-			return_list << QVariant(cb_states);
 			tmp_stream2 << return_list;
 			_sock->write(tmp_arr2);
 			_sock->waitForBytesWritten(3000);
