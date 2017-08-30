@@ -438,9 +438,9 @@ QVariant DataStructure::monitorExec(QString exec_str, QVariantList params, bool 
 	return ITCObject::Instance().readRes();
 }*/
 
-void DataStructure::sendIUKP(QString cmd_name, int msg_id)
+void DataStructure::sendIUKP(QString cmd_name, int msg_id, int bvsMode, int uvParam)
 {
-	emit sendIUKP_SIGNAL(cmd_name, msg_id);
+	emit sendIUKP_SIGNAL(cmd_name, msg_id, bvsMode, uvParam);
 }
 
 QVariant DataStructure::execCommand(QString command, QVariantList& ret_params)

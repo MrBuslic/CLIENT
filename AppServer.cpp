@@ -41,7 +41,7 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QObject::connect(&CallerInstance::Instance(), SIGNAL( currentScript(QString)), this, SIGNAL( currentScript(QString)), Qt::DirectConnection);
 	QObject::connect(&CallerInstance::Instance(), SIGNAL(scripts(QVariantList, QVariantList)), this, SIGNAL(scripts(QVariantList, QVariantList)), Qt::DirectConnection);
 
-	QObject::connect(&ITCObject::Instance(), SIGNAL(sendIUKP_SIGNAL(QString, int)), this, SIGNAL(sendCtrl(QString, int)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(sendIUKP_SIGNAL(QString, int, int, int)), this, SIGNAL(sendCtrl(QString, int, int, int)));
 }
 
 ClientKika::~ClientKika()

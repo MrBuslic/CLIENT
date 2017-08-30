@@ -500,7 +500,7 @@ public:
 	}
     QStringList getProcessList();
 
-	void sendIUKP(QString cmd_name, int msg_id);
+	void sendIUKP(QString cmd_name, int msg_id, int bvsMode, int uvParam);
 
 private:
         MyLoadImage load_img;
@@ -665,7 +665,7 @@ signals:
     void updateDefaultFramePath(QString path);
     void needProcessList(QStringList* p_list);
 
-	void sendIUKP_SIGNAL(QString cmd_name, int msg_id);
+	void sendIUKP_SIGNAL(QString cmd_name, int msg_id, int bvs_mode, int uv_param);
 
 	void testDevicesFinished();
 	void addFrameLog(QString msg);

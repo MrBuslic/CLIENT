@@ -2602,8 +2602,10 @@ QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 	QString cmd_name = ctx->argument(1).toVariant().toString();
 	int msg_id = ctx->argument(2).toVariant().toInt();
+	int bvs_mode = ctx->argument(3).toVariant().toInt();
+	int uv_param = ctx->argument(4).toVariant().toInt();
 
-	ITCObject::Instance().sendIUKP(cmd_name, msg_id);
+	ITCObject::Instance().sendIUKP(cmd_name, msg_id, bvs_mode, uv_param);
 	return 0;
 }
 
