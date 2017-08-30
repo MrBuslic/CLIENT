@@ -49,6 +49,125 @@ void RPC_client_kika_SIGNAL_Thread::run()
 	exec();
 }
 
+void RPC_client_kika_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+{
+	QByteArray tmp_arr2;
+	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
+	tmp_stream2 << signal_name;
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr2.size();
+	_sock->write(tmp_arr3 + tmp_arr2);
+	_sock->waitForBytesWritten(3000);
+}
+
+void RPC_client_kika_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::onBoardTimeStep)) {
+		SRPCSignalClass::Instance().toLog("onBoardTimeStep connected");
+		emit connect_signal("onBoardTimeStep(int, QDateTime)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::onBoardTimeState)) {
+		SRPCSignalClass::Instance().toLog("onBoardTimeState connected");
+		emit connect_signal("onBoardTimeState(bool)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::mkoExchange)) {
+		SRPCSignalClass::Instance().toLog("mkoExchange connected");
+		emit connect_signal("mkoExchange(QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::simulatedSubscribersState)) {
+		SRPCSignalClass::Instance().toLog("simulatedSubscribersState connected");
+		emit connect_signal("simulatedSubscribersState(QVariantList, QVariantList, QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::currentScript)) {
+		SRPCSignalClass::Instance().toLog("currentScript connected");
+		emit connect_signal("currentScript(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::showInputDialog)) {
+		SRPCSignalClass::Instance().toLog("showInputDialog connected");
+		emit connect_signal("showInputDialog(QString, QString&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::showDialog)) {
+		SRPCSignalClass::Instance().toLog("showDialog connected");
+		emit connect_signal("showDialog(QString, QVariantList, int, int, int&)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::code732)) {
+		SRPCSignalClass::Instance().toLog("code732 connected");
+		emit connect_signal("code732(int)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::scripts)) {
+		SRPCSignalClass::Instance().toLog("scripts connected");
+		emit connect_signal("scripts(QVariantList, QVariantList)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::sendCtrl)) {
+		SRPCSignalClass::Instance().toLog("sendCtrl connected");
+		emit connect_signal("sendCtrl(QString, int, int, int)", true);
+	}
+}
+
+void RPC_client_kika_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
+{
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::onBoardTimeStep)) {
+		SRPCSignalClass::Instance().toLog("onBoardTimeStep disconnected");
+		emit connect_signal("onBoardTimeStep(int, QDateTime)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::onBoardTimeState)) {
+		SRPCSignalClass::Instance().toLog("onBoardTimeState disconnected");
+		emit connect_signal("onBoardTimeState(bool)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::mkoExchange)) {
+		SRPCSignalClass::Instance().toLog("mkoExchange disconnected");
+		emit connect_signal("mkoExchange(QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::simulatedSubscribersState)) {
+		SRPCSignalClass::Instance().toLog("simulatedSubscribersState disconnected");
+		emit connect_signal("simulatedSubscribersState(QVariantList, QVariantList, QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::currentScript)) {
+		SRPCSignalClass::Instance().toLog("currentScript disconnected");
+		emit connect_signal("currentScript(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::showInputDialog)) {
+		SRPCSignalClass::Instance().toLog("showInputDialog disconnected");
+		emit connect_signal("showInputDialog(QString, QString&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::showDialog)) {
+		SRPCSignalClass::Instance().toLog("showDialog disconnected");
+		emit connect_signal("showDialog(QString, QVariantList, int, int, int&)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::code732)) {
+		SRPCSignalClass::Instance().toLog("code732 disconnected");
+		emit connect_signal("code732(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::scripts)) {
+		SRPCSignalClass::Instance().toLog("scripts disconnected");
+		emit connect_signal("scripts(QVariantList, QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_client_kika_SIGNAL_Object::sendCtrl)) {
+		SRPCSignalClass::Instance().toLog("sendCtrl disconnected");
+		emit connect_signal("sendCtrl(QString, int, int, int)", false);
+	}
+}
+
 void RPC_client_kika_SIGNAL_Object::read_data()
 {
 	int tmp_size;
@@ -85,7 +204,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -97,7 +219,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -109,7 +234,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -125,7 +253,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -137,7 +268,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -155,7 +289,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			return_list << QVariant(context);
 			return_list << QVariant(res);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -182,7 +319,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			return_list << QVariant(timeout);
 			return_list << QVariant(res);
 			tmp_stream2 << return_list;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -194,7 +334,10 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
@@ -208,21 +351,31 @@ void RPC_client_kika_SIGNAL_Object::read_data()
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}
-		if (op_name == "sendCtrl(QString, int)")
+		if (op_name == "sendCtrl(QString, int, int, int)")
 		{
 			QString ctrl;
 			tmp_stream >> ctrl;
 			int msgID;
 			tmp_stream >> msgID;
-			emit sendCtrl(ctrl, msgID);
+			int bvsMode;
+			tmp_stream >> bvsMode;
+			int uvParam;
+			tmp_stream >> uvParam;
+			emit sendCtrl(ctrl, msgID, bvsMode, uvParam);
 			QByteArray tmp_arr2;
 			QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 			tmp_stream2 << op_name;
-			_sock->write(tmp_arr2);
+			QByteArray tmp_arr3;
+			QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+			tmp_stream3 << tmp_arr2.size();
+			_sock->write(tmp_arr3 + tmp_arr2);
 			_sock->waitForBytesWritten(3000);
 			SRPCSignalClass::Instance().toLog("client_kika signal finished " + op_name);
 		}

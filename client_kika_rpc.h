@@ -65,7 +65,12 @@ public:
 	virtual void connect_to_server();
 public slots:
 	void read_data();
+	void send_connect(QString signal_name, bool _connect);
+protected:
+	void connectNotify(const QMetaMethod & signal);
+	void disconnectNotify(const QMetaMethod & signal);
 signals:
+	void connect_signal(QString signal_name, bool _connect);
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
 	void mkoExchange(QVariantList data);
@@ -75,7 +80,7 @@ signals:
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
-	void sendCtrl(QString ctrl, int msgID);
+	void sendCtrl(QString ctrl, int msgID, int bvsMode, int uvParam);
 };
 
 class RPC_client_kika_SIGNAL_Thread : public RPC_SIGNAL_Thread

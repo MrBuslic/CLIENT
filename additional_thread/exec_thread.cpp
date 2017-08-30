@@ -2629,8 +2629,10 @@ QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 
 	QString cmd_name = ctx->argument(0).toVariant().toString();
 	int msg_id = ctx->argument(1).toVariant().toInt();
+	int bvs_mode = ctx->argument(3).toVariant().toInt();
+	int uv_param = ctx->argument(4).toVariant().toInt();
 
-	ITCObject::Instance().sendIUKP(cmd_name, msg_id);
+	ITCObject::Instance().sendIUKP(cmd_name, msg_id, bvs_mode, uv_param);
 
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())

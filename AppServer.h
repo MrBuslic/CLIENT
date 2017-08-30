@@ -80,7 +80,7 @@ signals:
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res);
 	void code732(int code);
 	void scripts(QVariantList names, QVariantList states);
-	void sendCtrl(QString ctrl, int msgID);
+	void sendCtrl(QString ctrl, int msgID, int bvsMode, int uvParam);
 private:
 	QMutex mutex;
 	static QDateTime cur_utc;
