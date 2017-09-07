@@ -61,7 +61,11 @@ class RPC_client_kika_SIGNAL_Object : public RPC_SIGNAL_Object
 {
 	Q_OBJECT
 public:
-	RPC_client_kika_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port) {this->QObject::setObjectName("client_kika_signal_obj");}
+	RPC_client_kika_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
+	{
+		this->QObject::setObjectName("client_kika_signal_obj");
+		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
+	}
 	virtual void connect_to_server();
 public slots:
 	void read_data();

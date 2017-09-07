@@ -2621,23 +2621,23 @@ QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	/* Ожидается что будет введено:
 	* 1)массив имен перевенных, значения которых подлежат загрузки из файла
 	*/
-	if (n != 2)
+	if (n != 4)
 	{
-		errorToProtocol(n, 2, "ВЫДАТЬ_КОМ_ИУКП");
+		errorToProtocol(n, 4, "ВЫДАТЬ_КОМ_ИУКП");
 		return 1;
 	}
 
 	QString cmd_name = ctx->argument(0).toVariant().toString();
 	int msg_id = ctx->argument(1).toVariant().toInt();
-	int bvs_mode = ctx->argument(3).toVariant().toInt();
-	int uv_param = ctx->argument(4).toVariant().toInt();
+	int bvs_mode = ctx->argument(2).toVariant().toInt();
+	int uv_param = ctx->argument(3).toVariant().toInt();
 
 	ITCObject::Instance().sendIUKP(cmd_name, msg_id, bvs_mode, uv_param);
 
 	instruments::makeProtocolMessage(QString("%1 %2(%3)")
 		.arg(ITCObject::Instance().getServerTime())
 		.arg("ВЫДАТЬ_КОМ_ИУКП")
-		.arg(QString("%1, %2").arg(cmd_name).arg(msg_id)),
+		.arg(QString("%1, %2, %3, %4").arg(cmd_name).arg(msg_id).arg(bvs_mode).arg(uv_param)),
 		0);
 
 	return 0;
