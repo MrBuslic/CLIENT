@@ -10,6 +10,7 @@ public:
 	RPC_client_kika_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("client_kika_slot_obj");}
 	virtual void connect_to_server();
 	////////////////////////////////////
+public slots:
 	int test(int a);
 	int operabilityTest(int& state);
 	int sendKPI(const QVariantList data, int way);
