@@ -4,7 +4,7 @@
 
 #include <QtCore>
 #include <QtWidgets>
-#include "err_msg.hpp"
+#include "err_msg.h"
 
 
 class MyTimeEditMsg : public QDialog
