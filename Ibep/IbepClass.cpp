@@ -3,8 +3,21 @@
 
 #include <Windows.h>
 
+QString createNoInfStr()
+{
+	QString td1 = "<tr><td width='85%'>", td2 = "<td width='15%' align='right'>";
+	
+	QString col = "<font color=\"gray\">";
+	return QString("<table width='100%'>"\
+		"%1%2Сопр. шины питания R+%3%2Нет инф.</td></tr></font>"\
+		"%1%2Сопр. шины питания R-%3%2Нет инф.</td></tr></font></table>")
+		.arg(td1).arg(col).arg(td2);
+}
+
+const QString ResistClass::no_inf_str = createNoInfStr();
+
 IBEPClass::IBEPClass(QObject* parent) 
-	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0), Rplus(0), Rmin(0)
+	:	QObject(parent), curCtrlType(NEW), ui_con(0), ibep_con(0)
 		
 {
 }
@@ -93,9 +106,9 @@ bool IBEPClass::disconnectFromIbep()
 	float U = 0, I = 0, P = 0;
 	ui_con->getCurrentData(U, I, P);
 	ibep_con->stopTM();
-	ibep_con->setUWithWrite(U);//сохраняем напряжение перед выключением
+	//сохраняем напряжение перед выключением
+	ibep_con->setUWithWrite((U > ui_con->getUKorr()) ? U + ui_con->getUKorr() : U);
 
-	 
 	bool ibep_res = ibep_con->stopThread();
 	ibep_res &= !ibep_con->isConnected();
 	ibep_con->stopLog();
@@ -366,20 +379,6 @@ void IBEPClass::getCurrentData(float& U, float& I, float& P)
 	ui_con->getCurrentData(U, I, P);
 }
 
-void IBEPClass::setResist(double Rplus, double Rmin)
-{
-	QMutexLocker lock(&mtx);
-	this->Rplus = Rplus;
-	this->Rmin = Rmin;
-}
-
-void IBEPClass::getResist(double& Rplus, double& Rmin)
-{
-	QMutexLocker lock(&mtx);
-	Rplus = this->Rplus;
-	Rmin = this->Rmin;
-}
-
 void IBEPClass::showContactorsState(unsigned char state_byte)
 {
 	unsigned char tmp_mask = 0x01;
@@ -402,7 +401,7 @@ void IBEPClass::showContactorsState(unsigned char state_byte)
 		toLog("Все контакторы выключены");
 }
 
-QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint64 Rplus)
+QString IBEPClass::strByParams(double U, double I, double P)
 {
 	QString ibep_state = "";
 	QString err_color = "<font color=\"red\">";
@@ -424,21 +423,6 @@ QString IBEPClass::strByParams(double U, double I, double P, quint64 Rmin, quint
 									.arg((P <= 0) ? err_color : normal_color)
 									.arg(P, 0, 'g', 5)
 									.arg(td_str);
-
-	QString rplus_str = (Rplus > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rplus/1000);
-	QString rmin_str = (Rmin > 1e6) ? "более 1 МОм" : QString("%1КОм").arg(Rmin/1000);
-
-	ibep_state += QString("<tr><td width='85%'>Сопр. шины питания R+</td>" \
-						  "%3%1%2</td></tr></font>")
-							.arg((Rplus < 0) ? err_color : normal_color, 5)
-							.arg(rplus_str)
-							.arg(td_str);
-
-	ibep_state += QString("<tr><td width='85%'>Сопр. шины питания R-</td>" \
-						  "%3%1%2</td></tr></font>")
-							.arg((Rmin < 0) ? err_color : normal_color, 5)
-							.arg(rmin_str)
-							.arg(td_str);
 
 	ibep_state += "</table>";
 

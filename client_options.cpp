@@ -97,6 +97,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(IBEP_U_MIN, "минимально допустимая граница напряжения");
 	names_map.insert(IBEP_U_MAX, "максимально допустимая граница напряжения");
 	names_map.insert(IBEP_I_DELTA, "погрешность тока");
+	names_map.insert(CTRL_I_UTECHKI, "флаг контроля тока утечки");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -239,6 +240,7 @@ void ClientOptions::updateConfig()
 		make(IBEP_U_MIN, 21.15);
 		make(IBEP_U_MAX, 32);
 		make(IBEP_I_DELTA, 0.02);
+		make(CTRL_I_UTECHKI, false);
 
 		QString proc_path = instruments::fullPath(app_path + "/processes");
 		make(CUR_IOK_PATH, proc_path);

@@ -153,9 +153,17 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(QString)),									s_gr,		 SLOT(updateIbepState(QString)));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeKP100(double)),									s_gr,		 SLOT(updateKP100State(double)));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(tmChanged(QVariantList)),								s_gr,		 SLOT(updateTM(QVariantList)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(resistMeasureErr()), 
+						s_gr, SLOT(showMeasureResistErr()));
 	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(emergencyStop()),										host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(updateBVandUTC(int, QDateTime)),							bv_panel,	 SLOT(updateTime(int, QDateTime)));
+	
+	const ResistClass& resist = ITCObject::Instance().getResist();
+
+	QObject::connect(&resist, SIGNAL(resistChanged(QString)), s_gr, SLOT(updateResist(QString)));
+	QObject::connect(&resist, SIGNAL(errorRp(double, double)), s_gr, SLOT(errorRp(double, double)));
+	QObject::connect(&resist, SIGNAL(errorRm(double, double)), s_gr, SLOT(errorRm(double, double)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }

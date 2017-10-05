@@ -191,6 +191,7 @@ public:
 	ServerController* srv_controller;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
+	static bool twoBSReady();
 public slots:
 	/**	
 	*	\brief Останавливает процесс исполнения

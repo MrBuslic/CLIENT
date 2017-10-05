@@ -55,7 +55,6 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
-
 void DataStructure::writeServerConnectAddr(QString serverParam, ServerController::Servers srv_num)
 {
 	//Trace T(QString("DataStructure::writeServerConnectParam serverParam %1 srv_num %2").arg(serverParam).arg(srv_num).toStdString());
@@ -563,28 +562,31 @@ QStringList DataStructure::getUrgentList()
 
 void DataStructure::sendIbepData()
 {
-        float U = 0.0, I = 0.0, P = 0.0;
-        double Rplus = 0.0, Rmin = 0.0;
-        ibep.getCurrentData(U, I, P);
-        ibep.checkLimits();
-        ibep.getResist(Rplus, Rmin);
+	float U = 0.0, I = 0.0, P = 0.0;
+	double Rplus = resist.getRplus(), Rmin = resist.getRmin();
+	ibep.getCurrentData(U, I, P);
+	ibep.checkLimits();
+	
+	emit changeIbep(IBEPClass::strByParams(U, I, P));
+	/*QMetaObject::invokeMethod(&resist, "resistChanged",
+		Q_ARG(QString, ResistClass::strByParams(Rplus, Rmin, resist.getCurEtalon())));*/
 
-        emit changeIbep(IBEPClass::strByParams(U, I, P, Rmin, Rplus));
+	QString state_str = QString("U=%1|I=%2|P=%3").arg(U).arg(I).arg(P);
+	
+	if ((resist.getRminEt() > 0.1) && (resist.getRplusEt() > 0.1))
+		state_str += QString("|Rplus = %1|Rmin=%2").arg(Rplus).arg(Rmin);
+	else
+		state_str += QString("|Rplus=нет инф|Rmin=нет инф").arg(Rplus).arg(Rmin);
 
-        QString state_str = QString("U=%1|I=%2|P=%3|Rplus=%4|Rmin=%5")
-                                                        .arg(U).arg(I).arg(P).arg(Rplus).arg(Rmin);
-
-        MKPASTATE::Instance().setIbepState(state_str);
-        LOGSMODEL::Instance().saveIbepState(state_str);
+	MKPASTATE::Instance().setIbepState(state_str);
+	LOGSMODEL::Instance().saveIbepState(state_str);
 }
 
-
-void DataStructure::updateResist(double Rplus, double Rmin)
+void DataStructure::updateResist(double Rplus, double Rmin, 
+									double et_p, double et_m)
 {
-        ibep.setResist(Rplus, Rmin);
-        LOGSMODEL::Instance().addLog(QString("Rplus: %1КОм\n Rmin: %2КОм").arg(Rplus/1000).arg(Rmin/1000));
+	resist.setData(Rplus, Rmin, et_p, et_m);
 }
-
 
 QStringList DataStructure::getProcessList()
 {
@@ -611,3 +613,32 @@ void DataStructure::hideWaitingImage()
         load_img.stop();
 }
 
+void DataStructure::setCanExec(bool flag)
+{
+	canExec = flag;
+}
+
+bool DataStructure::getCanExec()
+{
+	return canExec;
+}
+
+void DataStructure::updateFlagResistCtrl(bool flag)
+{
+	QString exec_str = "";
+	if (flag)
+		exec_str = QString("РАЗРЕШ_КОНТРОЛЬ_СОПР_УТЕЧКИ(true);");
+	else
+		exec_str = QString("РАЗРЕШ_КОНТРОЛЬ_СОПР_УТЕЧКИ(false);"\
+								"ОТКЛ_КОНТРОЛЬ_СОПР_УТЕЧКИ();");
+
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}
+
+bool DataStructure::resistCtrlFlag() const
+{
+	return op->get(ClientOptions::CTRL_I_UTECHKI).toBool();
+}

@@ -1195,8 +1195,10 @@ bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir,
 		{
 			if(is_main_file)
 				program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
-
-			eng->evaluate(program, fname);
+			bool ex = ITCObject::Instance().getCanExec();
+				//QMetaObject::invokeMethod(&ITCObject::Instance(), "getCanExec", Qt::ConnectionType::DirectConnection);
+			if (ex)
+				eng->evaluate(program, fname);
 		}
 	}
 	catch(...)

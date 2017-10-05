@@ -2339,9 +2339,11 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 		if(ibepFuncCheck(name))
 		{
 			IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+			const ResistClass& resist = ITCObject::Instance().getResist();
 
 			ibep_cl.getCurrentData(U, I, P);
-			ibep_cl.getResist(Rplus, Rmin);
+			Rplus = resist.getRplus();
+			Rmin = resist.getRmin();
 
 			LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1 А, \
 													  \n\tнапряжение питания %2 В,\
@@ -2418,6 +2420,9 @@ QScriptValue Evaluator::disconnectFromIbep(QScriptContext* /*ctx*/, QScriptEngin
 		.arg(name), 
 		res);
 
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
+
 	return res;
 }
 
@@ -2479,6 +2484,9 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 		.arg(val), 
 		res);
 
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
+
 	return res;
 }
 
@@ -2502,6 +2510,9 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 
 	return res;
 }
@@ -2526,6 +2537,9 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
 
 	return res;
 }
@@ -2554,6 +2568,9 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 		.arg(name)
 		.arg(val), 
 		res);
+
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 	
 	return res;
 }
@@ -2674,18 +2691,12 @@ QScriptValue Evaluator::getU(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::getRmin(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-	double Rplus = 0.0, Rmin = 0.0;
-	ibep_cl.getResist(Rplus, Rmin);
-	return Rmin;
+	return ITCObject::Instance().getResist().getRmin();
 }
 
 QScriptValue Evaluator::getRplus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-	double Rplus = 0.0, Rmin = 0.0;
-	ibep_cl.getResist(Rplus, Rmin);
-	return Rplus;
+	return ITCObject::Instance().getResist().getRplus();
 }
 
 bool Evaluator::ibepFuncCheck(QString name)
@@ -2699,6 +2710,13 @@ bool Evaluator::ibepFuncCheck(QString name)
 		return false;
 	}
 	return true;
+}
+
+bool Evaluator::twoBSReady()
+{
+	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+	BYTE states = (ibep_cl.isConnected()) ? ibep_cl.getBSStates() : 0;
+	return (states & 0x3);
 }
 
 str_fs_map Evaluator::getIbepFsMap()
