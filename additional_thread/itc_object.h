@@ -47,8 +47,8 @@ public:
 	{	
 		try
 		{
+			LOGSMODEL::Instance().addProtocol(QString("Нет соединения с %1").arg(msg));
 			QVBoxLayout* main_layout = new QVBoxLayout(this);
-
 			setFont(instruments::mainFont());
 			setWindowTitle(QString("Нет соединения с %1").arg(msg));
 
@@ -498,15 +498,23 @@ public:
 	{
 		return ibep;
 	}
-    QStringList getProcessList();
+	const ResistClass& getResist()
+	{
+		return resist;
+	}
+	QStringList getProcessList();
 
 	void sendIUKP(QString cmd_name, int msg_id, int bvsMode, int uvParam);
-
+	int get_IUKP_msg();
+	void set_IUKP_msg(int _msg);
+	bool resistCtrlFlag() const;
 private:
+	int iukp_msg;
         MyLoadImage load_img;
         QTimer ibep_timer;
         QTimer image_start_timer;
         IBEPClass ibep;
+	ResistClass resist;
 	QStringList urgent_exec_queue;
 	QMap<int, QString> srvs_dir_map;
 	QVariant mon_exec_res;
@@ -559,10 +567,13 @@ private:
 	QVariantList reconfig_modules;
 	bool bkupi_on;
 	bool client_started;
+	// Флаг разрешения выполнения процесса
+	bool canExec;
 public slots:
-        void showWaitingImage(QString text, int time_for_start = 1);
-        void hideWaitingImage();
-        void startIbepTimer()
+	void updateFlagResistCtrl(bool flag);
+	void showWaitingImage(QString text, int time_for_start = 1);
+	void hideWaitingImage();
+	void startIbepTimer()
 	{
 		if(!ibep_timer.isActive())
 			ibep_timer.start(500);
@@ -572,9 +583,9 @@ public slots:
 		if(ibep_timer.isActive())
 			ibep_timer.stop();
 	}
-        void updateResist(double Rplus, double Rmin);
-        void sendIbepData();
-	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res)
+	void updateResist(double Rplus, double Rmin, double et_p, double et_m);
+	void sendIbepData();
+	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res/*, QVariantList& cb_states*/)
 	{
 		emit showDialog(context, buttonList, defaultValue, timeout, &res);
 	}
@@ -654,19 +665,27 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
-        QStringList getPanelNames()
-        {
-                QStringList ret_list;
-                emit getPanelNames(&ret_list);
-                return ret_list;
-        }
-signals:
-    void updateDialogCommands();
-    void updateDefaultFramePath(QString path);
-    void needProcessList(QStringList* p_list);
-
+	QStringList getPanelNames()
+	{
+		QStringList ret_list;
+		emit getPanelNames(&ret_list);
+		return ret_list;
+	}
+	/**
+	*	\brief Установка флага разрешения выполнения
+	*	\param flag - флаг разрешения или запрет выполнения
+	*/
+	void setCanExec(bool flag);
+	/**
+	*	\brief Возврат флага разрешения выполнения
+	*/
+	bool getCanExec();
+signals:	
+	void resistMeasureErr();
+	void updateDialogCommands();
+	void updateDefaultFramePath(QString path);
+	void needProcessList(QStringList* p_list);
 	void sendIUKP_SIGNAL(QString cmd_name, int msg_id, int bvs_mode, int uv_param);
-
 	void testDevicesFinished();
 	void addFrameLog(QString msg);
 	void saveEtalons();

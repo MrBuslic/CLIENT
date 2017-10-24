@@ -72,6 +72,10 @@ public:
 		working = false;
 		return wait(5000);
 	}
+	float getUKorr()
+	{
+		return float(korr) / 100.0;
+	}
 	virtual void getCurrentData(float& U, float& I, float& P) = 0;
 	QMutex mtx;
 protected:
@@ -85,10 +89,6 @@ protected:
 		Umin = op->get(ClientOptions::IBEP_U_MIN).toFloat();
 		Umax = op->get(ClientOptions::IBEP_U_MAX).toFloat();
 		Idelta = op->get(ClientOptions::IBEP_I_DELTA).toFloat();
-	}
-	float getUKorr()
-	{
-		return float(korr)/100.0;
 	}
 	float getIDelta()
 	{

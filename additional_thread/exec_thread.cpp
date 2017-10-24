@@ -1737,13 +1737,14 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
 	fs_map.insert("ВЫДАТЬ_КОМ_ИУКП",		Evaluator::sendIUKP);
-
+	fs_map.insert("ТРАНСЛЯЦИЯ_МКО",         Evaluator::setMkoProxyState);
 
 	prop_ibep_map.insert("ИБЭП_P",		Evaluator::getP);
 	prop_ibep_map.insert("ИБЭП_I",		Evaluator::getI);
 	prop_ibep_map.insert("ИБЭП_U",		Evaluator::getU);
 	prop_ibep_map.insert("ИБЭП_Rmin",	Evaluator::getRmin);
 	prop_ibep_map.insert("ИБЭП_Rplus",	Evaluator::getRplus);
+	prop_ibep_map.insert("СООБЩ_ИУКП",  Evaluator::getIUKP);
 }
 
 void Evaluator::readIndicators()
@@ -2338,9 +2339,11 @@ QScriptValue Evaluator::ibepInf(QScriptContext* ctx, QScriptEngine* eng)
 		if(ibepFuncCheck(name))
 		{
 			IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+			const ResistClass& resist = ITCObject::Instance().getResist();
 
 			ibep_cl.getCurrentData(U, I, P);
-			ibep_cl.getResist(Rplus, Rmin);
+			Rplus = resist.getRplus();
+			Rmin = resist.getRmin();
 
 			LOGSMODEL::Instance().addProtocol(QString("Информация ИБЭП: \n\tсила тока %1 А, \
 													  \n\tнапряжение питания %2 В,\
@@ -2417,6 +2420,9 @@ QScriptValue Evaluator::disconnectFromIbep(QScriptContext* /*ctx*/, QScriptEngin
 		.arg(name), 
 		res);
 
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
+
 	return res;
 }
 
@@ -2478,6 +2484,9 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 		.arg(val), 
 		res);
 
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
+
 	return res;
 }
 
@@ -2501,6 +2510,9 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 
 	return res;
 }
@@ -2525,6 +2537,9 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 		.arg(name)
 		.arg(val), 
 		res);
+	
+	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagResistCtrl(true);
 
 	return res;
 }
@@ -2553,6 +2568,9 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 		.arg(name)
 		.arg(val), 
 		res);
+
+	if (!res)
+		ITCObject::Instance().updateFlagResistCtrl(false);
 	
 	return res;
 }
@@ -2587,6 +2605,32 @@ QScriptValue Evaluator::setNPKPower(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	return res;
 }
 
+QScriptValue Evaluator::setMkoProxyState(QScriptContext* ctx, QScriptEngine* /*eng*/)
+{
+	short n = ctx->argumentCount();
+
+	/* Ожидается что будет введено:
+	* 1)массив имен перевенных, значения которых подлежат загрузки из файла
+	*/
+	if (n != 1)
+	{
+		errorToProtocol(n, 1, "ТРАНСЛЯЦИЯ_МКО");
+		return 1;
+	}
+
+	bool flag = ctx->argument(0).toVariant().toBool();
+
+	ClientKika::setMkoProxyState(flag);
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
+		.arg(ITCObject::Instance().getServerTime())
+		.arg("ТРАНСЛЯЦИЯ_МКО")
+		.arg(QString("%1").arg(flag)),
+		0);
+
+	return 0;
+}
+
 QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 {
 	short n = ctx->argumentCount();
@@ -2594,19 +2638,31 @@ QScriptValue Evaluator::sendIUKP(QScriptContext* ctx, QScriptEngine* /*eng*/)
 	/* Ожидается что будет введено:
 	* 1)массив имен перевенных, значения которых подлежат загрузки из файла
 	*/
-	if (n != 2)
+	if (n != 4)
 	{
-		errorToProtocol(n, 2, "ВЫДАТЬ_КОМ_ИУКП");
+		errorToProtocol(n, 4, "ВЫДАТЬ_КОМ_ИУКП");
 		return 1;
 	}
 
-	QString cmd_name = ctx->argument(1).toVariant().toString();
-	int msg_id = ctx->argument(2).toVariant().toInt();
-	int bvs_mode = ctx->argument(3).toVariant().toInt();
-	int uv_param = ctx->argument(4).toVariant().toInt();
+	QString cmd_name = ctx->argument(0).toVariant().toString();
+	int msg_id = ctx->argument(1).toVariant().toInt();
+	int bvs_mode = ctx->argument(2).toVariant().toInt();
+	int uv_param = ctx->argument(3).toVariant().toInt();
 
 	ITCObject::Instance().sendIUKP(cmd_name, msg_id, bvs_mode, uv_param);
+
+	instruments::makeProtocolMessage(QString("%1 %2(%3)")
+		.arg(ITCObject::Instance().getServerTime())
+		.arg("ВЫДАТЬ_КОМ_ИУКП")
+		.arg(QString("%1, %2, %3, %4").arg(cmd_name).arg(msg_id).arg(bvs_mode).arg(uv_param)),
+		0);
+
 	return 0;
+}
+
+QScriptValue Evaluator::getIUKP(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
+{
+	return ITCObject::Instance().get_IUKP_msg();
 }
 
 QScriptValue Evaluator::getI(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
@@ -2635,18 +2691,12 @@ QScriptValue Evaluator::getU(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 
 QScriptValue Evaluator::getRmin(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-	double Rplus = 0.0, Rmin = 0.0;
-	ibep_cl.getResist(Rplus, Rmin);
-	return Rmin;
+	return ITCObject::Instance().getResist().getRmin();
 }
 
 QScriptValue Evaluator::getRplus(QScriptContext* /*ctx*/, QScriptEngine* /*eng*/)
 {
-	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
-	double Rplus = 0.0, Rmin = 0.0;
-	ibep_cl.getResist(Rplus, Rmin);
-	return Rplus;
+	return ITCObject::Instance().getResist().getRplus();
 }
 
 bool Evaluator::ibepFuncCheck(QString name)
@@ -2660,6 +2710,13 @@ bool Evaluator::ibepFuncCheck(QString name)
 		return false;
 	}
 	return true;
+}
+
+bool Evaluator::twoBSReady()
+{
+	IBEPClass& ibep_cl = ITCObject::Instance().getIbep();
+	BYTE states = (ibep_cl.isConnected()) ? ibep_cl.getBSStates() : 0;
+	return (states & 0x3);
 }
 
 str_fs_map Evaluator::getIbepFsMap()

@@ -228,35 +228,36 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			signals_srv(signal_obj);
 			connectSrvToAnother(srv_num);
 			ITCObject::Instance().addServersDirectives(srv_num, srv_data_map[srv_num]->generateDocs());
-			switch(srv_num)
+			switch (srv_num)
 			{
-				case SRV1:
-				{
-					connect(signal_obj, SIGNAL(AbImitatorsListUpdate(QVariantList)), &ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)));
-					connect(signal_obj, SIGNAL(changeIbepStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
-                                        break;
-				}
-				case SRV2:
-				{
-                                        connect(signal_obj, SIGNAL(resistChanged(double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double)));
-					connect(signal_obj, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
-                                        break;
-				}
-				case SRV3:
-                                {
-                                        connect(signal_obj, SIGNAL(toFrameLog(QString)), &ITCObject::Instance(), SIGNAL(addFrameLog(QString)));
-                                        connect(&ITCObject::Instance(), SIGNAL(updateDefaultFramePath(QString)), cur_srv->getSLOTObj().get(), SLOT(setDefaultPath(QString)));
-                                        break;
-                                }
-				case SRV5:
+			case SRV1:
+			{
+				connect(signal_obj, SIGNAL(AbImitatorsListUpdate(QVariantList)), &ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)));
+				connect(signal_obj, SIGNAL(changeIbepStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
+				break;
+			}
+			case SRV2:
+			{
+				connect(signal_obj, SIGNAL(resistChanged(double, double, double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double, double, double)));
+				connect(signal_obj, SIGNAL(resistMeasureErr()), &ITCObject::Instance(), SIGNAL(resistMeasureErr()));
+				connect(signal_obj, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
+				break;
+			}
+			case SRV3:
+			{
+				connect(signal_obj, SIGNAL(toFrameLog(QString)), &ITCObject::Instance(), SIGNAL(addFrameLog(QString)));
+				connect(&ITCObject::Instance(), SIGNAL(updateDefaultFramePath(QString)), cur_srv->getSLOTObj().get(), SLOT(setDefaultPath(QString)), Qt::DirectConnection);
+				break;
+			}
+			case SRV5:
 				break;
 			};
-                        if (srv_num != SRV6)
-                            if(monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->getSLOTObj()->dynamic_call("connect_to_monitor()", QVariantList()).toBool())
-                            {
-                                    ask_code = 0;
-                                    return false;
-                            }
+			if (srv_num != SRV6)
+			if (monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->getSLOTObj()->dynamic_call("connect_to_monitor()", QVariantList()).toBool())
+			{
+				ask_code = 0;
+				return false;
+			}
 
 		}
 		bool tmp = false;
@@ -280,17 +281,17 @@ void ServerController::connectSrvToAnother(Servers srv_num)
 			if ((getSrvByNumSignal(SRV1)!=NULL) && getSrvByNumSignal(SRV1)->is_connected())
 			{
 				connect(getSrvByNumSignal(srv_num), SIGNAL(dataFromFrame(QVariantList)), getSrvByNum(SRV1),
-							 SLOT(dataFromFrameSlot(QVariantList)));
-				connect(getSrvByNumSignal(SRV1), SIGNAL(kpiSend()), getSrvByNum(srv_num), SLOT(kpiSended()));
+					SLOT(dataFromFrameSlot(QVariantList)), Qt::DirectConnection);
+				connect(getSrvByNumSignal(SRV1), SIGNAL(kpiSend()), getSrvByNum(srv_num), SLOT(kpiSended()), Qt::DirectConnection);
 				connect(getSrvByNumSignal(SRV1), SIGNAL(stopSendFrameInf()), getSrvByNum(srv_num), SLOT(stopSendFrameInf()),
 								Qt::DirectConnection);
 
 				connect(getSrvByNumSignal(SRV1), SIGNAL(imitInfUpdated(QVariantList, int)),
-					getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)));
+					getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)), Qt::DirectConnection);
 
 				if ((getSrvByNumSignal(SRV2) != NULL) && getSrvByNumSignal(SRV2)->is_connected())
 					connect(getSrvByNumSignal(SRV2), SIGNAL(imitInfUpdated(QVariantList, int)),
-						getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)));
+					getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)), Qt::DirectConnection);
 			}
 		}
 		break;

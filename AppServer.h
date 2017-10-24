@@ -22,6 +22,10 @@ public:
 	~ClientKika();
 	void formSubscribersList(QVariantList ab_list, QVariantList& a_list, QVariantList& m_list, QVariantList& s_list);
 	void scripts_emit();
+	static void setMkoProxyState(bool state)
+	{
+		ClientKika::mko_signal = state;
+	}
 public slots:
 	//ТЕСТ
 	int test(int a)

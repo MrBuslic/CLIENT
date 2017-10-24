@@ -4,6 +4,8 @@
 
 #include <QtCore>
 #include <QtWidgets>
+#include "err_msg.h"
+
 
 class MyTimeEditMsg : public QDialog
 {
@@ -156,11 +158,14 @@ public:
 	*/
 	void expandAll();
 private:
+	int measure_err_count;
+	ErrMsg resist_err_dial, measure_err_dial;
 	const int min_h;
 	const int max_h;
 	QRegExp rx;
 	QGroupBox* tm_gb;
 	QLabel* ibep_state_lab;
+	QLabel* resist_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
 	///Кнопка начала тестирования
@@ -172,11 +177,15 @@ private:
 	const QString err_color;
 	const QString normal_color;
 public slots:
+	void showMeasureResistErr();
 	void changeTMShow(bool is_show);
 	void updateTM(QVariantList tm_list);
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
+	void updateResist(QString str);
 	void updateKP100State(double u);
+	void errorRp(double Rp, double et);
+	void errorRm(double Rm, double et);
 };
 
 class BVPanel : public QGroupBox

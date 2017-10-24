@@ -97,6 +97,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(IBEP_U_MIN, "минимально допустимая граница напряжения");
 	names_map.insert(IBEP_U_MAX, "максимально допустимая граница напряжения");
 	names_map.insert(IBEP_I_DELTA, "погрешность тока");
+	names_map.insert(CTRL_I_UTECHKI, "флаг контроля тока утечки");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -171,17 +172,22 @@ void ClientOptions::updateConfig()
 		make(MONITOR_SLOT_PORT, 20007);
 		make(MONITOR_SIGNAL_PORT, 20008);
 		make(MBK04_SERVER_IP, "127.0.0.1");
-		make(MBK04_SERVER_SLOT_PORT, 0x20013);
-		make(MBK04_SERVER_SIGNAL_PORT, 0x20014);
+		make(MBK04_SERVER_SLOT_PORT, 20013);
+		make(MBK04_SERVER_SIGNAL_PORT, 20014);
+
+		//make(MBK07_SERVER_IP, "127.0.0.1");
+		//make(MBK07_SERVER_SLOT_PORT, 20009);
+		//make(MBK07_SERVER_SIGNAL_PORT, 20010);
+
 		make(BKOI1_SERVER_IP, "127.0.0.1");
-		make(BKOI1_SERVER_SLOT_PORT, 0x20015);
-		make(BKOI1_SERVER_SIGNAL_PORT, 0x20016);
+		make(BKOI1_SERVER_SLOT_PORT, 20015);
+		make(BKOI1_SERVER_SIGNAL_PORT, 20016);
 		make(BKOI2_SERVER_IP, "127.0.0.1");
-		make(BKOI2_SERVER_SLOT_PORT, 0x20017);
-		make(BKOI2_SERVER_SIGNAL_PORT, 0x20018);
+		make(BKOI2_SERVER_SLOT_PORT, 20017);
+		make(BKOI2_SERVER_SIGNAL_PORT, 20018);
 		make(BKOI3_SERVER_IP, "127.0.0.1");
-		make(BKOI3_SERVER_SLOT_PORT, 0x20019);
-		make(BKOI3_SERVER_SIGNAL_PORT, 0x20020);
+		make(BKOI3_SERVER_SLOT_PORT, 20019);
+		make(BKOI3_SERVER_SIGNAL_PORT, 20020);
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 		make(MAIN_SERVERS, "1,2");
 		make(ADDITIONAL_SERVERS, "MON,MBK07");
@@ -234,6 +240,7 @@ void ClientOptions::updateConfig()
 		make(IBEP_U_MIN, 21.15);
 		make(IBEP_U_MAX, 32);
 		make(IBEP_I_DELTA, 0.02);
+		make(CTRL_I_UTECHKI, false);
 
 		QString proc_path = instruments::fullPath(app_path + "/processes");
 		make(CUR_IOK_PATH, proc_path);

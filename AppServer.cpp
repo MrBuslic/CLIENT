@@ -145,18 +145,18 @@ bool ClientKika::turnOnImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Запуск ИМЦА\" по запросу СПО КИ142");
 	ITCObject::Instance().set_bkupi_on(true);
-	return 0;
+	//return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("ВКЛЮЧИТЬ_ИБП();"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("ПОДАТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
-		return 1;
-	if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"aaa\")"), params) != 0)
-		return 1;
-	if (params.at(0).toList().at(8).toDouble() < 2.0)
-		return 1;
-	if(ITCObject::Instance().execCommand(QString("МКПА_ОУ();"), params).toInt() != 0)
-		return 1;
+	//if(ITCObject::Instance().execCommand(QString("ПОДАТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
+	//	return 1;
+	//if (ITCObject::Instance().execCommand(QString("ЧТЕНИЕ_СОСТОЯНИЯ_ПИТАНИЯ(\"aaa\")"), params) != 0)
+	//	return 1;
+	//if (params.at(0).toList().at(8).toDouble() < 2.0)
+	//	return 1;
+	//if(ITCObject::Instance().execCommand(QString("МКПА_ОУ();"), params).toInt() != 0)
+	//	return 1;
 	return 0;		
 }
 
@@ -164,14 +164,14 @@ bool ClientKika::turnOffImca()
 { 
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Выключить ИМЦА\" по запросу СПО КИ142");
 	ITCObject::Instance().set_bkupi_on(false);
-	return 0;
+	//return 0;
 	QVariantList params;
 	if(ITCObject::Instance().execCommand(QString("СНЯТЬ_БС_БКУПИ([\"ВСЕ\"]);"), params).toInt() != 0)
 		return 1;
 	if(ITCObject::Instance().execCommand(QString("ОТКЛ_ИБП();"), params).toInt() != 0)
 		return 1;
-	if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
-		return 1;
+	//if(ITCObject::Instance().execCommand(QString("МКПА_КШ();"), params).toInt() != 0)
+	//	return 1;
 	bv_counter_on = false;
 	return 0;	
 }
@@ -517,10 +517,11 @@ int ClientKika::setAttenuationLimit(int direction, double top, double bottom)
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать диапазон аттенюации\" по запросу СПО КИ142");
 	
-		if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom), params).toInt() == 0)
-			return 0;
+		//if(ITCObject::Instance().execCommand(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom), params).toInt() == 0)
+		//	return 0;
 	
-	
+	ITCObject::Instance().urgentEval(QString("УСТ_ПРЕД_МОЩ (\"%1\", \"%2\", \"%3\");").arg(dir).arg(top).arg(bottom));
+	return 0;
 	return 1;
 }
 
@@ -538,9 +539,10 @@ int ClientKika::setAttenuationSuppression(int direction, int supression)
 	
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать ослабление аттенюатора\" по запросу СПО КИ142");
 	
-	if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
-		return 0;
-	
+	//if(ITCObject::Instance().execCommand(QString("УСТ_АТТЕН_ОСЛ  (\"%1\", \"%2\");").arg(dir).arg(supression), params).toInt() == 0)
+	//	return 0;
+	ITCObject::Instance().urgentEval(QString("УСТ_АТТЕН_ОСЛ(\"%1\", \"%2\");").arg(dir).arg(supression));
+	return 0;
 	return 1;
 }
 
@@ -559,9 +561,11 @@ int ClientKika::switchAntenna(int direction, QString port)
 	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Задать коммутацию\" по запросу СПО КИ142");
 	
 
-		if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД  (\"%1\", \"%2\");").arg(dir).arg(port), params).toInt() == 0)
-			return 0;
-
+		//if(ITCObject::Instance().execCommand(QString("ПОДКЛ_АТТЕН_ВХОД(\"%1\", \"%2\");").arg(dir).arg(port), params).toInt() == 0)
+		//	return 0;
+		
+	ITCObject::Instance().urgentEval(QString("ПОДКЛ_АТТЕН_ВХОД(\"%1\", \"%2\");").arg(dir).arg(port));
+	return 0;
 	return 2;
 }
 
@@ -592,6 +596,7 @@ int ClientKika::getScript(QString filename)
 
 int ClientKika::rcvMsg(int msgID)
 {
-	LOGSMODEL::Instance().addProtocol("Выполняется функция \"Получено сообщение от ИУКП\" по запросу СПО КИ142");
+	LOGSMODEL::Instance().addProtocol(QString("Получено сообщение от ИУКП: %1.").arg(msgID));
+	ITCObject::Instance().set_IUKP_msg(msgID);
 	return 0;
 }
