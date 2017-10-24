@@ -94,8 +94,8 @@ void ServerController::addSrv(int srv_num)
 			}
 		case SRV5 :
 			{
-				slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_kpa_mch_SLOT_Thread());
-				signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_kpa_mch_SIGNAL_Thread());
+				slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_kpa_mch2_SLOT_Thread());
+				signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_kpa_mch2_SIGNAL_Thread());
 				break;
 			}
     case SRV6 :

@@ -11,7 +11,7 @@
 #include "../../ServerSide/Server/Srv1/comapp1_rpc.h"
 #include "../../ServerSide/Server/Srv2/comapp2_rpc.h"
 #include "../../ServerSide/Server/FrameSrv/comappFrame_rpc.h"
-#include "../../ServerSide/KPA_MCH/kpa_mch_rpc.h"
+#include "../../ServerSide/Server/KPA_MCH2/kpa_mch2_rpc.h"
 #include "../../ServerSide/Server/mbk04/mbk04_rpc.h"
 #include "../../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.h"
 #include "../../ServerSide/Server/KsoiBkoi2/bkoi2_rpc.h"

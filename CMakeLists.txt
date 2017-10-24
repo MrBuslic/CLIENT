@@ -58,8 +58,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv1/comapp1_rpc.h
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv2/comapp2_rpc.cpp
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/FrameSrv/comappFrame_rpc.h
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/FrameSrv/comappFrame_rpc.cpp
-						${PROJECT_SOURCE_DIR}/../ServerSide/KPA_MCH/kpa_mch_rpc.h
-						${PROJECT_SOURCE_DIR}/../ServerSide/KPA_MCH/kpa_mch_rpc.cpp
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KPA_MCH2/kpa_mch2_rpc.h
+						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KPA_MCH2/kpa_mch2_rpc.cpp
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/mbk04/mbk04_rpc.h
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/mbk04/mbk04_rpc.cpp
 						${PROJECT_SOURCE_DIR}/../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.h
