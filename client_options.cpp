@@ -20,9 +20,9 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(FRAME_SERVER_SLOT_PORT, "порт для слотов кадрового сервера");
 	names_map.insert(FRAME_SERVER_SIGNAL_PORT, "порт для сигналов кадрового сервера");
 
-	names_map.insert(KPA_MCH_SERVER_IP, "ip адрес сервера КПА-МЧ");
-	names_map.insert(KPA_MCH_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ");
-	names_map.insert(KPA_MCH_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ");
+	names_map.insert(KPA_MCH2_SERVER_IP, "ip адрес сервера КПА-МЧ2");
+	names_map.insert(KPA_MCH2_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ2");
+	names_map.insert(KPA_MCH2_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ2");
 
 	names_map.insert(MBK04_SERVER_IP, "ip адрес сервера РМ МБК04");
 	names_map.insert(MBK04_SERVER_SLOT_PORT, "порт для слотов сервера РМ МБК04");
@@ -165,9 +165,9 @@ void ClientOptions::updateConfig()
 		make(FRAME_SERVER_IP, "192.168.1.13");
 		make(FRAME_SERVER_SLOT_PORT, 20005);
 		make(FRAME_SERVER_SIGNAL_PORT, 20006);
-		make(KPA_MCH_SERVER_IP, "192.168.1.13");
-		make(KPA_MCH_SERVER_SLOT_PORT, 20011);
-		make(KPA_MCH_SERVER_SIGNAL_PORT, 20012);
+		make(KPA_MCH2_SERVER_IP, "192.168.1.13");
+		make(KPA_MCH2_SERVER_SLOT_PORT, 20011);
+		make(KPA_MCH2_SERVER_SIGNAL_PORT, 20012);
 		make(MONITOR_IP, "192.168.1.11");
 		make(MONITOR_SLOT_PORT, 20007);
 		make(MONITOR_SIGNAL_PORT, 20008);
@@ -188,6 +188,13 @@ void ClientOptions::updateConfig()
 		make(BKOI3_SERVER_IP, "127.0.0.1");
 		make(BKOI3_SERVER_SLOT_PORT, 20019);
 		make(BKOI3_SERVER_SIGNAL_PORT, 20020);
+		make(KPA_MCH2_SERVER_IP, "127.0.0.1");
+		make(KPA_MCH2_SERVER_SLOT_PORT, 20021);
+		make(KPA_MCH2_SERVER_SIGNAL_PORT, 20022);
+		make(KPA_MCH2_SERVER_IP, "127.0.0.1");
+		make(KPA_MCH2_SERVER_SLOT_PORT, 20023);
+		make(KPA_MCH2_SERVER_SIGNAL_PORT, 20024);
+
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 		make(MAIN_SERVERS, "1,2");
 		make(ADDITIONAL_SERVERS, "MON,MBK07");

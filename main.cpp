@@ -324,31 +324,37 @@ int main(int argc, char **argv)
 			srv_op_ip_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_IP);
 
 			QMap<ServerController::Servers, int> srv_op_slot_map;
 			srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SLOT_PORT);
 
 			QMap<ServerController::Servers, int> srv_op_signal_map;
 			srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SIGNAL_PORT);
 
 
 			for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)

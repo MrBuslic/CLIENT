@@ -11,7 +11,9 @@
 #include "../../ServerSide/Server/Srv1/comapp1_rpc.h"
 #include "../../ServerSide/Server/Srv2/comapp2_rpc.h"
 #include "../../ServerSide/Server/FrameSrv/comappFrame_rpc.h"
+#include "../../ServerSide/Server/KPA_MCH1/kpa_mch1_rpc.h"
 #include "../../ServerSide/Server/KPA_MCH2/kpa_mch2_rpc.h"
+#include "../../ServerSide/Server/TEST1003srv/test1003srv_rpc.h"
 #include "../../ServerSide/Server/mbk04/mbk04_rpc.h"
 #include "../../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.h"
 #include "../../ServerSide/Server/KsoiBkoi2/bkoi2_rpc.h"
@@ -37,11 +39,11 @@ public:
 	 */
 	RPC_SLOT_Object* getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
-	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - Кадровый сервер, SRV5 - КПА-МЧ
-        ///SRV6 - сервер РМ МБК04, SRV7 - КСО БКОИ1, SRV8 - КСО БКОИ2, SRV9 - КСО БКОИ3
-        enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5, SRV6, SRV7, SRV8, SRV9};
+	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - Кадровый сервер, SRV5 - КПА-МЧ2
+        ///SRV6 - сервер РМ МБК04, SRV7 - КСО БКОИ1, SRV8 - КСО БКОИ2, SRV9 - КСО БКОИ3, SRV10 - КПАМЧ1, SRV11 - 1003
+        enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5, SRV6, SRV7, SRV8, SRV9, SRV10, SRV11};
 	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
-	enum AdditionalServers {MON = 10, MBK07};
+	enum AdditionalServers {MON = 12, MBK07};
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
