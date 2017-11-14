@@ -1,6 +1,6 @@
 #ifndef CLIENT_KIKA_RPC_H
 #define CLIENT_KIKA_RPC_H
-#include <socket_rpc.h>
+#include "socket_rpc.h"
 
 
 class RPC_client_kika_SLOT_Object : public RPC_SLOT_Object

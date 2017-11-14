@@ -111,6 +111,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);
 	}
 
+	void Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)
+	{
+	QMutexLocker locker(&signal_mutex);
+	emit send_signal(_arr);
+	}
+
 	void Socket_RPC_SLOT_Object::set_socket(QTcpSocket* _rpc_socket)
 	{
 		rpc_socket = _rpc_socket;
@@ -193,7 +199,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		while (1)
 		{
 			tmp_bytes = rpc_socket->bytesAvailable();
-			if (tmp_bytes == tmp_size)
+			if (tmp_bytes >= tmp_size)
 			break;
 			rpc_socket->waitForReadyRead(500);
 		}
@@ -265,7 +271,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			while (1)
 			{
 				tmp_bytes = rpc_socket->bytesAvailable();
-				if (tmp_bytes == tmp_size)
+				if (tmp_bytes >= tmp_size)
 					break;
 				rpc_socket->waitForReadyRead(100);
 			}
@@ -289,11 +295,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			}
 			else
 			{
+				auto& descriptor = *data_map[signal_name].get();
 				SRPCSignalClass::Instance().toLog(QString("%1 signal %2 received data").arg(objectName()).arg(signal_name));
 				if (signal_name.toLocal8Bit().size() != tmp_size)
 					tmp_stream >> signal_data;
-				data_map[signal_name]->signal_data = signal_data;
-				data_map[signal_name]->cond.wakeAll();
+				descriptor.signal_data = signal_data;
+//				data_map[signal_name]->cond.wakeAll();
+				descriptor.mutex.unlock();
 			}
 		}
 	}
@@ -304,65 +312,72 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 
 	void Socket_RPC_SIGNAL_Object::onBoardTimeStep(int stepId, QDateTime time)
 	{
-		if (!data_map["onBoardTimeStep(int, QDateTime)"]->signal_needed)
+		auto& descriptor = *data_map["onBoardTimeStep(int, QDateTime)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("onBoardTimeStep(int, QDateTime)");
 		tmp_stream << stepId;
 		tmp_stream << time;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeStep").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeStep").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["onBoardTimeStep(int, QDateTime)"]->mutex.lock();
-		data_map["onBoardTimeStep(int, QDateTime)"]->cond.wait(&data_map["onBoardTimeStep(int, QDateTime)"]->mutex);
-		data_map["onBoardTimeStep(int, QDateTime)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeStep sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeStep finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::onBoardTimeState(bool state)
 	{
-		if (!data_map["onBoardTimeState(bool)"]->signal_needed)
+		auto& descriptor = *data_map["onBoardTimeState(bool)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("onBoardTimeState(bool)");
 		tmp_stream << state;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeState").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeState").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["onBoardTimeState(bool)"]->mutex.lock();
-		data_map["onBoardTimeState(bool)"]->cond.wait(&data_map["onBoardTimeState(bool)"]->mutex);
-		data_map["onBoardTimeState(bool)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeState sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeState finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::mkoExchange(QVariantList data)
 	{
-		if (!data_map["mkoExchange(QVariantList)"]->signal_needed)
+		auto& descriptor = *data_map["mkoExchange(QVariantList)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("mkoExchange(QVariantList)");
 		tmp_stream << data;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal mkoExchange").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal mkoExchange").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["mkoExchange(QVariantList)"]->mutex.lock();
-		data_map["mkoExchange(QVariantList)"]->cond.wait(&data_map["mkoExchange(QVariantList)"]->mutex);
-		data_map["mkoExchange(QVariantList)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal mkoExchange sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal mkoExchange finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::simulatedSubscribersState(QVariantList a, QVariantList m, QVariantList s)
 	{
-		if (!data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"]->signal_needed)
+		auto& descriptor = *data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
@@ -370,60 +385,66 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << a;
 		tmp_stream << m;
 		tmp_stream << s;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal simulatedSubscribersState").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal simulatedSubscribersState").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"]->mutex.lock();
-		data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"]->cond.wait(&data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"]->mutex);
-		data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal simulatedSubscribersState sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal simulatedSubscribersState finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::currentScript(QString name)
 	{
-		if (!data_map["currentScript(QString)"]->signal_needed)
+		auto& descriptor = *data_map["currentScript(QString)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("currentScript(QString)");
 		tmp_stream << name;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal currentScript").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal currentScript").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["currentScript(QString)"]->mutex.lock();
-		data_map["currentScript(QString)"]->cond.wait(&data_map["currentScript(QString)"]->mutex);
-		data_map["currentScript(QString)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal currentScript sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal currentScript finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::showInputDialog(QString context, QString& res)
 	{
-		if (!data_map["showInputDialog(QString, QString&)"]->signal_needed)
+		auto& descriptor = *data_map["showInputDialog(QString, QString&)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("showInputDialog(QString, QString&)");
 		tmp_stream << context;
 		tmp_stream << res;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showInputDialog").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showInputDialog").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["showInputDialog(QString, QString&)"]->mutex.lock();
-		data_map["showInputDialog(QString, QString&)"]->cond.wait(&data_map["showInputDialog(QString, QString&)"]->mutex);
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showInputDialog sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		res = data_map["showInputDialog(QString, QString&)"]->signal_data.at(1).toString();
-		data_map["showInputDialog(QString, QString&)"]->mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showInputDialog finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res)
 	{
-		if (!data_map["showDialog(QString, QVariantList, int, int, int&)"]->signal_needed)
+		auto& descriptor = *data_map["showDialog(QString, QVariantList, int, int, int&)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
@@ -433,60 +454,66 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << defaultValue;
 		tmp_stream << timeout;
 		tmp_stream << res;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showDialog").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["showDialog(QString, QVariantList, int, int, int&)"]->mutex.lock();
-		data_map["showDialog(QString, QVariantList, int, int, int&)"]->cond.wait(&data_map["showDialog(QString, QVariantList, int, int, int&)"]->mutex);
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		res = data_map["showDialog(QString, QVariantList, int, int, int&)"]->signal_data.at(4).toInt();
-		data_map["showDialog(QString, QVariantList, int, int, int&)"]->mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::code732(int code)
 	{
-		if (!data_map["code732(int)"]->signal_needed)
+		auto& descriptor = *data_map["code732(int)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("code732(int)");
 		tmp_stream << code;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal code732").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal code732").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["code732(int)"]->mutex.lock();
-		data_map["code732(int)"]->cond.wait(&data_map["code732(int)"]->mutex);
-		data_map["code732(int)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal code732 sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal code732 finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::scripts(QVariantList names, QVariantList states)
 	{
-		if (!data_map["scripts(QVariantList, QVariantList)"]->signal_needed)
+		auto& descriptor = *data_map["scripts(QVariantList, QVariantList)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("scripts(QVariantList, QVariantList)");
 		tmp_stream << names;
 		tmp_stream << states;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal scripts").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["scripts(QVariantList, QVariantList)"]->mutex.lock();
-		data_map["scripts(QVariantList, QVariantList)"]->cond.wait(&data_map["scripts(QVariantList, QVariantList)"]->mutex);
-		data_map["scripts(QVariantList, QVariantList)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts finished").arg(objectName()));
 	}
 	void Socket_RPC_SIGNAL_Object::sendCtrl(QString ctrl, int msgID, int bvsMode, int uvParam)
 	{
-		if (!data_map["sendCtrl(QString, int, int, int)"]->signal_needed)
+		auto& descriptor = *data_map["sendCtrl(QString, int, int, int)"].get();
+		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
@@ -495,15 +522,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		tmp_stream << msgID;
 		tmp_stream << bvsMode;
 		tmp_stream << uvParam;
-		SRPCSignalClass::Instance().toLog(QString("%1 send_signal sendCtrl").arg(objectName()));
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal sendCtrl").arg(objectName()).arg(QThread::currentThread()->objectName()));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
 		tmp_arr2 += tmp_arr;
-		emit send_signal(&tmp_arr2);
-		data_map["sendCtrl(QString, int, int, int)"]->mutex.lock();
-		data_map["sendCtrl(QString, int, int, int)"]->cond.wait(&data_map["sendCtrl(QString, int, int, int)"]->mutex);
-		data_map["sendCtrl(QString, int, int, int)"]->mutex.unlock();
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal sendCtrl sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal sendCtrl finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////

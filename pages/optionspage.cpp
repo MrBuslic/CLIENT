@@ -1058,7 +1058,7 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	//tab_w->addTab(new DataBaseOptions(options, this),"БД");
 	tab_w->addTab(new NetOptions(options, this), "Сетевые");
 	tab_w->addTab(new LogAndNoticeOptions(options, this), "Журнал и уведомления");
-	tab_w->addTab(new HotkeysOptions(options, this), "Клавишы быстрого вызова");
+	tab_w->addTab(new HotkeysOptions(options, this), "Клавиши быстрого вызова");
 
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 
