@@ -601,54 +601,64 @@ public:
 		g_lay->addWidget(monitor_le, 3, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 3, 2);
 
-		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ"), 4, 0);
-		kpa_mch_srv_le = createIPLineEdit();
-		g_lay->addWidget(kpa_mch_srv_le, 4, 1);
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ №1"), 4, 0);
+		kpa_mch1_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch1_srv_le, 4, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 4, 2);
 
-		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №1"), 5, 0);
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ №2"), 5, 0);
+		kpa_mch2_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch2_srv_le, 5, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера ТЕСТ1003"), 6, 0);
+		test1003_srv_le = createIPLineEdit();
+		g_lay->addWidget(test1003_srv_le, 6, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 6, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №1"), 7, 0);
 		bkoi1_srv_le = createIPLineEdit();
-		g_lay->addWidget(bkoi1_srv_le, 5, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+		g_lay->addWidget(bkoi1_srv_le, 7, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
 
-		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №2"), 6, 0);
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №2"), 8, 0);
 		bkoi2_srv_le = createIPLineEdit();
-		g_lay->addWidget(bkoi2_srv_le, 6, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+		g_lay->addWidget(bkoi2_srv_le, 8, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
 
-		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №3"), 7, 0);
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №3"), 9, 0);
 		bkoi3_srv_le = createIPLineEdit();
-		g_lay->addWidget(bkoi3_srv_le, 7, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+		g_lay->addWidget(bkoi3_srv_le, 9, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
 
-		g_lay->addWidget(new QLabel("Тип ИБЭП"), 8, 0);
+		g_lay->addWidget(new QLabel("Тип ИБЭП"), 10, 0);
 		ibep_type_cb = new QComboBox();
 		ibep_type_cb->insertItem(IBEPClass::OLD, "Старый");
 		ibep_type_cb->insertItem(IBEPClass::NEW, "Новый");
-		g_lay->addWidget(ibep_type_cb, 8, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
+		g_lay->addWidget(ibep_type_cb, 10, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 10, 2);
 
-		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 9, 0);
+		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 11, 0);
 		ibep_ip_le = createIPLineEdit();
-		g_lay->addWidget(ibep_ip_le, 9, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 6, 2);
+		g_lay->addWidget(ibep_ip_le, 11, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 11, 2);
 
-		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 10, 0);
+		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 12, 0);
 		ibep_port_sp = new QSpinBox();
 		ibep_port_sp->setMaximum(0xFFFF);
-		g_lay->addWidget(ibep_port_sp, 10, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
+		g_lay->addWidget(ibep_port_sp, 12, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 12, 2);
 
-		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 11, 0);
+		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 13, 0);
 		ui_ip_le = createIPLineEdit();
-		g_lay->addWidget(ui_ip_le, 11, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
+		g_lay->addWidget(ui_ip_le, 13, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 13, 2);
 
-		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 12, 0);
+		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 14, 0);
 		ui_port_sp = new QSpinBox();
 		ui_port_sp->setMaximum(0xFFFF);
-		g_lay->addWidget(ui_port_sp, 12, 1);
-		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
+		g_lay->addWidget(ui_port_sp, 14, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 14, 2);
 
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -665,7 +675,9 @@ public:
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
 			op->set(ClientOptions::FRAME_SERVER_IP, third_srv_le->text());
-			op->set(ClientOptions::KPA_MCH2_SERVER_IP, kpa_mch_srv_le->text());
+			op->set(ClientOptions::KPA_MCH1_SERVER_IP, kpa_mch1_srv_le->text());
+			op->set(ClientOptions::KPA_MCH2_SERVER_IP, kpa_mch2_srv_le->text());
+			op->set(ClientOptions::TEST1003_SERVER_IP, test1003_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
 
 			op->set(ClientOptions::BKOI1_SERVER_IP, bkoi1_srv_le->text());
@@ -692,7 +704,9 @@ public:
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
 			third_srv_le->setText(op->get(ClientOptions::FRAME_SERVER_IP).toString());
-			kpa_mch_srv_le->setText(op->get(ClientOptions::KPA_MCH2_SERVER_IP).toString());
+			kpa_mch1_srv_le->setText(op->get(ClientOptions::KPA_MCH1_SERVER_IP).toString());
+			kpa_mch2_srv_le->setText(op->get(ClientOptions::KPA_MCH2_SERVER_IP).toString());
+			test1003_srv_le->setText(op->get(ClientOptions::TEST1003_SERVER_IP).toString());
 
 			bkoi1_srv_le->setText(op->get(ClientOptions::BKOI1_SERVER_IP).toString());
 			bkoi2_srv_le->setText(op->get(ClientOptions::BKOI2_SERVER_IP).toString());
@@ -715,7 +729,9 @@ private:
 	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
 	QLineEdit* third_srv_le;
-	QLineEdit* kpa_mch_srv_le;
+	QLineEdit* kpa_mch1_srv_le;
+	QLineEdit* kpa_mch2_srv_le;
+	QLineEdit* test1003_srv_le;
 	QLineEdit* bkoi1_srv_le;
 	QLineEdit* bkoi2_srv_le;
 	QLineEdit* bkoi3_srv_le;

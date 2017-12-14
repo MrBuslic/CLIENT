@@ -86,6 +86,13 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 				long long max_val = params->at(i)->rightlimit.toLongLong(0, 0);
 				editor->setMaxValue((params->at(i)->right_include) ? max_val : max_val - 1);
 			}
+
+			if (data->at(i) != QVariant())
+				editor->setText(QString::number(data->at(i).toInt()));
+
+			else if (params->at(i)->default_value != QVariant())
+				editor->setText(QString::number(params->at(i)->default_value.toInt()));
+
 			return editor;
 		}
 		if(params->at(i)->param_type == "вещественное")
@@ -113,7 +120,7 @@ QWidget* MultiDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
 							  );
 
 			if(data->at(i) != QVariant())
-				editor->setValue(data->at(i).toInt());
+				editor->setValue(data->at(i).toDouble());
 
 			else if(params->at(i)->default_value != QVariant())
 					editor->setValue(params->at(i)->default_value.toDouble());
@@ -290,7 +297,7 @@ void MultiDelegate::setParam(QList<com_param*>* _params)
 
 		params = _params;
 
-		if(!paramSingleMode)
+		//if(!paramSingleMode)
 			for(int i = 0, end = params->count(); i < end;++i)
 				data->push_back(QVariant());
 	}

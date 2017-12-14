@@ -261,6 +261,12 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				connect(&ITCObject::Instance(), SIGNAL(updateDefaultFramePath(QString)), cur_srv->getSLOTObj().get(), SLOT(setDefaultPath(QString)), Qt::DirectConnection);
 				break;
 			}
+			case SRV8:
+			case SRV10:
+			{
+				connect(signal_obj, SIGNAL(changeSPStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
+				break;
+			}
 			case SRV5:
 				break;
 			};
