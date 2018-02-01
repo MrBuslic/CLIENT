@@ -123,7 +123,7 @@ public:
 		CATCH_EXCEPTION("testOptionsDialog::QVariantListToQHash()");
 	}
 
-
+	
 	/**
 	*	\brief Конструктор класса testOptionsDialog
 	*	\param parent - родительский графический объект
@@ -182,6 +182,7 @@ public:
 	* \param added - признак добавлено/удалено
 	*/
 	void depChanged(QString _module, QString _device, QString _option, bool added);
+	bool compareDepWithEtalon(QString& result);
 private:
 	/**
 	 *	\brief Установка соответствующих состояний элементов дерева
@@ -193,7 +194,9 @@ private:
 	///Настройка графического интерфейса диалога
 	testOptionsDlg_ui<testOptionsDialog> ui;
 public slots:
-
+	void checkDependences(bool show_msg_without_dep = true);
+	void saveDevEtalons();
+	void saveDependanceEtalons();
 	/**
 	 *	\brief Сохранение текущего выбора тестируемых модулей
 	 *
@@ -204,7 +207,7 @@ public slots:
 		try
 		{
 			tmp_opt_modules = cur_opt_modules;
-			dep_settings->clear();
+			//dep_settings.clear();
 
 			for (MODULE_LIST::iterator itr = modules_list.begin(); itr!= modules_list.end(); itr++)
 			{
@@ -214,10 +217,10 @@ public slots:
 				QHashToQVariantList(itr.value().assigned_modules, tmp_list);
 				if(itr.key().isEmpty())
 					QMessageBox::critical(0, "ОШИБКА!", "пустое имя параметра в функции testOptionsDialog::SaveModules()");
-				dep_settings->setValue(itr.key(), tmp_list);
+				dep_settings.setValue(itr.key(), tmp_list);
 			}
 		
-			dep_settings->sync();
+			dep_settings.sync();
 
 			accept();
 		}
@@ -285,8 +288,10 @@ public slots:
 	 *	Добавляет все модули в список состояний модулей и устройств. Также выбирает все выбранные элементы дерева
 	 */
 	void checkStates();
-
 private:
+	bool compareDevicesListWithEtalon(QVariantList vals, QVariantList etalons, QString& result);
+	const QString et_key_name;
+	const QString et_dep_key_name;
 	///Список состояний модулей и устройств
 	MODULES_LIST cur_opt_modules;
 	///Временный список состояний модулей и устройств, для возможности восстановления предыдущих состояний
@@ -296,7 +301,8 @@ private:
 	///флаг, используемый для определения режима работы: полный или только недостающие зависимости
 	bool full;
 	///указатель на объект с сохраненными в файле зависимостями
-	QSettings* dep_settings;
+	QSettings dep_settings;
+	QSettings et_settings;
 	///список устройств, которым необходимы другие для возможности тестирования
 	QStringList may_be_inactive_lst;
 };
@@ -327,8 +333,8 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*	\return Редактор
 	*/
-    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
-                          const QModelIndex &index) const
+    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/,
+                          const QModelIndex &/*index*/) const
 	{
 		try
 		{
@@ -394,7 +400,7 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
     void updateEditorGeometry(QWidget *editor,
-        const QStyleOptionViewItem &option, const QModelIndex &index) const
+        const QStyleOptionViewItem &option, const QModelIndex& /*index*/) const
 	{
 		try
 		{
@@ -435,8 +441,8 @@ public:
 	*	\param index - ссылка на индекс в модели средства отображения
 	*	\return Редактор
 	*/
-	QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
-                          const QModelIndex &index) const
+	QWidget *createEditor(QWidget* /*parent*/, const QStyleOptionViewItem& /*option*/,
+                          const QModelIndex& /*index*/) const
 	{
 		return NULL;
 	}
@@ -445,7 +451,7 @@ public:
 	*	\param editor - указатель редактор
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void setEditorData(QWidget *editor, const QModelIndex &index) const
+	void setEditorData(QWidget* /*editor*/, const QModelIndex& /*index*/) const
 	{}
 	/**
 	*	\brief Функция передачи данных в модель
@@ -453,8 +459,8 @@ public:
 	*	\param model - указатель на модель данных
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-	void setModelData(QWidget *editor, QAbstractItemModel *model,
-                      const QModelIndex &index) const
+	void setModelData(QWidget* /*editor*/, QAbstractItemModel* /*model*/,
+                      const QModelIndex & /*index*/) const
 	{}
 	/**
 	*	\brief Функция стилевого отображения
@@ -462,8 +468,8 @@ public:
 	*	\param option - стилевые опции отображения
 	*	\param index - ссылка на индекс в модели средства отображения
 	*/
-    void updateEditorGeometry(QWidget *editor,
-        const QStyleOptionViewItem &option, const QModelIndex &index) const
+    void updateEditorGeometry(QWidget* /*editor*/,
+        const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 	{}
 };
 

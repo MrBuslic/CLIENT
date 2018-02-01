@@ -1,5 +1,5 @@
 #pragma once
-
+#include <winsock2.h>
 //#include <QAbstractTableModel>
 #include <QStandardItemModel>
 #include <QVector>
@@ -91,7 +91,10 @@ public:
 	*	\return Cтроку с состояниями устройств
 	*/
 	QString getStates();
+	QString getIbepState();
+	void setIbepState(const QString& str);
 private:
+	QString ibep_state;
 	QMap<QString, QString> dev_state_map;
 	//Флаг окончания тестирования
 	bool tested;

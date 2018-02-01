@@ -1,0 +1,12 @@
+debug/*
+!processes
+!Directives
+!debug/*.vars
+!debug/*.txt
+!debug/*.dll
+!debug/*.ini
+!debug/*.xml
+/bto_srv.*
+/comapp*
+/common.*
+/kpa_mch2.*

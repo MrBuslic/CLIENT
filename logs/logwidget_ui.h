@@ -3,8 +3,9 @@
 #ifndef LOGWIDGET_H
 #define LOGWIDGET_H
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "logs_model.h"
+
 
 class MSortFilterProxyModel;
 
@@ -22,13 +23,7 @@ public:
 	*	\param input_widget - внутренний графический элемент
 	*	\param parent - родительский графический элемент
 	*/
-	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0) : QDockWidget(title, parent), firstUndock(true), tb(NULL)
-	{
-		setWidget(input_widget);
-		setAllowedAreas(Qt::AllDockWidgetAreas);
-		setFeatures(QDockWidget::DockWidgetFloatable |QDockWidget::DockWidgetMovable);
-		connect(this, SIGNAL(topLevelChanged(bool)), this, SLOT(maximizeHeight()));
-	}
+	MyDockWidget(QWidget* input_widget, QString title = "Окно сообщений", QWidget* parent = 0);
 	/**
 	*	\brief Задание панели вкладок
 	*	\param tabBar - панель вкладок
@@ -396,6 +391,7 @@ public:
 	*/
 	void setShortcutContext(Qt::ShortcutContext context);
 private:
+	quint32 frame_log_msg_num;
 	int blocked_tab;
 	///Поле отображения списка сообщений журнала
 	LogView* log_lw;
@@ -407,10 +403,13 @@ private:
 	MyDockWidget* prot_dw;
 	///Открепляемый графический элемент-закладка с состояниями устройств БКУПИ
 	MyDockWidget* devices_dw;
+	///Открепляемый графический элемент-закладка с состояниями устройств БКУПИ
+	MyDockWidget* frame_dw;
 	///Дерево отображения состояний устройств БКУПИ
 	QTreeView* device_tree;
+	LogView* frame_lw;
 	///Список типов закладок
-	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS};
+	enum tab_types {PROTOCOL = 0, LOGS, DEVICE_STATUS, FRAME_INF};
 	///Таблица связи названий закладок с их типом
 	QMap<tab_types, QString> tabs_names;
 	///Предыдущий индекс графического элемента с вкладками списков сообщений
@@ -430,6 +429,7 @@ private:
 	///Панель со вкладками журнала, протокола и списка устройств БКУПИ
 	QTabBar *tabBar;
 public slots:
+	void addFrameLog(QString msg);
 	/**
 	*	\brief Выставляет параметр элемента дерева состояний устройств БКУПИ о необходимости отображения вложенных элементов
 	*	\param index - индекс в модели состояний устройств БКУПИ
@@ -471,6 +471,7 @@ public slots:
 	*	\brief Обновление из файла настроек клавиш быстрого вызова 
 	*/
 	void updateHotKeys();
+	void changeTBHeaders(QString j_fname, QString p_fname);
 };
 
 #endif

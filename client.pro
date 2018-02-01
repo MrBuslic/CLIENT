@@ -5,23 +5,32 @@ QT += script
 QT += gui
 QT += scripttools
 QT += sql
+QT += network
 
-CONFIG += qaxcontainer
+CONFIG += qaxcontainer qaxserver
 
+win32-msvc* {
+    QMAKE_CXXFLAGS += /Od /MP 
+}
 
 DEFINES += _UNICODE
 DEFINES += _SCL_SECURE_NO_WARNINGS
 DEFINES += _CRT_SECURE_NO_WARNINGS
 
+
 HEADERS  = 	AppServer.h \
 			comapp1.h \
 			comapp2.h \
+			comappFrame.h \
+			log_message.hpp \
+			kpa_mch2.h \
 			common.h \
 			MKPA_state.h \
 			additional_thread/itc_object.h \
 			additional_thread/exec_thread.h \
 			additional_thread/srvcontroller.h \
 			additional_thread/exec_params.h \
+			additional_thread/monitor_thread.h \
 			start_image/startimage.h \
 			main_page/confdlg_ui.h \
 			main_page/configdialog.h \
@@ -63,15 +72,30 @@ HEADERS  = 	AppServer.h \
 			xmlreader/bitStrVal.h \
 			logindialog.h \
 			logs/FilterText.hpp \
-			logs/strtk.hpp
+			logs/strtk.hpp \
+			../ServerSide/src/qtservice/qtservice.h \
+			../ServerSide/src/qtservice/qtservice_p.h \
+			Ibep/IbepClass.h \
+			Ibep/MyTcpController.hpp \
+			Ibep/IbepController.hpp \
+			Ibep/UIController.hpp \
+			Ibep/NewIbepController.h \
+			Ibep/NewUIController.h \
+			Ibep/Old_ibep_controller.h \
+			Ibep/Old_UIController.h
+				
 SOURCES  = 	main.cpp \
+			AppServer.cpp \
 			comapp1.cpp \
 			comapp2.cpp \
+			comappFrame.cpp \
+			kpa_mch2.cpp \
 			common.cpp \
 			MKPA_state.cpp \
 			additional_thread/itc_object.cpp \
 			additional_thread/exec_thread.cpp \
 			additional_thread/srvcontroller.cpp \
+			additional_thread/monitor_thread.cpp \
 			main_page/confdlg_ui.cpp \
 			main_page/configdialog.cpp \
 			mod_testing/init_dialog.cpp \
@@ -104,9 +128,17 @@ SOURCES  = 	main.cpp \
 			client_options.cpp \
 			common_widgets/QtCheckHeaderView.cpp \
 			common_widgets/rowDDTableView.cpp \
+			../ServerSide/src/qtservice/qtservice.cpp \
+			../ServerSide/src/qtservice/qtservice_win.cpp \
+			Ibep/IbepClass.cpp \
+  		Ibep/NewIbepController.cpp \
+  		Ibep/NewUIController.cpp \
+  		Ibep/Old_ibep_controller.cpp \
+  		Ibep/Old_UIController.cpp
 
 RESOURCES   += configdialog.qrc
 INCLUDEPATH += ../vendor/QScintilla/Qt4
+INCLUDEPATH += ../vendor/breakpad/src
 INCLUDEPATH += $$(BOOST_HOME)
 INCLUDEPATH += $$(LOKI_HOME)/include
 
@@ -114,5 +146,9 @@ RC_FILE = icon.rc
 
 LIBS += -lqscintilla2
 LIBS += -L"$$(BOOST_HOME)/stage/lib"
+LIBS += -L"$$_PRO_FILE_PWD_/../vendor/breakpad/src/client/windows/Debug/lib"
+LIBS += -lcommon
+LIBS += -lcrash_generation_client
+LIBS += -lexception_handler
 LIBS += -lws2_32
-LIBS += -l"crashlib/logging"
+LIBS += -l"$$_PRO_FILE_PWD_/../vendor/crashlib/logging"

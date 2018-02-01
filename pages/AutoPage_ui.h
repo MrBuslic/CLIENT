@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 #include "../logs/logs_model.h"
 #include "../logs/ProtocolDialog.h"
@@ -11,13 +11,30 @@
 #include "../common_widgets/rowDDTableView.h"
 #include "../client_options.h"
 
+
 class MyBtn : public QPushButton
 {
 	Q_OBJECT
 public:
 	MyBtn(QString text, int role, QWidget* parent = 0) : QPushButton(parent), my_role(role)
 	{
-		setText(text);
+		setBtnHtmlText(text, this);
+	}
+	static void setBtnHtmlText(const QString& text, QAbstractButton* btn)
+	{
+		QTextDocument doc;
+		doc.setDefaultFont(btn->font());
+		doc.setHtml(text);
+		doc.setTextWidth(doc.size().width());
+
+		QPixmap pixmap(doc.size().width(), doc.size().height());
+		pixmap.fill( Qt::transparent );
+		QPainter painter(&pixmap);
+		painter.setFont(btn->font());
+		doc.drawContents(&painter);
+
+		btn->setIconSize(pixmap.size());
+		btn->setIcon(pixmap);
 	}
 	int getRole()
 	{
@@ -51,66 +68,18 @@ public:
 		setLayout(&v_lay);
 		v_lay.addWidget(&text_lab, 0, Qt::AlignHCenter);
 		setWindowFlags(Qt::SubWindow);
-
+		v_lay.setMargin(4);
 		connect(&update_timer, SIGNAL(timeout()), this, SLOT(updateWaitTime()));
 	}
-	int start(QString text, QStringList vals, int wait_time)
+	QVariantList getCheckStates()
 	{
-		time_off = false;
-		foreach(QHBoxLayout* row_lay, lay_rows_list)
-			v_lay.removeItem(row_lay);
+		QVariantList cb_states;
+		foreach(const QCheckBox* cb, findChildren<QCheckBox *>())
+			cb_states.push_back((cb->checkState() == Qt::Checked) ? 1 : 0);
 
-		v_lay.removeWidget(&wait_lab);
-
-		text_lab.setText(text);
-		lay_rows_list.clear();
-
-		QHBoxLayout* first_row_lay = new QHBoxLayout;
-		lay_rows_list.push_back(first_row_lay);
-		v_lay.addLayout(first_row_lay);
-
-		for(QStringList::const_iterator begin(vals.begin()), itr(begin), end(vals.end()); itr != end; ++itr)
-		{
-			
-			QString val = *itr;
-			if(QRegExp("^\".*\"$").exactMatch(val))
-			{
-				val.chop(1);
-				val.remove(0, 1);
-			}
-			if(QRegExp("^\n.*$").exactMatch(val))
-			{
-				val.remove(0, 1);
-				QHBoxLayout* new_row_lay = new QHBoxLayout;
-				new_row_lay->setSpacing(10);
-				lay_rows_list.push_back(new_row_lay);
-				v_lay.addLayout(new_row_lay);
-					
-			}
-			
-			
-			MyBtn* btn = new MyBtn(val, itr - begin, this);
-			connect(btn, SIGNAL(btn_clicked(int)), this, SLOT(btn_clicked(int)));
-			lay_rows_list.last()->addWidget(btn);
-			
-		}
-		if(wait_time > 0)
-		{
-			cur_wait_time = wait_time;
-			timer.start(wait_time * 1000);
-
-			connect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
-			v_lay.addWidget(&wait_lab, 0, Qt::AlignHCenter);
-			updateWaitTime();
-		}
-		update();
-		update_timer.start(1000);
-		exec();
-		update_timer.stop();
-		timer.stop();
-		disconnect(&timer, SIGNAL(timeout()), this, SLOT(timeout()));
-		return (time_off) ?  -1 : ret_btn;
+		return cb_states;
 	}
+	int start(QString text, QStringList vals, int wait_time, QVariantList checkbox_states = QVariantList());
 private:
 	QTimer update_timer;
 	bool time_off;
@@ -340,19 +309,9 @@ public:
 	*/
 	void recent_list_item_clicked(const QModelIndex &index);
 	/**
-	*	\brief Обработка двойного нажатия на элемент списка результатов выполнения
-	*	\param index - ссылка на индекс в модели средства отображения
-	*/
-	void recent_list_item_doubleclicked(const QModelIndex &index);
-	/**
 	*	\brief Создание списка ИОК
 	*/
 	void load_logs_auto();
-	/**
-	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
-	 *	\param l_widget - интерфейс фильтров
-	 */
-	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
 	 *	\brief Возвращает время задержки до начала исполнения процесса
 	 *	\param row - номер строки в таблице очереди
@@ -398,7 +357,7 @@ public:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0, QVariantList cb_states = QVariantList());
 	/**
 	*	\brief Добавление процесса в дерево отображения процессов исполнения
 	*	\param name - имя процесса
@@ -417,12 +376,7 @@ public:
 	*	\brief Очистка дерева отображения процессов исполнения
 	*/
 	void clearEPTree();
-	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
+	void getProcessPathList(QStringList& p_list);
 private:
 	///Корневой элемент дерева отображения процессов исполнения
 	QStandardItem* rootItemEPTree;
@@ -454,8 +408,6 @@ private:
 	QVector<std::shared_ptr<Process>> processes;
 	///Таблица отображения выбранных процессов
     RowDDTableView *chosen_table;
-	///Окно упраления списком сообщений
-	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	///Путь к директории с протоколами ИОК
@@ -474,13 +426,13 @@ private:
 	*	\param parentItem - начальный(старший т.к. поиск сверху вниз по дереву) элемент поиска
 	*	\return Элемент процесса в списке ИОК
 	*/
-	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem);
+	QStandardItem* getItemByProcessInternalPath(QStringList internalPath, QStandardItem* parentItem, DataTypes f_type);
 	/**
 	*	\brief Рекурсивная функция чтения директорий и добавления их процессов в список ИОК вместе с их протоколами
 	*	\param path - путь к директории
 	*	\param parent - элемента процесса в списке ИОК
 	*/
-	void readDirWithFiles(QString path, QStandardItem* parent);
+	void readDirWithFiles(QString path, QStandardItem* parent, const QMap<QString, QStringList>& recent_files);
 	/**
 	*	\brief Создание списка результатов выполнения
 	*/

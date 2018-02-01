@@ -3,10 +3,15 @@
 #include "../MKPA_state.h"
 #include "ArchivePage_ui.h"
 #include "../common_functions/instruments.h"
+#include <qfontcombobox.h>
 
+static QString getIPRegExp()
+{
+	QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
+	return QString("^%1\\.%1\\.%1\\.%1$").arg(octet);
+}
 
-
-MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options), cur_kit(NULL)
+MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : QDialog(parent), op(options)
 {
 		setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowCloseButtonHint);
 
@@ -15,30 +20,21 @@ MySrvChooseDialog::MySrvChooseDialog(ClientOptions* options, QWidget* parent) : 
 		v_lay->addWidget(lab);
 		QHBoxLayout* h_lay = new QHBoxLayout;
 		makeSrvCheckButtons();
-		makeSrvGroupsBox();
 		accept_btn = new QPushButton("Подтвердить");
 		reject_btn = new QPushButton("Отмена");
 		
-		h_lay->addWidget(srvGroupsBox);
 		h_lay->addWidget(srvCheckButtonsBox);
 		v_lay->addLayout(h_lay);
 		show_dial_cb = new QCheckBox(this);
 		show_dial_cb->setText("больше не выводить сообщение");
 		QHBoxLayout* h_lay2 = new QHBoxLayout;
 		v_lay->addWidget(show_dial_cb, 0, Qt::AlignLeft);
-		h_lay2->addWidget(reject_btn, 0, Qt::AlignLeft);
-		h_lay2->addWidget(accept_btn, 0, Qt::AlignRight);
+		h_lay2->addWidget(accept_btn, 0, Qt::AlignLeft);
+		h_lay2->addWidget(reject_btn, 0, Qt::AlignRight);
 		v_lay->addLayout(h_lay2);
 
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
-
-		if(!kit_list.isEmpty())
-		{
-			cur_kit = kit_list[0];
-			cur_kit->getRB()->setChecked(true);
-			cur_kit->getRB()->click();
-		}
 }
 
 
@@ -46,91 +42,51 @@ void MySrvChooseDialog::saveChoosenServers()
 {
 	op->set(ClientOptions::SHOW_KITS, !show_dial_cb->isChecked());
 
-	if(cur_kit == NULL)
-		return;
-
 	QString add_srv_str = "", main_srv_str = "", another_str = "";
 
-	QList<QCheckBox*> tmp_list;
-	if(cur_kit->getRB()->text() == "Другой") 
+	foreach(QCheckBox* cb, chb_list)
 	{
-		foreach(QCheckBox* cb, chb_list)
-			if(cb->isChecked())
-				tmp_list.push_back(cb);
+		if(cb->isChecked())
+		{
+			((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += cb->property("name").toString() + ",";
+			another_str += QString::number(cb->property("ind").toInt() + 1) + ",";
+		}
 	}
-	else
-		tmp_list = cur_kit->getCBList();
-	
-	foreach(QCheckBox* cb, tmp_list)
-	{
-		((cb->property("is_main").toBool()) ? main_srv_str : add_srv_str) += "," + cb->property("name").toString();
-		if(cur_kit->getRB()->text() == "Другой")
-			another_str += "," + QString::number(cb->property("ind").toInt() + 1);
-	}
-	main_srv_str.remove(0, 1);
-	add_srv_str.remove(0, 1);
-	another_str.remove(0, 1);
 
-	op->set(ClientOptions::CURRENT_KIT, cur_kit->getRB()->text());
+	main_srv_str.chop(1);
+	add_srv_str.chop(1);
+	if(another_str.isEmpty())
+		another_str = "0";
+	else
+		another_str.chop(1);
+
 	op->set(ClientOptions::MAIN_SERVERS, main_srv_str);
 	op->set(ClientOptions::ADDITIONAL_SERVERS, add_srv_str);
-	if(cur_kit->getRB()->text() == "Другой")
-		op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
-
+	op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
 }
 
-void MySrvChooseDialog::startKit(QString kit)
+void MySrvChooseDialog::showServers()
 {
 	show_dial_cb->setChecked(false);
 
-	QList<QRadioButton *> rbList = findChildren<QRadioButton *>();
-	if(!rbList.isEmpty())
+	foreach(QCheckBox* cb, chb_list)
+			cb->setChecked(false);
+
+	QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
+	if((btns_list.count() == 1 ) && !QRegExp("\\d+").exactMatch(btns_list.at(0)))
 	{
-		auto itr = std::find_if(kit_list.begin(), kit_list.end(), [kit](SRV_KIT * srv_kit){return (srv_kit->getRB()->text() == kit);});
-		if(itr != kit_list.end())
+		foreach(QCheckBox* cb, chb_list)
+			cb->setChecked(true);
+	}
+	else
+	{
+		foreach(QString str, btns_list)
 		{
-			foreach(QCheckBox* cb, chb_list)
-				cb->setChecked(false);
-			if(kit == "Другой")
-			{
-				QStringList btns_list = op->get(ClientOptions::ANOTHER_KIT_SERVS).toString().split(",");
-				foreach(QString str, btns_list)
-				{
-					int num = str.toInt() - 1;
-					if((num >= 0) && (num < chb_list.count()))
-						chb_list.at(num)->setChecked(true);
-				}
-			}
-			(*itr)->getRB()->click();
-			cur_kit = (*itr);
+			int num = str.toInt() - 1;
+			if((num >= 0) && (num < chb_list.count()))
+				chb_list.at(num)->setChecked(true);
 		}
 	}
-}
-
-void MySrvChooseDialog::makeSrvGroupsBox()
-{
-	srvGroupsBox = new QGroupBox(this);
-	srvGroupsBox->setTitle("Комплекты МКПА:");
-
-	if(chb_list.count() >= 4)
-		addKit("БКУПИ", QList<QCheckBox*>() << chb_list[0] << chb_list[1] << chb_list[2] << chb_list[3]);
-
-
-	addKit("Другой", QList<QCheckBox*>());
-		
-	QVBoxLayout *vbox = new QVBoxLayout;
-	foreach(SRV_KIT* kit, kit_list)
-		vbox->addWidget(kit->getRB());
-	vbox->addStretch(1);
-	srvGroupsBox->setLayout(vbox);
-}
-
-void MySrvChooseDialog::addKit(QString name, QList<QCheckBox*> list)
-{
-	SRV_KIT* kit = new SRV_KIT(name, kit_list.count());
-	kit->setCheckBoxes(list);
-	kit_list.push_back(kit);
-	connect(kit, SIGNAL(kit_selected(int)), this, SLOT(changeGroup(int)));
 }
 
 QCheckBox* MySrvChooseDialog::addSrvCB(QString name, QString data, bool is_main)
@@ -151,8 +107,16 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	srvCheckButtonsBox->setFlat(true);
 	addSrvCB("Сервер №1", "1");
 	addSrvCB("Сервер №2", "2");
+	addSrvCB("Кадровый сервер", "3");
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
+	addSrvCB("РМ МБК04", "6");
+	addSrvCB("БКОИ 1", "7");
+	addSrvCB("БКОИ 2", "8");
+	addSrvCB("БКОИ 3", "9");
+	addSrvCB("КПА-МЧ1", "10");
+	addSrvCB("КПА-МЧ2", "5");
+	addSrvCB("ТЕСТ1003", "11");
 
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
@@ -160,26 +124,11 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	
 	vbox->addStretch(1);
 	srvCheckButtonsBox->setLayout(vbox);
-	srvCheckButtonsBox->setEnabled(false);
-	connect(chb_list[0], SLOT(clicked(bool)), chb_list[2], SLOT(setChecked(bool)));//При выборе первого сервера сразу выбирается монитор
+	connect(chb_list[0], SLOT(clicked(bool)), chb_list[4], SLOT(setChecked(bool)));//При выборе первого сервера сразу выбирается монитор
 }
 void MySrvChooseDialog::changeGroup(int num)
 {
-	if(kit_list[num]->getRB()->text() != "Другой")
-	{
-		QList<QCheckBox*> list = kit_list[num]->getCBList();
-		foreach(QCheckBox* cb, chb_list)
-			cb->setChecked(false);
-	
-		foreach(QCheckBox* cb, list)
-			cb->setChecked(true);
-		
-		srvCheckButtonsBox->setEnabled(false);
-
-	}
-	else
-		srvCheckButtonsBox->setEnabled(true);
-	cur_kit = kit_list[num];
+	srvCheckButtonsBox->setEnabled(true);
 }
 
 ROMCBKLoader::ROMCBKLoader(QString out_path, ClientOptions* options, QWidget* parent) : QPushButton(parent), path(out_path), op(options)
@@ -192,7 +141,7 @@ void ROMCBKLoader::load()
 {
 	try
 	{
-		Trace T("ROMCBKLoader::load");
+		//Trace T("ROMCBKLoader::load");
 		QString in_path = QDir::toNativeSeparators(QFileDialog::getOpenFileName(this, "Файл образ СПО ЦБК", op->getPath(ClientOptions::ROM_LOAD_PATH), "Образы (*.rom)"));
 		QWidget widg;
 		op->setPath(ClientOptions::ROM_LOAD_PATH, in_path);
@@ -215,9 +164,10 @@ void ROMCBKLoader::load()
 	CATCH_EXCEPTION("ROMCBKLoader::load()");
 }
 
-MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGroupBox(parent), path_type(_type), files_filter("*.*")
+MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) 
+	:	QGroupBox(parent), path_type(_type), files_filter("*.*")
 {	
-	Trace T(QString("MyPathEditor::MyPathEditor msg %1 _type %2").arg(msg).arg(_type).toStdString());
+	//Trace T(QString("MyPathEditor::MyPathEditor msg %1 _type %2").arg(msg).arg(_type).toStdString());
 	QHBoxLayout* h_layout = new QHBoxLayout(this);
     label = new QLabel(msg);
 	setFont(instruments::mainFont());
@@ -232,7 +182,7 @@ MyPathEditor::MyPathEditor(QString msg, pathType _type, QWidget* parent) :	QGrou
 
 void MyPathEditor::setFilesFilter(QString filter)
 {
-	Trace T(QString("MyPathEditor::setFilesFilter filter %1").arg(filter).toStdString());
+	//Trace T(QString("MyPathEditor::setFilesFilter filter %1").arg(filter).toStdString());
 	if(path_type == FILE_PATH)
 		files_filter = filter;
 }
@@ -241,7 +191,8 @@ bool MyPathEditor::browse()
 {
 	try
 	{
-		Trace T("MyPathEditor::browse");
+
+		//Trace T("MyPathEditor::browse");
 		QString path = (path_type == DIR_PATH) ? QFileDialog::getExistingDirectory(this, label->text(), instruments::fullPath(line_edit->text()))
 											   : QFileDialog::getOpenFileName(this, label->text(), instruments::fullPath(line_edit->text()), files_filter);
 		bool set_path = !path.isEmpty();
@@ -259,7 +210,7 @@ void MyPathEditor::validate()
 {
 	try
 	{
-		Trace T("MyPathEditor::validate");
+		//Trace T("MyPathEditor::validate");
 		if(((path_type == DIR_PATH) && !QDir(line_edit->text()).exists()) || ((path_type == FILE_PATH) && !QFile(line_edit->text()).exists()))
 		{
 			QMessageBox::warning(this, label->text(),QString("%1 не существует").arg((path_type == DIR_PATH) ? "Директория" : "Файл"));
@@ -268,6 +219,46 @@ void MyPathEditor::validate()
 		}
 	}
 	CATCH_EXCEPTION("MyPathEditor::validate()");
+}
+
+FramesPathEditor::FramesPathEditor(QWidget* parent) : prev_path("")
+{
+	QHBoxLayout* h_layout = new QHBoxLayout(this);
+    label = new QLabel("Путь к кадрам по умолчанию(на кадровой сервере)");
+	setFont(instruments::mainFont());
+    line_edit = new QLineEdit();
+    h_layout->addWidget(label);
+    h_layout->addWidget(line_edit);
+	connect(line_edit, SIGNAL(editingFinished()), this, SLOT(validate()));
+}
+
+void FramesPathEditor::validate()
+{
+	QString path = line_edit->text();
+
+	if(prev_path == path)
+		return;
+
+	if(path.contains(QRegExp("^\\w{1,2}\\:.*")))
+		path.remove(QRegExp("^\\w{1,2}\\:"));
+
+	path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
+
+	QDir dir(path);
+
+	bool res = true;
+	bool need_remove = !dir.exists(path);
+	if(need_remove)
+	{
+		res = dir.mkpath(path);
+		if(res)
+			dir.rmpath(path);
+		else
+			QMessageBox::warning(this, label->text(), QString("%1 неправильный формат пути").arg(line_edit->text()));
+	}
+
+	if(res)
+		prev_path = line_edit->text();
 }
 
 /**
@@ -361,6 +352,38 @@ public:
 		directives_path_dial->setFilesFilter("*.xml");
 		load_rom_btn = new ROMCBKLoader(QString("\\\\%1\\rom").arg(op->get(ClientOptions::FIRST_SERVER_IP).toString()), options, this);
 		change_kit_btn = new QPushButton("Выбор текущего комплекта");
+		save_dev_et_btn = new QPushButton("Сохранить эталоны");
+		save_dev_et_btn->setToolTip("Сохранить эталоны устройств и их зависимостей");
+
+		frame_path_dial = new FramesPathEditor;
+
+		QGroupBox* ibep_gr = new QGroupBox;
+		ibep_gr->setTitle("Настройки ИБЭП");
+		QHBoxLayout* ibep_lay = new QHBoxLayout(ibep_gr);
+
+		ibep_lay->addWidget(new QLabel("Коррекция напр."));
+		ibep_lay->addWidget(&u_korr_sb);
+
+		ibep_lay->addWidget(new QLabel("Погреш. тока"));
+		ibep_lay->addWidget(&i_delta_sb);
+
+		ibep_lay->addWidget(new QLabel("Мин. граница напр."));
+		ibep_lay->addWidget(&u_min_sb);
+
+		ibep_lay->addWidget(new QLabel("Макс. граница напр."));
+		ibep_lay->addWidget(&u_max_sb);
+
+		QGroupBox* ctrl_resist_gr = new QGroupBox;
+		ctrl_resist_gr->setTitle("Настройки сопр. утечки");
+		QHBoxLayout* ctrl_resist_lay = new QHBoxLayout(ctrl_resist_gr);
+		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
+		ctrl_resist_lay->addWidget(&i_utechki_cb);
+	
+		QHBoxLayout* iur_lay = new QHBoxLayout;
+		iur_lay->addWidget(ibep_gr);
+		iur_lay->addWidget(ctrl_resist_gr);
+		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
+				QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
@@ -368,11 +391,19 @@ public:
 		v_layout->addWidget(prot_path_dial);
 		v_layout->addWidget(logs_path_dial);
 		v_layout->addWidget(dv_path_dial);
+		v_layout->addWidget(frame_path_dial);
+		v_layout->addLayout(iur_lay);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
-		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
+		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
+		
+		
 
-		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showCurrentKit()));
+		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
+		
+
+		connect(change_kit_btn, SIGNAL(clicked()), parent, SLOT(showServersCB()));
+		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
 	}
 	 /**
@@ -382,12 +413,33 @@ public:
 	{
 		try
 		{
-			Trace T("MainOptions::save");
 			op->set(ClientOptions::PROTOCOLS, prot_path_dial->getPath());
 			op->set(ClientOptions::LOGS, logs_path_dial->getPath());
 			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
+
+			if(last_directives_path != directives_path_dial->getPath())
+			{
+				XMLReader::Instance().openFile(directives_path_dial->getPath(), QString());
+				QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDialogCommands"); 
+				ITCObject::Instance().getAutoExecThread().getEvaluator()->updateCommands();
+			}
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
+			op->set(ClientOptions::FRAMES_PATH, frame_path_dial->getPath());
+			op->set(ClientOptions::IBEP_U_KORR, u_korr_sb.value());
+			op->set(ClientOptions::IBEP_I_DELTA, i_delta_sb.value());
+			op->set(ClientOptions::IBEP_U_MIN, u_min_sb.value());
+			op->set(ClientOptions::IBEP_U_MAX, u_max_sb.value());
+			
+			if (op->get(ClientOptions::CTRL_I_UTECHKI).toBool() != i_utechki_cb.isChecked())
+			{
+				op->set(ClientOptions::CTRL_I_UTECHKI, i_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked() 
+														&& Evaluator::twoBSReady());
+			}
+				
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
+						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
 		CATCH_EXCEPTION("MainOptions::save()");
 	}
@@ -398,12 +450,19 @@ public:
 	{
 		try
 		{
-			Trace T("MainOptions::load");
 			prot_path_dial->setPath(op->get(ClientOptions::PROTOCOLS).toString());
 			logs_path_dial->setPath(op->get(ClientOptions::LOGS).toString());
 			dv_path_dial->setPath(op->get(ClientOptions::DV_STATUS).toString());
 			directives_path_dial->setPath(op->get(ClientOptions::DIRECTIVES).toString());
+			last_directives_path = directives_path_dial->getPath();
+
 			proc_path_dial->setPath(op->get(ClientOptions::PROCESSES).toString());
+			frame_path_dial->setPath(op->get(ClientOptions::FRAMES_PATH).toString());
+			u_korr_sb.setValue(op->get(ClientOptions::IBEP_U_KORR).toDouble());
+			i_delta_sb.setValue(op->get(ClientOptions::IBEP_I_DELTA).toDouble());
+			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
+			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
+			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -421,6 +480,14 @@ private:
 	///Кнопка записи образа СПО ЦБК
 	ROMCBKLoader* load_rom_btn;
 	QPushButton* change_kit_btn;
+	QPushButton* save_dev_et_btn;
+	FramesPathEditor* frame_path_dial;
+	QDoubleSpinBox u_korr_sb;
+	QDoubleSpinBox u_min_sb;
+	QDoubleSpinBox u_max_sb;
+	QDoubleSpinBox i_delta_sb;
+	QCheckBox i_utechki_cb;
+	QString last_directives_path;
 };
 
 ///**
@@ -470,7 +537,7 @@ private:
 //	{
 //		try
 //		{
-//			Trace T("DataBaseOptions::save");
+//			//Trace T("DataBaseOptions::save");
 //			op->set(ClientOptions::DB_PORT, port_spinbox->value());
 //			op->set(ClientOptions::DB_COL_NAME, col_name_edit->text());
 //		}
@@ -483,7 +550,7 @@ private:
 //	{
 //		try
 //		{
-//			Trace T("DataBaseOptions::load");
+//			//Trace T("DataBaseOptions::load");
 //			col_name_edit->setText(op->get(ClientOptions::DB_COL_NAME).toString());
 //			port_spinbox->setValue(op->get(ClientOptions::DB_PORT).toInt());
 //		}
@@ -524,10 +591,74 @@ public:
 		g_lay->addWidget(second_srv_le, 1, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 1, 2);
 
-		g_lay->addWidget(new QLabel("Адрес монитора  "), 2, 0);
-		monitor_le = createIPLineEdit();
-		g_lay->addWidget(monitor_le, 2, 1);
+		g_lay->addWidget(new QLabel("Адрес сервера №3"), 2, 0);
+		third_srv_le = createIPLineEdit();
+		g_lay->addWidget(third_srv_le, 2, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 2, 2);
+
+		g_lay->addWidget(new QLabel("Адрес монитора  "), 3, 0);
+		monitor_le = createIPLineEdit();
+		g_lay->addWidget(monitor_le, 3, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 3, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ №1"), 4, 0);
+		kpa_mch1_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch1_srv_le, 4, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 4, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КПА-МЧ №2"), 5, 0);
+		kpa_mch2_srv_le = createIPLineEdit();
+		g_lay->addWidget(kpa_mch2_srv_le, 5, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 5, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера ТЕСТ1003"), 6, 0);
+		test1003_srv_le = createIPLineEdit();
+		g_lay->addWidget(test1003_srv_le, 6, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 6, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №1"), 7, 0);
+		bkoi1_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi1_srv_le, 7, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 7, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №2"), 8, 0);
+		bkoi2_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi2_srv_le, 8, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 8, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КСОИ БКОИ №3"), 9, 0);
+		bkoi3_srv_le = createIPLineEdit();
+		g_lay->addWidget(bkoi3_srv_le, 9, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 9, 2);
+
+		g_lay->addWidget(new QLabel("Тип ИБЭП"), 10, 0);
+		ibep_type_cb = new QComboBox();
+		ibep_type_cb->insertItem(IBEPClass::OLD, "Старый");
+		ibep_type_cb->insertItem(IBEPClass::NEW, "Новый");
+		g_lay->addWidget(ibep_type_cb, 10, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 10, 2);
+
+		g_lay->addWidget(new QLabel("Адреc контроллера ИБЭП"), 11, 0);
+		ibep_ip_le = createIPLineEdit();
+		g_lay->addWidget(ibep_ip_le, 11, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 11, 2);
+
+		g_lay->addWidget(new QLabel("Порт контроллера ИБЭП"), 12, 0);
+		ibep_port_sp = new QSpinBox();
+		ibep_port_sp->setMaximum(0xFFFF);
+		g_lay->addWidget(ibep_port_sp, 12, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 12, 2);
+
+		g_lay->addWidget(new QLabel("Адреc измерителя напр./тока"), 13, 0);
+		ui_ip_le = createIPLineEdit();
+		g_lay->addWidget(ui_ip_le, 13, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 13, 2);
+
+		g_lay->addWidget(new QLabel("Порт измерителя напр./тока"), 14, 0);
+		ui_port_sp = new QSpinBox();
+		ui_port_sp->setMaximum(0xFFFF);
+		g_lay->addWidget(ui_port_sp, 14, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 14, 2);
 
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -540,11 +671,25 @@ public:
 	{
 		try
 		{
-			Trace T("NetOptions::save");
+			//Trace T("NetOptions::save");
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
-			
+			op->set(ClientOptions::FRAME_SERVER_IP, third_srv_le->text());
+			op->set(ClientOptions::KPA_MCH1_SERVER_IP, kpa_mch1_srv_le->text());
+			op->set(ClientOptions::KPA_MCH2_SERVER_IP, kpa_mch2_srv_le->text());
+			op->set(ClientOptions::TEST1003_SERVER_IP, test1003_srv_le->text());
 			op->set(ClientOptions::MONITOR_IP, monitor_le->text());
+
+			op->set(ClientOptions::BKOI1_SERVER_IP, bkoi1_srv_le->text());
+			op->set(ClientOptions::BKOI2_SERVER_IP, bkoi2_srv_le->text());
+			op->set(ClientOptions::BKOI3_SERVER_IP, bkoi3_srv_le->text());
+
+			op->set(ClientOptions::IBEP_TYPE, ibep_type_cb->currentIndex());
+			op->set(ClientOptions::IBEP_IP, ibep_ip_le->text());
+			op->set(ClientOptions::IBEP_PORT, ibep_port_sp->value());
+			op->set(ClientOptions::UI_IP, ui_ip_le->text());
+			op->set(ClientOptions::UI_PORT, ui_port_sp->value());
+
 		}
 		CATCH_EXCEPTION("NetOptions::save()");
 	}
@@ -555,11 +700,25 @@ public:
 	{
 		try
 		{
-			Trace T("NetOptions::load");
+			//Trace T("NetOptions::load");
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
+			third_srv_le->setText(op->get(ClientOptions::FRAME_SERVER_IP).toString());
+			kpa_mch1_srv_le->setText(op->get(ClientOptions::KPA_MCH1_SERVER_IP).toString());
+			kpa_mch2_srv_le->setText(op->get(ClientOptions::KPA_MCH2_SERVER_IP).toString());
+			test1003_srv_le->setText(op->get(ClientOptions::TEST1003_SERVER_IP).toString());
+
+			bkoi1_srv_le->setText(op->get(ClientOptions::BKOI1_SERVER_IP).toString());
+			bkoi2_srv_le->setText(op->get(ClientOptions::BKOI2_SERVER_IP).toString());
+			bkoi3_srv_le->setText(op->get(ClientOptions::BKOI3_SERVER_IP).toString());
 
 			monitor_le->setText(op->get(ClientOptions::MONITOR_IP).toString());
+
+			ibep_type_cb->setCurrentIndex(op->get(ClientOptions::IBEP_TYPE).toInt());
+			ibep_ip_le->setText(op->get(ClientOptions::IBEP_IP).toString());
+			ibep_port_sp->setValue(op->get(ClientOptions::IBEP_PORT).toUInt());
+			ui_ip_le->setText(op->get(ClientOptions::UI_IP).toString());
+			ui_port_sp->setValue(op->get(ClientOptions::UI_PORT).toUInt());
 		}
 		CATCH_EXCEPTION("NetOptions::load()");
 	}
@@ -569,6 +728,18 @@ private:
 	QLineEdit* first_srv_le;
 	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
+	QLineEdit* third_srv_le;
+	QLineEdit* kpa_mch1_srv_le;
+	QLineEdit* kpa_mch2_srv_le;
+	QLineEdit* test1003_srv_le;
+	QLineEdit* bkoi1_srv_le;
+	QLineEdit* bkoi2_srv_le;
+	QLineEdit* bkoi3_srv_le;
+	QComboBox* ibep_type_cb;
+	QLineEdit* ui_ip_le;
+	QLineEdit* ibep_ip_le;
+	QSpinBox* ui_port_sp;
+	QSpinBox* ibep_port_sp;
 	/**
 	 *	\brief Создает графический элемент редактирования и валидации ip - адреса
 	 *	\return Графический элемент редактирования и валидации ip - адреса
@@ -577,10 +748,9 @@ private:
 	{
 		try
 		{
-			Trace T("NetOptions::createIPLineEdit");
+			//Trace T("NetOptions::createIPLineEdit");
 			QLineEdit* line_edit = new QLineEdit();
-			QString octet = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
-			line_edit->setValidator(new QRegExpValidator(QRegExp(QString("^%1\\.%1\\.%1\\.%1$").arg(octet)), this));
+			line_edit->setValidator(new QRegExpValidator(QRegExp(getIPRegExp()), this));
 			line_edit->setText(ip);
 			return line_edit;
 		}
@@ -612,14 +782,18 @@ public:
 
 		word_wrap_chb = new QCheckBox("Перенос ОК");
 		show_ok_name_chb = new QCheckBox("Отображать название ОК");
+		decode_ok_chb = new QCheckBox("Расшифровка ОК");
+		log_to_db_chb = new QCheckBox("Запись журанала в БД");
 		confirm_msg_chb = new QCheckBox("Вывод сообщений подтверждения готовности к выполнению ИОКов/директив");
 		open_log_btn.setText("Открыть файл журнала/протокола");
+		mko_msg_chb = new QCheckBox("Отображение сообщений МКО");
+		semantic_chb = new QCheckBox("Семантический анализ");
 
 		connect(&open_log_btn, SIGNAL(clicked()), parent, SLOT(openLogFile()));
 
 		QHBoxLayout* h_layout = new QHBoxLayout;
-		h_layout->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
 		h_layout->addWidget(show_ok_name_chb, 0, Qt::AlignLeft);
+		h_layout->addWidget(mko_msg_chb, 0, Qt::AlignLeft);
 		
 
 		QHBoxLayout* h_layout2 = new QHBoxLayout;
@@ -650,21 +824,44 @@ public:
 		h_layout4->addWidget(journal_font_size_sb, 0, Qt::AlignLeft);
 		h_layout4->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
+		font_combo = new QFontComboBox();
+
 		QHBoxLayout* h_layout5 = new QHBoxLayout;
 		h_layout5->addWidget(new QLabel("Размер шрифта редактора"));
 		h_layout5->addWidget(editor_font_size_sb, 0, Qt::AlignLeft);
 		h_layout5->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+		QHBoxLayout* h_layout6 = new QHBoxLayout;
+		h_layout6->addWidget(new QLabel("Шрифт редактора"));
+		h_layout6->addWidget(font_combo, 0, Qt::AlignLeft);
+		h_layout6->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+		QHBoxLayout* h_layout7 = new QHBoxLayout;
+		h_layout7->addWidget(word_wrap_chb, 0, Qt::AlignLeft);
+		h_layout7->addWidget(log_to_db_chb, 0, Qt::AlignLeft);
 		
+		QHBoxLayout* h_layout8 = new QHBoxLayout;
+		h_layout8->addWidget(decode_ok_chb, 0, Qt::AlignLeft);
+		h_layout8->addWidget(semantic_chb, 0, Qt::AlignLeft);
+		
+
 		v_layout->addWidget(new QLabel("Настройки окна сообщений"), 0, Qt::AlignLeft);
 		v_layout->addLayout(h_layout);
+		v_layout->addLayout(h_layout7);
+		v_layout->addLayout(h_layout8);
 		v_layout->addLayout(h_layout2);
 		v_layout->addLayout(h_layout3);
 		v_layout->addLayout(h_layout4);
 		v_layout->addLayout(h_layout5);
-
+		v_layout->addLayout(h_layout6);
+		
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum,QSizePolicy::Expanding));
 
 		load();
+
+		connect(decode_ok_chb, SIGNAL(clicked(bool)), show_ok_name_chb, SLOT(setEnabled(bool)));
+		connect(decode_ok_chb, SIGNAL(clicked(bool)), word_wrap_chb,	SLOT(setEnabled(bool)));
+		
 	}	
 	/**
 	 *	\brief Сохранение настроек в файл
@@ -673,14 +870,20 @@ public:
 	{
 		try
 		{
-			Trace T("LogAndNoticeOptions::save");
+			//Trace T("LogAndNoticeOptions::save");
 			op->set(ClientOptions::LN_OK_WORD_WRAP, word_wrap_chb->isChecked());
 			op->set(ClientOptions::LN_OK_SHOW_NAME, show_ok_name_chb->isChecked());
+			op->set(ClientOptions::LN_OK_SHOW, decode_ok_chb->isChecked());
+			op->set(ClientOptions::LN_LOG_DB, log_to_db_chb->isChecked());
 			op->set(ClientOptions::LN_CONFIRM_MSG, confirm_msg_chb->isChecked());
 			op->set(ClientOptions::LN_RECENT_LIST_MAX, recent_list_sp->value());
 			op->set(ClientOptions::LN_MAIN_FONT_SIZE, main_font_size_sb->value());
 			op->set(ClientOptions::LN_JOURNAL_FONT_SIZE, journal_font_size_sb->value());
 			op->set(ClientOptions::LN_EDITOR_FONT_SIZE, editor_font_size_sb->value());
+			op->set(ClientOptions::LN_EDITOR_FONT, font_combo->currentText());
+			op->set(ClientOptions::LN_MKO_MSG_SHOW, mko_msg_chb->isChecked());
+			op->set(ClientOptions::LN_SEMANTIC_ANALYZER, semantic_chb->isChecked());
+	
 			LOGSMODEL::Instance().updateLogOptions();
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::save()");
@@ -692,14 +895,22 @@ public:
 	{
 		try
 		{
-			Trace T("LogAndNoticeOptions::load");
+			//Trace T("LogAndNoticeOptions::load");
 			word_wrap_chb->setChecked(op->get(ClientOptions::LN_OK_WORD_WRAP).toBool());
 			show_ok_name_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW_NAME).toBool());
+			decode_ok_chb->setChecked(op->get(ClientOptions::LN_OK_SHOW).toBool());
+			log_to_db_chb->setChecked(op->get(ClientOptions::LN_LOG_DB).toBool());
 			confirm_msg_chb->setChecked(op->get(ClientOptions::LN_CONFIRM_MSG).toBool());
 			recent_list_sp->setValue(op->get(ClientOptions::LN_RECENT_LIST_MAX).toInt());
 			main_font_size_sb->setValue(op->get(ClientOptions::LN_MAIN_FONT_SIZE).toInt());
 			journal_font_size_sb->setValue(op->get(ClientOptions::LN_JOURNAL_FONT_SIZE).toInt());
 			editor_font_size_sb->setValue(op->get(ClientOptions::LN_EDITOR_FONT_SIZE).toInt());
+			font_combo->setCurrentIndex(font_combo->findText(op->get(ClientOptions::LN_EDITOR_FONT).toString()));
+			mko_msg_chb->setChecked(op->get(ClientOptions::LN_MKO_MSG_SHOW).toBool());
+			semantic_chb->setChecked(op->get(ClientOptions::LN_SEMANTIC_ANALYZER).toBool());
+
+			show_ok_name_chb->setEnabled(decode_ok_chb->isChecked());
+			word_wrap_chb->setEnabled(decode_ok_chb->isChecked());
 		}
 		CATCH_EXCEPTION("LogAndNoticeOptions::load()");
 	}
@@ -709,6 +920,10 @@ private:
 	QSpinBox* recent_list_sp;
 	///Флаг переноса ОКов
 	QCheckBox* word_wrap_chb;
+	QCheckBox* decode_ok_chb;
+	QCheckBox* log_to_db_chb;
+	QCheckBox* mko_msg_chb;
+	QCheckBox* semantic_chb;
 	///Флаг отображения имени ОКов
 	QCheckBox* show_ok_name_chb;
 	//Флаг вывода сообщений подтверждения начала выполнения
@@ -716,12 +931,13 @@ private:
 	QSpinBox* main_font_size_sb;
 	QSpinBox* journal_font_size_sb;
 	QSpinBox* editor_font_size_sb;
+	QFontComboBox* font_combo;
 };
 
 /**
  *!\class HotkeysOptions
  *	\brief Страница настройки клавиш быстрого вызова
- *	Настройки: выполнить/остановить, добавить, удалить, сохранить, загрузить, очистить очередь, отладить, проверка, запуск/пауза, смена типа сообщений
+ *	Настройки: выполнить/остановить, добавить, удалить, сохранить, загрузить, очистить очередь, отладить, проверка, запуск/пауза, смена типа сообщений, поиск директивы
  */
 class HotkeysOptions: public MyOptions
 {
@@ -754,6 +970,8 @@ public:
 		addHK(play_pause_btn_hk, 8, "Запуск/Пауза");
 		change_log_type_btn_hk = new GrabLineEdit(this);
 		addHK(change_log_type_btn_hk, 9, "Смена типа сообщений");
+		find_btn_hk = new GrabLineEdit(this);
+		addHK(find_btn_hk, 10, "Поиск директивы");
 
 		load();
 	}	
@@ -764,7 +982,7 @@ public:
 	{
 		try
 		{
-			Trace T("HotkeysOptions::save");
+			//Trace T("HotkeysOptions::save");
 			op->set(ClientOptions::HK_EXE, exe_btn_hk->text());
 			op->set(ClientOptions::HK_ADD, add_btn_hk->text());
 			op->set(ClientOptions::HK_DEL, del_btn_hk->text());
@@ -775,6 +993,7 @@ public:
 			op->set(ClientOptions::HK_CHECK, check_btn_hk->text());
 			op->set(ClientOptions::HK_PLAY_PAUSE, play_pause_btn_hk->text());
 			op->set(ClientOptions::HK_CHANGE_LOG_TYPE, change_log_type_btn_hk->text());
+			op->set(ClientOptions::HK_FIND, find_btn_hk->text());
 		}
 		CATCH_EXCEPTION("HotkeysOptions::save()");
 	}
@@ -785,7 +1004,7 @@ public:
 	{
 		try
 		{
-			Trace T("HotkeysOptions::load");
+			//Trace T("HotkeysOptions::load");
 			exe_btn_hk->setText(op->get(ClientOptions::HK_EXE).toString());
 			add_btn_hk->setText(op->get(ClientOptions::HK_ADD).toString());
 			del_btn_hk->setText(op->get(ClientOptions::HK_DEL).toString());
@@ -796,6 +1015,7 @@ public:
 			check_btn_hk->setText(op->get(ClientOptions::HK_CHECK).toString());
 			play_pause_btn_hk->setText(op->get(ClientOptions::HK_PLAY_PAUSE).toString());
 			change_log_type_btn_hk->setText(op->get(ClientOptions::HK_CHANGE_LOG_TYPE).toString());
+			find_btn_hk->setText(op->get(ClientOptions::HK_FIND).toString());
 		}
 		CATCH_EXCEPTION("HotkeysOptions::load()");
 	}
@@ -812,7 +1032,7 @@ private:
 	{
 		try
 		{
-			Trace T("HotkeysOptions::addHK");
+			//Trace T("HotkeysOptions::addHK");
 			grid_layout->addWidget(new QLabel(text), row, 0);
 			grid_layout->addWidget(btn_hk, row, 1);
 			grid_layout->addItem(new QSpacerItem(20,1,QSizePolicy::Expanding, QSizePolicy::Minimum), row, 2);
@@ -840,11 +1060,13 @@ private:
 	GrabLineEdit* play_pause_btn_hk;
 	///Редактор клавиш быстрого вызова для кнопки "Смена типа сообщений"
 	GrabLineEdit* change_log_type_btn_hk;
+	///Редактор клавиш быстрого вызова для кнопки "Поиск директивы"
+	GrabLineEdit* find_btn_hk;
 };
 
 OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(parent), op(options), f_path("")
 {
-	connect(this, SIGNAL(hotkeysChanged()), parent, SIGNAL(hotkeysChanged()));
+	
 	QVBoxLayout* pageLayout = new QVBoxLayout(this);
 
 	tab_w = new QTabWidget();
@@ -852,33 +1074,28 @@ OptionsPage::OptionsPage(ClientOptions* options, QWidget *parent) : base_page(pa
 	//tab_w->addTab(new DataBaseOptions(options, this),"БД");
 	tab_w->addTab(new NetOptions(options, this), "Сетевые");
 	tab_w->addTab(new LogAndNoticeOptions(options, this), "Журнал и уведомления");
-	tab_w->addTab(new HotkeysOptions(options, this), "Клавишы быстрого вызова");
+	tab_w->addTab(new HotkeysOptions(options, this), "Клавиши быстрого вызова");
 
 	QPushButton* save_btn = new QPushButton("Сохранить настройки");
 
 	pageLayout->addWidget(tab_w);
 	pageLayout->addWidget(save_btn, 0, Qt::AlignRight);
-	pageLayout->addItem(new QSpacerItem(1, 80, QSizePolicy::Minimum,QSizePolicy::Expanding));
-
-	QWidget* space_widg = new QWidget;
-	space_widg->setMinimumHeight(200);
-
-	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = space_widg;
-	Loki::Field<1>(w_list.back()) = 2;
 
 	connect(save_btn, SIGNAL(clicked()), this, SLOT(saveAllOptions()));
+	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(editorFontChanged()));
+	connect(save_btn, SIGNAL(clicked()), parent, SIGNAL(hotkeysChanged()));
+
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
+		Qt::DirectConnection, Q_ARG(QString, options->get(ClientOptions::FRAMES_PATH).toString()));
 }
 
 void OptionsPage::saveAllOptions()
 {
 	try
 	{
-		Trace T("OptionsPage::saveAllOptions");
+		//Trace T("OptionsPage::saveAllOptions");
 		for(int i = 0, end = tab_w->count(); i < end; ++i)
 			static_cast<MyOptions*>(tab_w->widget(i))->save();
-
-		emit hotkeysChanged();
 	}
 	CATCH_EXCEPTION("OptionsPage::saveAllOptions()");
 }
@@ -887,7 +1104,7 @@ void OptionsPage::updateAllOptions()
 {
 	try
 	{
-		Trace T("OptionsPage::updateAllOptions");
+		//Trace T("OptionsPage::updateAllOptions");
 		for(int i = 0, end = tab_w->count(); i < end; ++i)
 			static_cast<MyOptions*>(tab_w->widget(i))->load();
 	}
@@ -903,10 +1120,10 @@ void OptionsPage::openLogFile()
 	fdw->show();
 
 }
-void OptionsPage::showCurrentKit()
+void OptionsPage::showServersCB()
 {
 		MySrvChooseDialog mscd(op);
-		mscd.startKit((op->get(ClientOptions::CURRENT_KIT).toString()));
+		mscd.showServers();
 		if(QDialog::Accepted == mscd.exec())
 		{
 			mscd.saveChoosenServers();
@@ -929,3 +1146,4 @@ void OptionsPage::showCurrentKit()
 			}
 		}
 }
+

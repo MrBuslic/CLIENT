@@ -1,6 +1,6 @@
 #include "instruments.h"
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../js_description/js_io.h"
 #include "../logs/logs_model.h"
 #include "../additional_thread/itc_object.h"
@@ -8,12 +8,18 @@
 #include <windows.h>
 #include <QScriptEngineDebugger>
 #include "../common_widgets/status_group.h"
+#include "../pages/Grammar.h"
+#include "../pages/DialogPage_ui.h"
+#include "../additional_thread/exec_thread.h"
+
+#include <QDebug>
+
 
 QString instruments::displayString(const QString& str, bool hexformat)
 {	
 	try
 	{
-		Trace T(QString("instruments::displayString str %1 hexformat %2").arg(str).arg(hexformat).toStdString());
+		//Trace T(QString("instruments::displayString str %1 hexformat %2").arg(str).arg(hexformat).toStdString());
 		if(str.isEmpty())
 			return str;
 
@@ -40,7 +46,7 @@ QString instruments::QVariantToString(const QVariant& val, bool hexformat)
 {
 	try
 	{
-		Trace T("instruments::QVariantToString");
+		//Trace T("instruments::QVariantToString");
 		QVariantList list = val.toList();
 		if(val.isNull())
 			return "0";
@@ -73,11 +79,11 @@ QString instruments::variantListToString(const QVariantList& list, bool hexforma
 {
 	try
 	{
-		Trace T("instruments::variantListToString");
+		//Trace T("instruments::variantListToString");
 		QString ret_str;
 		ret_str = "[";
 		for(QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
-			ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat));
+			ret_str += QString("%1,").arg(QVariantToString(*itr, hexformat).replace("\n", "\\n").replace("\f", "\\f"));
 
 		if(list.count() > 0)
 			ret_str.chop(1);
@@ -92,7 +98,7 @@ QVariantList instruments::MapToList(const QVariantMap& m_map)
 {
 	try
 	{
-		Trace T("instruments::MapToList");
+		//Trace T("instruments::MapToList");
 		QVariantList v_list;
 		v_list.clear();
 		for(QVariantMap::const_iterator itr = m_map.begin(); itr != m_map.end(); itr++)
@@ -114,12 +120,13 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 {
 	try
 	{
-		Trace T(QString("instruments::checkFile fileName %1 flags %2").arg(fileName).arg(flags).toStdString());
 		QScriptEngine engine;
+		engine.setProcessEventsInterval(10);
 		/*QScriptEngineDebugger deb;
 		deb.attachTo(&engine);
 		deb.action(QScriptEngineDebugger::InterruptAction)->trigger();*/
 		QFile file(fileName);
+
 		if (!file.open(QIODevice::ReadOnly))
 		{
 			return (QStringList()<< "Ошибка: невозможно открыть файл.");
@@ -130,14 +137,15 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QFile v_file(QCoreApplication::applicationDirPath()+"/JSLint/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
-			QMessageBox::critical(0,"Ошибка","Проверка синтаксиса невозможна. Отсутствует файл проверки");
+			QTextCodec* codec = QTextCodec::codecForName("CP1251");
+			MessageBoxA(0, codec->fromUnicode("Проверка синтаксиса невозможна. "\
+					"Отсутствует файл проверки. Убедитесь в наличии папки JSLint в папке с клиентом"), codec->fromUnicode("Ошибка"), 
+					MB_SERVICE_NOTIFICATION);
 			return (QStringList() << "Проверка синтаксиса невозможна. Отсутствует файл проверки");
 		}
 		QTextStream v_in(&v_file);
-
 		v_in.setCodec("utf-8");
 		engine.evaluate(v_in.readAll(), v_file.fileName());
-
 		QString extra_options = "";
 		if(!(flags & UNDEF))
 			extra_options += "undef: true, ";
@@ -150,22 +158,607 @@ QStringList instruments::checkFile(const QString& fileName, int flags)
 		QScriptValue val = engine.evaluate(program).toString();
 		QStringList errors;
 		errors = val.toString().split("Problem at line ");
+
+		if ((errors.first() != "Error:") && (flags & SEMANTIC))	//Если синтаксических ошибок нет, то можно проверять семантику операторов
+			checkSemantic(fileName, &engine, errors);
+
 		errors.removeFirst();
 		v_file.close();
 		file.close();
+		//if (flags & SEMANTIC)
+			//QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			//	Qt::ConnectionType::DirectConnection);
+		
 		return errors;
 	}
 	CATCH_EXCEPTION("instruments::checkFile()");
+
+	//if (flags & SEMANTIC)
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+		Qt::ConnectionType::DirectConnection);
 	return QStringList();
+}
+
+QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList)
+{
+	try
+	{
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "showWaitingImage",
+			Qt::ConnectionType::DirectConnection, Q_ARG(QString, "Завершение проверки файла \n" + fileName));
+
+		QList<ComDataForEval> tmp_arr = XMLReader::Instance().getCommands();
+		QFile file(fileName);
+		if (!file.open(QIODevice::ReadOnly))
+			return errorList;
+
+		QTextStream in(&file);
+		in.setCodec("utf-8");
+
+		//sparta_grammar<std::wstring::const_iterator> spar_gram;
+		//skip_grammar<std::wstring::const_iterator> skip;
+		int CountRow = 0;
+		std::vector<Var> SymbolTable;
+		int ind;
+		localSymbolTable *lst, *tmp, *tmp1;
+		lst = new localSymbolTable(NULL);
+		QStringList ListLocalVars;		//локальные переменные из заголовка функции
+		bool comments = false;
+		while (!in.atEnd())
+		{
+			++CountRow;
+			qDebug() << fileName << " " << CountRow;
+			QString qComStr = in.readLine();
+			// boost spirit давится
+			qComStr.remove("«");
+			qComStr.remove("»");
+			qComStr.remove("µ");
+			qComStr.remove("§");
+			qComStr.remove("©");
+			qComStr.remove("®");
+			//
+			QString name2;
+			bool for_lish_paran = false;
+			std::wstring wComStr = qComStr.toStdWString();
+			Var var;
+			auto wbegin = wComStr.begin();
+			auto wend = wComStr.end();
+			int iteratorVec = 0;
+			std::vector<std::wstring> vec;
+			bool err = false;
+			qi::rule<decltype(wbegin)> Skipper = boost::spirit::qi::space | boost::spirit::repository::confix("//", qi::eol)[*(qi::char_ - qi::eol)];
+			//sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
+			
+			//skip_grammar<decltype(wbegin)> Skipper;
+			sparta_grammar<decltype(wbegin), decltype(Skipper)> spar_gram;
+			bool r = phrase_parse(wbegin, wend, spar_gram, Skipper, vec);
+			if (r && wbegin == wend)
+			{
+				if (vec.size() == 0)
+					continue;
+
+				if (QString::fromStdWString(vec[0]) == "commOp")
+				{
+					comments = true;
+					if (iteratorVec + 2 < vec.size())
+						if (QString::fromStdWString(vec[iteratorVec+2]) == "commClos")
+								comments = false;
+					continue;
+				}
+
+				if (QString::fromStdWString(vec[vec.size() - 2]) == "commClos")
+				{
+					comments = false;
+					continue;
+				}
+
+				if (QString::fromStdWString(vec[0]) == "commClos")
+				{
+					comments = false;
+					continue;
+				}
+
+				if (comments)	// если закомментированная строка
+					continue;	// пропускаем
+
+				tmp1 = lst;
+				if (QString::fromStdWString(vec[0]) == "oblOp")
+				{
+				
+				}
+				ListLocalVars.clear();
+				if (QString::fromStdWString(vec[0]) == "oblEnd")
+				{
+				
+				}
+
+				std::vector<Var>::iterator ItSymbolTable;
+				if (QString::fromStdWString(vec[0]) == "VAR") 			// ОПЕРАТОР(); проверить такой вариант, перед тем как "переменная =" т.к. возможен выход за пределы вектора vec
+				{
+
+					iteratorVec = iteratorVec + 2;		// Указываем на идентификатор
+					var.name = noThis(QString::fromStdWString(vec[iteratorVec + 1]));	//имя переменной
+					if ((iteratorVec + 2) >= vec.size())	//если просто объявление
+					{
+						continue;
+					}
+					if (QString::fromStdWString(vec[iteratorVec + 2]) == "EQ")	// Если объявление с инициализацией
+					{
+						continue;
+					}
+
+				}		//if var
+				QString name = noThis(QString::fromStdWString(vec[1]));
+				name2 = name;
+				if (iteratorVec + 2 < vec.size())
+				if (QString::fromStdWString(vec[2]) == "EQ")	//Если присвоение идентификатору
+				{
+					continue;
+				}	// if присвоение идентификатору
+
+				auto oper = DialogPage_ui::find_command(name, XMLReader::Instance().getModules());
+				if (name == "ВЫВЕСТИ")		// ВЫВЕСТИ - исключение, не проверяем.
+					continue;;
+				if (dynamic_cast<QString*>(&oper->name))	//если нашли оператор
+				{
+					for_lish_paran = true;
+					if (oper->params.isEmpty())
+					{
+						if (vec.size() > 2)	// если в оператор без параментр передаётся что либо
+						{
+							err = true;
+							errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2 НЕ ПРИНИМАЕТ ПАРАМЕТРОВ").arg(CountRow).arg(name));
+							continue;
+						}
+					}
+					else
+					{
+						iteratorVec = 2; //указываем на третий элемент вектора(тип первого параметра)
+						for (int i = 0, end = oper->params.count(); i < end; ++i)	//проверяем параметры оператора
+						{
+							err = false;
+							if (oper->params.value(i)->param_type == "массив")
+							{
+								if (iteratorVec >= vec.size())
+								{
+									err = true;
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(oper->params.value(i)->param_type));
+									break;
+								}
+								if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")
+								{
+									iteratorVec = checkMas(vec, iteratorVec, lst, lst->SymbolTable, errorList, err, CountRow, name, oper->params.value(i));
+									if (err)
+										break;
+									//iteratorVec = iteratorVec + 2;
+									continue;
+								}
+								if (QString::fromStdWString(vec[iteratorVec]) == "запись")
+								{
+									iteratorVec += 2;
+									continue;
+								}
+								if (QString::fromStdWString(vec[iteratorVec]) != "массив" && QString::fromStdWString(vec[iteratorVec]) != "запись")
+								{
+									err = true;
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
+									break;
+								}
+
+							}
+							else //if массив
+							{
+								if (err)
+									break;
+								if (iteratorVec >= vec.size()) //если токены закончились раньше, чем параметры оператора
+								{
+									if (oper->params.value(i)->default_value != "")	// если параметры по умолчанию - всё ок, заканчиваем
+										break;
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(oper->params.value(i)->param_type));
+									break;
+								}
+								if (QString::fromStdWString(vec[iteratorVec]) != oper->params.value(i)->param_type)
+								{
+									if (QString::fromStdWString(vec[iteratorVec]) == "запись")		//Если переменная
+									{
+										iteratorVec = iteratorVec + 2;
+										lst = tmp1;		// восстановили последнюю таблицу
+										continue;
+									}		// if запись
+
+									if (QString::fromStdWString(vec[iteratorVec]) == "строка" &&  oper->params.value(i)->param_type.section("_", 0, 0/*, QString::SectionIncludeTrailingSep*/) == "запись")	//так же для остальных типов
+									{
+										// Если пришла "строка", а ждём запись - ок
+										lst = tmp1;
+										iteratorVec = iteratorVec + 2;
+										continue;
+									}
+
+									if (QString::fromStdWString(vec[iteratorVec]) == "целое" && oper->params.value(i)->param_type == "вещественное")
+									{
+										if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec + 1]), oper->params.value(i)))	//проверка на граничные значения
+										{
+											errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
+											break;
+										}
+										lst = tmp1;
+										iteratorVec = iteratorVec + 2;
+										continue;
+									}
+									if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")	//Фикс вывода ошибки
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg("массив").arg(oper->params.value(i)->param_type));
+									else
+										if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")	// Фикс масств_закр перед дефолтным значением
+											errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(QString::fromStdWString(vec[iteratorVec])).arg(oper->params.value(i)->param_type));
+									lst = tmp1;
+									iteratorVec = iteratorVec + 2;
+									break;
+								}
+
+
+								if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec + 1]), oper->params.value(i)))	//проверка на граничные значения
+								{
+									errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й АРГУМЕНТ НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ").arg(CountRow).arg(name).arg(iteratorVec / 2));
+									break;
+								}
+								lst = tmp1;
+								iteratorVec = iteratorVec + 2;
+
+							}//if массив else
+						}//for params.count
+						//if ((iteratorVec + 2 < vec.size()) && (for_lish_paran))
+						//{
+						//	errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2 НЕ ПРИНИМАЕТ СТОЛЬКО ПАРАМЕТРОВ").arg(CountRow).arg(name2));
+						//}
+					}// if !params.isEmpty()
+				}// if нашли оператор
+			}
+		}
+		delete lst;
+		file.close();
+		return errorList;
+	}
+	CATCH_EXCEPTION("instruments::checkSemantic2()");
+	QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+		Qt::ConnectionType::DirectConnection);
+	return QStringList();
+}
+
+int instruments::checkMas(std::vector<std::wstring> vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon)
+{
+	localSymbolTable *tmp, *tmp1;
+	tmp1 = lst;
+	int ParamNum = 0;
+	if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
+	{
+		if  (  ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" ) )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+		else
+		{
+			err = true;
+			errorList.append(QString("%1 СТРОКА :  НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ МАССИВА В ОПЕРАТОРЕ: %2. ОЖИДАЕТСЯ: %3").arg(CountRow).arg(name).arg(etalon->param_type));
+			return 0;
+		}
+	}
+	iteratorVec = iteratorVec + 2; // переврыгиваем открытие массива
+	if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	//если массив массивов
+	{
+		iteratorVec = iteratorVec + 2;	// переврыгиваем открытие массива-аргумента
+		while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//пока не закрылся массив массивов
+		{
+			if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	// Если открытие массива-аргумента
+				iteratorVec = iteratorVec + 2;	// перепрыгиваем
+
+			iteratorVec = checkMasInMas(vec, iteratorVec, lst, SymbolTable, ParamNum, errorList, CountRow, name, etalon);		// проверка подмассива
+			lst = tmp1;
+			if ( iteratorVec == -1 )
+			{
+				err = true;
+				break;
+			}
+			iteratorVec = iteratorVec + 2;	// Смещаем с закрытия массива-аргумента, либо на закрытие массива-массивов, либо на следующий массив-аргумент
+		}
+		if  ( iteratorVec + 2 < vec.size() )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+	}
+	else	//если просто массив
+	{
+		iteratorVec = checkMasInMas(vec, iteratorVec, lst, SymbolTable, ParamNum, errorList, CountRow, name, etalon);		// проверка массива
+		if ( iteratorVec == -1 )
+			err = true;
+		if  ( iteratorVec + 2 < vec.size() )		// Массив массивов закрылся,
+			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
+	}
+	lst = tmp1;
+	return iteratorVec;
+}
+
+int instruments::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon)
+{
+	while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
+	{
+		++ParamNum;
+		int ind;
+		bool global = false;
+		localSymbolTable *tmp;
+		tmp = lst;
+		for (int j = 0, jend = etalon->matrix_params.count(); j < jend; ++j)	//проверяем параметры массива
+		{
+			lst = tmp;
+			if ( QString::fromStdWString(vec[iteratorVec]) != etalon->matrix_params.value(j)->param_type) // если параметры не совпадают
+			{
+				bool err = true;
+				global = false;
+				if ((QString::fromStdWString(vec[iteratorVec]) == "запись" )) // для переменных можно с любым типом
+				{
+				//	while(TRUE)		// Ищем в локальных
+				//	{
+				//		ind = findVarInTable(lst->SymbolTable, noThis( QString::fromStdWString(vec[iteratorVec + 1]) ) );
+				//		if ( ind == -1 )
+				//		{
+				//			lst = lst->Prev;
+				//			if(!lst)
+				//			{
+				//				break;
+				//			}
+				//		}
+				//		else
+				//			break;
+				//	}
+				//	
+				//	if ( ind == -1 )		// Ищем в глобальных
+				//	{
+				//		for ( int i = 0; i < globalVars.size(); i++)
+				//		{
+				//			if ( globalVars[i].name == noThis( QString::fromStdWString(vec[iteratorVec + 1]) ) )
+				//			{
+				//				global = true;
+				//				ind = i;
+				//				break;
+				//			}
+				//		}
+				//	}
+				//	if ( ind != -1 )	// Если нашлось
+				//	{
+				//		if (global)		// В глобальных
+				//		{
+				//			if ( globalVars[ind].type != etalon->matrix_params.value(j)->param_type )	// Если не совпадают
+				//			{
+				//				if ( globalVars[ind].type != "" )		// Если не пустой
+				//				{
+				//					if ( globalVars[ind].type == "целое" && etalon->matrix_params.value(j)->param_type == "вещественное" )
+				//					{
+				//						if (!limitsValue(globalVars[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				//						{
+				//							errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(j+1));
+				//							return -1;
+				//						}
+				//					}
+				//					else
+				//					{
+				//						errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(globalVars[ind].type).arg(j+1).arg(etalon->matrix_params.value(j)->param_type));
+				//						return -1;
+				//					}
+				//				}
+				//				iteratorVec = iteratorVec + 2;
+				//				continue;
+				//			}
+				//			// Если совпадают, проверяем
+				//			if (!limitsValue(globalVars[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				//			{
+				//				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(globalVars[ind].name).arg(j+1));
+				//				return -1;
+				//			}
+				//			iteratorVec = iteratorVec + 2;
+				//			continue;
+				//		}// if global
+				//		// иначе в локальных
+				//		if ( lst->SymbolTable[ind].type != etalon->matrix_params.value(j)->param_type )	// Если не совпадают
+				//		{
+				//			if ( lst->SymbolTable[ind].type != "" )		// Если не пустой
+				//			{
+				//				if ( lst->SymbolTable[ind].type == "целое" && etalon->matrix_params.value(j)->param_type == "вещественное" )
+				//				{
+				//					if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				//					{
+				//						errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(j+1));
+				//						return -1;
+				//					}
+				//				}
+				//				else
+				//				{
+				//					errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(lst->SymbolTable[ind].type).arg(j+1).arg(etalon->matrix_params.value(j)->param_type));
+				//					return -1;
+				//				}
+				//			}
+				//			iteratorVec = iteratorVec + 2;
+				//			continue;
+				//		}
+				//		// Если совпадают, проверяем
+				//		if (!limitsValue(lst->SymbolTable[ind].type, QString::fromStdWString(SymbolTable[ind].value[0]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+				//		{
+				//			errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg(lst->SymbolTable[ind].name).arg(j+1));
+				//			return -1;
+				//		}
+				//		iteratorVec = iteratorVec + 2;
+				//		continue;
+				//	}
+				//	else	//Если не нашлось, типа норм
+				//	{
+						iteratorVec = iteratorVec + 2;
+						continue;
+				//	}
+						
+				}//if запись
+				if ( QString::fromStdWString(vec[iteratorVec]) == "целое" && etalon->matrix_params.value(j)->param_type == "вещественное" )	// для целых можно с вещественным
+				{
+					if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec + 1]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+					{
+						errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ПАРАМЕТР В МАССИВЕ").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+						return -1;
+					}
+					iteratorVec = iteratorVec + 2;
+					continue;
+				}
+				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 %4 - НЕДОПУСТИМЫЙ %5-Й ЭЛЕМЕНТ МАССИВА. ОЖИДАЕТСЯ %6").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec]) ).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(ParamNum).arg(etalon->matrix_params.value(j)->param_type));
+				return -1;
+				
+			}//if параметры не совпадают
+
+			if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec+1]), etalon->matrix_params.value(j)))	//проверка на граничные значения
+			{
+				errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3 - НЕ СООТВЕТСТВУЕТ ДОПУСТИМЫМ ЗНАЧЕНИЯМ. %4-Й ЭЛЕМЕНТ МАССИВА").arg(CountRow).arg(name).arg( QString::fromStdWString(vec[iteratorVec+1])).arg(j+1));
+				return -1;
+			}
+			iteratorVec = iteratorVec + 2;	//	На следующий токен
+		}//	for matrix_params	
+	}
+	return iteratorVec;
+}
+
+int instruments::checkGlobalMas(int ind, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon)
+{
+	localSymbolTable *lst = new localSymbolTable(NULL);
+	lst->SymbolTable[0].name = globalVars[ind].name;
+	lst->SymbolTable[0].type = globalVars[ind].type;
+	lst->SymbolTable[0].value = globalVars[ind].value;
+	return checkMas(globalVars[ind].value, 0, lst, lst->SymbolTable, errorList, err, CountRow, name, etalon);
+}
+
+int instruments::findVarInTable(std::vector<Var>& SymbolTable, QString name)
+{
+	int ind;
+	std::vector<Var>::iterator ItSymbolTable;
+	ItSymbolTable = std::find_if(SymbolTable.begin(), SymbolTable.end(), boost::lambda::bind(&Var::name, boost::lambda::_1) == name);	// Поиск в таблице символов такой идентификатора
+	if (ItSymbolTable == SymbolTable.end())	// Если идентификатора нет в таблице символов
+	{
+		ind = -1;
+		return ind;
+	}
+	ind = std::distance(SymbolTable.begin(), ItSymbolTable);
+	return ind;
+}
+
+void instruments::clearGlobal()
+{
+	globalVars.clear();
+	return;
+}
+
+bool instruments::limitsValue(QString ParamType, QString ParamVal, com_param* etalon)
+{
+	
+	if ( ParamType == "целое" ) 
+	{
+		if (!etalon->fix_values.isEmpty())
+		{
+			bool ok;
+			uint a = ParamVal.toUInt(&ok, 16);	//если "целое" == hex
+			if (ok)										//
+				ParamVal = QString::number(a);	//
+
+			if (etalon->fix_values.indexOf(ParamVal) == -1)
+				return false;
+		}
+		if ( ( etalon->leftlimit != "" ) && ( etalon->rightlimit!= "" ) )
+		{
+			int left = etalon->leftlimit.toInt();
+			int right = etalon->rightlimit.toInt();
+			int val = ParamVal.toInt();
+
+			if ( etalon->left_include )
+			{
+				if ( val < left )
+					return false;
+			}
+
+			if ( !etalon->left_include )
+			{
+				if ( val <= left )
+					return false;
+			}
+			
+			if ( etalon->right_include )
+			{
+				if ( val > right )
+					return false;
+			}
+
+			if ( !etalon->right_include )
+			{
+				if ( val >= right )
+					return false;
+			}
+		}
+	}
+
+	if ( ParamType == "вещественное" ) 
+	{
+		if (!etalon->fix_values.isEmpty())
+		{
+			if (etalon->fix_values.indexOf(ParamVal) == -1)
+				return false;
+		}
+		if ( ( etalon->leftlimit != "" ) && ( etalon->rightlimit!= "" ) )
+		{
+			double left = etalon->leftlimit.toDouble();
+			double right = etalon->rightlimit.toDouble();
+			double val = ParamVal.toDouble();
+
+			if ( etalon->left_include )
+			{
+				if ( val < left )
+					return false;
+			}
+
+			if ( !etalon->left_include )
+			{
+				if ( val <= left )
+					return false;
+			}
+
+			if ( etalon->right_include )
+			{
+				if ( val > right )
+					return false;
+			}
+
+			if ( !etalon->right_include )
+			{
+				if ( val >= right )
+					return false;
+			}
+		}
+	}
+
+	if ( ParamType == "строка" ) 
+	{
+		if (!etalon->fix_values.isEmpty())
+		{
+			if (etalon->fix_values.indexOf(ParamVal) == -1)
+				return false;
+		}
+	}
+	return true;
+}
+
+QString instruments::noThis(QString str)
+{
+	if (str.section(".", 0, 0, QString::SectionIncludeTrailingSep) == "this.")
+	{
+		str = str.section(".", 1);
+	}
+	return str;
+}
+
+void instruments::makeVar(Var* var, std::vector<std::wstring> vec)
+{
+
 }
 
 void instruments::make_JSDescription()
 {
 	try
 	{
-		Trace T("instruments::make_JSDescription");
-		QApplication::processEvents();
-
 		QScriptEngine engine;
 		QString app_path = QCoreApplication::applicationDirPath();
 		QString path = app_path + "/jsdoc/";
@@ -204,10 +797,7 @@ void instruments::make_JSDescription()
 }
 QFont instruments::mainFont()
 {
-	Trace T("instruments::mainFont");
-
-	bool need_make_config = false;
-
+	//Trace T("instruments::mainFont");
 	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_MAIN_FONT_SIZE);
 	
 	QFont font;
@@ -218,9 +808,7 @@ QFont instruments::mainFont()
 }
 QFont instruments::journalFont()
 {
-	Trace T("instruments::journalFont");
-	
-	bool need_make_config = false;
+	//Trace T("instruments::journalFont");
 	
 	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_JOURNAL_FONT_SIZE);
 	
@@ -234,7 +822,7 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 {
 	try
 	{
-		Trace T(QString("instruments::findTreeItem item %1 text %2 role %3").arg(item->text()).arg(text).arg(role).toStdString());
+		//Trace T(QString("instruments::findTreeItem item %1 text %2 role %3").arg(item->text()).arg(text).arg(role).toStdString());
 		if(item->data(role).toString() == text)
 			return item;
 
@@ -251,19 +839,20 @@ QStandardItem* instruments::findTreeItem(QStandardItem* item, const QString& tex
 void instruments::makeProtocolMessage(QString log_str, QVariant res)
 {
 	QString msg("%1 %2");
+	//LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "<font color=\"red\">НЕ НОРМА</font>" : "<font color=\"green\">НОРМА</font>"))));
 	LOGSMODEL::Instance().addProtocol(msg.arg(log_str).arg((res.isNull() ? "Нет доступа к серверу" : (res.toBool() ? "НЕ НОРМА" : "НОРМА"))));
 	
 }
 
 void instruments::makeConnectsToServer(QObject* signal_obj, QObject* slot_obj)
 {
-	Trace T("instruments::makeConnectsToServer");
+	//Trace T("instruments::makeConnectsToServer");
 	QObject::connect(signal_obj, SIGNAL(changeStatus(QString, QString, QString)), slot_obj, SLOT(changeDeviceStatus(QString,QString,QString)));
 	QObject::connect(signal_obj, SIGNAL(SelfTestComplete(QString)),				  slot_obj, SIGNAL(testRes(QString)), Qt::DirectConnection);
 	QObject::connect(signal_obj, SIGNAL(SelfTestStart(QString)),				  slot_obj, SIGNAL(testStart(QString)), Qt::DirectConnection);
 
 	QObject::connect(signal_obj, SIGNAL(toProtocols(QString)),		&LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection);
-	QObject::connect(signal_obj, SIGNAL(toLogs(QString)),			&LOGSMODEL::Instance(), SLOT(addLog(QString)), Qt::DirectConnection);
+	QObject::connect(signal_obj, SIGNAL(toLogs(QString, int)),		&LOGSMODEL::Instance(), SLOT(addLog(QString, int)), Qt::DirectConnection);
 }
 
 void instruments::changeModeMsg(const QString& text)
@@ -274,7 +863,7 @@ QString instruments::readFile(const QString& fileName)
 {
 	try
 	{
-		Trace T(QString("instruments::readFile fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("instruments::readFile fileName %1").arg(fileName).toStdString());
 		QFile file(fileName);
 		if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
 			return "";
@@ -293,7 +882,7 @@ bool instruments::checkCommandParams(const QVariantList& params)
 {
 	try
 	{
-		Trace T("instruments::checkCommandParams");
+		//Trace T("instruments::checkCommandParams");
 		bool checkResult = true;
 
 		foreach(QVariant val,params)
@@ -318,7 +907,7 @@ bool instruments::checkCommandParams(const QVariantList& params)
 
 bool instruments::makeParamInputCriticalMsg(const QVariantList& params)
 {
-	Trace T("instruments::makeParamInputCriticalMsg");
+	//Trace T("instruments::makeParamInputCriticalMsg");
 	if(!params.count() || checkCommandParams(params))
 		return true;
 
@@ -341,7 +930,7 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 {
 	try
 	{
-		Trace T(QString("instruments::setFilterItemIcon item %1 state %2").arg(item->text(0)).arg(state).toStdString());
+		//Trace T(QString("instruments::setFilterItemIcon item %1 state %2").arg(item->text(0)).arg(state).toStdString());
 		state ? item->setIcon(0, QIcon(":images/include.png")) : item->setIcon(0, QIcon(":images/exclude.png"));	
 		item->setData(0, Qt::UserRole, state);
 	}
@@ -350,7 +939,7 @@ void instruments::setFilterItemIcon(QTreeWidgetItem* item, bool state)
 
 bool instruments::showSimpleMsg(QString title, QString text)
 {
-	Trace T(QString("instruments::setFilterItemIcon title %1 text %2").arg(title).arg(text).toStdString());
+	//Trace T(QString("instruments::setFilterItemIcon title %1 text %2").arg(title).arg(text).toStdString());
 	QMessageBox msg(QMessageBox::Information, title, text);
 	msg.setFont(instruments::mainFont());
 	msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
@@ -362,7 +951,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 {
 	try
 	{
-		Trace T("instruments::showAdvanceMsg");
+		//Trace T("instruments::showAdvanceMsg");
 		if(!confirm_msg)
 			return true;
 
@@ -402,7 +991,7 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 {
 	try
 	{
-		Trace T("instruments::QVariantToScriptValue");
+		//Trace T("instruments::QVariantToScriptValue");
 		QScriptValue result;
 		
 		if(val.canConvert<QVariantList>())
@@ -430,14 +1019,20 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 		bool isValid = false;
 		
 		QString str_val = val.toString();
+		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str_val) || QRegExp("^\\d+\\.\\d+$").exactMatch(str_val) 
+		  || QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str_val) || QRegExp("^\\d+$").exactMatch(str_val))
 
-		result = str_val.toDouble(&isValid);
-		if(!isValid)
 		{
-			result = str_val.toInt();
+			result = str_val.toDouble(&isValid);
 			if(!isValid)
-				return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+			{
+				result = str_val.toInt();
+				if(!isValid)
+					return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+			}
 		}
+		else
+			return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
 
 		return result;
 	}
@@ -446,9 +1041,9 @@ QScriptValue instruments::QVariantToScriptValue(QVariant val, QScriptEngine* eng
 }
 
 
-QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng)
+QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* /*eng*/)
 {
-	Trace T("instruments::QScriptValueToVariant");
+	//Trace T("instruments::QScriptValueToVariant");
 	if(val.isString())
 		return val.toString();
 
@@ -460,33 +1055,12 @@ QVariant instruments::QScriptValueToVariant(QScriptValue val, QScriptEngine* eng
 
 	return val.toVariant();
 }
-/*
-QString instruments::getMyCurrentIP()
-{	
-	try
-	{
-		Trace T("instruments::getMyCurrentIP");
-		boost::system::error_code ec;
-		std::string name = boost::asio::ip::host_name(ec);
-		if(ec)
-			throw std::exception("ip:host_name завершилось с ошибкой");
-		boost::asio::io_service io;
-		boost::asio::ip::tcp::resolver r(io);
-		boost::asio::ip::tcp::endpoint ep=*r.resolve(boost::asio::ip::tcp::resolver::query(boost::asio::ip::tcp::v4(),name, "http"), ec);
-		if(ec)
-			throw std::exception("resolve завершилось с ошибкой");
-
-		return QString(ep.address().to_string().c_str());
-	}
-	CATCH_EXCEPTION("instruments::getMyCurrentIP()");
-	return "";
-}*/
 
 QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color)
 {
 	try
 	{
-		Trace T("instruments::getTextShadowEffect");
+		//Trace T("instruments::getTextShadowEffect");
 		QGraphicsDropShadowEffect *effect = new QGraphicsDropShadowEffect();
 		effect->setBlurRadius(20);
 		effect->setColor(color);
@@ -499,19 +1073,18 @@ QGraphicsDropShadowEffect * instruments::getTextShadowEffect(const QColor& color
 
 QString instruments::getCurDT()
 {
-	Trace T("instruments::getCurDT");
+	//Trace T("instruments::getCurDT");
 	return QDateTime::currentDateTime().toString("yyyy.MM.dd_HH.mm.ss");
 }
 
-QString instruments::fullPath(QString path)
+QString instruments::fullPath(const QString& path)
 {
-	Trace T(QString("instruments::fullPath path %1").arg(path).toStdString());
 	return path.contains(':') ? path : QString("%1/%2").arg(QCoreApplication::applicationDirPath()).arg(path);
 }
 
 void instruments::showWaitMsg(QWidget* widg, QString text)
 {
-	Trace T(QString("instruments::showWaitMsg text %1").arg(text).toStdString());
+	//Trace T(QString("instruments::showWaitMsg text %1").arg(text).toStdString());
 	if(widg)
 	{
 		widg->setWindowFlags(Qt::FramelessWindowHint);
@@ -525,40 +1098,118 @@ void instruments::showWaitMsg(QWidget* widg, QString text)
 	}
 }
 
-QSettings* instruments::getSettings(bool& need_make_config, bool ask_user)
-{
-	QSettings* settings = new QSettings(QCoreApplication::applicationDirPath()+"/client_settings.ini", QSettings::IniFormat);
-	
-	need_make_config = false;
-
-	if(!QFile::exists(settings->fileName()))
-	{	
-		if(ask_user)
-		{
-			QMessageBox msg(QMessageBox::Information, "Файл настроек", "Файл настроек отсутствует. Создать файл с настроками по умолчанию?(при отказе, чтение настроек из реестра.)");
-			msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
-			msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
-			need_make_config = !msg.exec();
-		}
-		if(!need_make_config)
-		{
-			delete settings;
-			settings = new QSettings(QString("HKEY_LOCAL_MACHINE\\SOFTWARE\\Cometa\\СПО МКПА для МЦА"), QSettings::NativeFormat);
-		}
-	}
-	settings->setIniCodec("UTF-8");
-	return settings;
-}
-
 QFont instruments::editorFont()
 {
-	Trace T("instruments::editorFont");
+	//Trace T("instruments::editorFont");
 
 	QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_EDITOR_FONT_SIZE);
 	
 	QFont font;
     font.setPointSize(val.isNull() ? 10 : val.toInt());
     font.setBold(true);
-    font.setFamily(QString::fromUtf8("Arial"));
+	font.setFamily(LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_EDITOR_FONT).toString());
 	return font;
+}
+
+int instruments::simpleMsgWithButtons(const QString& title, const QString& text, const QStringList& btns)
+{
+	QMessageBox msg;
+	msg.setIcon(QMessageBox::Information);
+	msg.setWindowTitle(title); 
+	msg.setText(text);
+	msg.setFont(instruments::mainFont());
+	QList<QPushButton> btn_list;
+	foreach(QString btn_text, btns)
+		msg.addButton(new QPushButton(btn_text), QMessageBox::NoRole);
+
+	msg.exec();
+
+	return btns.indexOf(msg.clickedButton()->text());
+}
+
+bool instruments::fullFileCheck(const QString& fname, const QString& cur_dir, 
+					QStringList& files, QMap<QString, QStringList>& errors_map, QScriptEngine* eng, 
+					int flags)
+{
+	QString fistFile = fname;
+	bool ret_val = true, is_main_file = files.isEmpty();
+	try
+	{
+		QRegExp rx("@include[\\t\\s]+(\"?[а-яА-ЯЁёa-zA-Z0-9\\+\\=\\-_(\\s)/\\(\\.\\.)]+\\."\
+					"[a-zA-Z]{1,5}\"?)\\W");
+
+		if(!QFile::exists(fname))
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Ошибка проверки файла %1."\
+																	" Файл не найден")
+																	.arg(fname));
+			return false;
+		}
+		QFile cur_file(fname);
+		QString program = "";
+		if(cur_file.open(QFile::ReadOnly | QFile::Text))
+			program = cur_file.readAll();
+
+		int pos = 0;
+		while ((pos = rx.indexIn(program, pos)) != -1)
+		{
+			QString format = rx.cap(0);
+			QString f_name = rx.cap(1);
+			if(f_name.contains(QRegExp("^[\"|\']")))
+			{
+				QString tmp_fname = QString("%1/%2").arg(cur_dir).arg(f_name).replace(QRegExp("[\"\']"), "");
+				QString fileName = QFileInfo(tmp_fname).canonicalFilePath();
+				if(!QFile::exists(fileName))
+				{
+					LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1."\
+																	" Файл не найден")
+																	.arg(tmp_fname));
+					ret_val = false;
+				}
+				if(!files.contains(fileName))
+				{
+					files.push_back(fileName);
+					ret_val &= fullFileCheck(fileName, fileName.left(fileName.lastIndexOf('/')), files, errors_map, eng, flags);
+				}
+			}
+			else
+			{
+				LOGSMODEL::Instance().addProtocol(QString("Ошибка добавления описаний из файла %1. "\
+							"Неправильный формат добавления. Ожидается @include \"имя файла\"")
+						.arg(format)); 
+				ret_val = false;
+			}
+			pos += rx.matchedLength();
+		}
+
+		QStringList err_list = instruments::checkFile(fname, flags);
+		if(err_list.count()!= 0)
+		{
+			LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1"\
+												"\nСинтаксические ошибки:").arg(fname));
+			
+			errors_map.insert(fname, err_list);
+			ret_val = false;
+		}
+		else if(eng)
+		{
+			if(is_main_file)
+				program = QString("try{\n%1\n}\ncatch(e)\n{\n if(e!=='exit')\n  throw e;\n}").arg(program);
+			bool ex = ITCObject::Instance().getCanExec();
+				//QMetaObject::invokeMethod(&ITCObject::Instance(), "getCanExec", Qt::ConnectionType::DirectConnection);
+			if (ex)
+				eng->evaluate(program, fname);
+		}
+	}
+	catch(...)
+	{
+		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
+													"instruments::fullFileCheck");
+		ret_val = false;
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			Qt::ConnectionType::DirectConnection);
+	}
+//	if (ret_val)
+// checkThisFile(firstFile);	// Семантическая проверка файла
+	return ret_val;
 }

@@ -2,7 +2,8 @@
 #include "../logs/logs_model.h"
 #include <atlbase.h> // Includes CComVariant and CComBSTR.
 #include <msxml6.h>
-#include <QtGui>
+#include <QtWidgets>
+#include "../tmp/modcompar.h"
 
 MyXMLReader::MyXMLReader()
 {
@@ -12,7 +13,7 @@ bool MyXMLReader::openFile(QString fileName, QString& err_str)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::openFile fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
+		//Trace T(QString("MyXMLReader::openFile fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		if (fileName.isEmpty())
 			throw std::exception("Имя файла незадано!");
 
@@ -40,7 +41,7 @@ bool MyXMLReader::xmlValidate(QString fileName, QString& err_str)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
+		//Trace T(QString("MyXMLReader::xmlValidate fileName %1 err_str %2").arg(fileName).arg(err_str).toStdString());
 		err_str = "";
 		::CoInitialize(NULL);
 
@@ -88,7 +89,7 @@ bool MyXMLReader::read(QIODevice *device)
 {
 	try
 	{
-		Trace T("MyXMLReader::read");
+		//Trace T("MyXMLReader::read");
 		xml.setDevice(device);
 		if (xml.readNextStartElement())
 			readXML();
@@ -102,13 +103,13 @@ bool MyXMLReader::read(QIODevice *device)
 
 QList<Module*> MyXMLReader::getModules()
 {
-	Trace T("MyXMLReader::getModules");
+	//Trace T("MyXMLReader::getModules");
     return modules;
 }
 
 QString MyXMLReader::errorString() const
 {
-	Trace T("MyXMLReader::errorString");
+	//Trace T("MyXMLReader::errorString");
     return QString("%1\nLine %2, column %3")
             .arg(xml.errorString())
             .arg(xml.lineNumber())
@@ -119,7 +120,9 @@ void MyXMLReader::readXML()
 {
 	try
 	{
-		Trace T("MyXMLReader::readXML");
+		modules.clear();
+		com_list.clear();
+		//Trace T("MyXMLReader::readXML");
 		Q_ASSERT(xml.isStartElement());
 		while (!xml.atEnd())
 		{
@@ -142,7 +145,7 @@ void MyXMLReader::readModule(Module* module)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readModule module %1").arg(module->name).toStdString());
+		//Trace T(QString("MyXMLReader::readModule module %1").arg(module->name).toStdString());
 		while(!(xml.name()=="module" && xml.isEndElement()))
 		{
 			xml.readNext();
@@ -170,7 +173,7 @@ void MyXMLReader::readCommand(Command* command)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readCommand command %1").arg(command->name).toStdString());
+		//Trace T(QString("MyXMLReader::readCommand command %1").arg(command->name).toStdString());
 		command->name = xml.attributes().value("name").toString();
 		command->header = xml.attributes().value("header").toString();
 		QMap<int, QString> def_list;
@@ -197,7 +200,7 @@ void MyXMLReader::readParamMask(com_param* param, QString _name)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamMask param %1 _name %2").arg(param->name).arg(_name).toStdString());
+		//Trace T(QString("MyXMLReader::readParamMask param %1 _name %2").arg(param->name).arg(_name).toStdString());
 		QString key = xml.attributes().value("key").toString();
 		param->dependence = xml.attributes().value("dependence").toString().toInt();
 		QList<ParamMask*> mask_param_list;
@@ -221,14 +224,18 @@ void MyXMLReader::readParamData(com_param* param, QString _name)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamData param %1 _name %2").arg(param->name).arg(_name).toStdString());
+		//Trace T(QString("MyXMLReader::readParamData param %1 _name %2").arg(param->name).arg(_name).toStdString());
 		while(!(xml.name()==_name && xml.isEndElement()))
 		{
 			xml.readNext();
 			if(xml.name() == "value" && xml.isStartElement())
 				param->fix_values.push_back(xml.readElementText());
 			if(xml.name() == "default" && xml.isStartElement())
+			{
 				param->default_value=xml.readElementText();
+				if(param->param_type == "вещественное")
+					param->default_value.replace(',', '.');
+			}
 			if(xml.name() == "limit" && xml.isStartElement())
 			{
 				param->left_include = !xml.attributes().hasAttribute("l_except");
@@ -254,7 +261,7 @@ void MyXMLReader::readParam(com_param* param, QString typeName)
 {
 	try
 	{
-		Trace T(QString("MyXMLReader::readParamData param %1 typeName %2").arg(param->name).arg(typeName).toStdString());
+		//Trace T(QString("MyXMLReader::readParamData param %1 typeName %2").arg(param->name).arg(typeName).toStdString());
 		param->name = xml.attributes().value("name").toString();
 		param->param_type = xml.attributes().value("type").toString();
 		param->description = xml.attributes().value("description").toString();
@@ -265,24 +272,21 @@ void MyXMLReader::readParam(com_param* param, QString typeName)
 	CATCH_EXCEPTION("MyXMLReader::readParam()");
 }
 
-QList<ComDataForEval>& MyXMLReader::getCommands()
+const QList<ComDataForEval>& MyXMLReader::getCommands() const
 {
 	return com_list;
 }
 
-DeviceMsgReader::DeviceMsgReader() : indexes_count(3)
+DeviceMsgReader::DeviceMsgReader()
 {
-	Trace T("DeviceMsgReader::DeviceMsgReader");
-	indexes = QVector<int>(indexes_count);
-	tag_names << "addr" << "sub_addr" << "word" << "bit" << "str";
-	devices_msg.fill(QVector<QVector<QVector<BitStrVal> > >().fill(QVector<QVector<BitStrVal> >().fill(QVector<BitStrVal>(), 64), 64), 64);
+
 }
 
 bool DeviceMsgReader::read(QString fileName)
 {
 	try
 	{
-		Trace T(QString("DeviceMsgReader::read fileName %1").arg(fileName).toStdString());
+		//Trace T(QString("DeviceMsgReader::read fileName %1").arg(fileName).toStdString());
 		QFile file(fileName);
 		if (!fileName.isEmpty() && file.open(QFile::ReadOnly | QFile::Text))
 		{
@@ -290,8 +294,63 @@ bool DeviceMsgReader::read(QString fileName)
 			while (!xml.atEnd())
 			{
 				xml.readNext();
-				if (xml.name() == tag_names[0] && xml.isStartElement())//Цикл по устройствам
-					readTag(0);
+
+				if(xml.name() == "device" && xml.isStartElement())//Цикл по устройствам
+				{
+					QString device_name = xml.attributes().value("name").toString();
+					int adr = 0;//адрес устройства
+					quint32 ind = 0;//текущий индекс в списке описаний ОКов
+					int cur_word_num = 1, cur_sub_adr = -1;
+					QVector<BitStrVal> word_bits;//массив описаний бит слова
+					QString cur_dev_name = xml.attributes().value("name").toString();
+					while(!(xml.name() == "device" && xml.isEndElement()))//Цикл по ОКам устройства
+					{
+						xml.readNext();
+
+						if ((xml.name() == "ok") && xml.isStartElement())
+						{	
+							if(!devices_names_map.contains(adr))
+								devices_names_map.insert(adr, device_name);
+
+							adr =				xml.attributes().value("mkoAddr").toString().toInt();
+							int sub_adr =		xml.attributes().value("mkoSAddr").toString().toInt();
+							int word =			xml.attributes().value("mkoWord").toString().toInt();
+							int bit_start =		xml.attributes().value("mkoBitStart").toString().toInt();
+							int bit_count =		xml.attributes().value("mkoBitCount").toString().toInt();
+							QString ok_name =	xml.attributes().value("name").toString();
+							QString desc =		xml.attributes().value("descr").toString();
+
+							BitStrVal bs_val(bit_start, bit_count, ok_name, desc);
+							while(!(xml.name() == "ok" && xml.isEndElement()))//Цикл по константным знаечниям ОКа
+							{
+								xml.readNext();
+								if ((xml.name() == "state") && xml.isStartElement())
+									bs_val.setVal(xml.attributes().value("value").toString().toInt(), xml.attributes().value("descr").toString());
+							}
+							if(cur_sub_adr == -1)
+								cur_sub_adr = sub_adr;
+							if((cur_word_num != word) || (cur_sub_adr != sub_adr))//если слово изменилось
+							{
+								devices_msg.insert(ind, word_bits);
+								word_bits.clear();
+								cur_word_num = word;
+							}
+
+							ind = convertToIndex(adr, sub_adr, word);//преобразуем полученные данные в индекс в списка
+							word_bits.push_back(bs_val);
+
+							
+						}
+					}
+
+					if(!word_bits.isEmpty())//если слов больше нет, добавляем последней массив описаний
+					{
+						devices_msg.insert(ind, word_bits);
+						word_bits.clear();
+					}
+
+					devices_names_map.insert(adr, cur_dev_name);
+				}
 			}
 			return !xml.error();
 		}
@@ -299,40 +358,4 @@ bool DeviceMsgReader::read(QString fileName)
 	CATCH_EXCEPTION("DeviceMsgReader::read()");
 	return false;
 }
-
-
-void DeviceMsgReader::readTag(int parent_ind)
-{
-	try
-	{
-		Trace T(QString("DeviceMsgReader::readTag parent_ind %1").arg(parent_ind).toStdString());
-		int tmp_num = xml.attributes().value("num").toString().toInt();
-		if(parent_ind < indexes_count)
-			indexes[parent_ind] = tmp_num;
-
-		if(parent_ind == indexes_count)
-			devices_msg[indexes[0]][indexes[1]][indexes[2]].push_back(BitStrVal(tmp_num, xml.attributes().value("name").toString(), xml.attributes().value("descr").toString()));
-
-		while(!(xml.name() == tag_names[parent_ind] && xml.isEndElement()))//Цикл по сообщениям внутри блока
-		{
-			xml.readNext();
-			if ((xml.name() == tag_names[parent_ind + 1]) && xml.isStartElement())
-			{					
-				if(parent_ind==indexes_count)
-				{
-					if (xml.name() == tag_names[parent_ind + 1] && xml.isStartElement())
-					{
-						int bit_num = xml.attributes().value("val").toString().toInt(0, 16);
-						devices_msg[indexes[0]][indexes[1]][indexes[2]].last().setVal(bit_num, xml.readElementText());
-					}
-				}
-				else
-					readTag(parent_ind + 1);
-			}
-
-		}
-	}
-	CATCH_EXCEPTION("DeviceMsgReader::readTag()");
-}
-
 

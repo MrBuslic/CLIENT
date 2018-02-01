@@ -2,7 +2,7 @@
 #ifndef INIT_DLG_UI_H
 #define INIT_DLG_UI_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QDialog>
 #include "../additional_thread/itc_object.h"
 /**
@@ -55,6 +55,7 @@ public:
 	 *	\return Доступность функции настройки
 	 */
 	bool initBtnIsHide();
+	void testFinished();
 private:
 	///Название предприятия
 	QLabel* center_label;

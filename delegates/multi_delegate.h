@@ -1,9 +1,11 @@
 #ifndef MULTI_DELEGATE_H
 #define	MULTI_DELEGATE_H
+#include <winsock2.h>
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
+#include "../logs/logs_model.h"
 
 /**
  *!\class MyComboBox
@@ -21,7 +23,7 @@ public:
 	{}
 protected:
 	/**
-	*	\brief Обработка нажатия клавишы и ожидания продолжения ввода в течение 3 секунд
+	*	\brief Обработка нажатия клавиши и ожидания продолжения ввода в течение 3 секунд
 	*	\param ev - событие
 	*/
     void keyPressEvent (QKeyEvent* ev)

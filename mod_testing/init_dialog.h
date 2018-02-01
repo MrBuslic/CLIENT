@@ -32,6 +32,7 @@ public:
 		ui.deleteInitBtn();
 	}
 public slots:
+	void testFinishedSlot();
 	/**
 	 *	\brief Обработчик нажатия кнопки "Протестировать МКПА"
 	 *	

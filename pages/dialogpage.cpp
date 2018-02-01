@@ -3,6 +3,7 @@
 #include "../additional_thread/itc_object.h"
 #include "../delegates/table_for_delegate.h"
 
+
 DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), 
 	ui(this), op(options), ec_ind(0), executed(false), confirm_msg(true), increment(0), from_am(false),
 	currentEditCommandFromQueue(-1), alone_command(false)
@@ -11,7 +12,6 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	installEventFilter(this);
 
 	ui.setUpDialog(options);
-
 	cg = new control_group(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
 
@@ -19,27 +19,22 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	Loki::Field<0>(w_list.back()) = cg;
 	Loki::Field<1>(w_list.back()) = 2;
 
-	w_list.push_back(WIDGETS_POS());
-
-	Log_Widget* l_widget =  new Log_Widget();
-	ui.setConnectsToLogWindow(l_widget);
-
-	Loki::Field<0>(w_list.back()) = l_widget;
-	Loki::Field<1>(w_list.back()) = 3;
-	
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
-
+	
 	connect(exe_timer,				SIGNAL(timeout()),		this, SLOT(executionCommand()));
 	connect(update_timer,			SIGNAL(timeout()),		this, SLOT(updateCommandDelayTime()));
 	connect(&ITCObject::Instance(), SIGNAL(execFinishDM()), this, SLOT(finishComExec()));
 	connect(&ITCObject::Instance().getAutoExecThread(), SIGNAL(stopDialogExec()), this, SLOT(stop()));
+	connect(&ITCObject::Instance(), SIGNAL(needExecAloneCommand(QString)), this, SLOT(aloneCommandExec(QString)));
+	connect(&ITCObject::Instance(), SIGNAL(updateDialogCommands()), this, SLOT(updateDialogCommands()));
 
 	new QShortcut(QKeySequence("Esc"), this, SLOT(clearCommandHighlighting()));
+	new QShortcut(QKeySequence(op->get(ClientOptions::HK_FIND).toString()), ui.getSearchWindow(), SLOT(SetFocusToSearch()));
 }
 void DialogPage::clearCommandHighlighting()
 {
-	Trace T("DialogPage::clearCommandHighlighting");
+	//Trace T("DialogPage::clearCommandHighlighting");
 	if(currentEditCommandFromQueue >= 0)
 		ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
 
@@ -47,14 +42,14 @@ void DialogPage::clearCommandHighlighting()
 }
 void DialogPage::tree_item_clicked(const QModelIndex &index)
 {
-	Trace T(QString("DialogPage::tree_item_clicked row %1").arg(index.row()).toStdString());
+	//Trace T(QString("DialogPage::tree_item_clicked row %1").arg(index.row()).toStdString());
 	ui.tree_item_clicked(index);
 }
 bool DialogPage::makeEmptyCommand(CCommand& command)
 {
 	try
 	{
-		Trace T("DialogPage::makeEmptyCommand");
+		//Trace T("DialogPage::makeEmptyCommand");
 		currentEditCommandFromQueue = -1;
 
 		command.com = ui.getCommand();
@@ -67,7 +62,7 @@ void DialogPage::modules_list_item_clicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("DialogPage::modules_list_item_clicked row %1").arg(index.row()).toStdString());
+		//Trace T(QString("DialogPage::modules_list_item_clicked row %1").arg(index.row()).toStdString());
 		ui.modules_list_item_clicked(index);
 		clearCommandHighlighting();
 	}
@@ -78,9 +73,10 @@ void DialogPage::modules_list_item_doubleclicked(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("DialogPage::modules_list_item_doubleclicked row %1").arg(index.row()).toStdString());
+		//Trace T(QString("DialogPage::modules_list_item_doubleclicked row %1").arg(index.row()).toStdString());
 		ui.modules_list_item_doubleclicked(index);
 		clearCommandHighlighting();
+		ui.setFocusToParamTable();
 	}
 	CATCH_EXCEPTION("DialogPage::modules_list_item_doubleclicked()");
 }
@@ -89,7 +85,7 @@ void DialogPage::executionCommand(const CCommand& command)
 {
 	try
 	{
-		Trace T("DialogPage::executionCommand");
+		//Trace T("DialogPage::executionCommand");
 		exe_timer->stop();
 		update_timer->stop();
 		alone_command = (command.com != NULL);
@@ -98,12 +94,12 @@ void DialogPage::executionCommand(const CCommand& command)
 			ui.changeCommandstatus(ec_ind, "Выполняется", prc.time_delay);
 
 		QString program = QString("%1(%2);\n").arg(prc.com->name).arg(prc.show_values.isEmpty() ? "" : prc.show_values.join(","));
-		T << "program =  " << program.toStdString() << std::endl;
+		//T << "program =  " << program.toStdString() << std::endl;
 		if(from_am)
 		{
-			T << "from am" << std::endl;
+			//T << "from am" << std::endl;
 			ITCObject::Instance().writeExecStr(program);
-			ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? ITCObject::Instance().userReady() : SetEvent(ITCObject::Instance().autoThreadExec);
+			/*ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool() ? */ITCObject::Instance().userReady()/* : SetEvent(ITCObject::Instance().autoThreadExec)*/;
 		}
 		else
 		{
@@ -118,12 +114,13 @@ void DialogPage::finishComExec()
 {
 	try
 	{
-		Trace T("DialogPage::finishComExec");
-		T << "Check alone flag " << std::endl;
+		//Trace T("DialogPage::finishComExec");
+		//T << "Check alone flag " << std::endl;
+
 		if(!alone_command)
 		{
 			int m = commandQueue.count();
-			T << "Check exec ind = " << ec_ind << std::endl;
+			//T << "Check exec ind = " << ec_ind << std::endl;
 			if((ec_ind >= 0) && (ec_ind < m))
 				ui.changeCommandstatus(ec_ind, "Завершено", commandQueue.at(ec_ind).time_delay);
 	
@@ -133,7 +130,7 @@ void DialogPage::finishComExec()
 			int prev_ind = ec_ind ;
 			++increment;
 			ec_ind = getCurrentCommandIndex();
-			T << "Check next exec ind = " << ec_ind << std::endl;
+			//T << "Check next exec ind = " << ec_ind << std::endl;
 			if((ec_ind > 0) && (m > 0) && (ec_ind < m))
 			{	
 				for(int i = prev_ind + 1; i < ec_ind; ++i)
@@ -144,7 +141,7 @@ void DialogPage::finishComExec()
 				ui.disableCommandTimeDelay(ec_ind);
 				
 				update_timer->start();
-				T << "start exec" << std::endl;
+				//T << "start exec" << std::endl;
 				return exe_timer->start(commandQueue[ec_ind].time_delay);
 			}	
 		}
@@ -166,37 +163,29 @@ void DialogPage::exe_btn_clicked()
 {	
 	try
 	{
-		Trace T("DialogPage::exe_btn_clicked");
-		
 		if(from_am)
 			cg->enableRetBtn(false);
-		T << "set mode " << std::endl;
+
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::DM);
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		executed = !executed;
 		QList<int> checked_rows;
 		ec_ind = (ui.getChosenModelCount() > 0) ? getCurrentCommandIndex(checked_rows) : 0;
-		T << "exec ind = " << ec_ind << std::endl;
 		int ch_rows = checked_rows.count();
-		T << "check rows " << std::endl;
 		if(!executed && ((ch_rows > 0) || (!ch_rows && (ui.getParamModelCount() > 0))))
 		{
-			T << "stop exec" << std::endl;
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
-			T << "stop timers" << std::endl;
 			exe_timer->stop();
 			update_timer->stop();
-			T << "abort all" << std::endl;
+
 			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
 			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
 			if(ch_rows > 0)
 			{
-				T << "stop cur exec directive" << std::endl;
 				exeTimeChanged(ec_ind);
 				ui.setCommandEnable(ec_ind);
 				ui.changeCommandstatus(ec_ind, "Прервано", commandQueue[ec_ind].time_delay);
 			}
-			T << "change buttons state" << std::endl;
 			cg->changeButtonsStatus(true);
 			if(from_am)
 				cg->enableRetBtn(true);
@@ -210,27 +199,24 @@ void DialogPage::exe_btn_clicked()
 		if(currentEditCommandFromQueue == -1)
 		{
 			Command* tmp_command = ui.getCommand();
-			T << "not alone command exec" << std::endl;
 			bool need_exec_queue = true;
 			if(checked_rows.count() && tmp_command)
 			{
-				QMessageBox msg(QMessageBox::Information, "Внимание", "Вы уверены, что хотите выполнить очередь директив?\n");
-				msg.setFont(instruments::mainFont());
-				msg.addButton(new QPushButton("Очередь"), QMessageBox::AcceptRole);
-				msg.addButton(new QPushButton("Директиву из таблицы"), QMessageBox::ActionRole);
-				msg.addButton(new QPushButton("Отмена"), QMessageBox::RejectRole);
-			
-				 int res = msg.exec();
-				 if(res ==  QMessageBox::ActionRole)
-					 return;
-
-				 need_exec_queue = !res;
+				QStringList btn_list = QStringList() << "Директиву" << "Очередь" << "Отмена";
+				int res = instruments::simpleMsgWithButtons("Внимание", 
+					"Вы уверены, что хотите выполнить очередь директив?\n", 
+					btn_list);
+				 if((res ==  2) || (res == -1))
+				 {
+					executed = false;
+					return;
+				 }
+				 need_exec_queue = res;
 			}
 			if(checked_rows.count() && need_exec_queue)
 			{
 				if(increment > 0)
 				{
-					T << "continue exec" << std::endl;
 					if(!instruments::showSimpleMsg("Выполнение директивы", "Не все директивы были выполнены.\nВы хотите продолжить?"))
 					{
 						update_timer->stop();
@@ -248,7 +234,6 @@ void DialogPage::exe_btn_clicked()
 				}
 				else
 				{
-					T << "clear directives status" << std::endl;
 					for(int i = 0, end = ui.getChosenModelCount(); i < end; ++i)
 						ui.resetCommandStatus(i, commandQueue[i].time_delay);
 
@@ -258,18 +243,15 @@ void DialogPage::exe_btn_clicked()
 						ui.disableCommandTimeDelay(i);
 					}
 				}
-				T << "change btn state" << std::endl;
 				cg->changeButtonsStatus(false);
 				ui.disableCommandTimeDelay(ec_ind);
 				update_timer->start(1000);
 				static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
-				T << "start exec" << std::endl;
 				exe_timer->start(commandQueue[ec_ind].time_delay);
 			}
 			else
 			{
 				QVariantList tmp_list = ui.getCommandValues();
-				T << "clear directives status" << std::endl;
 				if(!instruments::makeParamInputCriticalMsg(tmp_list))
 				{
 					executed = false;
@@ -279,7 +261,6 @@ void DialogPage::exe_btn_clicked()
 				CCommand command;
 				if(makeEmptyCommand(command))
 				{
-					T << "make empty command" << std::endl;
 					ec_ind = 0;
 					increment = 0;
 					cg->changeButtonsStatus(false);
@@ -303,7 +284,6 @@ void DialogPage::exe_btn_clicked()
 			ui.disableCommandTimeDelay(currentEditCommandFromQueue);
 			cg->changeButtonsStatus(false);
 			static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
-			T << "exec queue" << std::endl;
 			executionCommand(commandQueue[currentEditCommandFromQueue]);
 		}
 	}
@@ -313,7 +293,7 @@ void DialogPage::add_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::add_btn_clicked");
+		//Trace T("DialogPage::add_btn_clicked");
 		setFocus(); //Для подтверждения ввода из очереди при нажатии на hotkey
 		
 		CCommand prc;
@@ -339,7 +319,7 @@ void DialogPage::del_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::del_btn_clicked");
+		//Trace T("DialogPage::del_btn_clicked");
 		foreach(int n, ui.getIndexFocusCommandFromChosenModel())
 		{
 			if(n == currentEditCommandFromQueue)
@@ -372,7 +352,7 @@ void DialogPage::clear_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::clear_btn_clicked");
+		//Trace T("DialogPage::clear_btn_clicked");
 		if(!ui.getChosenModelCount())
 			return;
 
@@ -399,7 +379,7 @@ void DialogPage::save_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::save_btn_clicked");
+		//Trace T("DialogPage::save_btn_clicked");
 		if(!commandQueue.count())
 			QMessageBox::critical(0, "Ошибка", "Невозможно выполнить сохранение: отсутствуют директивы в очереди!", QMessageBox::Ok);
 		else
@@ -447,7 +427,7 @@ void DialogPage::load_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::load_btn_clicked");
+		//Trace T("DialogPage::load_btn_clicked");
 		QString fileName = QFileDialog::getOpenFileName(this, "Выберите командный файл",op->getPath(ClientOptions::CUR_DIALOG_PATH),"Файлы (*.mcf)");
 
 		if (!fileName.isEmpty())
@@ -467,7 +447,7 @@ void DialogPage::load_btn_clicked()
 				prc.values = time_and_values.value("values").toList();
 				prc.show_values = time_and_values.value("show_values").toStringList();
 				int time = QTime(0, 0, 0, 0).msecsTo(time_and_values.value("time").toTime());
-				QString com_name = QString(keys[i]).remove(0, 1);
+				QString com_name = QString(keys[i]).remove(QRegExp("^(\\d+)"));
 			
 				prc.com = ui.find_command(com_name, ui.getModules());
 			
@@ -484,7 +464,7 @@ void DialogPage::return_btn_clicked()
 {
 	try
 	{
-		Trace T("DialogPage::return_btn_clicked");
+		//Trace T("DialogPage::return_btn_clicked");
 		from_am = false;
 		cg->enableRetBtn(false);
 		blockExe(true);
@@ -492,11 +472,12 @@ void DialogPage::return_btn_clicked()
 	}
 	CATCH_EXCEPTION("DialogPage::return_btn_clicked()");
 }
+
 void DialogPage::updateCommandDelayTime()
 {
 	try
 	{
-		Trace T("DialogPage::updateCommandDelayTime");
+		//Trace T("DialogPage::updateCommandDelayTime");
 		int m = commandQueue.count();
 		((m > 0) && (ec_ind < m)) ? ui.updateTime(ec_ind) : update_timer->stop();
 	}
@@ -507,20 +488,20 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 {
 	try
 	{
-		Trace T(QString("DialogPage::table_item_doubleclicked row %1").arg(index.row()).toStdString());
-		T << QString("Index row %1").arg(index.row()).toStdString() << std::endl;
+		//Trace T(QString("DialogPage::table_item_doubleclicked row %1").arg(index.row()).toStdString());
+		//T << QString("Index row %1").arg(index.row()).toStdString() << std::endl;
 		if(!index.column())
 			return;
 	
 		int row = index.row();
 		
-		T << "clearCommandHighlighting" << std::endl;
+		//T << "clearCommandHighlighting" << std::endl;
 		if(currentEditCommandFromQueue >= 0)
 			ui.highlightChosenEditingCommand(currentEditCommandFromQueue);
 
 		if(row != currentEditCommandFromQueue)
 		{
-			T << "Highlighting command" << std::endl;
+			//T << "Highlighting command" << std::endl;
 			currentEditCommandFromQueue = row;
 			ui.chosen_table_item_doubleclicked(&commandQueue[row]);
 			ui.highlightChosenEditingCommand(row, true);
@@ -530,11 +511,11 @@ void DialogPage::table_item_doubleclicked(const QModelIndex& index)
 	}
 	CATCH_EXCEPTION("DialogPage::table_item_doubleclicked()");
 }
-void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex& index)
+void DialogPage::commandDataChange(QAbstractItemModel* /*model*/, const QModelIndex&/* index*/)
 {
 	try
 	{
-		Trace T(QString("DialogPage::commandDataChange row %1").arg(index.row()).toStdString());
+		//Trace T(QString("DialogPage::commandDataChange row %1").arg(index.row()).toStdString());
 		if(commandQueue.count() > 0)
 		{
 			if(!ui.getChosenModelCount())
@@ -554,19 +535,20 @@ void DialogPage::commandDataChange(QAbstractItemModel* model, const QModelIndex&
 
 void DialogPage::finishSearh(QString com_name)
 {
-	Trace T(QString("DialogPage::finishSearh com_name %1").arg(com_name).toStdString());
+	//Trace T(QString("DialogPage::finishSearh com_name %1").arg(com_name).toStdString());
 	ui.searchListItemClicked(com_name);
+	
 }
 void DialogPage::showTable(com_param* param,QVariant value,QString control_val)
 {
-	Trace T(QString("DialogPage::showTable param %1 value %2 control_val %3").arg(param->name).arg(instruments::QVariantToString(value, false).arg(control_val)).toStdString());
+	//Trace T(QString("DialogPage::showTable param %1 value %2 control_val %3").arg(param->name).arg(instruments::QVariantToString(value, false).arg(control_val)).toStdString());
 	ui.showTable(param, value, control_val);
 }
 void DialogPage::exeTimeChanged(int row)
 {	
 	try
 	{
-		Trace T(QString("DialogPage::exeTimeChanged row %1").arg(row).toStdString());
+		//Trace T(QString("DialogPage::exeTimeChanged row %1").arg(row).toStdString());
 		commandQueue[row].time_delay = QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(row));
 	}
 	CATCH_EXCEPTION("DialogPage::exeTimeChanged()");
@@ -575,7 +557,7 @@ bool DialogPage::eventFilter(QObject *obj, QEvent *ev)
 {
 	try
 	{
-		Trace T("DialogPage::eventFilter");
+		//Trace T("DialogPage::eventFilter");
 		if(ev->type() == QEvent::KeyPress)
 		{
 			QKeyEvent* k_ev = static_cast<QKeyEvent*>(ev);
@@ -607,7 +589,7 @@ void DialogPage::shiftCommands(int old_ind, int new_ind)
 {
 	try
 	{
-		Trace T(QString("DialogPage::shiftCommands old_ind %1 new_ind %2").arg(old_ind).arg(new_ind).toStdString());
+		//Trace T(QString("DialogPage::shiftCommands old_ind %1 new_ind %2").arg(old_ind).arg(new_ind).toStdString());
 		if((old_ind == currentEditCommandFromQueue) && (currentEditCommandFromQueue != -1))
 			currentEditCommandFromQueue = new_ind;
 
@@ -625,7 +607,7 @@ void DialogPage::shiftCommands(int old_ind, int new_ind)
 
 int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 {
-	Trace T("DialogPage::getCurrentCommandIndex");
+	//Trace T("DialogPage::getCurrentCommandIndex");
 	ind_list = ui.getCheckedRows();
 	int count = ind_list.count();
 	return ((count > 0) && (increment < count)) ? ind_list[increment] : -1;
@@ -633,7 +615,7 @@ int DialogPage::getCurrentCommandIndex(QList<int>& ind_list)
 
 void DialogPage::setAmMModeFlag()
 {
-	Trace T("DialogPage::setAmMModeFlag");
+	//Trace T("DialogPage::setAmMModeFlag");
 	from_am = true;
 
 	QScriptEngine* engine = ITCObject::Instance().getEngine();
@@ -643,19 +625,13 @@ void DialogPage::setAmMModeFlag()
 
 void DialogPage::blockExe(bool block)
 {
-	Trace T("DialogPage::blockExe");
+	//Trace T("DialogPage::blockExe");
 	cg->blockExeButtons(block);
-}
-
-void DialogPage::showLogs(bool show)
-{
-	Trace T("DialogPage::showLogs");
-	ui.showLogs(show);
 }
 
 void DialogPage::stop()
 {
-	Trace T("DialogPage::stop");
+	//Trace T("DialogPage::stop");
 	exe_timer->stop();
 	update_timer->stop();
 	for(int i = 0; i < commandQueue.count(); ++i)
@@ -677,4 +653,43 @@ void DialogPage::stop()
 	
 	executed = false;
 	QMetaObject::invokeMethod(mainWidget, "blockPages", Qt::DirectConnection, Q_ARG(bool, false));
+}
+
+void DialogPage::aloneCommandExec(QString cmd)
+{
+	
+	if(executed)
+	{
+		exe_timer->stop();
+		update_timer->stop();
+	}
+	/*else
+		cg->changeButtonsStatus(false);*/
+
+	ITCObject::Instance().setEvalParam(Evaluator::DIRECTIVE_SIGNAL, executed);
+	ITCObject::Instance().evalProgram(cmd);
+	if(executed)
+	{
+		update_timer->start();
+		exe_timer->start(QTime(0, 0, 0, 0).msecsTo(ui.getTimeDelay(ec_ind)));
+	}
+	/*else
+		cg->changeButtonsStatus(true);*/
+}
+
+void DialogPage::ChangeKeypad(const QModelIndex& index)
+{
+	
+	auto tmp_model = index.model();
+	auto tmp_index = tmp_model->index(index.row(), 1);
+	if (tmp_index.data().toString() == "строка")
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	else
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+}
+
+void DialogPage::updateDialogCommands()
+{
+	ui.clearModulesData();
+	ui.load_logs_dialog();
 }

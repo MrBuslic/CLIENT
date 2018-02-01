@@ -1,6 +1,6 @@
 #ifndef DIALOGPAGE_H
 #define DIALOGPAGE_H
-
+#include <QtWidgets>
 #include "base_page.h"
 #include "DialogPage_ui.h"
 
@@ -70,12 +70,6 @@ private:
 	int getCurrentCommandIndex(QList<int>& ind_list = QList<int>());
 public slots:
 	void stop();
-	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
 	/**
 	*	\brief Блокирование запуска исполнения
 	*	\param blocked - флаг блокировки исполнения
@@ -187,6 +181,12 @@ public slots:
 	*	\param com_name - имя выбранной директиы
 	*/
 	void finishSearh(QString com_name);
+	void aloneCommandExec(QString cmd);
+		/*
+	*	\brief смена раскладки клавиатуры при клике на таблице отображения параметров директивы
+	*/
+	void ChangeKeypad(const QModelIndex &index);
+	void updateDialogCommands();
 };
 
 #endif

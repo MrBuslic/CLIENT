@@ -29,7 +29,7 @@ void control_base::updateBaseHotKeys()
 {
 	try
 	{
-		Trace T("control_base::updateBaseHotKeys");
+		//Trace T("control_base::updateBaseHotKeys");
 		exe_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_EXE).toString()));
 		clear_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CLEAR).toString()));
 		add_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_ADD).toString()));
@@ -42,7 +42,7 @@ void control_base::changeExeBtnStatus(bool status)
 {
 	try
 	{
-		Trace T(QString("control_base::changeExeBtnStatus status %1").arg(status).toStdString());
+		//Trace T(QString("control_base::changeExeBtnStatus status %1").arg(status).toStdString());
 		exe_btn->setText(status ? stop_str : exe_str);
 		exe_btn->setToolTip(status ? "Остановка выполнения директив/ИОК из очереди." 
 								   : "Выполнение директив/ИОК из очереди.");
@@ -53,7 +53,7 @@ void control_base::changeExeBtnStatus(bool status)
 
 void control_base::temporaryDisableExeBtn()
 {
-	Trace T("control_base::temporaryDisableExeBtn");
+	//Trace T("control_base::temporaryDisableExeBtn");
 	exe_btn->setEnabled(false);
 	int wait_time = 250;
 	while(wait_time > 0)
@@ -68,7 +68,7 @@ void control_base::temporaryDisableExeBtn()
 
 void control_base::blockExeButtons(bool block)
 {
-	Trace T(QString("control_base::blockExeButtons block %1").arg(block).toStdString());
+	//Trace T(QString("control_base::blockExeButtons block %1").arg(block).toStdString());
 	exe_btn->setDisabled(block);
 }
 
@@ -107,7 +107,7 @@ void control_group::updateHotKeys()
 {
 	try
 	{
-		Trace T("control_group::updateHotKeys");
+		//Trace T("control_group::updateHotKeys");
 		updateBaseHotKeys();
 		save_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_SAVE).toString()));
 		load_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_LOAD).toString()));
@@ -119,9 +119,12 @@ void control_group::changeButtonsStatus(bool status)
 {
 	try
 	{
-		Trace T(QString("control_group::changeButtonsStatus status %1").arg(status).toStdString());
+		//Trace T(QString("control_group::changeButtonsStatus status %1").arg(status).toStdString());
 		save_btn->setEnabled(status);
 		load_btn->setEnabled(status);
+		add_btn->setEnabled(status);
+		del_btn->setEnabled(status);
+		clear_btn->setEnabled(status);
 		changeExeBtnStatus(!status);
 	}
 	CATCH_EXCEPTION("control_group::changeButtonsStatus()");
@@ -129,7 +132,7 @@ void control_group::changeButtonsStatus(bool status)
 
 void control_group::enableRetBtn(bool enabled)
 {
-	Trace T(QString("control_group::enableRetBtn enabled %1").arg(enabled).toStdString());
+	//Trace T(QString("control_group::enableRetBtn enabled %1").arg(enabled).toStdString());
 	return_btn->setEnabled(enabled);
 }
 
@@ -168,7 +171,7 @@ control_group_auto::control_group_auto(QWidget *parent, const ClientOptions* opt
 
 void control_group_auto::setDebugEnabled(bool enable)
 {
-	Trace T(QString("control_base::enableRetBtn enable %1").arg(enable).toStdString());
+	//Trace T(QString("control_base::enableRetBtn enable %1").arg(enable).toStdString());
 	debug_btn->setEnabled(enable);
 }
 
@@ -176,7 +179,7 @@ void control_group_auto::updateHotKeys()
 {
 	try
 	{
-		Trace T("control_group_auto::updateHotKeys");
+		//Trace T("control_group_auto::updateHotKeys");
 		updateBaseHotKeys();
 		debug_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_DEBUG).toString()));
 		check_btn->setShortcut(QKeySequence(op->get(ClientOptions::HK_CHECK).toString()));
@@ -186,6 +189,6 @@ void control_group_auto::updateHotKeys()
 
 void control_group_auto::blockExeButtons(bool blocked)
 {
-	Trace T(QString("control_group_auto::blockExeButtons blocked %1").arg(blocked).toStdString());
+	//Trace T(QString("control_group_auto::blockExeButtons blocked %1").arg(blocked).toStdString());
 	get_exe_btn()->setDisabled(blocked);
 }

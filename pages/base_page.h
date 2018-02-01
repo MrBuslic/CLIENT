@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 
 #include "../common_widgets/control_group.h"
 #include "../main_page/ConfigDialog.h"
@@ -55,4 +55,7 @@ public:
 protected:
 	///Список панелей страниц, который должны быть добавлены на панель главного окна
 	QVector<WIDGETS_POS> w_list;
+private:
+	QWidget* parent_widget;
 };
+

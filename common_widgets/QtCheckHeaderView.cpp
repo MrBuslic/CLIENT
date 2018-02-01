@@ -1,11 +1,10 @@
 #include "QtCheckHeaderView.h"
 
 #include <QtDebug>
-
-#include <QtGui/QMouseEvent>
-#include <QtGui/QApplication>
-#include <QtGui/QPainter>
-#include <QtGui/QStyleOptionViewItem>
+#include <QMouseEvent>
+#include <QtWidgets/QApplication>
+#include <QPainter>
+#include <QtWidgets/QStyleOptionViewItem>
 #include "../logs/logs_model.h"
 
 QRect QtCheckHeaderView::checkRect(const QStyleOptionHeader& option, const QRect& bounding) const
@@ -40,7 +39,7 @@ QtCheckHeaderView::QtCheckHeaderView(Qt::Orientation orientation, QWidget *paren
 
 void QtCheckHeaderView::setModel(QAbstractItemModel* model)
 {
-	Trace T("QtCheckHeaderView::setModel");
+	//Trace T("QtCheckHeaderView::setModel");
     mSectionRects.clear();
     QHeaderView::setModel(model);
 
@@ -52,8 +51,8 @@ void QtCheckHeaderView::dataChanged(const QModelIndex & topLeft, const QModelInd
 {
 	try
 	{
-		Trace T(QString("QtCheckHeaderView::dataChanged topLeft_row %1 bottomRight_row %2")
-			.arg(topLeft.row()).arg(bottomRight.row()).toStdString());
+		//Trace T(QString("QtCheckHeaderView::dataChanged topLeft_row %1 bottomRight_row %2")
+		//	.arg(topLeft.row()).arg(bottomRight.row()).toStdString());
 		if (blockDataChanged)
 			return;
 
@@ -86,7 +85,7 @@ void QtCheckHeaderView::mousePressEvent(QMouseEvent* ev)
 {
 	try
 	{
-		Trace T("QtCheckHeaderView::mousePressEvent");
+		//Trace T("QtCheckHeaderView::mousePressEvent");
 		if (ev->button() == Qt::LeftButton)
 		{
 			int logicalIndex = logicalIndexAt(ev->pos());
@@ -128,7 +127,7 @@ void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int l
 {
     try
 	{
-		Trace T("QtCheckHeaderView::paintSection");
+		//Trace T("QtCheckHeaderView::paintSection");
 		mSectionRects.insert(logicalIndex, rect);
 		if (mCheckableIndexes.contains(logicalIndex))
 		{
@@ -144,7 +143,7 @@ void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int l
 
 			QPoint cursorPos = mapFromGlobal(cursor().pos());
 			bool containMouse = rect.contains(cursorPos);
-			if (isClickable())
+			if (sectionsClickable())
 			{
 				if (containMouse)
 					state |= QStyle::State_MouseOver;
@@ -190,11 +189,12 @@ void QtCheckHeaderView::paintSection(QPainter* painter, const QRect& rect, int l
 			if (opt.icon.isNull())
 				opt.icon = qvariant_cast<QPixmap> (variant);
 			QVariant foregroundBrush = model()->headerData(logicalIndex, orientation(), Qt::ForegroundRole);
-			if (qVariantCanConvert<QBrush> (foregroundBrush))
+//			if (qVariantCanConvert<QBrush> (foregroundBrush))
+			if (foregroundBrush.canConvert(QMetaType::QBrush))
 				opt.palette.setBrush(QPalette::ButtonText, qvariant_cast<QBrush> (foregroundBrush));
 
 			QVariant backgroundBrush = model()->headerData(logicalIndex, orientation(), Qt::BackgroundRole);
-			if (qVariantCanConvert<QBrush> (backgroundBrush))
+			if (backgroundBrush.canConvert(QMetaType::QBrush))
 			{
 				opt.palette.setBrush(QPalette::Button, qvariant_cast<QBrush> (backgroundBrush));
 				opt.palette.setBrush(QPalette::Window, qvariant_cast<QBrush> (backgroundBrush));
@@ -280,7 +280,7 @@ void QtCheckHeaderView::updateCheckbox(int logicalIndex)
 {
 	try
 	{
-		Trace T(QString("QtCheckHeaderView::updateCheckbox logicalIndex %1").arg(logicalIndex).toStdString());
+		//Trace T(QString("QtCheckHeaderView::updateCheckbox logicalIndex %1").arg(logicalIndex).toStdString());
 		bool allchecked = true, allunchecked = true;
 
 		if (orientation() == Qt::Horizontal)
@@ -329,7 +329,7 @@ void QtCheckHeaderView::updateIndexCheckBox(const QModelIndex& index, Qt::CheckS
 {
 	try
 	{
-		Trace T(QString("QtCheckHeaderView::updateIndexCheckBox index %1").arg(index.row()).toStdString());
+		//Trace T(QString("QtCheckHeaderView::updateIndexCheckBox index %1").arg(index.row()).toStdString());
 		model()->setData(index, checked, Qt::CheckStateRole);
 	}
 	CATCH_EXCEPTION("QtCheckHeaderView::updateIndexCheckBox()");
@@ -338,7 +338,7 @@ void QtCheckHeaderView::updateModel(int logicalIndex)
 {
     try
 	{
-		Trace T(QString("QtCheckHeaderView::updateModel logicalIndex %1").arg(logicalIndex).toStdString());
+		//Trace T(QString("QtCheckHeaderView::updateModel logicalIndex %1").arg(logicalIndex).toStdString());
 		Qt::CheckState checked = mCheckStates.value(logicalIndex);
 
 		if (orientation() == Qt::Horizontal)

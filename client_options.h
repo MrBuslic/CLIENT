@@ -21,12 +21,26 @@ public:
 	*	PROCESSES - путь к директории с файлами ИОК
 	*	FIRST_SERVER_IP - ip адрес первого сервера
 	*	SECOND_SERVER_IP - ip адрес второго сервера
+	*	THIRD_SERVER_IP - ip адрес третьего сервера
 	*	MONITOR_IP - ip адрес монитора
 	*	DIRECTIVES - путь к файлу со списком директив
 	*/
-	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES, FIRST_SERVER_IP, 
-						SECOND_SERVER_IP, THIRD_SERVER_IP, MONITOR_IP, DIRECTIVES, 
-						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, SHOW_KITS, KPA_MCH_SERVER_IP};
+	enum main_op_names {PROTOCOLS = 0, LOGS, DV_STATUS, PROCESSES,
+		FIRST_SERVER_IP, FIRST_SERVER_SLOT_PORT, FIRST_SERVER_SIGNAL_PORT,
+		SECOND_SERVER_IP, SECOND_SERVER_SLOT_PORT, SECOND_SERVER_SIGNAL_PORT,
+		FRAME_SERVER_IP, FRAME_SERVER_SLOT_PORT, FRAME_SERVER_SIGNAL_PORT,
+		KPA_MCH2_SERVER_IP, KPA_MCH2_SERVER_SLOT_PORT, KPA_MCH2_SERVER_SIGNAL_PORT,
+		MBK04_SERVER_IP, MBK04_SERVER_SLOT_PORT, MBK04_SERVER_SIGNAL_PORT,
+		BKOI1_SERVER_IP, BKOI1_SERVER_SLOT_PORT, BKOI1_SERVER_SIGNAL_PORT,
+		BKOI2_SERVER_IP, BKOI2_SERVER_SLOT_PORT, BKOI2_SERVER_SIGNAL_PORT,
+		BKOI3_SERVER_IP, BKOI3_SERVER_SLOT_PORT, BKOI3_SERVER_SIGNAL_PORT,
+		KPA_MCH1_SERVER_IP, KPA_MCH1_SERVER_SLOT_PORT, KPA_MCH1_SERVER_SIGNAL_PORT,
+		TEST1003_SERVER_IP, TEST1003_SERVER_SLOT_PORT, TEST1003_SERVER_SIGNAL_PORT,
+		MONITOR_IP, MONITOR_SLOT_PORT, MONITOR_SIGNAL_PORT,
+						DIRECTIVES, 
+						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, 
+						SHOW_KITS, IBEP_TYPE, UI_IP, UI_PORT, IBEP_IP, 
+						IBEP_PORT, FRAMES_PATH};
 	/**
 	*	Список имен параметров текущих выбранных путей диалоговых окон
 	*	CUR_IOK_PATH - текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)
@@ -39,12 +53,20 @@ public:
 	*	Список имен параметров настройки графических элементов
 	*	LN_OK_WORD_WRAP - флаг переноса ОК в окне сообщений
 	*	LN_OK_SHOW_NAME - флаг отображения названия ОК в окне сообщений
+	*	LN_OK_SHOW - флаг расшифровки ОК
+	*	LN_LOG_DB - флаг записи сообщений в БД
 	*	LN_RECENT_LIST_MAX - максимальное количество отображаемых в списке(недавних) результатов выполнения
 	*	LN_CONFIRM_MSG - флаг вывода сообщений о подтверждении выполнения ИОКов/директив
+	*	LN_MAIN_FONT_SIZE - размер шрифта программы
+	*	LN_JOURNAL_FONT_SIZE - размер шрифта журналируемых данных
+	*	LN_EDITOR_FONT_SIZE - размер шрифта редактора
 	*	LN_SHOW_PJ_ROWS_MAX - максимальное количество отображаемых в журнале и протоколе сообщений
+	*	LN_EDITOR_FONT - шрифт редактора
+	*	LN_MKO_MSG_SHOW - флаг отображения сообщений МКО в журнале
 	*/
 	enum graphics_op_names {LN_OK_WORD_WRAP = 200, LN_OK_SHOW_NAME, LN_RECENT_LIST_MAX, LN_CONFIRM_MSG,\
-							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX};
+							LN_MAIN_FONT_SIZE, LN_JOURNAL_FONT_SIZE, LN_EDITOR_FONT_SIZE, LN_SHOW_PJ_ROWS_MAX, LN_EDITOR_FONT, \
+							LN_OK_SHOW, LN_LOG_DB, LN_MKO_MSG_SHOW, LN_SEMANTIC_ANALYZER};
 	/**
 	*	Список имен системных параметров (не отображаются в графической оболочки клиента)
 	*	SYS_START_IMAGE_DEL - время задержки(в мсек) обновления стартовой картинки(с землей)
@@ -72,9 +94,18 @@ public:
 	*	HK_CHECK - проверка всех процессов очереди(АР)
 	*	HK_PLAY_PAUSE - запуск/пауза отображения сообщений журнала и протокола(где отображается окно с сообщениями)
 	*	HK_CHANGE_LOG_TYPE - переключение между журналом и протоколом(где отображается окно с сообщениями)
+	*	HK_FIND - перемещает фокус на поле поиска директивы
 	*/
 	enum hotkeys {HK_EXE = 500, HK_ADD, HK_DEL, HK_SAVE, HK_LOAD, HK_CLEAR, HK_DEBUG, HK_CHECK, \
-				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE};
+				  HK_PLAY_PAUSE, HK_CHANGE_LOG_TYPE, HK_FIND};
+	/**
+	*	Параметры коррекции ИБЭП
+	*	IBEP_U_KORR - величина коррекции напряжения
+	*	IBEP_U_MIN - минимально допустимая граница напряжения
+	*	IBEP_U_MAX - максимально допустимая граница напряжения
+	*	IBEP_I_DELTA - погрешность тока
+	*/
+	enum ibep_korr {IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA, CTRL_I_UTECHKI};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 

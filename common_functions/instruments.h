@@ -6,6 +6,9 @@
 #include <QTreeWidgetItem>
 #include <QGraphicsDropShadowEffect>
 #include "../additional_thread/exec_params.h"
+#include "../tmp/modcompar.h"
+#include "localSymbolTable.h"
+#include "../client_options.h"
 
 namespace instruments{
 	/**
@@ -13,7 +16,29 @@ namespace instruments{
 	*	UNDEF - неиспользуемые переменные
 	*	UNUSED - необъявленные переменные 
 	*/
-	enum CheckOptions {UNDEF = 1, UNUSED = 2};
+	enum CheckOptions {UNDEF = 1, UNUSED = 2, SEMANTIC = 4};
+
+// 	struct Var	//структура переменных
+// 	{
+// 		Var(QString _name= "", QString _type = "", std::vector<std::wstring> _value = std::vector<std::wstring>())
+// 			: name(_name), type(_type), value(_value)
+// 		{
+// 		}
+// 		QString name;
+// 		QString type;
+// 		std::vector<std::wstring> value;
+// 	};
+	/**
+	*	Структура идентификаторов 
+	*	name - имя идентификатора
+	*	type - тип идентификатора
+	*	value - значене(я) идентификатора
+	*/
+	static QList<Var> globalVars;	// Лист глобальных переменных
+	/**
+	*	\brief Очистка списка глобальных переменных
+	*/
+	void clearGlobal();
 	/**
 	*	\brief Преобразование данных в строку
 	*	\param val - данные
@@ -41,6 +66,77 @@ namespace instruments{
 	*	\return Результат проверки
 	*/
 	QStringList checkFile(const QString& fileName, int flags = 0);
+	/**
+	*	\brief Проверка операторов и параметров на ошибки
+	*	\param fileName - имя файла
+	*	\param errorList - ошибки
+	*	\return Результат проверки
+	*/
+	QStringList checkSemantic(const QString& fileName, QScriptEngine* eng, QStringList& errorList);
+	/**
+	*	\brief Проверка параметров массива
+	*	\param vec - вектор с массивом
+	*	\param iteratorVec - указатель на массив
+	*	\param SymbolTable - указатель на таблицу символов
+	*	\param errorList - ошибки
+	*	\param err - флаг наличия ошибки
+	*	\param CountRow - номер строки
+	*	\param name - имя оператора
+	*	\param etalon - эталон аргументов
+	*	\return количество литералов. Нужно для смещения в векторе
+	*/
+	int checkMas(std::vector<std::wstring> vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
+	/**
+	*	\brief Проверка параметров массива в глобальном идентификаторе
+	*	\param vec - вектор с массивом
+	*	\param iteratorVec - указатель на массив
+	*	\param errorList - ошибки
+	*	\param err - флаг наличия ошибки
+	*	\param CountRow - номер строки
+	*	\param name - имя оператора
+	*	\param etalon - эталон аргументов
+	*	\return количество литералов. Нужно для смещения в векторе
+	*/
+	int checkGlobalMas(int ind, QStringList& errorList, bool& err, int CountRow, QString name, com_param* etalon);
+	/**
+	*	\brief Проверка элемента(массива) в массиве-массивов. Так же подходит для проверки параметров обчного массива.
+	*	\param vec - вектора с оператором
+	*	\param iteratorVec - указатель вектора с оператором
+	*	\param SymbolTable - указатель на таблицу символов
+	*	\param ParamNum - номер неверного параметра
+	*	\param errorList - ошибки
+	*	\param CountRow - номер строки
+	*	\param name - имя оператора
+	*	\param etalon - эталон аргументов
+	*	\return смещённый указатель вектора с оператором
+	*/
+	int checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, localSymbolTable* lst, std::vector<Var>& SymbolTable, int ParamNum, QStringList& errorList, int CountRow, QString name,  com_param* etalon);
+	/**
+	*	\brief Поиск идентификатора в таблице символов
+	*	\param SymbolTable - указатель на таблицу символов
+	*	\return номер записи в таблице символов
+	*/
+	int findVarInTable(std::vector<Var>& SymbolTable, QString name);
+	/**
+	*	\brief Проверка аргументов оператора на граничные значения
+	*	\param ParamType - тип аргумента
+	*	\param ParamVal - значение аргумента
+	*	\param etalon - эталон аргумента
+	*	\return Результат проверки
+	*/
+	bool limitsValue(QString ParamType, QString ParamVal, com_param* etalon);
+		/**
+	*	\brief Обрезание "this." у идентификатора
+	*	\param str - идентификатор
+	*	\return Результат проверки
+	*/
+	QString noThis(QString str);
+	/**
+	*	\brief заполнение структуры идентификатора(кроме поля name)
+	*	\param var - идентификатор
+	*	\param vec - строка кода с переменной из редактора 
+	*/
+	void makeVar(Var* var, std::vector<std::wstring> vec);
 	/**
 	*	\brief Создание описания функций
 	*/
@@ -173,7 +269,7 @@ namespace instruments{
 	*	\brief Возвращает полный путь
 	*	\param path - исходный путь
 	*/
-	QString fullPath(QString path);
+	QString fullPath(const QString& path);
 	/**
 	*	\brief Отображение окна ожидания завершения операции
 	*
@@ -184,7 +280,38 @@ namespace instruments{
 	*	\param text - текст сообщения
 	*/
 	void showWaitMsg(QWidget* widg, QString text);
-	QSettings* getSettings(bool& need_make_config, bool ask_user=true);
+	int simpleMsgWithButtons(const QString& title, const QString& text, const QStringList& btns);
+		/**
+	*	\brief Ищет включения других файлов и исполняет их
+	*	\param fileName - имя файла
+	*	\param cur_dir - текущая директория
+	*	\param files - список найденных на текущий момент файлов
+	*	\param errors - список ошибок
+	*	\param eng - указатель на исполнитель(по умолчанию 0), если задан, 
+					файлы не только будут проверяться, но еще и исполняться
+	*/
+	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
+						QMap<QString, QStringList>& errors_map, QScriptEngine* eng = 0, int flags = 0);
+	
 }
 
+// class localSymbolTable
+// {
+// public:
+// 	localSymbolTable* Next;
+// 	localSymbolTable* Prev;
+// 	std::vector<instruments::Var> SymbolTable;
+// 
+// 	localSymbolTable(localSymbolTable *lst)
+// 	{
+// 		Next = NULL;
+// 		Prev = lst;
+// 	}
+// 
+// 	~localSymbolTable()
+// 	{
+// 		if( Prev )
+// 			Prev->Next = NULL;
+// 	}
+// };
 #endif

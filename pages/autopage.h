@@ -93,13 +93,8 @@ private:
 	void makeInputQueryToDB(QString dt, QString fname, QString in_path);
 
 public slots:
+	void getProcessPathList(QStringList* p_list);
 	bool stopExec();
-	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
 	/**
 	*	\brief Блокирование запуска исполнения(отладки)
 	*	\param blocked - флаг блокировки исполнения(отладки)
@@ -125,7 +120,7 @@ public slots:
 	*	\param text - текст сообщения
 	*	\param vals - список значений
 	*/
-	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0);
+	int makeChoiceDlg(QString text, QStringList vals, int wait_time = -1, int default_val = 0, QVariantList cb_states = QVariantList());
 	/**
 	*	\brief Смена позиций ИОКов в очереди исполнения
 	*	\param old_ind - индекс предыдущей позиции
@@ -217,11 +212,6 @@ public slots:
 	*	\brief Функция удаления директивы в очереди
 	*/
 	void debug_btn_clicked();
-	/**
-	*	\brief Обработка двойного нажатия на элемент списка результатов выполнения
-	*	\param index - ссылка на индекс в модели средства отображения
-	*/
-	void recent_list_item_doubleclicked(const QModelIndex &index);
 	/**
 	*	\brief Обработка нажатия на элемент списка результатов выполнения
 	*	\param index - ссылка на индекс в модели средства отображения

@@ -9,7 +9,7 @@
 
 void MyListWidget::mousePressEvent(QMouseEvent* ev)
 {
-	Trace T("MyListWidget::mousePressEvent");
+	//Trace T("MyListWidget::mousePressEvent");
 	QListWidgetItem* cur_item = itemAt(ev->pos());
 	if(cur_item && (cur_item->data(Qt::UserRole).toInt() == confdlg_ui::ARCHIVE_PAGE))
 		return setCurrentItem(cur_item);
@@ -19,7 +19,7 @@ void MyListWidget::mousePressEvent(QMouseEvent* ev)
 
 void MyListWidget::keyPressEvent(QKeyEvent* ev)
 {
-	Trace T("MyListWidget::keyPressEvent");
+	//Trace T("MyListWidget::keyPressEvent");
 	int key = ev->key();
 	if((key == Qt::Key_Down) ||(key == Qt::Key_Up))
 	{
@@ -59,14 +59,17 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	
 	rightPanel = new QGroupBox;
 
-	verticalLayout = new QVBoxLayout(rightPanel);
+	QVBoxLayout* right_panel_lay = new QVBoxLayout(rightPanel);
+	verticalLayout = new QVBoxLayout;
 	s_gr = new Status_Group(host_widget);
 	s_gr->setDefaultModel(MKPASTATE::Instance().getMKPADevicesModel());
 	s_gr->setObjectName("StatusGrid");
 	QObject::connect(MKPASTATE::Instance().getMKPADevicesModel(), SIGNAL(modelReset()), s_gr, SLOT(updateTreeColumnSize()));
 
+	bv_panel = new BVPanel(host_widget);
 
 	verticalLayout->addWidget(s_gr, 0, Qt::AlignTop);
+	verticalLayout->addWidget(bv_panel, 0, Qt::AlignTop);
 	
 	AddPage<AutoPage>	("Автомат",	":/images/auto.PNG",	op, AUTO_PAGE);
 	AddPage<DialogPage>	("Диалог",	":/images/dialog.PNG",	op, DIALOG_PAGE);
@@ -74,18 +77,51 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	AddPage<EditorPage>	("Редактор",	":/images/editor.PNG",	op, EDITOR_PAGE);
 	AddPage<OptionsPage>("Настройки",	":/images/options.png", op, OPTIONS_PAGE);
 
+	LogWindow* log_w = new LogWindow(options, host_widget);
+	Log_Widget* l_widget = new Log_Widget();
+	log_w->makeInteraction(l_widget);
+	log_w->setMinimumHeight(200);
+	l_widget->setMinimumSize(300, 250);
+
+	right_panel_lay->addLayout(verticalLayout);
+	right_panel_lay->addSpacerItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
+	right_panel_lay->addWidget(l_widget);
+	
+	QMainWindow* centralWidget = new QMainWindow;
+	centralWidget->setCentralWidget(pagesWidget);
+
 	QMainWindow* main = new QMainWindow;
-	main->setCentralWidget(pagesWidget);
+
+	main->setCentralWidget(centralWidget);
+
+	QScrollArea* r_panel_scroll = new QScrollArea;
+	r_panel_scroll->setWidget(rightPanel);
+	r_panel_scroll->setWidgetResizable(true);
+	r_panel_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	r_panel_scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	r_panel_scroll->show();
+
 	pagesWidget->setMinimumWidth(450);
 	QDockWidget* pages_dock = new QDockWidget(main,Qt::Widget);
 	pages_dock->setAllowedAreas(Qt::RightDockWidgetArea);
 	pages_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
 	pages_dock->setTitleBarWidget(new QWidget());
 	pages_dock->titleBarWidget()->close();
-	pages_dock->setWidget(rightPanel);
-	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
-	pages_dock->setMinimumWidth(250);
+	pages_dock->setWidget(r_panel_scroll);
+	pages_dock->setMinimumWidth(350);
 
+
+
+	QDockWidget* log_dock = new QDockWidget(centralWidget, Qt::Widget);
+	log_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
+	log_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+	log_dock->setTitleBarWidget(new QWidget());
+	log_dock->titleBarWidget()->close();
+	log_dock->setWidget(log_w);
+	log_dock->setMinimumHeight(200);
+
+	main->addDockWidget(Qt::RightDockWidgetArea, pages_dock);
+	centralWidget->addDockWidget(Qt::BottomDockWidgetArea, log_dock);
 	QHBoxLayout *horizontalLayout = new QHBoxLayout(host_widget);
 	QVBoxLayout* v_layout = new QVBoxLayout;
 	
@@ -110,11 +146,24 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 
     contentsWidget->setCurrentRow(0);
 
+	QObject::connect(host_widget,				SIGNAL(hotkeysChanged()),										log_w,		  SLOT(updateHotKeys()));
 	QObject::connect(contentsWidget,			SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)),	host_widget, SLOT(changePage(QListWidgetItem*,QListWidgetItem*)));
 	QObject::connect(s_gr->getTestButton(),		SIGNAL(clicked()),												host_widget, SLOT(initTest()));
 	QObject::connect(s_gr->getReconfigButton(),	SIGNAL(clicked()),												host_widget, SLOT(reconfigTest()));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeIbep(QString)),									s_gr,		 SLOT(updateIbepState(QString)));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(changeKP100(double)),									s_gr,		 SLOT(updateKP100State(double)));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(tmChanged(QVariantList)),								s_gr,		 SLOT(updateTM(QVariantList)));
+	QObject::connect(&ITCObject::Instance(), SIGNAL(resistMeasureErr()), 
+						s_gr, SLOT(showMeasureResistErr()));
 	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(emergencyStop()),										host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(&ITCObject::Instance(),	SIGNAL(updateBVandUTC(int, QDateTime)),							bv_panel,	 SLOT(updateTime(int, QDateTime)));
+	
+	const ResistClass& resist = ITCObject::Instance().getResist();
+
+	QObject::connect(&resist, SIGNAL(resistChanged(QString)), s_gr, SLOT(updateResist(QString)));
+	QObject::connect(&resist, SIGNAL(errorRp(double, double)), s_gr, SLOT(errorRp(double, double)));
+	QObject::connect(&resist, SIGNAL(errorRm(double, double)), s_gr, SLOT(errorRm(double, double)));
 
 	static_cast<ConfigDialog*>(host_widget)->changePage(contentsWidget->currentItem(), NULL);
 }
@@ -123,7 +172,7 @@ void confdlg_ui::SetPage(QListWidgetItem *current)
 {
 	try
 	{	
-		Trace T(QString("confdlg_ui::SetPage current %1").arg(current->text()).toStdString());
+		//Trace T(QString("confdlg_ui::SetPage current %1").arg(current->text()).toStdString());
 		int row = contentsWidget->row(current);
 		current->setSelected(true);
 		contentsWidget->setCurrentRow(row);
@@ -141,7 +190,7 @@ QWidget* confdlg_ui::getSGTestButton()
 {
 	try
 	{
-		Trace T("confdlg_ui::getSGTestButton");
+		//Trace T("confdlg_ui::getSGTestButton");
 		return static_cast<QWidget*>(s_gr->getTestButton());
 	}
 	CATCH_EXCEPTION("confdlg_ui::getSGTestButton()");
@@ -157,7 +206,7 @@ int confdlg_ui::getPageIndex(pages page_type)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::getPageIndex page_type %1").arg(page_type).toStdString());
+		//Trace T(QString("confdlg_ui::getPageIndex page_type %1").arg(page_type).toStdString());
 		for(int i = 0, end = contentsWidget->count(); i < end; ++i)
 			if(contentsWidget->item(i)->data(Qt::UserRole).toInt() == page_type)
 				return i;
@@ -171,7 +220,7 @@ void confdlg_ui::goToPage(pages page_ind)
 {	
 	try
 	{
-		Trace T(QString("confdlg_ui::getPageIndex page_ind %1").arg(page_ind).toStdString());
+		//Trace T(QString("confdlg_ui::getPageIndex page_ind %1").arg(page_ind).toStdString());
 		contentsWidget->setCurrentRow(getPageIndex(page_ind));
 	}
 	CATCH_EXCEPTION("confdlg_ui::goToPage()");
@@ -181,7 +230,7 @@ void confdlg_ui::setFocusToStackWidget()
 {
 	try
 	{
-		Trace T("confdlg_ui::setFocusToStackWidget");
+		//Trace T("confdlg_ui::setFocusToStackWidget");
 		contentsWidget->setFocus();
 	}
 	CATCH_EXCEPTION("confdlg_ui::setFocusToStackWidget()");
@@ -191,7 +240,7 @@ void confdlg_ui::InsertPanelWidget(QWidget* widget, int index)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::InsertPanelWidget index %1").arg(index).toStdString());
+		//Trace T(QString("confdlg_ui::InsertPanelWidget index %1").arg(index).toStdString());
 		widget->show();
 		verticalLayout->insertWidget(index, widget);
 	}
@@ -202,7 +251,7 @@ void confdlg_ui::RemovePanelWidget(int index)
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::RemovePanelWidget index %1").arg(index).toStdString());
+		//Trace T(QString("confdlg_ui::RemovePanelWidget index %1").arg(index).toStdString());
 		QLayoutItem* item =  verticalLayout->takeAt(index);
 		if(item)
 			item->widget()->hide();
@@ -214,7 +263,7 @@ QWidget* confdlg_ui::GetControlPanelWidget(const QString& widget) const
 {
 	try
 	{
-		Trace T(QString("confdlg_ui::GetControlPanelWidget widget %1").arg(widget).toStdString());
+		//Trace T(QString("confdlg_ui::GetControlPanelWidget widget %1").arg(widget).toStdString());
 		if(!verticalLayout)
 			return NULL;
 
@@ -235,22 +284,15 @@ confdlg_ui::pages confdlg_ui::getCurrentPage()
 {
 	try
 	{
-		Trace T("confdlg_ui::getCurrentPage");
+		//Trace T("confdlg_ui::getCurrentPage");
 		return static_cast<pages>(contentsWidget->currentItem()->data(Qt::UserRole).toInt());
 	}
 	CATCH_EXCEPTION("confdlg_ui::getCurrentPage()");
 	return OPTIONS_PAGE;
 }
 
-void confdlg_ui::changeLogsVisiable(pages page_ind, bool visiable)
-{
-	Trace T(QString("confdlg_ui::changeLogsVisiable page_ind %1 visiable %2").arg(page_ind).arg(visiable).toStdString());
-	if((page_ind == AUTO_PAGE) || (page_ind == DIALOG_PAGE) || (page_ind == EDITOR_PAGE))
-		QMetaObject::invokeMethod(pagesWidget->widget(getPageIndex(page_ind)), "showLogs", Q_ARG(bool, visiable));
-}
-
 QWidget* confdlg_ui::getPageWidget(pages page_ind)
 {
-	Trace T(QString("confdlg_ui::getPageWidget page_ind %1").arg(page_ind).toStdString());
+	//Trace T(QString("confdlg_ui::getPageWidget page_ind %1").arg(page_ind).toStdString());
 	return pagesWidget->widget(getPageIndex(page_ind));
 }

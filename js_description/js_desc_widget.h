@@ -2,7 +2,7 @@
 #define JS_DESC_WIDGET_H
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../common_functions/instruments.h"
 /**
  *!\class JSDescW
@@ -20,7 +20,8 @@ public:
 	*/
 	JSDescW(QWidget* _parent) : QGroupBox(_parent)
 	{
-		setMinimumHeight(310);
+		setMinimumHeight(200);
+			
 		setTitle("Описание функции");
 
 		QVBoxLayout* v_layout = new QVBoxLayout(this);

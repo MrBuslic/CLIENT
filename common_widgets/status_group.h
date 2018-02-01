@@ -3,14 +3,15 @@
 
 
 #include <QtCore>
-#include <QtGui>
-#include <QTableView>
+#include <QtWidgets>
+#include "err_msg.h"
+
 
 class MyTimeEditMsg : public QDialog
 {
 	Q_OBJECT
 public:
-	MyTimeEditMsg(QWidget* edit, QWidget* parent = 0)
+	MyTimeEditMsg(QWidget* edit, QWidget* parent = 0) : QDialog(parent)
 	{
 		QVBoxLayout* v_lay = new QVBoxLayout(this);
 		
@@ -23,7 +24,7 @@ public:
 		v_lay->addWidget(edit);
 		v_lay->addLayout(h_lay);
 		setWindowFlags(Qt::SubWindow);
-
+		v_lay->setMargin(40);
 		connect(accept_btn, SIGNAL(clicked()), this, SLOT(accept()));
 		connect(reject_btn, SIGNAL(clicked()), this, SLOT(reject()));
 	}
@@ -36,8 +37,10 @@ class BVTimeEdit : public QTimeEdit
 {
 	Q_OBJECT
 public:
-	BVTimeEdit(QWidget* parent = 0) : QTimeEdit(parent)
+	BVTimeEdit( QWidget* parent = 0) : QTimeEdit(parent)
 	{
+		QTimeEdit::setDisplayFormat("hh.mm.ss");
+		//setSelectedSection(QTimeEdit::HourSection);
 		connect(this, SIGNAL(editingFinished()), this, SLOT(checkTime()));
 	}
 protected:
@@ -155,14 +158,54 @@ public:
 	*/
 	void expandAll();
 private:
+	int measure_err_count;
+	ErrMsg resist_err_dial, measure_err_dial;
+	const int min_h;
+	const int max_h;
+	QRegExp rx;
+	QGroupBox* tm_gb;
+	QLabel* ibep_state_lab;
+	QLabel* resist_lab;
 	///Кнопка начала тестирования
     QPushButton *test_btn;
 	///Кнопка начала тестирования
     QPushButton *reconfig_btn;
 	///Дерево состояний устройств
 	QTreeView* tree;
+	QLabel *tm_label;
+	QStringList tm_panel_list;
+	const QString err_color;
+	const QString normal_color;
 public slots:
+	void showMeasureResistErr();
+	void changeTMShow(bool is_show);
+	void updateTM(QVariantList tm_list);
 	void updateTreeColumnSize();
+	void updateIbepState(QString state_str);
+	void updateResist(QString str);
+	void updateKP100State(double u);
+	void errorRp(double Rp, double et);
+	void errorRm(double Rm, double et);
+};
+
+class BVPanel : public QGroupBox
+{
+	Q_OBJECT
+public:
+	BVPanel(QWidget* parent = 0);
+private:
+	QPushButton* start_bv_btn;
+	QPushButton* stop_bv_btn;
+	QPushButton* set_bv_btn;
+	QPushButton* set_utc_btn;
+	QLabel* bv_lab;
+	QLabel* utc_lab;
+public slots:
+	void startBV();
+	void stopBV();
+	void setBV();
+	void setUTC();
+	void updateTime(int bv, QDateTime utc);
 };
 
 #endif

@@ -28,9 +28,11 @@
         <file>images/exclude.png</file>
         <file>images/options.png</file>
         <file>images/execute.png</file>
-	<file>images/debug.png</file>
-	<file>images/loading.gif</file>
-	<file>images/stop.png</file>
-	<file>images/print.png</file>
+      	<file>images/debug.png</file>
+      	<file>images/loading.gif</file>
+      	<file>images/stop.png</file>
+      	<file>images/print.png</file>
+      	<file>images/arrow_down.png</file>
+      	<file>images/arrow_up.png</file>
     </qresource>
 </RCC>

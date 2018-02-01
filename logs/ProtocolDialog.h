@@ -1,7 +1,7 @@
 #ifndef PROTOCOLDIALOG_H
 #define PROTOCOLDIALOG_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
 #include "../common_widgets/status_group.h"
 #include "../logs/logs_model.h"
@@ -30,10 +30,10 @@ public:
 	*	\brief Задает список состояний устройств
 	*	\param st_map - список состояний устройств по временным меткам
 	*/
-	void setStatusMap(QMap<QString, QStringList> st_map)
+	/*void setStatusMap(QMap<QString, QStringList> st_map)
 	{
 		status_map = st_map;
-	}
+	}*/
 	/**
 	*	\brief Задает данные для модели графического элемента для заданного типа сообщений
 	*	\param l_type - тип сообщений
@@ -97,10 +97,10 @@ public:
 	*	\brief Выдает указатель на дерево отображения состояний устройств
 	*	\return Указатель на дерево отображения состояний устройств
 	*/
-	QWidget* getStatusWidg()
+	/*QWidget* getStatusWidg()
 	{
 		return static_cast<QWidget*>(status);
-	}
+	}*/
 	/**
 	*	\brief Выдает указатель на графический элемент со списками сообщений
 	*	\return Указатель на графический элемент со списками сообщений
@@ -113,24 +113,28 @@ public:
 	*	\brief Задает фильтр сообщений
 	*	\param str - фильтр
 	*/
-	void setFilter(QString str);
+	void addFilter(QString str, bool flag);
+	void removeFilter(QString str, bool flag);
+	void renewList();
 private:
+	FilterObj filter_obj;
 	///Графический элемент со списками сообщений(списки расположены во вкладках)
 	QTabWidget* tab_w;
 	///Список сообщений журнала
-	QListView* log_view;
+	//QListView* log_view;
 	///Список сообщений протокола
 	QListView* prot_view;
 	///Модель сортировки и фильтрации списка сообщений журнала
-	QSortFilterProxyModel* log_sfp_model;
+	//QSortFilterProxyModel* log_sfp_model;
 	///Модель сортировки и фильтрации списка сообщений протокола
-	QSortFilterProxyModel* prot_sfp_model;
+	//QSortFilterProxyModel* prot_sfp_model;
 	///Модель элементов списка сообщений журнала
-	QStandardItemModel* log_model;
+	//QStandardItemModel* log_model;
+	QStandardItemModel* visible_prot_model;
 	///Модель элементов списка сообщений протокола
 	QStandardItemModel* prot_model;
 	///Дерево отображения состояний устройств
-	Status_Group* status;
+	//Status_Group* status;
 	///Модель элементов дерева отображения состояний устройств
 	QStandardItemModel* status_model;
 	///Список состояний устройств по временным меткам
@@ -233,8 +237,6 @@ private:
 	QString log_path;
 	///Полное имя файла протокола
 	QString prot_path;
-	///Диалоговое окно сравнения двух результатов ИОКов
-	AdvancedCompareProtDialog* advCompDial;
 	///Имя ИОКа(общее имя для всех файлов результатов)
 	QString common_name;
 	///Кнопка отмены сравнения
@@ -286,7 +288,7 @@ public:
 	*	\param start_time - временная метка начала ИОКа
 	*	\param end_time - временная метка завершения ИОКа
 	*/
-	static QList<QStandardItem*> loadProtocolData(QString fileName, QString& start_dt, QString& end_dt);
+	static QList<QStandardItem*> loadProtocolData(QString fileName/*, QString& start_dt, QString& end_dt*/);
 	/**
 	*	\brief Формирование списка сообщений журнала исходя из заданного интервала
 	*	\param fileName - имя файла результата ИОКа
@@ -300,12 +302,14 @@ private:
 	///Объект с информацией о файле реузльтате: его внутренний путь, имя файла журнал и имя файла с состояниями устройств 
 	DBFileInfo f_info;
 	///Поле поиска
-	QLineEdit* search_field;
+	//QLineEdit* search_field;
 	///Диалоговое окно сравнения фалйов результатов ИОКов
 	CompareDialog* compare_dialog;
 	static QString findDT(const QString& start, const QString& end, const QString& str, int& pos, QStringList& data);
 	static QList<QStandardItem*> makeItemWithDT(QTextStream& in, QString start_dt, QString& end_dt);
 public slots:	
+	void addFilter(QString str, bool flag);
+	void removeFilter(QString str, bool flag);
 	/**
 	*	\brief Обновление дерева отображения состояний устройств
 	*	\param index - текущей активный элемент модели сообщений
@@ -315,7 +319,7 @@ public slots:
 	*	\brief Обновление списка сообщений с новым добавленным фильтром
 	*	\param str - фильтр
 	*/
-	void renewList(QString str);
+	
 };
 
 

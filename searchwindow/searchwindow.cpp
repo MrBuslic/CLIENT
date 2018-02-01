@@ -2,11 +2,13 @@
 #include "../common_functions/instruments.h"///Only for setFont!
 #include "../logs/logs_model.h"
 
+
 SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 {
     QHBoxLayout* h_layout = new QHBoxLayout(this);
 	
     editor = new QLineEdit();
+	editor->installEventFilter(this);
 	editor->setFixedHeight(24);
 	editor->setToolTip("Поле поиска.");
 
@@ -44,10 +46,11 @@ SearchBox::SearchBox(QWidget *parent): QWidget(parent)
 	h_layout->setSpacing(0);
 	h_layout->setMargin(0);
 
-    connect(timer, SIGNAL(timeout()), SLOT(renewSearchList()));
+    connect(timer,	SIGNAL(timeout()),	SLOT(renewSearchList()));
     connect(editor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
 	connect(editor, SIGNAL(returnPressed()), this, SLOT(agreeWithOutList()));
-    connect(popup, SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
+    connect(popup,	SIGNAL(clicked(QModelIndex)),this,SLOT(doneCompletion()));
+	connect(this,	SIGNAL(FocusToSearch()), this, SLOT(SetFocusToSearch()));	
 }
 
 
@@ -60,7 +63,7 @@ QMenu* SearchBox::makeMenu()
 {
 	try
 	{
-		Trace T("SearchBox::makeMenu");
+		//Trace T("SearchBox::makeMenu");
 		QMenu* menu = new QMenu(this);
 		reg_act = new QAction("С учетом регистра", menu);
 		reg_act->setCheckable(true);
@@ -82,7 +85,18 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 {
 	try
 	{
-		Trace T("SearchBox::eventFilter");
+		//Trace T("SearchBox::eventFilter");
+		if (obj == editor)
+			{
+				if (ev->type() == QEvent::MouseButtonPress)
+					{
+					if (static_cast<QMouseEvent*>(ev)->button() == Qt::LeftButton)
+						{
+							ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+							return true;
+						}
+					}
+			}
 		if (obj != popup)
 			return false;
 		if (ev->type() == QEvent::MouseButtonPress) {
@@ -101,7 +115,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 
 			case Qt::Key_Escape:
 
-				editor->setFocus();
+				//editor->setFocus();
 				popup->hide();
 				consumed = true;
 			case Qt::Key_Down:
@@ -120,6 +134,7 @@ bool SearchBox::eventFilter(QObject *obj, QEvent *ev)
 			}
 			return consumed;
 		}
+
 	}
 	CATCH_EXCEPTION("SearchBox::eventFilter()");
     return false;
@@ -129,7 +144,7 @@ void SearchBox::doneCompletion()
 {
 	try
 	{
-		Trace T("SearchBox::doneCompletion");
+		//Trace T("SearchBox::doneCompletion");
 		popup->hide();
 		editor->setFocus();
 		editor->setText(popup->currentIndex().data().toString());
@@ -142,7 +157,7 @@ void SearchBox::agreeWithOutList()
 {
 	try
 	{
-		Trace T("SearchBox::agreeWithOutList");
+		//Trace T("SearchBox::agreeWithOutList");
 		renewSearchList();
 		int rows = popup->model()->rowCount();
 		switch(rows)
@@ -168,11 +183,23 @@ void SearchBox::agreeWithOutList()
 	CATCH_EXCEPTION("SearchBox::agreeWithOutList()");
 }
 
+void SearchBox::SetFocusToSearch()
+{
+	try
+	{
+		//Trace T("SearchBox::SetFocusToSearch");
+		editor->setFocus();	
+		editor->selectAll();
+		ActivateKeyboardLayout((HKL)MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT), KLF_SETFORPROCESS);
+	}
+	CATCH_EXCEPTION("SearchBox::SetFocusToSearch()");
+}
+
 void SearchBox::renewSearchList()
 {
 	try
 	{
-		Trace T("SearchBox::renewSearchList");
+		//Trace T("SearchBox::renewSearchList");
 		QString str = editor->text();
 
 		full_act->isChecked() ? str = "^"+str+"$" : str +=".*";
@@ -196,7 +223,7 @@ void SearchBox::setListData(const QStringList &processes)
 {
     try
 	{
-		Trace T("SearchBox::setListData");
+		//Trace T("SearchBox::setListData");
 		search_model->clear();
 		foreach(QString line,processes)
 		{
@@ -225,7 +252,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
 
     searchButton = new QPushButton(tr("Поиск"));
 	searchButton->setShortcut(QKeySequence("F3"));
-	searchButton->setDefault(true);
+	searchButton->setAutoDefault(true);
 
     replaceButton = new QPushButton(tr("Заменить"));
 
@@ -241,6 +268,7 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     buttonBox->addButton(searchButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceButton, QDialogButtonBox::ActionRole);
     buttonBox->addButton(replaceAllButton, QDialogButtonBox::ActionRole);
+	
 
     QGroupBox* extension = new QGroupBox("Параметры поиска");
 
@@ -289,14 +317,20 @@ FindReplaceWidget::FindReplaceWidget(QWidget *parent)
     setWindowTitle(tr("Поиск и замена"));
 	setFont(instruments::mainFont());
     extension->hide();
+
+	connect(wholeWordsCheckBox, SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(fromStartCheckBox,	SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(regExpCheckBox,		SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	connect(forwardCheckBox,	SIGNAL(clicked(bool)), this, SLOT(updateFlags()));
+	
+	searchButton->setDefault(true);
+	updateFlags();
 }
 
 QString FindReplaceWidget::getSearchText() 
 {
 	try
 	{
-		Trace T("FindReplaceWidget::getSearchText");
-		updateFlags();
 		return searchLineEdit->text();
 	}
 	CATCH_EXCEPTION("FindReplaceWidget::getSearchText()");
@@ -307,11 +341,12 @@ void FindReplaceWidget::updateFlags()
 {
 	try
 	{
-		Trace T("FindReplaceWidget::updateFlags");
-		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)|
-				(wholeWordsCheckBox->isChecked() ? FR_WW : 0)|
-				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0) |
-				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD);
+		flags = (regExpCheckBox->isChecked() ? FR_REGEXP : 0)	|
+				(wholeWordsCheckBox->isChecked() ? FR_WW : 0)	|
+				(forwardCheckBox->isChecked() ? 0 : FR_FORWARD) |
+				(fromStartCheckBox->isChecked() ? FR_FROMSTART : 0);
+		
+		emit flagsChanged(flags);
 	}
 	CATCH_EXCEPTION("FindReplaceWidget::updateFlags()");
 }

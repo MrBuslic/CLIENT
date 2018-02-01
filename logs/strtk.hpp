@@ -58,7 +58,8 @@
 #ifdef strtk_enable_regex
    // Requires definition of a TR1 compatible regex library header
    //#include <regex>
-   #include <boost/regex.hpp>
+   //#include <boost/regex.hpp>
+	#include <regex>
 #endif
 
 
@@ -3412,16 +3413,16 @@ namespace strtk
          match_9   = 9
       };
    }
-
+   
    template <typename InputIterator, typename OutputIterator>
-   inline std::size_t split_regex(const boost::regex& delimiter_expression,
+   inline std::size_t split_regex(const /*boost*/std::regex& delimiter_expression,
                                   const InputIterator begin,
                                   const InputIterator end,
                                   OutputIterator out,
                                   const regex_match_mode::type mode = regex_match_mode::match_all)
    {
-      boost::regex_iterator<InputIterator> itr(begin,end,delimiter_expression);
-      boost::regex_iterator<InputIterator> itr_end;
+      /*boost*/std::regex_iterator<InputIterator> itr(begin,end,delimiter_expression);
+	  /*boost*/std::regex_iterator<InputIterator> itr_end;
       std::pair<InputIterator,InputIterator> range(begin,begin);
       std::size_t match_count = 0;
       while (itr_end != itr)
@@ -3443,7 +3444,7 @@ namespace strtk
                                   OutputIterator out,
                                   const regex_match_mode::type mode = regex_match_mode::match_all)
    {
-      const boost::regex regex_expression(delimiter_expression);
+	   const /*boost*/std::regex regex_expression(delimiter_expression);
       return split_regex(regex_expression,
                          begin,end,
                          out,
@@ -3463,7 +3464,7 @@ namespace strtk
    }
 
    template <typename OutputIterator>
-   inline std::size_t split_regex(const boost::regex& delimiter_expression,
+   inline std::size_t split_regex(const /*boost*/std::regex& delimiter_expression,
                                   const std::string& text,
                                   OutputIterator out,
                                   const regex_match_mode::type mode = regex_match_mode::match_all)
@@ -3475,15 +3476,15 @@ namespace strtk
    }
 
    template <typename InputIterator, typename OutputIterator>
-   inline std::size_t split_regex_n(const boost::regex& delimiter_expression,
+   inline std::size_t split_regex_n(const /*boost*/std::regex& delimiter_expression,
                                     const InputIterator begin,
                                     const InputIterator end,
                                     const std::size_t& token_count,
                                     OutputIterator out,
                                     const regex_match_mode::type mode = regex_match_mode::match_all)
    {
-      boost::sregex_iterator itr(begin,end,delimiter_expression);
-      const boost::sregex_iterator itr_end;
+	   /*boost*/std::sregex_iterator itr(begin, end, delimiter_expression);
+	   const /*boost*/std::sregex_iterator itr_end;
       std::pair<InputIterator,InputIterator> range(begin,begin);
       std::size_t match_count = 0;
       while (itr_end != itr)
@@ -3507,7 +3508,7 @@ namespace strtk
                                     OutputIterator out,
                                     const regex_match_mode::type mode = regex_match_mode::match_all)
    {
-      const boost::regex regex_expression(delimiter_expression);
+	   const /*boost*/std::regex regex_expression(delimiter_expression);
       return split_regex_n(regex_expression,
                            begin,end,
                            token_count,
@@ -3530,7 +3531,7 @@ namespace strtk
    }
 
    template <typename OutputIterator>
-   inline std::size_t split_regex_n(const boost::regex& delimiter_expression,
+   inline std::size_t split_regex_n(const /*boost*/std::regex& delimiter_expression,
                                     const std::string& text,
                                     const std::size_t& token_count,
                                     OutputIterator out,

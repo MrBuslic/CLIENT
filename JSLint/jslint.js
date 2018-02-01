@@ -1565,6 +1565,12 @@ var JSLINT = (function () {
                             }
                             hex(2);
                             break;
+			case 'l':
+                            if (json_mode) {
+                                warn_at('unexpected_a', line, character, '\\l');
+                            }
+                            c = '\l';
+                            break;
                         default:
                             c = descapes[c];
                             if (typeof c !== 'string') {
@@ -3743,9 +3749,9 @@ klass:              do {
                         if (next_token.id !== ')') {
                             n = expression(0);
                             p.second = [n];
-                            if (n.type !== 'number' || next_token.id === ',') {
+                            /*if (n.type !== 'number' || next_token.id === ',') {
                                 warn('use_array', p);
-                            }
+                            }*/
                             while (next_token.id === ',') {
                                 advance(',');
                                 p.second.push(expression(0));
@@ -4397,9 +4403,9 @@ klass:              do {
             id = '';
         }
         do_function(this, id);
-        if (funct['(loopage)']) {
+        /*if (funct['(loopage)']) {
             warn('function_loop');
-        }
+        }*/
         this.arity = 'function';
         return this;
     });

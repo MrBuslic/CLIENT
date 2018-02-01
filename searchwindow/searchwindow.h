@@ -1,8 +1,10 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QtCore>
+#include <Windows.h>
+
 
 /**
  *!\class SearchBox
@@ -40,12 +42,16 @@ public slots:
     void renewSearchList();
 private slots:
 	/*
-	*	\brief Подтверждение выбора при нажатии клавишы Enter в поле ввода
+	*	\brief Подтверждение выбора при нажатии клавиши Enter в поле ввода
 	*	При отсутствии вариантов очищает поле вводаи скрывает список.
 	*	При наличие одниночного варианта- выбрает его.
 	*	При наличии от 2-х и более вариантов выводит список
 	*/
 	void agreeWithOutList();
+	/*
+	*	\brief Фокус на поле поиска директивы
+	*/
+	void SetFocusToSearch();
 private:
 	/*
 	*	\brief Создание меню настройки поиска
@@ -76,6 +82,10 @@ signals:
 	*	\param text - выбранная директива
 	*/
     void finishSearch(QString text);
+	/*
+	*	\brief Фокус на поле поиска директивы
+	*/
+	void FocusToSearch();
 };
 
 /**
@@ -178,10 +188,6 @@ private:
     QPushButton *replaceAllButton;
 	///Кнопка расширения настроек поиска
 	QPushButton* moreButton;
-	/**
-	 * \brief Обновление флагов
-	 */
-	void updateFlags();
 public slots:
 	/**
 	 * \brief Изменение текста кнопки расширения настроек поиска
@@ -191,5 +197,11 @@ public slots:
 	{
 		moreButton->setText((toggled) ? "-" : "+");
 	}
+	/**
+	 * \brief Обновление флагов
+	 */
+	void updateFlags();
+signals:
+	void flagsChanged(int flags);
 };
 #endif

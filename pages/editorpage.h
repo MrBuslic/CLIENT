@@ -4,6 +4,7 @@
 #include "EditorPage_ui.h"
 #include <QScriptEngine>
 #include "../client_options.h"
+#include "qprintdialog.h"
 
 /**
  *!\class EditorPage
@@ -20,6 +21,7 @@ public:
 	*	\param parent - родительский графический объект
 	*/
 	EditorPage(const ClientOptions* options, QWidget* parent = 0);
+	static QString msg_err_splitter;
 private:
 	///Настройки программы
 	const ClientOptions* op;
@@ -39,11 +41,11 @@ signals:
 	void changeFuncDesc(const QString& funcDesc);
 public slots:
 	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
+	*	\brief Перетаскивание процесса
+	*	\param FileName - имя файла
 	*/
-	void showLogs(bool show);
+	void wasDrop(QString FileName);
+	void updateSearchFlags(int flags);
 	/**
 	*	\brief Переключение активного состояния страницы на панель интсрументов
 	*/
@@ -232,17 +234,17 @@ public slots:
 	{
 		ui.tabChanged(index);
 	}
-	/**
-	*	\brief Смена вкладки нижней панели отображения ошибок и сообщений
-	*	\param index - номер вкладки
-	*/
-	void changeLogTB(int index)
-	{
-		ui.logTabChanged(index);
-	}
 	void updateWordWrap(bool checked)
 	{
 		ui.updateWordWrap(checked);
+	}
+	void updateEditorFont()
+	{
+		ui.updateEditorFont();
+	}
+	void movabelTabs(int FROM, int TO)
+	{
+		ui.movabelTabs(FROM, TO);
 	}
 };
 

@@ -1,10 +1,11 @@
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include <Qsci/qsciscintilla.h>
 #include <Qsci/qscilexercpp.h>
 #include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qsciapis.h>
 #include <Qsci/qsciprinter.h>
+
 #include "../common_functions/instruments.h"
 #include "../searchwindow/searchwindow.h"
 #include "../client_options.h"
@@ -129,7 +130,7 @@ public:
 	 *	\brief Загрузка содержимого файла в редактор
 	 *	\param file - указатель на объект файла
 	 */
-	void loadFile(QFile* file);
+	void loadFile(QFile* file, bool need_ask = true);
 	/**
 	*	\brief Подсветка изменения файла после последнего сохранения
 	*/
@@ -168,17 +169,6 @@ public:
 		tab_widget->setFocus();
 	}
 	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вкладка 
-	*	\param show - флаг отображения сообщений
-	*/
-	void showLogs(bool show);
-	/**
-	*	\brief Смена вкладки нижней панели отображения ошибок и сообщений
-	*	\param index - номер вкладки
-	*/
-	void logTabChanged(int index);
-	/**
 	*	\brief Возваращает флаги параметров проверки
 	*	\return Флаги параметров проверки
 	*/
@@ -188,17 +178,25 @@ public:
 	///Флаг состояния исполнения и отладки до принудительной блокировки
 	bool previous_exec_state;
 	void updateWordWrap(bool checked);
+	void updateEditorFont();
+	void setExecFlag(bool flag)
+	{
+		executing = flag;
+	}
+	void setSearchFlags(int flags)
+	{
+		search_flags = flags;
+	}
+	//Процесс перенесли в клиент
+	void Drop(QString FileName);
+	//Передвижение вкладок
+	void movabelTabs(int FROM, int TO);
 private:
-	//Вкладки нижней панели отображения ошибок и сообщений
-	QTabBar* tbr;
-	///Открепляемый графический элемент отображения сообщений
-	MyDockWidget* log_dock;
-	///Панель отображения списка ошибок
-	QDockWidget* error_dock;
+	///Битовыми флаги
+	int search_flags;
+	bool executing;
 	///Флаг блокировки исполнения
 	bool block_exe;
-	///Окно упраления списком сообщений
-	LogWindow* log_w;
 	///Настройки программы
 	const ClientOptions* op;
 	///Главное окно

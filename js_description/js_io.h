@@ -15,7 +15,7 @@ public:
 	*	\brief Конструктор класса IO
 	*	\param parent - родительский графический объект
 	*/
-	IO(QObject* parent =0){};
+	IO(QObject* parent = 0): QObject(parent){};
 public slots:
 	/**
 	 *	\brief Сохранение собранной информации в файл

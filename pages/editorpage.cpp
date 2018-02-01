@@ -4,10 +4,13 @@
 #include "autopage.h"
 #include "../MKPA_state.h"
 
+QString EditorPage::msg_err_splitter = "; Error: ";
+
 EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidget(parent), base_page(parent), ui(this), op(options), needRestart(false)
 {
 	connect(parent, SIGNAL(filesToEditor(QVariantMap)), this, SLOT(openFilesAndShowErrors(QVariantMap)));
 	connect(parent, SIGNAL(closeEditorFiles(bool&)),	this, SLOT(closeFiles(bool&)));
+	connect(parent, SIGNAL(editorFontChanged()),		this, SLOT(updateEditorFont()));
 
 	ui.setUpDialog(options);
 
@@ -15,17 +18,24 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	Loki::Field<0>(w_list.back()) = new JSDescW(this);
 	Loki::Field<1>(w_list.back()) = 2;
 
+
+	/*w_list.push_back(WIDGETS_POS());
+	QWidget* widg = new QWidget;
+	Loki::Field<0>(w_list.back()) =
+	Loki::Field<1>(w_list.back()) = 3;*/
+	
+	
 	new QShortcut(QKeySequence("Ctrl+Space"), this, SLOT(autoCompleteFromAll()));
     new QShortcut(QKeySequence("Ctrl+Right"), this, SLOT(callTip()));
     new QShortcut(QKeySequence("Ctrl+Left"), this, SLOT(moveToMatchingBrace()));
 	new QShortcut(QKeySequence("F3"), this, SLOT(findNext()));
-	new QShortcut(QKeySequence("CTRL+E"), this, SLOT(execute()));
-	new QShortcut(QKeySequence("CTRL+D"), this, SLOT(debug()));
+	new QShortcut(QKeySequence("F5"), this, SLOT(execute()));
+	new QShortcut(QKeySequence("F7"), this, SLOT(debug()));
 }
 
 void EditorPage::newFile()
 {
-	Trace T("EditorPage::newFile");
+	//Trace T("EditorPage::newFile");
 	ui.newFile();
 	ui.setConnectsToEditor();
 }
@@ -34,8 +44,12 @@ void EditorPage::open()
 {
 	try
 	{
-		Trace T("EditorPage::open");
-		QString fileName = QFileDialog::getOpenFileName(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
+		//Trace T("EditorPage::open");
+		QStringList fileNames = QFileDialog::getOpenFileNames(this, "Открытие файла", op->getPath(ClientOptions::CUR_IOK_PATH), "Файлы ИОК(*.js);;Все файлы(*.*)");
+		
+	 for(int i=0; i<=fileNames.count()-1;i++) //тут был вася, и по вопросам обращаться к нему.
+	  {
+		QString fileName = fileNames[i];
 		if (!fileName.isEmpty())
 		{
 			op->setPath(ClientOptions::CUR_IOK_PATH, QFileInfo(fileName).absoluteDir().path());
@@ -49,6 +63,7 @@ void EditorPage::open()
 				ui.setConnectsToEditor();
 			}
 		} 
+	  }
 	}
 	CATCH_EXCEPTION("EditorPage::open()");
 }
@@ -57,9 +72,29 @@ void EditorPage::check()
 {
 	try
 	{
-		Trace T("EditorPage::check");
 		ui.maybeSave();
-		ui.setFileErrors(ui.getCurrentFileName(), instruments::checkFile(ui.getCurrentFileName(),  ui.getCheckerFlags()));
+		QString fileName = ui.getCurrentFileName();
+
+		QMap<QString, QStringList> errors_map;
+		QWidget widg;
+
+		QCoreApplication::processEvents();
+		instruments::fullFileCheck(fileName, QFileInfo(fileName).absolutePath(), 
+							QStringList(), errors_map, 0, ui.getCheckerFlags());
+		QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+			Qt::ConnectionType::DirectConnection);
+		QStringList all_errors;
+		for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+		{
+			foreach(const QString& err, itr.value())
+			{
+				if(fileName != itr.key())
+					all_errors.push_back(QString("%1%2%3").arg(itr.key()).arg(msg_err_splitter).arg(err));
+				else
+					all_errors.push_back(err);
+			}
+		}
+		ui.setFileErrors(fileName, all_errors);
 		ui.makeErrorList();
 	}
 	CATCH_EXCEPTION("EditorPage::check()");
@@ -69,7 +104,7 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 {
 	try
 	{
-		Trace T("EditorPage::openFilesAndShowErrors");
+		//Trace T("EditorPage::openFilesAndShowErrors");
 		for(QVariantMap::iterator itr(filesWithErrors.begin()), end(filesWithErrors.end()); itr != end; ++itr)
 		{
 			ui.setFileErrors(itr.key(), itr.value().toStringList());
@@ -77,6 +112,7 @@ void EditorPage::openFilesAndShowErrors(QVariantMap filesWithErrors)
 			file.open(QIODevice::ReadOnly);
 			ui.loadFile(&file);
 			ui.setConnectsToEditor();
+			file.close();
 		}
 	}
 	CATCH_EXCEPTION("EditorPage::openFilesAndShowErrors()");
@@ -86,9 +122,29 @@ void EditorPage::errorListItemClick(const QModelIndex &index)
 {
 	try
 	{
-		Trace T(QString("EditorPage::errorListItemClick").arg(index.row()).toStdString());
-		QStringList tmp_list = index.data().toString().split(":").first().split(" ");
-		ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
+		static QRegExp rx(QString("^((.*)%1)?(.*):(.*)$").arg(msg_err_splitter));
+
+		QString str = index.data().toString();
+		rx.indexIn(str, 0);
+
+		QString f_name = rx.cap(2);
+		QString pos_str = rx.cap(3);
+		QString msg = rx.cap(4);
+		QStringList tmp_list = pos_str.split(":").first().split(" ");
+		if(!f_name.isEmpty() && (ui.getCurrentFileName() != f_name))
+		{
+			QFile file(f_name);
+			if (!file.open(QFile::ReadOnly)) 
+				QMessageBox::warning(this, "Редактор", QString("Не удалось открыть файл %1:\n%2.").arg(f_name).arg(file.errorString()));
+			else
+			{
+				ui.loadFile(&file, false);
+				ui.setConnectsToEditor();
+				check();
+			}
+		}
+		if(tmp_list.count() >= 3)
+			ui.setCursorErrorLine(tmp_list.first().toInt(), tmp_list.at(2).toInt());
 	}
 	CATCH_EXCEPTION("EditorPage::errorListItemClick()");
 }
@@ -97,7 +153,7 @@ void EditorPage::make_function_desc()
 {
 	try
 	{
-		Trace T("EditorPage::make_function_desc");
+		//Trace T("EditorPage::make_function_desc");
 		QString func_name = ui.getCurrentTextEditor()->selectedText();
 		QString desc_str;
 	
@@ -134,7 +190,7 @@ void EditorPage::make_function_desc()
 
 void EditorPage::showFindReplaceWidget()
 {
-	Trace T("EditorPage::showFindReplaceWidget");
+	//Trace T("EditorPage::showFindReplaceWidget");
 	ui.showFindReplaceWidget();
 }
 
@@ -142,7 +198,7 @@ void EditorPage::findNext()
 {
 	try
 	{
-		Trace T("EditorPage::findNext");
+		//Trace T("EditorPage::findNext");
 		ui.getCurrentTextEditor()->findNext();
 	}
 	CATCH_EXCEPTION("EditorPage::findNext()");
@@ -150,19 +206,19 @@ void EditorPage::findNext()
 
 void EditorPage::findText()
 {
-	Trace T("EditorPage::findText");
+	//Trace T("EditorPage::findText");
 	ui.findText();
 }
 
 void EditorPage::replaceAll()
 {
-	Trace T("EditorPage::replaceAll");
+	//Trace T("EditorPage::replaceAll");
 	ui.replaceAll();
 }
 
 void EditorPage::replaceText()
 {
-	Trace T("EditorPage::replaceText");
+	//Trace T("EditorPage::replaceText");
 	ui.replaceText();
 }
 
@@ -170,7 +226,7 @@ void EditorPage::closeFiles(bool& flag)
 {
 	try
 	{
-		Trace T("EditorPage::closeFiles");
+		//Trace T("EditorPage::closeFiles");
 		flag = true;
 		for (int i = 0, end = ui.getTextEditorsCount(); i < end; ++i)
 		{
@@ -189,13 +245,16 @@ void EditorPage::debug()
 {
 	try
 	{
-		Trace T("EditorPage::debug");
+		//Trace T("EditorPage::debug");
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
-		ui.enableExecAndDebug(false);
 
+		//if (ui.getCurrentTextEditor() != NULL)
+			//ui = ui.getCurrentTextEditor();
+		ui.enableExecAndDebug(false);
+		ui.setExecFlag(true);
 		QScriptEngineDebugger deb;
 		ITCObject::Instance().setCurrentThreadMode(ExecParams::ED);
 		AutoPage::addLogWindowToDebugger(&deb, op);
@@ -209,11 +268,15 @@ void EditorPage::execute()
 {
 	try
 	{
-		Trace T("EditorPage::execute");
+
+		//Trace T("EditorPage::execute");
+		ui.maybeSave();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
 			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
-	
+		
+		//if (ui.getCurrentTextEditor() != NULL)
+		//ui = ui.getCurrentTextEditor();
 		ui.execute();
 	}
 	CATCH_EXCEPTION("EditorPage::execute()");
@@ -223,7 +286,7 @@ void EditorPage::stop()
 {
 	try
 	{
-		Trace T("EditorPage::stop");
+		//Trace T("EditorPage::stop");
 		ui.stop();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		QMetaObject::invokeMethod(mainWidget, "closeUserDialogs", Qt::DirectConnection);
@@ -233,14 +296,15 @@ void EditorPage::stop()
 
 void EditorPage::finishExec()
 {
-	Trace T("EditorPage::finishExec");
-	//ui.enableExecAndDebug();
+	//Trace T("EditorPage::finishExec");
+	ui.enableExecAndDebug();
+	ui.setExecFlag(false);
 	static_cast<ConfigDialog*>(mainWidget)->blockPages(false);
 }
 
 void EditorPage::print()
 {
-	Trace T("EditorPage::print");
+	//Trace T("EditorPage::print");
 	QTextDocument document(ui.getCurrentTextEditor()->text());
 	QPrinter printer;
 	printer.setDocName(ui.getCurrentFileName());
@@ -252,24 +316,30 @@ void EditorPage::print()
 
 void EditorPage::changeTab()
 {
-	Trace T("EditorPage::changeTab");
+	//Trace T("EditorPage::changeTab");
 	ui.changeTab();
 }
 
 void EditorPage::focusToTB()
 {
-	Trace T("EditorPage::focusToTB");
+	//Trace T("EditorPage::focusToTB");
 	ui.setFocusTB();
+	if (ui.getTextEditorsCount() == 0)
+		newFile();
 }
 
 void EditorPage::blockExe(bool blocked)
 {
-	Trace T("EditorPage::blockExe");
+	//Trace T("EditorPage::blockExe");
 	ui.availableExec(!blocked);
 }
 
-void EditorPage::showLogs(bool show)
+void EditorPage::updateSearchFlags(int flags)
 {
-	Trace T("EditorPage::showLogs");
-	ui.showLogs(show);
+	ui.setSearchFlags(flags);
+}
+
+void EditorPage::wasDrop(QString FileName)
+{
+	ui.Drop(FileName);
 }

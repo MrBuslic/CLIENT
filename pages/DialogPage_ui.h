@@ -2,7 +2,7 @@
 #define DIALOGPAGE_UI_H
 
 #include <QtCore>
-#include <QtGui>
+#include <QtWidgets>
 #include "../tmp/modcompar.h"
 #include "../delegates/multi_delegate.h"
 #include "../delegates/time_edit_delegate.h"
@@ -11,6 +11,7 @@
 #include "../logs/logwidget_ui.h"
 #include "../searchwindow/searchwindow.h"
 #include "../common_widgets/rowDDTableView.h"
+#include <Windows.h>
 
 /**
  *!\class DialogPage_ui
@@ -177,7 +178,7 @@ public:
 	*	\param modules - список модулей
 	*	\return Директиву
 	*/
-	Command* find_command(QString command_name, const QList<Module*>& modules);
+	static Command* find_command(QString command_name, const QList<Module*>& modules);
 	/**
 	*	\brief Функция возвращает список модулей
 	*	\return Список модулей
@@ -195,11 +196,6 @@ public:
 	*	\return Имя модуля
 	*/
 	QString findModuleByCommandName(const QString& com_name, const QList<Module*>& modules);
-	/**
-	 *	\brief Подключение к окну управления списком сообщений сигналов обновления состояния фильтров
-	 *	\param l_widget - интерфейс фильтров
-	 */
-	void setConnectsToLogWindow(Log_Widget* l_widget);
 	/**
 	*   \brief Вывод на экран окна для ввода матрицы
 	*	\param param - параметр, для которого вводится матрица
@@ -222,6 +218,10 @@ public:
 		modules_list->setFocus();
 	}
 	/**
+	*   \brief Выставление активного состояния таблицы параметров директивы
+	*/
+	void setFocusToParamTable();
+	/**
 	*   \brief Подсветка редактируемой команды из очереди
 	*	При редактировании из очереди подсвечивается текущее имя команды.
 	*	При подтверждении окончания редактирования имя сбрасывается и выделение в очереди снимается.
@@ -234,12 +234,12 @@ public:
 	*	\return Список выбранных директив
 	*/
 	QList<int> getCheckedRows();
+	QWidget* getSearchWindow();
 	/**
-	*	\brief Отображение/блокирование вывода сообщений
-	*	Основная задача блокировать вывод сообщений неактивной вкладки окна вывода сообщений и отобажать сообщения если вклалдка 
-	*	\param show - флаг отображения сообщений
+	*	\brief Функция загрузки модулей из XML файла
 	*/
-	void showLogs(bool show);
+	void load_logs_dialog();
+	void clearModulesData();
 private:
 	///Настройки программы
 	const ClientOptions* op;
@@ -269,16 +269,10 @@ private:
     QTableView *param_table;
 	///Таблица отображения выбранных директив
 	RowDDTableView *chosen_table;
-	///Окно упраления списком сообщений
-	LogWindow* log_w;
 	///Главное окно
 	QWidget* host_widget;
 	///Меню поиска директив
 	SearchBox* searchEdit;
-	/**
-	*	\brief Функция загрузки модулей из XML файла
-	*/
-	void load_logs_dialog();
 	/**
 	*	\brief Функция создания заголовка таблицы отображения параметров команды
 	*/
@@ -314,6 +308,7 @@ private:
 	QListView* modules_list;
 	///Дерево модулей
     QTreeView* modules_tree;
+	QStringList show_commands_list;
 };	
 
 #endif//DIALOGPAGE_UI_H

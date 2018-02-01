@@ -6,49 +6,21 @@
 #include "../AppServer.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
+#include <QTcpSocket>
+#include <QWaitCondition>
+#include "../../ServerSide/Server/Srv1/comapp1_rpc.h"
+#include "../../ServerSide/Server/Srv2/comapp2_rpc.h"
+#include "../../ServerSide/Server/FrameSrv/comappFrame_rpc.h"
+#include "../../ServerSide/Server/KPA_MCH1/kpa_mch1_rpc.h"
+#include "../../ServerSide/Server/KPA_MCH2/kpa_mch2_rpc.h"
+#include "../../ServerSide/Server/TEST1003srv/test1003srv_rpc.h"
+#include "../../ServerSide/Server/mbk04/mbk04_rpc.h"
+#include "../../ServerSide/Server/KsoiBkoi1/bkoi1_rpc.h"
+#include "../../ServerSide/Server/KsoiBkoi2/bkoi2_rpc.h"
+#include "../../ServerSide/Server/KsoiBkoi3/bkoi3_rpc.h"
+
 
 class slotObject;
-class SrvData
-{
-public:
-	SrvData(){}
-	SrvData(QString _addr, QAxObject* _obj):
-		addr(_addr), obj(_obj)
-	{
-}
-	bool containsDirective(QString dir, bool is_property)
-	{
-		found = !obj->isNull() && doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
-		return found;
-	}
-	bool isFound()
-	{
-		return found;
-	}
-	QString generateDocs()
-	{
-		doc = obj ? obj->generateDocumentation() : "";
-		return doc;
-	}
-	std::shared_ptr<QAxObject> getObj()
-	{
-		return obj;
-	}
-	QString getAddr()
-	{
-		return addr;
-	}
-	void setObj(QAxObject* _obj)
-	{
-		obj.reset();
-		obj = std::shared_ptr<QAxObject>(_obj);
-	}
-private:
-	std::shared_ptr<QAxObject> obj;
-	bool found;
-	QString doc;
-	QString addr;
-};
 
 
 class ServerController : public QObject
@@ -65,17 +37,13 @@ public:
 	 *	\param is_property - флаг запроса свойства
 	 *	\return Результат успешности нахождения функции/своства на серверах
 	 */
-	QAxObject* getServerContainsDirective(QString header, QString name, int& srv_num, bool is_property = false);
+	RPC_SLOT_Object* getServerContainsDirective(const QString& header, const QString& name, int& srv_num, bool is_property = false);
 	enum RET_CODE {CON_FAIL = 0,  CON_SUCCESS, CONTINUE = 2};
-	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер
-	enum Servers {SRV1 = 0, SRV2};
+	///Список серверов : SRV1 - первый сервер; SRV2 - второй сервер, SRV3 - Кадровый сервер, SRV5 - КПА-МЧ2
+        ///SRV6 - сервер РМ МБК04, SRV7 - КСО БКОИ1, SRV8 - КСО БКОИ2, SRV9 - КСО БКОИ3, SRV10 - КПАМЧ1, SRV11 - 1003
+        enum Servers {SRV1 = 0, SRV2, SRV3, SRV4, SRV5, SRV6, SRV7, SRV8, SRV9, SRV10, SRV11};
 	///Список дополнительных серверов : MON - монитор; MBK07 - РМ МБК07
-	enum AdditionalServers {MON = 10, MBK07};
-	/**
-	 *	\brief Выдает метку времени сервера
-	 *	\return Метку времени сервера
-	 */
-	QString getTimeMark(bool& continue_work);
+	enum AdditionalServers {MON = 12, MBK07};
 	/**
 	 *	\brief Подключение к серверу
 	 *	\param srv_num - номер сервера
@@ -89,13 +57,13 @@ public:
 	/**
 	 *	\brief Присоединение обработчиков сигналов сервера
 	 */
-	void signals_srv(QAxObject* srvObj);
+	void signals_srv(RPC_SIGNAL_Object* srvObj);
 	/**
 	 *	\brief Сброс объекта сервера(до момента подключения к нему)
 	 *	\param srv_num - номер сервера
 	 *	\return Указатель на новый объект сервера
 	 */
-	QAxObject* reset_srv(Servers srv_num);
+	RPC_SLOT_Object* reset_srv(Servers srv_num);
 	/**
 	 *	\brief Подключение к северам
 	 *	\return Успешность подключения
@@ -118,26 +86,27 @@ public:
 	 *	\brief Обновление списка доступных устройств
 	 */
 	void update_modules_list();	
-	void connectIbep();
-	QAxObject* getSrvByNum(Servers srv_num);
+	RPC_SLOT_Object* getSrvByNum(Servers srv_num);
+	RPC_SIGNAL_Object* getSrvByNumSignal(Servers srv_num);
 	void disconnectNPK();
 	void connectNPK();
+	bool serversHas(const QString& directive);
 private:
 	void testSrvModules(Servers srv_num);
 	QVariantList getSrvModules(Servers srv_num);
 	void queryModulesStatusFromSrv(Servers srv_num);
 	void reconfigModulesToSrv(Servers srv_num);
 	void setDepModulesToSrv(Servers srv_num);
-	void connectSrvToAnother(Servers srv_num, QAxObject* srv);
+	void connectSrvToAnother(Servers srv_num);
 	void addMainServers();
 	void addAdditionalServers();
 	QMap<QString, int> add_srv_map;
 	QList<int> add_srvs;
-	QAxObject* getNewSrvObj(int srv_num);
+	//QAxObject* getNewSrvObj(int srv_num);
 	QMap<Servers, SrvData*> srv_data_map;
-	bool monitor_connection_lost;
+	//bool monitor_connection_lost;
 	void addSrv(int srv);
-	bool IsSrvAlive(Servers srv_num, QAxObject* srv, QString con_str, bool& is_new);
+	bool IsSrvAlive(Servers srv_num, RPC_SLOT_Object* srv, bool& is_new);
 	/**
 	 *	\brief Создание общего списка устройств двух серверов
 	 *	\param first_list - список устройств первого сервера
@@ -152,11 +121,8 @@ private:
 	int ask_code;
 	///Настройки программы
 	const ClientOptions* op;
-	///Время на сервере
-	QString srv_time;
-	///Указатель на монитор
-	std::shared_ptr<commonLib::MonAppl> mon;
 	bool receive_npk;
+	int monitor_connect_res;
 signals:
 	void NPKError(int code, QString msg);
 public slots:
@@ -167,9 +133,9 @@ public slots:
 	 *	\param res - результат выполнения
 	 *	\param srv_num - номер сервера
 	 */
-	void RemoteCallsrv(QString name, QVariantList args, int& res);
-	void keepClientAlive(int& _code);
-	//void сallAnotherSrvFunction(QString name, QVariantList args);
+	void RemoteCallsrv(QString name, QVariantList& args, int& res);
+	void reconnectToMonitor();
+	void thr_err_slot(QAbstractSocket::SocketError _err);
 };
 
 #endif

@@ -9,11 +9,46 @@
 #include "exec_params.h"
 #include "../AppServer.h"
 #include "srvcontroller.h"
+#include "../Ibep/IbepClass.h"
+#include <QScriptEngineAgent>
 ///Список сокращений
 ///МИИП - мехнизм исполнения интерпретируемой программы
 ///ГПИД - главный поток исполнения директив
 ///ИКФ - исполняющийся командный файл
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
+
+
+class CmdAgent : public QScriptEngineAgent
+{
+public :
+	CmdAgent(QScriptEngine* eng) : QScriptEngineAgent(eng)
+	{
+		
+	}
+	void contextPop()
+	{
+		execBV();
+	}
+	void contextPush()
+	{
+		execBV();
+	}
+	void functionEntry(qint64 /*scriptId*/)
+	{
+		execBV();
+	}
+	void functionExit(qint64 /*scriptId*/, const QScriptValue& /*returnValue*/)
+	{
+		execBV();
+	}
+	void addCommand(const QString& bv_cmd)
+	{
+		bv_cmd_queue.push_back(bv_cmd);
+	}
+private:
+	void execBV();
+	QStringList bv_cmd_queue;
+};
 
 
 ///Тип таблица связи имен функций их сигнатурой - QScriptValue f(QScriptContext *, QScriptEngine *)
@@ -85,13 +120,13 @@ public:
 	 *	\param param - параметр исполнителя
 	 *	\return Значение параметра
 	 */
-	QVariant Evaluator::getParam(Evaluator::PARAMS param);
+	QVariant getParam(Evaluator::PARAMS param);
 	/**
 	 *	\brief Устанавливает значение параметра исполнителя
 	 *	\param param - параметр исполнителя
 	 *	\param val - значение параметра
 	 */
-	void Evaluator::setParam(Evaluator::PARAMS param, QVariant val);
+	void setParam(Evaluator::PARAMS param, QVariant val);
 	/**
 	 *	\brief Возврат указателя на МИИП
  	 *	\return Указатель на МИИП
@@ -127,7 +162,7 @@ public:
 	*	\param _engine - МИИП
 	*	\param reset_nesting_level - флаг сброса текущего уровня вложенности
 	*/
-	void evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
+	bool evaluateFile(QString fileName, QScriptEngine* _engine, bool reset_nesting_level = false);
 	/**
 	*	\brief Обработка ошибок, возникших при выполнении ИОКов
 	*	\param eng - МИИП
@@ -156,6 +191,7 @@ public:
 	ServerController* srv_controller;
 	///Синхронизация загрузки и выгрузки директив
 	QMutex mutex;
+	static bool twoBSReady();
 public slots:
 	/**	
 	*	\brief Останавливает процесс исполнения
@@ -184,6 +220,7 @@ public slots:
 	*	\param lineNumber - номер строки
 	*/
 	void removeBreakPoint(QString fileName, int lineNumber);
+	static str_fs_map getIbepFsMap();
 signals :
 	/**
 	*	\brief Сигнал о завершении исполнения командного файла из редактора
@@ -195,6 +232,7 @@ signals :
 	*/
 	void execFinishAM(bool stopped);
 private :
+	static bool ibepFuncCheck(QString name);
 	QString document_path;
 	QVariantList npk_err;
 	static QVariant createEmptyVal(QString val_type, QVariant def_val);
@@ -225,12 +263,6 @@ private :
 	*	\return Значение найденной переменной
 	*/
 	static QScriptValue findVar(QScriptContext* ctx, const QString& name);
-	/**
-	*	\brief Ищет включения других файлов и исполняет их
-	*	\param fileName - имя файла
-	*	\param cur_dir - текущая директория
-	*/
-	void findIncludes(QString fileName, QString cur_dir, QStringList& files);
 	///Список точек останова отладчика
 	QList<BPInfo> bp_list;
 	///Настройки программы
@@ -255,6 +287,7 @@ private :
 	QString curPath;
 	///Список привязки имен функции сервисных директив с их реализацией
 	str_fs_map fs_map;
+	str_fs_map prop_ibep_map;
 	///Настройки хранения переменных
 	std::shared_ptr<QSettings> vars_settings;
 	///Набор именных индикаторов
@@ -276,6 +309,8 @@ private :
 	*/
 	static void errorToProtocol(int params_count, int need_params, QString name);
 public : 
+	void updateCommands();
+	QString getIndicatorHead(const QString& _name);
 	QSettings* getSettings();
 		/**
 	*	\brief Функция исполнение директив исполняемых сервером
@@ -408,13 +443,52 @@ public :
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue setPadding(QScriptContext* ctx, QScriptEngine* eng);
-		/**
+	/**
 	*	\brief Оператор получения длины автоматического отступа
 	*	\param ctx - контекст
 	*	\param eng - МИИП
 	*	\return Результат выполнения в командный файл
 	*/
 	static QScriptValue getPadding(QScriptContext* ctx, QScriptEngine* eng);
+	/**
+	*	\brief Оператор начала записи сообщений журнала и протокола в файл с общим именем
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue startReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
+	/**
+	*	\brief Оператор окончания записи сообщений журнала и протокола в файл с общим именем
+	*	\param ctx - контекст
+	*	\param eng - МИИП
+	*	\return Результат выполнения в командный файл
+	*/
+	static QScriptValue stopReceiveLogs(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue readFileToByteArray(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue intToDbl(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue dblToInt(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setMKOShow(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue ibepState(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue ibepInf(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectToIbep(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectFromIbep(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setIbepU(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setNPKPower(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue sendIUKP(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getI(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getIUKP(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getP(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getU(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getRmin(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue getRplus(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue setMkoProxyState(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue clientWait(QScriptContext* ctx, QScriptEngine* eng);
+private:
+	static QScriptValue execFunctionInternal(QScriptContext* ctx, QScriptEngine*eng);
 };
 
 /**
@@ -470,6 +544,7 @@ public:
 	 *	\param md - режим работы
 	 */
 	void addMode(exe_mode md);
+	int getCurrentMode();
 	/**
 	 *	\brief Запустить поток
 	 */
@@ -496,11 +571,6 @@ public:
 	*	\return Указатель на исполнитель директив и файлов ИОК
 	*/
 	Evaluator* getEvaluator();
-	/**
-	*	\brief Возвращает временную метку сервера
-	*	\return Временная метка сервера
-	*/
-	QString getSrvTime();
 	/**
 	*	\brief Установка параметра потока исполнения
 	*	\param param - имя параметра
@@ -543,9 +613,8 @@ signals:
 	*/
 	void returnToPrevious();
 private:
+	int cur_mode;
 	QList<exe_mode> exec_queue;
-	///Последняя временная метка с сервера
-	QString srv_time;
 	///Имя последнего запрашиваемого своства сервера
 	QString last_ind_name;
 	///Список параметров директивы после её выполнения(ради возвращаемых параметров)

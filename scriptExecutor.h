@@ -38,12 +38,19 @@ public:
 			path = out_dir;
 			start_dt = ITCObject::Instance().getServerTime();
 
-			QStringList err_list = instruments::checkFile(f_name);
-			if(err_list.count()!= 0)
+			QMap<QString, QStringList> errors_map;
+			instruments::fullFileCheck(f_name, QFileInfo(f_name).absolutePath(), QStringList(), errors_map, 0, instruments::SEMANTIC);
+			QMetaObject::invokeMethod(&ITCObject::Instance(), "hideWaitingImage",
+				Qt::ConnectionType::DirectConnection);
+			if(errors_map.count()!= 0)
 			{
 				LOGSMODEL::Instance().addProtocol(QString("Невозможно выполнение файла %1\nСинтаксические ошибки:").arg(f_name));
-				for(int j = 0; j < err_list.count(); j++)
-					LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(f_name).arg(err_list[j]));
+				for(auto itr(errors_map.begin()), end(errors_map.end()); itr != end; ++itr)
+				{
+					foreach(const QString& err, itr.value())
+						LOGSMODEL::Instance().addProtocol(QString("%1 %2").arg(itr.key()).arg(err));
+				}
+					
 				isNormal = false;	
 				writeToFile();
 			}

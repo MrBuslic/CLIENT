@@ -1,6 +1,6 @@
 #pragma once
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QDialog>
 #include "../common_functions/instruments.h"
 #include "../logs/logs_model.h"
@@ -65,16 +65,15 @@ public:
 	 */
 	void setUpDialog()
 	{
-		
 		host_widget->setWindowTitle("Список тестов МКПА");
-		host_widget->setFixedSize(522, 435);
+		host_widget->setFixedSize(722, 435);
 		host_widget->setFont(instruments::mainFont());
 		tests_tree = new QTreeWidget(host_widget);
 		tests_tree->setColumnCount(2);
 		tests_tree->header()->hide();
 		tests_tree->setColumnWidth(0, 380);
 		tests_tree->setWindowTitle("Модули доступные для тестирования");
-		tests_tree->setFixedSize(500, 370);
+		tests_tree->setFixedSize(700, 370);
 		tests_tree->setFont(instruments::mainFont());
 
 		acceptButton = new QPushButton("Подтвердить", host_widget);
@@ -98,6 +97,7 @@ public:
 		v_layout->addLayout(h_layout);
 		
 		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(SaveModules()));
+		QObject::connect(acceptButton, SIGNAL(clicked( bool)), host_widget, SLOT(checkDependences()));
 
 		QObject::connect(tests_tree, SIGNAL(itemChanged( QTreeWidgetItem*, int)), host_widget, SLOT(checkItem( QTreeWidgetItem*, int)));
 	}
@@ -158,6 +158,7 @@ public:
 					}
 
 					tree_item->setText(0, m_list.at(0).toString());
+					tree_item->setToolTip(0, tree_item->text(0));
 					int active_items = tmp_module.device_list.count();
 					for(DEVICE_LIST::iterator dev_itr = tmp_module.device_list.begin(); dev_itr!=tmp_module.device_list.end(); dev_itr++)
 					{
@@ -179,6 +180,9 @@ public:
 							--active_items;
 							item_child->setToolTip(0, QString("Требуется ") + dev_itr.value().still_wanted_list.join(", "));
 						}
+						else
+							item_child->setToolTip(0, dev_itr.key());
+
 						item_child->setText(0, dev_itr.key());
 						/*if(!inactive_flag)
 							host_widget->cur_opt_modules[m_list.at(0).toString()].append(dev_itr.key());*/
@@ -187,7 +191,6 @@ public:
 						tree_item->setDisabled(true);
 					items.append(tree_item);
 				}
-			
 			}
 			tests_tree->insertTopLevelItems(0,items);
 			tests_tree->expandAll();

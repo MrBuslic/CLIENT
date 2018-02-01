@@ -17,7 +17,7 @@
 #
 function(add_new_source_group RAW_DIRECTORY SOURCES)
 	file(TO_NATIVE_PATH ${RAW_DIRECTORY} source_group_descr)
-  source_group(${source_group_descr} FILES ${SOURCES}) # create new source group
+  #source_group(${source_group_descr} FILES ${SOURCES}) # create new source group
 
   string(FIND ${RAW_DIRECTORY} "/" ST REVERSE)
   string(SUBSTRING ${RAW_DIRECTORY} "${ST}" -1 PACKET)
