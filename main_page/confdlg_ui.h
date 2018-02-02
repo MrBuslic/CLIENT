@@ -175,6 +175,8 @@ private:
 	QVBoxLayout* verticalLayout;
 	///Окно состояний устройств
 	Status_Group* s_gr;
+	///Панель БВ
+	BVPanel* bv_panel;
 	/**
 	 *	\brief Добавление страницы в список режимов СПО
 	 * 
