@@ -130,8 +130,6 @@ int main(int argc, char **argv)
 		
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
-		LogWidget log_widget;
-		log_widget.show();
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 
@@ -303,14 +301,15 @@ int main(int argc, char **argv)
 		if (parser.isSet(debug_Option))
 			QMessageBox::critical(0, "Внимание", "Присоедините отладчик");
 		
-		if(options.get(ClientOptions::SHOW_KITS).toBool())
-		{
-			MySrvChooseDialog mscd(&options);
-			mscd.showServers();
-			if(mscd.exec() == QDialog::Rejected)
-				return 0;
-			mscd.saveChoosenServers();
-		}
+		if (!parser.isSet(local_Option))
+			if(options.get(ClientOptions::SHOW_KITS).toBool())
+			{
+				MySrvChooseDialog mscd(&options);
+				mscd.showServers();
+				if(mscd.exec() == QDialog::Rejected)
+					return 0;
+				mscd.saveChoosenServers();
+			}
 	//	if(vm.count("help"))
 	//	{
 	//		//std::cout << desc << std::endl;
@@ -402,6 +401,9 @@ int main(int argc, char **argv)
 			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 			//img.setLabelText(" Поиск сервера...");
 			
+			LogWidget log_widget;
+			log_widget.show();
+
 			img.show();
 			/////////////////////////////////////////////////////
 			/*Запускает 3 потока:
@@ -454,9 +456,10 @@ int main(int argc, char **argv)
 		{
 			LOGSMODEL::Instance().addProtocol("Локальный запуск клиента");
 			ITCObject::Instance().startThreads();
-			if(!directives_err)
-				QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен."
-					"Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
+			MKPASTATE::Instance().setTestState(true);
+			//if (!directives_err)
+			//	QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен."
+			//		"Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 		}
 
 		//Создает описание функций для окна редактора

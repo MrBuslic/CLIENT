@@ -301,21 +301,10 @@ void ServerController::connectSrvToAnother(Servers srv_num)
 		break;
 		case SRV3 :
 		{
-			if ((getSrvByNumSignal(SRV1)!=NULL) && getSrvByNumSignal(SRV1)->is_connected())
-			{
-				connect(getSrvByNumSignal(srv_num), SIGNAL(dataFromFrame(QVariantList)), getSrvByNum(SRV1),
-					SLOT(dataFromFrameSlot(QVariantList)), Qt::DirectConnection);
-				connect(getSrvByNumSignal(SRV1), SIGNAL(kpiSend()), getSrvByNum(srv_num), SLOT(kpiSended()), Qt::DirectConnection);
-				connect(getSrvByNumSignal(SRV1), SIGNAL(stopSendFrameInf()), getSrvByNum(srv_num), SLOT(stopSendFrameInf()),
-								Qt::DirectConnection);
 
-				connect(getSrvByNumSignal(SRV1), SIGNAL(imitInfUpdated(QVariantList, int)),
-					getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)), Qt::DirectConnection);
-
-				if ((getSrvByNumSignal(SRV2) != NULL) && getSrvByNumSignal(SRV2)->is_connected())
-					connect(getSrvByNumSignal(SRV2), SIGNAL(imitInfUpdated(QVariantList, int)),
-					getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)), Qt::DirectConnection);
-			}
+			if ((getSrvByNumSignal(SRV2) != NULL) && getSrvByNumSignal(SRV2)->is_connected())
+				connect(getSrvByNumSignal(SRV2), SIGNAL(imitInfUpdated(QVariantList, int)),
+				getSrvByNum(srv_num), SLOT(imitInfUpdate(QVariantList, int)), Qt::DirectConnection);
 		}
 		break;
 	}
