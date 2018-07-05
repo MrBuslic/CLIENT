@@ -134,6 +134,12 @@ void ServerController::addSrv(int srv_num)
 				 signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_test1003srv_SIGNAL_Thread());
 				 break;
 	}
+	case SRV12:
+	{
+				  slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_pk_sep_SLOT_Thread());
+				  signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_pk_sep_SIGNAL_Thread());
+				  break;
+	}
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
@@ -523,7 +529,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		RPC_SLOT_Object *srv = NULL, *srv2 = NULL, *srv3 = NULL, *srv5 = NULL, *srv6 = NULL, *srv7 = NULL, *srv8 = NULL, *srv9 = NULL, *srv10 = NULL, *srv11 = NULL;
+		RPC_SLOT_Object *srv = NULL, *srv2 = NULL, *srv3 = NULL, *srv5 = NULL, *srv6 = NULL, *srv7 = NULL, *srv8 = NULL, *srv9 = NULL, *srv10 = NULL, *srv11 = NULL, *srv12 = NULL;
 
 		if(ask_code == QDialog::Rejected)
 			return false;
@@ -554,6 +560,8 @@ bool ServerController::connect_to_servers()
 				if (!con_to_srv(this, SRV10, " Подключение к серверу КПА-МЧ1...", ask_code))
 					return false;
 				if (!con_to_srv(this, SRV11, " Подключение к серверу ТЕСТ1003...", ask_code))
+					return false;
+				if (!con_to_srv(this, SRV12, " Подключение к серверу ПК-СЭП...", ask_code))
 					return false;
 
 		/* 
@@ -669,6 +677,18 @@ bool ServerController::connect_to_servers()
 					else
 						mergeModulesList(first_list, third_list);
 				}
+				if (srv_data_map.contains(SRV12))
+					srv12 = srv_data_map[SRV12]->getSLOTObj().get();
+
+				if (srv12 && srv12->is_connected())
+				{
+					QVariantList third_list = getSrvModules(SRV12);
+					if (first_list.isEmpty())
+						first_list = third_list;
+					else
+						mergeModulesList(first_list, third_list);
+				}
+
 		ITCObject::Instance().setModules(first_list);
 		ITCObject::Instance().setOptModules(first_list);
 		ITCObject::Instance().setDepModules(first_list);
@@ -695,6 +715,7 @@ void ServerController::test_modules()
 				testSrvModules(SRV9);
 				testSrvModules(SRV10);
 				testSrvModules(SRV11);
+				testSrvModules(SRV12);
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "testDevicesFinished", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");
@@ -730,6 +751,7 @@ void ServerController::set_dep_modules()
 				setDepModulesToSrv(SRV9);
 				setDepModulesToSrv(SRV10);
 				setDepModulesToSrv(SRV11);
+				setDepModulesToSrv(SRV12);
 	}
 	CATCH_EXCEPTION("ServerController::set_dep_modules()");
 }
@@ -766,6 +788,7 @@ void ServerController::reconfig_modules()
 				reconfigModulesToSrv(SRV9);
 				reconfigModulesToSrv(SRV10);
 				reconfigModulesToSrv(SRV11);
+				reconfigModulesToSrv(SRV12);
 	}
 	CATCH_EXCEPTION("ServerController::reconfig_modules()");
 }
@@ -803,6 +826,7 @@ void ServerController::query_modules_status()
 				queryModulesStatusFromSrv(SRV9);
 				queryModulesStatusFromSrv(SRV10);
 				queryModulesStatusFromSrv(SRV11);
+				queryModulesStatusFromSrv(SRV12);
 	}
 	CATCH_EXCEPTION("ServerController::query_modules_status()");
 }
@@ -862,6 +886,10 @@ void ServerController::update_modules_list()
 					mergeModulesList(first_list, second_list);
 
 				second_list = getSrvModules(SRV11);
+				if (!second_list.isEmpty())
+					mergeModulesList(first_list, second_list);
+
+				second_list = getSrvModules(SRV12);
 				if (!second_list.isEmpty())
 					mergeModulesList(first_list, second_list);
 

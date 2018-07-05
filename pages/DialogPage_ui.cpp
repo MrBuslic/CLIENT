@@ -183,7 +183,8 @@ void DialogPage_ui::build_tree(Module* module, QStandardItem* _parent)
 		{
 			if(ITCObject::Instance().servesContainsDirective((*itr)->header) || ibep_commands.contains((*itr)->name))
 			{
-				show_commands_list.push_back((*itr)->name);
+				if (!show_commands_list.contains((*itr)->name))
+					show_commands_list.push_back((*itr)->name);
 				need_add_module = true;
 			}
 		}

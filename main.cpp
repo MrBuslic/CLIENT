@@ -150,6 +150,9 @@ int main(int argc, char **argv)
 		
 
 		parser.process(app);
+
+		LogWidget log_widget;
+
 		/*
 		po::options_description desc("Options");
 
@@ -330,6 +333,7 @@ int main(int argc, char **argv)
 			srv_op_ip_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_IP);
+			srv_op_ip_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_IP);
 
 			QMap<ServerController::Servers, int> srv_op_slot_map;
 			srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
@@ -342,6 +346,7 @@ int main(int argc, char **argv)
 			srv_op_slot_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SLOT_PORT);
 
 			QMap<ServerController::Servers, int> srv_op_signal_map;
 			srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
@@ -354,6 +359,7 @@ int main(int argc, char **argv)
 			srv_op_signal_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SIGNAL_PORT);
 
 
 			for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)
@@ -401,9 +407,6 @@ int main(int argc, char **argv)
 			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 			//img.setLabelText(" Поиск сервера...");
 			
-			LogWidget log_widget;
-			log_widget.show();
-
 			img.show();
 			/////////////////////////////////////////////////////
 			/*Запускает 3 потока:
