@@ -164,6 +164,7 @@ private:
 	const int max_h;
 	QRegExp rx;
 	QGroupBox* tm_gb;
+	QGroupBox* u_gb;
 	QLabel* ibep_state_lab;
 	QLabel* resist_lab;
 	///Кнопка начала тестирования
@@ -173,6 +174,7 @@ private:
 	///Дерево состояний устройств
 	QTreeView* tree;
 	QLabel *tm_label;
+	QLabel *u_utechki_label;
 	QStringList tm_panel_list;
 	const QString err_color;
 	const QString normal_color;
@@ -183,6 +185,7 @@ public slots:
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
 	void updateResist(QString str);
+	void updateUUtechki(double u);
 	void updateKP100State(double u);
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);

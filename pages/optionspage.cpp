@@ -378,7 +378,14 @@ public:
 		QHBoxLayout* ctrl_resist_lay = new QHBoxLayout(ctrl_resist_gr);
 		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
 		ctrl_resist_lay->addWidget(&i_utechki_cb);
-	
+
+		QGroupBox* ctrl_u_gr = new QGroupBox;
+		ctrl_u_gr->setTitle("Настройки контроля симметричности");
+		QHBoxLayout* ctrl_u_lay = new QHBoxLayout(ctrl_resist_gr);
+		ctrl_u_lay->addWidget(new QLabel("Контроль симметричности утечки"));
+		ctrl_u_lay->addWidget(&u_utechki_cb);
+
+
 		QHBoxLayout* iur_lay = new QHBoxLayout;
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
@@ -437,7 +444,13 @@ public:
 				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked() 
 														&& Evaluator::twoBSReady());
 			}
-				
+			if (op->get(ClientOptions::CTRL_U_UTECHKI).toBool() != u_utechki_cb.isChecked())
+			{
+				op->set(ClientOptions::CTRL_U_UTECHKI, u_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagUCtrl(u_utechki_cb.isChecked()
+					&& Evaluator::twoBSReady());
+			}
+
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
 						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
@@ -463,6 +476,7 @@ public:
 			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
 			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
+			u_utechki_cb.setChecked(op->get(ClientOptions::CTRL_U_UTECHKI).toBool());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -487,6 +501,7 @@ private:
 	QDoubleSpinBox u_max_sb;
 	QDoubleSpinBox i_delta_sb;
 	QCheckBox i_utechki_cb;
+	QCheckBox u_utechki_cb;
 	QString last_directives_path;
 };
 

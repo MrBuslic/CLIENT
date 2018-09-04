@@ -508,6 +508,7 @@ public:
 	int get_IUKP_msg();
 	void set_IUKP_msg(int _msg);
 	bool resistCtrlFlag() const;
+	bool UCtrlFlag() const;
 private:
 	int iukp_msg;
         MyLoadImage load_img;
@@ -571,6 +572,7 @@ private:
 	bool canExec;
 public slots:
 	void updateFlagResistCtrl(bool flag);
+	void updateFlagUCtrl(bool flag);
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()
