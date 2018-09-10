@@ -99,6 +99,10 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_lay->addWidget(tm_label);
 	tm_label->setText("<font color=\"red\">Нет информации</font>");
 
+	u_utechki_label = new QLabel(this);
+	u_utechki_label->setContentsMargins(0, 0, 0, 0);
+	u_utechki_label->setAlignment(Qt::AlignHCenter);
+
 	u_gb = new QGroupBox(this);
 	u_gb->setCheckable(true);
 	u_gb->setContentsMargins(0, 0, 0, 0);
@@ -112,6 +116,7 @@ Status_Group::Status_Group(QWidget *_parent)
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
+	verticalLayout->addWidget(u_gb);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
