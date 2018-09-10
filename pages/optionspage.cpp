@@ -381,7 +381,7 @@ public:
 
 		QGroupBox* ctrl_u_gr = new QGroupBox;
 		ctrl_u_gr->setTitle("Настройки контроля симметричности");
-		QHBoxLayout* ctrl_u_lay = new QHBoxLayout(ctrl_resist_gr);
+		QHBoxLayout* ctrl_u_lay = new QHBoxLayout(ctrl_u_gr);
 		ctrl_u_lay->addWidget(new QLabel("Контроль симметричности утечки"));
 		ctrl_u_lay->addWidget(&u_utechki_cb);
 
@@ -389,6 +389,7 @@ public:
 		QHBoxLayout* iur_lay = new QHBoxLayout;
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
+		iur_lay->addWidget(ctrl_u_gr);
 		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
 				QSizePolicy::Expanding, QSizePolicy::Minimum));
 
