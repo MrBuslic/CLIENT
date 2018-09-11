@@ -2552,8 +2552,10 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 	
 	if (!res)
 	{
-		ITCObject::Instance().updateFlagResistCtrl(false);
-		ITCObject::Instance().updateFlagUCtrl(false);
+		if (ITCObject::Instance().resistCtrlFlag())
+			ITCObject::Instance().updateFlagResistCtrl(false);
+		if (ITCObject::Instance().UCtrlFlag())
+			ITCObject::Instance().updateFlagUCtrl(false);
 	}
 
 	return res;

@@ -21,7 +21,7 @@
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
-typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
+typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::DefaultLifetime, Loki::ClassLevelLockable> ITCObject;
 
 /**
  *!\class ask_reconnect
