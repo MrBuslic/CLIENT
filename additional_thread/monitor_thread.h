@@ -88,6 +88,7 @@ public slots:
 		_code++;
 	}
 	void log_timer_timeout();
+	void setBAOFlags(bool flag, bool warm);
 signals:
 	void timeMarkUpdated(QString new_tm);
 	void finishedExec(QVariant val);
