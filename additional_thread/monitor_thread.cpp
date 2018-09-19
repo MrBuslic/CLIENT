@@ -93,7 +93,7 @@ int MsgCatcher::connect_mon()
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(), SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)), &ITCObject::Instance(), SLOT(setMonExecRes(QVariant)));
 		connect(&ITCObject::Instance(), SIGNAL(getPanelNames(QStringList*)), this, SLOT(getPanelNames(QStringList*)), Qt::DirectConnection);
-		connect(mon->getSIGNALObj().get(), SIGNAL(toLogList(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
+		connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
@@ -102,9 +102,15 @@ int MsgCatcher::connect_mon()
 		connect(mon->getSIGNALObj().get(), SIGNAL(OnboardTimeTick(int, QDateTime)), &ITCObject::Instance(), SIGNAL(updateBVandUTC(int, QDateTime)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(newPUPS(int)), &ITCObject::Instance(), SIGNAL(newPUPS(int)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(newBAOData(QString, int)), &ITCObject::Instance(), SIGNAL(newBAOData(QString, int)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
+		connect(&ITCObject::Instance(), &DataStructure::setBAOFlagsSignal, this, &MsgCatcher::setBAOFlags);
 		docs = mon->generateDocs();
-		
+
+		bool tmp_flag;
+		bool tmp_warm;
+		ITCObject::Instance().getBAOFlags(tmp_flag, tmp_warm);
+		std::dynamic_pointer_cast<RPC_monitor_SLOT_Thread>(slot_thr)->get_monitor_obj()->setBAOFlags(tmp_flag, tmp_warm);
 		QVariantList tmp_list;
 		tmp_list << QVariant(panel_list);
 		mon->getSLOTObj()->dynamic_call("getPanelNames(QStringList&)", tmp_list);
@@ -117,6 +123,11 @@ int MsgCatcher::connect_mon()
 	CATCH_EXCEPTION("ServerController::connect_mon()");
 	con_res = CON_FAIL;
 	return con_res;
+}
+
+void MsgCatcher::setBAOFlags(bool flag, bool warm)
+{
+	mon->getSLOTObj()->dynamic_call("setBAOFlags(bool, bool)", QVariantList() << flag << warm);
 }
 
 void MsgCatcher::exec(QString exec_str, QVariantList params, bool is_property)

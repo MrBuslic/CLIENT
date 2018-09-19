@@ -379,9 +379,25 @@ public:
 		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
 		ctrl_resist_lay->addWidget(&i_utechki_cb);
 	
+		QGroupBox* res_control_BAO_gr = new QGroupBox;
+		res_control_BAO_gr->setTitle("Настройка контр. ресурса каналов БАО");
+		
+		cold_BAO.setText("Захоложенный");
+		warm_BAO.setText("Теплый");
+		QHBoxLayout* res_control_BAO_lay = new QHBoxLayout(res_control_BAO_gr);
+		res_control_BAO_lay->addWidget(new QLabel("Контроль ресурса каналов БАО"));
+		res_control_BAO_lay->addWidget(&res_control_BAO_cb);
+		res_control_BAO_lay->addWidget(&cold_BAO);
+		res_control_BAO_lay->addWidget(&warm_BAO);
+		cold_BAO.setEnabled(false);
+		warm_BAO.setEnabled(false);
+//		connect(&res_control_BAO_cb, SIGNAL(clicked()), SLOT(control_BAO()));
+		connect(&res_control_BAO_cb, &QCheckBox::stateChanged, this, &MainOptions::control_BAO);
+
 		QHBoxLayout* iur_lay = new QHBoxLayout;
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
+		iur_lay->addWidget(res_control_BAO_gr);
 		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
 				QSizePolicy::Expanding, QSizePolicy::Minimum));
 
@@ -406,6 +422,20 @@ public:
 		connect(save_dev_et_btn, SIGNAL(clicked()), &ITCObject::Instance(), SIGNAL(saveEtalons()));
 		load();
 	}
+
+	void control_BAO(int state)
+	{
+		if ((state == Qt::Checked))
+		{
+			cold_BAO.setEnabled(true);
+			warm_BAO.setEnabled(true);
+		}
+		else
+		{
+			cold_BAO.setEnabled(false);
+			warm_BAO.setEnabled(false);
+		}
+	}
 	 /**
 	 *	\brief Сохранение настроек в файл
 	 */
@@ -418,10 +448,10 @@ public:
 			op->set(ClientOptions::DV_STATUS, dv_path_dial->getPath());
 			op->set(ClientOptions::DIRECTIVES, directives_path_dial->getPath());
 
-			if(last_directives_path != directives_path_dial->getPath())
+			if (last_directives_path != directives_path_dial->getPath())
 			{
 				XMLReader::Instance().openFile(directives_path_dial->getPath(), QString());
-				QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDialogCommands"); 
+				QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDialogCommands");
 				ITCObject::Instance().getAutoExecThread().getEvaluator()->updateCommands();
 			}
 			op->set(ClientOptions::PROCESSES, proc_path_dial->getPath());
@@ -430,14 +460,23 @@ public:
 			op->set(ClientOptions::IBEP_I_DELTA, i_delta_sb.value());
 			op->set(ClientOptions::IBEP_U_MIN, u_min_sb.value());
 			op->set(ClientOptions::IBEP_U_MAX, u_max_sb.value());
-			
+
 			if (op->get(ClientOptions::CTRL_I_UTECHKI).toBool() != i_utechki_cb.isChecked())
 			{
 				op->set(ClientOptions::CTRL_I_UTECHKI, i_utechki_cb.isChecked());
-				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked() 
-														&& Evaluator::twoBSReady());
+				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked()
+					&& Evaluator::twoBSReady());
 			}
-				
+			if (op->get(ClientOptions::RES_CONTROL_BAO).toBool() != res_control_BAO_cb.isChecked())
+			{
+				op->set(ClientOptions::RES_CONTROL_BAO, res_control_BAO_cb.isChecked());
+				ITCObject::Instance().setBAOFlags(res_control_BAO_cb.isChecked(), warm_BAO.isChecked());
+			}	
+			if (op->get(ClientOptions::warm_CONTROL_BAO).toBool() != warm_BAO.isChecked())
+			{
+				op->set(ClientOptions::warm_CONTROL_BAO, warm_BAO.isChecked());
+				ITCObject::Instance().setBAOFlags(res_control_BAO_cb.isChecked(), warm_BAO.isChecked());
+			}
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
 						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
@@ -463,6 +502,11 @@ public:
 			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
 			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
+			res_control_BAO_cb.setChecked(op->get(ClientOptions::RES_CONTROL_BAO).toBool());
+			cold_BAO.setChecked(!op->get(ClientOptions::warm_CONTROL_BAO).toBool());
+			warm_BAO.setChecked(op->get(ClientOptions::warm_CONTROL_BAO).toBool());
+			ITCObject::Instance().setBAOFlags(res_control_BAO_cb.isChecked(), warm_BAO.isChecked());
+
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -488,6 +532,11 @@ private:
 	QDoubleSpinBox i_delta_sb;
 	QCheckBox i_utechki_cb;
 	QString last_directives_path;
+	QCheckBox res_control_BAO_cb;
+	QRadioButton cold_BAO;
+	QRadioButton warm_BAO;
+//private slots:
+//	void control_BAO(int state);
 };
 
 ///**

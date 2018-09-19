@@ -106,6 +106,13 @@ public:
 	*	IBEP_I_DELTA - погрешность тока
 	*/
 	enum ibep_korr {IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA, CTRL_I_UTECHKI};
+
+	/**
+	*	Параметры настройки контр. ресурса каналов БАО
+	*	RES_CONTROL_BAO - контроль ресурса каналов БАО
+	*	warm_CONTROL_BAO - в теплом виде
+	*/
+	enum set_control_BAO {RES_CONTROL_BAO = 700, warm_CONTROL_BAO};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 
