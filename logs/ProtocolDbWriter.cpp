@@ -3,7 +3,8 @@
 void Protocol_Db_Writer::run()
 {
 	protocol_ctrl = std::shared_ptr<ProtocolDBController>(new MongoProtocolDBController());
-	protocol_ctrl->tryConnect("", "", false);
+	if (!protocol_ctrl->tryConnect("", "", false))
+		return;
 	exec();
 }
 

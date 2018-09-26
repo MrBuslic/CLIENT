@@ -1738,6 +1738,7 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
 	fs_map.insert("ВЫДАТЬ_КОМ_ИУКП",		Evaluator::sendIUKP);
 	fs_map.insert("ТРАНСЛЯЦИЯ_МКО",         Evaluator::setMkoProxyState);
+	fs_map.insert("ЖДАТЬ", Evaluator::clientWait);
 
 	prop_ibep_map.insert("ИБЭП_P",		Evaluator::getP);
 	prop_ibep_map.insert("ИБЭП_I",		Evaluator::getI);
@@ -2269,6 +2270,41 @@ QScriptValue Evaluator::setMKOShow(QScriptContext* ctx, QScriptEngine* /* eng*/)
 													"Evaluator::setMKOShow()");
 	}
 	return 1;
+}
+
+QScriptValue Evaluator::clientWait(QScriptContext* ctx, QScriptEngine* /*eng*/)
+{
+	try
+	{
+		short n = ctx->argumentCount();
+
+		if (n != 1)
+		{
+			errorToProtocol(n, 1, "ЖДАТЬ");
+			return 1;
+		}
+
+		QVariant tmp_val = ctx->argument(0).toVariant();
+		if (!tmp_val.canConvert(QVariant::Int))
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка типа параметра, параметр должен быть целым числом");
+			return 0;
+		}
+		int tmp_sleep = tmp_val.toInt();
+
+		for (int i = 0; i < tmp_sleep / 100; i++)
+		{
+			QCoreApplication::processEvents();
+			Sleep(100);
+		}
+		return 0;
+	}
+	catch (...)
+	{
+		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
+			"Evaluator::intToDbl()");
+	}
+	return QScriptValue();
 }
 
 QScriptValue Evaluator::ibepState(QScriptContext* ctx, QScriptEngine* eng)

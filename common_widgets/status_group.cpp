@@ -97,11 +97,41 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
 	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
 	tm_lay->addWidget(tm_label);
-	tm_label->setText("<font color=\"red\">Нет информации</font>");
-	
+	tm_label->setText("<font color=\"red\">Нет информации</font>" );
+	 
+	//Наработка БАО
+	SZK_label = new QLabel(this);
+	turret_SHPK_label = new QLabel(this);
+	turret_UPK_label = new QLabel(this);
+	OF_SHPK_label = new QLabel(this);
+	OF_UPK_label = new QLabel(this);
+	USD_SHPK_label = new QLabel(this);
+	time_SHPK = new QLabel(this);
+	time_UPK = new QLabel(this);
+	//SZK_label->width(10);
+
+	work_BAO_gb = new QGroupBox(this);
+	work_BAO_gb->setCheckable(true);
+	work_BAO_gb->setTitle("Наработка СЧ БАО");
+	work_BAO_gb->setAlignment(Qt::AlignHCenter);
+	work_BAO_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	// Вывод 
+	QVBoxLayout* BAO_lay = new QVBoxLayout(work_BAO_gb);
+	BAO_lay->addWidget(SZK_label);
+	BAO_lay->addWidget(turret_SHPK_label);
+	BAO_lay->addWidget(turret_UPK_label);
+	BAO_lay->addWidget(OF_SHPK_label);
+	BAO_lay->addWidget(OF_UPK_label);
+	BAO_lay->addWidget(USD_SHPK_label);
+	BAO_lay->addWidget(time_SHPK);
+	BAO_lay->addWidget(time_UPK);
+	connect(&ITCObject::Instance(), &DataStructure::newBAOData, this, &Status_Group::connect_BAO);
+
+	turret_SHPK_label->setText("");
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
+	verticalLayout->addWidget(work_BAO_gb);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
@@ -112,7 +142,7 @@ Status_Group::Status_Group(QWidget *_parent)
 	reconfig_btn = new QPushButton("Реконфигурация МКПА",this);
 	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
     verticalLayout->addWidget(reconfig_btn);
-
+	 
 	tm_panel_list = ITCObject::Instance().getPanelNames();
 
 	setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
@@ -121,10 +151,77 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_gb->setChecked(false);
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
 
+// Наработка СЧ БАО
+	SZK_label->setVisible(false);
+	turret_SHPK_label->setVisible(false);
+	turret_UPK_label->setVisible(false);
+	OF_SHPK_label->setVisible(false);
+	OF_UPK_label->setVisible(false);
+	USD_SHPK_label->setVisible(false);
+	time_SHPK->setVisible(false);
+	time_UPK->setVisible(false);
+	work_BAO_gb->setChecked(false);
+
+	connect(work_BAO_gb, SIGNAL(clicked(bool)), this, SLOT(changeBAOshow(bool)));
+
 	resist_err_dial.setFont(instruments::mainFont());
 
 	measure_err_dial.setText("Срыв трех измерений подряд. Рекомендуется остановить процесс, "\
 								"\nснять бортовое питание и проанализировать проблему.");
+}
+
+void Status_Group::connect_BAO(QString name, int com_code)
+{
+	QString str_BAO = "";
+	QString td_1 = "<tr><td width='85%'>", td_2 = "<td width='15%' align='right'>";
+	if (name == "SZK")
+	{
+		str_BAO = QString("%1 Открытий/закрытий СЗК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		SZK_label->setText(str_BAO);
+		//SZK_label->setText("Открытий/закрытий СЗК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "turret_SHPK")
+	{
+		str_BAO = QString("%1 Привод турели ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		turret_SHPK_label->setText(str_BAO);
+		//turret_SHPK_label->setText("Привод турели ШПК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "turret_UPK")
+	{
+		str_BAO = QString("%1 Привод турели УПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		turret_UPK_label->setText(str_BAO);
+		//turret_UPK_label->setText("Привод турели УПК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "OF_SHPK")
+	{
+		str_BAO = QString("%1 Привод фокусирования ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		OF_SHPK_label->setText(str_BAO);
+		//OF_SHPK_label->setText("Привод фокусирования ШПК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "OF_UPK")
+	{
+		str_BAO = QString("%1 Привод фокусирования УПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		OF_UPK_label->setText(str_BAO);
+		//OF_UPK_label->setText("Привод фокусирования УПК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "USD_SHPK")
+	{
+		str_BAO = QString("%1 Привод диафрагм ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		USD_SHPK_label->setText(str_BAO);
+		//USD_SHPK_label->setText("Привод диафрагм ШПК " + QString::number(com_code) + " цикл");
+	}
+	if (name == "t_SHPK")
+	{
+		str_BAO = QString("%1 ШПК %2 %3 мин").arg(td_1).arg(td_2).arg(com_code);
+		time_SHPK->setText(str_BAO);
+		//time_SHPK->setText("ШПК " + QString::number(com_code) + " мин");
+	}
+	if (name == "t_UPK")
+	{
+		str_BAO = QString("%1 УПК %2 %3 мин").arg(td_1).arg(td_2).arg(com_code);
+		time_UPK->setText(str_BAO);
+		//time_UPK->setText("УПК " + QString::number(com_code) + " мин");
+	}
 }
 
 void Status_Group::setDefaultModel(QAbstractItemModel* model)
@@ -217,8 +314,22 @@ void Status_Group::updateTM(QVariantList tm_list)
 void Status_Group::changeTMShow(bool is_show)
 {
 	tm_label->setVisible(is_show);
-	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h);
+//	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h); 
 }
+// BAO
+void Status_Group::changeBAOshow(bool bao_show)
+{
+	SZK_label->setVisible(bao_show);
+	turret_SHPK_label->setVisible(bao_show);
+	turret_UPK_label->setVisible(bao_show);
+	OF_SHPK_label->setVisible(bao_show);
+	OF_UPK_label->setVisible(bao_show);
+	USD_SHPK_label->setVisible(bao_show);
+	time_SHPK->setVisible(bao_show);
+	time_UPK->setVisible(bao_show);
+//	bao_show ? setFixedHeight(max_h) : setFixedHeight(min_h); // размер окна ниже 
+}
+
 void Status_Group::errorRp(double Rp, double et)
 {
 	if (!resist_err_dial.getCheckState() && !resist_err_dial.isVisible())

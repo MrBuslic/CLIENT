@@ -486,6 +486,7 @@ public :
 	static QScriptValue getRmin(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue getRplus(QScriptContext* ctx, QScriptEngine* eng);
 	static QScriptValue setMkoProxyState(QScriptContext* ctx, QScriptEngine* eng);
+	static QScriptValue clientWait(QScriptContext* ctx, QScriptEngine* eng);
 private:
 	static QScriptValue execFunctionInternal(QScriptContext* ctx, QScriptEngine*eng);
 };

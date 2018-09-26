@@ -642,3 +642,15 @@ bool DataStructure::resistCtrlFlag() const
 {
 	return op->get(ClientOptions::CTRL_I_UTECHKI).toBool();
 }
+
+
+void DataStructure::getBAOFlags(bool& flag, bool& warm)
+{
+	flag = op->get(ClientOptions::RES_CONTROL_BAO).toBool();
+	warm = op->get(ClientOptions::warm_CONTROL_BAO).toBool();
+}
+
+void DataStructure::setBAOFlags(bool flag, bool warm)
+{
+	emit setBAOFlagsSignal(flag, warm);
+}
