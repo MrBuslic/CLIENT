@@ -88,7 +88,7 @@ ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS del
                               pages searchwindow start_image tmp xmlreader)
 
 include_directories($ENV{MONGO_HOME}/include ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/core/Qt4 ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../lib/socket_rpc/include)
-link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
+link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 
 #qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
 
@@ -99,7 +99,7 @@ QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 add_executable(client WIN32 ${RPC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla2 ws2_32 mongo_controller db_ctrl)#logging.lib)
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller db_ctrl)#logging.lib)
 
 qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)
 
