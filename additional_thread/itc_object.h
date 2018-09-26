@@ -21,7 +21,7 @@
 
 class DataStructure;
 ///Опредение глобального объекта межпотокового взаимодействия
-typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew,Loki::NoDestroy> ITCObject;
+typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::DefaultLifetime, Loki::ClassLevelLockable> ITCObject;
 
 /**
  *!\class ask_reconnect
@@ -509,6 +509,7 @@ public:
 	void set_IUKP_msg(int _msg);
 	bool resistCtrlFlag() const;
 	void getBAOFlags(bool& flag, bool& warm);
+	bool UCtrlFlag() const;
 private:
 	int iukp_msg;
         MyLoadImage load_img;
@@ -573,6 +574,7 @@ private:
 public slots:
 	void updateFlagResistCtrl(bool flag);
 	void setBAOFlags(bool flag, bool warm);
+	void updateFlagUCtrl(bool flag);
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()

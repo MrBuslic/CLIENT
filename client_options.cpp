@@ -98,7 +98,7 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(IBEP_U_MAX, "максимально допустимая граница напряжения");
 	names_map.insert(IBEP_I_DELTA, "погрешность тока");
 	names_map.insert(CTRL_I_UTECHKI, "флаг контроля тока утечки");
-
+	names_map.insert(CTRL_U_UTECHKI, "флаг контроля симметричности утечки");
 	names_map.insert(RES_CONTROL_BAO, "контроль ресурса каналов БАО");
 	names_map.insert(warm_CONTROL_BAO, "флаг состояния БАО (теплый/захоложенный)");
 }
@@ -251,6 +251,7 @@ void ClientOptions::updateConfig()
 		make(IBEP_U_MAX, 32);
 		make(IBEP_I_DELTA, 0.02);
 		make(CTRL_I_UTECHKI, false);
+		make(CTRL_U_UTECHKI, false);
 
 		make(RES_CONTROL_BAO, false);
 		make(warm_CONTROL_BAO, false);

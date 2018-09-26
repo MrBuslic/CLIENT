@@ -378,7 +378,14 @@ public:
 		QHBoxLayout* ctrl_resist_lay = new QHBoxLayout(ctrl_resist_gr);
 		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
 		ctrl_resist_lay->addWidget(&i_utechki_cb);
-	
+
+		QGroupBox* ctrl_u_gr = new QGroupBox;
+		ctrl_u_gr->setTitle("Настройки контроля симметричности");
+		QHBoxLayout* ctrl_u_lay = new QHBoxLayout(ctrl_u_gr);
+		ctrl_u_lay->addWidget(new QLabel("Контроль симметричности утечки"));
+		ctrl_u_lay->addWidget(&u_utechki_cb);
+
+
 		QGroupBox* res_control_BAO_gr = new QGroupBox;
 		res_control_BAO_gr->setTitle("Настройка контр. ресурса каналов БАО");
 		
@@ -397,6 +404,7 @@ public:
 		QHBoxLayout* iur_lay = new QHBoxLayout;
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
+		iur_lay->addWidget(ctrl_u_gr);
 		iur_lay->addWidget(res_control_BAO_gr);
 		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
 				QSizePolicy::Expanding, QSizePolicy::Minimum));
@@ -467,6 +475,13 @@ public:
 				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked()
 					&& Evaluator::twoBSReady());
 			}
+			if (op->get(ClientOptions::CTRL_U_UTECHKI).toBool() != u_utechki_cb.isChecked())
+			{
+				op->set(ClientOptions::CTRL_U_UTECHKI, u_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagUCtrl(u_utechki_cb.isChecked()
+					&& Evaluator::twoBSReady());
+			}
+
 			if (op->get(ClientOptions::RES_CONTROL_BAO).toBool() != res_control_BAO_cb.isChecked())
 			{
 				op->set(ClientOptions::RES_CONTROL_BAO, res_control_BAO_cb.isChecked());
@@ -502,6 +517,7 @@ public:
 			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
 			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
+			u_utechki_cb.setChecked(op->get(ClientOptions::CTRL_U_UTECHKI).toBool());
 			res_control_BAO_cb.setChecked(op->get(ClientOptions::RES_CONTROL_BAO).toBool());
 			cold_BAO.setChecked(!op->get(ClientOptions::warm_CONTROL_BAO).toBool());
 			warm_BAO.setChecked(op->get(ClientOptions::warm_CONTROL_BAO).toBool());
@@ -531,6 +547,7 @@ private:
 	QDoubleSpinBox u_max_sb;
 	QDoubleSpinBox i_delta_sb;
 	QCheckBox i_utechki_cb;
+	QCheckBox u_utechki_cb;
 	QString last_directives_path;
 	QCheckBox res_control_BAO_cb;
 	QRadioButton cold_BAO;

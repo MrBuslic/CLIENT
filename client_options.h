@@ -105,7 +105,7 @@ public:
 	*	IBEP_U_MAX - максимально допустимая граница напряжения
 	*	IBEP_I_DELTA - погрешность тока
 	*/
-	enum ibep_korr {IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA, CTRL_I_UTECHKI};
+	enum ibep_korr { IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA, CTRL_I_UTECHKI, CTRL_U_UTECHKI};
 
 	/**
 	*	Параметры настройки контр. ресурса каналов БАО
