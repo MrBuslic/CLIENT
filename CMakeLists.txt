@@ -19,7 +19,7 @@ set (Boost_USE_STATIC_LIBS ON)
 set (Boost_USE_MULTITHREADED ON)
 find_package (Boost 1.47.0 REQUIRED)
 
-include_directories(${Boost_INCLUDE_DIRS} ${PROJECT_SOURCE_DIR}/../ServerSide/rpc/socket_rpc/include $ENV{LOKI_HOME}/include)# ${SERVERS_FILES})
+include_directories(${Boost_INCLUDE_DIRS}  $ENV{LOKI_HOME}/include)# ${SERVERS_FILES})
 
 find_package (Qt5Core)
 find_package (Qt5Network)
@@ -87,7 +87,7 @@ SET(CLIENT_HEADERS client_options.h scriptExecutor.h MKPA_state.h AppServer.h lo
 ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS delegates Ibep js_description logs main_page mod_testing 
                               pages searchwindow start_image tmp xmlreader)
 
-include_directories($ENV{MONGO_HOME}/include ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/Qt4 ../lib/mongo_ctrl ../lib/db_ctrl)
+include_directories($ENV{MONGO_HOME}/include ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/Qt4 ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../lib/socket_rpc/include)
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla)
 
 #qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
