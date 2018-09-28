@@ -509,6 +509,9 @@ public:
 	void set_IUKP_msg(int _msg);
 	bool resistCtrlFlag() const;
 	void getBAOFlags(bool& flag, bool& warm);
+	bool getBAOTempCtrlFlag() const;
+	bool getBAOType() const;
+	bool getAalogTdCtrlFlag() const;
 private:
 	int iukp_msg;
         MyLoadImage load_img;
@@ -573,6 +576,9 @@ private:
 public slots:
 	void updateFlagResistCtrl(bool flag);
 	void setBAOFlags(bool flag, bool warm);
+	void startBAOTempCtrl(bool flag);
+	void setBAOType(bool bao_type);
+	void startAnalogTdCtrl(bool flag);
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()

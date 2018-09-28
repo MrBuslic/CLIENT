@@ -2457,7 +2457,10 @@ QScriptValue Evaluator::disconnectFromIbep(QScriptContext* /*ctx*/, QScriptEngin
 		res);
 
 	if (!res)
+	{
 		ITCObject::Instance().updateFlagResistCtrl(false);
+		ITCObject::Instance().startBAOTempCtrl(false);
+	}
 
 	return res;
 }
@@ -2523,6 +2526,9 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
 		ITCObject::Instance().updateFlagResistCtrl(true);
 
+	if (ITCObject::Instance().getBAOTempCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().startBAOTempCtrl(true);
+
 	return res;
 }
 
@@ -2548,7 +2554,10 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 		res);
 	
 	if (!res)
+	{
 		ITCObject::Instance().updateFlagResistCtrl(false);
+		ITCObject::Instance().startBAOTempCtrl(false);
+	}
 
 	return res;
 }
@@ -2576,6 +2585,9 @@ QScriptValue Evaluator::connectNotSwitchedBus(QScriptContext* ctx, QScriptEngine
 	
 	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
 		ITCObject::Instance().updateFlagResistCtrl(true);
+
+	if (ITCObject::Instance().getBAOTempCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().startBAOTempCtrl(true);
 
 	return res;
 }
@@ -2606,7 +2618,10 @@ QScriptValue Evaluator::disconnectNotSwitchedBus(QScriptContext* ctx, QScriptEng
 		res);
 
 	if (!res)
+	{
 		ITCObject::Instance().updateFlagResistCtrl(false);
+		ITCObject::Instance().startBAOTempCtrl(false);
+	}
 	
 	return res;
 }

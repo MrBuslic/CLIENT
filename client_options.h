@@ -108,11 +108,13 @@ public:
 	enum ibep_korr {IBEP_U_KORR = 600, IBEP_U_MIN, IBEP_U_MAX, IBEP_I_DELTA, CTRL_I_UTECHKI};
 
 	/**
-	*	Параметры настройки контр. ресурса каналов БАО
+	*	Параметры настройки контр. ресурса каналов и температуры БАО, а также аналоговых термодатчиков
 	*	RES_CONTROL_BAO - контроль ресурса каналов БАО
 	*	warm_CONTROL_BAO - в теплом виде
+	*	TEMP_CONTROL_BAO - контроль температуры БАО
+	*	BAO_TYPE - тип БАО (ПрИ или 400)
 	*/
-	enum set_control_BAO {RES_CONTROL_BAO = 700, warm_CONTROL_BAO};
+	enum set_control_BAO {RES_CONTROL_BAO = 700, warm_CONTROL_BAO, TEMP_CONTROL_BAO, BAO_TYPE, ANALOG_TD_CTRL};
 	/**
 	*	\brief Выдача значения параметра
 	*	\param ind - индекс параметра из именного списка 
