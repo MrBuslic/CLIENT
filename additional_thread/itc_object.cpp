@@ -638,6 +638,21 @@ void DataStructure::updateFlagResistCtrl(bool flag)
 		evalProgram(exec_str);
 }
 
+
+void DataStructure::updateFlagUCtrl(bool flag)
+{
+	QString exec_str = "";
+	if (flag)
+		exec_str = QString("РАЗРЕШ_КОНТРОЛЬ_НАПР_УТЕЧКИ(true);");
+	else
+		exec_str = QString("РАЗРЕШ_КОНТРОЛЬ_НАПР_УТЕЧКИ(false);"\
+		"ОТКЛ_КОНТРОЛЬ_НАПР_УТЕЧКИ();");
+
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}
 void DataStructure::startBAOTempCtrl(bool flag)
 {
 	QString exec_str = "";
@@ -709,4 +724,9 @@ void DataStructure::getBAOFlags(bool& flag, bool& warm)
 void DataStructure::setBAOFlags(bool flag, bool warm)
 {
 	emit setBAOFlagsSignal(flag, warm);
+}
+
+bool DataStructure::UCtrlFlag() const
+{
+	return op->get(ClientOptions::CTRL_U_UTECHKI).toBool();
 }

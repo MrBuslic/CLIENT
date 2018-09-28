@@ -2526,6 +2526,8 @@ QScriptValue Evaluator::connectSwitchedBus(QScriptContext* ctx, QScriptEngine* e
 	if (ITCObject::Instance().resistCtrlFlag() && Evaluator::twoBSReady())
 		ITCObject::Instance().updateFlagResistCtrl(true);
 
+	if (ITCObject::Instance().UCtrlFlag() && Evaluator::twoBSReady())
+		ITCObject::Instance().updateFlagUCtrl(true);
 	if (ITCObject::Instance().getBAOTempCtrlFlag() && Evaluator::twoBSReady())
 		ITCObject::Instance().startBAOTempCtrl(true);
 
@@ -2555,7 +2557,11 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 	
 	if (!res)
 	{
-		ITCObject::Instance().updateFlagResistCtrl(false);
+		if (ITCObject::Instance().resistCtrlFlag())
+			ITCObject::Instance().updateFlagResistCtrl(false);
+		if (ITCObject::Instance().UCtrlFlag())
+			ITCObject::Instance().updateFlagUCtrl(false);
+	}
 		ITCObject::Instance().startBAOTempCtrl(false);
 	}
 
