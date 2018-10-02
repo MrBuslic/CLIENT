@@ -126,4 +126,4 @@ signals:
 	}
 };
 
-typedef Loki::SingletonHolder<SignalCaller, Loki::CreateUsingNew, Loki::DefaultLifetime, Loki::ClassLevelLockable> CallerInstance;
+typedef Loki::SingletonHolder<SignalCaller, Loki::CreateUsingNew, Loki::NoDestroy> CallerInstance;
