@@ -424,7 +424,7 @@ public:
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
 		iur_lay->addWidget(ctrl_u_gr);
-		iur_lay->addWidget(res_control_BAO_gr);
+		//iur_lay->addWidget(res_control_BAO_gr);
 		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
 				QSizePolicy::Expanding, QSizePolicy::Minimum));
 
@@ -546,7 +546,7 @@ public:
 			if (op->get(ClientOptions::TEMP_CONTROL_BAO).toBool() != temp_control_BAO_cb.isChecked())
 			{
 				op->set(ClientOptions::TEMP_CONTROL_BAO, temp_control_BAO_cb.isChecked());
-				ITCObject::Instance().startBAOTempCtrl(temp_control_BAO_cb.isChecked() /*&& Evaluator::twoBSReady()*/);
+				ITCObject::Instance().startBAOTempCtrl(temp_control_BAO_cb.isChecked() && Evaluator::twoBSReady());
 			}
 
 			if (op->get(ClientOptions::ANALOG_TD_CTRL).toBool() != analog_temp_ctrl_cb.isChecked())

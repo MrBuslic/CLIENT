@@ -2561,8 +2561,8 @@ QScriptValue Evaluator::disconnectSwitchedBus(QScriptContext* ctx, QScriptEngine
 			ITCObject::Instance().updateFlagResistCtrl(false);
 		if (ITCObject::Instance().UCtrlFlag())
 			ITCObject::Instance().updateFlagUCtrl(false);
-	}
-		ITCObject::Instance().startBAOTempCtrl(false);
+		if (ITCObject::Instance().getBAOTempCtrlFlag())
+			ITCObject::Instance().startBAOTempCtrl(false);
 	}
 
 	return res;
