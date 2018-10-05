@@ -764,6 +764,7 @@ signals:
 	void updateBVState(int _state);
 	void newPUPS(int pups);
 	void newBAOData(QString name, int com_code);
+	void warm_data(bool flag, bool warm);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
