@@ -18,6 +18,8 @@
 #include "../DBMS/DBMClass.h"
 
 #include "../additional_thread/monitor_thread.h"
+#include "ProtocolDBController.hpp"
+#include "ProtocolDbWriter.h"
 
 ///Макрос обработки исключений
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
@@ -430,6 +432,8 @@ public slots:
 		return monLogsThread.isRunning();
 	}
 private:
+	std::vector<MsgFromProtocolDB> protocol_msg_vector;
+	QMutex protocol_mutex;
 	bool show_mko_logs;
 	QString mon_docs;
 	DBThread db_th;
@@ -458,6 +462,8 @@ private:
 	LogListModel* journalModel;
 	///Модель сообщений протокола
 	LogListModel* protocolsModel;
+	///Поток записи сообщений в бд протокола
+	Protocol_Db_Writer* protocol_db_writer;
 	///Настройки программы
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
@@ -521,6 +527,7 @@ signals:
 	void addJournalMsg(MsgJournalInfoForDB j_msg);
 	void needMonitorExec(const QString& exec_str, const QVariantList& params, bool is_property);
 	void needTimeMark();
+	void hasProtocolDbData(std::vector<MsgFromProtocolDB> msg);
 };
 
 

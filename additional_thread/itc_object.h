@@ -508,7 +508,11 @@ public:
 	int get_IUKP_msg();
 	void set_IUKP_msg(int _msg);
 	bool resistCtrlFlag() const;
+	void getBAOFlags(bool& flag, bool& warm);
 	bool UCtrlFlag() const;
+	bool getBAOTempCtrlFlag() const;
+	bool getBAOType() const;
+	bool getAalogTdCtrlFlag() const;
 private:
 	int iukp_msg;
         MyLoadImage load_img;
@@ -572,7 +576,11 @@ private:
 	bool canExec;
 public slots:
 	void updateFlagResistCtrl(bool flag);
+	void setBAOFlags(bool flag, bool warm);
 	void updateFlagUCtrl(bool flag);
+	void startBAOTempCtrl(bool flag);
+	void setBAOType(bool bao_type);
+	void startAnalogTdCtrl(bool flag);
 	void showWaitingImage(QString text, int time_for_start = 1);
 	void hideWaitingImage();
 	void startIbepTimer()
@@ -763,14 +771,15 @@ signals:
 	void logsFromMonitor(QVariantList mko_list);	
 	void updateBVState(int _state);
 	void newPUPS(int pups);
+	void newBAOData(QString name, int com_code);
 	void changeKP100(double u);
 	void showInputDialog(QString context, QVariant* res);
 	void showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int * res);
 	void AbImitatorsListUpdate(QVariantList ab_list);
-        void changeResistMeasureFlag(bool flag);
-        void tmChanged(QVariantList tm_list);
-        void getPanelNames(QStringList* panel_list);
-
+    void changeResistMeasureFlag(bool flag);
+    void tmChanged(QVariantList tm_list);
+    void getPanelNames(QStringList* panel_list);
+	void setBAOFlagsSignal(bool flag, bool warm);
 
 };
 

@@ -653,10 +653,77 @@ void DataStructure::updateFlagUCtrl(bool flag)
 	else
 		evalProgram(exec_str);
 }
+void DataStructure::startBAOTempCtrl(bool flag)
+{
+	QString exec_str = "";
+	if (flag)
+		exec_str = QString("КОНТРОЛЬ_ТД_БАО(1);");
+	else
+		exec_str = QString("КОНТРОЛЬ_ТД_БАО(0);");
+
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}
+
+void DataStructure::setBAOType(bool bao_type)
+{
+	QString exec_str = "";
+	if (bao_type)
+		exec_str = QString("ЗАДАТЬ_ТИП_БАО(\"БАО_ПрИ\");");
+	else
+		exec_str = QString("ЗАДАТЬ_ТИП_БАО(\"БАО_400\");");
+
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}
+
+void DataStructure::startAnalogTdCtrl(bool flag)
+{
+	QString exec_str = "";
+	if (flag)
+		exec_str = QString("КОНТРОЛЬ_АНАЛОГОВЫХ_ТД(1);");
+	else
+		exec_str = QString("КОНТРОЛЬ_АНАЛОГОВЫХ_ТД(0);");
+
+	if (getEngine() && getEngine()->isEvaluating())
+		urgentEval(exec_str);
+	else
+		evalProgram(exec_str);
+}
 
 bool DataStructure::resistCtrlFlag() const
 {
 	return op->get(ClientOptions::CTRL_I_UTECHKI).toBool();
+}
+
+bool DataStructure::getBAOTempCtrlFlag() const
+{
+	return op->get(ClientOptions::TEMP_CONTROL_BAO).toBool();
+}
+
+bool DataStructure::getBAOType() const
+{
+	return op->get(ClientOptions::BAO_TYPE).toBool();
+}
+
+bool DataStructure::getAalogTdCtrlFlag() const
+{
+	return op->get(ClientOptions::ANALOG_TD_CTRL).toBool();
+}
+
+void DataStructure::getBAOFlags(bool& flag, bool& warm)
+{
+	flag = op->get(ClientOptions::RES_CONTROL_BAO).toBool();
+	warm = op->get(ClientOptions::warm_CONTROL_BAO).toBool();
+}
+
+void DataStructure::setBAOFlags(bool flag, bool warm)
+{
+	emit setBAOFlagsSignal(flag, warm);
 }
 
 bool DataStructure::UCtrlFlag() const

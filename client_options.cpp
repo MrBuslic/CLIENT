@@ -99,6 +99,11 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(IBEP_I_DELTA, "погрешность тока");
 	names_map.insert(CTRL_I_UTECHKI, "флаг контроля тока утечки");
 	names_map.insert(CTRL_U_UTECHKI, "флаг контроля симметричности утечки");
+	names_map.insert(RES_CONTROL_BAO, "контроль ресурса каналов БАО");
+	names_map.insert(warm_CONTROL_BAO, "флаг состояния БАО (теплый/захоложенный)");
+	names_map.insert(TEMP_CONTROL_BAO, "контроль температуры БАО");
+	names_map.insert(BAO_TYPE, "флаг типа БАО (ПрИ/400)");
+	names_map.insert(ANALOG_TD_CTRL, "флаг контроля аналоговых термодатчиков");
 }
 
 void ClientOptions::setPath(int ind, QString val) const
@@ -250,6 +255,12 @@ void ClientOptions::updateConfig()
 		make(IBEP_I_DELTA, 0.02);
 		make(CTRL_I_UTECHKI, false);
 		make(CTRL_U_UTECHKI, false);
+
+		make(RES_CONTROL_BAO, false);
+		make(warm_CONTROL_BAO, false);
+		make(TEMP_CONTROL_BAO, false);
+		make(BAO_TYPE, false);
+		make(ANALOG_TD_CTRL, false);
 
 		QString proc_path = instruments::fullPath(app_path + "/processes");
 		make(CUR_IOK_PATH, proc_path);

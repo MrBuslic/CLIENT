@@ -6,7 +6,6 @@
 #include <QtWidgets>
 #include "err_msg.h"
 
-
 class MyTimeEditMsg : public QDialog
 {
 	Q_OBJECT
@@ -163,8 +162,11 @@ private:
 	const int min_h;
 	const int max_h;
 	QRegExp rx;
+	/// -- расположение блока температуры бортовых систем;
 	QGroupBox* tm_gb;
 	QGroupBox* u_gb;
+	/// -- расположение блока наработки СЧ БАО;
+	QGroupBox* work_BAO_gb;
 	QLabel* ibep_state_lab;
 	QLabel* resist_lab;
 	///Кнопка начала тестирования
@@ -175,6 +177,15 @@ private:
 	QTreeView* tree;
 	QLabel *tm_label;
 	QLabel *u_utechki_label;
+	QLabel * SZK_label;
+	QLabel * turret_SHPK_label;
+	QLabel * turret_UPK_label;
+	QLabel * OF_SHPK_label;
+	QLabel * OF_UPK_label;
+	QLabel * USD_SHPK_label;
+	QLabel * time_SHPK;
+	QLabel * time_UPK;
+
 	QStringList tm_panel_list;
 	const QString err_color;
 	const QString normal_color;
@@ -189,6 +200,9 @@ public slots:
 	void updateKP100State(double u);
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);
+
+	void changeBAOshow(bool bao_show);
+	void connect_BAO(QString name, int com_code);
 };
 
 class BVPanel : public QGroupBox

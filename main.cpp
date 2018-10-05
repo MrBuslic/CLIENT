@@ -454,6 +454,8 @@ int main(int argc, char **argv)
 				if(!MKPASTATE::Instance().isTested())
 					QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 			}
+			if (ITCObject::Instance().getAalogTdCtrlFlag())
+				ITCObject::Instance().startAnalogTdCtrl(true);
 		}
 		else
 		{
