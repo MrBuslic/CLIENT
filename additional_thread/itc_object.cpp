@@ -653,4 +653,5 @@ void DataStructure::getBAOFlags(bool& flag, bool& warm)
 void DataStructure::setBAOFlags(bool flag, bool warm)
 {
 	emit setBAOFlagsSignal(flag, warm);
+
 }

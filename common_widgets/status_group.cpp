@@ -135,7 +135,6 @@ min_h(400), max_h(650), measure_err_count(0)
 	BAO_lay->addWidget(USD_SHPK_label);
 	BAO_lay->addWidget(time_SHPK);
 	BAO_lay->addWidget(time_UPK);
-	connect(&ITCObject::Instance(), &DataStructure::warm_data, this, &Status_Group::warmdata_tm);
 	connect(&ITCObject::Instance(), &DataStructure::newBAOData, this, &Status_Group::connect_BAO);
 	
 
@@ -189,6 +188,7 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 {
 	//  для проверки
 	//	QVariantList sensor_tm_list = QVariantList() << 12 << 1 << 3 << 4 << 7 << 1 << 15 << 8 << 3 << 9 << 7 << 11;
+	warmdata_tm();
 	QStringList sensor_tm_panel_list = QStringList() << "ТДМТ1" << "ТДМТ2" << "ТДМТ3" << "ТБРТК1" << "ТБРТК2" << "ТАФАР" << "ТБКУП1" << "ТБКУП2" << "ТБАО1" << "ТБАО2" << "ТБАО3" << "ТБАО4";
 	QString str_1 = "";
 	str_1 += "<table width='100%'>";
@@ -216,9 +216,10 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 	sensor_tm_label_2->setText(str_2);
 }
 
-void Status_Group::warmdata_tm(bool flag, bool warm)
+void Status_Group::warmdata_tm()
 {
-	warm_tm = warm;
+	bool tmp_flag;
+	ITCObject::Instance().getBAOFlags(tmp_flag, warm_tm);
 	if (warm_tm)
 	{
 		temp_min = 15;
