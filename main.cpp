@@ -181,6 +181,10 @@ int main(int argc, char **argv)
 		else
 			sap.LockInit();
 
+
+		LogWidget log_widget;
+		log_widget.show();
+
 ///////////////////////////////////////////////////////////////////////////////////////////
 		//std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
 		std::wstring breakpad_command(L"crash_service.exe");
@@ -401,8 +405,7 @@ int main(int argc, char **argv)
 			QObject::connect(&LOGSMODEL::Instance(), SIGNAL(setImageText(QString)),		  &img, SLOT(setLabelText(QString)));
 			//img.setLabelText(" Поиск сервера...");
 			
-			LogWidget log_widget;
-			log_widget.show();
+
 
 			img.show();
 			/////////////////////////////////////////////////////
@@ -451,6 +454,8 @@ int main(int argc, char **argv)
 				if(!MKPASTATE::Instance().isTested())
 					QMessageBox::warning(0, "Запуск без тестирования", "Запуск процессов без тестирования МКПА запрещен. Тестирование можно провести в любой момент нажатием на кнопку \"Протестировать МКПА\"");
 			}
+			if (ITCObject::Instance().getAalogTdCtrlFlag())
+				ITCObject::Instance().startAnalogTdCtrl(true);
 		}
 		else
 		{
@@ -481,6 +486,7 @@ int main(int argc, char **argv)
 	
 		////////////////////////////////////////////////////////////
 		img.close();
+		log_widget.hide();
 		ITCObject::Instance().set_client_started(true);
 		LOGSMODEL::Instance().showCHECKSUM();
 

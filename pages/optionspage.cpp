@@ -378,7 +378,14 @@ public:
 		QHBoxLayout* ctrl_resist_lay = new QHBoxLayout(ctrl_resist_gr);
 		ctrl_resist_lay->addWidget(new QLabel("Контроль сопр. утечки"));
 		ctrl_resist_lay->addWidget(&i_utechki_cb);
-	
+
+		QGroupBox* ctrl_u_gr = new QGroupBox;
+		ctrl_u_gr->setTitle("Настройки контроля симметричности");
+		QHBoxLayout* ctrl_u_lay = new QHBoxLayout(ctrl_u_gr);
+		ctrl_u_lay->addWidget(new QLabel("Контроль симметричности утечки"));
+		ctrl_u_lay->addWidget(&u_utechki_cb);
+
+
 		QGroupBox* res_control_BAO_gr = new QGroupBox;
 		res_control_BAO_gr->setTitle("Настройка контр. ресурса каналов БАО");
 		
@@ -394,12 +401,39 @@ public:
 //		connect(&res_control_BAO_cb, SIGNAL(clicked()), SLOT(control_BAO()));
 		connect(&res_control_BAO_cb, &QCheckBox::stateChanged, this, &MainOptions::control_BAO);
 
+		QGroupBox* ctrl_temp_bao_gr = new QGroupBox;
+		ctrl_temp_bao_gr->setTitle("Настройка контр. темп. БАО");
+		bao_pri.setText("БАО ПрИ");
+		bao_400.setText("БАО 400");
+		QHBoxLayout* ctrl_temp_bao_lay = new QHBoxLayout(ctrl_temp_bao_gr);
+		ctrl_temp_bao_lay->addWidget(new QLabel("Контроль температуры БАО"));
+		ctrl_temp_bao_lay->addWidget(&temp_control_BAO_cb);
+		ctrl_temp_bao_lay->addWidget(&bao_pri);
+		ctrl_temp_bao_lay->addWidget(&bao_400);
+		bao_pri.setEnabled(false);
+		bao_400.setEnabled(false);
+		connect(&temp_control_BAO_cb, &QCheckBox::stateChanged, this, &MainOptions::control_temp_BAO);
+
+		QGroupBox* analog_temp_ctrl_gr = new QGroupBox;
+		analog_temp_ctrl_gr->setTitle("Настройки контр. аналог. тд");
+		QHBoxLayout* analog_temp_ctrl_lay = new QHBoxLayout(analog_temp_ctrl_gr);
+		analog_temp_ctrl_lay->addWidget(new QLabel("Контроль аналоговых термодатчиков"));
+		analog_temp_ctrl_lay->addWidget(&analog_temp_ctrl_cb);
+
 		QHBoxLayout* iur_lay = new QHBoxLayout;
 		iur_lay->addWidget(ibep_gr);
 		iur_lay->addWidget(ctrl_resist_gr);
-		iur_lay->addWidget(res_control_BAO_gr);
+		iur_lay->addWidget(ctrl_u_gr);
+		//iur_lay->addWidget(res_control_BAO_gr);
 		iur_lay->addSpacerItem(new QSpacerItem(40, 20, 
 				QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+		QHBoxLayout* bao_lay = new QHBoxLayout;
+		bao_lay->addWidget(res_control_BAO_gr);
+		bao_lay->addWidget(ctrl_temp_bao_gr);
+		bao_lay->addWidget(analog_temp_ctrl_gr);
+		bao_lay->addSpacerItem(new QSpacerItem(40, 20,
+			QSizePolicy::Expanding, QSizePolicy::Minimum));
 
 		v_layout->addWidget(directives_path_dial);
 		v_layout->addWidget(proc_path_dial);
@@ -409,6 +443,7 @@ public:
 		v_layout->addWidget(dv_path_dial);
 		v_layout->addWidget(frame_path_dial);
 		v_layout->addLayout(iur_lay);
+		v_layout->addLayout(bao_lay);
 		v_layout->addWidget(load_rom_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(change_kit_btn, 0, Qt::AlignLeft);
 		v_layout->addWidget(save_dev_et_btn, 0, Qt::AlignLeft);
@@ -434,6 +469,20 @@ public:
 		{
 			cold_BAO.setEnabled(false);
 			warm_BAO.setEnabled(false);
+		}
+	}
+
+	void control_temp_BAO(int state)
+	{
+		if ((state == Qt::Checked))
+		{
+			bao_pri.setEnabled(true);
+			bao_400.setEnabled(true);
+		}
+		else
+		{
+			bao_pri.setEnabled(false);
+			bao_400.setEnabled(false);
 		}
 	}
 	 /**
@@ -467,6 +516,13 @@ public:
 				ITCObject::Instance().updateFlagResistCtrl(i_utechki_cb.isChecked()
 					&& Evaluator::twoBSReady());
 			}
+			if (op->get(ClientOptions::CTRL_U_UTECHKI).toBool() != u_utechki_cb.isChecked())
+			{
+				op->set(ClientOptions::CTRL_U_UTECHKI, u_utechki_cb.isChecked());
+				ITCObject::Instance().updateFlagUCtrl(u_utechki_cb.isChecked()
+					&& Evaluator::twoBSReady());
+			}
+
 			if (op->get(ClientOptions::RES_CONTROL_BAO).toBool() != res_control_BAO_cb.isChecked())
 			{
 				op->set(ClientOptions::RES_CONTROL_BAO, res_control_BAO_cb.isChecked());
@@ -477,6 +533,28 @@ public:
 				op->set(ClientOptions::warm_CONTROL_BAO, warm_BAO.isChecked());
 				ITCObject::Instance().setBAOFlags(res_control_BAO_cb.isChecked(), warm_BAO.isChecked());
 			}
+			if (op->get(ClientOptions::BAO_TYPE).toBool() != bao_pri.isChecked())
+			{
+				op->set(ClientOptions::BAO_TYPE, bao_pri.isChecked());
+				ITCObject::Instance().setBAOType(bao_pri.isChecked());
+			}
+			else if ((op->get(ClientOptions::TEMP_CONTROL_BAO).toBool() != temp_control_BAO_cb.isChecked()) && temp_control_BAO_cb.isChecked())
+			{
+				ITCObject::Instance().setBAOType(bao_pri.isChecked());
+			}
+
+			if (op->get(ClientOptions::TEMP_CONTROL_BAO).toBool() != temp_control_BAO_cb.isChecked())
+			{
+				op->set(ClientOptions::TEMP_CONTROL_BAO, temp_control_BAO_cb.isChecked());
+				ITCObject::Instance().startBAOTempCtrl(temp_control_BAO_cb.isChecked() && Evaluator::twoBSReady());
+			}
+
+			if (op->get(ClientOptions::ANALOG_TD_CTRL).toBool() != analog_temp_ctrl_cb.isChecked())
+			{
+				op->set(ClientOptions::ANALOG_TD_CTRL, analog_temp_ctrl_cb.isChecked());
+				ITCObject::Instance().startAnalogTdCtrl(analog_temp_ctrl_cb.isChecked());
+			}
+
 			QMetaObject::invokeMethod(&ITCObject::Instance(), "updateDefaultFramePath", 
 						Qt::DirectConnection, Q_ARG(QString, frame_path_dial->getPath()));
 		}
@@ -502,11 +580,15 @@ public:
 			u_min_sb.setValue(op->get(ClientOptions::IBEP_U_MIN).toDouble());
 			u_max_sb.setValue(op->get(ClientOptions::IBEP_U_MAX).toDouble());
 			i_utechki_cb.setChecked(op->get(ClientOptions::CTRL_I_UTECHKI).toBool());
+			u_utechki_cb.setChecked(op->get(ClientOptions::CTRL_U_UTECHKI).toBool());
 			res_control_BAO_cb.setChecked(op->get(ClientOptions::RES_CONTROL_BAO).toBool());
 			cold_BAO.setChecked(!op->get(ClientOptions::warm_CONTROL_BAO).toBool());
 			warm_BAO.setChecked(op->get(ClientOptions::warm_CONTROL_BAO).toBool());
 			ITCObject::Instance().setBAOFlags(res_control_BAO_cb.isChecked(), warm_BAO.isChecked());
-
+			temp_control_BAO_cb.setChecked(op->get(ClientOptions::TEMP_CONTROL_BAO).toBool());
+			bao_400.setChecked(!op->get(ClientOptions::BAO_TYPE).toBool());
+			bao_pri.setChecked(op->get(ClientOptions::BAO_TYPE).toBool());
+			analog_temp_ctrl_cb.setChecked(op->get(ClientOptions::ANALOG_TD_CTRL).toBool());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
 	}
@@ -531,10 +613,15 @@ private:
 	QDoubleSpinBox u_max_sb;
 	QDoubleSpinBox i_delta_sb;
 	QCheckBox i_utechki_cb;
+	QCheckBox u_utechki_cb;
 	QString last_directives_path;
 	QCheckBox res_control_BAO_cb;
 	QRadioButton cold_BAO;
 	QRadioButton warm_BAO;
+	QCheckBox temp_control_BAO_cb;
+	QRadioButton bao_pri;
+	QRadioButton bao_400;
+	QCheckBox analog_temp_ctrl_cb;
 //private slots:
 //	void control_BAO(int state);
 };

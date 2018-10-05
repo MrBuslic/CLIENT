@@ -165,6 +165,7 @@ private:
 	QRegExp rx;
 	/// -- расположение блока температуры бортовых систем;
 	QGroupBox* tm_gb;
+	QGroupBox* u_gb;
 	/// -- расположение блока наработки СЧ БАО;
 	QGroupBox* work_BAO_gb;
 	QLabel* ibep_state_lab;
@@ -176,6 +177,7 @@ private:
 	///Дерево состояний устройств
 	QTreeView* tree;
 	QLabel *tm_label;
+	QLabel *u_utechki_label;
 	QLabel *sensor_tm_label_1;
 	QLabel *sensor_tm_label_2;
 	QLabel * SZK_label;
@@ -213,6 +215,7 @@ public slots:
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
 	void updateResist(QString str);
+	void updateUUtechki(double u);
 	void updateKP100State(double u);
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);

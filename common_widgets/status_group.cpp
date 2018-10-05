@@ -106,8 +106,24 @@ min_h(400), max_h(650), measure_err_count(0)
 	sum_lay->addWidget(sensor_tm_label_2, 1, 1);
 	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
 	tm_lay->addLayout(sum_lay);
-//	connect(); соединение 
+	tm_lay->addWidget(tm_label);
+	tm_label->setText("<font color=\"red\">Нет информации</font>");
 
+	u_utechki_label = new QLabel(this);
+	u_utechki_label->setContentsMargins(0, 0, 0, 0);
+	u_utechki_label->setAlignment(Qt::AlignHCenter);
+
+	u_gb = new QGroupBox(this);
+	u_gb->setCheckable(true);
+	u_gb->setContentsMargins(0, 0, 0, 0);
+	u_gb->setTitle("Несимметричность бортового питания");
+	u_gb->setAlignment(Qt::AlignHCenter);
+	u_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	QVBoxLayout* u_ut_lay = new QVBoxLayout(u_gb);
+	u_ut_lay->addWidget(u_utechki_label);
+	u_utechki_label->setText("<font color=\"gray\">Нет информации</font>");
+
+	 
 	//Наработка БАО
 	SZK_label = new QLabel(this);
 	turret_SHPK_label = new QLabel(this);
@@ -141,6 +157,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
+	verticalLayout->addWidget(u_gb);
 	verticalLayout->addWidget(work_BAO_gb);
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
@@ -317,6 +334,21 @@ void Status_Group::updateTreeColumnSize()
 		tree->resizeColumnToContents(1);
 	}
 	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
+}
+
+void Status_Group::updateUUtechki(double u)
+{
+	try
+	{
+		QString u_state = "";
+
+		u_state += QString("Нисимметричность бортового питания:%1 %2В</font>").arg((u <= 8) ? normal_color : err_color).arg(u, 0, 'g', 5);
+
+		//Trace T("Status_Group::updateKP100State ibep_state");
+		u_utechki_label->setText(u_state);
+		u_utechki_label->adjustSize();
+	}
+	CATCH_EXCEPTION("Status_Group::updateUUtechki()");
 }
 
 void Status_Group::updateKP100State(double u)

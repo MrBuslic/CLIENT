@@ -246,6 +246,8 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			{
 				connect(signal_obj, SIGNAL(AbImitatorsListUpdate(QVariantList)), &ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)));
 				connect(signal_obj, SIGNAL(changeIbepStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
+				if (ITCObject::Instance().getBAOTempCtrlFlag())
+					ITCObject::Instance().setBAOType(ITCObject::Instance().getBAOType());
 				break;
 			}
 			case SRV2:
@@ -253,6 +255,9 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 				connect(signal_obj, SIGNAL(resistChanged(double, double, double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double, double, double)));
 				connect(signal_obj, SIGNAL(resistMeasureErr()), &ITCObject::Instance(), SIGNAL(resistMeasureErr()));
 				connect(signal_obj, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
+				if (srv_data_map.contains(SRV5))
+					cur_srv->getSLOTObj()->dynamic_call("connect_kpa_mch()", QVariantList());
+				
 				break;
 			}
 			case SRV3:
