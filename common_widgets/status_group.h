@@ -5,6 +5,7 @@
 #include <QtCore>
 #include <QtWidgets>
 #include "err_msg.h"
+#include "QDebug"
 
 class MyTimeEditMsg : public QDialog
 {
@@ -177,6 +178,8 @@ private:
 	QTreeView* tree;
 	QLabel *tm_label;
 	QLabel *u_utechki_label;
+	QLabel *sensor_tm_label_1;
+	QLabel *sensor_tm_label_2;
 	QLabel * SZK_label;
 	QLabel * turret_SHPK_label;
 	QLabel * turret_UPK_label;
@@ -186,9 +189,25 @@ private:
 	QLabel * time_SHPK;
 	QLabel * time_UPK;
 
+/*	QLabel * TDTM1;
+	QLabel * TDTM2;
+	QLabel * TDTM3;
+	QLabel * TBRTK1;
+	QLabel * TBRTK2;
+	QLabel * TAFAR;
+	QLabel * TBKUP1; 
+	QLabel * TBKUP2;
+	QLabel * TBAO1;
+	QLabel * TBAO2;
+	QLabel * TBAO3;
+	QLabel * TBAO4;*/
+	QStringList sensor_tm_panel_list;
 	QStringList tm_panel_list;
 	const QString err_color;
 	const QString normal_color;
+	bool warm_tm;
+	int temp_min;
+	int temp_max;
 public slots:
 	void showMeasureResistErr();
 	void changeTMShow(bool is_show);
@@ -201,8 +220,11 @@ public slots:
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);
 
+	void change_u_utechki(bool u_utechki_show);
 	void changeBAOshow(bool bao_show);
 	void connect_BAO(QString name, int com_code);
+	void sensor_tm(QVariantList sensor_tm_list);
+	void warmdata_tm();
 };
 
 class BVPanel : public QGroupBox

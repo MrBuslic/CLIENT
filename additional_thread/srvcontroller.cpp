@@ -246,6 +246,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			{
 				connect(signal_obj, SIGNAL(AbImitatorsListUpdate(QVariantList)), &ITCObject::Instance(), SIGNAL(AbImitatorsListUpdate(QVariantList)));
 				connect(signal_obj, SIGNAL(changeIbepStatus(QString)), &ITCObject::Instance(), SIGNAL(changeIbep(QString)));
+				connect(signal_obj, SIGNAL(hasNewTdData(QVariantList)), &ITCObject::Instance(), SLOT(hasnewtdata(QVariantList)));
 				if (ITCObject::Instance().getBAOTempCtrlFlag())
 					ITCObject::Instance().setBAOType(ITCObject::Instance().getBAOType());
 				break;

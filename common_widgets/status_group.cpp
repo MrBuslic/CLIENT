@@ -59,10 +59,10 @@ void MyToastMsg::updateOpacity()
 	CATCH_EXCEPTION("MyToastMsg::startShow()");
 }
 
-Status_Group::Status_Group(QWidget *_parent) 
-	: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
-	err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
-	min_h(400), max_h(650), measure_err_count(0)
+Status_Group::Status_Group(QWidget *_parent)
+: QGroupBox(_parent), rx("<font color=\\\"(green|red)\\\">|</font>|<br>"),
+err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
+min_h(400), max_h(650), measure_err_count(0)
 {
 	setTitle("Параметры бортовой сети");
 	setAlignment(Qt::AlignHCenter);
@@ -86,8 +86,10 @@ Status_Group::Status_Group(QWidget *_parent)
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 
 	tm_label = new QLabel(this);
-	tm_label->setContentsMargins(0,0,0,0);
-	tm_label->setAlignment(Qt::AlignHCenter);
+//	tm_label->setContentsMargins(0,0,0,0);
+//	tm_label->setAlignment(Qt::AlignHCenter);
+	sensor_tm_label_1 = new QLabel(this);
+	sensor_tm_label_2 = new QLabel(this);
 
 	tm_gb = new QGroupBox(this);
 	tm_gb->setCheckable(true);
@@ -95,9 +97,17 @@ Status_Group::Status_Group(QWidget *_parent)
 	tm_gb->setTitle("Температура бортовых систем");
 	tm_gb->setAlignment(Qt::AlignHCenter);
 	tm_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	
+	tm_label->setText("<font color=\"red\">Нет информации</font>" );
+
+	QGridLayout * sum_lay = new QGridLayout;
+	sum_lay->addWidget(tm_label, 0, 0, 1, 2, Qt::AlignHCenter);
+	sum_lay->addWidget(sensor_tm_label_1, 1, 0);
+	sum_lay->addWidget(sensor_tm_label_2, 1, 1);
 	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
-	tm_lay->addWidget(tm_label);
-	tm_label->setText("<font color=\"red\">Нет информации</font>");
+	tm_lay->addLayout(sum_lay);
+//	tm_lay->addWidget(tm_label);
+//	tm_label->setText("<font color=\"red\">Нет информации</font>");
 
 	u_utechki_label = new QLabel(this);
 	u_utechki_label->setContentsMargins(0, 0, 0, 0);
@@ -109,11 +119,10 @@ Status_Group::Status_Group(QWidget *_parent)
 	u_gb->setTitle("Несимметричность бортового питания");
 	u_gb->setAlignment(Qt::AlignHCenter);
 	u_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	u_utechki_label->setText("<font color=\"gray\">Нет информации</font>");
 	QVBoxLayout* u_ut_lay = new QVBoxLayout(u_gb);
 	u_ut_lay->addWidget(u_utechki_label);
-	u_utechki_label->setText("<font color=\"gray\">Нет информации</font>");
-
-	 
+	
 	//Наработка БАО
 	SZK_label = new QLabel(this);
 	turret_SHPK_label = new QLabel(this);
@@ -123,13 +132,14 @@ Status_Group::Status_Group(QWidget *_parent)
 	USD_SHPK_label = new QLabel(this);
 	time_SHPK = new QLabel(this);
 	time_UPK = new QLabel(this);
-	//SZK_label->width(10);
 
 	work_BAO_gb = new QGroupBox(this);
 	work_BAO_gb->setCheckable(true);
 	work_BAO_gb->setTitle("Наработка СЧ БАО");
 	work_BAO_gb->setAlignment(Qt::AlignHCenter);
 	work_BAO_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	
+	
 	// Вывод 
 	QVBoxLayout* BAO_lay = new QVBoxLayout(work_BAO_gb);
 	BAO_lay->addWidget(SZK_label);
@@ -141,8 +151,8 @@ Status_Group::Status_Group(QWidget *_parent)
 	BAO_lay->addWidget(time_SHPK);
 	BAO_lay->addWidget(time_UPK);
 	connect(&ITCObject::Instance(), &DataStructure::newBAOData, this, &Status_Group::connect_BAO);
+	connect(&ITCObject::Instance(), &DataStructure::hasnewtdata_signal, this, &Status_Group::sensor_tm);
 
-	turret_SHPK_label->setText("");
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
@@ -161,11 +171,17 @@ Status_Group::Status_Group(QWidget *_parent)
 	 
 	tm_panel_list = ITCObject::Instance().getPanelNames();
 
+
 	setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
 
 	tm_label->setVisible(false);
+	sensor_tm_label_1->setVisible(false);
+	sensor_tm_label_2->setVisible(false);
 	tm_gb->setChecked(false);
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
+	u_utechki_label->setVisible(false);
+	u_gb->setChecked(false);
+	connect(u_gb, SIGNAL(clicked(bool)), this, SLOT(change_u_utechki(bool)));
 
 // Наработка СЧ БАО
 	SZK_label->setVisible(false);
@@ -185,6 +201,56 @@ Status_Group::Status_Group(QWidget *_parent)
 	measure_err_dial.setText("Срыв трех измерений подряд. Рекомендуется остановить процесс, "\
 								"\nснять бортовое питание и проанализировать проблему.");
 }
+
+
+void Status_Group::sensor_tm(QVariantList sensor_tm_list)
+{
+	//  для проверки
+	//	QVariantList sensor_tm_list = QVariantList() << 12 << 1 << 3 << 4 << 7 << 1 << 15 << 8 << 3 << 9 << 7 << 11;
+	warmdata_tm();
+	QStringList sensor_tm_panel_list = QStringList() << "ТДМТ1" << "ТДМТ2" << "ТДМТ3" << "ТБРТК1" << "ТБРТК2" << "ТАФАР" << "ТБКУП1" << "ТБКУП2" << "ТБАО1" << "ТБАО2" << "ТБАО3" << "ТБАО4";
+	QString str_1 = "";
+	str_1 += "<table width='100%'>";
+	QString str_2 = "";
+	str_2 += "<table width='100%'>";
+	for (int i = 0; i < sensor_tm_list.count() / 2; ++i)
+	{
+		double tm = sensor_tm_list[i].toDouble();
+		QString tm_str = QString("%1C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
+		str_1 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
+			.arg(sensor_tm_panel_list[i])
+			.arg(tm_str);
+	}
+	for (int i = sensor_tm_list.count() / 2; i < sensor_tm_list.count(); ++i)
+	{
+		double tm = sensor_tm_list[i].toDouble();
+		QString tm_str = QString("%1C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
+		str_2 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
+			.arg(sensor_tm_panel_list[i])
+			.arg(tm_str);
+	}
+	str_1 += "</table>";
+	sensor_tm_label_1->setText(str_1);
+	str_2 += "</table>";
+	sensor_tm_label_2->setText(str_2);
+}
+
+void Status_Group::warmdata_tm()
+{
+	bool tmp_flag;
+	ITCObject::Instance().getBAOFlags(tmp_flag, warm_tm);
+	if (warm_tm)
+	{
+		temp_min = 15;
+		temp_max = 35;
+	}
+	else
+	{
+		temp_min = 1;
+		temp_max = 15;
+	}
+}
+
 
 void Status_Group::connect_BAO(QString name, int com_code)
 {
@@ -345,8 +411,16 @@ void Status_Group::updateTM(QVariantList tm_list)
 void Status_Group::changeTMShow(bool is_show)
 {
 	tm_label->setVisible(is_show);
+	sensor_tm_label_1->setVisible(is_show);
+	sensor_tm_label_2->setVisible(is_show);
 //	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h); 
 }
+
+void Status_Group::change_u_utechki(bool u_utechki_show)
+{
+	u_utechki_label->setVisible(u_utechki_show);
+}
+
 // BAO
 void Status_Group::changeBAOshow(bool bao_show)
 {

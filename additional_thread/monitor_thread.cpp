@@ -103,6 +103,8 @@ int MsgCatcher::connect_mon()
 		connect(mon->getSIGNALObj().get(), SIGNAL(BvStateChanged(int)), &ITCObject::Instance(), SIGNAL(updateBVState(int)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(newPUPS(int)), &ITCObject::Instance(), SIGNAL(newPUPS(int)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(newBAOData(QString, int)), &ITCObject::Instance(), SIGNAL(newBAOData(QString, int)), Qt::DirectConnection);
+		connect(mon->getSIGNALObj().get(), SIGNAL(warm_data(bool, bool)), &ITCObject::Instance(), SIGNAL(warm_data(bool, bool)), Qt::DirectConnection);
+
 		connect(mon->getSIGNALObj().get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
 		connect(&ITCObject::Instance(), &DataStructure::setBAOFlagsSignal, this, &MsgCatcher::setBAOFlags);
 		docs = mon->generateDocs();
