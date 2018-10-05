@@ -730,3 +730,9 @@ bool DataStructure::UCtrlFlag() const
 {
 	return op->get(ClientOptions::CTRL_U_UTECHKI).toBool();
 }
+
+
+void DataStructure::hasnewtdata(QVariantList data)
+{
+	emit hasnewtdata_signal(data);
+}
