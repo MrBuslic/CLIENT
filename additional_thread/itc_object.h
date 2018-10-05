@@ -690,6 +690,8 @@ public slots:
 	*	\brief Возврат флага разрешения выполнения
 	*/
 	bool getCanExec();
+
+	void hasnewtdata(QVariantList data);
 signals:	
 	void resistMeasureErr();
 	void updateDialogCommands();
@@ -781,7 +783,7 @@ signals:
     void tmChanged(QVariantList tm_list);
     void getPanelNames(QStringList* panel_list);
 	void setBAOFlagsSignal(bool flag, bool warm);
-
+	void hasnewtdata_signal(QVariantList data);
 };
 
 

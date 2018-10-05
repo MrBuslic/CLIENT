@@ -220,6 +220,7 @@ public slots:
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);
 
+	void change_u_utechki(bool u_utechki_show);
 	void changeBAOshow(bool bao_show);
 	void connect_BAO(QString name, int com_code);
 	void sensor_tm(QVariantList sensor_tm_list);

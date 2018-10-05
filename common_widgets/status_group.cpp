@@ -86,8 +86,8 @@ min_h(400), max_h(650), measure_err_count(0)
     verticalLayout->setContentsMargins(11, 11, 11, 11);
 
 	tm_label = new QLabel(this);
-	tm_label->setContentsMargins(0,0,0,0);
-	tm_label->setAlignment(Qt::AlignHCenter);
+//	tm_label->setContentsMargins(0,0,0,0);
+//	tm_label->setAlignment(Qt::AlignHCenter);
 	sensor_tm_label_1 = new QLabel(this);
 	sensor_tm_label_2 = new QLabel(this);
 
@@ -106,8 +106,8 @@ min_h(400), max_h(650), measure_err_count(0)
 	sum_lay->addWidget(sensor_tm_label_2, 1, 1);
 	QVBoxLayout* tm_lay = new QVBoxLayout(tm_gb);
 	tm_lay->addLayout(sum_lay);
-	tm_lay->addWidget(tm_label);
-	tm_label->setText("<font color=\"red\">Нет информации</font>");
+//	tm_lay->addWidget(tm_label);
+//	tm_label->setText("<font color=\"red\">Нет информации</font>");
 
 	u_utechki_label = new QLabel(this);
 	u_utechki_label->setContentsMargins(0, 0, 0, 0);
@@ -119,11 +119,10 @@ min_h(400), max_h(650), measure_err_count(0)
 	u_gb->setTitle("Несимметричность бортового питания");
 	u_gb->setAlignment(Qt::AlignHCenter);
 	u_gb->setStyleSheet("QGroupBox::indicator:checked {image: url(:images/arrow_up.png);} QGroupBox::indicator:unchecked {image: url(:images/arrow_down.png);} QGroupBox::indicator {width: 20px; height: 20px;}");
+	u_utechki_label->setText("<font color=\"gray\">Нет информации</font>");
 	QVBoxLayout* u_ut_lay = new QVBoxLayout(u_gb);
 	u_ut_lay->addWidget(u_utechki_label);
-	u_utechki_label->setText("<font color=\"gray\">Нет информации</font>");
-
-	 
+	
 	//Наработка БАО
 	SZK_label = new QLabel(this);
 	turret_SHPK_label = new QLabel(this);
@@ -152,7 +151,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	BAO_lay->addWidget(time_SHPK);
 	BAO_lay->addWidget(time_UPK);
 	connect(&ITCObject::Instance(), &DataStructure::newBAOData, this, &Status_Group::connect_BAO);
-	
+	connect(&ITCObject::Instance(), &DataStructure::hasnewtdata_signal, this, &Status_Group::sensor_tm);
 
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
@@ -180,6 +179,9 @@ min_h(400), max_h(650), measure_err_count(0)
 	sensor_tm_label_2->setVisible(false);
 	tm_gb->setChecked(false);
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
+	u_utechki_label->setVisible(false);
+	u_gb->setChecked(false);
+	connect(u_gb, SIGNAL(clicked(bool)), this, SLOT(change_u_utechki(bool)));
 
 // Наработка СЧ БАО
 	SZK_label->setVisible(false);
@@ -413,6 +415,12 @@ void Status_Group::changeTMShow(bool is_show)
 	sensor_tm_label_2->setVisible(is_show);
 //	is_show ? setFixedHeight(max_h) : setFixedHeight(min_h); 
 }
+
+void Status_Group::change_u_utechki(bool u_utechki_show)
+{
+	u_utechki_label->setVisible(u_utechki_show);
+}
+
 // BAO
 void Status_Group::changeBAOshow(bool bao_show)
 {
