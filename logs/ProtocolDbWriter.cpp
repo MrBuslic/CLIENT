@@ -3,12 +3,12 @@
 void Protocol_Db_Writer::run()
 {
 	protocol_ctrl = std::shared_ptr<ProtocolDBController>(new MongoProtocolDBController());
-	if (!protocol_ctrl->tryConnect("", "", false))
-		return;
+	protocol_connected = protocol_ctrl->tryConnect("", "", false);
 	exec();
 }
 
 void Protocol_Db_Writer::add_message_db(std::vector<MsgFromProtocolDB> _msg)
 {
-	protocol_ctrl->insertProtocolDataArr(_msg);
+	if (protocol_connected && protocol_ctrl->isConnected())
+		protocol_ctrl->insertProtocolDataArr(_msg);
 }
