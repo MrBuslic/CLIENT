@@ -826,7 +826,8 @@ void Logs_Model::updateModel()
 	std::vector<MsgFromProtocolDB> tmp_msg;
 	tmp_msg.swap(protocol_msg_vector);
 	protocol_mutex.unlock();
-	emit hasProtocolDbData(tmp_msg);
+	if (!tmp_msg.empty())
+		emit hasProtocolDbData(tmp_msg);
 
 	journalModel->updateStrs();
 	protocolsModel->updateStrs();
