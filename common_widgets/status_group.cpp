@@ -216,7 +216,7 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 	for (int i = 0; i < sensor_tm_list.count() / 2; ++i)
 	{
 		double tm = sensor_tm_list[i].toDouble();
-		QString tm_str = QString("%1C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
+		QString tm_str = QString("%1%2C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
 		str_1 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
 			.arg(sensor_tm_panel_list[i])
 			.arg(tm_str);
@@ -224,7 +224,7 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 	for (int i = sensor_tm_list.count() / 2; i < sensor_tm_list.count(); ++i)
 	{
 		double tm = sensor_tm_list[i].toDouble();
-		QString tm_str = QString("%1C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
+		QString tm_str = QString("%1%2C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
 		str_2 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
 			.arg(sensor_tm_panel_list[i])
 			.arg(tm_str);
