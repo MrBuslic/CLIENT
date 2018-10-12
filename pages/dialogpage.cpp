@@ -179,7 +179,8 @@ void DialogPage::exe_btn_clicked()
 			update_timer->stop();
 
 			ITCObject::Instance().getAutoExecThread().getEvaluator()->abortAll();
-			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
+			//LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы %1 было прервано.").arg(ITCObject::Instance().readExecStr()));
+			LOGSMODEL::Instance().addProtocol(QString("Выполнение директивы было прервано."));
 			if(ch_rows > 0)
 			{
 				exeTimeChanged(ec_ind);

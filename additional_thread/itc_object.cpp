@@ -353,7 +353,7 @@ void DataStructure::userReady()
 void DataStructure::writeExecStr(QString exeStr)
 {
 	mutex.lock();
-	exe_str = exeStr;
+	exe_str += exeStr;
 	mutex.unlock();
 }
 
@@ -362,6 +362,7 @@ QString DataStructure::readExecStr()
 	//Trace T("DataStructure::readExecStr");
 	mutex.lock();
 	QString tmp =  exe_str;
+	exe_str = "";
 	mutex.unlock();
 	return tmp;
 }
