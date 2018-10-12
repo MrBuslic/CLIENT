@@ -546,7 +546,16 @@ public:
 			if (op->get(ClientOptions::TEMP_CONTROL_BAO).toBool() != temp_control_BAO_cb.isChecked())
 			{
 				op->set(ClientOptions::TEMP_CONTROL_BAO, temp_control_BAO_cb.isChecked());
-				ITCObject::Instance().startBAOTempCtrl(temp_control_BAO_cb.isChecked() && Evaluator::twoBSReady());
+				if (temp_control_BAO_cb.isChecked())
+				{
+					if (Evaluator::twoBSReady())
+						ITCObject::Instance().startBAOTempCtrl(true);
+				}
+				else
+				{
+					ITCObject::Instance().startBAOTempCtrl(false);
+				}
+				//ITCObject::Instance().startBAOTempCtrl(temp_control_BAO_cb.isChecked() && Evaluator::twoBSReady());
 			}
 
 			if (op->get(ClientOptions::ANALOG_TD_CTRL).toBool() != analog_temp_ctrl_cb.isChecked())
