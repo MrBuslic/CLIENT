@@ -107,12 +107,18 @@ int MsgCatcher::connect_mon()
 
 		connect(mon->getSIGNALObj().get(), SIGNAL(tmChanged(QVariantList)), &ITCObject::Instance(), SIGNAL(tmChanged(QVariantList)), Qt::QueuedConnection);
 		connect(&ITCObject::Instance(), &DataStructure::setBAOFlagsSignal, this, &MsgCatcher::setBAOFlags);
+		connect(&ITCObject::Instance(), &DataStructure::type_BAO_signal, this, &MsgCatcher::setBAOType);
 		docs = mon->generateDocs();
 
 		bool tmp_flag;
 		bool tmp_warm;
 		ITCObject::Instance().getBAOFlags(tmp_flag, tmp_warm);
 		std::dynamic_pointer_cast<RPC_monitor_SLOT_Thread>(slot_thr)->get_monitor_obj()->setBAOFlags(tmp_flag, tmp_warm);
+		
+		bool type_BAO = false;
+		ITCObject::Instance().setBAOType(type_BAO);
+		std::dynamic_pointer_cast<RPC_monitor_SLOT_Thread>(slot_thr)->get_monitor_obj()->setBAOType(type_BAO);
+
 		QVariantList tmp_list;
 		tmp_list << QVariant(panel_list);
 		mon->getSLOTObj()->dynamic_call("getPanelNames(QStringList&)", tmp_list);
@@ -132,6 +138,10 @@ void MsgCatcher::setBAOFlags(bool flag, bool warm)
 	mon->getSLOTObj()->dynamic_call("setBAOFlags(bool, bool)", QVariantList() << flag << warm);
 }
 
+void MsgCatcher::setBAOType(bool bao_type)
+{
+	mon->getSLOTObj()->dynamic_call("setBAOType(bool)", QVariantList() << bao_type);
+}
 void MsgCatcher::exec(QString exec_str, QVariantList params, bool is_property)
 {
 	//QVariant exec_val = (is_property) ? mon->property(exec_str.toLocal8Bit())

@@ -784,6 +784,7 @@ signals:
     void getPanelNames(QStringList* panel_list);
 	void setBAOFlagsSignal(bool flag, bool warm);
 	void hasnewtdata_signal(QVariantList data);
+	void type_BAO_signal(bool bao_type);
 };
 
 

@@ -680,6 +680,7 @@ void DataStructure::setBAOType(bool bao_type)
 		urgentEval(exec_str);
 	else
 		evalProgram(exec_str);
+	emit type_BAO_signal(bao_type);
 }
 
 void DataStructure::startAnalogTdCtrl(bool flag)
