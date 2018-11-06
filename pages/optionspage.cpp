@@ -403,16 +403,20 @@ public:
 
 		QGroupBox* ctrl_temp_bao_gr = new QGroupBox;
 		ctrl_temp_bao_gr->setTitle("Настройка контр. темп. БАО");
-		bao_pri.setText("БАО ПрИ");
-		bao_400.setText("БАО 400");
 		QHBoxLayout* ctrl_temp_bao_lay = new QHBoxLayout(ctrl_temp_bao_gr);
 		ctrl_temp_bao_lay->addWidget(new QLabel("Контроль температуры БАО"));
 		ctrl_temp_bao_lay->addWidget(&temp_control_BAO_cb);
-		ctrl_temp_bao_lay->addWidget(&bao_pri);
-		ctrl_temp_bao_lay->addWidget(&bao_400);
-		bao_pri.setEnabled(false);
-		bao_400.setEnabled(false);
-		connect(&temp_control_BAO_cb, &QCheckBox::stateChanged, this, &MainOptions::control_temp_BAO);
+
+//		connect(&temp_control_BAO_cb, &QCheckBox::stateChanged, this, &MainOptions::control_temp_BAO);
+
+		QGroupBox* type_BAO_gr = new QGroupBox;
+		type_BAO_gr->setTitle("Настройка типа БАО");
+		bao_pri.setText("БАО ПрИ");
+		bao_400.setText("БАО 4OO");
+		QHBoxLayout * type_BAO_lay = new QHBoxLayout(type_BAO_gr);
+		type_BAO_lay->addWidget(&bao_pri);
+		type_BAO_lay->addWidget(&bao_400);
+
 
 		QGroupBox* analog_temp_ctrl_gr = new QGroupBox;
 		analog_temp_ctrl_gr->setTitle("Настройки контр. аналог. тд");
@@ -431,6 +435,7 @@ public:
 		QHBoxLayout* bao_lay = new QHBoxLayout;
 		bao_lay->addWidget(res_control_BAO_gr);
 		bao_lay->addWidget(ctrl_temp_bao_gr);
+		bao_lay->addWidget(type_BAO_gr);
 		bao_lay->addWidget(analog_temp_ctrl_gr);
 		bao_lay->addSpacerItem(new QSpacerItem(40, 20,
 			QSizePolicy::Expanding, QSizePolicy::Minimum));
@@ -472,7 +477,7 @@ public:
 		}
 	}
 
-	void control_temp_BAO(int state)
+/*	void control_temp_BAO(int state)
 	{
 		if ((state == Qt::Checked))
 		{
@@ -484,7 +489,8 @@ public:
 			bao_pri.setEnabled(false);
 			bao_400.setEnabled(false);
 		}
-	}
+	}*/
+
 	 /**
 	 *	\brief Сохранение настроек в файл
 	 */
@@ -597,6 +603,7 @@ public:
 			temp_control_BAO_cb.setChecked(op->get(ClientOptions::TEMP_CONTROL_BAO).toBool());
 			bao_400.setChecked(!op->get(ClientOptions::BAO_TYPE).toBool());
 			bao_pri.setChecked(op->get(ClientOptions::BAO_TYPE).toBool());
+			ITCObject::Instance().setBAOType(bao_pri.isChecked());
 			analog_temp_ctrl_cb.setChecked(op->get(ClientOptions::ANALOG_TD_CTRL).toBool());
 		}
 		CATCH_EXCEPTION("MainOptions::load()");
