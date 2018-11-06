@@ -594,6 +594,7 @@ public slots:
 			ibep_timer.stop();
 	}
 	void updateResist(double Rplus, double Rmin, double et_p, double et_m);
+	
 	void sendIbepData();
 	void showDialogSlot(QString context, QVariantList buttonList, int defaultValue, int timeout, int & res/*, QVariantList& cb_states*/)
 	{
@@ -693,6 +694,7 @@ public slots:
 
 	void hasnewtdata(QVariantList data);
 signals:	
+	void updateU(double u);
 	void resistMeasureErr();
 	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);

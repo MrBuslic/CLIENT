@@ -152,7 +152,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	BAO_lay->addWidget(time_UPK);
 	connect(&ITCObject::Instance(), &DataStructure::newBAOData, this, &Status_Group::connect_BAO);
 	connect(&ITCObject::Instance(), &DataStructure::hasnewtdata_signal, this, &Status_Group::sensor_tm);
-
+	connect(&ITCObject::Instance(), &DataStructure::updateU, this, &Status_Group::updateUUtechki);
 	verticalLayout->addWidget(ibep_state_lab);
 	verticalLayout->addWidget(resist_lab);
 	verticalLayout->addWidget(tm_gb);
@@ -181,7 +181,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
 	u_utechki_label->setVisible(false);
 	u_gb->setChecked(false);
-	connect(u_gb, SIGNAL(clicked(bool)), this, SLOT(change_u_utechki(bool)));
+	//u_gb->setVisible() TODO 
 
 // Наработка СЧ БАО
 	SZK_label->setVisible(false);
@@ -418,7 +418,8 @@ void Status_Group::changeTMShow(bool is_show)
 
 void Status_Group::change_u_utechki(bool u_utechki_show)
 {
-	u_utechki_label->setVisible(u_utechki_show);
+	u_gb->setVisible(u_utechki_show);
+	//u_utechki_label->setVisible(u_utechki_show);
 }
 
 // BAO
