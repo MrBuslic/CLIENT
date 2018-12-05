@@ -181,6 +181,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	connect(tm_gb, SIGNAL(clicked(bool)), this, SLOT(changeTMShow(bool)));
 	u_utechki_label->setVisible(false);
 	u_gb->setChecked(false);
+	connect(u_gb, SIGNAL(clicked(bool)), this, SLOT(change_u_utechki(bool)));
 	//u_gb->setVisible() TODO 
 
 // Наработка СЧ БАО
@@ -344,7 +345,7 @@ void Status_Group::updateUUtechki(double u)
 	{
 		QString u_state = "";
 
-		u_state += QString("Нисимметричность бортового питания:%1 %2В</font>").arg((u <= 8) ? normal_color : err_color).arg(u, 0, 'g', 5);
+		u_state += QString("Несимметричность бортового питания:%1 %2В</font>").arg((fabs(u) <= 8) ? normal_color : err_color).arg(u, 0, 'g', 3);
 
 		//Trace T("Status_Group::updateKP100State ibep_state");
 		u_utechki_label->setText(u_state);
@@ -418,8 +419,8 @@ void Status_Group::changeTMShow(bool is_show)
 
 void Status_Group::change_u_utechki(bool u_utechki_show)
 {
-	u_gb->setVisible(u_utechki_show);
-	//u_utechki_label->setVisible(u_utechki_show);
+	//u_gb->setVisible(u_utechki_show);
+	u_utechki_label->setVisible(u_utechki_show);
 }
 
 // BAO
