@@ -286,9 +286,9 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 	journalModel = new LogListModel;
 	protocolsModel = new LogListModel;
 	frameModel = new LogListModel;
-	protocol_db_writer = new Protocol_Db_Writer;
-	connect(this, &Logs_Model::hasProtocolDbData, protocol_db_writer, &Protocol_Db_Writer::add_message_db);
-	protocol_db_writer->start();
+	protocol_db_thread = new Protocol_Db_Writer;
+	connect(this, &Logs_Model::hasProtocolDbData, protocol_db_thread, &Protocol_Db_Writer::add_message_db, Qt::DirectConnection);
+	protocol_db_thread->start();
 	
 	start_date_time = QDateTime(QDateTime::currentDateTime());
 	filters_settings = new QSettings(QCoreApplication::applicationDirPath() + "/filter_settings.ini",QSettings::IniFormat);
@@ -329,8 +329,8 @@ Logs_Model::~Logs_Model()
 	if(filters_settings)
 		delete filters_settings;
 
-	if (protocol_db_writer)
-		delete protocol_db_writer;
+	if (protocol_db_thread)
+		delete protocol_db_thread;
 };
 void Logs_Model::stopThreads()
 {

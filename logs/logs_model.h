@@ -433,6 +433,7 @@ public slots:
 	}
 private:
 	std::vector<MsgFromProtocolDB> protocol_msg_vector;
+	std::vector<MsgFromProtocolDB> protocol_msg_vector_send;
 	QMutex protocol_mutex;
 	bool show_mko_logs;
 	QString mon_docs;
@@ -463,7 +464,7 @@ private:
 	///Модель сообщений протокола
 	LogListModel* protocolsModel;
 	///Поток записи сообщений в бд протокола
-	Protocol_Db_Writer* protocol_db_writer;
+	Protocol_Db_Writer* protocol_db_thread;
 	///Настройки программы
 	const ClientOptions* op;
 	///Синхронизация сброса сообщений в файл из списка сообщений и вывода их на экран 
@@ -527,7 +528,7 @@ signals:
 	void addJournalMsg(MsgJournalInfoForDB j_msg);
 	void needMonitorExec(const QString& exec_str, const QVariantList& params, bool is_property);
 	void needTimeMark();
-	void hasProtocolDbData(std::vector<MsgFromProtocolDB> msg);
+	void hasProtocolDbData(std::vector<MsgFromProtocolDB>& msg);
 };
 
 

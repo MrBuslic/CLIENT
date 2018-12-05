@@ -427,6 +427,7 @@ void MsgCatcher::decodeMsgs(const QVariantList& list)
 {
 	log_mutex.lock();
 	loglist.append(list);
+	SRPCSignalClass::Instance().toLog(QString("received %1 mko msgs. new buffer size %2").arg(list.count()).arg(loglist.count()));
 	log_mutex.unlock();
 }
 
@@ -465,36 +466,37 @@ int MonitorLogsThread::connectToMonitor()
 
 void MonitorLogsThread::run()
 {	
-	::CoInitialize(0);
 
-	setPriority(QThread::HighPriority);
+	try
+	{
 
+		setPriority(QThread::HighPriority);
 
-	msg_catcher = new MsgCatcher;
+		msg_catcher = new MsgCatcher;
 
-	connect(this, SIGNAL(updateLogOptions(quint16)), msg_catcher, SLOT(updateLogOptions(quint16)));
+		connect(this, SIGNAL(updateLogOptions(quint16)), msg_catcher, SLOT(updateLogOptions(quint16)));
 
-	msg_catcher->setDevNames(dev_names);
-	msg_catcher->setDecodingMask(msg_decoding_mask);
-	msg_catcher->setKikaFlag(QCoreApplication::arguments().contains("--service"));
-	
-	int tmp_con_res = msg_catcher->connect_mon();
-	if(tmp_con_res == MsgCatcher::CON_SUCCESS)
-		QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "updateDocs", Q_ARG(QString, msg_catcher->getDocumentation()));
+		msg_catcher->setDevNames(dev_names);
+		msg_catcher->setDecodingMask(msg_decoding_mask);
+		msg_catcher->setKikaFlag(QCoreApplication::arguments().contains("--service"));
 
-	con_mon_promise.set_value(tmp_con_res);
-	if(tmp_con_res != MsgCatcher::CON_SUCCESS)
-		return;
+		int tmp_con_res = msg_catcher->connect_mon();
+		if (tmp_con_res == MsgCatcher::CON_SUCCESS)
+			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "updateDocs", Q_ARG(QString, msg_catcher->getDocumentation()));
 
-	LOGSMODEL::Instance().updateLogOptions();
-	
-	QCoreApplication::processEvents();
-	log_timer = new QTimer;
-	connect(log_timer, SIGNAL(timeout()), msg_catcher, SLOT(log_timer_timeout()));
-	log_timer->start(500);
-	exec();
-	
-	::CoUninitialize();
+		con_mon_promise.set_value(tmp_con_res);
+		if (tmp_con_res != MsgCatcher::CON_SUCCESS)
+			return;
+
+		LOGSMODEL::Instance().updateLogOptions();
+
+		QCoreApplication::processEvents();
+		log_timer = new QTimer;
+		connect(log_timer, SIGNAL(timeout()), msg_catcher, SLOT(log_timer_timeout()));
+		log_timer->start(500);
+		exec();
+	}
+	CATCH_EXCEPTION("MonitorLogsThread::run()");
 }
 
 bool MonitorLogsThread::stopThread()
