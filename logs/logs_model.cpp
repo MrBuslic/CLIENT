@@ -1001,7 +1001,7 @@ void Logs_Model::showCHECKSUM()
 	static QStringList names = QStringList() << "comapp" << "common" << "kpa_mch2" << "ASN_Serv" << "MBK07" << "client";
 	QFile file(QCoreApplication::applicationDirPath() + "/CHECKSUM.txt");
 	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
-		return addProtocol("Ошибка при открытие файла с контрольной суммой");
+		return addProtocol("Ошибка при открытии файла с контрольной суммой");
 
 	QStringList lines = QString(file.readAll()).split('\n');
 	file.close();

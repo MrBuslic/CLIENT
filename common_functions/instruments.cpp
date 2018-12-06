@@ -975,7 +975,7 @@ bool instruments::showAdvanceMsg(bool tested, bool& confirm_msg, QString text, b
 		QObject::connect(rejectButton, SIGNAL(clicked()), &msgBox, SLOT(reject()));
 		if(!tested)
 		{
-			QMessageBox::critical(0,"Ошибка","МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.");
+			QMessageBox::critical(0,"Ошибка","МКПА не протестирована. Выполнение директив запрещено. Протестируйте МКПА.");
 			return false;
 		}
 		msgBox.setFont(instruments::mainFont());

@@ -248,7 +248,7 @@ void EditorPage::debug()
 		//Trace T("EditorPage::debug");
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
-			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестирована. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 	
 
 		//if (ui.getCurrentTextEditor() != NULL)
@@ -273,7 +273,7 @@ void EditorPage::execute()
 		ui.maybeSave();
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		if(!MKPASTATE::Instance().isTested())
-			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестирована. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 		
 		//if (ui.getCurrentTextEditor() != NULL)
 		//ui = ui.getCurrentTextEditor();

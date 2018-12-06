@@ -175,7 +175,7 @@ int main(int argc, char **argv)
 		SingleAppChecker sap(mutex_name);
 		if(sap.InstanceExists())
 		{
-			QMessageBox::information(0, "Ошибка", "Запуск программы невозможен : программа уже запущена, удалите программу из процессов.");
+			QMessageBox::information(0, "Ошибка", "Запуск программы невозможен: программа уже запущена, удалите программу из процессов.");
 			return 0;
 		}
 		else
@@ -279,7 +279,7 @@ int main(int argc, char **argv)
 		ITCObject::Instance().setOptions(&options);
 
 
-		QString title = "Клиентское приложение. ";
+		QString title = "Клиентское приложение";
 		QDir appDir(QCoreApplication::applicationDirPath());
 		//Чтение версии клиента из файла
 		/////////////////////////////////////////////////////////////////

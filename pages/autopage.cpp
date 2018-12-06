@@ -232,7 +232,7 @@ bool AutoPage::exe_btn_clicked()
 		//T << "clear exec process tree" << std::endl;
 		ui.clearEPTree();
 
-		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите запустить ИОК?"))
+		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены, что хотите запустить ИОК?"))
 		{
 			executed = false;
 			return false;
@@ -358,7 +358,7 @@ bool AutoPage::clear_btn_clicked()
 	try
 	{
 		//Trace T("AutoPage::clear_btn_clicked");
-		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+		if((ui.getChosenModelCount() > 0) && instruments::showSimpleMsg("Внимание","Вы уверены, что хотите очистить очередь?"))
 		{
 			exe_timer->stop();
 			update_timer->stop();
@@ -422,7 +422,7 @@ void AutoPage::debug_btn_clicked()
 	{
 		//Trace T("AutoPage::debug_btn_clicked");
 		if(!MKPASTATE::Instance().isTested())
-			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестировано. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
+			return (void)QMessageBox::critical(0, "Ошибка", "МКПА не протестирована. Выполнение директив запрещено. Протестируйте МКПА.", QMessageBox::Ok);
 
 		static_cast<ConfigDialog*>(mainWidget)->blockPages(true);
 		cga->blockExeButtons(true);

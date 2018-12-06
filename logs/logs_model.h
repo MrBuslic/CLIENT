@@ -22,6 +22,7 @@
 #include "ProtocolDbWriter.h"
 
 ///Макрос обработки исключений
+#ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		LOGSMODEL::Instance().clientCatcherError(QString("%1 %2").arg(funcname).arg(exp.what()));\
@@ -30,6 +31,7 @@
 		{\
 			LOGSMODEL::Instance().clientCatcherError(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname));\
 		}
+#endif
 
 /**
  *!\class LogListModel

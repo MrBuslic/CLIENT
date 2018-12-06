@@ -700,7 +700,7 @@ QScriptValue Evaluator::execScript(QScriptContext* ctx, QScriptEngine*eng)
 		if(ctx->argumentCount() == 0)
 		{
 			LOGSMODEL::Instance().addProtocol("Ошибка выполнения директивы ВЫПОЛНИТЬ: "\
-																"незадано имя файла.");
+																"не задано имя файла.");
 			return 1;
 		}
 		
