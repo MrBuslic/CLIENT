@@ -192,7 +192,7 @@ void DialogPage::exe_btn_clicked()
 				cg->enableRetBtn(true);
 			return;
 		}
-		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены что хотите выполнить директиву?"))
+		if(op->get(ClientOptions::LN_CONFIRM_MSG).toBool() && !instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, "Вы уверены, что хотите выполнить директиву?"))
 		{
 			executed = false;
 			return;
@@ -357,7 +357,7 @@ void DialogPage::clear_btn_clicked()
 		if(!ui.getChosenModelCount())
 			return;
 
-		if(instruments::showSimpleMsg("Внимание","Вы уверены что хотите очистить очередь?"))
+		if(instruments::showSimpleMsg("Внимание","Вы уверены, что хотите очистить очередь?"))
 		{
 
 			exe_timer->stop();

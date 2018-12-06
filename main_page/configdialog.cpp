@@ -169,7 +169,7 @@ void ConfigDialog::emergency_btn_pressed()
 		QApplication::processEvents();
 
 		if(!instruments::showAdvanceMsg(MKPASTATE::Instance().isTested(), confirm_msg, 
-					"Вы уверены что хотите продолжить аварийный останов?"\
+					"Вы уверены, что хотите продолжить аварийный останов?"\
 					"\nБудут отключены обе БС."))
 			return;
 
@@ -216,7 +216,7 @@ void ConfigDialog::closeEvent(QCloseEvent *ev)
 {
 	try
 	{
-		if (!instruments::showSimpleMsg("Закрытие приложения", "Вы уверены "\
+		if (!instruments::showSimpleMsg("Закрытие приложения", "Вы уверены, "\
 											"что хотите закрыть программу?"))
 			return ev->ignore();
 
