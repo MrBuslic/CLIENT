@@ -730,6 +730,7 @@ bool EditorPage_ui::doFind(QString text, bool from_start)
 			QMessageBox::information(0, "Результат поиска", "Поиск завершен");
 			find_replace_w->updateFlags();
 		}
+		return res;
 	}
 	CATCH_EXCEPTION("EditorPage_ui::doFind()");
 	return false;
