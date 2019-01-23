@@ -5,7 +5,7 @@
 //*******************************************************************
 //*************************init_dialog*******************************
 //*******************************************************************
-init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(testOptionsDialog(this))/*, pixmap(":/images/splash.png")*/, 
+init_dialog::init_dialog(QWidget* parent) : QDialog(parent), testDialog(this)/*, pixmap(":/images/splash.png")*/, 
 											ui(this), N(0)
 {
 	ui.setUpDialog();

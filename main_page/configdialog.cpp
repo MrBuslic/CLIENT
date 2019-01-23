@@ -269,8 +269,8 @@ void ConfigDialog::blockPages(bool blocked)
 			case confdlg_ui::EDITOR_PAGE : block_flags = 6;	break;//110
 		}
 	}
-	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags.at(2));
-	ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, block_flags.at(1));
-	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags.at(0));
+	ui.blockPageExe<AutoPage>(confdlg_ui::AUTO_PAGE, block_flags[2]);
+	ui.blockPageExe<DialogPage>(confdlg_ui::DIALOG_PAGE, block_flags[1]);
+	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags[0]);
 }
 

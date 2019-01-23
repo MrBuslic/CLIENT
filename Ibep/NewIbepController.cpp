@@ -328,7 +328,7 @@ bool NewIBEPController::DC_ADD_LIST()
 			std::bitset<8>cur_byte  = *itr;
 			for(int i = 0; i < 8; ++i)
 			{
-				if(cur_byte.at(i))
+				if(cur_byte[i])
 				{
 					unsigned char addr = 0x80 + byte_num * i;
 					converters_list.push_back(addr);

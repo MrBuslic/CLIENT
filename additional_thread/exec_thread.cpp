@@ -1733,6 +1733,7 @@ void Evaluator::setServiceDirectives()
 	fs_map.insert("СТАРТ_ПРИЕМ_СООБЩ",		Evaluator::startReceiveLogs);
 	fs_map.insert("СТОП_ПРИЕМ_СООБЩ",		Evaluator::stopReceiveLogs);
 	fs_map.insert("ЧТЕНИЕ_ФАЙЛА_МАССИВ",	Evaluator::readFileToByteArray);
+	fs_map.insert("ВЫВЕСТИ_В_ФАЙЛ_МАССИВ",	Evaluator::writeByteArrayToFile);
 	fs_map.insert("ЦЕЛОЕ_В_ДЕЙСТВ",			Evaluator::intToDbl);
 	fs_map.insert("ДЕЙСТВ_В_ЦЕЛОЕ",			Evaluator::dblToInt);
 	fs_map.insert("УСТ_ОТОБРАЖЕНИЕ_МКО",	Evaluator::setMKOShow);
@@ -2156,6 +2157,53 @@ QScriptValue Evaluator::readFileToByteArray(QScriptContext* ctx, QScriptEngine* 
 	}
 	return 1;
 }
+
+QScriptValue Evaluator::writeByteArrayToFile(QScriptContext* ctx, QScriptEngine* eng)
+{
+	try
+	{
+		short n = ctx->argumentCount();
+
+		if (n != 2)
+		{
+			errorToProtocol(n, 2, "ВЫВЕСТИ_В_ФАЙЛ_МАССИВ");
+			return 1;
+		}
+
+		QString fname = ctx->argument(0).toString();
+		QScriptValue sc_val = ctx->argument(1);
+
+		QFile file(fname);
+		if (!file.open(QIODevice::Append))
+		{
+			LOGSMODEL::Instance().addProtocol("Ошибка при открытии файла " +
+				QFileInfo(fname).absoluteFilePath());
+			return 1;
+		}
+		QVariant tmp_var = sc_val.toVariant();
+		if (tmp_var.canConvert<QVariantList>())
+		{
+			QVariantList tmp_list = tmp_var.toList();
+			for (QVariantList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++)
+			{
+				file.write(itr->toByteArray());
+			}
+
+		}
+		else
+			file.write(tmp_var.toByteArray());
+		file.close();
+		return 0;
+	}
+	catch (...)
+	{
+		LOGSMODEL::Instance().addProtocol("Отладочная информация: неизвестное в "\
+			"Evaluator::writeByteArrayToFile()");
+	}
+	return 1;
+}
+
+
 
 template <int len, typename T>
 union convert_ints
