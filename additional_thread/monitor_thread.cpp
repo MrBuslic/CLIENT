@@ -247,6 +247,8 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		QStringList desc_data;
 		if (!tmp_words_list.empty())
 			fs_stream << "\n";
+		else
+			fs_stream << " нет СД ";
 
 		db_msg_data.ab = addr;
 		db_msg_data.sub_ab = sub_addr;
