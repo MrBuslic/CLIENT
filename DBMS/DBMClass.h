@@ -10,6 +10,7 @@
 #include <QtSql>
 #include <QMutex>
 #include "../log_message.hpp"
+#include "rpc_loger.h"
 
 ///БД - база данных
 
@@ -94,6 +95,7 @@ private:
 	void connectToDBs();
 	void makeErrorMsg(QString msg)
 	{
+		SRPCSignalClass::Instance().toLog(msg);
 		emit errorMsg(msg);
 	}
 	void createFile(QString fname);

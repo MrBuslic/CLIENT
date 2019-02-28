@@ -137,7 +137,13 @@ QSqlQuery ClientDB::query(DBS db, const QString& query)
 	if(!db_map.contains(db))
 		makeErrorMsg(QString("Ошибка: невозможно выполнить запрос %1 неизвестный индекс БД").arg(query));
 	
-	QSqlQuery squery = db_map.value(db).first.exec(query);
+	auto itr = db_map.find(db);
+	QPair<QSqlDatabase, QString> pair = itr.value();
+
+	if (!pair.first.open())
+		makeErrorMsg(QString("Соединение с базой %1 потеряно").arg(pair.second));
+
+	QSqlQuery squery = pair.first.exec(query);
 	QString err_str = squery.lastError().text();
 	if(!err_str.trimmed().isEmpty())
 		makeErrorMsg(QString("Ошибка %1 при выполнении запроса %2").arg(squery.lastError().text()).arg(query));
