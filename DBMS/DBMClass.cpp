@@ -19,17 +19,11 @@ ClientDB::ClientDB()
 	QString options_db_name = QString("%1/options.s3db").arg(common_db_path);
 	
 
-	addDB(ARCHIVE, archive_db_name, QSqlDatabase::addDatabase("QSQLITE", "db1"));
-	addDB(OPTIONS, options_db_name, QSqlDatabase::addDatabase("QSQLITE", "db2"));
+	addDB(ARCHIVE, archive_db_name);
+	addDB(OPTIONS, options_db_name);
 	
-	if(!QFile::exists(options_db_name))
-		createFile(options_db_name);
-
-	if(!QFile::exists(archive_db_name))
-		createFile(archive_db_name);
-
-	connectToDBs();
 	createTables();
+
 }
 
 ClientDB::~ClientDB()
@@ -56,14 +50,7 @@ void ClientDB::createJournalDB(const QString& name, const QString& out_path)
 	if(!QFile::exists(journal_db_name))
 		createFile(journal_db_name);
 
-	QSqlDatabase j_db = QSqlDatabase::addDatabase("QSQLITE", "db3");
-	addDB(JOURNAL, journal_db_name, j_db);
-
-	j_db.setDatabaseName(journal_db_name);
-
-
-	if(!j_db.open())
-			makeErrorMsg(QString("Ошибка: невозможно подключится к %1 %2. ").arg(journal_db_name).arg(j_db.lastError().text()));
+	addDB(JOURNAL, journal_db_name);
 
 
 	QStringList j_tables = tables(JOURNAL);
@@ -137,7 +124,27 @@ QSqlQuery ClientDB::query(DBS db, const QString& query)
 	if(!db_map.contains(db))
 		makeErrorMsg(QString("Ошибка: невозможно выполнить запрос %1 неизвестный индекс БД").arg(query));
 	
-	QSqlQuery squery = db_map.value(db).first.exec(query);
+	auto itr = db_map.find(db);
+	QPair<QSqlDatabase, QString> pair = itr.value();
+	if (!pair.first.isValid())
+	{
+		makeErrorMsg(QString("Ошибка: отсутствует объект соединения с %1. Попытка переподключения").arg(pair.second));
+		QString db_name = pair.second;
+		db_map.remove(db);
+		addDB(db, db_name);
+
+		itr = db_map.find(db);
+		pair = itr.value();
+	}
+	if (!pair.first.isOpen())
+	{
+		makeErrorMsg(QString("Ошибка: отсутствует соединение с %1. Попытка переподключения").arg(pair.second));
+		pair.first.setDatabaseName(pair.second);
+		if (!pair.first.open())
+			makeErrorMsg("Ошибка: невозможно подключится к %1. " + pair.second + pair.first.lastError().text());
+	}
+
+	QSqlQuery squery = pair.first.exec(query);
 	QString err_str = squery.lastError().text();
 	if(!err_str.trimmed().isEmpty())
 		makeErrorMsg(QString("Ошибка %1 при выполнении запроса %2").arg(squery.lastError().text()).arg(query));
@@ -145,21 +152,17 @@ QSqlQuery ClientDB::query(DBS db, const QString& query)
 	return squery;
 }
 
-void ClientDB::addDB(DBS ind, QString name, QSqlDatabase sdb)
+void ClientDB::addDB(DBS ind, QString name)
 {
+	if (!QFile::exists(name))
+		createFile(name);
+	QSqlDatabase sdb = QSqlDatabase::addDatabase("QSQLITE", QString("db%1").arg(ind + 1));
+	sdb.setDatabaseName(name);
+	if (!sdb.open())
+		makeErrorMsg("Ошибка: невозможно подключится к %1. " + name + sdb.lastError().text());
 	db_map.insert(ind, QPair<QSqlDatabase, QString>(sdb, name));
 }
 	
-void ClientDB::connectToDBs()
-{
-	for(auto itr(db_map.begin()), end(db_map.end()); itr != end; ++itr)
-	{
-		QPair<QSqlDatabase, QString> pair = itr.value();
-		pair.first.setDatabaseName(pair.second);
-		if(!pair.first.open())
-			makeErrorMsg("Ошибка: невозможно подключится к %1. " + pair.second + pair.first.lastError().text());
-	}
-}
 bool ClientDB::transactionDB(DBS ind)
 {
 	QPair<QSqlDatabase, QString> pair = db_map.value(ind);
