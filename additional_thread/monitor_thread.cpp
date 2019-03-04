@@ -6,6 +6,21 @@
 #include "itc_object.h"
 #include "../MKPA_state.h"
 
+
+//структура командного слова сообщения МКО
+//
+union MkoWord
+{
+	quint16 cw;				 // командное слово целиком
+	struct
+	{
+		quint16 count : 5,    // число сл.данных / команда
+			subadr : 5,   // подадрес
+			tr : 1,       // направление передачи(1-чт.ОУ)
+			adr : 5;
+	};
+};
+
 MsgCatcher::MsgCatcher(QObject* parent) 
 	: QObject(parent), monitor_connection_lost(false), need_kika(false), 
 	decode_flags(0), stop_flag(false)
@@ -248,8 +263,12 @@ void MsgCatcher::decodeMKOMsg(const QVariantList& tmp_vals, MsgJournalInfoForDB&
 		if (!tmp_words_list.empty())
 			fs_stream << "\n";
 		else
-			fs_stream << " нет СД ";
-
+		{
+			MkoWord cwd;
+			cwd.cw = tmp_vals[9].toInt();
+			if ((tmp_vals[10].toInt() != 0xFF) && (cwd.count != 0))
+				fs_stream << " === NO SD === ";
+		}
 		db_msg_data.ab = addr;
 		db_msg_data.sub_ab = sub_addr;
 		

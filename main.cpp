@@ -130,6 +130,9 @@ int main(int argc, char **argv)
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
+
+		app.setStyle(QStyleFactory::create("Fusion"));
+
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 
@@ -169,7 +172,6 @@ int main(int argc, char **argv)
 		//QApplication app(argc, argv);
 
 		
-		//QMessageBox::critical(0, "crab", "<_^____^_>");
 
 		wchar_t mutex_name[] = L"Global\\MKPAClientSpyMutex";
 		SingleAppChecker sap(mutex_name);

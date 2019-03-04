@@ -143,13 +143,26 @@ QSqlQuery ClientDB::query(DBS db, const QString& query)
 		if (!pair.first.open())
 			makeErrorMsg("Ошибка: невозможно подключится к %1. " + pair.second + pair.first.lastError().text());
 	}
+	
+	for (int i = 0; i < 3; i++)
+	try
+	{
+		QSqlQuery squery = pair.first.exec(query);
 
-	QSqlQuery squery = pair.first.exec(query);
-	QString err_str = squery.lastError().text();
-	if(!err_str.trimmed().isEmpty())
-		makeErrorMsg(QString("Ошибка %1 при выполнении запроса %2").arg(squery.lastError().text()).arg(query));
+		QString err_str = squery.lastError().text();
+		if (!err_str.trimmed().isEmpty())
+			makeErrorMsg(QString("Ошибка %1 при выполнении запроса %2").arg(squery.lastError().text()).arg(query));
 
-	return squery;
+		return squery;
+	}
+	catch (std::exception& err)
+	{
+		makeErrorMsg(QString("Исключение %1 при попытке исполнения запроса: %2").arg(err.what()).arg(query));
+	}
+	catch (...)
+	{
+		makeErrorMsg(QString("Неизвестное исключение при попытке исполнения запроса: %1").arg(query));
+	}
 }
 
 void ClientDB::addDB(DBS ind, QString name)
