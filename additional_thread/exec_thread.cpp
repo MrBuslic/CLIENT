@@ -12,7 +12,7 @@ Evaluator* AutoExecThread::getEvaluator()
 
 AutoExecThread::AutoExecThread(QObject* parent) : QThread(parent), 
 	cur_alt(RESUME), execute(true),  mode_before_dialog(ExecParams::AM), 
-	server_error(false), remote_engine(false), atev(NULL)
+	server_error(false), remote_engine(false), atev(NULL), last_ind_name("")
 	
 {}
 
@@ -245,8 +245,8 @@ void Evaluator::updateCommands()
 }
 
 Evaluator::Evaluator(const ClientOptions* options, QObject* parent) : QObject(parent),
-	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true), 
-	from_alternative(false), stopped(false)
+	debug(false), op(options), exception_msg(true), nesting_lvl(0), directiveSignal(true),
+	from_alternative(false), stopped(false), document_path(""), dial_engine(NULL), engine(NULL), curPath("")
 {
 	srv_controller = new ServerController(op);
 	connect(srv_controller, SIGNAL(NPKError(int, QString)), this, SLOT(npkError(int, QString)));
@@ -2181,14 +2181,15 @@ QScriptValue Evaluator::writeByteArrayToFile(QScriptContext* ctx, QScriptEngine*
 			return 1;
 		}
 		QVariant tmp_var = sc_val.toVariant();
+		QByteArray ba;
 		if (tmp_var.canConvert<QVariantList>())
 		{
 			QVariantList tmp_list = tmp_var.toList();
 			for (QVariantList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); itr++)
 			{
-				file.write(itr->toByteArray());
+				ba.push_back(unsigned char(itr->toInt()));
 			}
-
+			file.write(ba);
 		}
 		else
 			file.write(tmp_var.toByteArray());

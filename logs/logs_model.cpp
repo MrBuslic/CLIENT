@@ -330,7 +330,14 @@ Logs_Model::~Logs_Model()
 		delete filters_settings;
 
 	if (protocol_db_thread)
+	{
+		if (protocol_db_thread->isRunning())
+		{
+			protocol_db_thread->quit();
+			protocol_db_thread->wait();
+		}
 		delete protocol_db_thread;
+	}
 };
 void Logs_Model::stopThreads()
 {
@@ -570,7 +577,7 @@ QStringList Logs_Model::getFiltersNames(ClientDB::TABLES table)
 	try
 	{
 
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1")
+		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT * FROM %1;")
 			.arg(db_th.db.getTableName(table)));
 		QSqlRecord rec = squery.record();
 		QStringList ret_list;
@@ -589,7 +596,7 @@ QVariantList Logs_Model::getFilterValue(QString name)
 	try
 	{
 		QVariantList ret_list;
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT state FROM %1 WHERE filter = '%2'")
+		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT state FROM %1 WHERE filter = '%2';")
 			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)).arg(name));
 		QSqlRecord rec = squery.record();
 		if(squery.next())
@@ -614,7 +621,7 @@ void Logs_Model::addChosenFilter(QString name)
 
 		QString db_table = db_th.db.getTableName(ClientDB::OP_CH_FILTERS);
 		////Trace T(QString("Logs_Model::addChosenFilter name %1").arg(name).toStdString());
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
+		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2';").arg(db_table).arg(name));
 
 		if(squery.next())
 			return;
@@ -633,13 +640,13 @@ void Logs_Model::removeChosenFilter(QString name)
 			return;
 
 		QString db_table = db_th.db.getTableName(ClientDB::OP_CH_FILTERS);
-		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
+		QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, QString("SELECT filter FROM %1 WHERE filter = '%2';").arg(db_table).arg(name));
 
 		if(!squery.next())
 			return;
 
 		////Trace T(QString("Logs_Model::removeChosenFilter name %1").arg(name).toStdString());
-		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'").arg(db_table).arg(name));
+		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2';").arg(db_table).arg(name));
 
 		emit filterChosenChanged(name, Qt::Unchecked);
 	}
@@ -659,7 +666,7 @@ void Logs_Model::setFilterValueToSettings(QString full_name, QVariant value)
 		for(auto itr(state_list.begin()), end(state_list.end()); itr != end; ++ itr)
 			state_str += QString::number(itr->toInt());
 		
-		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'")
+		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2';")
 			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)).arg(full_name));
 
 		db_th.db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES ('%2', '%3');")
@@ -677,7 +684,7 @@ void Logs_Model::removeFilterFromSettings(QString key)
 		if(tmp_list.contains(key))
 			removeChosenFilter(key);
 
-		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2'")
+		db_th.db.query(ClientDB::OPTIONS, QString("DELETE FROM %1 WHERE filter = '%2';")
 			.arg(db_th.db.getTableName(ClientDB::OP_FILTERS)).arg(key));
 	}
 	CATCH_EXCEPTION("Logs_Model::removeFilterFromSettings()");
@@ -793,7 +800,7 @@ QList<DBFileInfo> Logs_Model::getDBFiles(QString condition)
 {
 	try
 	{
-		return db_th.db.getFiles(QString("SELECT * FROM %1 %2")
+		return db_th.db.getFiles(QString("SELECT * FROM %1 %2;")
 			.arg(db_th.db.getTableName(ClientDB::A_FILES)).arg(condition));
 	}
 	CATCH_EXCEPTION("Logs_Model::getDBFiles()");
@@ -838,7 +845,7 @@ QStringList Logs_Model::getFJFilesFromDB(Logs_Model::fileTypes type)
 {
 	try
 	{
-		QSqlQuery q = db_th.db.query(ClientDB::ARCHIVE, QString("SELECT * FROM %1 WHERE type = '%2'").arg(db_th.db.getTableName(ClientDB::A_PJ_FILES)).arg((type == PROTOCOL) ? "П" : "Ж"));
+		QSqlQuery q = db_th.db.query(ClientDB::ARCHIVE, QString("SELECT * FROM %1 WHERE type = '%2';").arg(db_th.db.getTableName(ClientDB::A_PJ_FILES)).arg((type == PROTOCOL) ? "П" : "Ж"));
 		QSqlRecord rec = q.record();
 		QStringList files;
 		while(q.next())
@@ -866,7 +873,7 @@ QSqlQuery Logs_Model::queryToDB(ClientDB::DBS db_ind, QString query)
 
 void Logs_Model::delFileArchiveTable(QString fname)
 {
-	db_th.db.query(ClientDB::ARCHIVE, QString("DELETE FROM %1 WHERE fname = '%2'").arg(db_th.db.getTableName(ClientDB::A_PJ_FILES)).arg(fname));
+	db_th.db.query(ClientDB::ARCHIVE, QString("DELETE FROM %1 WHERE fname = '%2';").arg(db_th.db.getTableName(ClientDB::A_PJ_FILES)).arg(fname));
 }
 
 
@@ -887,12 +894,12 @@ void Logs_Model::updateDBOption(int ind, QVariant val, QString desc)
 	QString res = instruments::QVariantToString(val, false);
 	if(res.isEmpty())
 		res = "\"\"";
-	db_th.db.query(ClientDB::OPTIONS, QString("UPDATE %1 SET val = %2 WHERE key = %3").arg(tb_name).arg(res).arg(ind));
+	db_th.db.query(ClientDB::OPTIONS, QString("UPDATE %1 SET val = %2 WHERE key = %3;").arg(tb_name).arg(res).arg(ind));
 }
 
 QVariant Logs_Model::optionFromDB(int ind)
 {
-	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(db_th.db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
+	QString str_query = QString("SELECT * FROM %1 WHERE key = %2;").arg(db_th.db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
 	QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, str_query);
 	if(squery.next())
 	{
@@ -905,7 +912,7 @@ QVariant Logs_Model::optionFromDB(int ind)
 
 bool Logs_Model::containsOptionInDB(int ind)
 {
-	QString str_query = QString("SELECT * FROM %1 WHERE key = %2").arg(db_th.db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
+	QString str_query = QString("SELECT * FROM %1 WHERE key = %2;").arg(db_th.db.getTableName(ClientDB::OP_OPTIONS)).arg(ind);
 	QSqlQuery squery = db_th.db.query(ClientDB::OPTIONS, str_query);
 	return squery.next();
 }
@@ -913,7 +920,7 @@ bool Logs_Model::containsOptionInDB(int ind)
 void Logs_Model::insertOptionToDB(int ind, QVariant val, QString desc)
 {
 	QString tb_name = db_th.db.getTableName(ClientDB::OP_OPTIONS);
-	db_th.db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (%2, %3, '%4')").arg(tb_name).arg(ind).arg(instruments::QVariantToString(val, false)).arg(desc));
+	db_th.db.query(ClientDB::OPTIONS, QString("INSERT INTO %1 VALUES (%2, %3, '%4');").arg(tb_name).arg(ind).arg(instruments::QVariantToString(val, false)).arg(desc));
 }
 
 QString Logs_Model::getDbTableName(ClientDB::TABLES table)

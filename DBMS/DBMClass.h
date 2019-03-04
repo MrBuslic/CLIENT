@@ -10,6 +10,7 @@
 #include <QtSql>
 #include <QMutex>
 #include "../log_message.hpp"
+#include "rpc_loger.h"
 
 ///БД - база данных
 
@@ -86,14 +87,15 @@ public:
 	bool transactionDB(DBS ind);
 	QVariantList transponeParams(const QVariantList& paramsList, const int paramSz);
 	bool commitDB(DBS ind);
+	bool connected;
 private:
 	void createTableNameMap();
 	QMap<TABLES, QString> tables_name_map;
 	void createTables();
-	void addDB(DBS ind, QString name, QSqlDatabase sdb);
-	void connectToDBs();
+	void addDB(DBS ind, QString name);
 	void makeErrorMsg(QString msg)
 	{
+		SRPCSignalClass::Instance().toLog("CLientDB: " +msg);
 		emit errorMsg(msg);
 	}
 	void createFile(QString fname);
