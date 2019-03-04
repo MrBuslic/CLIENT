@@ -16,18 +16,19 @@ void Protocol_Db_Writer::add_message_db(std::vector<MsgFromProtocolDB>& _msg)
 	QMutexLocker lock(&msgs_mutex);
 	if (_msg.empty())
 		return;
-	if (protocol_connected && protocol_ctrl->isConnected())
-		protocol_ctrl->insertProtocolDataArr(_msg);
+	std::copy(_msg.begin(), _msg.end(), std::back_inserter(msgs));
 }
 
 void Protocol_Db_Writer::timer_timeout()
 {
-	QMutexLocker lock(&msgs_mutex);
-	if (msgs.empty())
-		return;
-	log_timer->stop();
 	std::vector<MsgFromProtocolDB> tmp_msgs;
-	tmp_msgs.swap(msgs);
+	{
+		QMutexLocker lock(&msgs_mutex);
+		if (msgs.empty())
+			return;
+		tmp_msgs.swap(msgs);
+	}
+	log_timer->stop();
 	if (protocol_connected && protocol_ctrl->isConnected())
 		protocol_ctrl->insertProtocolDataArr(tmp_msgs);
 	log_timer->start();
