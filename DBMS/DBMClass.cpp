@@ -105,7 +105,7 @@ QList<DBFileInfo> ClientDB::getFiles(const QString& query)
 
 DBFileInfo ClientDB::getFileInfo(const QString& f_name)
 {
-	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2'").arg(getTableName(A_FILES)).arg(f_name);
+	QString str_query = QString("SELECT * FROM %1 WHERE fname = '%2';").arg(getTableName(A_FILES)).arg(f_name);
 	QSqlQuery squery = this->query(ARCHIVE, str_query);
 	QSqlRecord rec =  squery.record();
 	QString err_str = squery.lastError().text();
@@ -196,7 +196,7 @@ void DBThread::run()
 
 	JournalDbExec jdb_exec;
 	QString db_name = db.getTableName(ClientDB::JOURNAL_DATA);
-	jdb_exec.setInsertTemplate(QString("INSERT INTO '%1' values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+	jdb_exec.setInsertTemplate(QString("INSERT INTO '%1' values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);")
 								.arg(db_name));
 	jdb_exec.setTableName(db_name);
 	
