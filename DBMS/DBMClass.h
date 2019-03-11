@@ -89,6 +89,7 @@ public:
 	bool commitDB(DBS ind);
 	bool connected;
 private:
+	QMutex db_mutex;
 	void createTableNameMap();
 	QMap<TABLES, QString> tables_name_map;
 	void createTables();

@@ -44,7 +44,8 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
 									property_ready(false),
 									bkupi_on(false),
 									client_started(false),
-									ki142_process(false)
+									ki142_process(false),
+									canExec(true)
 {
 	connect(&ibep,	 SIGNAL(toLog(QString)),	&LOGSMODEL::Instance(), SLOT(addProtocol(QString)));
 	connect(&ibep_timer, SIGNAL(timeout()),			this, SLOT(sendIbepData()));
