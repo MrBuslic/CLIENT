@@ -208,6 +208,8 @@ private:
 	bool warm_tm;
 	int temp_min;
 	int temp_max;
+
+	QMap< int, int > tm_fix;
 public slots:
 	void showMeasureResistErr();
 	void changeTMShow(bool is_show);

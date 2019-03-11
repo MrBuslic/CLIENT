@@ -195,6 +195,19 @@ min_h(400), max_h(650), measure_err_count(0)
 	time_UPK->setVisible(false);
 	work_BAO_gb->setChecked(false);
 
+	tm_fix.insert(0, 0);
+	tm_fix.insert(1, 1);
+	tm_fix.insert(2, 2);
+	tm_fix.insert(3, 5);
+	tm_fix.insert(4, 6);
+	tm_fix.insert(5, 11);
+	tm_fix.insert(6, 3);
+	tm_fix.insert(7, 4);
+	tm_fix.insert(8, 7);
+	tm_fix.insert(9, 8);
+	tm_fix.insert(10, 9);
+	tm_fix.insert(11, 10);
+
 	connect(work_BAO_gb, SIGNAL(clicked(bool)), this, SLOT(changeBAOshow(bool)));
 
 	resist_err_dial.setFont(instruments::mainFont());
@@ -216,7 +229,7 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 	str_2 += "<table width='100%'>";
 	for (int i = 0; i < sensor_tm_list.count() / 2; ++i)
 	{
-		double tm = sensor_tm_list[i].toDouble();
+		double tm = sensor_tm_list[tm_fix[i]].toDouble();
 		QString tm_str = QString("%1%2C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
 		str_1 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
 			.arg(sensor_tm_panel_list[i])
@@ -224,7 +237,7 @@ void Status_Group::sensor_tm(QVariantList sensor_tm_list)
 	}
 	for (int i = sensor_tm_list.count() / 2; i < sensor_tm_list.count(); ++i)
 	{
-		double tm = sensor_tm_list[i].toDouble();
+		double tm = sensor_tm_list[tm_fix[i]].toDouble();
 		QString tm_str = QString("%1%2C°").arg(((tm > temp_min) && (tm < temp_max)) ? normal_color : err_color).arg(tm);
 		str_2 += QString("<tr><td width='85%'>%1</td><td width='15%'align='right'>%2</td></tr></font>")
 			.arg(sensor_tm_panel_list[i])
