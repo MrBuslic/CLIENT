@@ -11,6 +11,7 @@
 #include <Objbase.h>
 #include "../client_options.h"
 #include "..\start_image\startimage.h"
+#include "McaTmDbWriter.h"
 
 
 ///Список сокращений
@@ -574,6 +575,7 @@ private:
 	bool client_started;
 	// Флаг разрешения выполнения процесса
 	bool canExec;
+	std::unique_ptr<MCA_TM_Db_Writer> mc_tm_writer;
 public slots:
 	void updateFlagResistCtrl(bool flag);
 	void setBAOFlags(bool flag, bool warm);
@@ -693,7 +695,8 @@ public slots:
 	bool getCanExec();
 
 	void hasnewtdata(QVariantList data);
-signals:	
+signals:
+	void write_ibep_info_db(std::vector<MsgFromMCADB>& msgs);
 	void updateU(double u);
 	void resistMeasureErr();
 	void updateDialogCommands();
