@@ -575,10 +575,10 @@ void DataStructure::sendIbepData()
 	MsgFromMCADB tmp_msg;
 	tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
 	tmp_msg.tm_code = 4;
-	tmp_msg.value = U;
+	tmp_msg.value = double(U);
 	tmp_msg_vector.push_back(tmp_msg);
 	tmp_msg.tm_code = 5;
-	tmp_msg.value = I;
+	tmp_msg.value = double(I);
 	tmp_msg_vector.push_back(tmp_msg);
 	emit write_ibep_info_db(tmp_msg_vector);
 	emit changeIbep(IBEPClass::strByParams(U, I, P));
