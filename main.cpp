@@ -131,8 +131,6 @@ int main(int argc, char **argv)
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
 
-		app.setStyle(QStyleFactory::create("Fusion"));
-
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 

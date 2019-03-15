@@ -23,7 +23,7 @@ ClientDB::ClientDB()
 	addDB(OPTIONS, options_db_name);
 	
 	createTables();
-	//SRPCSignalClass::Instance().toLog(QString("db create: %1 %2").arg(QThread::currentThread()->objectName()).arg((int)(QThread::currentThread())));
+	SRPCSignalClass::Instance().toLog(QString("db create: %1 %2").arg(QThread::currentThread()->objectName()).arg((int)(QThread::currentThread())));
 }
 
 ClientDB::~ClientDB()
@@ -122,7 +122,7 @@ QStringList ClientDB::tables(DBS ind)
 QSqlQuery ClientDB::query(DBS db, const QString& query)
 {
 	QMutexLocker db_lock(&db_mutex);
-	//SRPCSignalClass::Instance().toLog(QString("query %1: %2 %3").arg(query).arg(QThread::currentThread()->objectName()).arg((int)(QThread::currentThread())));
+	SRPCSignalClass::Instance().toLog(QString("query %1: %2 %3").arg(query).arg(QThread::currentThread()->objectName()).arg((int)(QThread::currentThread())));
 	if(!db_map.contains(db))
 		makeErrorMsg(QString("Ошибка: невозможно выполнить запрос %1 неизвестный индекс БД").arg(query));
 	
