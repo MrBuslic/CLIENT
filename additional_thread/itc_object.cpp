@@ -53,6 +53,9 @@ DataStructure::DataStructure(QObject* parent) : QObject(parent),
         image_start_timer.setSingleShot(true);
         connect(&image_start_timer, &QTimer::timeout, &load_img, &MyLoadImage::start);
 
+		mc_tm_writer = std::make_unique<MCA_TM_Db_Writer>();
+		connect(this, &DataStructure::write_ibep_info_db, mc_tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db);
+		mc_tm_writer->start();
 	//connect(&ibep,	 SIGNAL(overPowerError()),	this, SLOT(SetOverPowerError()));
 }
 
@@ -568,7 +571,16 @@ void DataStructure::sendIbepData()
 	double Rplus = resist.getRplus(), Rmin = resist.getRmin();
 	ibep.getCurrentData(U, I, P);
 	ibep.checkLimits();
-	
+	std::vector<MsgFromMCADB> tmp_msg_vector;
+	MsgFromMCADB tmp_msg;
+	tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+	tmp_msg.tm_code = 4;
+	tmp_msg.value = double(U);
+	tmp_msg_vector.push_back(tmp_msg);
+	tmp_msg.tm_code = 5;
+	tmp_msg.value = double(I);
+	tmp_msg_vector.push_back(tmp_msg);
+	emit write_ibep_info_db(tmp_msg_vector);
 	emit changeIbep(IBEPClass::strByParams(U, I, P));
 	/*QMetaObject::invokeMethod(&resist, "resistChanged",
 		Q_ARG(QString, ResistClass::strByParams(Rplus, Rmin, resist.getCurEtalon())));*/
