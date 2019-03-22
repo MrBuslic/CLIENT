@@ -108,7 +108,7 @@ int MsgCatcher::connect_mon()
 		connect(this, SIGNAL(timeMarkUpdated(QString)), &ITCObject::Instance(), SLOT(setSrvTime(QString)));
 		connect(this, SIGNAL(finishedExec(QVariant)), &ITCObject::Instance(), SLOT(setMonExecRes(QVariant)));
 		connect(&ITCObject::Instance(), SIGNAL(getPanelNames(QStringList*)), this, SLOT(getPanelNames(QStringList*)), Qt::DirectConnection);
-		connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::QueuedConnection);
+		connect(&ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), this, SLOT(decodeMsgs(QVariantList)), Qt::DirectConnection);
 		connect(mon->getSIGNALObj().get(), SIGNAL(toLogList(QVariantList)), &ITCObject::Instance(), SIGNAL(logsFromMonitor(QVariantList)), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needTimeMark()), this, SLOT(getTimeMark()), Qt::DirectConnection);
 		connect(&LOGSMODEL::Instance(), SIGNAL(needMonitorExec(QString, QVariantList, bool)), this, SLOT(exec(QString, QVariantList, bool)), Qt::DirectConnection);
@@ -350,6 +350,10 @@ void MsgCatcher::log_timer_timeout()
 		log_mutex.unlock();
 		static const QRegExp rx("(\\d\\d)\\:(\\d\\d)\\:(\\d\\d)\\.(\\d{3,3})\\.(\\d{3,3})");
 		bool need_str_show = true;
+		if (list.isEmpty())
+			return;
+		
+		SRPCSignalClass::Instance().toLog(QString("decoding mko messages buffer size %1").arg(list.count()));
 		for(QVariantList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
 		{
 			if(stop_flag)
