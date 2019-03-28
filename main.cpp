@@ -324,63 +324,61 @@ int main(int argc, char **argv)
 	//	}
 		
 		//if(!vm.count("noremote") || vm.count("run"))
-		if (!parser.isSet(noremote_Option) || parser.isSet(run_Option))
-		{
-			QMap<ServerController::Servers, int> srv_op_ip_map;
-			srv_op_ip_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_IP);
+		QMap<ServerController::Servers, int> srv_op_ip_map;
+		srv_op_ip_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_IP);
 			srv_op_ip_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_IP);
 
-			QMap<ServerController::Servers, int> srv_op_slot_map;
-			srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SLOT_PORT);
-			srv_op_slot_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SLOT_PORT);
+		QMap<ServerController::Servers, int> srv_op_slot_map;
+		srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SLOT_PORT);
+		srv_op_slot_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_SLOT_PORT);
 
-			QMap<ServerController::Servers, int> srv_op_signal_map;
-			srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SIGNAL_PORT);
-			srv_op_signal_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SIGNAL_PORT);
+		QMap<ServerController::Servers, int> srv_op_signal_map;
+		srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV2, ClientOptions::SECOND_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV3, ClientOptions::FRAME_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV5, ClientOptions::KPA_MCH2_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV6, ClientOptions::MBK04_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV7, ClientOptions::BKOI1_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV8, ClientOptions::BKOI2_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_SIGNAL_PORT);
+		srv_op_signal_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_SIGNAL_PORT);
 
-
-			for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)
-			{
-				ITCObject::Instance().writeServerConnectAddr(options.get(itr.value()).toString(), itr.key());
-				ITCObject::Instance().writeServerConnectSlotPort(options.get(srv_op_slot_map[itr.key()]).toInt(), itr.key());
-				ITCObject::Instance().writeServerConnectSignalPort(options.get(srv_op_signal_map[itr.key()]).toInt(), itr.key());
-			}
-
-			ITCObject::Instance().writeMonitorConnectAddr(options.get(ClientOptions::MONITOR_IP).toString());
-			ITCObject::Instance().writeMonitorConnectSlotPort(options.get(ClientOptions::MONITOR_SLOT_PORT).toInt());
-			ITCObject::Instance().writeMonitorConnectSignalPort(options.get(ClientOptions::MONITOR_SIGNAL_PORT).toInt());
+		for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)
+		{
 			
+			ITCObject::Instance().writeServerConnectAddr((!parser.isSet(noremote_Option)) ? options.get(itr.value()).toString() : "127.0.0.1", itr.key());
+			ITCObject::Instance().writeServerConnectSlotPort(options.get(srv_op_slot_map[itr.key()]).toInt(), itr.key());
+			ITCObject::Instance().writeServerConnectSignalPort(options.get(srv_op_signal_map[itr.key()]).toInt(), itr.key());
 		}
+
+		ITCObject::Instance().writeMonitorConnectAddr((!parser.isSet(noremote_Option)) ? options.get(ClientOptions::MONITOR_IP).toString() : "127.0.0.1");
+		ITCObject::Instance().writeMonitorConnectSlotPort(options.get(ClientOptions::MONITOR_SLOT_PORT).toInt());
+		ITCObject::Instance().writeMonitorConnectSignalPort(options.get(ClientOptions::MONITOR_SIGNAL_PORT).toInt());
+			
+
 		//if(vm.count("run"))
 		if (parser.isSet(run_Option))
 			return -1;
