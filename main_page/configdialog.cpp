@@ -274,3 +274,17 @@ void ConfigDialog::blockPages(bool blocked)
 	ui.blockPageExe<EditorPage>(confdlg_ui::EDITOR_PAGE, block_flags[0]);
 }
 
+
+void ConfigDialog::emergency_btn_dbl_clicked()
+{
+
+	MyAskDialog* tmp_dialog = new MyAskDialog;
+
+	if (tmp_dialog->exec() == QDialog::Accepted)
+	{
+		QString tmp_command = tmp_dialog->command_edit->text();
+		if (tmp_command != "")
+			ITCObject::Instance().urgentEval(tmp_command);
+	}
+
+}

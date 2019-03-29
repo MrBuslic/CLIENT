@@ -152,6 +152,9 @@ public slots:
 	 *	\param previous - предыдущая страница режима
 	 */
 	void changePage(QListWidgetItem *current, QListWidgetItem *previous);
+
+
+	void emergency_btn_dbl_clicked();
 };
 
 

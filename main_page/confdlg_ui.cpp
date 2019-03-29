@@ -131,7 +131,7 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
     font3.setBold(true);
     font3.setWeight(75);
 
-	emergency_btn = new QPushButton(QIcon(":/images/emergency_pop.png"),"");
+	emergency_btn = new MyEmergencyButton(QIcon(":/images/emergency_pop.png"),"");
 	emergency_btn->setIconSize(QSize(100,100));
 	emergency_btn->setShortcut(QKeySequence("Ctrl+Shift+Del"));
 	emergency_btn->setToolTip("Аварийный останов(Ctrl+Shift+Del)");
@@ -155,7 +155,8 @@ void confdlg_ui::setUpDialog(ClientOptions* options)
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(tmChanged(QVariantList)),								s_gr,		 SLOT(updateTM(QVariantList)));
 	QObject::connect(&ITCObject::Instance(), SIGNAL(resistMeasureErr()), 
 						s_gr, SLOT(showMeasureResistErr()));
-	QObject::connect(emergency_btn,				SIGNAL(pressed()),												host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(emergency_btn,				SIGNAL(leftClicked()),												host_widget, SLOT(emergency_btn_pressed()));
+	QObject::connect(emergency_btn, SIGNAL(rightClicked()), host_widget, SLOT(emergency_btn_dbl_clicked()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(emergencyStop()),										host_widget, SLOT(emergency_btn_pressed()));
 	QObject::connect(&ITCObject::Instance(),	SIGNAL(updateBVandUTC(int, QDateTime)),							bv_panel,	 SLOT(updateTime(int, QDateTime)));
 	
@@ -295,4 +296,44 @@ QWidget* confdlg_ui::getPageWidget(pages page_ind)
 {
 	//Trace T(QString("confdlg_ui::getPageWidget page_ind %1").arg(page_ind).toStdString());
 	return pagesWidget->widget(getPageIndex(page_ind));
+}
+
+
+
+
+MyEmergencyButton::MyEmergencyButton(QWidget* parent) : QPushButton(parent) {  }
+
+MyEmergencyButton::MyEmergencyButton(const QIcon& icon, const QString& text, QWidget *parent) : QPushButton(icon, text, parent) {}
+
+void MyEmergencyButton::mousePressEvent(QMouseEvent* ev)
+{
+	if (ev->button() == Qt::LeftButton)
+		emit leftClicked();
+
+	if (ev->button() == Qt::RightButton)
+		emit rightClicked();
+
+}
+
+MyAskDialog::MyAskDialog(QWidget* parent) : QDialog(parent)
+{
+	QVBoxLayout* main_lay = new QVBoxLayout(this);
+	this->setWindowTitle("Экстренная команда");
+	command_edit = new QLineEdit;
+	this->setFixedWidth(350);
+	this->setFixedHeight(100);
+
+	QHBoxLayout* btn_lay = new QHBoxLayout();
+
+	accept_btn = new QPushButton("Выполнить");
+
+	reject_btn = new QPushButton("Отмена");
+	btn_lay->addWidget(accept_btn);
+	btn_lay->addWidget(reject_btn);
+
+	main_lay->addWidget(command_edit);
+	main_lay->addLayout(btn_lay);
+
+	connect(accept_btn, &QPushButton::clicked, this, &QDialog::accept);
+	connect(reject_btn, &QPushButton::clicked, this, &QDialog::reject);
 }

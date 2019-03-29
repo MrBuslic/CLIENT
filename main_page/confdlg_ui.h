@@ -1,9 +1,35 @@
 #pragma once
 #include <QtWidgets>
 #include <QDialog>
+#include <QPushButton>
 #include "../common_widgets/status_group.h"
 #include "../common_functions/instruments.h"
 #include "../client_options.h"
+
+
+class MyEmergencyButton : public QPushButton
+{
+	Q_OBJECT
+public:
+	MyEmergencyButton(QWidget* parent = 0);
+	MyEmergencyButton(const QIcon & icon, const QString & text, QWidget * parent = 0);
+protected:
+	void mousePressEvent(QMouseEvent* ev);
+signals:
+	void rightClicked();
+	void leftClicked();
+};
+
+class MyAskDialog : public QDialog
+{
+public:
+	MyAskDialog(QWidget* parent = 0);
+	QLineEdit* command_edit;
+private:
+
+	QPushButton* accept_btn;
+	QPushButton* reject_btn;
+};
 
 /**
  *!\class MyListWidget
@@ -164,7 +190,7 @@ private:
 	///Настройки программы
 	ClientOptions* op;
 	///Кнопа аварийной остановки
-	QPushButton* emergency_btn;
+	MyEmergencyButton* emergency_btn;
 	///Указатель на главное окно приложения
 	QWidget* host_widget;
 	///Список режимов
