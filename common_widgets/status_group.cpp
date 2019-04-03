@@ -272,37 +272,37 @@ void Status_Group::connect_BAO(QString name, int com_code)
 	QString td_1 = "<tr><td width='85%'>", td_2 = "<td width='15%' align='right'>";
 	if (name == "SZK")
 	{
-		str_BAO = QString("%1 Открытий/закрытий СЗК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Открытий/закрытий СЗК %2 циклов: %3").arg(td_1).arg(td_2).arg(com_code);
 		SZK_label->setText(str_BAO);
 		//SZK_label->setText("Открытий/закрытий СЗК " + QString::number(com_code) + " цикл");
 	}
 	if (name == "turret_SHPK")
 	{
-		str_BAO = QString("%1 Привод турели ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Привод турели ШПК %2 циклов: %3").arg(td_1).arg(td_2).arg(com_code);
 		turret_SHPK_label->setText(str_BAO);
 		//turret_SHPK_label->setText("Привод турели ШПК " + QString::number(com_code) + " цикл");
 	}
 	if (name == "turret_UPK")
 	{
-		str_BAO = QString("%1 Привод турели УПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Привод турели УПК %2 циклов: %3").arg(td_1).arg(td_2).arg(com_code);
 		turret_UPK_label->setText(str_BAO);
 		//turret_UPK_label->setText("Привод турели УПК " + QString::number(com_code) + " цикл");
 	}
 	if (name == "OF_SHPK")
 	{
-		str_BAO = QString("%1 Привод фокусирования ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Привод фокусирования ШПК %2 шагов: %3").arg(td_1).arg(td_2).arg(com_code);
 		OF_SHPK_label->setText(str_BAO);
 		//OF_SHPK_label->setText("Привод фокусирования ШПК " + QString::number(com_code) + " цикл");
 	}
 	if (name == "OF_UPK")
 	{
-		str_BAO = QString("%1 Привод фокусирования УПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Привод фокусирования УПК %2 шагов: %3").arg(td_1).arg(td_2).arg(com_code);
 		OF_UPK_label->setText(str_BAO);
 		//OF_UPK_label->setText("Привод фокусирования УПК " + QString::number(com_code) + " цикл");
 	}
 	if (name == "USD_SHPK")
 	{
-		str_BAO = QString("%1 Привод диафрагм ШПК %2 %3 цикл").arg(td_1).arg(td_2).arg(com_code);
+		str_BAO = QString("%1 Привод диафрагм ШПК %2 циклов: %3").arg(td_1).arg(td_2).arg(com_code);
 		USD_SHPK_label->setText(str_BAO);
 		//USD_SHPK_label->setText("Привод диафрагм ШПК " + QString::number(com_code) + " цикл");
 	}
