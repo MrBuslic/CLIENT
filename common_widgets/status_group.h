@@ -226,7 +226,6 @@ public slots:
 	void changeBAOshow(bool bao_show);
 	void connect_BAO(QString name, int com_code);
 	void sensor_tm(QVariantList sensor_tm_list);
-	void warmdata_tm();
 };
 
 class BVPanel : public QGroupBox
