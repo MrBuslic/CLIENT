@@ -353,11 +353,14 @@ void MsgCatcher::log_timer_timeout()
 		if (list.isEmpty())
 			return;
 		
+		int mko_ms_count = 0;
+		int other_ms_count = 0;
 		SRPCSignalClass::Instance().toLog(QString("decoding mko messages buffer size %1").arg(list.count()));
 		for(QVariantList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
 		{
 			if(stop_flag)
 			{
+				SRPCSignalClass::Instance().toLog("======stop_flag======");
 				disconnect(this, SLOT(decodeMsgs(QVariantList)));
 				return;
 			}
@@ -393,6 +396,7 @@ void MsgCatcher::log_timer_timeout()
 
 						need_str_show = (decode_flags & SHOW_LOGS);
 						decodeMKOMsg(tmp_vals, db_msg_data, ss_stream, fs_stream);
+						mko_ms_count++;
 					}
 					else
 					{
@@ -412,6 +416,7 @@ void MsgCatcher::log_timer_timeout()
 							{
 								fs_stream << val.toString();
 								ss_stream << val.toString();
+								other_ms_count++;
 							}
 							else
 							{
@@ -441,6 +446,9 @@ void MsgCatcher::log_timer_timeout()
 			}
 			LOGSMODEL::Instance().processDecodedMsg(show_str, full_str, db_msg_data, need_str_show);
 		}
+
+		SRPCSignalClass::Instance().toLog(QString("decoded %1 mko messages, %2 other messages").arg(mko_ms_count).arg(other_ms_count));
+
 		if(need_kika)
 			QMetaObject::invokeMethod(&LOGSMODEL::Instance(), "msgToKika", Qt::QueuedConnection, Q_ARG(QVariantList, kika_list));
 	}
