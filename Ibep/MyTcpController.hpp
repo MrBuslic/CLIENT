@@ -166,19 +166,25 @@ public:
 
 		QByteArray tmp;
 		int pos = 0;
+		int empty_tries = 0;
 		while(time.elapsed() < wait_time && (ba.count() < need_bytes))
 		{
-				if(!socket->waitForReadyRead(5000))
+			if(!socket->waitForReadyRead(500) && !socket->bytesAvailable())
+			{
+				empty_tries++;
+				if (empty_tries>6)
 				{
 					emit toJournal("Отладочная информация(чтение данных): " + socket->errorString());
 					return false;
 				}
-				tmp += socket->readAll();
-				int tmp_pos = 0;
-				if((tmp_pos = tmp.indexOf(search_header, pos)) != -1)
-						ba = tmp.mid(tmp_pos, need_bytes);
+			}
+			empty_tries = 0;
+			tmp += socket->readAll();
+			int tmp_pos = 0;
+			if((tmp_pos = tmp.indexOf(search_header, pos)) != -1)
+					ba = tmp.mid(tmp_pos, need_bytes);
 
-				pos = tmp.count() - need_bytes;
+			pos = tmp.count() - need_bytes;
 		}
 		//logger.addStr("tmp_" + baToStr(tmp));
 		logger.addStr("<-" + baToStr(ba));
