@@ -17,11 +17,11 @@ ClientKika::ClientKika(QObject *parent): QObject(parent), mko_lines()
 	QString ip_str = sett.value("client_kika_ip", "").toString();
 	int slot_port = sett.value("client_kika_slot_port", 20030).toInt();
 	int signal_port = sett.value("client_kika_signal_port", 20031).toInt();
-	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
+	client_kika_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new client_kika_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	client_kika_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new client_kika_Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
