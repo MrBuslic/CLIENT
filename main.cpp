@@ -128,6 +128,8 @@ int main(int argc, char **argv)
 
 		////////////////////////////////////////////////////////////
 		QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+		qRegisterMetaType<QStringList>("QStringList&");
+
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
 

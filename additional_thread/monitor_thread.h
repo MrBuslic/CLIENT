@@ -77,7 +77,7 @@ public slots:
 	{
 		stop_flag = true;
 	}
-	void getPanelNames(QStringList* panel_list);
+	void getPanelNames(QStringList& panel_list);
 	void updateLogOptions(quint16 flags);
 	void decodeMsgs(const QVariantList& list);
 	void exec(QString exec_str, QVariantList params = QVariantList(), bool is_property = true);

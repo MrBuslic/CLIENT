@@ -254,7 +254,7 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			case SRV2:
 			{
 				connect(signal_obj, SIGNAL(resistChanged(double, double, double, double)), &ITCObject::Instance(), SLOT(updateResist(double, double, double, double)));
-				connect(signal_obj, SIGNAL(u_utechki_current(double)), &ITCObject::Instance(), SIGNAL(updateU(double)));
+				connect(signal_obj, SIGNAL(u_utechki_current(double, double)), &ITCObject::Instance(), SIGNAL(updateU(double, double)));
 				connect(signal_obj, SIGNAL(resistMeasureErr()), &ITCObject::Instance(), SIGNAL(resistMeasureErr()));
 				connect(signal_obj, SIGNAL(kp100_u(double)), &ITCObject::Instance(), SIGNAL(changeKP100(double)));
 				if (srv_data_map.contains(SRV5))

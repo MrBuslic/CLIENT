@@ -159,7 +159,7 @@ public:
 	void expandAll();
 private:
 	int measure_err_count;
-	ErrMsg resist_err_dial, measure_err_dial;
+	ErrMsg resist_err_dial, measure_err_dial, u_err_dial;
 	const int min_h;
 	const int max_h;
 	QRegExp rx;
@@ -217,7 +217,7 @@ public slots:
 	void updateTreeColumnSize();
 	void updateIbepState(QString state_str);
 	void updateResist(QString str);
-	void updateUUtechki(double u);
+	void updateUUtechki(double u, double u_et);
 	void updateKP100State(double u);
 	void errorRp(double Rp, double et);
 	void errorRm(double Rm, double et);

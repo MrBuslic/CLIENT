@@ -169,7 +169,7 @@ min_h(400), max_h(650), measure_err_count(0)
 	test_btn->setToolTip("Запуск диалогового окна реконфигурации устройств МКПА.");
     verticalLayout->addWidget(reconfig_btn);
 	 
-	tm_panel_list = ITCObject::Instance().getPanelNames();
+	tm_panel_list = ITCObject::Instance().getPanelNamesFunc();
 
 
 	setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
@@ -336,15 +336,22 @@ void Status_Group::updateTreeColumnSize()
 	CATCH_EXCEPTION("Status_Group::updateTreeColumnSize()");
 }
 
-void Status_Group::updateUUtechki(double u)
+void Status_Group::updateUUtechki(double u, double u_et)
 {
 	try
 	{
 		QString u_state = "";
 
-		u_state += QString("Несимметричность бортового питания:%1 %2В</font>").arg((fabs(u) <= 8) ? normal_color : err_color).arg(u, 0, 'g', 3);
+		u_state += QString("Несимметричность бортового питания:%1 %2В</font>").arg((fabs(u) <= u_et) ? normal_color : err_color).arg(u, 0, 'E', 3);
 
 		//Trace T("Status_Group::updateKP100State ibep_state");
+		if (fabs(u) > u_et)
+			if (!u_err_dial.getCheckState() && !u_err_dial.isVisible())
+			{
+				u_err_dial.setText(QString("Несимметричность бортового питания : %1В").arg(u));
+				u_err_dial.show();
+			}
+
 		u_utechki_label->setText(u_state);
 		u_utechki_label->adjustSize();
 	}

@@ -678,10 +678,10 @@ public slots:
 		}
 		CATCH_EXCEPTION("slotQueryOption()");
 	}
-	QStringList getPanelNames()
+	QStringList getPanelNamesFunc()
 	{
 		QStringList ret_list;
-		emit getPanelNames(&ret_list);
+		emit getPanelNames(ret_list);
 		return ret_list;
 	}
 	/**
@@ -697,7 +697,7 @@ public slots:
 	void hasnewtdata(QVariantList data);
 signals:
 	void write_ibep_info_db(std::vector<MsgFromMCADB>& msgs);
-	void updateU(double u);
+	void updateU(double u, double u_et);
 	void resistMeasureErr();
 	void updateDialogCommands();
 	void updateDefaultFramePath(QString path);
@@ -786,7 +786,7 @@ signals:
 	void AbImitatorsListUpdate(QVariantList ab_list);
     void changeResistMeasureFlag(bool flag);
     void tmChanged(QVariantList tm_list);
-    void getPanelNames(QStringList* panel_list);
+    void getPanelNames(QStringList& panel_list);
 	void setBAOFlagsSignal(bool flag, bool warm);
 	void hasnewtdata_signal(QVariantList data);
 	void type_BAO_signal(bool bao_type);
