@@ -1,22 +1,23 @@
 	#include "client_kika_socket_rpc.h"
 
-int Socket_RPC_SLOT_Object::obj_num = 0;
-int Socket_RPC_SIGNAL_Object::obj_num = 0;
+int client_kika_Socket_RPC_SLOT_Object::obj_num = 0;
+int client_kika_Socket_RPC_SIGNAL_Object::obj_num = 0;
+int client_kika_Socket_RPC_SIGNAL_Object::call_number = 0;
 
-	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()
+	client_kika_Socket_RPC_SIGNAL_Thread::client_kika_Socket_RPC_SIGNAL_Thread() : QThread()
 	{
-		setObjectName("Socket_RPC_SIGNAL_Thread");
+		setObjectName("client_kika_Socket_RPC_SIGNAL_Thread");
 	}
 
-	void Socket_RPC_SIGNAL_Thread::run()
+	void client_kika_Socket_RPC_SIGNAL_Thread::run()
 	{
-		rpc_srv = new Socket_RPC_SIGNAL_Server(conn_ip, conn_port);
+		rpc_srv = new client_kika_Socket_RPC_SIGNAL_Server(conn_ip, conn_port);
 		rpc_srv->set_app(app);
 		SRPCSignalClass::Instance().toLog("client_kika signal thread started");
 		exec();
 	}
 
-	Socket_RPC_SIGNAL_Server::Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)
+	client_kika_Socket_RPC_SIGNAL_Server::client_kika_Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)
 	{
 		rpc_server = new QTcpServer;
 		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));
@@ -25,87 +26,87 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 
 	}
 
-	void Socket_RPC_SIGNAL_Server::tcp_slot()
+	void client_kika_Socket_RPC_SIGNAL_Server::tcp_slot()
 	{
 		SRPCSignalClass::Instance().toLog("client_kika signal client connected");
-		std::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);
+		std::shared_ptr<client_kika_Socket_RPC_SIGNAL_Object> tmp_obj(new client_kika_Socket_RPC_SIGNAL_Object);
 		tmp_obj->set_app(app);
 		tmp_obj->set_socket(rpc_server->nextPendingConnection());
 		rpc_objects << tmp_obj;
 	}
 
-	Socket_RPC_SLOT_Server_Thread::Socket_RPC_SLOT_Server_Thread() : QThread()
+	client_kika_Socket_RPC_SLOT_Server_Thread::client_kika_Socket_RPC_SLOT_Server_Thread() : QThread()
 	{
 		setObjectName("Socket_RPC_SLOT_Server_Thread");
 	}
 
-	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, ClientKika* _app) : QTcpServer(), app(_app)
+	client_kika_Socket_RPC_SLOT_Server::client_kika_Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, ClientKika* _app) : QTcpServer(), app(_app)
 	{
 		listen(((_conn_ip == "") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);
 		SRPCSignalClass::Instance().toLog(QString("slot server started listen ip %1 port %2").arg(_conn_ip).arg(_conn_port));
 	}
 
 
-	void Socket_RPC_SLOT_Server_Thread::run()
+	void client_kika_Socket_RPC_SLOT_Server_Thread::run()
 	{
-		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port, app);
+		rpc_srv = new client_kika_Socket_RPC_SLOT_Server(conn_ip, conn_port, app);
 		SRPCSignalClass::Instance().toLog("client_kika slot thread started");
 		exec();
 	}
 
-	void Socket_RPC_SLOT_Thread::run()
+	void client_kika_Socket_RPC_SLOT_Thread::run()
 	{
-		rpc_obj = std::shared_ptr<Socket_RPC_SLOT_Object>(new Socket_RPC_SLOT_Object(app, socketDescriptor));
+		rpc_obj = std::shared_ptr<client_kika_Socket_RPC_SLOT_Object>(new client_kika_Socket_RPC_SLOT_Object(app, socketDescriptor));
 		exec();
 	}
 
-	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread(ClientKika* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)
+	client_kika_Socket_RPC_SLOT_Thread::client_kika_Socket_RPC_SLOT_Thread(ClientKika* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)
 	{}
 
-	void Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)
+	void client_kika_Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)
 	{
 		SRPCSignalClass::Instance().toLog("client_kika slot client connected");
-		std::shared_ptr<Socket_RPC_SLOT_Thread> tmp_obj(new Socket_RPC_SLOT_Thread(app, socketDescriptor));
+		std::shared_ptr<client_kika_Socket_RPC_SLOT_Thread> tmp_obj(new client_kika_Socket_RPC_SLOT_Thread(app, socketDescriptor));
 		tmp_obj->start();
 		rpc_objects << tmp_obj;
 	}
 
-	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object(ClientKika* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)
+	client_kika_Socket_RPC_SLOT_Object::client_kika_Socket_RPC_SLOT_Object(ClientKika* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)
 	{
 	setObjectName(QString("client_kika_SLOT_Object_%1").arg(obj_num++));
-		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
+		operators_map["QuerySlots()"] = &client_kika_Socket_RPC_SLOT_Object::QuerySlots;
 		///////////////////////////////////////////////////////////////////////
-		operators_map["test(int)"] = &Socket_RPC_SLOT_Object::test;
-		operators_map["operabilityTest(int&)"] = &Socket_RPC_SLOT_Object::operabilityTest;
-		operators_map["sendKPI(QVariantList, int)"] = &Socket_RPC_SLOT_Object::sendKPI;
-		operators_map["subscriberCreate(int, int)"] = &Socket_RPC_SLOT_Object::subscriberCreate;
-		operators_map["subscriberDelete(int, int)"] = &Socket_RPC_SLOT_Object::subscriberDelete;
-		operators_map["subscriberExists(int, int)"] = &Socket_RPC_SLOT_Object::subscriberExists;
-		operators_map["simulatedAbonentSetData(int, int, int, int, QVariantList)"] = &Socket_RPC_SLOT_Object::simulatedAbonentSetData;
-		operators_map["turnOnImca()"] = &Socket_RPC_SLOT_Object::turnOnImca;
-		operators_map["turnOffImca()"] = &Socket_RPC_SLOT_Object::turnOffImca;
-		operators_map["currentBoardTime(int&, QDateTime&)"] = &Socket_RPC_SLOT_Object::currentBoardTime;
-		operators_map["boardTimeState()"] = &Socket_RPC_SLOT_Object::boardTimeState;
-		operators_map["readSubscriberData(int, int, int, int, int&, QVariantList&)"] = &Socket_RPC_SLOT_Object::readSubscriberData;
-		operators_map["requestSimulatedSubscribersState(QVariantList&, QVariantList&, QVariantList&)"] = &Socket_RPC_SLOT_Object::requestSimulatedSubscribersState;
-		operators_map["scriptsInfo(QVariantList&, QVariantList&)"] = &Socket_RPC_SLOT_Object::scriptsInfo;
-		operators_map["runScript(QString)"] = &Socket_RPC_SLOT_Object::runScript;
-		operators_map["stopScript()"] = &Socket_RPC_SLOT_Object::stopScript;
-		operators_map["startSimulatedSubscriber(int)"] = &Socket_RPC_SLOT_Object::startSimulatedSubscriber;
-		operators_map["stopSimulatedSubscriber(int)"] = &Socket_RPC_SLOT_Object::stopSimulatedSubscriber;
-		operators_map["copyReport(QString, QDateTime, QDateTime, QVariantList, QVariantList, int)"] = &Socket_RPC_SLOT_Object::copyReport;
-		operators_map["getArray(int, int, int, QVariantList&)"] = &Socket_RPC_SLOT_Object::getArray;
-		operators_map["script_finished()"] = &Socket_RPC_SLOT_Object::script_finished;
-		operators_map["onBoardTimeStep_slot(int, QDateTime)"] = &Socket_RPC_SLOT_Object::onBoardTimeStep_slot;
-		operators_map["onBoardTimeState_slot(int)"] = &Socket_RPC_SLOT_Object::onBoardTimeState_slot;
-		operators_map["AbImitatorsListUpdate(QVariantList)"] = &Socket_RPC_SLOT_Object::AbImitatorsListUpdate;
-		operators_map["mkoExchange_slot(QVariantList)"] = &Socket_RPC_SLOT_Object::mkoExchange_slot;
-		operators_map["setAttenuationLimit(int, double, double)"] = &Socket_RPC_SLOT_Object::setAttenuationLimit;
-		operators_map["setAttenuationSuppression(int, int)"] = &Socket_RPC_SLOT_Object::setAttenuationSuppression;
-		operators_map["switchAntenna(int, QString)"] = &Socket_RPC_SLOT_Object::switchAntenna;
-		operators_map["requestAttenuationPower(double&, double&)"] = &Socket_RPC_SLOT_Object::requestAttenuationPower;
-		operators_map["getScript(QString)"] = &Socket_RPC_SLOT_Object::getScript;
-		operators_map["rcvMsg(int)"] = &Socket_RPC_SLOT_Object::rcvMsg;
+		operators_map["test(int)"] = &client_kika_Socket_RPC_SLOT_Object::test;
+		operators_map["operabilityTest(int&)"] = &client_kika_Socket_RPC_SLOT_Object::operabilityTest;
+		operators_map["sendKPI(QVariantList, int)"] = &client_kika_Socket_RPC_SLOT_Object::sendKPI;
+		operators_map["subscriberCreate(int, int)"] = &client_kika_Socket_RPC_SLOT_Object::subscriberCreate;
+		operators_map["subscriberDelete(int, int)"] = &client_kika_Socket_RPC_SLOT_Object::subscriberDelete;
+		operators_map["subscriberExists(int, int)"] = &client_kika_Socket_RPC_SLOT_Object::subscriberExists;
+		operators_map["simulatedAbonentSetData(int, int, int, int, QVariantList)"] = &client_kika_Socket_RPC_SLOT_Object::simulatedAbonentSetData;
+		operators_map["turnOnImca()"] = &client_kika_Socket_RPC_SLOT_Object::turnOnImca;
+		operators_map["turnOffImca()"] = &client_kika_Socket_RPC_SLOT_Object::turnOffImca;
+		operators_map["currentBoardTime(int&, QDateTime&)"] = &client_kika_Socket_RPC_SLOT_Object::currentBoardTime;
+		operators_map["boardTimeState()"] = &client_kika_Socket_RPC_SLOT_Object::boardTimeState;
+		operators_map["readSubscriberData(int, int, int, int, int&, QVariantList&)"] = &client_kika_Socket_RPC_SLOT_Object::readSubscriberData;
+		operators_map["requestSimulatedSubscribersState(QVariantList&, QVariantList&, QVariantList&)"] = &client_kika_Socket_RPC_SLOT_Object::requestSimulatedSubscribersState;
+		operators_map["scriptsInfo(QVariantList&, QVariantList&)"] = &client_kika_Socket_RPC_SLOT_Object::scriptsInfo;
+		operators_map["runScript(QString)"] = &client_kika_Socket_RPC_SLOT_Object::runScript;
+		operators_map["stopScript()"] = &client_kika_Socket_RPC_SLOT_Object::stopScript;
+		operators_map["startSimulatedSubscriber(int)"] = &client_kika_Socket_RPC_SLOT_Object::startSimulatedSubscriber;
+		operators_map["stopSimulatedSubscriber(int)"] = &client_kika_Socket_RPC_SLOT_Object::stopSimulatedSubscriber;
+		operators_map["copyReport(QString, QDateTime, QDateTime, QVariantList, QVariantList, int)"] = &client_kika_Socket_RPC_SLOT_Object::copyReport;
+		operators_map["getArray(int, int, int, QVariantList&)"] = &client_kika_Socket_RPC_SLOT_Object::getArray;
+		operators_map["script_finished()"] = &client_kika_Socket_RPC_SLOT_Object::script_finished;
+		operators_map["onBoardTimeStep_slot(int, QDateTime)"] = &client_kika_Socket_RPC_SLOT_Object::onBoardTimeStep_slot;
+		operators_map["onBoardTimeState_slot(int)"] = &client_kika_Socket_RPC_SLOT_Object::onBoardTimeState_slot;
+		operators_map["AbImitatorsListUpdate(QVariantList)"] = &client_kika_Socket_RPC_SLOT_Object::AbImitatorsListUpdate;
+		operators_map["mkoExchange_slot(QVariantList)"] = &client_kika_Socket_RPC_SLOT_Object::mkoExchange_slot;
+		operators_map["setAttenuationLimit(int, double, double)"] = &client_kika_Socket_RPC_SLOT_Object::setAttenuationLimit;
+		operators_map["setAttenuationSuppression(int, int)"] = &client_kika_Socket_RPC_SLOT_Object::setAttenuationSuppression;
+		operators_map["switchAntenna(int, QString)"] = &client_kika_Socket_RPC_SLOT_Object::switchAntenna;
+		operators_map["requestAttenuationPower(double&, double&)"] = &client_kika_Socket_RPC_SLOT_Object::requestAttenuationPower;
+		operators_map["getScript(QString)"] = &client_kika_Socket_RPC_SLOT_Object::getScript;
+		operators_map["rcvMsg(int)"] = &client_kika_Socket_RPC_SLOT_Object::rcvMsg;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		rpc_socket = new QTcpSocket();
@@ -114,31 +115,31 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 	}
 
-	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
+	client_kika_Socket_RPC_SIGNAL_Object::client_kika_Socket_RPC_SIGNAL_Object() : QObject()
 	{
 		setObjectName(QString("client_kika_SIGNAL_Object_%1").arg(obj_num++));
 		connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);
 	}
 
-	void Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)
+	void client_kika_Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)
 	{
 		QMutexLocker locker(&signal_mutex);
 		emit send_signal(_arr);
 	}
 
-	void Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
+	void client_kika_Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 	}
 
-	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)
+	void client_kika_Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)
 	{
 		rpc_socket = _rpc_socket;
 		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 	}
 
-	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
+	void client_kika_Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
@@ -154,7 +155,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(scripts(QVariantList, QVariantList)), this, SLOT(scripts(QVariantList, QVariantList)));
 		disconnect(app, SIGNAL(sendCtrl(QString, int, int, int)), this, SLOT(sendCtrl(QString, int, int, int)));
 	}
-	void Socket_RPC_SIGNAL_Object::set_app(ClientKika* _app)
+	void client_kika_Socket_RPC_SIGNAL_Object::set_app(ClientKika* _app)
 	{
 		app = _app;
 		connect(app, SIGNAL(onBoardTimeStep(int, QDateTime)), this, SLOT(onBoardTimeStep(int, QDateTime)), Qt::DirectConnection);
@@ -180,7 +181,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 
 	}
 
-	void Socket_RPC_SLOT_Object::read_data()
+	void client_kika_Socket_RPC_SLOT_Object::read_data()
 	{
 		//LARGE_INTEGER _freq;
 		//LARGE_INTEGER tmp1;
@@ -244,13 +245,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		SRPCSignalClass::Instance().toLog(QString(" %1 %2 call_n %3 response sent %4 %5 %6").arg(objectName()).arg(op_name).arg(call_n).arg(tmp_arr2.size()).arg(tmp_arr3.size()).arg(tmp_arr3.data())); 
 	}
 
-	void Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)
+	void client_kika_Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)
 	{
 		rpc_socket->write(*_arr);
 		rpc_socket->waitForBytesWritten(3000);
 	}
 
-	void Socket_RPC_SIGNAL_Object::read_data()
+	void client_kika_Socket_RPC_SIGNAL_Object::read_data()
 	{
 		int tmp_size;
 		while (rpc_socket->bytesAvailable())
@@ -306,7 +307,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void Socket_RPC_SIGNAL_Object::onBoardTimeStep(int stepId, QDateTime time)
+	void client_kika_Socket_RPC_SIGNAL_Object::onBoardTimeStep(int stepId, QDateTime time)
 	{
 		auto& descriptor = *data_map["onBoardTimeStep(int, QDateTime)"].get();
 		if (!descriptor.signal_needed)
@@ -314,9 +315,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("onBoardTimeStep(int, QDateTime)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeStep  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << stepId;
+		SRPCSignalClass::Instance().toLog(QString("onBoardTimeStep  call_number %2 stepId =  %1").arg(RPCSignalClass::QVariantToString(stepId)).arg(call_number));
 		tmp_stream << time;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeStep").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("onBoardTimeStep  call_number %2 time =  %1").arg(RPCSignalClass::QVariantToString(time)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -328,7 +332,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeStep finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::onBoardTimeState(bool state)
+	void client_kika_Socket_RPC_SIGNAL_Object::onBoardTimeState(bool state)
 	{
 		auto& descriptor = *data_map["onBoardTimeState(bool)"].get();
 		if (!descriptor.signal_needed)
@@ -336,8 +340,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("onBoardTimeState(bool)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeState  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << state;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal onBoardTimeState").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("onBoardTimeState  call_number %2 state =  %1").arg(RPCSignalClass::QVariantToString(state)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -349,7 +355,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal onBoardTimeState finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::mkoExchange(QVariantList data)
+	void client_kika_Socket_RPC_SIGNAL_Object::mkoExchange(QVariantList data)
 	{
 		auto& descriptor = *data_map["mkoExchange(QVariantList)"].get();
 		if (!descriptor.signal_needed)
@@ -357,8 +363,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("mkoExchange(QVariantList)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal mkoExchange  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << data;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal mkoExchange").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("mkoExchange  call_number %2 data =  %1").arg(RPCSignalClass::QVariantToString(data)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -370,7 +378,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal mkoExchange finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::simulatedSubscribersState(QVariantList a, QVariantList m, QVariantList s)
+	void client_kika_Socket_RPC_SIGNAL_Object::simulatedSubscribersState(QVariantList a, QVariantList m, QVariantList s)
 	{
 		auto& descriptor = *data_map["simulatedSubscribersState(QVariantList, QVariantList, QVariantList)"].get();
 		if (!descriptor.signal_needed)
@@ -378,10 +386,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("simulatedSubscribersState(QVariantList, QVariantList, QVariantList)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal simulatedSubscribersState  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << a;
+		SRPCSignalClass::Instance().toLog(QString("simulatedSubscribersState  call_number %2 a =  %1").arg(RPCSignalClass::QVariantToString(a)).arg(call_number));
 		tmp_stream << m;
+		SRPCSignalClass::Instance().toLog(QString("simulatedSubscribersState  call_number %2 m =  %1").arg(RPCSignalClass::QVariantToString(m)).arg(call_number));
 		tmp_stream << s;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal simulatedSubscribersState").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("simulatedSubscribersState  call_number %2 s =  %1").arg(RPCSignalClass::QVariantToString(s)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -393,7 +405,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal simulatedSubscribersState finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::currentScript(QString name)
+	void client_kika_Socket_RPC_SIGNAL_Object::currentScript(QString name)
 	{
 		auto& descriptor = *data_map["currentScript(QString)"].get();
 		if (!descriptor.signal_needed)
@@ -401,8 +413,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("currentScript(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal currentScript  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << name;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal currentScript").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("currentScript  call_number %2 name =  %1").arg(RPCSignalClass::QVariantToString(name)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -414,7 +428,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal currentScript finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::showInputDialog(QString context, QString& res)
+	void client_kika_Socket_RPC_SIGNAL_Object::showInputDialog(QString context, QString& res)
 	{
 		auto& descriptor = *data_map["showInputDialog(QString, QString&)"].get();
 		if (!descriptor.signal_needed)
@@ -422,9 +436,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("showInputDialog(QString, QString&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showInputDialog  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << context;
+		SRPCSignalClass::Instance().toLog(QString("showInputDialog  call_number %2 context =  %1").arg(RPCSignalClass::QVariantToString(context)).arg(call_number));
 		tmp_stream << res;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showInputDialog").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("showInputDialog  call_number %2 res =  %1").arg(RPCSignalClass::QVariantToString(res)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -437,7 +454,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		res = data_map["showInputDialog(QString, QString&)"]->signal_data.at(1).toString();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showInputDialog finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res)
+	void client_kika_Socket_RPC_SIGNAL_Object::showDialog(QString context, QVariantList buttonList, int defaultValue, int timeout, int& res)
 	{
 		auto& descriptor = *data_map["showDialog(QString, QVariantList, int, int, int&)"].get();
 		if (!descriptor.signal_needed)
@@ -445,12 +462,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("showDialog(QString, QVariantList, int, int, int&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showDialog  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << context;
+		SRPCSignalClass::Instance().toLog(QString("showDialog  call_number %2 context =  %1").arg(RPCSignalClass::QVariantToString(context)).arg(call_number));
 		tmp_stream << buttonList;
+		SRPCSignalClass::Instance().toLog(QString("showDialog  call_number %2 buttonList =  %1").arg(RPCSignalClass::QVariantToString(buttonList)).arg(call_number));
 		tmp_stream << defaultValue;
+		SRPCSignalClass::Instance().toLog(QString("showDialog  call_number %2 defaultValue =  %1").arg(RPCSignalClass::QVariantToString(defaultValue)).arg(call_number));
 		tmp_stream << timeout;
+		SRPCSignalClass::Instance().toLog(QString("showDialog  call_number %2 timeout =  %1").arg(RPCSignalClass::QVariantToString(timeout)).arg(call_number));
 		tmp_stream << res;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal showDialog").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("showDialog  call_number %2 res =  %1").arg(RPCSignalClass::QVariantToString(res)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -463,7 +486,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		res = data_map["showDialog(QString, QVariantList, int, int, int&)"]->signal_data.at(4).toInt();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal showDialog finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::code732(int code)
+	void client_kika_Socket_RPC_SIGNAL_Object::code732(int code)
 	{
 		auto& descriptor = *data_map["code732(int)"].get();
 		if (!descriptor.signal_needed)
@@ -471,8 +494,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("code732(int)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal code732  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << code;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal code732").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("code732  call_number %2 code =  %1").arg(RPCSignalClass::QVariantToString(code)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -484,7 +509,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal code732 finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::scripts(QVariantList names, QVariantList states)
+	void client_kika_Socket_RPC_SIGNAL_Object::scripts(QVariantList names, QVariantList states)
 	{
 		auto& descriptor = *data_map["scripts(QVariantList, QVariantList)"].get();
 		if (!descriptor.signal_needed)
@@ -492,9 +517,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("scripts(QVariantList, QVariantList)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal scripts  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << names;
+		SRPCSignalClass::Instance().toLog(QString("scripts  call_number %2 names =  %1").arg(RPCSignalClass::QVariantToString(names)).arg(call_number));
 		tmp_stream << states;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal scripts").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("scripts  call_number %2 states =  %1").arg(RPCSignalClass::QVariantToString(states)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -506,7 +534,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal scripts finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::sendCtrl(QString ctrl, int msgID, int bvsMode, int uvParam)
+	void client_kika_Socket_RPC_SIGNAL_Object::sendCtrl(QString ctrl, int msgID, int bvsMode, int uvParam)
 	{
 		auto& descriptor = *data_map["sendCtrl(QString, int, int, int)"].get();
 		if (!descriptor.signal_needed)
@@ -514,11 +542,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("sendCtrl(QString, int, int, int)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal sendCtrl  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << ctrl;
+		SRPCSignalClass::Instance().toLog(QString("sendCtrl  call_number %2 ctrl =  %1").arg(RPCSignalClass::QVariantToString(ctrl)).arg(call_number));
 		tmp_stream << msgID;
+		SRPCSignalClass::Instance().toLog(QString("sendCtrl  call_number %2 msgID =  %1").arg(RPCSignalClass::QVariantToString(msgID)).arg(call_number));
 		tmp_stream << bvsMode;
+		SRPCSignalClass::Instance().toLog(QString("sendCtrl  call_number %2 bvsMode =  %1").arg(RPCSignalClass::QVariantToString(bvsMode)).arg(call_number));
 		tmp_stream << uvParam;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal sendCtrl").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("sendCtrl  call_number %2 uvParam =  %1").arg(RPCSignalClass::QVariantToString(uvParam)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -532,7 +565,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
-	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
 	{
 		QString tmp_string;
 		int _count = operators_map.keys().count();
@@ -542,15 +575,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	QVariant Socket_RPC_SLOT_Object::test(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::test(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int a = _values.at(0).value<int>();
 			int res = app->test(a);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -559,17 +594,20 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::operabilityTest(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::operabilityTest(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int state = _values.at(0).value<int>();
 			int res = app->operabilityTest(state);
 			_values[0] = state;
+			SRPCSignalClass::Instance().toLog(QString("%1 state = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -578,16 +616,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::sendKPI(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::sendKPI(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList data = _values.at(0).value<QVariantList>();
 			int way = _values.at(1).value<int>();
 			int res = app->sendKPI(data, way);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -596,16 +636,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::subscriberCreate(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::subscriberCreate(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int addr = _values.at(0).value<int>();
 			int mko = _values.at(1).value<int>();
 			int res = app->subscriberCreate(addr, mko);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -614,16 +656,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::subscriberDelete(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::subscriberDelete(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int addr = _values.at(0).value<int>();
 			int mko = _values.at(1).value<int>();
 			int res = app->subscriberDelete(addr, mko);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -632,16 +676,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::subscriberExists(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::subscriberExists(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int addr = _values.at(0).value<int>();
 			int mko = _values.at(1).value<int>();
 			int res = app->subscriberExists(addr, mko);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -650,19 +696,21 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::simulatedAbonentSetData(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::simulatedAbonentSetData(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int mko = _values.at(0).value<int>();
 			int addr = _values.at(1).value<int>();
 			int saddr = _values.at(2).value<int>();
 			int time = _values.at(3).value<int>();
 			QVariantList data = _values.at(4).value<QVariantList>();
 			int res = app->simulatedAbonentSetData(mko, addr, saddr, time, data);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -671,14 +719,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::turnOnImca(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::turnOnImca(QVariantList& _values)
 	{
 		try
 		{
 			bool res = app->turnOnImca();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -687,14 +736,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return false;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::turnOffImca(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::turnOffImca(QVariantList& _values)
 	{
 		try
 		{
 			bool res = app->turnOffImca();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -703,19 +753,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return false;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::currentBoardTime(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::currentBoardTime(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int stepId = _values.at(0).value<int>();
 			QDateTime time = _values.at(1).value<QDateTime>();
 			int res = app->currentBoardTime(stepId, time);
 			_values[0] = stepId;
+			SRPCSignalClass::Instance().toLog(QString("%1 stepId = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			_values[1] = time;
+			SRPCSignalClass::Instance().toLog(QString("%1 time = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -724,14 +778,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::boardTimeState(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::boardTimeState(QVariantList& _values)
 	{
 		try
 		{
 			int res = app->boardTimeState();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -740,10 +795,11 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::readSubscriberData(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::readSubscriberData(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int mko = _values.at(0).value<int>();
 			int addr = _values.at(1).value<int>();
 			int saddr = _values.at(2).value<int>();
@@ -752,11 +808,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QVariantList data = _values.at(5).value<QVariantList>();
 			int res = app->readSubscriberData(mko, addr, saddr, wordnum, rw, data);
 			_values[4] = rw;
+			SRPCSignalClass::Instance().toLog(QString("%1 rw = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[4])));
 			_values[5] = data;
+			SRPCSignalClass::Instance().toLog(QString("%1 data = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[5])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -765,21 +824,26 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::requestSimulatedSubscribersState(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::requestSimulatedSubscribersState(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList data_a = _values.at(0).value<QVariantList>();
 			QVariantList data_m = _values.at(1).value<QVariantList>();
 			QVariantList data_s = _values.at(2).value<QVariantList>();
 			int res = app->requestSimulatedSubscribersState(data_a, data_m, data_s);
 			_values[0] = data_a;
+			SRPCSignalClass::Instance().toLog(QString("%1 data_a = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			_values[1] = data_m;
+			SRPCSignalClass::Instance().toLog(QString("%1 data_m = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
 			_values[2] = data_s;
+			SRPCSignalClass::Instance().toLog(QString("%1 data_s = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[2])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -788,19 +852,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::scriptsInfo(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::scriptsInfo(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList n = _values.at(0).value<QVariantList>();
 			QVariantList s = _values.at(1).value<QVariantList>();
 			int res = app->scriptsInfo(n, s);
 			_values[0] = n;
+			SRPCSignalClass::Instance().toLog(QString("%1 n = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			_values[1] = s;
+			SRPCSignalClass::Instance().toLog(QString("%1 s = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -809,15 +877,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::runScript(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::runScript(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString filename = _values.at(0).value<QString>();
 			int res = app->runScript(filename);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -826,14 +896,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::stopScript(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::stopScript(QVariantList& _values)
 	{
 		try
 		{
 			int res = app->stopScript();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -842,15 +913,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::startSimulatedSubscriber(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::startSimulatedSubscriber(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int addr = _values.at(0).value<int>();
 			int res = app->startSimulatedSubscriber(addr);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -859,15 +932,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::stopSimulatedSubscriber(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::stopSimulatedSubscriber(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int addr = _values.at(0).value<int>();
 			int res = app->stopSimulatedSubscriber(addr);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -876,10 +951,11 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::copyReport(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::copyReport(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString filename = _values.at(0).value<QString>();
 			QDateTime time_start = _values.at(1).value<QDateTime>();
 			QDateTime time_stop = _values.at(2).value<QDateTime>();
@@ -887,9 +963,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QVariantList exclude_filt = _values.at(4).value<QVariantList>();
 			int isJournal = _values.at(5).value<int>();
 			int res = app->copyReport(filename, time_start, time_stop, include_filt, exclude_filt, isJournal);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -898,20 +975,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::getArray(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::getArray(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int time = _values.at(0).value<int>();
 			int way = _values.at(1).value<int>();
 			int aid = _values.at(2).value<int>();
 			QVariantList array = _values.at(3).value<QVariantList>();
 			int res = app->getArray(time, way, aid, array);
 			_values[3] = array;
+			SRPCSignalClass::Instance().toLog(QString("%1 array = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[3])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -920,14 +1000,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::script_finished(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::script_finished(QVariantList& _values)
 	{
 		try
 		{
 			app->script_finished();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -936,16 +1016,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::onBoardTimeStep_slot(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::onBoardTimeStep_slot(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int stepId = _values.at(0).value<int>();
 			QDateTime time = _values.at(1).value<QDateTime>();
 			app->onBoardTimeStep_slot(stepId, time);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -954,15 +1035,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::onBoardTimeState_slot(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::onBoardTimeState_slot(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int state = _values.at(0).value<int>();
 			app->onBoardTimeState_slot(state);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -971,15 +1053,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::AbImitatorsListUpdate(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::AbImitatorsListUpdate(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList ab_list = _values.at(0).value<QVariantList>();
 			app->AbImitatorsListUpdate(ab_list);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -988,15 +1071,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::mkoExchange_slot(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::mkoExchange_slot(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList _data = _values.at(0).value<QVariantList>();
 			app->mkoExchange_slot(_data);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1005,17 +1089,19 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::setAttenuationLimit(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::setAttenuationLimit(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int direction = _values.at(0).value<int>();
 			double top = _values.at(1).value<double>();
 			double bottom = _values.at(2).value<double>();
 			int res = app->setAttenuationLimit(direction, top, bottom);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -1024,16 +1110,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::setAttenuationSuppression(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::setAttenuationSuppression(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int direction = _values.at(0).value<int>();
 			int supression = _values.at(1).value<int>();
 			int res = app->setAttenuationSuppression(direction, supression);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -1042,16 +1130,18 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::switchAntenna(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::switchAntenna(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int direction = _values.at(0).value<int>();
 			QString port = _values.at(1).value<QString>();
 			int res = app->switchAntenna(direction, port);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -1060,19 +1150,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::requestAttenuationPower(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::requestAttenuationPower(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			double bkupiPower = _values.at(0).value<double>();
 			double riusPower = _values.at(1).value<double>();
 			int res = app->requestAttenuationPower(bkupiPower, riusPower);
 			_values[0] = bkupiPower;
+			SRPCSignalClass::Instance().toLog(QString("%1 bkupiPower = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			_values[1] = riusPower;
+			SRPCSignalClass::Instance().toLog(QString("%1 riusPower = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -1081,15 +1175,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::getScript(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::getScript(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString filename = _values.at(0).value<QString>();
 			int res = app->getScript(filename);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
@@ -1098,15 +1194,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::rcvMsg(QVariantList& _values)
+	QVariant client_kika_Socket_RPC_SLOT_Object::rcvMsg(QVariantList& _values)
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int msgID = _values.at(0).value<int>();
 			int res = app->rcvMsg(msgID);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 1;
 		}
