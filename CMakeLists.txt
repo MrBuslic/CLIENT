@@ -84,8 +84,16 @@ SET(CLIENT_HEADERS client_options.h scriptExecutor.h MKPA_state.h AppServer.h lo
 ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS delegates Ibep js_description logs main_page mod_testing 
                               pages searchwindow start_image tmp xmlreader)
 
-include_directories($ENV{MONGO_HOME}/include ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/core/Qt4 ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl_v3 ${PROJECT_SOURCE_DIR}/../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../lib/common_functions)
-include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+include_directories( ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/core/Qt4 ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl_v3 ${PROJECT_SOURCE_DIR}/../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../lib/common_functions)
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx-static REQUIRED)
+include_directories(${LIBMONGOCXX_STATIC_INCLUDE_DIRS})
+###
+
+
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 
 #qt4_wrap_cpp (MOC_SOURCES  ${CLIENT_COMPONENTS_SOURCES} ${CLIENT_HEADERS} ${SERVERS_HEADERS})
@@ -97,8 +105,8 @@ QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 add_executable(client WIN32 ${RPC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller db_ctrl)#logging.lib)
-
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller_v3  db_ctrl ${LIBMONGOCXX_STATIC_LIBRARIES})#logging.lib)
+target_compile_definitions(client PRIVATE ${LIBMONGOCXX_STATIC_DEFINITIONS})
 qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)
 
 ADD_CUSTOM_COMMAND(TARGET client

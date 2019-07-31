@@ -2,7 +2,7 @@
 
 void Protocol_Db_Writer::run()
 {
-	protocol_ctrl = std::shared_ptr<ProtocolDBController>(new MongoProtocolDBController());
+	protocol_ctrl = std::shared_ptr<ProtocolDBController>(new MongoProtocolDBController_v3());
 	protocol_connected = protocol_ctrl->tryConnect("", "127.0.0.1:27018", false);
 	log_timer = new QTimer;
 	log_timer->setInterval(500);
