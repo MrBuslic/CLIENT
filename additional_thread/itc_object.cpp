@@ -571,8 +571,8 @@ void DataStructure::sendIbepData()
 	double Rplus = resist.getRplus(), Rmin = resist.getRmin();
 	ibep.getCurrentData(U, I, P);
 	ibep.checkLimits();
-	std::vector<MsgFromMCADB> tmp_msg_vector;
-	MsgFromMCADB tmp_msg;
+	std::vector<MsgFromTMDB> tmp_msg_vector;
+	MsgFromTMDB tmp_msg;
 	tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
 	tmp_msg.tm_code = 4;
 	tmp_msg.value = double(U);

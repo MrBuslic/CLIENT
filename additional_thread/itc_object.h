@@ -696,7 +696,7 @@ public slots:
 
 	void hasnewtdata(QVariantList data);
 signals:
-	void write_ibep_info_db(std::vector<MsgFromMCADB>& msgs);
+	void write_ibep_info_db(std::vector<MsgFromTMDB>& msgs);
 	void updateU(double u, double u_et);
 	void resistMeasureErr();
 	void updateDialogCommands();
