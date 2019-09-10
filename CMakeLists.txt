@@ -47,7 +47,6 @@ add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5SQL_DEFINITIONS})
 add_definitions(-DLOKI_CLASS_LEVEL_THREADING -DWINDOWS -D_WINDOWS)
 add_definitions(-DWIN32_LEAN_AND_MEAN)
-add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(-DNOMINMAX)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/../ServerSide/Server/Srv1/comapp1_rpc.h
@@ -89,8 +88,8 @@ include_directories( ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJEC
 #if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 #    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
 #endif()
-find_package(libmongocxx-static REQUIRED)
-include_directories(${LIBMONGOCXX_STATIC_INCLUDE_DIRS})
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
 ###
 
 
@@ -105,8 +104,8 @@ QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 add_executable(client WIN32 ${RPC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller_v3  db_ctrl ${LIBMONGOCXX_STATIC_LIBRARIES})#logging.lib)
-target_compile_definitions(client PRIVATE ${LIBMONGOCXX_STATIC_DEFINITIONS})
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller_v3  db_ctrl ${LIBMONGOCXX_LIBRARIES})#logging.lib)
+
 qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)
 
 ADD_CUSTOM_COMMAND(TARGET client
