@@ -24,6 +24,19 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(KPA_MCH2_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ2");
 	names_map.insert(KPA_MCH2_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ2");
 
+	names_map.insert(KPA_MCH1_SERVER_IP, "ip адрес сервера КПА-МЧ1");
+	names_map.insert(KPA_MCH1_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ1");
+	names_map.insert(KPA_MCH1_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ1");
+
+	names_map.insert(TEST1003_SERVER_IP, "ip адрес сервера ТЕСТ1003");
+	names_map.insert(TEST1003_SERVER_SLOT_PORT, "порт для слотов сервера ТЕСТ1003");
+	names_map.insert(TEST1003_SERVER_SIGNAL_PORT, "порт для сигналов сервера ТЕСТ1003");
+
+	names_map.insert(PK_SEP_SERVER_IP, "ip адрес сервера ПК-СЭП");
+	names_map.insert(PK_SEP_SERVER_SLOT_PORT, "порт для слотов сервера ПК-СЭП");
+	names_map.insert(PK_SEP_SERVER_SIGNAL_PORT, "порт для сигналов сервера ПК-СЭП");
+
+
 	names_map.insert(MBK04_SERVER_IP, "ip адрес сервера РМ МБК04");
 	names_map.insert(MBK04_SERVER_SLOT_PORT, "порт для слотов сервера РМ МБК04");
 	names_map.insert(MBK04_SERVER_SIGNAL_PORT, "порт для сигналов сервера РМ МБК04");
@@ -200,6 +213,9 @@ void ClientOptions::updateConfig()
 		make(TEST1003_SERVER_IP, "127.0.0.1");
 		make(TEST1003_SERVER_SLOT_PORT, 20023);
 		make(TEST1003_SERVER_SIGNAL_PORT, 20024);
+		make(PK_SEP_SERVER_IP, "127.0.0.1");
+		make(PK_SEP_SERVER_SLOT_PORT, 20025);
+		make(PK_SEP_SERVER_SIGNAL_PORT, 20026);
 
 		make(DIRECTIVES, app_path + "/Directives/directive.xml");
 		make(MAIN_SERVERS, "1,2");
