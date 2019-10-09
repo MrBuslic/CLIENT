@@ -41,6 +41,11 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(MBK04_SERVER_SLOT_PORT, "порт для слотов сервера РМ МБК04");
 	names_map.insert(MBK04_SERVER_SIGNAL_PORT, "порт для сигналов сервера РМ МБК04");
 
+	names_map.insert(MBK02_SERVER_IP, "ip адрес сервера РМ МБК02");
+	names_map.insert(MBK02_SERVER_SLOT_PORT, "порт для слотов сервера РМ МБК02");
+	names_map.insert(MBK02_SERVER_SIGNAL_PORT, "порт для сигналов сервера РМ МБК02");
+
+
 	names_map.insert(BKOI1_SERVER_IP, "ip адрес сервера 1 КСО БКОИ");
 	names_map.insert(BKOI1_SERVER_SLOT_PORT, "порт для слотов сервера 1 КСО БКОИ");
 	names_map.insert(BKOI1_SERVER_SIGNAL_PORT, "порт для сигналов сервера 1 КСО БКОИ");
@@ -193,6 +198,11 @@ void ClientOptions::updateConfig()
 		make(MBK04_SERVER_IP, "127.0.0.1");
 		make(MBK04_SERVER_SLOT_PORT, 20013);
 		make(MBK04_SERVER_SIGNAL_PORT, 20014);
+
+		make(MBK02_SERVER_IP, "127.0.0.1");
+		make(MBK02_SERVER_SLOT_PORT, 20013);
+		make(MBK02_SERVER_SIGNAL_PORT, 20014);
+
 
 		//make(MBK07_SERVER_IP, "127.0.0.1");
 		//make(MBK07_SERVER_SLOT_PORT, 20009);
