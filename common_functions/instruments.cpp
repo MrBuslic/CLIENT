@@ -663,7 +663,7 @@ bool instruments::limitsValue(QString ParamType, QString ParamVal, com_param* et
 		{
 			int left = etalon->leftlimit.toInt();
 			int right = etalon->rightlimit.toInt();
-			int val = ParamVal.toInt();
+			int val = ParamVal.toInt(0, 0);
 
 			if ( etalon->left_include )
 			{
