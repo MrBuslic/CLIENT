@@ -169,7 +169,7 @@ public:
 		int empty_tries = 0;
 		while(time.elapsed() < wait_time && (ba.count() < need_bytes))
 		{
-			if(!socket->waitForReadyRead(500) && !socket->bytesAvailable())
+			if((!socket->waitForReadyRead(500)) && (socket->bytesAvailable() == 0))
 			{
 				empty_tries++;
 				if (empty_tries>6)
