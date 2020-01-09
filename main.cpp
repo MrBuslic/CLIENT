@@ -132,7 +132,7 @@ int main(int argc, char **argv)
 
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
-
+		SMongoSingleton_v3::Instance();
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 

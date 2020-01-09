@@ -1,9 +1,10 @@
 #include "McaTmDbWriter.h"
-#include "../../lib/common_functions/instruments.h"
 
 void MCA_TM_Db_Writer::run()
 {
-	QString ip_str = instr::GetIpFromSettings("MCA_bd");
+	QSettings ipSettings("Cometa", "—œŒ ¿» ");
+	QString ip_str = ipSettings.value("MCA_bd", "localhost").toString();
+
 	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_bd", "“Ã Ã÷¿");
 	mca_tm_connected = mca_ctrl->tryConnect("", ip_str, false);
 	log_timer = new QTimer;
