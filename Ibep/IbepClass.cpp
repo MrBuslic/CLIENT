@@ -409,17 +409,17 @@ QString IBEPClass::strByParams(double U, double I, double P)
 	QString td_str = "<td width='15%' align='right'>";
 
 	ibep_state += "<table width='100%'>";
-	ibep_state += QString("<tr><td width='85%'>Напряжение </td>%3%1%2В</td></tr></font>")
+	ibep_state += QString("<tr><td width='85%'>Напр: </td>%3%1%2В</td></tr></font>")
 									.arg(((U <= 25) || (U > 30)) ? err_color : normal_color)
 									.arg(U, 0, 'g', 5)
 									.arg(td_str);
 
-	ibep_state += QString("<tr><td width='85%'>Ток потребления </td>%3%1%2А</td></tr></font>")
+	ibep_state += QString("<tr><td width='85%'>Ток: </td>%3%1%2А</td></tr></font>")
 									.arg(((I <= 0) || (I > 100)) ? err_color : normal_color)
 									.arg(I, 0, 'g', 5)
 									.arg(td_str);
 
-	ibep_state += QString("<tr><td width='85%'>Мощность </td>%3%1%2Вт</td></tr></font>")
+	ibep_state += QString("<tr><td width='85%'>Мощ: </td>%3%1%2Вт</td></tr></font>")
 									.arg((P <= 0) ? err_color : normal_color)
 									.arg(P, 0, 'g', 5)
 									.arg(td_str);

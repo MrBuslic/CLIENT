@@ -78,6 +78,7 @@ void LogListModel::writeStr(QString& str, bool increment_str_num)
 	
 		if((++virtual_rows_count) >= limit_virtual_rows)
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 gathered %2 lines. saving to file").arg(this->objectName()).arg(virtual_rows_count));
 			virtual_rows_count = 0;
 			save();
 		}
@@ -118,12 +119,16 @@ void LogListModel::save()
 	{
 		//Trace T("LogListModel::save");
 		mutex.lock();
-		file.flush();
+		file.close();
+		file.open(QIODevice::Append);
+		//if (!file.flush())
+		//	SRPCSignalClass::Instance().toLog(QString("%1 flush error %2").arg(this->objectName()).arg(file.errorString()));
 		mutex.unlock();
 		if(write_to_add_file)
 		{
 			add_file.flush();
 		}
+		SRPCSignalClass::Instance().toLog(QString("%1 LogListModel::save()").arg(this->objectName()));
 	}
 	CATCH_EXCEPTION("LogListModel::save()");
 }
@@ -284,8 +289,11 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 {
 	qRegisterMetaType<MsgJournalInfoForDB>("MsgJournalInfoForDB");
 	journalModel = new LogListModel;
+	journalModel->setObjectName("journalModel");
 	protocolsModel = new LogListModel;
+	protocolsModel->setObjectName("protocolsModel");
 	frameModel = new LogListModel;
+	frameModel->setObjectName("frameModel");
 	protocol_db_thread = new Protocol_Db_Writer;
 	connect(this, &Logs_Model::hasProtocolDbData, protocol_db_thread, &Protocol_Db_Writer::add_message_db, Qt::DirectConnection);
 	protocol_db_thread->start();

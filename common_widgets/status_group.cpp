@@ -64,7 +64,7 @@ Status_Group::Status_Group(QWidget *_parent)
 err_color("<font color=\"red\">"), normal_color("<font color=\"green\">"),
 min_h(400), max_h(650), measure_err_count(0)
 {
-	setTitle("Параметры бортовой сети");
+	setTitle("Статус");
 	setAlignment(Qt::AlignHCenter);
 	setMinimumHeight(min_h);
 	tree = new QTreeView(this);
