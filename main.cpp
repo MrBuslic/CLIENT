@@ -3,6 +3,9 @@
 #include "mod_testing/init_dialog.h"
 #include "start_image/startimage.h"
 #include "tmp/modcompar.h"
+
+#include "client_options.h"
+
 #include "additional_thread/itc_object.h"
 #include "xmlreader/myxmlreader.h"
 //#include <boost/regex.hpp>
@@ -29,6 +32,7 @@
 #include "common/windows/guid_string.h"
 
 #include <socket_rpc.h>
+#include "rpc_ports.h"
 //#include <tlhelp32.h>
 
 using namespace google_breakpad;
@@ -142,6 +146,9 @@ int main(int argc, char **argv)
 		parser.addOption(run_Option);
 		QCommandLineOption noremote_Option(QStringList() << "noremote", QApplication::translate("main", "Запуск с подключением к локальному серверу"));
 		parser.addOption(noremote_Option);
+		QCommandLineOption imit_Option(QStringList() << "imit", QApplication::translate("main", "Запуск в имитационной среде"));
+		parser.addOption(imit_Option);
+
 		QCommandLineOption local_Option(QStringList() << "l" << "local", QApplication::translate("main", "Запуск без подключения к серверам"));
 		parser.addOption(local_Option);
 		QCommandLineOption debug_Option(QStringList() << "d" << "debug", QApplication::translate("main", "Запуск с сообщения для подключения отладки"));
@@ -274,6 +281,20 @@ int main(int argc, char **argv)
 		std::fstream code_logging(QString("%1/%2_client_logging.log").arg(crash_dir_path).arg(instruments::getCurDT()).toLocal8Bit(), std::ios::out | std::ios::app);
 		//Trace::SetOutputStream(code_logging);
 		//Trace::SetOutputLevel(Trace::MSG_DEBUG);
+
+		if (parser.isSet(imit_Option))
+		{
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::FIRST_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::SECOND_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::FRAME_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::KPA_MCH2_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::MONITOR_IP, "127.0.0.1");
+
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::UI_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::UI_PORT, IBEP_UI_PORT);
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::IBEP_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::IBEP_PORT, IBEP_CONTR_PORT);
+		}
 
 		ClientOptions options;
 		options.updateConfig();

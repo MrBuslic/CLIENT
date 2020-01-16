@@ -53,7 +53,7 @@ char crcTable_L[] = {
 #pragma warning (pop)
 
 NewUIController::NewUIController(const ClientOptions* client_options, QObject* parent) 
-	: UIController(client_options, parent), cl_op(client_options)
+	: UIController(client_options, parent), cl_op(client_options), cur_I(0.0f)
 {
 	setHost(cl_op->get(ClientOptions::UI_IP).toString(), 
 			cl_op->get(ClientOptions::UI_PORT).toUInt());

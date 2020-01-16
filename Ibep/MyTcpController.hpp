@@ -177,6 +177,7 @@ public:
 					emit toJournal("Отладочная информация(чтение данных): " + socket->errorString());
 					return false;
 				}
+				continue;
 			}
 			empty_tries = 0;
 			tmp += socket->readAll();
