@@ -581,7 +581,9 @@ private:
 	bool client_started;
 	// Флаг разрешения выполнения процесса
 	bool canExec;
+#if _MSC_VER > 1800
 	std::unique_ptr<MCA_TM_Db_Writer> mc_tm_writer;
+#endif
 public slots:
 	void updateFlagResistCtrl(bool flag);
 	void setBAOFlags(bool flag, bool warm);

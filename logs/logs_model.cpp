@@ -294,10 +294,11 @@ Logs_Model::Logs_Model(QObject* parent) : QObject(parent),	consoleMode(false),
 	protocolsModel->setObjectName("protocolsModel");
 	frameModel = new LogListModel;
 	frameModel->setObjectName("frameModel");
+#if _MSC_VER > 1800
 	protocol_db_thread = new Protocol_Db_Writer;
 	connect(this, &Logs_Model::hasProtocolDbData, protocol_db_thread, &Protocol_Db_Writer::add_message_db, Qt::DirectConnection);
 	protocol_db_thread->start();
-	
+#endif
 	start_date_time = QDateTime(QDateTime::currentDateTime());
 	filters_settings = new QSettings(QCoreApplication::applicationDirPath() + "/filter_settings.ini",QSettings::IniFormat);
 
@@ -336,7 +337,7 @@ Logs_Model::~Logs_Model()
 
 	if(filters_settings)
 		delete filters_settings;
-
+#if _MSC_VER > 1800
 	if (protocol_db_thread)
 	{
 		if (protocol_db_thread->isRunning())
@@ -346,6 +347,7 @@ Logs_Model::~Logs_Model()
 		}
 		delete protocol_db_thread;
 	}
+#endif
 };
 void Logs_Model::stopThreads()
 {
@@ -532,9 +534,11 @@ void Logs_Model::addProtocol(QString value)
 			int tmp_index = tmp_str.indexOf(" ");
 			tmp_str = tmp_str.mid(tmp_index);
 		}
+#if _MSC_VER > 1800
 		protocol_mutex.lock();
 		protocol_msg_vector.push_back(MsgFromProtocolDB(QDateTime::currentMSecsSinceEpoch(), tmp_str));
 		protocol_mutex.unlock();
+#endif
 		QString padding_str = QString().fill(' ', padding);
 		if(value.count("\n") > max_prot_rows)
 		{
@@ -837,12 +841,14 @@ int Logs_Model::getPadding()
 void Logs_Model::updateModel()
 {
 	//Trace T("Logs_Model::updateModel");
+#if _MSC_VER > 1800
 	protocol_mutex.lock();
 	std::vector<MsgFromProtocolDB> tmp_msg;
 	tmp_msg.swap(protocol_msg_vector);
 	protocol_mutex.unlock();
 	if (!tmp_msg.empty())
 		emit hasProtocolDbData(tmp_msg);
+#endif
 
 	journalModel->updateStrs();
 	protocolsModel->updateStrs();

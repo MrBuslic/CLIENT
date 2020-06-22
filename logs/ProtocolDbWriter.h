@@ -2,6 +2,7 @@
 #define PROTOCOLDBWRITER_H
 
 #include <QThread>
+
 #include "ProtocolDBController.hpp"
 //Запись сообщений в БД протоколов
 class Protocol_Db_Writer : public QThread
@@ -16,14 +17,17 @@ public:
 			delete log_timer;
 	}
 private:
-	std::shared_ptr<ProtocolDBController> protocol_ctrl;
 	bool protocol_connected;
-	std::vector<MsgFromProtocolDB> msgs;
 	QTimer* log_timer;
+
+#if _MSC_VER > 1800
+	std::shared_ptr<ProtocolDBController> protocol_ctrl;
+	std::vector<MsgFromProtocolDB> msgs;
 	QMutex msgs_mutex;
 public slots:
 	void add_message_db(std::vector<MsgFromProtocolDB>& _msg);
 	void timer_timeout();
-};
 
+#endif
+};
 #endif
