@@ -1,6 +1,7 @@
 #ifndef MCATMDBWRITER_H
 #define MCATMDBWRITER_H
 
+
 #include <QThread>
 #include "TMDBController.hpp"
 //Запись сообщений в БД ТМ МЦА

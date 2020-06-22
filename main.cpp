@@ -20,6 +20,8 @@
 //#include "translator/translatorLib.h"
 #include <QtCore/QCoreApplication>
 
+#if _MSC_VER > 1800
+
 #include "client/windows/crash_generation/client_info.h"
 #include "client/windows/handler/exception_handler.h"
 
@@ -31,11 +33,14 @@
 #include "common/windows/string_utils-inl.h"
 #include "common/windows/guid_string.h"
 
+using namespace google_breakpad;
+#endif
+
 #include <socket_rpc.h>
 #include "rpc_ports.h"
 //#include <tlhelp32.h>
 
-using namespace google_breakpad;
+
 
 
 
@@ -136,7 +141,9 @@ int main(int argc, char **argv)
 
 		//namespace po = boost::program_options;
 		QApplication app(argc, argv);
+#if _MSC_VER > 1800
 		SMongoSingleton_v3::Instance();
+#endif
 		QCommandLineParser parser;
 		//QCommandLineOption mode_option(QStringList() << "m" << "mode");
 
@@ -196,6 +203,8 @@ int main(int argc, char **argv)
 		log_widget.show();
 
 ///////////////////////////////////////////////////////////////////////////////////////////
+#if _MSC_VER > 1800
+
 		//std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
 		std::wstring breakpad_command(L"crash_service.exe");
 		
@@ -271,7 +280,7 @@ int main(int argc, char **argv)
 		*/
 		//////////////////////////////////////////
 
-
+#endif
 
 		QString crash_dir_path = QString("%1/crash_logs").arg(QCoreApplication::applicationDirPath());
 		QDir crash_dir = QDir(crash_dir_path);

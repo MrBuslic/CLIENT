@@ -68,13 +68,13 @@ void LogListModel::writeStr(QString& str, bool increment_str_num)
 		{
 			QString add_str = str;
 			addNumber(add_str, add_str_count);
-			add_file.write(QString("%1\n").arg(add_str).toUtf8());
+			add_file.write(QString("%1\r\n").arg(add_str).toUtf8());
 		}
 
 		if(increment_str_num)
 			addNumber(str, all_strs_count);
 
-		file.write(QString("%1\n").arg(str).toUtf8());
+		file.write(QString("%1\r\n").arg(str).toUtf8());
 	
 		if((++virtual_rows_count) >= limit_virtual_rows)
 		{

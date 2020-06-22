@@ -158,6 +158,15 @@ min_h(400), max_h(650), measure_err_count(0)
 	verticalLayout->addWidget(tm_gb);
 	verticalLayout->addWidget(u_gb);
 	verticalLayout->addWidget(work_BAO_gb);
+
+#if _MSC_VER < 1900
+	ibep_state_lab->hide();
+	resist_lab->hide();
+	tm_gb->hide();
+	u_gb->hide();
+	work_BAO_gb->hide();
+#endif
+
 	verticalLayout->addWidget(tree);
     //verticalLayout->addItem(new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding));
 

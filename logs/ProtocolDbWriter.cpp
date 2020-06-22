@@ -2,8 +2,12 @@
 
 void Protocol_Db_Writer::run()
 {
+#if _MSC_VER > 1800
 	protocol_ctrl = std::shared_ptr<ProtocolDBController>(new MongoProtocolDBController_v3());
 	protocol_connected = protocol_ctrl->tryConnect("", "127.0.0.1:27018", false);
+#else
+	protocol_connected = false;
+#endif
 	log_timer = new QTimer;
 	log_timer->setInterval(500);
 	connect(log_timer, &QTimer::timeout, this, &Protocol_Db_Writer::timer_timeout, Qt::DirectConnection);

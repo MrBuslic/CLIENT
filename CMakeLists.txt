@@ -89,6 +89,9 @@ ADD_CLIENT_COMPONENTS(additional_thread common_functions common_widgets DBMS del
                               pages searchwindow start_image tmp xmlreader)
 
 include_directories( ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../vendor/QScintilla/core/Qt4 ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../lib/mongo_ctrl_v3 ${PROJECT_SOURCE_DIR}/../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../lib/common_functions)
+
+if (NOT DEFINED BUILD_XP)
+
 ###
 #if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 #    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
@@ -96,7 +99,8 @@ include_directories( ${CLIENT_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJEC
 find_package(libmongocxx REQUIRED)
 include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
 ###
-
+	set(ADDITIONAL_LIBS mongo_controller_v3  db_ctrl ${LIBMONGOCXX_LIBRARIES} common.lib crash_generation_client.lib exception_handler.lib)
+endif()
 
 link_directories(${QT_LIBRARY_DIR} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${PROJECT_SOURCE_DIR}/../vendor/crashlib ${SPO_BUILD_PATH}/qscintilla ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 
@@ -109,7 +113,7 @@ QT5_ADD_RESOURCES(CONFIG_RESOURCES configdialog.qrc)
 add_executable(client WIN32 ${RPC_SOURCES} ${CLIENT_COMPONENTS_SOURCES}  ${CONFIG_RESOURCES} ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 set_target_properties(client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc common.lib crash_generation_client.lib exception_handler.lib qscintilla ws2_32 mongo_controller_v3  db_ctrl ${LIBMONGOCXX_LIBRARIES})#logging.lib)
+target_link_libraries (client ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc  qscintilla ws2_32 ${ADDITIONAL_LIBS} )#logging.lib)
 
 qt5_use_modules(client Core Widgets Gui Network Sql Script ScriptTools PrintSupport)
 
