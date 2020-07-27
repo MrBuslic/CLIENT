@@ -215,6 +215,8 @@ QStringList instruments::checkSemantic(const QString& fileName, QScriptEngine* e
 			qComStr.remove("§");
 			qComStr.remove("©");
 			qComStr.remove("®");
+			qComStr.remove("±");
+			qComStr.remove("°");
 			//
 			QString name2;
 			bool for_lish_paran = false;
