@@ -5,7 +5,6 @@
 #include <QTcpSocket>
 
 #include "exec_thread.h"
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <windows.h>
 #include <Objbase.h>
@@ -21,8 +20,6 @@
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
 class DataStructure;
-///Опредение глобального объекта межпотокового взаимодействия
-typedef Loki::SingletonHolder<DataStructure, Loki::CreateUsingNew, Loki::NoDestroy> ITCObject;
 
 /**
  *!\class ask_reconnect
@@ -177,7 +174,13 @@ class DataStructure: public QObject,public boost::noncopyable
 {
 	Q_OBJECT
 public:
-	friend struct Loki::CreateUsingNew<DataStructure>;
+	static DataStructure& Instance()
+	{
+		static DataStructure inst;
+		return inst;
+	}
+	DataStructure(DataStructure const&) = delete;
+	DataStructure& operator= (DataStructure const&) = delete;
 	/**
 	*	\brief Конструктор класса DataStructure
 	*	\param parent - родительский графический объект
