@@ -7,9 +7,6 @@
 
 #include <boost/noncopyable.hpp>
 
-#include <loki/Typelist.h>
-#include <loki/HierarchyGenerators.h>
-
 class MKPA_state;
 
 ///Опредение глобального объекта содержащего текущее состояние модулей МКПА
@@ -137,3 +134,4 @@ signals:
 	*/
 	void needExpand(const QModelIndex& index);
 };
+typedef MKPA_state MKPASTATE;

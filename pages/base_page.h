@@ -6,11 +6,8 @@
 #include "../common_widgets/control_group.h"
 #include "../main_page/ConfigDialog.h"
 
-#include <loki/Typelist.h>
-#include <loki/HierarchyGenerators.h>
 
 ///Структура неименованных значений типа "запись". Используется для хранения панелей страницы, выводимых в правой части главного окна.
-typedef Loki::Tuple<Loki::TL::MakeTypelist<QWidget*, int>::Result> WIDGETS_POS;
 
 /**
  *!\class base_page
@@ -54,7 +51,7 @@ public:
 	void RemoveWidgetsFromPanel();
 protected:
 	///Список панелей страниц, который должны быть добавлены на панель главного окна
-	QVector<WIDGETS_POS> w_list;
+	QVector<std::pair<QWidget*, int> > w_list;
 private:
 	QWidget* parent_widget;
 };

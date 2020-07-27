@@ -128,7 +128,7 @@ private:
 	///Синтаксический анализатор
     QXmlStreamReader xml;
 };
-
+typedef MyXMLReader XMLReader;
 /**
  *!\class DeviceMsgReader
  *	\brief Синтаксический анализатор

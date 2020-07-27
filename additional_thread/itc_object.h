@@ -20,6 +20,7 @@
 ///МКПА - многоцелевая контрольно-проверочная аппаратуры 
 
 class DataStructure;
+typedef DataStructure ITCObject;
 ///Опредение глобального объекта межпотокового взаимодействия
 
 
@@ -796,6 +797,6 @@ signals:
 	void hasnewtdata_signal(QVariantList data);
 	void type_BAO_signal(bool bao_type);
 };
-
+typedef DataStructure ITCObject;
 
 #endif

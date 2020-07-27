@@ -152,10 +152,11 @@ public:
 	client_kika_Socket_RPC_SLOT_Thread(ClientKika* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<client_kika_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<client_kika_Socket_RPC_SLOT_Object> rpc_obj;
 	ClientKika* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class client_kika_Socket_RPC_SLOT_Server : public QTcpServer

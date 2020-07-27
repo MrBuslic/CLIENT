@@ -537,7 +537,7 @@ signals:
 	void hasProtocolDbData(std::vector<MsgFromProtocolDB>& msg);
 };
 
-
+typedef Logs_Model LOGSMODEL;
 
 
 

@@ -14,9 +14,7 @@ EditorPage::EditorPage(const ClientOptions* options, QWidget *parent) : mainWidg
 
 	ui.setUpDialog(options);
 
-	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new JSDescW(this);
-	Loki::Field<1>(w_list.back()) = 2;
+	w_list.push_back({ new JSDescW(this),2 });
 
 
 	/*w_list.push_back(WIDGETS_POS());

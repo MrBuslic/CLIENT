@@ -78,9 +78,7 @@ ArchivePage::ArchivePage(const ClientOptions* options, QWidget *parent) : base_p
 {
 	ui.setUpDialog();
 	
-	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = new DateTimeFilterPanel(this);
-	Loki::Field<1>(w_list.back()) = 2;
+	w_list.push_back({ new DateTimeFilterPanel(this), 2 });
 }
 
 void ArchivePage::updateFilesTree()

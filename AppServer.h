@@ -4,7 +4,6 @@
 #include "qmutex.h"
 
 
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <qdialog.h>
 #include <qvariant.h>
@@ -102,6 +101,15 @@ class SignalCaller : public QObject, public boost::noncopyable
 	Q_OBJECT
 public:
 	SignalCaller() {}
+
+	static SignalCaller& Instance()
+	{
+		static SignalCaller inst;
+		return inst;
+	}
+	SignalCaller(SignalCaller const&) = delete;
+	SignalCaller& operator= (SignalCaller const&) = delete;
+
 signals:
 	void onBoardTimeStep(int stepId, QDateTime time);
 	void onBoardTimeState(bool state);
@@ -125,5 +133,4 @@ signals:
 		emit scripts(n, s);
 	}
 };
-
-typedef Loki::SingletonHolder<SignalCaller, Loki::CreateUsingNew, Loki::NoDestroy> CallerInstance;
+typedef SignalCaller CallerInstance;

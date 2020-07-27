@@ -15,9 +15,7 @@ DialogPage::DialogPage(const ClientOptions* options, QWidget *parent) : mainWidg
 	cg = new control_group(this, options);
 	connect(parent, SIGNAL(hotkeysChanged()), cg, SLOT(updateHotKeys()));
 
-	w_list.push_back(WIDGETS_POS());
-	Loki::Field<0>(w_list.back()) = cg;
-	Loki::Field<1>(w_list.back()) = 2;
+	w_list.push_back({ cg, 2 });
 
 	exe_timer = new QTimer(this);
 	update_timer = new QTimer(this);
