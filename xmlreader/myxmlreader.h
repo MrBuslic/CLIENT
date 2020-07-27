@@ -4,7 +4,6 @@
 #include <QTreeWidget>
 #include "bitStrVal.h"
 #include "../tmp/modcompar.h"
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
 
@@ -34,9 +33,6 @@ private:
 
 class MyXMLReader;
 
-typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
-
-
 /**
  *!\class MyXMLReader
  *	\brief Синтаксический анализатор
@@ -46,7 +42,6 @@ typedef Loki::SingletonHolder<MyXMLReader, Loki::CreateUsingNew> XMLReader;
 class MyXMLReader:public boost::noncopyable
 {
 public:
-	friend struct Loki::CreateUsingNew<MyXMLReader>;
 	/**
 	*	\brief Конструктор класса MyXMLReader
 	*/
@@ -80,6 +75,13 @@ public:
 	*	\return Таблицу соотвествия имен команд и их заголовков
 	*/
 	bool xmlValidate(QString fileName, QString& err_str);
+	static MyXMLReader& Instance()
+	{
+		static MyXMLReader inst;
+		return inst;
+	}
+	MyXMLReader(MyXMLReader const&) = delete;
+	MyXMLReader& operator= (MyXMLReader const&) = delete;
 private:
 	///Таблица соотвествия имен команд и их заголовков
 	QList<ComDataForEval> com_list;

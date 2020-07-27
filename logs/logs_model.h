@@ -7,7 +7,6 @@
 #include <QFile>
 #include <QCoreApplication>
 
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include "../common_functions/instruments.h"
 #include <boost/circular_buffer.hpp>
@@ -174,7 +173,6 @@ public slots:
 
 class Logs_Model;
 ///Опредение глобального объекта содержащего модель данных (список) сообщений
-typedef Loki::SingletonHolder<Logs_Model> LOGSMODEL;
 
 /**
  *!\class Logs_Model
@@ -184,7 +182,13 @@ class Logs_Model : public QObject, boost::noncopyable
 {
 	Q_OBJECT
 public:
-	friend struct Loki::CreateUsingNew<Logs_Model>;
+	static Logs_Model& Instance()
+	{
+		static Logs_Model inst;
+		return inst;
+	}
+	Logs_Model(Logs_Model const&) = delete;
+	Logs_Model& operator= (Logs_Model const&) = delete;
 	enum fileTypes {JOURNAL = 0, PROTOCOL};
 	/*
 	*	\brief Конструктор класса Logs_Model

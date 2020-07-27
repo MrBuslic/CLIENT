@@ -5,7 +5,6 @@
 #include <QVector>
 #include <QStringList>
 
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 
 #include <loki/Typelist.h>
@@ -14,7 +13,6 @@
 class MKPA_state;
 
 ///Опредение глобального объекта содержащего текущее состояние модулей МКПА
-typedef Loki::SingletonHolder<MKPA_state> MKPASTATE;
 
 /**
  *	\brief Описание состояния устройств МКПА и БКУПИ в виде модели MVC архитектуры
@@ -23,7 +21,6 @@ class MKPA_state : public QObject, boost::noncopyable
 {
 Q_OBJECT
 private:
-	friend struct Loki::CreateUsingNew<MKPA_state>;
 	/**
 	*	\brief Конструктор класса MKPA_state
 	*	\param parent - родительский графический объект
@@ -93,6 +90,13 @@ public:
 	QString getStates();
 	QString getIbepState();
 	void setIbepState(const QString& str);
+	static MKPA_state& Instance()
+	{
+		static MKPA_state inst;
+		return inst;
+	}
+	MKPA_state(MKPA_state const&) = delete;
+	MKPA_state& operator= (MKPA_state const&) = delete;
 private:
 	QString ibep_state;
 	QMap<QString, QString> dev_state_map;
