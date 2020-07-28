@@ -319,7 +319,15 @@ void Evaluator::evaluate()
 	}
 	engine = NULL;
 	document_path.clear();
-	curPath.clear();
+	bool isDebug = ITCObject::Instance().getEvalParam(Evaluator::DEBUG).toBool();
+	
+	if (isDebug)
+	{
+		if (nesting_lvl == 0)
+			curPath.clear();
+	}
+	else
+		curPath.clear();
 	stopped = false;
 }
 
