@@ -21,14 +21,14 @@ CompareDialog::CompareDialog(QString fileName, QString com_name, const ClientOpt
 	view->setFont(instruments::mainFont());
 
 	start_comp_btn = new QPushButton("Сравнить");
-	canсel_btn = new QPushButton("Отмена");
+	cancel_btn = new QPushButton("Отмена");
 	QHBoxLayout* h_layout = new QHBoxLayout;
 	h_layout->addWidget(start_comp_btn);
-	h_layout->addWidget(canсel_btn);
+	h_layout->addWidget(cancel_btn);
 	v_layout->addWidget(view);
 	v_layout->addLayout(h_layout);
 
-	connect(canсel_btn,		SIGNAL(clicked()), this, SLOT(accept()));
+	connect(cancel_btn,		SIGNAL(clicked()), this, SLOT(accept()));
 	connect(start_comp_btn, SIGNAL(clicked()), this, SLOT(startCompare()));
 	connect(view, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(startCompare()));
 	
