@@ -59,13 +59,7 @@ void MySrvChooseDialog::saveChoosenServers()
 		another_str = "0";
 	else
 		another_str.chop(1);
-	QSettings m_config("Cometa", "СПО МКПА МЦА");
-	if (chb_list[14]->isChecked())
-		m_config.setValue("ukp_serv","true");
-	else
-		m_config.setValue("ukp_serv", "false");
-
-
+	
 	op->set(ClientOptions::MAIN_SERVERS, main_srv_str);
 	op->set(ClientOptions::ADDITIONAL_SERVERS, add_srv_str);
 	op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
@@ -125,7 +119,6 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("ТЕСТ1003", "11");
 	addSrvCB("ПК-СЭП", "12");
 	addSrvCB("РМ МБК02", "13");
-	addSrvCB("УКП", "14");
 
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
