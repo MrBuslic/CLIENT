@@ -42,7 +42,7 @@ public:
 						DIRECTIVES, 
 						MAIN_SERVERS, ADDITIONAL_SERVERS, CURRENT_KIT, ANOTHER_KIT_SERVS, 
 						SHOW_KITS, IBEP_TYPE, UI_IP, UI_PORT, IBEP_IP, 
-						IBEP_PORT, FRAMES_PATH};
+						IBEP_PORT, FRAMES_PATH, ASN_SERVER_IP, ASN_SERVER_SLOT_PORT, ASN_SERVER_SIGNAL_PORT, KPRDM_SERVER_IP, KPRDM_SERVER_SLOT_PORT, KPRDM_SERVER_SIGNAL_PORT};
 	/**
 	*	Список имен параметров текущих выбранных путей диалоговых окон
 	*	CUR_IOK_PATH - текущий путь диалогового окна открытия и сохранения протоколов ИОК(Редактор)

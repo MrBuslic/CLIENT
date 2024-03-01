@@ -146,6 +146,18 @@ void ServerController::addSrv(int srv_num)
 		signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_mbk02_SIGNAL_Thread());
 		break;
 	}
+	case SRV14:
+	{
+		slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_asn_server_SLOT_Thread());
+		signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_asn_server_SIGNAL_Thread());
+		break;
+	}
+	case SRV15:
+	{
+		slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_kprdm_server_SLOT_Thread());
+		signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_kprdm_server_SIGNAL_Thread());
+		break;
+	}
 		default:
 			return LOGSMODEL::Instance().addProtocol("Неизвестный индекс сервера!");
 	};
@@ -293,6 +305,16 @@ bool ServerController::connect_srv(Servers srv_num, bool with_check)
 			}
 			case SRV5:
 				break;
+			case SRV14:
+			{
+				connect(signal_obj, SIGNAL(toProtocol(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection); // for ASN server
+				break;
+			}
+			case SRV15:
+			{
+				connect(signal_obj, SIGNAL(toProtocol(QString)), &LOGSMODEL::Instance(), SLOT(addProtocol(QString)), Qt::DirectConnection); // for KPRDM server
+				break;
+			}
 			};
 			if (srv_num != SRV6)
 			if (monitor_connect_res/*add_srvs.contains(MON) */&& !cur_srv->getSLOTObj()->dynamic_call("connect_to_monitor()", QVariantList()).toBool())
@@ -542,7 +564,7 @@ bool ServerController::connect_to_servers()
 		if(!ok)
 			return false;
 
-		RPC_SLOT_Object *srv = NULL, *srv2 = NULL, *srv3 = NULL, *srv5 = NULL, *srv6 = NULL, *srv7 = NULL, *srv8 = NULL, *srv9 = NULL, *srv10 = NULL, *srv11 = NULL, *srv12 = NULL, *srv13 = NULL;
+		RPC_SLOT_Object *srv = NULL, *srv2 = NULL, *srv3 = NULL, *srv5 = NULL, *srv6 = NULL, *srv7 = NULL, *srv8 = NULL, *srv9 = NULL, *srv10 = NULL, *srv11 = NULL, *srv12 = NULL, *srv13 = NULL, *srv14 = NULL, *srv15 = NULL;
 
 		if(ask_code == QDialog::Rejected)
 			return false;
@@ -554,6 +576,12 @@ bool ServerController::connect_to_servers()
 			return false;
 
 		if(!con_to_srv(this, SRV3, " Подключение к серверу №3...", ask_code))
+			return false;
+
+		if (!con_to_srv(this, SRV14, " Подключение к серверу КПА АСН-Е-М...", ask_code))
+			return false;
+		
+		if (!con_to_srv(this, SRV15, " Подключение к серверу КПРД-М...", ask_code))
 			return false;
 
 		if(!con_to_srv(this, SRV5, " Подключение к серверу КПА-МЧ2...", ask_code))
@@ -716,6 +744,32 @@ bool ServerController::connect_to_servers()
 						mergeModulesList(first_list, third_list);
 				}
 
+				if (srv_data_map.contains(SRV14))
+					srv14 = srv_data_map[SRV14]->getSLOTObj().get();
+
+				if (srv14 && srv14->is_connected())
+				{
+					QVariantList third_list = getSrvModules(SRV14);
+					if (first_list.isEmpty())
+						first_list = third_list;
+					else
+						mergeModulesList(first_list, third_list);
+				}
+
+				if (srv_data_map.contains(SRV15))
+					srv15 = srv_data_map[SRV15]->getSLOTObj().get();
+
+				if (srv15 && srv15->is_connected())
+				{
+					QVariantList third_list = getSrvModules(SRV15);
+					if (first_list.isEmpty())
+						first_list = third_list;
+					else
+						mergeModulesList(first_list, third_list);
+				}
+
+
+
 		ITCObject::Instance().setModules(first_list);
 		ITCObject::Instance().setOptModules(first_list);
 		ITCObject::Instance().setDepModules(first_list);
@@ -744,6 +798,8 @@ void ServerController::test_modules()
 				testSrvModules(SRV11);
 				testSrvModules(SRV12);
 				testSrvModules(SRV13);
+				testSrvModules(SRV14); //проверить на АСН
+				testSrvModules(SRV15); //проверить на СППА
 		QMetaObject::invokeMethod(&ITCObject::Instance(), "testDevicesFinished", Qt::DirectConnection);
 	}
 	CATCH_EXCEPTION("ServerController::test_modules()");

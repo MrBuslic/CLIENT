@@ -59,7 +59,7 @@ void MySrvChooseDialog::saveChoosenServers()
 		another_str = "0";
 	else
 		another_str.chop(1);
-
+	
 	op->set(ClientOptions::MAIN_SERVERS, main_srv_str);
 	op->set(ClientOptions::ADDITIONAL_SERVERS, add_srv_str);
 	op->set(ClientOptions::ANOTHER_KIT_SERVS, another_str);
@@ -108,6 +108,8 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("Сервер №1", "1");
 	addSrvCB("Сервер №2", "2");
 	addSrvCB("Кадровый сервер", "3");
+	addSrvCB("Сервер КПА АСН-Е-М", "14");
+	addSrvCB("Сервер КПРД-М", "15");
 	addSrvCB("Монитор", "MON", false);
 	addSrvCB("РМ МБК07", "MBK07", false);
 	addSrvCB("РМ МБК04", "6");
@@ -120,7 +122,6 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	addSrvCB("ПК-СЭП", "12");
 	addSrvCB("РМ МБК02", "13");
 
-
 	QVBoxLayout *vbox = new QVBoxLayout;
 	foreach(QCheckBox* cb, chb_list)
 		vbox->addWidget(cb);
@@ -128,6 +129,7 @@ void MySrvChooseDialog::makeSrvCheckButtons()
 	vbox->addStretch(1);
 	srvCheckButtonsBox->setLayout(vbox);
 	connect(chb_list[0], SLOT(clicked(bool)), chb_list[4], SLOT(setChecked(bool)));//При выборе первого сервера сразу выбирается монитор
+
 }
 void MySrvChooseDialog::changeGroup(int num)
 {
@@ -815,6 +817,16 @@ public:
 		g_lay->addWidget(ui_port_sp, 14, 1);
 		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 14, 2);
 
+		g_lay->addWidget(new QLabel("Адрес сервера КПА АСН-Е-М"), 15, 0);
+		asn_srv_le = createIPLineEdit();
+		g_lay->addWidget(asn_srv_le, 15, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 15, 2);
+
+		g_lay->addWidget(new QLabel("Адрес сервера КПРД-М"), 16, 0);
+		kprdm_srv_le = createIPLineEdit();
+		g_lay->addWidget(kprdm_srv_le, 16, 1);
+		g_lay->addItem(new QSpacerItem(20, 1, QSizePolicy::Expanding, QSizePolicy::Minimum), 16, 2);
+
 		v_layout->addLayout(g_lay);
 		v_layout->addItem(new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::Expanding));
 		load();
@@ -830,6 +842,8 @@ public:
 			op->set(ClientOptions::FIRST_SERVER_IP, first_srv_le->text());
 			op->set(ClientOptions::SECOND_SERVER_IP, second_srv_le->text());
 			op->set(ClientOptions::FRAME_SERVER_IP, third_srv_le->text());
+			op->set(ClientOptions::ASN_SERVER_IP, asn_srv_le->text());
+			op->set(ClientOptions::KPRDM_SERVER_IP, kprdm_srv_le->text());
 			op->set(ClientOptions::KPA_MCH1_SERVER_IP, kpa_mch1_srv_le->text());
 			op->set(ClientOptions::KPA_MCH2_SERVER_IP, kpa_mch2_srv_le->text());
 			op->set(ClientOptions::TEST1003_SERVER_IP, test1003_srv_le->text());
@@ -859,6 +873,8 @@ public:
 			first_srv_le->setText(op->get(ClientOptions::FIRST_SERVER_IP).toString());
 			second_srv_le->setText(op->get(ClientOptions::SECOND_SERVER_IP).toString());
 			third_srv_le->setText(op->get(ClientOptions::FRAME_SERVER_IP).toString());
+			asn_srv_le->setText(op->get(ClientOptions::ASN_SERVER_IP).toString());
+			kprdm_srv_le->setText(op->get(ClientOptions::KPRDM_SERVER_IP).toString());
 			kpa_mch1_srv_le->setText(op->get(ClientOptions::KPA_MCH1_SERVER_IP).toString());
 			kpa_mch2_srv_le->setText(op->get(ClientOptions::KPA_MCH2_SERVER_IP).toString());
 			test1003_srv_le->setText(op->get(ClientOptions::TEST1003_SERVER_IP).toString());
@@ -884,6 +900,8 @@ private:
 	///Редактор ip - адреса второго сервера
 	QLineEdit* second_srv_le;
 	QLineEdit* third_srv_le;
+	QLineEdit* asn_srv_le;
+	QLineEdit* kprdm_srv_le;
 	QLineEdit* kpa_mch1_srv_le;
 	QLineEdit* kpa_mch2_srv_le;
 	QLineEdit* test1003_srv_le;
