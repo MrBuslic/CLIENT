@@ -1,4 +1,5 @@
 debug/*
+client_kika.hash
 !processes
 !Directives
 !debug/*.vars
