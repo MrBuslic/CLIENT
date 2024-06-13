@@ -287,6 +287,8 @@ int main(int argc, char **argv)
 			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::FIRST_SERVER_IP, "127.0.0.1");
 			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::SECOND_SERVER_IP, "127.0.0.1");
 			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::FRAME_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::ASN_SERVER_IP, "127.0.0.1");
+			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::KPRDM_SERVER_IP, "127.0.0.1");
 			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::KPA_MCH2_SERVER_IP, "127.0.0.1");
 			LOGSMODEL::Instance().insertOptionToDB(ClientOptions::MONITOR_IP, "127.0.0.1");
 
@@ -356,8 +358,10 @@ int main(int argc, char **argv)
 		srv_op_ip_map.insert(ServerController::SRV9, ClientOptions::BKOI3_SERVER_IP);
 		srv_op_ip_map.insert(ServerController::SRV10, ClientOptions::KPA_MCH1_SERVER_IP);
 		srv_op_ip_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_IP);
-			srv_op_ip_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV14, ClientOptions::ASN_SERVER_IP);
+		srv_op_ip_map.insert(ServerController::SRV15, ClientOptions::KPRDM_SERVER_IP);
 
 		QMap<ServerController::Servers, int> srv_op_slot_map;
 		srv_op_slot_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SLOT_PORT);
@@ -372,6 +376,9 @@ int main(int argc, char **argv)
 		srv_op_slot_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SLOT_PORT);
 			srv_op_slot_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV14, ClientOptions::ASN_SERVER_SLOT_PORT);
+			srv_op_slot_map.insert(ServerController::SRV15, ClientOptions::KPRDM_SERVER_SLOT_PORT);
+
 
 		QMap<ServerController::Servers, int> srv_op_signal_map;
 		srv_op_signal_map.insert(ServerController::SRV1, ClientOptions::FIRST_SERVER_SIGNAL_PORT);
@@ -386,6 +393,8 @@ int main(int argc, char **argv)
 		srv_op_signal_map.insert(ServerController::SRV11, ClientOptions::TEST1003_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV12, ClientOptions::PK_SEP_SERVER_SIGNAL_PORT);
 			srv_op_signal_map.insert(ServerController::SRV13, ClientOptions::MBK02_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV14, ClientOptions::ASN_SERVER_SIGNAL_PORT);
+			srv_op_signal_map.insert(ServerController::SRV15, ClientOptions::KPRDM_SERVER_SIGNAL_PORT);
 
 		for (auto itr(srv_op_ip_map.begin()), end(srv_op_ip_map.end()); itr != end; ++itr)
 		{

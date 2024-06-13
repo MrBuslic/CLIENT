@@ -20,6 +20,14 @@ ClientOptions::ClientOptions(/*QSettings* _settings*/)/*: settings(_settings), p
 	names_map.insert(FRAME_SERVER_SLOT_PORT, "порт для слотов кадрового сервера");
 	names_map.insert(FRAME_SERVER_SIGNAL_PORT, "порт для сигналов кадрового сервера");
 
+	names_map.insert(ASN_SERVER_IP, "ip адрес АСН сервера");
+	names_map.insert(ASN_SERVER_SLOT_PORT, "порт для слотов АСН сервера");
+	names_map.insert(ASN_SERVER_SIGNAL_PORT, "порт для сигналов АСН сервера");
+
+	names_map.insert(KPRDM_SERVER_IP, "ip адрес КПРД-М сервера");
+	names_map.insert(KPRDM_SERVER_SLOT_PORT, "порт для слотов КПРД-М сервера");
+	names_map.insert(KPRDM_SERVER_SIGNAL_PORT, "порт для сигналов КПРД-М сервера");
+
 	names_map.insert(KPA_MCH2_SERVER_IP, "ip адрес сервера КПА-МЧ2");
 	names_map.insert(KPA_MCH2_SERVER_SLOT_PORT, "порт для слотов сервера КПА-МЧ2");
 	names_map.insert(KPA_MCH2_SERVER_SIGNAL_PORT, "порт для сигналов сервера КПА-МЧ2");
@@ -189,6 +197,12 @@ void ClientOptions::updateConfig()
 		make(FRAME_SERVER_IP, "192.168.1.13");
 		make(FRAME_SERVER_SLOT_PORT, 20005);
 		make(FRAME_SERVER_SIGNAL_PORT, 20006);
+		make(ASN_SERVER_IP, "192.168.0.52");
+		make(ASN_SERVER_SLOT_PORT, 20013);
+		make(ASN_SERVER_SIGNAL_PORT, 20014);
+		make(KPRDM_SERVER_IP, "192.168.0.44");
+		make(KPRDM_SERVER_SLOT_PORT, 30042);
+		make(KPRDM_SERVER_SIGNAL_PORT, 30043);
 		make(KPA_MCH2_SERVER_IP, "192.168.1.13");
 		make(KPA_MCH2_SERVER_SLOT_PORT, 20011);
 		make(KPA_MCH2_SERVER_SIGNAL_PORT, 20012);
